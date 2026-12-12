@@ -1,6 +1,6 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 14:33:23 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 14:33:54 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
 Unit-Tests der Logik: **13 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
@@ -221,7 +221,7 @@ Browser vollständig geschlossen und mit demselben Profil neu gestartet: Einstel
 | Persistenz nach Neustart | erfüllt | Abschnitt 5 |
 | Rechercheworkflow real getestet | erfüllt | Abschnitt 4 |
 | Mobile Darstellung | erfüllt (Chromium iPhone-Emulation) | Screenshots; Safari/WebKit nicht verfügbar |
-| Nutzbar auf dem iPhone | **App fertig; Hosting technisch blockiert (Repo kann nicht angelegt werden)** | offener Punkt 1 |
+| Nutzbar auf dem iPhone | erfüllt: veröffentlicht unter https://bunomito-cloud.github.io/chargecompare/, Safari-Test vom Nutzer bestätigt | Abschnitt „Veröffentlichung“ |
 
 ## 10. Offene Punkte und bekannte Grenzen (ehrlich)
 
