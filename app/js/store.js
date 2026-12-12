@@ -13,7 +13,7 @@ export const HISTORIC = [
 
 export function loadSettings() {
   const s = read(K.settings, {});
-  return { car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5 };
+  return { car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '' };
 }
 export const saveSettings = s => write(K.settings, s);
 

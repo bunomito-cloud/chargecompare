@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { evalRate, costOf, parseFreeText, machineStatus, researchStatus, recommend, tripModel, CAR_DEFAULTS, STATUS, cheapestAhead } from '../app/js/core.js';
+import { evalRate, costOf, parseFreeText, machineStatus, researchStatus, recommend, tripModel, CAR_DEFAULTS, STATUS, cheapestAhead, parseToll } from '../app/js/core.js';
 const tesla = {p:[{t:'kwh',v:0.55},{t:'kwh',v:0.34,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['00:00','04:00']]}]}},{t:'kwh',v:0.4,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['04:00','08:00']]}]}},{t:'kwh',v:0.65,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['08:00','20:00']]}]}},{t:'kwh',v:0.58,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['20:00','00:00']]}]}}],u:'2026-11-06T03:50:25Z'};
 test('Tesla Fürth Zeitfenster (Ortszeit)', () => {
   assert.equal(evalRate(tesla, new Date('2026-12-12T12:00:00+01:00')).energy, 0.65);
@@ -70,4 +70,12 @@ test('Tesla: Fahrertarif getrennt, ohne Erfassung Obergrenze = Ad-hoc (HINWEIS)'
   const u = { id: 'u', stationId: 'tesla:1', operator: 'Tesla', kind: 'tesla', energy: 0.31, currency: 'EUR', payment: ['tesla'], checked: new Date().toISOString(), confidence: 'bestaetigt', origin: 'user' };
   const o2 = offersFor(st, { ...ctx, research: [u] });
   assert.equal(o2.best.kind, 'tesla'); assert.equal(o2.best.energy, 0.31); assert.equal(o2.best.status, 'BESTÄTIGT');
+});
+
+test('Maut-Eingabe: Originalwährung, Umrechnung, fehlender Kurs, leer', () => {
+  assert.equal(parseToll(''), null);
+  assert.deepEqual(parseToll('12,80 EUR; 11 €', {}).eur.toFixed(2), '23.80');
+  const r = parseToll('EUR 10; 40 CHF', { CHF: 0.93 }); assert.equal(r.eur.toFixed(2), '47.20');
+  assert.deepEqual(parseToll('9 HRK', {}).missing, ['HRK']);
+  assert.ok(Number.isNaN(parseToll('zehn Euro').eur));
 });
