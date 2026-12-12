@@ -1,5 +1,5 @@
 {
- "when": "2026-12-12T16:23:31.793Z",
+ "when": "2026-12-12T18:23:44.974Z",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
  "R": {
   "version-cache": [
@@ -15,7 +15,7 @@
    "OK am Seitenende kein Bedienelement verdeckt []",
    "OK Karte nach Tippen oben im Bild (top 72 px)",
    "OK keine Neuberechnung (Läufe 1 → 1)",
-   "OK Ausschnitt/Zoom unverändert (49.54431,11.02839 z13)",
+   "OK Ausschnitt/Zoom unverändert (49.54443,11.02839 z13)",
    "OK Auswahl erhalten (true)",
    "OK Button wieder verborgen",
    "OK kompakte Legendenzeile (günstig/mittel/teuer/unbekannt/Tipp) ohne Aufklappen sichtbar",
