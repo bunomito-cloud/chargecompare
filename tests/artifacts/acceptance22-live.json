@@ -1,5 +1,5 @@
 {
- "when": "2026-12-12T18:23:44.974Z",
+ "when": "2026-12-12T19:09:21.074Z",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
  "R": {
   "version-cache": [
@@ -15,11 +15,11 @@
    "OK am Seitenende kein Bedienelement verdeckt []",
    "OK Karte nach Tippen oben im Bild (top 72 px)",
    "OK keine Neuberechnung (Läufe 1 → 1)",
-   "OK Ausschnitt/Zoom unverändert (49.54443,11.02839 z13)",
+   "OK Ausschnitt/Zoom unverändert (49.4945,10.9944 z13)",
    "OK Auswahl erhalten (true)",
    "OK Button wieder verborgen",
    "OK kompakte Legendenzeile (günstig/mittel/teuer/unbekannt/Tipp) ohne Aufklappen sichtbar",
-   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"sel\",\"pmc\",\"cheap\",\"hint\",\"mid\"]",
+   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"sel\",\"pmdot\",\"cheap\",\"hint\",\"pmc\",\"mid\",\"dear\"]",
    "OK Legende unterscheidet unbekannt / veraltet / Hinweis und nennt die Preisgrenzen"
   ],
   "ladepausen": [
