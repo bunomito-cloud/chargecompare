@@ -1,7 +1,7 @@
 # ChargeCompare auf dem iPhone – Kurzanleitung
 
 ## Einrichten (einmalig, ca. 3 Minuten)
-1. Den App-Link in **Safari** öffnen (nach der Veröffentlichung, z. B. `https://<name>.github.io/chargecompare/`).
+1. Den App-Link in **Safari** öffnen : **https://bunomito-cloud.github.io/chargecompare/**.
 2. Teilen-Symbol → **„Zum Home-Bildschirm“** → Hinzufügen. Ab jetzt startet die App im Vollbild wie eine normale App.
 3. **Einstellungen** (oben rechts):
    - *Open-Charge-Map-Schlüssel* eintragen (kostenlos: openchargemap.org → Registrieren → „My Profile“ → „My Apps“ → API-Key). Ohne Schlüssel funktionieren Deutschland und die Niederlanden trotzdem.
