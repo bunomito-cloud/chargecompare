@@ -19,45 +19,28 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-   "OK Open Charge Map: 26 Stationen (Live-Abfrage 23:23:01)",
-   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12",
-   "OK OpenStreetMap-Standortabgleich: 469 von 1074 Stationen einer OSM-Ladestation zugeordnet, 200 mit belegtem Standortnamen, Stand 12.12.2026"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 23:26:07",
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 00:20:34)",
+   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 23:26:09",
+   "OK OpenStreetMap-Standortabgleich: 469 von 1074 Stationen einer OSM-Ladestation zugeordnet, 200 mit belegtem Standortnamen, Stand 13.12.2026"
   ],
   "recs": [
    {
     "label": "Günstigste Option",
     "op": "Tesla, Inc.",
-    "addr": "Am Kohlschlag 2, 90571 Schwaig",
-    "cc": "DE",
-    "price": 0.28,
-    "status": "HINWEIS",
-    "tarif": "Tesla-Fahrertarif",
-    "pay": "Tesla-Konto (automatisch am Supercharger)",
-    "source": "Kilowatt Index",
-    "updated": "2026-11-06T00:00:00.000Z",
-    "total": 12.26,
-    "energyKWh": 40,
-    "detourKm": 23.7,
-    "kw": 250,
-    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
-   },
-   {
-    "label": "Später günstiger",
-    "op": "Tesla, Inc.",
     "addr": "Seeackerstraße 33, 90765 Fürth",
     "cc": "DE",
-    "price": 0.41,
+    "price": 0.24,
     "status": "BESTÄTIGT",
     "tarif": "Tesla-Fahrertarif",
     "pay": "Tesla-Konto (automatisch am Supercharger)",
     "source": "Kilowatt Index",
     "updated": "2026-11-06T00:00:00.000Z",
-    "total": 17.74,
+    "total": 10.38,
     "energyKWh": 40,
     "detourKm": 20.4,
     "kw": 250,
-    "why": "Ab 00:00 0,24 €/kWh statt 0,41 €/kWh."
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
    },
    {
     "label": "Fremdanbieter ohne App/Registrierung",
@@ -78,26 +61,26 @@
    },
    {
     "label": "Ersatzlader",
-    "op": "ChargePoint",
-    "addr": "91 Stadenstraße, 90491 Nürnberg",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Karolinenstraße 90, 90763 Fürth",
     "cc": "DE",
-    "price": 0.5498,
-    "status": "BESTÄTIGT",
+    "price": 0.47,
+    "status": "HINWEIS",
     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
     "source": "Mobilithek AFIR (via Ladekrone)",
-    "updated": "2026-11-16T13:49:42Z",
-    "total": 23.23,
+    "updated": "2026-03-03T21:57:48.004Z",
+    "total": 20.02,
     "energyKWh": 40,
-    "detourKm": 14.1,
+    "detourKm": 16.2,
     "kw": 150,
-    "why": "Anderer Betreiber, 4,5 km von der Hauptempfehlung – falls dort belegt/defekt."
+    "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "111 Stationen · 107 mit aktuellem Preis · 4 Empfehlungen · berechnet 23:23",
+  "status": "111 Stationen · 107 mit aktuellem Preis · 3 Empfehlungen · berechnet 00:20",
   "verdict": "Nürnberg · DE111 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 111 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung. Infrastruktur im Umkreis 500 m. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
   "seconds": 2,
-  "at": "2026-12-12T22:23:02.392Z",
+  "at": "2026-12-12T23:20:35.251Z",
   "errors": []
  },
  "ort-Fürth": {
@@ -120,10 +103,10 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-   "OK Open Charge Map: 23 Stationen (Live-Abfrage 23:23:06)",
-   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12",
-   "OK OpenStreetMap-Standortabgleich: 414 von 914 Stationen einer OSM-Ladestation zugeordnet, 169 mit belegtem Standortnamen, Stand 12.12.2026"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 23:26:07",
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 00:20:39)",
+   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 23:26:09",
+   "OK OpenStreetMap-Standortabgleich: 414 von 914 Stationen einer OSM-Ladestation zugeordnet, 169 mit belegtem Standortnamen, Stand 13.12.2026"
   ],
   "recs": [
    {
@@ -131,13 +114,13 @@
     "op": "Tesla, Inc.",
     "addr": "Seeackerstraße 33, 90765 Fürth",
     "cc": "DE",
-    "price": 0.41,
+    "price": 0.24,
     "status": "BESTÄTIGT",
     "tarif": "Tesla-Fahrertarif",
     "pay": "Tesla-Konto (automatisch am Supercharger)",
     "source": "Kilowatt Index",
     "updated": "2026-11-06T00:00:00.000Z",
-    "total": 17.13,
+    "total": 10.03,
     "energyKWh": 40,
     "detourKm": 11.2,
     "kw": 250,
@@ -192,13 +175,13 @@
     "energyKWh": 40,
     "detourKm": 29.3,
     "kw": 250,
-    "why": "Im Umkreis von 500 m: Toilette 167 m · Autohof Tennenlohe 119 m (geöffnet). Mehrkosten ≈ 0,29 € gegenüber der günstigsten Option (Fürth-Ronhof Supercharger – Tesla, Inc., 17,13 €) für 40 kWh."
+    "why": "Im Umkreis von 500 m: Toilette 167 m · Autohof Tennenlohe 119 m (geöffnet). Mehrkosten ≈ 7,40 € gegenüber der günstigsten Option (Fürth-Ronhof Supercharger – Tesla, Inc., 10,03 €) für 40 kWh."
    }
   ],
-  "status": "111 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 23:23",
-  "verdict": "Fürth · DE111 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 111 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung. Infrastruktur im Umkreis 500 m (OSM-Stand 11.12.2026) · Komfortstopp: Erlangen Supercharger – Tesla, Inc. (+0,29 €). Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
-  "seconds": 3,
-  "at": "2026-12-12T22:23:06.771Z",
+  "status": "111 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 00:20",
+  "verdict": "Fürth · DE111 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 111 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung. Infrastruktur im Umkreis 500 m (OSM-Stand 11.12.2026) · Komfortstopp: Erlangen Supercharger – Tesla, Inc. (+7,40 €). Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
+  "seconds": 4,
+  "at": "2026-12-12T23:20:39.882Z",
   "errors": []
  },
  "ort-Bamberg": {
@@ -220,10 +203,10 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 458 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-   "OK Open Charge Map: 7 Stationen (Live-Abfrage 23:23:10)",
-   "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12",
-   "OK OpenStreetMap-Standortabgleich: 85 von 263 Stationen einer OSM-Ladestation zugeordnet, 46 mit belegtem Standortnamen, Stand 12.12.2026"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 23:26:07",
+   "OK Open Charge Map: 7 Stationen (Live-Abfrage 00:20:44)",
+   "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 23:26:09",
+   "OK OpenStreetMap-Standortabgleich: 85 von 263 Stationen einer OSM-Ladestation zugeordnet, 46 mit belegtem Standortnamen, Stand 13.12.2026"
   ],
   "recs": [
    {
@@ -278,10 +261,10 @@
     "why": "Anderer Betreiber, 4,2 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "31 Stationen · 30 mit aktuellem Preis · 3 Empfehlungen · berechnet 23:23",
-  "verdict": "Bamberg · DE31 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 31 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung. Infrastruktur im Umkreis 500 m (OSM-Stand 11.12.2026) · Komfortstopp: Lidl (+3,51 €). Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
-  "seconds": 3,
-  "at": "2026-12-12T22:23:10.500Z",
+  "status": "31 Stationen · 30 mit aktuellem Preis · 3 Empfehlungen · berechnet 00:20",
+  "verdict": "Bamberg · DE31 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 31 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung. Infrastruktur im Umkreis 500 m (OSM-Stand 11.12.2026). Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
+  "seconds": 4,
+  "at": "2026-12-12T23:20:45.340Z",
   "errors": []
  },
  "ort-Schweinfurt": {
