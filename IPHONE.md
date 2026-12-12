@@ -12,6 +12,7 @@
 ## Benutzen
 - **Ort/PLZ**: Ort oder Postleitzahl eingeben → „Empfehlung berechnen“. Standard: 15 km, DC ab 50 kW, 40 kWh.
 - **Strecke**: Start, Ziel, optional Zwischenziele (z. B. „Brennerpass“ für die Brennerroute).
+  Der Preis an jedem Ladestopp gilt zur geschätzten Ankunftszeit. Darin sind die Ladepausen der vorherigen Stopps enthalten (Anzeige „inkl. … min vorheriger Ladepausen“).
   Mit *Akkustand* (unter „Filter & Fahrzeug“) erstellt die App einen Ladeplan oder meldet „kein Ladestopp nötig“.
 - **Datum/Uhrzeit** ändern zeigt die Preise zu diesem Zeitpunkt (z. B. günstigere Nachttarife).
 - Jede Empfehlung zeigt Preis und Status, Gesamtkosten, Umweg, Zahlungsweg, Zugang, Quelle und Datenstand.
@@ -28,6 +29,12 @@
 - Eng beieinander liegende Stationen werden zusammengefasst. Die Zahl zeigt die Anzahl, darunter steht der günstigste Preis. Ein Tipp darauf vergrößert den Ausschnitt.
 - „Veraltete Preise zeigen“ blendet alte Preisangaben grau und kursiv ein. Sie zählen nie im Vergleich.
 - Wechselst du einen Filter (AC/DC, Mindestleistung, Radius, Reserve, Komfortgrenze), rechnet die App das Ergebnis sofort neu.
+- Die **Legende** unter der Karte zeigt die Farben in einer Zeile. Ein Tipp auf „Legende“ klappt alle Markerarten mit Erklärung und den aktuellen Preisgrenzen auf.
+- Scrollst du unter die Karte, erscheint unten rechts **„↑ Zur Karte“**. Ein Tipp springt zurück, ohne neu zu rechnen. Ausschnitt, Zoom und ausgewählte Station bleiben erhalten.
+
+## Version und Updates
+- Neben dem Titel steht die geladene Version (z. B. **v2.2**).
+- Die App sucht bei jedem Öffnen nach Updates. Ist ein Update bereit, steht neben dem Titel „Update bereit – tippen“. Ein Tipp lädt die neue Version. Einstellungen, Schlüssel und gespeicherte Preise bleiben erhalten.
 
 ## Zusätzliche Preise recherchieren (optional, z. B. Österreich, Italien)
 1. Suche ausführen → unten **„Preise recherchieren & übernehmen“** → „Prompt erzeugen“ → „Prompt kopieren“.

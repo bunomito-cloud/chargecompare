@@ -1,4 +1,4 @@
-# ChargeCompare 2.1 – Ladeassistent fürs iPhone
+# ChargeCompare 2.2 – Ladeassistent fürs iPhone
 
 Schlanke Web-App (PWA, ohne Konto, ohne Server-Backend) für ein Tesla Model 3 SR (LFP).
 Sie liefert **3–5 begründete Ladeempfehlungen** statt einer Stationsliste: günstigste, bequemste, strategisch vor dem Ziel,
@@ -11,7 +11,7 @@ oder sagt „kein Ladestopp nötig“.
 |---|---|---|---|
 | Deutschland | Mobilithek/AFIR (über das Open-Source-Projekt Ladekrone) | Ad-hoc-Preise der Betreiber inkl. Zeitfenster und Minutengebühren | stündlich |
 | Niederlande | NDW Open Data (OCPI) | Tarife der Betreiber | täglich (GitHub Action) |
-| Tesla Supercharger (Europa) | Kilowatt Index (öffentliche Stationsseiten, laut robots.txt erlaubt; Nennung + Link) | **Tesla-Fahrertarif** je Stunde (Ortszeit) und Preis für Fremdfahrzeuge (nur Vergleich) | täglich, inkrementell (GitHub Action) |
+| Tesla Supercharger (Europa) | Kilowatt Index (öffentliche Stationsseiten, laut robots.txt erlaubt; Nennung + Link; **Umfang der Nutzungserlaubnis ungeklärt**, siehe `ABNAHME-2.2.md`) | **Tesla-Fahrertarif** je Stunde (Ortszeit) und Preis für Fremdfahrzeuge (nur Vergleich) | täglich, inkrementell (GitHub Action) |
 | AT/IT/HR/ES/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
 | Karte/Geocoding/Route | OpenStreetMap, Nominatim, OSRM | – | live |
 

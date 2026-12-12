@@ -2,6 +2,7 @@ import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, 
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC } from './store.js';
 
+export const VERSION = '2.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = (v, d = 2) => v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -13,7 +14,7 @@ let S = loadSettings();
 let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0 };
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map };
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -135,7 +136,7 @@ async function runRoute(pts, when) {
   const prof = routeProfile(r.coords);
   say(`Route ${Math.round(r.km)} km · Ladestationen entlang der gesamten Strecke werden geladen …`);
   const c = ctx(when);
-  // Zeitabhängige Tarife zur voraussichtlichen Ankunftszeit am Lader bewerten (Fahrzeit anteilig, ohne vorherige Ladepausen)
+  // Zeitabhängige Tarife zur voraussichtlichen Ankunftszeit am Lader (Fahrzeit anteilig; vorherige Ladepausen über reprice im Ladeplan)
   const cAt = km => ({ ...c, date: new Date(when.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
   const corridor = S.corridorKm;
   const { stations, sources } = await loadStations({ profile: prof, corridorKm: corridor, ocmKey: S.ocmKey, current: S.car.current });
@@ -165,14 +166,17 @@ async function runRoute(pts, when) {
       x.enough = x.arriveDestPct >= S.car.reservePct;
     }
   }
-  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof });
+  const reprice = (x, delayMin) => { const d = cAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000);
+    const n = candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, socArrive: x.socArrive, reachable: x.reachable, delayMin });
+    return n; };
+  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof, reprice });
 }
 
 // ---------- Darstellung ----------
 function finish(res) {
   res.plan = null;
   if (res.trip && res.mode === 'route' && !res.trip.noStop) {
-    res.plan = planStops(res.cands, S.car, res.routeKm);
+    res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice });
     const n = res.plan.stops.length;
     const recs = res.plan.stops.slice(0, 3).map((p, i) => ({ key: 'plan' + i, label: n > 1 ? `Ladestopp ${i + 1} von ${n}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost, arr: p.arrivePct, dep: p.departPct,
       why: `km ${Math.round(p.c.kmAlong)}: Ankunft ≈ ${Math.round(p.arrivePct)} %, ${Math.round(p.E)} kWh laden bis ≈ ${Math.round(p.departPct)} % – ${i === n - 1 ? 'reicht bis zum Ziel mit ' + S.car.reservePct + ' % Reserve' : 'reicht bis zum nächsten Stopp'}. Gewählt als günstigster Lader im hinteren Teil der Reichweite.` }));
@@ -257,7 +261,7 @@ function card(r, i, res) {
   const c = r.c, o = c.offer, k = r.cost || c.cost, E = r.E ? Math.round(r.E) : S.car.energyKWh;
   const kw = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW ${c.cur.toUpperCase()}` : c.cur.toUpperCase();
   const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourExact ? '' : ' (geschätzt)'}` : '–';
-  const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}${c.eta ? ' · Ankunft ≈ ' + c.eta.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' (Preis zu dieser Zeit)' : ''}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
+  const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}${c.eta ? ' · Ankunft ≈ ' + c.eta.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + (c.delayMin ? ' inkl. ≈ ' + Math.round(c.delayMin) + ' min vorheriger Ladepausen' : '') + ' (Preis zu dieser Zeit)' : ''}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
   const soc = r.arr != null ? `<div><span>Akku Ankunft → nach Laden</span>≈ ${Math.round(r.arr)} % → ${Math.round(r.dep)} %</div>` : c.socArrive != null ? `<div><span>Akku an Station / am Ziel (mit ${S.car.energyKWh} kWh)</span>≈ ${Math.round(c.socArrive)} % / ${Math.round(c.arriveDestPct)} %</div>` : '';
   return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">
     <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
@@ -311,6 +315,7 @@ function renderMap(res) {
   // Preisstufen: Drittel der aktuellen (rangfähigen) Preise im Ergebnis – günstig / mittel / teuer
   const pv = res.cands.filter(c => c.offer).map(c => c.offer.energyHi ?? c.offer.energy).sort((a, b) => a - b);
   tiers = pv.length ? [pv[Math.floor((pv.length - 1) / 3)], pv[Math.floor((pv.length - 1) * 2 / 3)]] : [0, 0];
+  $('#lgTiers').textContent = pv.length ? `(hier: günstig ≤ ${eur(tiers[0])} €, mittel ≤ ${eur(tiers[1])} €, teuer darüber)` : '';
   const showOld = $('#showOld')?.checked;
   for (const c of res.cands) {
     const o = c.offer; const n = recIds.get(c.st.id);
@@ -441,6 +446,25 @@ $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = load
   if (l?.mode === 'route') { setMode('route'); $('#from').value = l.from || ''; $('#to').value = l.to || ''; (l.vias || []).forEach(addVia); }
   else if (l?.place) $('#place').value = l.place;
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // Updates zuverlässig laden: SW-Skript nie aus dem HTTP-Cache, bei jeder Rückkehr in die App auf neue Version prüfen.
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { }); });
+    }).catch(() => { });
+    let had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had) { had = true; return; } // Erstinstallation: nichts zu tun
+      if (!app.runs) location.reload(); // noch keine Suche → sofort neue Version laden (Einstellungen liegen in localStorage)
+      else { const v = $('#ver'); v.textContent = `v${VERSION} · Update bereit – tippen`; v.style.cursor = 'pointer'; v.onclick = () => location.reload(); }
+    });
+  }
 })();
+$('#ver').textContent = 'v' + VERSION;
+// „↑ Zur Karte“: erscheint, sobald die Karte nach oben aus dem Bild gescrollt ist; springt ohne Neuberechnung zurück (Ausschnitt/Zoom/Auswahl bleiben).
+{
+  const btn = $('#toMap'), mapEl = $('#map');
+  const upd = () => { const r = mapEl.getBoundingClientRect(); btn.hidden = !(r.bottom < 0 && !document.querySelector('dialog[open]')); };
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
+  btn.onclick = () => { mapEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); btn.hidden = true; };
+}
 $('#showOld').addEventListener('change', () => { if (last) renderMap(last); });
