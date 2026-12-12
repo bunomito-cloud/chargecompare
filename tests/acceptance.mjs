@@ -27,6 +27,7 @@ async function setOpts(o) {
   await page.locator('details.opts').evaluate(d => d.open = true);
   for (const [k, v] of Object.entries(o)) {
     const el = page.locator(k);
+    if (await el.isDisabled()) continue; // 2.1: Mindestleistung ist bei AC gesperrt
     if (await el.evaluate(e => e.tagName) === 'SELECT') await el.selectOption(String(v)); else await el.fill(String(v));
   }
 }
