@@ -42,3 +42,8 @@ Gezielte Websuche nach aktuellen Ad-hoc-Preisen der Hauptbetreiber:
 - **Iberdrola (Madrid):** Gefunden wurden nur undatierte Drittangaben. Nicht übernommen.
 
 Ergebnis: Für diese Betreiber gibt es keine aktuelle (≤ 30 Tage) belegte Preisquelle. Eine bessere Abdeckung ist nur durch Erfassung vor Ort oder eine offizielle Betreiberquelle möglich. Die App zeigt die alten Preise ausdrücklich als VERALTET und nicht als aktuell.
+
+### Sicherheitsprüfung vor Veröffentlichung (12.12.2026)
+Geprüft wurden alle 15 Commits der Git-Historie mit allen Dateiständen, einschließlich Testdaten, Protokollen, Prompts und Commit-Nachrichten. Gesucht wurde nach API-Schlüsseln, Tokens, Passwörtern, privaten Schlüsseln, `.env`- und Credential-Dateien, E-Mail-Adressen, Sitzungslinks und lokalen Zugangspfaden.
+
+Ergebnis: Es sind keine Schlüssel oder Zugangsdaten enthalten. Der Open-Charge-Map-Schlüssel steht nur als Platzhalter `proxy-injected` in den Testskripten, der echte Schlüssel wird ausschließlich im Browser des Nutzers gespeichert. Der Commit-Autor ist `Claude <noreply@anthropic.com>`. Es gibt keine persönlichen Daten des Nutzers. Gefundene E-Mail-Adressen sind öffentliche Betreiber-Kontakte aus Open-Charge-Map-Rohdaten (`feasibility/`).
