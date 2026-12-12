@@ -1,0 +1,51 @@
+# ChargeCompare 2.0 – Ladeassistent fürs iPhone
+
+Schlanke Web-App (PWA, ohne Konto, ohne Server-Backend) für ein Tesla Model 3 SR (LFP).
+Sie liefert **3–5 begründete Ladeempfehlungen** statt einer Stationsliste: günstigste, bequemste, strategisch vor dem Ziel,
+Fremdanbieter ohne App/Registrierung, Ersatzlader. Bei Strecken erstellt sie einen **Ladeplan über die gesamte Route**
+oder sagt „kein Ladestopp nötig“.
+
+## Datenquellen (alle praktisch geprüft, siehe `feasibility/MACHBARKEIT.md`)
+
+| Gebiet | Standorte | Preise | Aktualität |
+|---|---|---|---|
+| Deutschland | Mobilithek/AFIR (über das Open-Source-Projekt Ladekrone) | Ad-hoc-Preise der Betreiber inkl. Zeitfenster und Minutengebühren | stündlich |
+| Niederlande | NDW Open Data (OCPI) | Tarife der Betreiber | täglich (GitHub Action) |
+| AT/IT/HR/ES/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
+| Karte/Geocoding/Route | OpenStreetMap, Nominatim, OSRM | – | live |
+
+Qualitätsstufen: **BESTÄTIGT** (amtliche Betreibermeldung bzw. selbst abgelesen, ≤ 30 Tage), **HINWEIS** (Sekundärquelle,
+„bis zu“-Angabe, unklare MwSt oder Tesla-Obergrenze; wird konservativ gerechnet), **VERALTET** und **UNBEKANNT**
+(werden angezeigt, aber nie als aktuelles Angebot gewertet).
+
+## Aufbau
+
+```
+app/                 statische PWA (index.html, styles.css, js/, vendor/leaflet, data/)
+  js/core.js         Logik: Zeitfenster, Status, Kosten, Energiemodell, Empfehlungen, Ladeplan
+  js/data.js         Geocoding, Routing, Stationsquellen, Angebote/Zahlungswege je Station
+  js/store.js        Speicherung (localStorage), Recherche-Prompt und validierter Import
+  data/research/     mitgelieferte Recherche (altert automatisch)
+pipeline/build_nl.py NDW -> Kacheln (läuft in der GitHub Action)
+tests/               Unit-Tests, echte E2E-Abnahme (Playwright, iPhone-Profil), Protokollgenerator
+.github/workflows/   Veröffentlichung auf GitHub Pages + tägliche NL-Daten
+```
+
+## Lokal starten und testen
+
+```bash
+python3 pipeline/build_nl.py --out app/data/nl     # NL-Daten (ca. 20 s)
+python3 tests/serve.py app                          # http://127.0.0.1:8765/
+node --test tests/core.test.mjs                     # Unit-Tests
+node tests/acceptance.mjs                           # echte E2E-Abnahme (Netz nötig)
+node tests/research-a.mjs Bozen && node tests/research-b.mjs
+node tests/make-protocol.mjs                        # erzeugt ABNAHME.md
+```
+
+## Veröffentlichen (GitHub Pages, kostenlos)
+
+Repository auf GitHub anlegen, Code pushen, unter *Settings → Pages* die Quelle „GitHub Actions“ wählen.
+Die Action `.github/workflows/pages.yml` testet, baut die NL-Daten und veröffentlicht `app/` – danach täglich neu.
+
+Lizenzen: App-Code frei nutzbar. Daten: Mobilithek-Angebote CC0/CC-BY (Namensnennung in der App), NDW Open Data,
+Open Charge Map CC BY 4.0, Karte © OpenStreetMap-Mitwirkende (ODbL). Leaflet BSD-2.

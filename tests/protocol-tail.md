@@ -1,0 +1,36 @@
+
+## 9. Bewertung gegen die Anforderungen
+
+| Anforderung | Ergebnis | Beleg |
+|---|---|---|
+| Machbarkeit vor App-Bau (Bamberg, Bozen, neuer Ort) | erfüllt | `feasibility/MACHBARKEIT.md` |
+| Neue Orte ohne Code-/Datenpflege | erfüllt | Husum, PLZ 37073 (Göttingen), Salzburg, Meran, Madrid, Zagreb ohne Vorbereitung |
+| DE: Standorte + aktuelle Preise | erfüllt | Abschnitt 1: 70–98 % der Stationen mit aktuellem Preis |
+| NL | erfüllt (teils HINWEIS) | Amsterdam; MwSt-Angabe der Quelle teils unklar → mit Obergrenze gerechnet |
+| AT / IT / HR / ES | **teilweise** | Standorte vollständig; Preise nur über Recherche/Erfassung/OCM-Freitext, meist HINWEIS oder VERALTET |
+| Strecke über gesamte Route | erfüllt | Abdeckung km 0 bis Ziel; Mehrstopp-Plan Nürnberg–Venedig |
+| Kein Ladestopp, wenn sinnvoll | erfüllt | Nürnberg–München mit 90 % |
+| 3–5 Empfehlungen mit Begründung | erfüllt in DE/NL/Routen | AT/IT ohne belastbare Preise: bewusst keine Scheinempfehlung |
+| Tesla-Fahrertarif getrennt | erfüllt | Ad-hoc-Preis für Fremdfahrzeuge getrennt; Fahrertarif ohne Erfassung = Obergrenze (HINWEIS) |
+| Preis ↔ Zahlungsweg | erfüllt mit Einschränkung | AFIR meldet die Zahlungsart je Säule nicht → Zahlungsstatus HINWEIS |
+| BESTÄTIGT/HINWEIS/VERALTET/UNBEKANNT | erfüllt | Unit-Tests 4/6, Abschnitte 1–4 |
+| Unbekannt nie 0, veraltet nie im Ranking | erfüllt | Unit-Tests 3/6 |
+| Gesamtkosten (Mehrweg, Gebühren, Vorkonditionierung, Verluste, Fremdwährung) | erfüllt | Unit-Tests 2/8, Kostenaufbau auf jeder Karte |
+| Maut | **nicht modelliert** | siehe offene Punkte |
+| Persistenz nach Neustart | erfüllt | Abschnitt 5 |
+| Rechercheworkflow real getestet | erfüllt | Abschnitt 4 |
+| Mobile Darstellung | erfüllt (Chromium iPhone-Emulation) | Screenshots; Safari/WebKit nicht verfügbar |
+| Nutzbar auf dem iPhone | **wartet auf Freigabe zur Veröffentlichung** | siehe offene Punkte |
+
+## 10. Offene Punkte und bekannte Grenzen (ehrlich)
+
+1. **Bereitstellung**: Die App ist fertig gebaut, aber noch nicht veröffentlicht (Hosting z. B. über GitHub Pages braucht deine Freigabe). Bis dahin läuft sie lokal (`python3 tests/serve.py app`).
+2. **Tesla-Fahrertarif** wird von Tesla nicht offen veröffentlicht. Bis du ihn aus der Tesla-App erfasst, rechnet die App mit dem Ad-hoc-Preis für Fremdfahrzeuge als Obergrenze (HINWEIS). Dass der Fahrertarif nie höher ist, ist eine plausible, aber nicht belegte Annahme.
+3. **Österreich/Italien/Kroatien/Spanien**: Es gibt keine frei nutzbare Preis-API (E-Control nur mit kostenloser Registrierung; die italienische PUN hat keine offene API). Preise kommen deshalb aus Recherche (KI-Prompt + Import), Vor-Ort-Erfassung (auch als Betreibertarif) oder OCM-Freitext. Neogy/Alperia (Südtirol): letzter belegter Stand Jan. 2026 → VERALTET.
+4. **Zahlungsart je Säule** ist in AFIR nicht enthalten. Kartenterminal-Pflicht gilt laut AFIR für neue DC ≥ 50 kW seit 13.04.2024, Nachrüstung bestehender DC ≥ 50 kW im TEN-T-Netz bis 01.01.2027. Deshalb lautet der Zahlungsstatus HINWEIS.
+5. **Öffnungszeiten** liefern AFIR-DE und OCM meist nicht („nicht gemeldet“); NDW teils.
+6. **Maut** ist nicht eingerechnet. Sie fällt für alle Optionen auf derselben Route gleich an. Ein Umweg mit Ab-/Auffahrt auf italienischen Autobahnen kann zusätzliche Maut kosten → bei Autobahn-Ladern in IT Umweg prüfen.
+7. **Umweg-Berechnung**: echte Straßendistanzen (OSRM), Annahme hin = zurück; bei Rastanlagen der Gegenrichtung kann der Wert hoch ausfallen (z. B. ~80 km bei Affi).
+8. **Fremddienste**: Der DE-Preisfeed hängt vom Open-Source-Projekt Ladekrone ab (MIT; Daten CC0/CC-BY). Ausfallsicherung: eigener Mobilithek-Zugang (Zertifikat) mit demselben Collector. OSRM-Demo, Nominatim und OSM-Kacheln sind für private, geringe Nutzung gedacht.
+9. **Safari/WebKit** konnte hier nicht getestet werden → kurze Geräteprüfung nach Installation (siehe IPHONE.md).
+10. Die Ladezeit ist eine Schätzung (≈ 65 % der Spitzenleistung im Mittel). Verbrauch und Temperaturaufschlag sind Szenario-Annahmen und keine Reichweitengarantie.
