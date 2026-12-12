@@ -99,7 +99,7 @@ s = await st();
 check('I6 Gerätespeicher', s.recs.every(r => r.cf) && poiReq() - f0 === 0 && s.poi.fromDevice > 0, `nach Neustart: ${poiReq() - f0} Kachel-Downloads, ${s.poi.fromDevice} aus dem Gerätespeicher`);
 
 // ---- 7. Weitere Orte (DE/AT/IT/NL) und außerhalb der Abdeckung ----
-for (const q of ['Bamberg', 'Schweinfurt', 'Innsbruck', 'Bozen', '1012 AB Amsterdam', 'Madrid']) {
+for (const q of ['Nürnberg Hauptbahnhof', 'Bamberg', 'Schweinfurt', 'Innsbruck', 'Bozen', 'Venezia Mestre', '1012 AB Amsterdam', 'Madrid']) {
   await searchPlace(q);
   s = await st();
   const r = s.recs[0];
