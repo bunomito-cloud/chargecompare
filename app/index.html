@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ChargeCompare">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>ChargeCompare</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>ChargeCompare</h1>
+  <button id="btnSettings" class="icon" aria-label="Einstellungen">Einstellungen</button>
+</header>
+
+<main>
+<form id="search" autocomplete="off">
+  <div class="seg" role="tablist">
+    <button type="button" data-mode="place" class="on" role="tab">Ort / PLZ</button>
+    <button type="button" data-mode="route" role="tab">Strecke</button>
+  </div>
+  <div class="mode-place">
+    <label>Ort oder PLZ<input id="place" name="place" placeholder="z. B. Bamberg oder 96047" enterkeyhint="search"></label>
+  </div>
+  <div class="mode-route" hidden>
+    <label>Start<input id="from" placeholder="z. B. Nürnberg"></label>
+    <div id="vias"></div>
+    <button type="button" id="addVia" class="link">+ Zwischenziel</button>
+    <label>Ziel<input id="to" placeholder="z. B. Venedig"></label>
+  </div>
+  <div class="row">
+    <label>Datum/Uhrzeit<input id="when" type="datetime-local"></label>
+    <label>Energie (kWh)<input id="energy" type="number" inputmode="decimal" min="5" max="80" step="1"></label>
+  </div>
+  <details class="opts">
+    <summary>Filter &amp; Fahrzeug <span id="optSummary"></span></summary>
+    <div class="grid">
+      <label>Radius (km)<input id="radius" type="number" inputmode="decimal" min="1" max="50"></label>
+      <label>Korridor Strecke (km)<input id="corridor" type="number" inputmode="decimal" min="1" max="30"></label>
+      <label>Stromart<select id="current"><option value="dc">DC (Schnelllader)</option><option value="ac">AC</option><option value="any">Alle</option></select></label>
+      <label>Mindestleistung (kW)<input id="minKw" type="number" inputmode="decimal" min="0" max="400"></label>
+      <label>Akkustand jetzt (%)<input id="soc" type="number" inputmode="decimal" min="1" max="100" placeholder="optional"></label>
+      <label>Zielreserve (%)<input id="reserve" type="number" inputmode="decimal" min="0" max="80"></label>
+      <label>Verbrauch (kWh/100 km)<input id="cons" type="number" inputmode="decimal" min="8" max="40" step="0.5"></label>
+      <label>Außentemperatur (°C)<input id="temp" type="number" inputmode="decimal" min="-30" max="45" placeholder="optional"></label>
+    </div>
+  </details>
+  <button id="go" class="primary" type="submit">Empfehlung berechnen</button>
+</form>
+
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<div id="map" aria-label="Karte"></div>
+
+<section id="verdict" hidden></section>
+<section id="recs" aria-label="Empfehlungen"></section>
+<details id="allWrap" hidden><summary id="allSum">Alle Stationen</summary><ol id="all"></ol></details>
+
+<details id="research" class="panel">
+  <summary>Preise recherchieren &amp; übernehmen</summary>
+  <p class="small">Für Betreiber ohne aktuellen Preis: Prompt kopieren, in Claude/ChatGPT (mit Websuche) einfügen, Antwort hier einfügen. Die Einträge werden geprüft (Quelle, Land, Zahlungsweg) und für alle Orte mit demselben Betreiber wiederverwendet.</p>
+  <button id="mkPrompt" type="button">Prompt für aktuelle Suche erzeugen</button>
+  <textarea id="prompt" rows="6" readonly hidden></textarea>
+  <button id="copyPrompt" type="button" hidden>Prompt kopieren</button>
+  <label>KI-Antwort (JSON) einfügen<textarea id="answer" rows="6" placeholder="[ { &quot;operator&quot;: … } ]"></textarea></label>
+  <button id="importBtn" type="button" class="primary">Übernehmen</button>
+  <p id="importMsg" class="small"></p>
+  <h3>Gespeicherte Recherchen &amp; eigene Preise</h3>
+  <ul id="researchList" class="rlist"></ul>
+</details>
+
+<details id="sources" class="panel">
+  <summary>Quellen &amp; Datenstand</summary>
+  <ul id="srcList"></ul>
+  <p class="small">Statusstufen: <b>BESTÄTIGT</b> amtliche Betreibermeldung (AFIR/OCPI) bzw. selbst abgelesen, ≤ 30 Tage · <b>HINWEIS</b> Sekundärquelle, „bis zu“-Angabe, unklare MwSt oder Obergrenze – fließt konservativ in die Rangfolge · <b>VERALTET</b> und <b>UNBEKANNT</b> werden angezeigt, aber nie als aktuelles Angebot gewertet.</p>
+  <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0).</p>
+</details>
+</main>
+
+<dialog id="dlgSettings">
+  <form method="dialog" id="setForm">
+    <h2>Einstellungen</h2>
+    <fieldset><legend>Fahrzeug</legend>
+      <label>Nutzbare Kapazität (kWh)<input id="sCap" type="number" step="0.5"></label>
+      <label>Max. DC-Ladeleistung (kW)<input id="sDc" type="number"></label>
+      <label>Max. AC-Ladeleistung (kW)<input id="sAc" type="number"></label>
+      <label>Ladeverluste (%)<input id="sLoss" type="number" step="0.5" min="0" max="20"></label>
+      <label>Vorkonditionierung bei &lt; 10 °C (kWh)<input id="sPre" type="number" step="0.1" min="0" max="5"></label>
+    </fieldset>
+    <fieldset><legend>Zahlungsprofil</legend>
+      <div class="checks" id="sPay"></div>
+    </fieldset>
+    <fieldset><legend>Datenzugang</legend>
+      <label>Open-Charge-Map-Schlüssel (kostenlos, für AT/IT/HR/ES)<input id="sOcm" autocomplete="off"></label>
+      <label>Wechselkurse (1 EUR = …), z. B. CHF=0.93<input id="sFx" placeholder="CHF=0.93; HUF=395"></label>
+    </fieldset>
+    <fieldset><legend>Historische Vergleichswerte (nie im Ranking)</legend><ul id="sHist" class="small"></ul></fieldset>
+    <fieldset><legend>Sicherung</legend>
+      <button type="button" id="exportBtn">Daten exportieren (kopieren)</button>
+      <textarea id="backup" rows="3" placeholder="Sicherung hier einfügen …"></textarea>
+      <button type="button" id="restoreBtn">Sicherung einspielen</button>
+    </fieldset>
+    <div class="row"><button value="cancel">Abbrechen</button><button id="saveSet" value="save" class="primary">Speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPrice">
+  <form method="dialog" id="priceForm">
+    <h2 id="pTitle">Preis erfassen</h2>
+    <p id="pSub" class="small"></p>
+    <label>Art<select id="pKind"><option value="tesla">Tesla-Fahrertarif (Tesla-App)</option><option value="adhoc">Ad-hoc-Preis (Säule/Karte/QR)</option><option value="contract">App-/Vertragstarif</option></select></label>
+    <div class="row"><label>Preis je kWh<input id="pVal" type="number" inputmode="decimal" step="0.01" min="0" max="5" required></label>
+    <label>Währung<input id="pCur" value="EUR" maxlength="3"></label></div>
+    <div class="row"><label>Gilt von (optional)<input id="pFrom" type="time"></label><label>bis<input id="pTo" type="time"></label></div>
+    <label>Zahlungsweg<select id="pPay"><option value="tesla">Tesla-Konto</option><option value="card">Kredit-/Debitkarte am Terminal</option><option value="applepay">Apple Pay</option><option value="qr">QR-Code/Web</option><option value="app">Betreiber-App</option><option value="rfid">Ladekarte</option></select></label>
+    <label>Notiz<input id="pNote" placeholder="z. B. Anzeige an Säule 3"></label>
+    <div class="row"><button value="cancel">Abbrechen</button><button value="save" class="primary">Speichern</button></div>
+  </form>
+</dialog>
+
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, STATUS, RANKABLE } from './core.js';
+import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
+import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC } from './store.js';
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (v, d = 2) => v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const BADGE = { [STATUS.OK]: 'b-ok', [STATUS.HINT]: 'b-hint', [STATUS.OLD]: 'b-old', [STATUS.UNK]: 'b-unk' };
+const badge = s => `<span class="badge ${BADGE[s] || 'b-unk'}">${esc(s)}</span>`;
+const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATUS.UNK]: 'unk' };
+
+let S = loadSettings();
+let shipped = [];
+let mode = 'place';
+let last = null; // letztes Ergebnis
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false };
+
+// ---------- Karte ----------
+const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
+const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+tiles.on('loading', () => { app.tilesReady = false; }); tiles.on('load', () => { app.tilesReady = true; });
+const layer = L.layerGroup().addTo(map);
+const markers = new Map();
+
+// ---------- Formular ----------
+function fillForm() {
+  const c = S.car;
+  $('#energy').value = c.energyKWh; $('#radius').value = c.radiusKm; $('#corridor').value = S.corridorKm;
+  $('#current').value = c.current; $('#minKw').value = c.minKw; $('#soc').value = c.socPct ?? '';
+  $('#reserve').value = c.reservePct; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? '';
+  const d = new Date(); d.setSeconds(0, 0);
+  $('#when').value = localISO(d).slice(0, 16);
+  summarize();
+}
+function summarize() {
+  $('#optSummary').textContent = `· ${$('#radius').value} km · ${$('#current').value.toUpperCase()} ≥ ${$('#minKw').value} kW${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}`;
+}
+function readForm() {
+  const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
+  Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 15), consumption: n('#cons', 16), tempC: n('#temp') });
+  S.corridorKm = n('#corridor', 5);
+  saveSettings(S);
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('.mode-place').hidden = m !== 'place'; $('.mode-route').hidden = m !== 'route';
+}
+function addVia(v = '') {
+  const d = document.createElement('div'); d.className = 'via';
+  d.innerHTML = `<label>Zwischenziel<input class="viaIn" value="${esc(v)}"></label><button type="button" aria-label="Zwischenziel entfernen">✕</button>`;
+  d.querySelector('button').onclick = () => d.remove();
+  $('#vias').append(d);
+}
+$('#addVia').onclick = () => addVia();
+document.querySelectorAll('.opts input,.opts select').forEach(i => i.addEventListener('change', summarize));
+
+const say = (t, err = false) => { const s = $('#status'); s.textContent = t; s.classList.toggle('err', err); };
+
+async function place(q) {
+  const r = await geocode(q);
+  if (!r.length) throw new Error(`„${q}“ nicht gefunden`);
+  return r[0];
+}
+
+// ---------- Suche ----------
+$('#search').addEventListener('submit', async e => {
+  e.preventDefault(); readForm();
+  const btn = $('#go'); btn.disabled = true;
+  try {
+    const when = $('#when').value ? new Date($('#when').value) : new Date();
+    if (mode === 'place') {
+      const q = $('#place').value.trim(); if (!q) throw new Error('Bitte Ort oder PLZ eingeben');
+      say('Ort wird gesucht …'); const p = await place(q);
+      await runPlace(p, when);
+      saveLast({ mode, place: q });
+    } else {
+      const qs = [$('#from').value, ...[...document.querySelectorAll('.viaIn')].map(i => i.value), $('#to').value].map(s => s.trim()).filter(Boolean);
+      if (qs.length < 2) throw new Error('Bitte Start und Ziel eingeben');
+      say('Orte werden gesucht …'); const pts = [];
+      for (const q of qs) { pts.push(await place(q)); await new Promise(r => setTimeout(r, 1100)); } // Nominatim: max. 1 Anfrage/s
+      await runRoute(pts, when);
+      saveLast({ mode, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
+    }
+  } catch (err) { console.error(err); say(err.message || String(err), true); }
+  finally { btn.disabled = false; }
+});
+
+function ctx(when) {
+  return { date: when, now: new Date(), filters: { current: S.car.current, minKw: S.car.current === 'ac' ? 0 : S.car.minKw, ccsOnly: true }, research: [...shipped.filter(s => !loadResearch().some(r => r.id === s.id)), ...loadResearch()], profile: S.profile, fxRates: S.fx };
+}
+
+function candidate(st, c, detourKm, extra = {}) {
+  const o = offersFor(st, c);
+  if (!o.groups.length) return null;
+  const cur = o.groups.some(g => g.cur === 'dc') && S.car.current !== 'ac' ? 'dc' : 'ac';
+  const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
+  const cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
+  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, ...extra };
+}
+
+async function runPlace(p, when) {
+  say(`Ladestationen um ${p.short} werden geladen …`);
+  const c = ctx(when);
+  const { stations, sources } = await loadStations({ center: p, radiusKm: S.car.radiusKm, ocmKey: S.ocmKey, current: S.car.current });
+  let cands = stations.map(st => ({ st, d: haversine(p, st) })).filter(x => x.d <= S.car.radiusKm && x.st.operational !== false)
+    .map(x => candidate(x.st, c, 2 * x.d * 1.3, { dist: x.d })).filter(Boolean);
+  // echte Straßen-Mehrwege für die aussichtsreichsten Kandidaten
+  say(`${cands.length} passende Stationen · Straßenentfernungen werden berechnet …`);
+  const top = [...cands].sort((a, b) => (a.cost?.total ?? 1e9) - (b.cost?.total ?? 1e9) || a.dist - b.dist).slice(0, 90);
+  const rd = await roadDistances(p, top.map(x => x.st));
+  top.forEach((x, i) => { if (rd[i] != null) { x.roadKm = rd[i]; Object.assign(x, candidate(x.st, c, 2 * rd[i], { dist: x.dist, roadKm: rd[i] })); x.detourExact = true; } });
+  const trip = tripModel(S.car, 0);
+  finish({ mode: 'place', where: p, when, cands, sources, trip, routeKm: null });
+}
+
+async function runRoute(pts, when) {
+  say('Route wird berechnet …');
+  const r = await route(pts);
+  const prof = routeProfile(r.coords);
+  say(`Route ${Math.round(r.km)} km · Ladestationen entlang der gesamten Strecke werden geladen …`);
+  const c = ctx(when);
+  const corridor = S.corridorKm;
+  const { stations, sources } = await loadStations({ profile: prof, corridorKm: corridor, ocmKey: S.ocmKey, current: S.car.current });
+  let cands = [];
+  for (const st of stations) {
+    if (st.operational === false) continue;
+    const n = nearestOnRoute(prof, st);
+    if (n.d > corridor) continue;
+    const cd = candidate(st, c, 2 * n.d * 1.3, { kmAlong: n.km, offRoute: n.d, rp: { lat: n.lat, lon: n.lon } });
+    if (cd) cands.push(cd);
+  }
+  // je 30-km-Abschnitt die 4 günstigsten + alle ohne Preis bleiben gelistet; echte Umwege für die Auswahl
+  say(`${cands.length} Stationen im Korridor · Umwege werden berechnet …`);
+  const seg = new Map();
+  for (const x of cands.filter(x => x.cost)) { const k = Math.floor(x.kmAlong / 30); (seg.get(k) || seg.set(k, []).get(k)).push(x); }
+  const sel = [...seg.values()].flatMap(l => l.sort((a, b) => a.cost.total - b.cost.total).slice(0, 4));
+  const dt = await detours(sel.map(x => ({ from: x.rp, to: x.st })));
+  sel.forEach((x, i) => { if (dt[i] != null) { Object.assign(x, candidate(x.st, c, dt[i], { kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; } });
+  const trip = tripModel(S.car, r.km);
+  if (trip) {
+    for (const x of cands) {
+      const soc = socAtKm(S.car, x.kmAlong + (x.detourKm || 0) / 2);
+      x.socArrive = soc;
+      x.reachable = soc >= 5;
+      const afterKWh = Math.min(S.car.capacityKWh, S.car.capacityKWh * soc / 100 + S.car.energyKWh);
+      x.arriveDestPct = (afterKWh - (r.km - x.kmAlong + (x.detourKm || 0) / 2) * trip.cons) / S.car.capacityKWh * 100;
+      x.enough = x.arriveDestPct >= S.car.reservePct;
+    }
+  }
+  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof });
+}
+
+// ---------- Darstellung ----------
+function finish(res) {
+  const pool = res.trip && res.mode === 'route' && !res.trip.noStop ? res.cands.filter(c => c.enough !== false) : res.cands;
+  res.recs = recommend(pool, { mode: res.mode, routeKm: res.routeKm, car: S.car });
+  last = res;
+  renderVerdict(res); renderRecs(res); renderAll(res); renderMap(res); renderSources(res);
+  if (!res._rerun) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  res._rerun = true;
+  const priced = res.cands.filter(c => c.offer).length;
+  say(`${res.cands.length} Stationen · ${priced} mit aktuellem Preis · ${res.recs.length} Empfehlungen · berechnet ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`);
+}
+
+function renderVerdict(res) {
+  const v = $('#verdict'); v.hidden = false; v.className = '';
+  const t = res.trip;
+  const pct = x => `${Math.round(x)} %`;
+  if (res.mode === 'route') {
+    const head = `${Math.round(res.routeKm)} km · ca. ${Math.floor(res.routeMin / 60)} h ${Math.round(res.routeMin % 60)} min Fahrzeit`;
+    if (!t) v.innerHTML = `<b>${esc(head)}</b>Ohne Akkustand keine Reichweitenaussage – Empfehlungen als Szenario für ${S.car.energyKWh} kWh. Akkustand unter „Filter &amp; Fahrzeug“ eintragen.`;
+    else if (t.noStop) v.innerHTML = `<b>Kein Ladestopp nötig</b>${esc(head)}. Szenario: Ankunft mit ≈ ${pct(t.arrivePct)} (Reserve ${S.car.reservePct} %, ${eur(t.cons * 100, 1)} kWh/100 km${S.car.tempC != null ? ', ' + S.car.tempC + ' °C' : ''}). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel.`;
+    else { v.className = 'warn'; v.innerHTML = `<b>Ladestopp nötig</b>${esc(head)}. Szenario: ohne Laden Ankunft mit ≈ ${pct(t.arrivePct)}; mindestens ${eur(t.chargeNeeded, 0)} kWh nachladen für ${S.car.reservePct} % Reserve. Empfehlungen sind auf Stopps begrenzt, die mit ${S.car.energyKWh} kWh das Ziel mit Reserve erreichen.`; }
+  } else {
+    const n = res.cands.length;
+    v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${S.car.current === 'ac' ? 'AC' : S.car.current === 'dc' ? 'DC ≥ ' + S.car.minKw + ' kW' : 'alle'}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
+    if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
+  }
+}
+
+function navLinks(c, res) {
+  const { lat, lon } = c.st;
+  const apple = `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d`;
+  let google = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`;
+  if (res.mode === 'route') { const a = res.pts[0], b = res.pts[res.pts.length - 1]; google = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&waypoints=${lat},${lon}&travelmode=driving`; }
+  return `<a class="nav" href="${apple}" target="_blank" rel="noopener">Apple Karten</a><a class="nav" href="${google}" target="_blank" rel="noopener">Google Maps${res.mode === 'route' ? ' (Route über Lader)' : ''}</a>`;
+}
+
+function offerLine(o) {
+  const val = o.energy == null ? (o.freeText ? `„${esc(o.freeText)}“` : 'kein Preis') : `${eur(o.energy)}${o.energyHi ? '–' + eur(o.energyHi) : ''} €/kWh${o.currency && o.currency !== 'EUR' ? ` (${eur(o.energyOrig)} ${esc(o.currency)})` : ''}`;
+  const fees = [o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
+  const when = o.updated ? `Tarif gemeldet ${new Date(o.updated).toLocaleDateString('de-DE')}` : '';
+  const fetched = o.fetched ? `abgerufen ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
+  const next = o.next ? ` · ab ${o.next.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}: ${o.next.energy == null ? 'kein Preis' : eur(o.next.energy) + ' €/kWh'}` : '';
+  return `<li>${badge(o.status)} <b>${esc(o.label)}</b>: ${val}${fees ? ' ' + fees : ''}${next}<br>
+    <span class="src">Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
+    ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
+}
+
+function histFor(c) {
+  if (c.st.isTesla && haversine(c.st, { lat: 49.494, lon: 10.994 }) < 3) return `<li>${badge(STATUS.OLD)} <b>Historisch:</b> ${eur(HISTORIC[0].energy)} €/kWh Tesla-Fahrertarif Fürth – kein aktuelles Angebot.</li>`;
+  return '';
+}
+
+function card(r, i, res) {
+  const c = r.c, o = c.offer, k = c.cost;
+  const kw = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW ${c.cur.toUpperCase()}` : c.cur.toUpperCase();
+  const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourExact ? '' : ' (geschätzt)'}` : '–';
+  const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
+  const soc = c.socArrive != null ? `<div><span>Akku an Station / am Ziel</span>≈ ${Math.round(c.socArrive)} % / ${Math.round(c.arriveDestPct)} %</div>` : '';
+  return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">
+    <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
+    <h3>${esc(c.st.op || c.st.name)}</h3><div class="addr">${esc(c.st.addr)}</div>
+    <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${S.car.energyKWh} kWh nutzbar</span></div>
+    <p class="why">${esc(r.why)}</p>
+    <div class="facts">
+      <div><span>Tarif</span>${esc(o.label)}</div>
+      <div><span>Zahlung</span>${esc(o.payText)}</div>
+      <div><span>Leistung · Punkte</span>${esc(kw)} · ${c.points}</div>
+      <div><span>Lage</span>${esc(pos)}</div>
+      <div><span>Mehrweg (hin+zurück)</span>${detour} = ${eur(k.detourKWh, 1)} kWh</div>
+      <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min</div>
+      <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}</div>
+      <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
+      ${soc}
+    </div>
+    <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(offerLine).join('')}${histFor(c)}</ul></details>
+    <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button></div>
+  </article>`;
+}
+
+function renderRecs(res) {
+  $('#recs').innerHTML = res.recs.map((r, i) => card(r, i, res)).join('');
+}
+
+function stLine(c, res) {
+  const o = c.offer;
+  const best = c.offers.find(x => x.energy != null);
+  const price = o ? `${eur(o.energyHi ?? o.energy)} €` : best ? `${eur(best.energy)} € ${best.status === STATUS.OLD ? '(veraltet)' : ''}` : 'Preis unbekannt';
+  const st = o ? o.status : best ? best.status : STATUS.UNK;
+  const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;
+  return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(c.st.op || c.st.name)}</span><span>${price} ${badge(st)}</span></div>
+    <div class="l2">${esc(c.st.addr)} · ${Math.round(c.st.maxKw || 0)} kW · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
+}
+
+function renderAll(res) {
+  const list = [...res.cands].sort((a, b) => (a.cost?.total ?? 1e9) - (b.cost?.total ?? 1e9) || (a.kmAlong ?? a.dist) - (b.kmAlong ?? b.dist));
+  $('#allWrap').hidden = !list.length;
+  $('#allSum').textContent = `Alle ${list.length} Stationen (nach Gesamtkosten)`;
+  $('#all').innerHTML = list.slice(0, 300).map(c => stLine(c, res)).join('');
+}
+
+function renderMap(res) {
+  layer.clearLayers(); markers.clear();
+  const recIds = new Map(res.recs.map((r, i) => [r.c.st.id, i + 1]));
+  const bounds = [];
+  if (res.coords) { const ll = res.coords.map(([lo, la]) => [la, lo]); L.polyline(ll, { color: '#0b5d63', weight: 5, opacity: .8 }).addTo(layer); bounds.push(...ll); }
+  if (res.where) { L.circle([res.where.lat, res.where.lon], { radius: S.car.radiusKm * 1000, color: '#0b5d63', weight: 1, fillOpacity: .03 }).addTo(layer); bounds.push([res.where.lat, res.where.lon]); }
+  for (const c of res.cands) {
+    const o = c.offer; const n = recIds.get(c.st.id);
+    const txt = n ? `${n} · ${o ? eur(o.energyHi ?? o.energy) : '?'}` : o ? eur(o.energyHi ?? o.energy) : '?';
+    const cls = n ? 'rec' : PM[o ? o.status : STATUS.UNK];
+    const icon = L.divIcon({ className: '', html: `<div class="pm ${cls}">${esc(txt)}</div>`, iconSize: null });
+    const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op }).addTo(layer);
+    m.bindPopup(`<b>${esc(c.st.op)}</b><br>${esc(c.st.addr)}<br>${o ? eur(o.energyHi ?? o.energy) + ' €/kWh ' + esc(o.status) : 'Preis unbekannt'}`);
+    m.on('click', () => select(c.st.id, false));
+    markers.set(c.st.id, m);
+    if (!res.coords && n) bounds.push([c.st.lat, c.st.lon]);
+  }
+  if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+  setTimeout(() => map.invalidateSize(), 50);
+}
+
+function select(id, fromList) {
+  document.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
+  const el = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
+  if (el) { el.classList.add('sel'); if (!fromList) { if (el.closest('#allWrap')) $('#allWrap').open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+  const m = markers.get(id);
+  if (m) { m.getElement()?.querySelector('.pm')?.classList.add('sel'); if (fromList) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); $('#map').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+}
+document.addEventListener('click', e => {
+  const pb = e.target.closest('[data-price]'); if (pb) { openPrice(pb.dataset.price); return; }
+  if (e.target.closest('a,button,summary,details .offers')) return;
+  const it = e.target.closest('.rec,.st'); if (it) select(it.dataset.id, true);
+});
+
+function renderSources(res) {
+  $('#srcList').innerHTML = res.sources.map(s => `<li>${s.ok ? '✓' : '✗'} <b>${esc(s.name)}</b>: ${esc(s.info)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Info</a>` : ''}</li>`).join('') +
+    `<li>Recherche-/Eigene Preise: ${ctx(new Date()).research.length} Einträge (siehe „Preise recherchieren“)</li>`;
+}
+
+// ---------- Preis erfassen ----------
+let priceSt = null;
+function openPrice(id) {
+  const c = last?.cands.find(x => x.st.id === id); if (!c) return;
+  priceSt = c.st;
+  $('#pTitle').textContent = `Preis erfassen: ${c.st.op || c.st.name}`;
+  $('#pSub').textContent = `${c.st.addr} · gespeichert mit lokaler Uhrzeit, 30 Tage als BESTÄTIGT gültig.`;
+  $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card';
+  $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR';
+  $('#dlgPrice').showModal();
+}
+$('#dlgPrice').addEventListener('close', () => {
+  if ($('#dlgPrice').returnValue !== 'save' || !priceSt) return;
+  const v = Number($('#pVal').value.replace(',', '.'));
+  const from = $('#pFrom').value, to = $('#pTo').value;
+  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null });
+  if (!r.ok) { say(r.error, true); return; }
+  renderResearch(); rerun();
+});
+
+function rerun() {
+  if (!last) return;
+  const c = ctx(last.when);
+  if (last.mode === 'place') last.cands = last.cands.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { dist: x.dist, roadKm: x.roadKm })));
+  else last.cands = last.cands.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })));
+  if (last.mode === 'route' && last.trip) {
+    for (const x of last.cands) { const soc = socAtKm(S.car, x.kmAlong + (x.detourKm || 0) / 2); x.socArrive = soc; x.reachable = soc >= 5; const after = Math.min(S.car.capacityKWh, S.car.capacityKWh * soc / 100 + S.car.energyKWh); x.arriveDestPct = (after - (last.routeKm - x.kmAlong + (x.detourKm || 0) / 2) * last.trip.cons) / S.car.capacityKWh * 100; x.enough = x.arriveDestPct >= S.car.reservePct; }
+  }
+  finish(last);
+}
+
+// ---------- Recherche ----------
+$('#mkPrompt').onclick = () => {
+  if (!last) { $('#importMsg').textContent = 'Zuerst eine Suche ausführen.'; return; }
+  const m = new Map();
+  for (const c of last.cands) {
+    if (c.offer && c.offer.status === STATUS.OK) continue;
+    const k = `${c.st.op}|${c.st.cc}`; if (!c.st.op) continue;
+    const g = m.get(k) || { op: c.st.op, cc: c.st.cc, cur: c.cur, kw: Math.round(c.st.maxKw || 0), addr: c.st.addr, n: 0 }; g.n++; m.set(k, g);
+  }
+  const ops = [...m.values()].sort((a, b) => b.n - a.n).slice(0, 12);
+  const where = last.mode === 'place' ? last.where.short : `Strecke ${last.pts.map(p => p.short).join(' → ')}`;
+  $('#prompt').value = ops.length ? researchPrompt({ place: where, operators: ops, date: localISO() }) : 'Alle Stationen haben bereits einen bestätigten Preis.';
+  $('#prompt').hidden = false; $('#copyPrompt').hidden = false;
+};
+$('#copyPrompt').onclick = async () => { try { await navigator.clipboard.writeText($('#prompt').value); $('#importMsg').textContent = 'Prompt kopiert.'; } catch { $('#prompt').select(); $('#importMsg').textContent = 'Bitte manuell kopieren (markiert).'; } };
+$('#importBtn').onclick = () => {
+  const r = importResearch($('#answer').value, 'ai');
+  $('#importMsg').textContent = `${r.added || 0} neu, ${r.replaced || 0} aktualisiert${r.errors.length ? ' · abgelehnt: ' + r.errors.join(' | ') : ''}`;
+  if (r.added || r.replaced) { $('#answer').value = ''; renderResearch(); rerun(); }
+};
+function renderResearch() {
+  const now = new Date();
+  const all = [...shipped.map(e => ({ ...e, _sh: true })), ...loadResearch()];
+  $('#researchList').innerHTML = all.map(e => {
+    const st = e.historic ? STATUS.OLD : (now - new Date(e.checked)) / 864e5 > (e.maxAgeDays || 30) ? STATUS.OLD : e.confidence === 'bestaetigt' ? STATUS.OK : STATUS.HINT;
+    return `<li><span>${badge(st)} <b>${esc(e.stationName || e.operator)}</b> ${esc(e.country || '')} ${esc((e.current || '').toUpperCase())} · ${e.upTo ? 'bis zu ' : ''}${eur(e.energy)} ${esc(e.currency)}/kWh · ${esc(e.kind || 'adhoc')}${e.window ? ' · ' + esc(e.window.from + '–' + e.window.to) : ''}<br><span class="small">${e.origin === 'user' ? 'eigene Erfassung' : e._sh ? 'mitgeliefert' : 'KI-Import'} · geprüft ${esc(new Date(e.checked).toLocaleString('de-DE'))}${e.source?.url ? ` · <a href="${esc(e.source.url)}" target="_blank" rel="noopener">Quelle</a>` : ''}</span></span>${e._sh ? '' : `<button type="button" data-del="${esc(e.id)}">Löschen</button>`}</li>`;
+  }).join('') || '<li>Noch keine Einträge.</li>';
+}
+$('#researchList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { removeResearch(b.dataset.del); renderResearch(); rerun(); } });
+
+// ---------- Einstellungen ----------
+const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
+$('#btnSettings').onclick = () => {
+  $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
+  $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
+  $('#sPay').innerHTML = PAYS.map(([k, l]) => `<label><input type="checkbox" data-pay="${k}" ${S.profile[k] ? 'checked' : ''}>${l}</label>`).join('');
+  $('#sHist').innerHTML = HISTORIC.map(h => `<li>${badge(STATUS.OLD)} ${esc(h.label)}: ${eur(h.energy)} €/kWh – ${esc(h.note)}</li>`).join('');
+  $('#dlgSettings').showModal();
+};
+$('#dlgSettings').addEventListener('close', () => {
+  if ($('#dlgSettings').returnValue !== 'save') return;
+  const n = id => Number($(id).value.replace(',', '.'));
+  Object.assign(S.car, { capacityKWh: n('#sCap') || 57.5, dcMaxKw: n('#sDc') || 170, acMaxKw: n('#sAc') || 11, lossPct: n('#sLoss') || 0, precondKWh: n('#sPre') || 0 });
+  S.ocmKey = $('#sOcm').value.trim();
+  S.fx = Object.fromEntries($('#sFx').value.split(/[;,\n]/).map(s => s.split('=').map(x => x.trim())).filter(([k, v]) => /^[A-Z]{3}$/i.test(k) && +v > 0).map(([k, v]) => [k.toUpperCase(), +v]));
+  document.querySelectorAll('[data-pay]').forEach(i => { S.profile[i.dataset.pay] = i.checked; });
+  saveSettings(S); rerun();
+});
+$('#exportBtn').onclick = async () => { const t = exportAll(); $('#backup').value = t; try { await navigator.clipboard.writeText(t); } catch { } };
+$('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = loadSettings(); fillForm(); renderResearch(); say('Sicherung eingespielt.'); } catch (e) { say(e.message, true); } };
+
+// ---------- Start ----------
+(async () => {
+  fillForm();
+  try { shipped = (await (await fetch('data/research/tariffs.json', { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
+  renderResearch();
+  const l = loadLast();
+  if (l?.mode === 'route') { setMode('route'); $('#from').value = l.from || ''; $('#to').value = l.to || ''; (l.vias || []).forEach(addVia); }
+  else if (l?.place) $('#place').value = l.place;
+  if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+})();
