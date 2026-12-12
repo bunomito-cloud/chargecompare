@@ -1,26 +1,26 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 14:33:54 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 15:03:50 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
-Unit-Tests der Logik: **13 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
+Unit-Tests der Logik: **14 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
 ## 1. Ortssuchen (15 km, DC ≥ 50 kW, 40 kWh)
 
 | Fall | Ort (geocodiert) | Stationen | mit aktuellem Preis | Status | Empfehlungen | Quellen OK | Dauer |
 |---|---|---|---|---|---|---|---|
 | ort-Nürnberg | Nürnberg · DE | 148 | 144 | BESTÄTIGT 117, HINWEIS 27, UNBEKANNT 2, VERALTET 2 | 5 | 4/4 | 2s |
-| ort-Fürth | Fürth · DE | 143 | 135 | BESTÄTIGT 112, HINWEIS 23, UNBEKANNT 5, VERALTET 3 | 4 | 4/4 | 5s |
+| ort-Fürth | Fürth · DE | 143 | 135 | BESTÄTIGT 112, HINWEIS 23, UNBEKANNT 5, VERALTET 3 | 4 | 4/4 | 3s |
 | ort-Bamberg | Bamberg · DE | 52 | 51 | BESTÄTIGT 45, HINWEIS 6, UNBEKANNT 1 | 3 | 4/4 | 3s |
-| ort-Schweinfurt | Schweinfurt · DE | 59 | 58 | UNBEKANNT 1, BESTÄTIGT 50, HINWEIS 8 | 3 | 4/4 | 5s |
+| ort-Schweinfurt | Schweinfurt · DE | 59 | 58 | UNBEKANNT 1, BESTÄTIGT 50, HINWEIS 8 | 3 | 4/4 | 3s |
 | ort-München | München · DE | 270 | 259 | BESTÄTIGT 228, HINWEIS 31, VERALTET 5, UNBEKANNT 6 | 4 | 4/4 | 3s |
 | ort-Karlsruhe | Karlsruhe · DE | 139 | 136 | BESTÄTIGT 110, HINWEIS 26, VERALTET 2, UNBEKANNT 1 | 4 | 4/4 | 5s |
-| ort-Husum | Husum · 25813 · DE | 21 | 15 | BESTÄTIGT 14, HINWEIS 1, VERALTET 3, UNBEKANNT 3 | 4 | 4/4 | 4s |
+| ort-Husum | Husum · 25813 · DE | 21 | 15 | BESTÄTIGT 14, HINWEIS 1, VERALTET 3, UNBEKANNT 3 | 4 | 4/4 | 3s |
 | ort-37073 | Göttingen · 37073 · DE | 46 | 42 | UNBEKANNT 2, VERALTET 2, BESTÄTIGT 36, HINWEIS 6 | 3 | 4/4 | 3s |
 | ort-Wien | Wien · AT | 14 | 4 | UNBEKANNT 7, VERALTET 3, BESTÄTIGT 4 | 4 | 4/4 | 3s |
-| ort-Innsbruck | Innsbruck · AT | 13 | 2 | BESTÄTIGT 2, UNBEKANNT 11 | 2 | 4/4 | 4s |
+| ort-Innsbruck | Innsbruck · AT | 13 | 2 | BESTÄTIGT 2, UNBEKANNT 11 | 2 | 4/4 | 3s |
 | ort-Bozen | Bozen · 39100 · IT | 21 | 1 | VERALTET 17, UNBEKANNT 3, BESTÄTIGT 1 | 1 | 4/4 | 3s |
 | ort-Amsterdam | Amsterdam · NL | 104 | 80 | UNBEKANNT 6, BESTÄTIGT 28, HINWEIS 52, VERALTET 18 | 4 | 4/4 | 3s |
-| ort-Zagreb | Stadt Zagreb · HR | 20 | 2 | UNBEKANNT 17, VERALTET 1, HINWEIS 1, BESTÄTIGT 1 | 2 | 4/4 | 3s |
+| ort-Zagreb | Stadt Zagreb · HR | 20 | 2 | UNBEKANNT 17, VERALTET 1, HINWEIS 1, BESTÄTIGT 1 | 2 | 4/4 | 4s |
 | ort-Madrid | Madrid · ES | 399 | 40 | HINWEIS 36, VERALTET 336, BESTÄTIGT 4, UNBEKANNT 23 | 5 | 4/4 | 3s |
 | ac-Fürth | Fürth · DE | 195 | 188 | BESTÄTIGT 185, HINWEIS 3, UNBEKANNT 4, VERALTET 3 | 3 | 4/4 | 5s |
 | nacht-Fürth-0200 | Fürth · DE | 143 | 135 | BESTÄTIGT 112, HINWEIS 23, UNBEKANNT 5, VERALTET 3 | 3 | 4/4 | 4s |
@@ -149,11 +149,11 @@ Unit-Tests der Logik: **13 bestanden, 0 fehlgeschlagen** (`node --test tests/cor
 - Alternative zu Stopp 1 (±60 km): Tesla, Inc. (DE), Siebenecken 1, 85276 Pfaffenhofen an der Ilm – km 123 – **0,30 €/kWh** BESTÄTIGT · Tesla-Fahrertarif · ≈ 12,40 € für 40 kWh · Umweg 8,30 km · Zahlung: Tesla-Konto (automatisch am Supercharger)
 - Ersatzlader für Stopp 1: Charge Construct GmbH (DE), Blütenstraße 20, 85748 Garching bei München – km 155 – **0,94 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 37,80 € für 40 kWh · Umweg 1,30 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 
-**strecke-Nürnberg-Venedig-Brenner** – 4 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 123 (29 kWh), km 270 (29 kWh), km 451 (35 kWh), km 675 (8 kWh) · Ladekosten gesamt ≈ 41,74 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.
+**strecke-Nürnberg-Venedig-Brenner** – 4 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 123 (29 kWh), km 270 (29 kWh), km 406 (30 kWh), km 533 (19 kWh) · Ladekosten gesamt ≈ 42,04 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.
 
 - Ladestopp 1 von 4: Tesla, Inc. (DE), Siebenecken 1, 85276 Pfaffenhofen an der Ilm – km 123 – **0,30 €/kWh** BESTÄTIGT · Tesla-Fahrertarif · ≈ 9,07 € für 29 kWh · Umweg 8,30 km · Zahlung: Tesla-Konto (automatisch am Supercharger)
 - Ladestopp 2 von 4: Tesla (Tesla-only charging) (AT), Schönwörthstraße, 6336 Langkampfen – km 270 – **0,36 €/kWh** BESTÄTIGT · Tesla-Fahrertarif · ≈ 10,81 € für 29 kWh · Umweg 13,90 km · Zahlung: Tesla-Konto (automatisch am Supercharger)
-- Ladestopp 3 von 4: Tesla (including non-tesla) (IT), Via Galileo Galilei - Galileo-Galilei-Straße, 39100 BolBolzano  – km 451 – **0,47 €/kWh** BESTÄTIGT · Tesla-Fahrertarif · ≈ 17,11 € für 35 kWh · Umweg 10,70 km · Zahlung: Tesla-Konto (automatisch am Supercharger)
+- Ladestopp 3 von 4: Tesla (including non-tesla) (IT), Via Forch 2, 39040 Varna – km 406 – **0,43 €/kWh** BESTÄTIGT · Tesla-Fahrertarif · ≈ 13,39 € für 30 kWh · Umweg 41,70 km · Zahlung: Tesla-Konto (automatisch am Supercharger)
 - Alternative zu Stopp 1 (±60 km): Fraunhofer-München (ZV) (DE), Lichtenbergstraße 11, 85748 Garching bei München – km 152 – **0,26 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 11,91 € für 40 kWh · Umweg 14,70 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 - Ersatzlader für Stopp 1: Allego (DE), Robert-Koch-Straße 1, 85301 Schweitenkirchen – km 124 – **0,76 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 31,70 € für 40 kWh · Umweg 0,70 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 
@@ -187,7 +187,7 @@ Browser vollständig geschlossen und mit demselben Profil neu gestartet: Einstel
 ## 6. Datenaktualisierung
 
 - AFIR-Feed (Ladekrone/Mobilithek): Stand bei Machbarkeitsprüfung 2026-12-11T16:45Z → bei Abnahme OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50. App lädt Metadaten max. 15 min aus dem Speicher, neuer Datenstand verwirft Kachel-Cache.
-- NL (NDW): Pipeline erneut ausgeführt, neuer Stand OK NDW Open Data (NL): 391 DC-Stationen, Stand 12.12.2026, 14:26:43. In Produktion täglich per GitHub Action (`.github/workflows/pages.yml`).
+- NL (NDW): Pipeline erneut ausgeführt, neuer Stand OK NDW Open Data (NL): 391 DC-Stationen, Stand 12.12.2026, 14:58:07. In Produktion täglich per GitHub Action (`.github/workflows/pages.yml`).
 - OCM: Live-Abfrage bei jeder Suche (Zeitstempel in „Quellen & Datenstand“).
 
 ## 7. Screenshots (iPhone 13)
@@ -196,8 +196,7 @@ Browser vollständig geschlossen und mit demselben Profil neu gestartet: Einstel
 
 ## 8. Konsolenfehler
 
-- ort-Innsbruck: [reqfail] https://tile.openstreetmap.org/10/559/355.png net::ERR_ABORTED · [reqfail] https://tile.openstreetmap.org/10/557/354.png net::ERR_ABORTED
-- strecke-Nürnberg-München-40: [reqfail] https://tile.openstreetmap.org/11/1089/705.png net::ERR_ABORTED · [reqfail] https://tile.openstreetmap.org/11/1087/705.png net::ERR_ABORTED · [reqfail] https://tile.openstreetmap.org/11/1089/704.png net::ERR_ABORTED
+Keine Seiten- oder Konsolenfehler in allen Fällen.
 
 
 ## 9. Bewertung gegen die Anforderungen
