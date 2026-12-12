@@ -5,11 +5,11 @@
    "OK Karte zeigt Infrastruktur-Zeile: „Infrastruktur ≤ 500 m (OpenStreetMap) ☕🍽🛒“",
    "OK alle Einträge ≤ 500 m (max 497 m)",
    "OK Symbole in der Stationsliste: 140",
-   "FEHLER Quelle & Datenstand: undefined",
+   "OK Quelle & Datenstand: ✓ Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50 · Info✓ NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50 · Info✓ Open Charge Map: 22 Stationen (Live-Abfrage 22:03:55) · Info✓ Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · InfoRecherche-/Eigene Preise: 7 Einträge (siehe „Preise recherchieren“)✓ Infrastruktur (OpenStreetMap via Geofabrik, ODbL): DE Stand 11.12.2026, AT Stand 11.12.2026, IT Stand 11.12.2026, NL Stand 11.12.2026 · aufbereitet 12.12.2026 · wöchentlich aktualisiert · außerhalb von DE/AT/IT/NL keine Daten",
    "OK Günstigste Option: Tesla, Inc. – 11 Einträge [s,c,r] · Öffnungszeiten bekannt 9, unbekannt 2 · s TEDi 67 m geschlossen · öffnet Mo 09:00 | s dm 105 m geschlossen · öffnet Mo 08:00 | c Der Beck 131 m geschlossen · öffnet Mo 07:00 | s Netto Marken-Discount 134 m geschlossen · öffnet Mo 07:00",
    "OK Später günstiger: Tesla, Inc. – 7 Einträge [s,r,c] · Öffnungszeiten bekannt 5, unbekannt 2 · s Lidl 58 m geschlossen · öffnet Mo 07:00 | r Cosiana 72 m geschlossen · öffnet So 12:00 | c Der Beck 90 m geschlossen · öffnet So 07:30 | r Ricchi e Poveri 159 m geschlossen · öffnet So 17:00",
    "OK Fremdanbieter ohne App/Registrierung: ALDI SE & Co. KG Adelsdorf – 25 Einträge [s,r,d,c,g] · Öffnungszeiten bekannt 15, unbekannt 8 · s Aldi Süd 3 m geschlossen · öffnet Mo 08:00 | r Casa Mendoza 114 m Öffnungszeiten: Mo-Fr 17:30-23:00,Sa \"nach Vereinbarung\",Sa[1] \"Paella\" | r China Restaurant Phönix 130 m geöffnet bis 22:30 | s NORMA 149 m geschlossen · öffnet Mo 08:00",
-   "OK Popup:  ≤ 500 m: Öffnungszeiten zur Ankunft ≈ Sa., 21:58 | 🛒 TEDi Sonderpostenmarkt | 67 m Luftlinie · ca. 90 m Fußweg (geschätzt) · geschlossen · öffnet Mo 09:00 | 🛒 dm Drogerie | 105 m Luftlinie · ca. 140 m Fußweg (geschätzt) · geschlossen · öffnet Mo 08:00 | ☕ D"
+   "OK Popup:  ≤ 500 m: Öffnungszeiten zur Ankunft ≈ Sa., 22:08 | 🛒 TEDi Sonderpostenmarkt | 67 m Luftlinie · ca. 90 m Fußweg (geschätzt) · geschlossen · öffnet Mo 09:00 | 🛒 dm Drogerie | 105 m Luftlinie · ca. 140 m Fußweg (geschätzt) · geschlossen · öffnet Mo 08:00 | ☕ D"
   ],
   "I2 Umkreis": [
    "OK 100 m: Empfehlung 1 1 Einträge, max 96 m",
@@ -39,14 +39,14 @@
    "OK nach Neustart: 0 Kachel-Downloads, 8 aus dem Gerätespeicher"
   ],
   "I7 Orte": [
-   "OK Nürnberg Hauptbahnhof: 5 Empfehlungen · Empfehlung 1 (Tesla, Inc.): 15 Einträge [c,s,t,d,r] · c Rösner 82 m geschlossen · öffnet Mo 08:00 | s Norma 100 m geschlossen · öffnet Mo 07:00",
-   "OK Bamberg: 3 Empfehlungen · Empfehlung 1 (ALDI SE & Co. KG Adelsdorf): 10 Einträge [s,c,r,d] · s Orlen Express 44 m durchgehend geöffnet | s Aldi Süd 56 m geschlossen · öffnet Mo 08:00",
-   "OK Schweinfurt: 3 Empfehlungen · Empfehlung 1 (Tesla, Inc.): 5 Einträge [r,t,s] · r Burger King 105 m geöffnet bis 06:00 | t (ohne Namen) 112 m Öffnungszeiten unbekannt",
-   "OK Innsbruck: 2 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla)): 14 Einträge [d,s,c,r] · d Supercharger Hall in Tirol, Austria 64 m  | s T & G 88 m geschlossen · öffnet Mo 07:30",
-   "OK Bozen: 1 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla)): 26 Einträge [c,s,r,t,g] · c Loacker 35 m Öffnungszeiten unbekannt | s Twenty Shopping Center 35 m Öffnungszeiten unbekannt",
-   "OK Venezia Mestre: 2 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla)): 0 Einträge [] · ",
-   "OK 1012 AB Amsterdam: 5 Empfehlungen · Empfehlung 1 (Vattenfall InCharge): 8 Einträge [r,s,t] · r Sushi Daily 422 m Öffnungszeiten unbekannt | s Albert Heijn XL 422 m geschlossen · öffnet Mo 08:00",
-   "OK Madrid (nicht aufbereitet): 5 Empfehlungen, Infrastruktur als „keine Daten für dieses Gebiet“ gekennzeichnet"
+   "OK Nürnberg Hauptbahnhof: 5 Empfehlungen · Empfehlung 1 (Tesla, Inc., Wetterkreuz 7, 91058 Erlangen, 49.54436,11.02839): 15 Einträge [c,s,t,d,r] · c Rösner 82 m geschlossen · öffnet Mo 08:00 | s Norma 100 m geschlossen · öffnet Mo 07:00",
+   "OK Bamberg: 3 Empfehlungen · Empfehlung 1 (ALDI SE & Co. KG Adelsdorf, Münchner Ring 11, 96050 Bamberg, 49.88422,10.91506): 10 Einträge [s,c,r,d] · s Orlen Express 44 m durchgehend geöffnet | s Aldi Süd 56 m geschlossen · öffnet Mo 08:00",
+   "OK Schweinfurt: 3 Empfehlungen · Empfehlung 1 (Tesla, Inc., Straßburgstraße 3, 97424 Kreisfreie Stadt Schweinfurt, 50.02037,10.21516): 5 Einträge [r,t,s] · r Burger King 105 m geöffnet bis 06:00 | t (ohne Namen) 112 m Öffnungszeiten unbekannt",
+   "OK Innsbruck: 2 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla), Schlöglstraße, 6060 Stadt Hall in Tirol, 47.27314,11.47612): 14 Einträge [d,s,c,r] · d Supercharger Hall in Tirol, Austria 64 m  | s T & G 88 m geschlossen · öffnet Mo 07:30",
+   "OK Bozen: 1 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla), Via Galileo Galilei - Galileo-Galilei-Straße, 39100 BolBolzano , 46.48626,11.33653): 26 Einträge [c,s,r,t,g] · c Loacker 35 m Öffnungszeiten unbekannt | s Twenty Shopping Center 35 m Öffnungszeiten unbekannt",
+   "OK Venezia Mestre: 2 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla), 1 Via Bonfadini, 31021 Mogliano Veneto, 45.58472,12.28714): 0 Einträge [] · ",
+   "OK 1012 AB Amsterdam: 5 Empfehlungen · Empfehlung 1 (Vattenfall InCharge, Overdiemerweg 35, 1111 PP Diemen, 52.33865,5.02084): 8 Einträge [r,s,t] · r Sushi Daily 422 m Öffnungszeiten unbekannt | s Albert Heijn XL 422 m geschlossen · öffnet Mo 08:00",
+   "OK Madrid (nicht aufbereitet): 4 Empfehlungen, Infrastruktur als „keine Daten für dieses Gebiet“ gekennzeichnet"
   ],
   "I8 Route": [
    "OK Nürnberg→München, nur mit Toilette: 207 von 375 Stationen, 3 Empfehlungen, alle mit Toilette · Strategischer Ladestopp / Alternative zu Stopp 1 (±60 km) / Ersatzlader für Stopp 1"
@@ -55,7 +55,5 @@
    "OK keine JS-Fehler (0)"
   ]
  },
- "fails": [
-  "I1 Fürth: Quelle & Datenstand: undefined"
- ]
+ "fails": []
 }

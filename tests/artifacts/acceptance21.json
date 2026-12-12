@@ -6,7 +6,7 @@
   ]
  },
  "fuerth-02uhr": {
-  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:09",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 21:57",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -27,9 +27,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 20:09:23)",
-    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 21:57:42)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -82,6 +82,23 @@
      "detourKm": 11.6,
      "kw": 150,
      "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
+    },
+    {
+     "label": "Komfortstopp (Toilette & Verpflegung)",
+     "op": "Tesla, Inc.",
+     "addr": "Wetterkreuz 7, 91058 Erlangen",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.43,
+     "energyKWh": 40,
+     "detourKm": 29.3,
+     "kw": 250,
+     "why": "Im Umkreis von 500 m: Toilette 167 m · Autohof Tennenlohe 119 m (geöffnet). Mehrkosten ≈ 7,40 € gegenüber der günstigsten Option (Tesla, Inc., 10,03 €) für 40 kWh."
     }
    ]
   },
@@ -138,7 +155,7 @@
   ]
  },
  "fuerth-06uhr": {
-  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:09",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 21:57",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -159,9 +176,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 20:09:29)",
-    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 21:57:47)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -214,6 +231,23 @@
      "detourKm": 11.6,
      "kw": 150,
      "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
+    },
+    {
+     "label": "Komfortstopp (Toilette & Verpflegung)",
+     "op": "Tesla, Inc.",
+     "addr": "Wetterkreuz 7, 91058 Erlangen",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.43,
+     "energyKWh": 40,
+     "detourKm": 29.3,
+     "kw": 250,
+     "why": "Im Umkreis von 500 m: Toilette 167 m · Autohof Tennenlohe 119 m (geöffnet). Mehrkosten ≈ 5,31 € gegenüber der günstigsten Option (Tesla, Inc., 12,12 €) für 40 kWh."
     }
    ]
   },
@@ -270,7 +304,7 @@
   ]
  },
  "fuerth-12uhr": {
-  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 20:09",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 21:57",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -291,9 +325,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 20:09:34)",
-    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 21:57:51)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -311,7 +345,7 @@
      "energyKWh": 40,
      "detourKm": 29.3,
      "kw": 250,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 167 m · Rösner 82 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Bequemste Option",
@@ -419,7 +453,7 @@
   ]
  },
  "fuerth-21uhr": {
-  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:09",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 21:57",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -440,9 +474,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 20:09:39)",
-    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 21:57:55)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -495,6 +529,23 @@
      "detourKm": 11.6,
      "kw": 150,
      "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
+    },
+    {
+     "label": "Komfortstopp (Toilette & Verpflegung)",
+     "op": "Tesla, Inc.",
+     "addr": "Wetterkreuz 7, 91058 Erlangen",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.43,
+     "energyKWh": 40,
+     "detourKm": 29.3,
+     "kw": 250,
+     "why": "Im Umkreis von 500 m: Toilette 167 m · Autohof Tennenlohe 119 m (geöffnet). Mehrkosten ≈ 0,29 € gegenüber der günstigsten Option (Tesla, Inc., 17,13 €) für 40 kWh."
     }
    ]
   },
@@ -551,7 +602,7 @@
   ]
  },
  "ort-Erlangen": {
-  "status": "108 Stationen · 101 mit aktuellem Preis · 4 Empfehlungen · berechnet 20:09",
+  "status": "108 Stationen · 101 mit aktuellem Preis · 4 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "Erlangen · DE",
@@ -572,9 +623,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 15 Stationen (Live-Abfrage 20:09:44)",
-    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 15 Stationen (Live-Abfrage 21:58:00)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -592,7 +643,7 @@
      "energyKWh": 40,
      "detourKm": 16.9,
      "kw": 250,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 167 m · Rösner 82 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Später günstiger",
@@ -729,7 +780,7 @@
   }
  },
  "ort-Bamberg": {
-  "status": "52 Stationen · 51 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:09",
+  "status": "52 Stationen · 51 mit aktuellem Preis · 3 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "Bamberg · DE",
@@ -749,9 +800,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 458 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 7 Stationen (Live-Abfrage 20:09:48)",
-    "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 7 Stationen (Live-Abfrage 21:58:04)",
+    "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -803,7 +854,7 @@
      "energyKWh": 40,
      "detourKm": 9.3,
      "kw": 60,
-     "why": "Anderer Betreiber, 4,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "why": "Anderer Betreiber, 4,2 km von der Hauptempfehlung – falls dort belegt/defekt. Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 461 m · TK Maxx 28 m (geöffnet). Mehrkosten ≈ 3,51 € gegenüber der günstigsten Option (ALDI SE &amp; Co. KG Adelsdorf, 19,30 €) für 40 kWh."
     }
    ]
   },
@@ -825,7 +876,7 @@
   }
  },
  "ort-Schweinfurt": {
-  "status": "59 Stationen · 58 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:09",
+  "status": "59 Stationen · 58 mit aktuellem Preis · 3 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "Schweinfurt · DE",
@@ -845,9 +896,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 501 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 10 Stationen (Live-Abfrage 20:09:53)",
-    "OK Kilowatt Index (Tesla-Preise): 4 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 10 Stationen (Live-Abfrage 21:58:09)",
+    "OK Kilowatt Index (Tesla-Preise): 4 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -865,7 +916,7 @@
      "energyKWh": 40,
      "detourKm": 8.8,
      "kw": 250,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 112 m · Burger King 105 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Fremdanbieter ohne App/Registrierung",
@@ -943,7 +994,7 @@
   }
  },
  "ort-München": {
-  "status": "270 Stationen · 259 mit aktuellem Preis · 4 Empfehlungen · berechnet 20:09",
+  "status": "270 Stationen · 259 mit aktuellem Preis · 4 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "München · DE",
@@ -964,9 +1015,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 2837 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 50 Stationen (Live-Abfrage 20:09:58)",
-    "OK Kilowatt Index (Tesla-Preise): 14 Supercharger mit Fahrertarif (14 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 50 Stationen (Live-Abfrage 21:58:12)",
+    "OK Kilowatt Index (Tesla-Preise): 14 Supercharger mit Fahrertarif (14 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -984,7 +1035,7 @@
      "energyKWh": 40,
      "detourKm": 9.2,
      "kw": 160,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 179 m · Kleine Villa Flora 188 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Später günstiger",
@@ -1226,7 +1277,7 @@
   }
  },
  "ort-Weiden": {
-  "status": "20 Stationen · 19 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:10",
+  "status": "20 Stationen · 19 mit aktuellem Preis · 4 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "Weiden in der Oberpfalz · 92637 · DE",
@@ -1246,9 +1297,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 267 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 6 Stationen (Live-Abfrage 20:10:02)",
-    "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 6 Stationen (Live-Abfrage 21:58:18)",
+    "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -1301,6 +1352,23 @@
      "detourKm": 36.1,
      "kw": 400,
      "why": "Anderer Betreiber, 0,0 km von der Hauptempfehlung – falls dort belegt/defekt."
+    },
+    {
+     "label": "Komfortstopp (Toilette & Verpflegung)",
+     "op": "GETEC mobility solutions GmbH",
+     "addr": "Robert-Bosch-Str. 2, 92637 Weiden",
+     "cc": "DE",
+     "price": 0.48,
+     "status": "BESTÄTIGT",
+     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+     "source": "Mobilithek AFIR (via Ladekrone)",
+     "updated": "2026-12-07T16:39:05.675186Z",
+     "total": 19.55,
+     "energyKWh": 40,
+     "detourKm": 4.6,
+     "kw": 50,
+     "why": "Im Umkreis von 500 m: Toilette 385 m · Netto Marken-Discount 4 m (geöffnet). Mehrkosten ≈ 1,69 € gegenüber der günstigsten Option (Tesla, Inc., 17,86 €) für 40 kWh."
     }
    ]
   },
@@ -1308,7 +1376,7 @@
    "OK keine „bequemste“ Option nötig (günstigste ist zugleich schnell genug oder nichts im Komfortrahmen)",
    "OK Empfehlungen nur mit aktuellen Preisen",
    "OK Tesla-Empfehlungen nur mit Fahrertarif",
-   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":1,\"dear\":0,\"rec\":3,\"old\":0,\"unkDots\":1,\"clusters\":3}"
+   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":1,\"dear\":0,\"rec\":4,\"old\":0,\"unkDots\":1,\"clusters\":3}"
   ],
   "tesla": [
    {
@@ -1337,14 +1405,14 @@
    "cheap": 0,
    "mid": 1,
    "dear": 0,
-   "rec": 3,
+   "rec": 4,
    "old": 0,
    "unkDots": 1,
    "clusters": 3
   }
  },
  "ort-Innsbruck": {
-  "status": "13 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 20:10",
+  "status": "13 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "Innsbruck · AT",
@@ -1363,9 +1431,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 171 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 16 Stationen (Live-Abfrage 20:10:05)",
-    "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 16 Stationen (Live-Abfrage 21:58:21)",
+    "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -1383,7 +1451,7 @@
      "energyKWh": 40,
      "detourKm": 8.1,
      "kw": 150,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 68 m · Greif Center 77 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Später günstiger",
@@ -1463,7 +1531,7 @@
   }
  },
  "ort-Bozen": {
-  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 20:10",
+  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "Bozen · 39100 · IT",
@@ -1483,9 +1551,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 21 Stationen (Live-Abfrage 20:10:10)",
-    "OK Kilowatt Index (Tesla-Preise): 1 Supercharger mit Fahrertarif (1 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 21 Stationen (Live-Abfrage 21:58:24)",
+    "OK Kilowatt Index (Tesla-Preise): 1 Supercharger mit Fahrertarif (1 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -1503,7 +1571,7 @@
      "energyKWh": 40,
      "detourKm": 6.6,
      "kw": 250,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 56 m · Eurospar 67 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     }
    ]
   },
@@ -1546,7 +1614,7 @@
   }
  },
  "ac-90431": {
-  "status": "408 Stationen · 375 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:10",
+  "status": "408 Stationen · 375 mit aktuellem Preis · 3 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "place",
    "where": "Nürnberg · 90431 · DE",
@@ -1567,9 +1635,9 @@
    "trip": null,
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 959 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 90 Stationen (Live-Abfrage 20:10:16)",
-    "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (3 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 90 Stationen (Live-Abfrage 21:58:32)",
+    "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (3 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -1604,7 +1672,7 @@
      "energyKWh": 40,
      "detourKm": 10.4,
      "kw": 22,
-     "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+     "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig. Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 47 m · Dunkin´Donuts 59 m (geöffnet). Mehrkosten ≈ 4,23 € gegenüber der günstigsten Option (GETEC mobility solutions GmbH, 13,12 €) für 40 kWh."
     },
     {
      "label": "Ersatzlader",
@@ -1641,7 +1709,7 @@
   }
  },
  "strecke-Nbg-Muc": {
-  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 20:10",
+  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 21:58",
   "summary": {
    "mode": "route",
    "where": "Nürnberg · DE → München · DE",
@@ -2024,9 +2092,9 @@
    },
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 55 Stationen (Live-Abfrage 20:10:29)",
-    "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 55 Stationen (Live-Abfrage 21:58:46)",
+    "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -2063,7 +2131,7 @@
      "detourKm": 13.9,
      "kmAlong": 18,
      "kw": 250,
-     "why": "Günstigster Lader im Umfeld von Stopp 1 (km 18); Vergleichsbasis 40 kWh."
+     "why": "Günstigster Lader im Umfeld von Stopp 1 (km 18); Vergleichsbasis 40 kWh. Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 422 m · Rewe 81 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Ersatzlader für Stopp 1",
@@ -2094,7 +2162,7 @@
   ]
  },
  "strecke-Nbg-Venedig": {
-  "status": "642 Stationen · 466 mit aktuellem Preis · 5 Empfehlungen · berechnet 20:10",
+  "status": "642 Stationen · 466 mit aktuellem Preis · 5 Empfehlungen · berechnet 21:59",
   "summary": {
    "mode": "route",
    "where": "Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT",
@@ -2590,9 +2658,9 @@
    },
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 255 Stationen (Live-Abfrage 20:10:47)",
-    "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 255 Stationen (Live-Abfrage 21:59:02)",
+    "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -2611,7 +2679,7 @@
      "detourKm": 14.7,
      "kmAlong": 152,
      "kw": 160,
-     "why": "km 152: Ankunft ≈ 36 %, 31 kWh laden bis ≈ 90 % – reicht bis zum nächsten Stopp. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+     "why": "km 152: Ankunft ≈ 36 %, 31 kWh laden bis ≈ 90 % – reicht bis zum nächsten Stopp. Gewählt als günstigster Lader im hinteren Teil der Reichweite. Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 280 m · Café Novumon 85 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Ladestopp 2 von 3",
@@ -2716,7 +2784,7 @@
   }
  },
  "zahlung-nur-tesla": {
-  "status": "148 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 20:10",
+  "status": "148 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 21:59",
   "summary": {
    "mode": "place",
    "where": "Nürnberg · DE",
@@ -2740,9 +2808,9 @@
    },
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 26 Stationen (Live-Abfrage 20:10:53)",
-    "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 26 Stationen (Live-Abfrage 21:59:07)",
+    "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -2760,7 +2828,7 @@
      "energyKWh": 40,
      "detourKm": 23.2,
      "kw": 250,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 167 m · Rösner 82 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Später günstiger",
@@ -2786,7 +2854,7 @@
   ]
  },
  "ausfall-afir": {
-  "status": "20 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 20:10",
+  "status": "20 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 21:59",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -2808,9 +2876,9 @@
    },
    "sources": [
     "FEHLER Mobilithek AFIR (via Ladekrone): uekala.github.io nicht erreichbar (Netzwerkfehler)",
-    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 20:07:30",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 20:10:56)",
-    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 20:07:32"
+    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 21:59:09)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -2828,7 +2896,7 @@
      "energyKWh": 40,
      "detourKm": 29.4,
      "kw": 250,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 175 m · Rösner 114 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option."
     },
     {
      "label": "Bequemste Option",
