@@ -19,9 +19,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 26 Stationen (Live-Abfrage 16:13:19)",
-   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 17:12:21)",
+   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -110,10 +110,10 @@
     "why": "Anderer Betreiber, 4,0 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "148 Stationen · 144 mit aktuellem Preis · 5 Empfehlungen · berechnet 16:13",
-  "verdict": "Nürnberg · DE148 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "148 Stationen · 144 mit aktuellem Preis · 5 Empfehlungen · berechnet 17:12",
+  "verdict": "Nürnberg · DE148 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 148 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 2,
-  "at": "2026-12-12T15:13:20.480Z",
+  "at": "2026-12-12T16:12:22.021Z",
   "errors": []
  },
  "ort-Fürth": {
@@ -136,9 +136,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 23 Stationen (Live-Abfrage 16:13:24)",
-   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 17:12:25)",
+   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -210,10 +210,10 @@
     "why": "Anderer Betreiber, 4,0 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 16:13",
-  "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 17:12",
+  "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 143 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 3,
-  "at": "2026-12-12T15:13:24.640Z",
+  "at": "2026-12-12T16:12:26.208Z",
   "errors": []
  },
  "ort-Bamberg": {
@@ -235,9 +235,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 458 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 7 Stationen (Live-Abfrage 16:13:28)",
-   "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 7 Stationen (Live-Abfrage 17:12:29)",
+   "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -292,10 +292,10 @@
     "why": "Anderer Betreiber, 4,2 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "52 Stationen · 51 mit aktuellem Preis · 3 Empfehlungen · berechnet 16:13",
-  "verdict": "Bamberg · DE52 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "52 Stationen · 51 mit aktuellem Preis · 3 Empfehlungen · berechnet 17:12",
+  "verdict": "Bamberg · DE52 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 52 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 3,
-  "at": "2026-12-12T15:13:28.714Z",
+  "at": "2026-12-12T16:12:30.023Z",
   "errors": []
  },
  "ort-Schweinfurt": {
@@ -317,9 +317,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 501 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 10 Stationen (Live-Abfrage 16:13:32)",
-   "OK Kilowatt Index (Tesla-Preise): 4 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 10 Stationen (Live-Abfrage 17:12:33)",
+   "OK Kilowatt Index (Tesla-Preise): 4 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -374,15 +374,11 @@
     "why": "Anderer Betreiber, 4,6 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "59 Stationen · 58 mit aktuellem Preis · 3 Empfehlungen · berechnet 16:13",
-  "verdict": "Schweinfurt · DE59 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "59 Stationen · 58 mit aktuellem Preis · 3 Empfehlungen · berechnet 17:12",
+  "verdict": "Schweinfurt · DE59 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 59 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 3,
-  "at": "2026-12-12T15:13:33.091Z",
-  "errors": [
-   "[reqfail] https://tile.openstreetmap.org/12/2171/1391.png net::ERR_ABORTED",
-   "[reqfail] https://tile.openstreetmap.org/12/2172/1390.png net::ERR_ABORTED",
-   "[reqfail] https://tile.openstreetmap.org/12/2171/1390.png net::ERR_ABORTED"
-  ]
+  "at": "2026-12-12T16:12:34.122Z",
+  "errors": []
  },
  "ort-München": {
   "mode": "place",
@@ -404,9 +400,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 2837 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 50 Stationen (Live-Abfrage 16:13:36)",
-   "OK Kilowatt Index (Tesla-Preise): 14 Supercharger mit Fahrertarif (14 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 50 Stationen (Live-Abfrage 17:12:39)",
+   "OK Kilowatt Index (Tesla-Preise): 14 Supercharger mit Fahrertarif (14 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -478,10 +474,10 @@
     "why": "Anderer Betreiber, 4,9 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "270 Stationen · 259 mit aktuellem Preis · 4 Empfehlungen · berechnet 16:13",
-  "verdict": "München · DE270 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 4,
-  "at": "2026-12-12T15:13:37.853Z",
+  "status": "270 Stationen · 259 mit aktuellem Preis · 4 Empfehlungen · berechnet 17:12",
+  "verdict": "München · DE270 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 270 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 5,
+  "at": "2026-12-12T16:12:40.338Z",
   "errors": []
  },
  "ort-Karlsruhe": {
@@ -504,9 +500,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1305 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 25 Stationen (Live-Abfrage 16:13:43)",
-   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 25 Stationen (Live-Abfrage 17:12:45)",
+   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -578,10 +574,10 @@
     "why": "Anderer Betreiber, 3,3 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "139 Stationen · 136 mit aktuellem Preis · 4 Empfehlungen · berechnet 16:13",
-  "verdict": "Karlsruhe · DE139 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "139 Stationen · 136 mit aktuellem Preis · 4 Empfehlungen · berechnet 17:12",
+  "verdict": "Karlsruhe · DE139 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 139 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 5,
-  "at": "2026-12-12T15:13:43.958Z",
+  "at": "2026-12-12T16:12:46.455Z",
   "errors": []
  },
  "ort-Husum": {
@@ -604,9 +600,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 225 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 3 Stationen (Live-Abfrage 16:13:47)",
-   "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 3 Stationen (Live-Abfrage 17:12:51)",
+   "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -678,10 +674,10 @@
     "why": "Anderer Betreiber, 0,5 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "21 Stationen · 15 mit aktuellem Preis · 4 Empfehlungen · berechnet 16:13",
-  "verdict": "Husum · 25813 · DE21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T15:13:47.320Z",
+  "status": "21 Stationen · 15 mit aktuellem Preis · 4 Empfehlungen · berechnet 17:12",
+  "verdict": "Husum · 25813 · DE21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 21 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 4,
+  "at": "2026-12-12T16:12:51.996Z",
   "errors": []
  },
  "ort-37073": {
@@ -704,9 +700,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 506 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 13 Stationen (Live-Abfrage 16:13:50)",
-   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 13 Stationen (Live-Abfrage 17:12:55)",
+   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -761,10 +757,10 @@
     "why": "Anderer Betreiber, 3,6 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "46 Stationen · 42 mit aktuellem Preis · 3 Empfehlungen · berechnet 16:13",
-  "verdict": "Göttingen · 37073 · DE46 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "46 Stationen · 42 mit aktuellem Preis · 3 Empfehlungen · berechnet 17:12",
+  "verdict": "Göttingen · 37073 · DE46 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 46 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 3,
-  "at": "2026-12-12T15:13:51.252Z",
+  "at": "2026-12-12T16:12:56.374Z",
   "errors": []
  },
  "ort-Wien": {
@@ -787,9 +783,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 17 Stationen (Live-Abfrage 16:13:54)",
-   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 17 Stationen (Live-Abfrage 17:13:01)",
+   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -861,10 +857,10 @@
     "why": "Anderer Betreiber, 10,5 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "14 Stationen · 4 mit aktuellem Preis · 4 Empfehlungen · berechnet 16:13",
-  "verdict": "Wien · AT14 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 3,
-  "at": "2026-12-12T15:13:54.902Z",
+  "status": "14 Stationen · 4 mit aktuellem Preis · 4 Empfehlungen · berechnet 17:13",
+  "verdict": "Wien · AT14 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 14 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 4,
+  "at": "2026-12-12T16:13:01.765Z",
   "errors": []
  },
  "ort-Innsbruck": {
@@ -885,9 +881,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 171 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 16 Stationen (Live-Abfrage 16:13:58)",
-   "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 16 Stationen (Live-Abfrage 17:13:05)",
+   "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -925,10 +921,10 @@
     "why": "≈ 32 min Standzeit inkl. Umweg statt 38 min (−6 min) für +1,47 € (8,8 % teurer); Komfortgrenze 15 %."
    }
   ],
-  "status": "13 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 16:13",
-  "verdict": "Innsbruck · AT13 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T15:13:58.394Z",
+  "status": "13 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 17:13",
+  "verdict": "Innsbruck · AT13 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 13 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 3,
+  "at": "2026-12-12T16:13:05.673Z",
   "errors": []
  },
  "ort-Bozen": {
@@ -950,9 +946,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 21 Stationen (Live-Abfrage 16:14:02)",
-   "OK Kilowatt Index (Tesla-Preise): 1 Supercharger mit Fahrertarif (1 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 21 Stationen (Live-Abfrage 17:13:09)",
+   "OK Kilowatt Index (Tesla-Preise): 1 Supercharger mit Fahrertarif (1 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -973,10 +969,10 @@
     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
    }
   ],
-  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 16:14",
-  "verdict": "Bozen · 39100 · IT21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 17:13",
+  "verdict": "Bozen · 39100 · IT21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 21 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 3,
-  "at": "2026-12-12T15:14:02.285Z",
+  "at": "2026-12-12T16:13:09.757Z",
   "errors": []
  },
  "ort-Amsterdam": {
@@ -999,9 +995,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 391 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 23 Stationen (Live-Abfrage 16:14:06)",
-   "OK Kilowatt Index (Tesla-Preise): 11 Supercharger mit Fahrertarif (11 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 391 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 17:13:13)",
+   "OK Kilowatt Index (Tesla-Preise): 11 Supercharger mit Fahrertarif (11 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1073,10 +1069,10 @@
     "why": "Anderer Betreiber, 2,8 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "104 Stationen · 80 mit aktuellem Preis · 4 Empfehlungen · berechnet 16:14",
-  "verdict": "Amsterdam · NL104 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 4,
-  "at": "2026-12-12T15:14:07.195Z",
+  "status": "104 Stationen · 80 mit aktuellem Preis · 4 Empfehlungen · berechnet 17:13",
+  "verdict": "Amsterdam · NL104 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: 97 Stationen mit aktueller Belegung (NDW-Momentaufnahme: 47 frei, 29 teilweise, 17 voll belegt) · 7 laut Quelle außer Betrieb – nicht empfohlen · 4 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 3,
+  "at": "2026-12-12T16:13:13.757Z",
   "errors": []
  },
  "ort-Zagreb": {
@@ -1100,9 +1096,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 19 Stationen (Live-Abfrage 16:14:10)",
-   "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 19 Stationen (Live-Abfrage 17:13:17)",
+   "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1140,24 +1136,24 @@
     "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
    }
   ],
-  "status": "20 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 16:14",
-  "verdict": "Stadt Zagreb · HR20 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "20 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 17:13",
+  "verdict": "Stadt Zagreb · HR20 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 20 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 3,
-  "at": "2026-12-12T15:14:10.951Z",
+  "at": "2026-12-12T16:13:17.828Z",
   "errors": []
  },
  "ort-Madrid": {
   "mode": "place",
   "where": "Madrid · ES",
   "routeKm": null,
-  "stations": 399,
+  "stations": 400,
   "bySource": {
-   "ocm": 399
+   "ocm": 400
   },
   "priced": 40,
   "statusCount": {
    "HINWEIS": 36,
-   "VERALTET": 336,
+   "VERALTET": 337,
    "BESTÄTIGT": 4,
    "UNBEKANNT": 23
   },
@@ -1166,9 +1162,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 459 Stationen (Live-Abfrage 16:14:16)",
-   "OK Kilowatt Index (Tesla-Preise): 7 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 459 Stationen (Live-Abfrage 17:13:21)",
+   "OK Kilowatt Index (Tesla-Preise): 7 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1257,10 +1253,10 @@
     "why": "Anderer Betreiber, 1,7 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "399 Stationen · 40 mit aktuellem Preis · 5 Empfehlungen · berechnet 16:14",
-  "verdict": "Madrid · ES399 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 5,
-  "at": "2026-12-12T15:14:16.981Z",
+  "status": "400 Stationen · 40 mit aktuellem Preis · 5 Empfehlungen · berechnet 17:13",
+  "verdict": "Madrid · ES400 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 400 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 3,
+  "at": "2026-12-12T16:13:22.015Z",
   "errors": []
  },
  "ac-Fürth": {
@@ -1283,9 +1279,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 43 Stationen (Live-Abfrage 16:14:21)",
-   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 43 Stationen (Live-Abfrage 17:13:26)",
+   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1340,11 +1336,14 @@
     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "195 Stationen · 188 mit aktuellem Preis · 3 Empfehlungen · berechnet 16:14",
-  "verdict": "Fürth · DE195 Stationen im Umkreis von 5 km (AC (Fahrzeug max. 11 kW)). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "status": "195 Stationen · 188 mit aktuellem Preis · 3 Empfehlungen · berechnet 17:13",
+  "verdict": "Fürth · DE195 Stationen im Umkreis von 5 km (AC (Fahrzeug max. 11 kW)). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 195 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 5,
-  "at": "2026-12-12T15:14:22.971Z",
-  "errors": []
+  "at": "2026-12-12T16:13:27.768Z",
+  "errors": [
+   "[reqfail] https://tile.openstreetmap.org/10/502/386.png net::ERR_ABORTED",
+   "[reqfail] https://tile.openstreetmap.org/10/502/385.png net::ERR_ABORTED"
+  ]
  },
  "nacht-Fürth-0200": {
   "mode": "place",
@@ -1366,9 +1365,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 23 Stationen (Live-Abfrage 16:14:26)",
-   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 17:13:32)",
+   "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1423,10 +1422,10 @@
     "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 16:14",
-  "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 3,
-  "at": "2026-12-12T15:14:26.828Z",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 17:13",
+  "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 143 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 4,
+  "at": "2026-12-12T16:13:33.138Z",
   "errors": []
  },
  "strecke-Nürnberg-München-90": {
@@ -1460,9 +1459,9 @@
   },
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 55 Stationen (Live-Abfrage 16:14:33)",
-   "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 55 Stationen (Live-Abfrage 17:13:39)",
+   "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1556,10 +1555,10 @@
     "why": "Anderer Betreiber, 4,9 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "375 Stationen · 355 mit aktuellem Preis · 5 Empfehlungen · berechnet 16:14",
-  "verdict": "Kein Ladestopp nötig170 km · ca. 1 h 51 min Fahrzeit. Szenario: Ankunft mit ≈ 43 % (Reserve 15 %, 16,0 kWh/100 km). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel. · Maut nicht eingerechnet (keine Angabe)",
-  "seconds": 6,
-  "at": "2026-12-12T15:14:33.912Z",
+  "status": "375 Stationen · 355 mit aktuellem Preis · 5 Empfehlungen · berechnet 17:13",
+  "verdict": "Kein Ladestopp nötig170 km · ca. 1 h 51 min Fahrzeit. Szenario: Ankunft mit ≈ 43 % (Reserve 15 %, 16,0 kWh/100 km). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel. · Maut nicht eingerechnet (keine Angabe) Betriebsstatus: für keine Station aktuelle Belegungsdaten · 375 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
+  "seconds": 7,
+  "at": "2026-12-12T16:13:40.877Z",
   "errors": []
  },
  "strecke-Nürnberg-München-40": {
@@ -1593,9 +1592,9 @@
   },
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 55 Stationen (Live-Abfrage 16:14:43)",
-   "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 55 Stationen (Live-Abfrage 17:13:51)",
+   "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1653,10 +1652,10 @@
     "why": "Anderer Betreiber, 0,1 km von Stopp 1 – falls dort belegt/defekt."
    }
   ],
-  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 16:14",
-  "verdict": "1 Ladestopp empfohlen170 km · ca. 1 h 51 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 13 kWh nachladen für 15 % Reserve. Ladeplan: km 56 (14 kWh) · Ladekosten gesamt ≈ 5,50 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 17:13",
+  "verdict": "1 Ladestopp empfohlen170 km · ca. 1 h 51 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 13 kWh nachladen für 15 % Reserve. Ladeplan: km 56 (14 kWh) · Ladekosten gesamt ≈ 5,50 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 375 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 10,
-  "at": "2026-12-12T15:14:44.907Z",
+  "at": "2026-12-12T16:13:52.370Z",
   "errors": []
  },
  "strecke-Nürnberg-Innsbruck": {
@@ -1691,9 +1690,9 @@
   },
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 89 Stationen (Live-Abfrage 16:14:55)",
-   "OK Kilowatt Index (Tesla-Preise): 32 Supercharger mit Fahrertarif (31 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 89 Stationen (Live-Abfrage 17:14:02)",
+   "OK Kilowatt Index (Tesla-Preise): 32 Supercharger mit Fahrertarif (31 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1751,26 +1750,26 @@
     "why": "Anderer Betreiber, 3,0 km von Stopp 1 – falls dort belegt/defekt."
    }
   ],
-  "status": "480 Stationen · 450 mit aktuellem Preis · 3 Empfehlungen · berechnet 16:14",
-  "verdict": "1 Ladestopp empfohlen337 km · ca. 3 h 33 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 17 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (20 kWh) · Ladekosten gesamt ≈ 5,50 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "status": "480 Stationen · 450 mit aktuellem Preis · 3 Empfehlungen · berechnet 17:14",
+  "verdict": "1 Ladestopp empfohlen337 km · ca. 3 h 33 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 17 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (20 kWh) · Ladekosten gesamt ≈ 5,50 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 480 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 11,
-  "at": "2026-12-12T15:14:57.278Z",
+  "at": "2026-12-12T16:14:04.543Z",
   "errors": []
  },
  "strecke-Nürnberg-Venedig-Brenner": {
   "mode": "route",
   "where": "Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT",
   "routeKm": 717,
-  "stations": 641,
+  "stations": 642,
   "bySource": {
    "afir": 462,
-   "ocm": 176,
+   "ocm": 177,
    "kwi": 3
   },
-  "priced": 465,
+  "priced": 466,
   "statusCount": {
    "BESTÄTIGT": 411,
-   "HINWEIS": 54,
+   "HINWEIS": 55,
    "VERALTET": 45,
    "UNBEKANNT": 131
   },
@@ -1779,7 +1778,7 @@
    710
   ],
   "pricedKm": {
-   "n": 465,
+   "n": 466,
    "first": 0,
    "last": 706,
    "gapsOver80km": []
@@ -1790,9 +1789,9 @@
   },
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 255 Stationen (Live-Abfrage 16:15:09)",
-   "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 255 Stationen (Live-Abfrage 17:14:17)",
+   "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -1886,26 +1885,26 @@
     "why": "Anderer Betreiber, 1,7 km von Stopp 1 – falls dort belegt/defekt."
    }
   ],
-  "status": "641 Stationen · 465 mit aktuellem Preis · 5 Empfehlungen · berechnet 16:15",
-  "verdict": "4 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 123 (29 kWh), km 253 (26 kWh), km 451 (38 kWh), km 675 (8 kWh) · Ladekosten gesamt ≈ 32,21 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "status": "642 Stationen · 466 mit aktuellem Preis · 5 Empfehlungen · berechnet 17:14",
+  "verdict": "4 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 123 (29 kWh), km 253 (26 kWh), km 451 (38 kWh), km 675 (8 kWh) · Ladekosten gesamt ≈ 32,21 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 642 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 14,
-  "at": "2026-12-12T15:15:12.413Z",
+  "at": "2026-12-12T16:14:20.049Z",
   "errors": []
  },
  "strecke-Nürnberg-Venedig-ohneSOC": {
   "mode": "route",
   "where": "Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT",
   "routeKm": 717,
-  "stations": 641,
+  "stations": 642,
   "bySource": {
    "afir": 462,
-   "ocm": 176,
+   "ocm": 177,
    "kwi": 3
   },
-  "priced": 465,
+  "priced": 466,
   "statusCount": {
    "BESTÄTIGT": 411,
-   "HINWEIS": 54,
+   "HINWEIS": 55,
    "VERALTET": 45,
    "UNBEKANNT": 131
   },
@@ -1914,7 +1913,7 @@
    710
   ],
   "pricedKm": {
-   "n": 465,
+   "n": 466,
    "first": 0,
    "last": 706,
    "gapsOver80km": []
@@ -1922,9 +1921,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 255 Stationen (Live-Abfrage 16:15:27)",
-   "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 255 Stationen (Live-Abfrage 17:14:34)",
+   "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -2018,10 +2017,10 @@
     "why": "Anderer Betreiber, 4,9 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "641 Stationen · 465 mit aktuellem Preis · 5 Empfehlungen · berechnet 16:15",
-  "verdict": "717 km · ca. 7 h 39 min FahrzeitOhne Akkustand keine Reichweitenaussage – Empfehlungen als Szenario für 40 kWh. Akkustand unter „Filter & Fahrzeug“ eintragen.",
+  "status": "642 Stationen · 466 mit aktuellem Preis · 5 Empfehlungen · berechnet 17:14",
+  "verdict": "717 km · ca. 7 h 39 min FahrzeitOhne Akkustand keine Reichweitenaussage – Empfehlungen als Szenario für 40 kWh. Akkustand unter „Filter & Fahrzeug“ eintragen. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 642 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.",
   "seconds": 16,
-  "at": "2026-12-12T15:15:29.763Z",
+  "at": "2026-12-12T16:14:36.965Z",
   "errors": []
  },
  "zahlung-nur-Tesla-Konto": {
@@ -2044,9 +2043,9 @@
   "trip": null,
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
-   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 16:10:51",
-   "OK Open Charge Map: 26 Stationen (Live-Abfrage 16:15:33)",
-   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 16:10:53"
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 17:06:34",
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 17:14:39)",
+   "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12"
   ],
   "recs": [
    {
@@ -2084,6 +2083,6 @@
     "why": "Ab 00:00 0,24 €/kWh statt 0,46 €/kWh."
    }
   ],
-  "status": "148 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 16:15"
+  "status": "148 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 17:14"
  }
 }

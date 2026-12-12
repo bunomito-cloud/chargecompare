@@ -144,3 +144,51 @@ test('Ladeplan: Ankunftszeit späterer Stopps enthält vorherige Ladepausen (zei
   const p0 = planStops(cands, car, 560);
   assert.equal(p0.stops[1].c.st.id, 'c', 'ohne Verzögerung wäre c gewählt');
 });
+
+// ---- 2.3 Betriebsstatus: technische Testfälle (konstruierte Daten, klar gekennzeichnet) ----
+import { stationStatus, USABLE, withFullAlt } from '../app/js/core.js';
+const NOW = new Date('2026-12-12T17:00:00Z');
+const ndw = (dc, minAgo = 10) => ({ status: { src: 'ndw', at: new Date(NOW - minAgo * 6e4).toISOString(), dc } });
+test('TECHNISCHER TESTFALL Status: frei / teilweise / voll / defekt', () => {
+  assert.equal(stationStatus(ndw([4, 0, 0, 0]), 'dc', NOW).kind, 'free');
+  const p = stationStatus(ndw([1, 3, 0, 0]), 'dc', NOW); assert.equal(p.kind, 'part'); assert.match(p.belegung, /1 von 4 funktionsfähigen Ladepunkten frei/);
+  const f = stationStatus(ndw([0, 4, 0, 0]), 'dc', NOW); assert.equal(f.kind, 'full'); assert.match(f.belegung, /vollständig belegt/);
+  const d = stationStatus(ndw([0, 0, 4, 0]), 'dc', NOW); assert.equal(d.kind, 'down'); assert.match(d.betrieb, /außer Betrieb/);
+  assert.equal(USABLE({ avail: d }), false); assert.equal(USABLE({ avail: f }), true);
+});
+test('TECHNISCHER TESTFALL Status: teilweise defekter Park', () => {
+  const s = stationStatus(ndw([2, 0, 2, 0]), 'dc', NOW);
+  assert.equal(s.kind, 'free'); assert.ok(s.partDown);
+  assert.match(s.betrieb, /2 von 4 Ladepunkten außer Betrieb, 2 funktionsfähig/);
+  assert.match(s.belegung, /2 von 2 funktionsfähigen/);
+  assert.equal(stationStatus(ndw([0, 2, 2, 0]), 'dc', NOW).kind, 'full');
+});
+test('TECHNISCHER TESTFALL Status: veraltet / unbekannt / Quellenausfall / anderer Stromtyp', () => {
+  const old = stationStatus(ndw([4, 0, 0, 0], 120), 'dc', NOW);
+  assert.equal(old.kind, 'unk', 'Momentaufnahme > 90 min nie als live'); assert.match(old.belegung, /älter als 90 min/); assert.ok(!old.live);
+  const vold = stationStatus(ndw([0, 0, 4, 0], 2000), 'dc', NOW);
+  assert.equal(vold.kind, 'unk', 'alte Störungsmeldung ist nicht „defekt“'); assert.match(vold.betrieb, /veraltet/);
+  assert.equal(stationStatus(ndw([0, 0, 0, 3]), 'dc', NOW).kind, 'unk', 'alle Ladepunkte ohne Meldung');
+  assert.equal(stationStatus({ status: null }, 'dc', NOW).kind, 'unk', 'Quelle ohne Status / nicht erreichbar');
+  assert.equal(stationStatus({}, 'dc', NOW).kind, 'unk');
+  assert.equal(stationStatus({ status: { src: 'ndw', at: NOW.toISOString(), ac: [2, 0, 0, 0] } }, 'dc', NOW).kind, 'unk', 'kein DC-Status → unbekannt');
+  assert.equal(stationStatus({ status: { src: 'ndw', at: NOW.toISOString(), ac: [2, 0, 0, 0] } }, 'ac', NOW).kind, 'free');
+});
+test('TECHNISCHER TESTFALL Status: Open Charge Map (Community, nie Belegung)', () => {
+  const o = (code, daysAgo) => stationStatus({ status: { src: 'ocm', code, at: daysAgo == null ? null : new Date(NOW - daysAgo * 864e5).toISOString() } }, 'dc', NOW);
+  assert.equal(o(100, 10).kind, 'down'); assert.match(o(100, 10).betrieb, /Community-Meldung.*nicht live/);
+  assert.equal(o(100, 400).kind, 'unk', 'alte Meldung nicht als defekt');
+  assert.equal(o(30, 5).kind, 'down'); assert.equal(o(30, 60).kind, 'unk');
+  assert.equal(o(50, 1).kind, 'unk'); assert.match(o(50, 1).belegung, /keine Live-Belegung/);
+  assert.equal(o(0, null).kind, 'unk'); assert.equal(o(20, 0).kind, 'unk', 'OCM „in use“ nie als Live-Belegung');
+});
+test('TECHNISCHER TESTFALL Empfehlung: defekt nie, voll mit Alternative', () => {
+  const car = { ...CAR_DEFAULTS, energyKWh: 30 };
+  const mk = (id, v, kind, lat = 52.37) => ({ st: { id, op: 'Op' + id, lat, lon: 4.9, maxKw: 150 }, cur: 'dc', payOk: true, offer: { energy: v, status: STATUS.OK, kind: 'adhoc' }, offers: [], cost: { total: v * 30, minutes: 30 }, detourKm: 2, avail: { kind } });
+  const recs = recommend([mk('d', 0.20, 'down'), mk('f', 0.30, 'full'), mk('x', 0.40, 'free', 52.38), mk('u', 0.45, 'unk', 52.39)], { mode: 'place', car });
+  assert.ok(!recs.some(r => r.c.st.id === 'd'), 'defekte Station nie empfohlen');
+  assert.equal(recs[0].c.st.id, 'f', 'wirtschaftliches Ranking bleibt');
+  assert.match(recs[0].why, /vollständig belegt – Alternative: Opx/);
+  const p = planStops([{ ...mk('d', 0.1, 'down'), kmAlong: 200 }, { ...mk('x', 0.4, 'free'), kmAlong: 210 }], { ...CAR_DEFAULTS, socPct: 50 }, 500);
+  assert.ok(p.stops.every(s => s.c.st.id !== 'd'));
+});

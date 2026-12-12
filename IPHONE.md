@@ -33,6 +33,13 @@
 - **Karte folgt** (Schalter unter der Karte, standardmäßig an): Verschiebst oder zoomst du die Karte nach einer Ortssuche, lädt die App Stationen und Preise des sichtbaren Ausschnitts nach, sobald die Bewegung endet. Liste und Empfehlungen zeigen dann den Ausschnitt. Entfernung, Mehrweg und Kosten gelten weiter ab dem gesuchten Ort, nicht ab der Kartenmitte. Ist der Ausschnitt zu groß (über ca. 160 km Diagonale), erscheint „bitte hineinzoomen“. Bei Strecken lädt die App nichts nach.
 - Scrollst du unter die Karte, erscheint unten rechts **„↑ Zur Karte“**. Ein Tipp springt zurück, ohne neu zu rechnen. Ausschnitt, Zoom und ausgewählte Station bleiben erhalten.
 
+## Betriebsstatus und Belegung
+
+- Ecke des Preisschilds: ✓ frei · halb gefüllt = teilweise belegt · ● vollständig belegt · ? Status unbekannt. Die Farbe des Schilds bleibt der Preis.
+- Live-Belegung gibt es nur in den Niederlanden (NDW, stündlich). In Deutschland, Österreich, Italien und bei Tesla steht „Status unbekannt“ – das heißt nicht defekt.
+- Gestörte Stationen werden nie empfohlen und sind ausgeblendet; einblenden über Legende → „gestörte Stationen zeigen“.
+- Belegung ist eine Momentaufnahme; bei weiter entfernten Zielen weist die Karte darauf hin, dass sie sich bis zur Ankunft ändern kann.
+
 ## Version und Updates
 - Neben dem Titel steht die geladene Version (z. B. **v2.2**).
 - Die App sucht bei jedem Öffnen nach Updates. Ist ein Update bereit, steht neben dem Titel „Update bereit – tippen“. Ein Tipp lädt die neue Version. Einstellungen, Schlüssel und gespeicherte Preise bleiben erhalten.

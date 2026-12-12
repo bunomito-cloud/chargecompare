@@ -95,10 +95,10 @@ async function tileSource(key, base, tiles, onErr, current = 'dc') {
     const k = base + t;
     const dir = key === 'ndw' && current === 'dc' ? 'dc' : 'tiles';
     const k2 = k + dir;
-    if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json`).catch(() => null));
+    if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json?g=${encodeURIComponent(meta.generated || '')}`).catch(() => null));
     return tileCache.get(k2);
   }));
-  return { meta, stations: res.filter(Boolean).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated }))) };
+  return { meta, stations: res.filter(Boolean).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated, _stAt: r.status_at || null }))) };
 }
 
 // ---------- Tesla-Supercharger-Preise (Kilowatt Index, täglich per GitHub Action) ----------
@@ -166,7 +166,7 @@ const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs
 
 function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: 'ndw', at: s._stAt, dc: s.st.dc, ac: s.st.ac, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -177,7 +177,8 @@ export function normOCM(p) {
     id: `ocm:${p.ID}`, src: 'ocm', op, name: a.Title || op, addr: [a.AddressLine1, [a.Postcode, a.Town].filter(Boolean).join(' ')].filter(Boolean).join(', '),
     lat: a.Latitude, lon: a.Longitude, cc: a.Country?.ISOCode || '', groups, rates: [], extra: [], oh: null,
     usageCost: p.UsageCost || null, usage: p.UsageType?.Title || null, access: p.UsageType?.Title ? `${p.UsageType.Title} (Community-Angabe OCM)` : 'Zugang nicht angegeben', verified: p.DateLastVerified || p.DateLastStatusUpdate || null,
-    operational: p.StatusType ? p.StatusType.IsOperational !== false : true, isTesla: /tesla/i.test(op), ocmUrl: `https://map.openchargemap.io/?id=${p.ID}`,
+    operational: ![150, 200, 210].includes(p.StatusTypeID ?? p.StatusType?.ID), // geplant/entfernt: keine Ladestation
+    status: { src: 'ocm', code: p.StatusTypeID ?? p.StatusType?.ID ?? 0, at: p.DateLastStatusUpdate || null }, isTesla: /tesla/i.test(op), ocmUrl: `https://map.openchargemap.io/?id=${p.ID}`,
   };
 }
 

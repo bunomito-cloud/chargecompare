@@ -1,0 +1,45 @@
+{
+ "R": {
+  "S1 echt NL": [
+   "OK Amsterdam: 100 Stationen, 94 mit Live-Belegung, Verteilung {\"down\":6,\"free\":46,\"part\":29,\"full\":15,\"unk\":4}",
+   "OK keine defekte Station empfohlen (free, part, free, free)",
+   "OK Empfehlungskarte zeigt Betriebsstatus und Belegung",
+   "OK Statusstand (NDW-Veröffentlichung) 2026-12-12T16:06:00+00:00",
+   "OK 6 gestörte Stationen standardmäßig ausgeblendet (Karte+Liste)",
+   "OK jeder Marker trägt ein Statussymbol (94 Marker, 10 einzeln sichtbar, Rest in Clustern)",
+   "OK Marker-Status = Listen-/Ergebnisstatus (0 Abweichungen)",
+   "OK Popup: ChargePoint | 400 Vijfhuizerweg, 2141 CV Vijfhuizen | Preis: 0,60 €/kWh · Ad-hoc-Preis (ohne Vertrag) · BESTÄTIGT | Leistung: 300 kW DC · 4 Ladepunkte | Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art ",
+   "OK Schalter „gestörte zeigen“: sichtbar, aber weiterhin nicht empfohlen",
+   "OK Kartenausschnitt Amsterdam-Süd: 6 Stationen, 5 live, {\"part\":2,\"free\":2,\"down\":1,\"full\":1}"
+  ],
+  "S2 echt DE": [
+   "OK Nürnberg: 147 Stationen, Verteilung {\"unk\":147} – keine erfundene Belegung",
+   "OK Hinweis „keine aktuellen Belegungsdaten“ im Ergebnis"
+  ],
+  "T1 defekt": [
+   "OK TECHNISCHER TESTFALL: bisherige Top-Empfehlung als gestört gemeldet → nicht mehr empfohlen (neu: ndw:93f8cf13-aab9-4ec3-ba08-a865778561ec)",
+   "OK gestörte Station ohne Schalter nicht auf der Karte"
+  ],
+  "T2 voll": [
+   "OK TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „Momentaufnahme vollständig belegt – Alternative: Shell Recharge (2,8 km entfernt, frei, ≈ 23,84 €).“"
+  ],
+  "T3 teilweise defekt": [
+   "OK TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 12.12., 17:06)"
+  ],
+  "T4 veraltet": [
+   "OK TECHNISCHER TESTFALL: Status 3 h alt → keine Belegung als live ({\"down\":6,\"unk\":94})"
+  ],
+  "T5 Quellenausfall": [
+   "OK TECHNISCHER TESTFALL: NDW nicht erreichbar → 16 Stationen (andere Quellen), keine als defekt markiert; Quellen: FEHLER NDW Open Data (NL); OK Mobilithek AFIR (via Ladekrone); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise)",
+   "OK Hinweis im Ergebnis"
+  ],
+  "S4 Route": [
+   "OK Amsterdam→Maastricht: 3 Empfehlungen, Status free, part, free",
+   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 17:41) kann sich die Belegung deutlich ändern; keine Reservierung."
+  ],
+  "Konsole": [
+   "OK keine JS-Fehler (0)"
+  ]
+ },
+ "fails": []
+}

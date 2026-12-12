@@ -20,6 +20,7 @@ import re
 import sys
 import urllib.request
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 BASE = "https://opendata.ndw.nu/"
@@ -29,12 +30,23 @@ DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUN
 CONN = {"IEC_62196_T2_COMBO": "ccs", "IEC_62196_T2": "type2", "CHADEMO": "chademo"}
 
 
+SNAPSHOT: dict[str, str] = {}  # Datei -> Stand laut Server (Last-Modified, ISO UTC)
+
+
 def load(src: Path | None, name: str):
     if src:
+        SNAPSHOT[name] = datetime.fromtimestamp((src / name).stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
         return json.load(gzip.open(src / name))
     req = urllib.request.Request(BASE + name, headers={"User-Agent": "ChargeCompare-pipeline/2.0"})
     with urllib.request.urlopen(req, timeout=600) as r:
+        lm = r.headers.get("Last-Modified")
+        if lm:
+            SNAPSHOT[name] = parsedate_to_datetime(lm).astimezone(timezone.utc).isoformat(timespec="seconds")
         return json.loads(gzip.decompress(r.read()))
+
+
+# OCPI-EVSE-Status -> a = frei, c = belegt (lädt/blockiert/reserviert), o = außer Betrieb, u = unbekannt
+ST_MAP = {"AVAILABLE": "a", "CHARGING": "c", "BLOCKED": "c", "RESERVED": "c", "OUTOFORDER": "o", "INOPERATIVE": "o", "UNKNOWN": "u", "PLANNED": "u"}
 
 
 def numbers(text: str) -> list[float]:
@@ -165,9 +177,15 @@ def main() -> int:
         rates: list[dict] = []
         rkey: dict[tuple, int] = {}
         groups: dict[tuple, dict] = {}
+        status: dict[str, list[int]] = {}
+        st_t = ""
         for e in loc.get("evses") or []:
             if e.get("status") == "REMOVED":
                 continue
+            ecur = "dc" if any(c.get("power_type") == "DC" for c in e.get("connectors") or []) else "ac"
+            cnt = status.setdefault(ecur, [0, 0, 0, 0])
+            cnt["acou".index(ST_MAP.get(e.get("status") or "UNKNOWN", "u"))] += 1
+            st_t = max(st_t, e.get("last_updated") or "")
             for c in e.get("connectors") or []:
                 cur = "dc" if c.get("power_type") == "DC" else "ac"
                 kw = round((c.get("max_electric_power") or 0) / 1000, 1) or None
@@ -193,6 +211,8 @@ def main() -> int:
             "a": ", ".join(x for x in [loc.get("address"), " ".join(filter(None, [loc.get("postal_code"), loc.get("city")]))] if x),
             "g": list(groups.values()), "r": rates, "u": loc.get("last_updated"), "cc": "NL",
         }
+        if status:
+            st["st"] = {**status, "t": st_t or None}  # Zähler je Stromart [frei, belegt, außer Betrieb, unbekannt]
         oh = opening(loc)
         if oh:
             st["oh"] = oh
@@ -209,12 +229,13 @@ def main() -> int:
         old.unlink()
     for key, sts in tiles.items():
         (a.out / "tiles" / f"{key}.json").write_text(
-            json.dumps({"v": 1, "tile": key, "generated": gen, "stations": sts}, ensure_ascii=False, separators=(",", ":")))
+            json.dumps({"v": 1, "tile": key, "generated": gen, "status_at": SNAPSHOT.get(FILES[0]) or gen, "stations": sts}, ensure_ascii=False, separators=(",", ":")))
         dc = [s for s in sts if any(g["c"] == "dc" for g in s["g"])]
         (a.out / "dc" / f"{key}.json").write_text(
-            json.dumps({"v": 1, "tile": key, "generated": gen, "stations": dc}, ensure_ascii=False, separators=(",", ":")))
+            json.dumps({"v": 1, "tile": key, "generated": gen, "status_at": SNAPSHOT.get(FILES[0]) or gen, "stations": dc}, ensure_ascii=False, separators=(",", ":")))
     meta = {"v": 1, "generated": gen, "tile_deg": TILE, "tiles": sorted(tiles), "stations": n_st, "with_price": n_pr,
-            "source": "NDW Open Data (opendata.ndw.nu), OCPI 2.2", "license": "NDW Open Data – frei nutzbar"}
+            "source": "NDW Open Data (opendata.ndw.nu), OCPI 2.2", "license": "NDW Open Data – frei nutzbar",
+            "status_at": SNAPSHOT.get(FILES[0]) or gen}  # Stand des Ladepunkt-Status (Veröffentlichung durch NDW)
     (a.out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     print(f"NL: {n_st} Stationen, {n_pr} mit Tarif, {len(tiles)} Kacheln", file=sys.stderr)
     return 0

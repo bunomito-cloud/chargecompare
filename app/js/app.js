@@ -1,4 +1,4 @@
-import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll } from './core.js';
+import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC } from './store.js';
 
@@ -14,7 +14,7 @@ let S = loadSettings();
 let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price })) };
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })) };
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -129,7 +129,7 @@ function candidate(st, c, detourKm, extra = {}) {
   const cur = o.groups.some(g => g.cur === 'dc') && S.car.current !== 'ac' ? 'dc' : 'ac';
   const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
   const cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
-  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, ...extra };
+  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, avail: stationStatus(st, cur), ...extra };
 }
 
 async function runPlace(p, when) {
@@ -230,14 +230,14 @@ function finish(res) {
     const s1 = res.plan.stops[0];
     if (s1) {
       const used = new Set(recs.map(r => r.c.st.id));
-      const win = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && Math.abs(c.kmAlong - s1.c.kmAlong) <= 60 && !used.has(c.st.id) && (c.socArrive == null || c.socArrive >= 10)); // nur erreichbar mit ≥ 10 % Ankunft
+      const win = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && USABLE(c) && Math.abs(c.kmAlong - s1.c.kmAlong) <= 60 && !used.has(c.st.id) && (c.socArrive == null || c.socArrive >= 10)); // nur erreichbar mit ≥ 10 % Ankunft
       const per = c => c.cost.total;
       const cheap = [...win].sort((a, b) => per(a) - per(b))[0];
       if (cheap && recs.length < 5) { used.add(cheap.st.id); recs.push({ key: 'alt', label: 'Alternative zu Stopp 1 (±60 km)', c: cheap, why: `Günstigster Lader im Umfeld von Stopp 1 (km ${Math.round(cheap.kmAlong)}); Vergleichsbasis ${S.car.energyKWh} kWh.` }); }
       const backup = win.filter(c => !used.has(c.st.id) && c.st.op !== s1.c.st.op).sort((a, b) => haversine(a.st, s1.c.st) - haversine(b.st, s1.c.st))[0];
       if (backup && recs.length < 5) recs.push({ key: 'backup', label: 'Ersatzlader für Stopp 1', c: backup, why: `Anderer Betreiber, ${haversine(backup.st, s1.c.st).toFixed(1).replace('.', ',')} km von Stopp 1 – falls dort belegt/defekt.` });
     }
-    res.recs = recs;
+    res.recs = withFullAlt(recs, res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));
   } else {
     res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car });
   }
@@ -279,6 +279,12 @@ function renderVerdict(res) {
     else v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
+  v.innerHTML += statusSummary(res);
+}
+function statusSummary(res) {
+  const n = k => res.cands.filter(c => avKind(c) === k).length, live = res.cands.filter(c => c.avail?.live).length, down = n('down');
+  const ndwOut = res.sources.some(s => !s.ok && /NDW/i.test(s.name));
+  return ` <br><span class="small">Betriebsstatus: ${live ? `${live} Station${live === 1 ? '' : 'en'} mit aktueller Belegung (NDW-Momentaufnahme: ${n('free')} frei, ${n('part')} teilweise, ${n('full')} voll belegt)` : 'für keine Station aktuelle Belegungsdaten'}${down ? ` · ${down} laut Quelle außer Betrieb – nicht empfohlen` : ''} · ${n('unk')} Status unbekannt${ndwOut ? ' (Statusquelle NDW nicht erreichbar – bedeutet nicht „defekt“)' : ''}. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung.</span>`;
 }
 
 function navLinks(c, res) {
@@ -300,6 +306,18 @@ function offerLine(o) {
     <span class="src">Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
     ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
 }
+
+// ---------- Betriebsstatus & Belegung (getrennt vom Preis, eigener Datenstand) ----------
+const AV = { free: ['✓', 'frei'], part: ['', 'teilweise belegt'], full: ['●', 'vollständig belegt'], down: ['✕', 'außer Betrieb'], unk: ['?', 'Status unbekannt'] };
+const avKind = c => c.avail?.kind || 'unk';
+const avBadge = c => `<span class="av ${avKind(c)}">${AV[avKind(c)][1]}</span>`;
+function snapNote(c, res) {
+  if (!c.avail?.live) return '';
+  const far = res.mode === 'route' ? c.eta && (c.eta - Date.now()) / 6e4 > 20 : (c.roadKm ?? c.dist ?? 0) > 10;
+  return far ? ` Kein Ausblick: bis zur Ankunft${res.mode === 'route' && c.eta ? ' (≈ ' + c.eta.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ')' : ''} kann sich die Belegung deutlich ändern; keine Reservierung.` : ' Kann sich bis zur Ankunft ändern.';
+}
+const statusFacts = (c, res) => `<div class="stat"><span>Betriebsstatus</span>${esc(c.avail?.betrieb || 'unbekannt')}</div>
+      <div class="stat"><span>Belegung</span>${avBadge(c)} ${esc(c.avail?.belegung || 'unbekannt')}${esc(snapNote(c, res))}</div>`;
 
 function histFor(c) {
   if (c.st.isTesla && haversine(c.st, { lat: 49.494, lon: 10.994 }) < 3) return `<li>${badge(STATUS.OLD)} <b>Historisch:</b> ${eur(HISTORIC[0].energy)} €/kWh Tesla-Fahrertarif Fürth – kein aktuelles Angebot.</li>`;
@@ -327,6 +345,7 @@ function card(r, i, res) {
       <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}</div>
       <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
       <div><span>Zugang</span>${esc(c.st.access || 'unbekannt')}</div>
+      ${statusFacts(c, res)}
       ${soc}
     </div>
     <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(offerLine).join('')}${histFor(c)}</ul></details>
@@ -345,13 +364,15 @@ function stLine(c, res) {
   const st = o ? o.status : best ? best.status : STATUS.UNK;
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;
   return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(c.st.op || c.st.name)}</span><span>${price} ${badge(st)}</span></div>
-    <div class="l2">${esc(c.st.addr)} · ${Math.round(c.st.maxKw || 0)} kW · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
+    <div class="l2">${avBadge(c)} ${esc(c.st.addr)} · ${Math.round(c.st.maxKw || 0)} kW · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
 }
 
 function renderAll(res) {
-  const list = [...res.cands].sort((a, b) => (a.cost?.total ?? 1e9) - (b.cost?.total ?? 1e9) || (a.kmAlong ?? a.dist) - (b.kmAlong ?? b.dist));
+  const showDown = $('#showDown')?.checked, nDown = res.cands.filter(c => avKind(c) === 'down').length;
+  const list = res.cands.filter(c => showDown || avKind(c) !== 'down').sort((a, b) => (a.cost?.total ?? 1e9) - (b.cost?.total ?? 1e9) || (a.kmAlong ?? a.dist) - (b.kmAlong ?? b.dist));
   $('#allWrap').hidden = !list.length;
-  $('#allSum').textContent = `Alle ${list.length} Stationen (nach Gesamtkosten)`;
+  $('#allSum').textContent = `Alle ${list.length} Stationen (nach Gesamtkosten)${nDown ? ` · ${nDown} außer Betrieb ${showDown ? 'eingeblendet' : 'ausgeblendet'}` : ''}`;
+  $('#downCnt').textContent = nDown ? `(${nDown} im Ergebnis)` : '(keine im Ergebnis)';
   $('#all').innerHTML = list.slice(0, 300).map(c => stLine(c, res)).join('');
 }
 
@@ -365,17 +386,20 @@ function renderMap(res) {
   const pv = res.cands.filter(c => c.offer).map(c => c.offer.energyHi ?? c.offer.energy).sort((a, b) => a - b);
   tiers = pv.length ? [pv[Math.floor((pv.length - 1) / 3)], pv[Math.floor((pv.length - 1) * 2 / 3)]] : [0, 0];
   $('#lgTiers').textContent = pv.length ? `(hier: günstig ≤ ${eur(tiers[0])} €, mittel ≤ ${eur(tiers[1])} €, teuer darüber)` : '';
-  const showOld = $('#showOld')?.checked;
+  const showOld = $('#showOld')?.checked, showDown = $('#showDown')?.checked;
   for (const c of res.cands) {
+    const ak = avKind(c);
+    if (ak === 'down' && !showDown) continue; // gestörte nur auf Wunsch
     const o = c.offer; const n = recIds.get(c.st.id);
     const price = o ? (o.energyHi ?? o.energy) : null;
     // veralteter Preis (nur Anzeige, nie im Ranking)
     const old = !o && showOld ? c.offers.filter(x => x.status === STATUS.OLD && x.energy != null).sort((a, b) => a.energy - b.energy)[0] : null;
     const cls = n ? 'pmrec' : o ? tierOf(price) + (o.status === STATUS.HINT ? ' hint' : '') : old ? 'old' : 'unk';
     const txt = n ? `${n} · ${o ? eur(price) : '?'}` : o ? eur(price) : old ? 'alt ' + eur(old.energy) : '';
-    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}">${esc(txt)}</div>` : '<div class="pmdot"></div>', iconSize: null });
-    const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op, price: o ? price : null });
-    m.bindPopup(`<b>${esc(c.st.op)}</b><br>${esc(c.st.addr)}<br>${o ? eur(price) + ' €/kWh · ' + esc(o.label) + ' · ' + esc(o.status) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}`);
+    const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
+    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${sb}</div>` : `<div class="pmdot">${sb}</div>`, iconSize: null });
+    const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op, price: o ? price : null, avail: ak });
+    m.bindPopup(() => popupHtml(c, res, o, price, old));
     m.on('click', () => select(c.st.id, false));
     (n ? layer : cluster).addLayer(m); // Empfehlungen nie im Cluster verstecken
     markers.set(c.st.id, m);
@@ -384,6 +408,18 @@ function renderMap(res) {
   if (bounds.length && !res.viewport) { userAct = 0; map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 }); }
   if (selId && markers.get(selId)) markers.get(selId).getElement?.()?.querySelector?.('.pm')?.classList.add('sel');
   setTimeout(() => map.invalidateSize(), 50);
+}
+
+function popupHtml(c, res, o, price, old) {
+  const a = c.avail || {};
+  const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
+  return `<div class="pop"><b>${esc(c.st.op || c.st.name)}</b><br>${esc(c.st.addr)}
+  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(o.label) + ' · ' + esc(o.status) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
+  <br><b>Leistung:</b> ${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${c.cur.toUpperCase()} · ${c.points} Ladepunkt${c.points === 1 ? '' : 'e'}
+  <br><b>Zahlung:</b> ${esc(o?.payText || c.offers[0]?.payText || 'unbekannt')}
+  <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
+  <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}
+  <br><small>Preisquelle: ${esc(o?.source || '–')}${pdate} · Statusquelle: ${esc(a.src === 'NDW' ? 'NDW Open Data (OCPI)' : a.src === 'OCM' ? 'Open Charge Map (Community)' : 'keine – Quelle liefert keinen Status')}${a.at ? ' · Statusstand ' + new Date(a.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : ''}</small></div>`;
 }
 
 function select(id, fromList) {
@@ -523,5 +559,6 @@ $('#ver').textContent = 'v' + VERSION;
   btn.onclick = () => { mapEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); btn.hidden = true; };
 }
 $('#showOld').addEventListener('change', () => { if (last) renderMap(last); });
+$('#showDown').addEventListener('change', () => { if (last) { renderMap(last); renderAll(last); } });
 $('#autoMap').checked = S.autoMap !== false;
 $('#autoMap').addEventListener('change', e => { S.autoMap = e.target.checked; saveSettings(S); if (S.autoMap && last?.mode === 'place') loadViewport(); });
