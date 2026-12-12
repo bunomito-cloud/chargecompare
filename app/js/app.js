@@ -329,8 +329,12 @@ function finish(res, { fromComfort = false } = {}) {
     else res.recs.push({ key: 'comfort', label: 'Komfortstopp (Toilette & Verpflegung)', c: cr.c, why: txt });
     res.comfort = cr;
   } else res.comfort = null;
-  last = res; app.runs++;
-  renderVerdict(res); renderRecs(res); renderAll(res); renderMap(res); renderSources(res);
+  // Nachladen der Infrastruktur ist keine neue Suche: Zähler bleibt, Karte springt nicht, Marker nur neu bei geänderter Auswahl
+  const recKey = r => r.recs.map(x => x.c.st.id).join('|') + '#' + r.cands.length;
+  const mapSame = fromComfort && res._mapKey === recKey(res);
+  last = res; if (!fromComfort) app.runs++;
+  renderVerdict(res); renderRecs(res); renderAll(res); if (!mapSame) renderMap(res, { noFit: fromComfort }); renderSources(res);
+  res._mapKey = recKey(res);
   if (!res._rerun && !res.viewport) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
   res._rerun = true;
   if (!fromComfort) enrichComfort(res);
@@ -517,7 +521,7 @@ function renderAll(res) {
   $('#all').innerHTML = list.slice(0, 300).map(c => stLine(c, res)).join('');
 }
 
-function renderMap(res) {
+function renderMap(res, { noFit = false } = {}) {
   cfLayer.clearLayers();
   layer.clearLayers(); cluster.clearLayers(); markers.clear();
   const recIds = new Map(res.recs.map((r, i) => [r.c.st.id, i + 1]));
@@ -548,7 +552,7 @@ function renderMap(res) {
     markers.set(c.st.id, m);
     if (!res.coords && n) bounds.push([c.st.lat, c.st.lon]);
   }
-  if (bounds.length && !res.viewport) { userAct = 0; map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 }); }
+  if (bounds.length && !res.viewport && !noFit) { userAct = 0; map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 }); }
   if (selId && markers.get(selId)) markers.get(selId).getElement?.()?.querySelector?.('.pm')?.classList.add('sel');
   setTimeout(() => map.invalidateSize(), 50);
 }
