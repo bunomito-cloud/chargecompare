@@ -1,6 +1,6 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:43:33 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:44:47 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
 Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
@@ -170,10 +170,10 @@ Profil nur „Tesla-Konto“ (alle Karten/Apple Pay/Apps aus), Nürnberg: Empfeh
 1. App-Suche Bozen/Innsbruck/Wien → „Prompt erzeugen“ (Dateien `tests/artifacts/prompt-*.txt`). Vorher: Bozen 0/21, Innsbruck 0/13, Wien 0/12 Stationen mit aktuellem Preis.
 2. Recherche real per Websuche durch die KI; Antwort (`tests/research-answer.json`) mit Quellen-URLs, Geltungsbereich, Zahlungsweg; ein Eintrag absichtlich ohne Quelle.
 3. In die App eingefügt → Ergebnis: „5 neu, 0 aktualisiert · abgelehnt: Tesla: source.url fehlt – ohne Quelle keine Übernahme“ (Eintrag ohne Quelle korrekt abgelehnt).
-4. Wirkung ohne Codeänderung: Innsbruck „13 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:27“, Wien „12 Stationen · 6 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:27“, Bozen „21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:27“.
-5. Wiederverwendung an bisher nicht gesuchtem Ort **Salzburg**: „28 Stationen · 26 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:27“.
-6. Tesla-Fahrerpreis per Dialog erfasst (**Testwert** 0,31 €/kWh, Tesla-Konto): bestes Angebot danach {"label":"Tesla-Fahrertarif","energy":0.31,"status":"BESTÄTIGT","fetched":"2026-12-12T12:27:48+01:00","pay":"Tesla-Konto"}; Ad-hoc-Preis für Fremdfahrzeuge bleibt getrennt ([0.65]).
-7. Betreibertarif vor Ort erfasst (**Testwert**, Alperia/Bozen, „für alle Stationen des Betreibers im Land“) → Meran: {"alperia":5,"withUserPrice":5,"status":"5 Stationen · 5 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27"}.
+4. Wirkung ohne Codeänderung: Innsbruck „13 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:44“, Wien „12 Stationen · 6 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:44“, Bozen „21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:44“.
+5. Wiederverwendung an bisher nicht gesuchtem Ort **Salzburg**: „28 Stationen · 26 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:44“.
+6. Tesla-Fahrerpreis per Dialog erfasst (**Testwert** 0,31 €/kWh, Tesla-Konto): bestes Angebot danach {"label":"Tesla-Fahrertarif","energy":0.31,"status":"BESTÄTIGT","fetched":"2026-12-12T12:44:32+01:00","pay":"Tesla-Konto"}; Ad-hoc-Preis für Fremdfahrzeuge bleibt getrennt ([0.65]).
+7. Betreibertarif vor Ort erfasst (**Testwert**, Alperia/Bozen, „für alle Stationen des Betreibers im Land“) → Meran: {"alperia":5,"withUserPrice":5,"status":"5 Stationen · 5 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:44"}.
 
 ## 5. Datenerhalt nach Neustart
 

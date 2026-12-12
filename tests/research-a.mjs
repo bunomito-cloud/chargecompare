@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs'; rmSync('/tmp/claude-0/s/469257935097/scratchpad/prof-accept', { recursive: true, force: true }); // sauberes Profil, keine Testwerte aus Vorläufen
 // Rechercheworkflow Teil A: Prompt aus der App erzeugen (echte Suche)
 import { launch, open, searchPlace, OUT } from './e2e-lib.mjs';
 import fs from 'node:fs';
