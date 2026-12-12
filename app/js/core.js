@@ -300,3 +300,16 @@ export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxP
   const arrivePct = (soc - (routeKm - km) * cons) / cap * 100;
   return { stops, infeasible: arrivePct < car.reservePct - 0.5, arrivePct, total: stops.reduce((s, x) => s + x.cost.total, 0) };
 }
+
+// Maut-/Vignetteneingabe „12,80 EUR; 9 CHF“ → Summe in EUR (fx: Währung→EUR-Faktor)
+export function parseToll(text, fx = {}) {
+  if (!text || !text.trim()) return null;
+  let eur = 0; const missing = [];
+  for (const raw of text.split(/[;+\n]/).map(x => x.replace(/\s/g, '')).filter(Boolean)) {
+    const m = raw.match(/^(?:([A-Za-z]{3}|€))?(\d+(?:[.,]\d+)?)(?:([A-Za-z]{3}|€))?$/);
+    if (!m || (m[1] && m[3])) return { eur: NaN, missing: [`ungültige Eingabe „${raw}“`], orig: text.trim() };
+    const v = +m[2].replace(',', '.'); let c = (m[1] || m[3] || 'EUR').toUpperCase(); if (c === '€') c = 'EUR';
+    if (c === 'EUR') eur += v; else if (fx[c] > 0) eur += v * fx[c]; else missing.push(c);
+  }
+  return { eur, missing, orig: text.trim() };
+}

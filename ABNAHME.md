@@ -1,8 +1,8 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:37:34 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:40:46 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
-Unit-Tests der Logik: **9 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
+Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
 ## 1. Ortssuchen (15 km, DC ≥ 50 kW, 40 kWh)
 
@@ -211,7 +211,7 @@ Keine Seiten- oder Konsolenfehler in allen Fällen.
 | BESTÄTIGT/HINWEIS/VERALTET/UNBEKANNT | erfüllt | Unit-Tests 4/6, Abschnitte 1–4 |
 | Unbekannt nie 0, veraltet nie im Ranking | erfüllt | Unit-Tests 3/6 |
 | Gesamtkosten (Mehrweg, Gebühren, Vorkonditionierung, Verluste, Fremdwährung) | erfüllt | Unit-Tests 2/8, Kostenaufbau auf jeder Karte |
-| Maut | **nicht modelliert** | siehe offene Punkte |
+| Maut | **teilweise**: optionale Eingabe je Strecke in Originalwährung (mehrere Beträge, Umrechnung über Einstellungen → Wechselkurse), getrennt als Reisekosten ausgewiesen, nicht im Stationsranking (gleich für alle Optionen → keine Doppelzählung); fehlender Kurs wird angezeigt statt als 0 gerechnet. Live-Test Nürnberg–Venedig: `artifacts/toll-e2e.json` (Testbeträge, keine echten Tarife). Keine automatische Mautberechnung | siehe offene Punkte |
 | Persistenz nach Neustart | erfüllt | Abschnitt 5 |
 | Rechercheworkflow real getestet | erfüllt | Abschnitt 4 |
 | Mobile Darstellung | erfüllt (Chromium iPhone-Emulation) | Screenshots; Safari/WebKit nicht verfügbar |
@@ -219,12 +219,12 @@ Keine Seiten- oder Konsolenfehler in allen Fällen.
 
 ## 10. Offene Punkte und bekannte Grenzen (ehrlich)
 
-1. **Bereitstellung (Freigabe erteilt, technisch blockiert)**: Die Veröffentlichung über GitHub Pages ist freigegeben. Diese Sitzung darf aber kein GitHub-Repository anlegen: Öffentliche Repos sind gesperrt, und ein privates lehnt die GitHub-Integration mit „403 Resource not accessible by integration“ ab. Lösung in 3 Schritten: (a) Lege auf github.com ein leeres Repository `chargecompare` an (öffentlich, sonst gibt es kein Gratis-Pages). (b) Pushe den Code: ZIP entpacken, dann `git init && git add -A && git commit -m init && git branch -M main && git remote add origin https://github.com/<konto>/chargecompare.git && git push -u origin main`, oder hänge das Repo einer neuen Claude-Sitzung an, die das übernimmt. (c) Unter *Settings → Pages → Source* „GitHub Actions“ wählen. Die Action veröffentlicht dann `https://<konto>.github.io/chargecompare/`. Bis dahin läuft die App lokal (`python3 tests/serve.py app`).
+1. **Bereitstellung (Freigabe erteilt, technisch blockiert)**: Die Veröffentlichung über GitHub Pages ist freigegeben. Diese Sitzung darf aber kein GitHub-Repository anlegen: Öffentliche Repos sind gesperrt, und ein privates lehnt die GitHub-Integration mit „403 Resource not accessible by integration“ ab. Lösung in 3 Schritten: (a) Lege auf github.com ein leeres Repository `chargecompare` an (öffentlich, sonst gibt es kein Gratis-Pages). (b) Pushe den Code: ZIP entpacken, dann `git init && git add -A && git commit -m init && git branch -M main && git remote add origin https://github.com/<konto>/chargecompare.git && git push -u origin main`, oder hänge das Repo einer neuen Claude-Sitzung an, die das übernimmt. (c) Unter *Settings → Pages → Source* „GitHub Actions“ wählen. Die Action veröffentlicht dann `https://<konto>.github.io/chargecompare/`. Bis dahin läuft die App lokal (`python3 tests/serve.py app`). Geprüfte Alternative: Hosting als Claude-Artefakt scheidet aus, weil die Artefaktseite Abrufe zu fremden Hosts (Kartenkacheln, Geocoding, Routing, Preisdaten) und Service Worker per Sicherheitsrichtlinie blockiert. Eine App ohne Live-Daten wäre eine Schein-Live-Funktion. Erneuter Zugriffsversuch am 12.12.2026: Das Repository `chargecompare` existiert noch nicht.
 2. **Tesla-Fahrertarif** wird von Tesla nicht offen veröffentlicht. Bis du ihn aus der Tesla-App erfasst, rechnet die App mit dem Ad-hoc-Preis für Fremdfahrzeuge als Obergrenze (HINWEIS). Dass der Fahrertarif nie höher ist, ist eine plausible, aber nicht belegte Annahme.
 3. **Österreich/Italien/Kroatien/Spanien**: Es gibt keine frei nutzbare Preis-API (E-Control nur mit kostenloser Registrierung; die italienische PUN hat keine offene API). Preise kommen deshalb aus Recherche (KI-Prompt + Import), Vor-Ort-Erfassung (auch als Betreibertarif) oder OCM-Freitext. Neogy/Alperia (Südtirol): letzter belegter Stand Jan. 2026 → VERALTET.
 4. **Zahlungsart je Säule** ist in AFIR nicht enthalten. Kartenterminal-Pflicht gilt laut AFIR für neue DC ≥ 50 kW seit 13.04.2024, Nachrüstung bestehender DC ≥ 50 kW im TEN-T-Netz bis 01.01.2027. Deshalb lautet der Zahlungsstatus HINWEIS.
 5. **Öffnungszeiten** liefern AFIR-DE und OCM meist nicht („nicht gemeldet“); NDW teils.
-6. **Maut** ist nicht eingerechnet. Sie fällt für alle Optionen auf derselben Route gleich an. Ein Umweg mit Ab-/Auffahrt auf italienischen Autobahnen kann zusätzliche Maut kosten → bei Autobahn-Ladern in IT Umweg prüfen.
+6. **Maut** wird nicht automatisch berechnet (es gibt keine offene Maut-API). Du kannst Beträge je Strecke eingeben, sie erscheinen getrennt in den Reisekosten. Sie fallen für alle Optionen auf derselben Route gleich an. Ein Umweg mit Ab-/Auffahrt auf italienischen Autobahnen kann zusätzliche Maut kosten → bei Autobahn-Ladern in IT Umweg prüfen.
 7. **Umweg-Berechnung**: echte Straßendistanzen (OSRM), Annahme hin = zurück; bei Rastanlagen der Gegenrichtung kann der Wert hoch ausfallen (z. B. ~80 km bei Affi).
 8. **Fremddienste**: Der DE-Preisfeed hängt vom Open-Source-Projekt Ladekrone ab (MIT; Daten CC0/CC-BY). Ausfallsicherung: eigener Mobilithek-Zugang (Zertifikat) mit demselben Collector. OSRM-Demo, Nominatim und OSM-Kacheln sind für private, geringe Nutzung gedacht.
 9. **Safari/WebKit** konnte hier nicht getestet werden → kurze Geräteprüfung nach Installation (siehe IPHONE.md).
