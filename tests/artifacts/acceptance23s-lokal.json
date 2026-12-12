@@ -1,12 +1,12 @@
 {
  "R": {
   "S1 echt NL": [
-   "OK Amsterdam: 101 Stationen, 94 mit Live-Belegung, Verteilung {\"down\":7,\"part\":29,\"free\":48,\"unk\":4,\"full\":13}",
-   "OK keine defekte Station empfohlen (free, part, free, free)",
+   "OK Amsterdam: 101 Stationen, 93 mit Live-Belegung, Verteilung {\"down\":8,\"part\":26,\"free\":52,\"unk\":4,\"full\":11}",
+   "OK keine defekte Station empfohlen (free, part, free, free, free)",
    "OK Empfehlungskarte zeigt Betriebsstatus und Belegung",
-   "OK Statusstand (NDW-Veröffentlichung) 2026-12-12T18:21:00+00:00",
-   "OK 7 gestörte Stationen standardmäßig ausgeblendet (Karte+Liste)",
-   "OK jeder Marker trägt ein Statussymbol (94 Marker, 9 einzeln sichtbar, Rest in Clustern)",
+   "OK Statusstand (NDW-Veröffentlichung) 2026-12-12T20:55:00+00:00",
+   "OK 8 gestörte Stationen standardmäßig ausgeblendet (Karte+Liste)",
+   "OK jeder Marker trägt ein Statussymbol (93 Marker, 10 einzeln sichtbar, Rest in Clustern)",
    "OK Marker-Status = Listen-/Ergebnisstatus (0 Abweichungen)",
    "OK Popup: ChargePoint | 400 Vijfhuizerweg, 2141 CV Vijfhuizen | Preis: 0,60 €/kWh · Ad-hoc-Preis (ohne Vertrag) · BESTÄTIGT | Leistung: 300 kW DC · 4 Ladepunkte | Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art ",
    "OK Schalter „gestörte zeigen“: sichtbar, aber weiterhin nicht empfohlen",
@@ -24,10 +24,10 @@
    "OK TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „Momentaufnahme vollständig belegt – Alternative: Shell Recharge (2,8 km entfernt, frei, ≈ 23,84 €).“"
   ],
   "T3 teilweise defekt": [
-   "OK TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 12.12., 19:21)"
+   "OK TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 12.12., 21:55)"
   ],
   "T4 veraltet": [
-   "OK TECHNISCHER TESTFALL: Status 3 h alt → keine Belegung als live ({\"down\":7,\"unk\":94})"
+   "OK TECHNISCHER TESTFALL: Status 3 h alt → keine Belegung als live ({\"down\":8,\"unk\":93})"
   ],
   "T5 Quellenausfall": [
    "OK TECHNISCHER TESTFALL: NDW nicht erreichbar → 16 Stationen (andere Quellen), keine als defekt markiert; Quellen: FEHLER NDW Open Data (NL); OK Mobilithek AFIR (via Ladekrone); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise)",
@@ -35,7 +35,7 @@
   ],
   "S4 Route": [
    "OK Amsterdam→Maastricht: 3 Empfehlungen, Status free, part, free",
-   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 20:31) kann sich die Belegung deutlich ändern; keine Reservierung."
+   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 22:27) kann sich die Belegung deutlich ändern; keine Reservierung."
   ],
   "Konsole": [
    "OK keine JS-Fehler (0)"

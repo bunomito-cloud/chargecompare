@@ -1,10 +1,10 @@
 {
- "when": "2026-12-12T19:01:56.110Z",
+ "when": "2026-12-12T20:57:40.246Z",
  "base": "http://127.0.0.1:8765/",
  "R": {
   "version-cache": [
    "OK Service Worker nur über HTTPS – Prüfung im Live-Lauf",
-   "OK Versionsanzeige „v2.3“",
+   "OK Versionsanzeige „v2.4“",
    "OK Einstellungen/Schlüssel/Recherche erhalten: {\"res\":25,\"comf\":12,\"key\":true,\"research\":1}"
   ],
   "zur-karte-legende": [
@@ -12,8 +12,8 @@
    "OK Button unten rechts sichtbar (271,610 107×40 bei 390×664)",
    "OK am Seitenende kein Bedienelement verdeckt []",
    "OK Karte nach Tippen oben im Bild (top 72 px)",
-   "OK keine Neuberechnung (Läufe 1 → 1)",
-   "OK Ausschnitt/Zoom unverändert (49.49439,10.9944 z13)",
+   "OK keine Neuberechnung (Läufe 2 → 2)",
+   "OK Ausschnitt/Zoom unverändert (49.49439,10.99422 z13)",
    "OK Auswahl erhalten (true)",
    "OK Button wieder verborgen",
    "OK kompakte Legendenzeile (günstig/mittel/teuer/unbekannt/Tipp) ohne Aufklappen sichtbar",
