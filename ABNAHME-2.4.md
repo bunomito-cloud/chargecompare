@@ -167,3 +167,36 @@ acceptance24 (Infrastruktur):
   - OK Nürnberg→München, nur mit Toilette: 207 von 375 Stationen, 3 Empfehlungen, alle mit Toilette · Strategischer Ladestopp / Alternative zu Stopp 1 (±60 km) / Ersatzlader für Stopp 1
 - **Konsole**
   - OK keine JS-Fehler (0)
+
+## Ergebnisse live (https://bunomito-cloud.github.io/chargecompare/, Version 2.4, 12.12.2026)
+
+Veröffentlichung:
+- Lauf 21:06–21:34 UTC. Erster Infrastrukturaufbau 27 min, OSM-Stand 11.12.2026.
+- Ergebnis: 10.109 Kacheln, 88 MB.
+  - 64.215 Toiletten (davon rund 11.500 in Betrieben, Rast- und Sonderorten)
+  - 154.928 Café/Bäckerei, 303.529 Restaurant/Imbiss/Raststätte, 177.764 Einkauf
+  - 132.884 Grünflächen, 67.784 Wetterschutz
+- Service Worker `cc2-shell-v2.4`, App meldet 2.4.
+
+Tests gegen die Live-Seite:
+- acceptance (2.0) 22/22.
+- acceptance21, acceptance22, acceptance23, acceptance23s ohne Fehler.
+- acceptance24 (Infrastruktur) und storage ohne Fehler.
+  - Fürth (Supercharger Seeackerstraße): 11 Einträge im Umkreis 500 m. TEDi 67 m, dm 105 m, Der Beck 131 m, Netto 134 m u. a. mit Öffnungszeiten. Keine Toilette eingetragen.
+  - Nürnberg, Bamberg, Schweinfurt, Innsbruck, Bozen, Venedig/Mestre und Amsterdam mit echten Einträgen.
+  - Mogliano Veneto (Tesla, erste Empfehlung im Raum Venedig): 0 Einträge, angezeigt als „keine Einträge – kann unvollständig sein“.
+  - Madrid: „keine Daten für dieses Gebiet“.
+  - Der OCM-Schlüssel bleibt erhalten: nach Neustart, nach Service-Worker-Update und bei einem zweiten Fenster.
+- resilience: Der erste Live-Lauf fand einen Fehler. Spät nachgeladene Infrastruktur der vorherigen Suche überschrieb die Meldung „Ortssuche nicht erreichbar“. Behoben in 2f6c39e und neu veröffentlicht. Danach resilience live ohne Fehler, acceptance24 und storage live erneut ohne Fehler.
+- storage: Einmal brach der Test durch eine Zeitüberschreitung bei der ersten Suche ab (Netz). Die Wiederholung war ohne Fehler.
+
+## Verbleibende Einschränkungen
+
+- Toiletten fehlen in OSM oft, vor allem Kundentoiletten (DE 60 %, NL 21 % der Tesla-Standorte mit Eintrag). Öffnungszeiten fehlen in Italien häufig (29 %). Beides wird als unbekannt angezeigt, nicht als „nicht vorhanden“.
+- Fußwege sind geschätzt (Luftlinie × 1,3). Ein kostenloser Fußwege-Routingdienst ohne Live-Abhängigkeit fehlt.
+- Öffnungszeiten werden in den üblichen OSM-Formen ausgewertet. Sonder- und Feiertagsregeln erscheinen im Originaltext bzw. mit dem Hinweis „an Feiertagen abweichend“.
+- Datenstand höchstens etwa 1 Woche alt plus der Geofabrik-Tagesstand.
+- Nur Deutschland, Österreich, Italien und die Niederlande sind aufbereitet.
+- In dichten Städten sind Kacheln bis etwa 500 KB groß (einmalig, danach im Gerätespeicher).
+- Gegenprüfung mit Betreiberangaben nur an Stichproben und über Suchergebnisse, weil Betreiberseiten aus der Testumgebung nicht abrufbar sind.
+- Getestet in Chromium mit iPhone-13-Emulation, nicht auf einem echten iPhone.
