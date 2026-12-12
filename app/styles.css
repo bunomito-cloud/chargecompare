@@ -67,7 +67,15 @@ legend{font-weight:600;font-size:14px;padding:0 4px}
 .pmdot{width:11px;height:11px;border-radius:50%;background:#9aa3a9;border:2px solid #fff;box-shadow:0 1px 2px #0005}
 .pmc{background:#fff;border:3px solid #7b858c;border-radius:14px;padding:2px 7px;font:600 11px/1.2 -apple-system,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 1px 4px #0006;color:#14161a}
 .pmc.cheap{border-color:#1e7a3c}.pmc.mid{border-color:#b07800}.pmc.dear{border-color:#b3361f}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin:6px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.legend{font-size:12px;margin:-8px 0 12px;color:var(--mute)}.legend summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;color:var(--ink);list-style:none}.legend summary::-webkit-details-marker{display:none}
+.legend summary u{color:var(--teal2);margin-left:auto}.legend[open] summary u{visibility:hidden}
+.legend ul{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center}.legend li{display:contents}.legend li>span:first-child{justify-self:start;white-space:nowrap}
+.legend .pm,.legend .pmc{display:inline-block;font-size:11px;padding:1px 5px;box-shadow:none}.legend .pmc{line-height:1.1;border-width:2px}.legend .pmdot{display:inline-block;flex:none}
+.lgline{display:inline-block;width:22px;height:4px;border-radius:2px;background:#0b5d63;opacity:.8;vertical-align:middle}.lgcircle{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0b5d63;background:#0b5d6308;vertical-align:middle}
+.ver{font-size:11px;font-weight:500;color:var(--mute);letter-spacing:0}
+.tomap{position:fixed;z-index:1100;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));background:var(--teal);color:#fff;border:0;border-radius:22px;padding:9px 14px;font:600 14px/1 -apple-system,sans-serif;box-shadow:0 2px 8px #0006;opacity:.94;min-height:40px}
+.tomap[hidden]{display:none}
+main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .pm.sel{outline:3px solid #ffb000}
 .leaflet-div-icon{background:none;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -277,15 +277,17 @@ export function recommend(cands, { mode, routeKm, car }) {
 // ---------- Ladeplan für lange Strecken (mehrere Stopps) ----------
 // Greedy: so weit fahren wie sinnvoll (mind. 10 % an der Station), im hinteren Teil der Reichweite
 // den Lader mit den niedrigsten Kosten (inkl. Zeitwert 6 €/h) wählen, nur so viel laden wie nötig (max. 90 %).
-export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxPct = 90 } = {}) {
+// reprice(c, delayMin): bewertet einen Kandidaten zur um delayMin verschobenen Ankunftszeit neu (zeitabhängige Tarife)
+export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxPct = 90, reprice = null } = {}) {
   const cons = car.consumption * tempFactor(car.tempC) / 100, cap = car.capacityKWh;
   const minKWh = cap * minPct / 100, reserveKWh = cap * car.reservePct / 100, maxKWh = cap * maxPct / 100;
   const pool = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && c.kmAlong != null);
-  let km = 0, soc = cap * car.socPct / 100; const stops = [];
+  let km = 0, soc = cap * car.socPct / 100, delay = 0; const stops = [];
   for (let i = 0; i < maxStops; i++) {
     if (soc - (routeKm - km) * cons >= reserveKWh) break;
     const reach = km + (soc - minKWh) / cons;
-    const win = pool.filter(c => c.kmAlong > km + 5 && c.kmAlong + (c.detourKm || 0) / 2 <= reach && !stops.some(s => s.c.st.id === c.st.id));
+    let win = pool.filter(c => c.kmAlong > km + 5 && c.kmAlong + (c.detourKm || 0) / 2 <= reach && !stops.some(s => s.c.st.id === c.st.id));
+    if (reprice && delay > 0) win = win.map(c => reprice(c, delay)).filter(c => c && c.offer && RANKABLE(c.offer.status) && c.payOk !== false);
     if (!win.length) return { stops, infeasible: true, atKm: km, arrivePct: null };
     const late = win.filter(c => c.kmAlong >= km + 0.5 * (reach - km));
     let best = null;
@@ -298,9 +300,10 @@ export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxP
       const dK = (c.detourKm || 0) * cons;
       const cost = costOf(c.offer, { energyKWh: Math.max(1, E - dK), detourKm: c.detourKm || 0, kw: c.st.maxKw, current: c.cur, car, precond });
       const score = cost.total + cost.minutes * 0.10 + half * 2 * cons * (c.offer.energyHi ?? c.offer.energy);
-      if (!best || score < best.score) best = { c, E, cost, score, arrivePct: arrive / cap * 100, departPct: (arrive + E) / cap * 100 };
+      if (!best || score < best.score) best = { c, E, cost, score, delayMin: delay, arrivePct: arrive / cap * 100, departPct: (arrive + E) / cap * 100 };
     }
     stops.push(best);
+    delay += best.cost.minutes + (best.c.detourKm || 0) / 1.2; // Ladepause + Umweg (≈ 72 km/h) verschieben die Ankunft an späteren Stopps
     km = best.c.kmAlong; soc = cap * best.departPct / 100 - (best.c.detourKm || 0) / 2 * cons;
   }
   const arrivePct = (soc - (routeKm - km) * cons) / cap * 100;

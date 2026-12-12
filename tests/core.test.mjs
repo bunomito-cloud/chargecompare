@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { evalRate, costOf, parseFreeText, machineStatus, researchStatus, recommend, tripModel, CAR_DEFAULTS, STATUS, cheapestAhead, parseToll } from '../app/js/core.js';
+import { evalRate, costOf, parseFreeText, machineStatus, researchStatus, recommend, tripModel, CAR_DEFAULTS, STATUS, cheapestAhead, parseToll, planStops } from '../app/js/core.js';
 const tesla = {p:[{t:'kwh',v:0.55},{t:'kwh',v:0.34,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['00:00','04:00']]}]}},{t:'kwh',v:0.4,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['04:00','08:00']]}]}},{t:'kwh',v:0.65,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['08:00','20:00']]}]}},{t:'kwh',v:0.58,w:{s:'2026-11-05T23:00:00Z',in:[{t:[['20:00','00:00']]}]}}],u:'2026-11-06T03:50:25Z'};
 test('Tesla Fürth Zeitfenster (Ortszeit)', () => {
   assert.equal(evalRate(tesla, new Date('2026-12-12T12:00:00+01:00')).energy, 0.65);
@@ -126,4 +126,21 @@ test('Bequemste Option: nur wenn schneller als die günstigste, Aufpreis korrekt
   assert.match(f.why, /11,3 % teurer/); // (20,50-18,42)/18,42 = 11,29 %
   r = recommend([fraun, bmw, quick], { mode: 'place', car: { ...CAR_DEFAULTS, comfortPct: 10 } });
   assert.ok(!r.some(x => x.key === 'fast'), 'Komfortgrenze 10 % schließt 11,3 % aus');
+});
+
+test('Ladeplan: Ankunftszeit späterer Stopps enthält vorherige Ladepausen (zeitabhängiger Tarif)', () => {
+  const car = { ...CAR_DEFAULTS, socPct: 50, reservePct: 20, tempC: null };
+  const mk = (id, km, v) => ({ st: { id, op: 'Op' + id, maxKw: 150 }, kmAlong: km, detourKm: 1, cur: 'dc', payOk: true, offer: { energy: v, status: STATUS.OK } });
+  const cands = [mk('a', 120, 0.40), mk('b', 150, 0.45), mk('c', 330, 0.30), mk('d', 360, 0.50)];
+  const seen = [];
+  // Tarif ab 30 min Verzögerung teurer: d wird nach der ersten Ladepause günstiger als c
+  const reprice = (c, delay) => { seen.push([c.st.id, delay]); const v = c.st.id === 'c' && delay > 20 ? 0.60 : c.offer.energy; return { ...c, delayMin: delay, offer: { ...c.offer, energy: v } }; };
+  const p = planStops(cands, car, 560, { reprice });
+  assert.ok(p.stops.length >= 2);
+  assert.equal(p.stops[0].delayMin, 0);
+  assert.ok(p.stops[1].delayMin > 20, 'zweiter Stopp mit Verzögerung durch erste Ladepause');
+  assert.ok(seen.every(([, d]) => d > 0));
+  assert.equal(p.stops[1].c.st.id, 'd', 'teurer gewordener Stopp c wird gemieden');
+  const p0 = planStops(cands, car, 560);
+  assert.equal(p0.stops[1].c.st.id, 'c', 'ohne Verzögerung wäre c gewählt');
 });

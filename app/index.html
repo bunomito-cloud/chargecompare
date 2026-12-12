@@ -16,7 +16,7 @@
 </head>
 <body>
 <header class="top">
-  <h1>ChargeCompare</h1>
+  <h1>ChargeCompare <small id="ver" class="ver" title="geladene Version">v–</small></h1>
   <button id="btnSettings" class="icon" aria-label="Einstellungen">Einstellungen</button>
 </header>
 
@@ -59,7 +59,17 @@
 
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <div id="map" aria-label="Karte"></div>
-<div class="legend" id="legend"><span><i style="background:#1e7a3c"></i>günstig</span><span><i style="background:#b07800"></i>mittel</span><span><i style="background:#b3361f"></i>teuer</span><span><i style="background:#7b858c"></i>Preis unbekannt</span><span><i style="background:#14161a;outline:2px solid #ffb000"></i>Empfehlung</span><label class="chk"><input type="checkbox" id="showOld"> veraltete Preise zeigen (nicht im Vergleich)</label></div>
+<details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pmdot"></span>unbekannt <span class="pm pmrec">1 · Tipp</span> <u>Legende</u></summary>
+<ul>
+  <li><span class="pm pmrec">1 · 0,39</span><span>Empfehlung: Rang · Preis €/kWh</span></li>
+  <li><span><span class="pm cheap">0,35</span> <span class="pm mid">0,49</span> <span class="pm dear">0,69</span></span><span>Preis €/kWh, Farbe = Drittel der aktuellen Preise <span id="lgTiers"></span></span></li>
+  <li><span class="pm cheap hint">0,44</span><span>gestrichelt: Preis mit HINWEIS (Sekundärquelle/Obergrenze)</span></li>
+  <li><span class="pmdot"></span><span>kein aktueller Preis (UNBEKANNT)</span></li>
+  <li><span class="pm old">alt 0,49</span><span>veralteter Preis – nur mit Schalter, nie im Vergleich</span></li>
+  <li><span><span class="pmc cheap"><b>5</b><br>ab 0,44</span> <span class="pmc unk"><b>3</b></span></span><span>mehrere Stationen; Rand = Stufe des günstigsten Preises, grau = ohne Preis</span></li>
+  <li><span><span class="lgline"></span> <span class="lgcircle"></span></span><span>Route · Suchradius</span></li>
+</ul>
+<label class="chk"><input type="checkbox" id="showOld"> veraltete Preise auf der Karte zeigen</label></details>
 
 <section id="verdict" hidden></section>
 <section id="recs" aria-label="Empfehlungen"></section>
@@ -85,6 +95,7 @@
   <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0).</p>
 </details>
 </main>
+<button id="toMap" class="tomap" type="button" hidden aria-label="Zur Karte zurück">↑ Zur Karte</button>
 
 <dialog id="dlgSettings">
   <form method="dialog" id="setForm">
