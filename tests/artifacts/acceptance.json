@@ -1,0 +1,1967 @@
+{
+ "ort-Nürnberg": {
+  "mode": "place",
+  "where": "Nürnberg · DE",
+  "routeKm": null,
+  "stations": 148,
+  "bySource": {
+   "afir": 148
+  },
+  "priced": 144,
+  "statusCount": {
+   "HINWEIS": 31,
+   "BESTÄTIGT": 113,
+   "UNBEKANNT": 2,
+   "VERALTET": 2
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 12:26:11)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Äußere Sulzbacher Straße 164, 90491 Nürnberg",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T22:00:00.349Z",
+    "total": 18.42,
+    "energyKWh": 40,
+    "detourKm": 11.6,
+    "kw": 50,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Grolandstraße 43, 90408 Nürnberg",
+    "cc": "DE",
+    "price": 0.47,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T21:58:06.602Z",
+    "total": 19.13,
+    "energyKWh": 40,
+    "detourKm": 4.4,
+    "kw": 150,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 29 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Später günstiger",
+    "op": "Tesla, Inc.",
+    "addr": "Seeackerstraße 33, 90765 Fürth",
+    "cc": "DE",
+    "price": 0.65,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T03:50:25Z",
+    "total": 28.12,
+    "energyKWh": 40,
+    "detourKm": 20.4,
+    "kw": 250,
+    "why": "Ab 00:11 0,34 €/kWh statt 0,65 €/kWh."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Kurt-Schumacher-Straße 2, 90522 Oberasbach",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T21:59:22.399Z",
+    "total": 18.94,
+    "energyKWh": 40,
+    "detourKm": 19,
+    "kw": 50,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "EWE Go GmbH",
+    "addr": "Laufamholzstraße 76, 90482 Nürnberg",
+    "cc": "DE",
+    "price": 0.85,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-08-27T14:59:03.005Z",
+    "total": 35.66,
+    "energyKWh": 40,
+    "detourKm": 12.2,
+    "kw": 150,
+    "why": "Anderer Betreiber, 1,3 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "148 Stationen · 144 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:26",
+  "verdict": "Nürnberg · DE148 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:12.670Z",
+  "errors": []
+ },
+ "ort-Fürth": {
+  "mode": "place",
+  "where": "Fürth · DE",
+  "routeKm": null,
+  "stations": 143,
+  "bySource": {
+   "afir": 143
+  },
+  "priced": 135,
+  "statusCount": {
+   "HINWEIS": 25,
+   "BESTÄTIGT": 110,
+   "UNBEKANNT": 5,
+   "VERALTET": 3
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:26:14)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Kurt-Schumacher-Straße 2, 90522 Oberasbach",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T21:59:22.399Z",
+    "total": 18.86,
+    "energyKWh": 40,
+    "detourKm": 17.9,
+    "kw": 50,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "ChargePoint",
+    "addr": "90 Flugplatzstraße, 90768 Fürth",
+    "cc": "DE",
+    "price": 0.476,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-01-26T10:43:11Z",
+    "total": 20.45,
+    "energyKWh": 40,
+    "detourKm": 5.3,
+    "kw": 150,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 30 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Später günstiger",
+    "op": "Tesla, Inc.",
+    "addr": "Seeackerstraße 33, 90765 Fürth",
+    "cc": "DE",
+    "price": 0.65,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T03:50:25Z",
+    "total": 27.16,
+    "energyKWh": 40,
+    "detourKm": 11.2,
+    "kw": 250,
+    "why": "Ab 00:11 0,34 €/kWh statt 0,65 €/kWh."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Äußere Sulzbacher Straße 164, 90491 Nürnberg",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T22:00:00.349Z",
+    "total": 19.66,
+    "energyKWh": 40,
+    "detourKm": 29.2,
+    "kw": 50,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "Kaufland",
+    "addr": "Rothenburger Straße 70, 90522 Oberasbach",
+    "cc": "DE",
+    "price": 0.55,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 23.61,
+    "energyKWh": 40,
+    "detourKm": 18.3,
+    "kw": 50,
+    "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "143 Stationen · 135 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:26",
+  "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:15.313Z",
+  "errors": []
+ },
+ "ort-Bamberg": {
+  "mode": "place",
+  "where": "Bamberg · DE",
+  "routeKm": null,
+  "stations": 52,
+  "bySource": {
+   "afir": 52
+  },
+  "priced": 51,
+  "statusCount": {
+   "BESTÄTIGT": 45,
+   "HINWEIS": 6,
+   "UNBEKANNT": 1
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 458 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 7 Stationen (Live-Abfrage 12:26:17)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Münchner Ring 11, 96050 Bamberg",
+    "cc": "DE",
+    "price": 0.47,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T21:59:06.215Z",
+    "total": 19.3,
+    "energyKWh": 40,
+    "detourKm": 6.7,
+    "kw": 150,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "Gemeinde Gundelsheim",
+    "addr": "Hauptstr. 7, 96163 Gundelsheim",
+    "cc": "DE",
+    "price": 0.5236,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 22.55,
+    "energyKWh": 40,
+    "detourKm": 19.1,
+    "kw": 150,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 42 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "Lidl",
+    "addr": "Laubanger 14a, 96052 Bamberg",
+    "cc": "DE",
+    "price": 0.55,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 22.82,
+    "energyKWh": 40,
+    "detourKm": 9.3,
+    "kw": 60,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "EWE Go GmbH",
+    "addr": "Nürnberger Straße 245, 96050 Bamberg",
+    "cc": "DE",
+    "price": 0.85,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-08-27T14:59:03.005Z",
+    "total": 35.21,
+    "energyKWh": 40,
+    "detourKm": 8.9,
+    "kw": 150,
+    "why": "Anderer Betreiber, 0,5 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "52 Stationen · 51 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "verdict": "Bamberg · DE52 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:18.072Z",
+  "errors": []
+ },
+ "ort-Schweinfurt": {
+  "mode": "place",
+  "where": "Schweinfurt · DE",
+  "routeKm": null,
+  "stations": 59,
+  "bySource": {
+   "afir": 59
+  },
+  "priced": 58,
+  "statusCount": {
+   "UNBEKANNT": 1,
+   "HINWEIS": 9,
+   "BESTÄTIGT": 49
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 501 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 10 Stationen (Live-Abfrage 12:26:20)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Comfortcharge GmbH",
+    "addr": "Sven-Wingquist-Straße 2, 97424 Schweinfurt",
+    "cc": "DE",
+    "price": 0.47,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-07T16:40:02.96518Z",
+    "total": 19.21,
+    "energyKWh": 40,
+    "detourKm": 5.5,
+    "kw": 150,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "Stadtwerke Schweinfurt",
+    "addr": "Bodelschwinghstraße 1, 97421 Schweinfurt",
+    "cc": "DE",
+    "price": 0.55,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:00:04+00:00",
+    "total": 22.57,
+    "energyKWh": 40,
+    "detourKm": 4.6,
+    "kw": 150,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 29 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "ALDI SE & Co. KG Helmstadt",
+    "addr": "Schweinfurter Straße 122, 97464 Niederwerrn",
+    "cc": "DE",
+    "price": 0.47,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T21:59:43.497Z",
+    "total": 19.5,
+    "energyKWh": 40,
+    "detourKm": 9.3,
+    "kw": 150,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "ATB Autotechnik",
+    "addr": "Sven-Wingquist-Straße 4, 97424 Schweinfurt",
+    "cc": "DE",
+    "price": 0.547,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:01:34+00:00",
+    "total": 22.36,
+    "energyKWh": 40,
+    "detourKm": 5.5,
+    "kw": 150,
+    "why": "Anderer Betreiber, 0,1 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "59 Stationen · 58 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "verdict": "Schweinfurt · DE59 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:21.112Z",
+  "errors": []
+ },
+ "ort-München": {
+  "mode": "place",
+  "where": "München · DE",
+  "routeKm": null,
+  "stations": 270,
+  "bySource": {
+   "afir": 270
+  },
+  "priced": 259,
+  "statusCount": {
+   "HINWEIS": 39,
+   "BESTÄTIGT": 220,
+   "VERALTET": 5,
+   "UNBEKANNT": 6
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 2837 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 50 Stationen (Live-Abfrage 12:26:23)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Fraunhofer ESK",
+    "addr": "Hansastraße 27, 80686 München",
+    "cc": "DE",
+    "price": 0.353,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:01:13+00:00",
+    "total": 14.89,
+    "energyKWh": 40,
+    "detourKm": 9.2,
+    "kw": 160,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "BMW Group Corporate Charging",
+    "addr": "Lilienthalallee 26, 80939 München",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T22:00:35.988Z",
+    "total": 18.99,
+    "energyKWh": 40,
+    "detourKm": 19.7,
+    "kw": 150,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 43 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Später günstiger",
+    "op": "Tesla, Inc.",
+    "addr": "Flößergasse 6f, 81369 München",
+    "cc": "DE",
+    "price": 0.6,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T04:00:48Z",
+    "total": 24.98,
+    "energyKWh": 40,
+    "detourKm": 10.2,
+    "kw": 250,
+    "why": "Ab 00:11 0,34 €/kWh statt 0,60 €/kWh."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "BMW Group Corporate Charging",
+    "addr": "Petuelring 130, 80788 München",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T22:02:08.240Z",
+    "total": 18.53,
+    "energyKWh": 40,
+    "detourKm": 13.2,
+    "kw": 50,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "Aral pulse",
+    "addr": "Hansastraße 19, 80686 München",
+    "cc": "DE",
+    "price": 0.9579,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 39.72,
+    "energyKWh": 40,
+    "detourKm": 9.2,
+    "kw": 150,
+    "why": "Anderer Betreiber, 0,0 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "270 Stationen · 259 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:26",
+  "verdict": "München · DE270 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:24.473Z",
+  "errors": []
+ },
+ "ort-Karlsruhe": {
+  "mode": "place",
+  "where": "Karlsruhe · DE",
+  "routeKm": null,
+  "stations": 139,
+  "bySource": {
+   "afir": 139
+  },
+  "priced": 136,
+  "statusCount": {
+   "HINWEIS": 28,
+   "BESTÄTIGT": 108,
+   "VERALTET": 2,
+   "UNBEKANNT": 1
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 1305 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 25 Stationen (Live-Abfrage 12:26:26)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Fraunhofer-Pfinztal",
+    "addr": "Joseph-von-Fraunhofer-Straße 7, 76327 Pfinztal",
+    "cc": "DE",
+    "price": 0.2867,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:01:16+00:00",
+    "total": 12.83,
+    "energyKWh": 40,
+    "detourKm": 24.2,
+    "kw": 160,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "ALDI SE & Co. KG Rastatt",
+    "addr": "Hohenzollernstraße 69, 76135 Karlsruhe",
+    "cc": "DE",
+    "price": 0.47,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T21:57:51.677Z",
+    "total": 19.22,
+    "energyKWh": 40,
+    "detourKm": 5.6,
+    "kw": 150,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "enercity AG",
+    "addr": "Eisenbahnstraße, 76229 Karlsruhe",
+    "cc": "DE",
+    "price": 0.78,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-08-18T09:07:30.108Z",
+    "total": 33.36,
+    "energyKWh": 40,
+    "detourKm": 17.3,
+    "kw": 200,
+    "why": "Anderer Betreiber, 2,3 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "139 Stationen · 136 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "verdict": "Karlsruhe · DE139 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 1,
+  "at": "2026-12-12T11:26:27.093Z",
+  "errors": []
+ },
+ "ort-Husum": {
+  "mode": "place",
+  "where": "Husum · 25813 · DE",
+  "routeKm": null,
+  "stations": 21,
+  "bySource": {
+   "afir": 21
+  },
+  "priced": 15,
+  "statusCount": {
+   "BESTÄTIGT": 14,
+   "HINWEIS": 1,
+   "VERALTET": 3,
+   "UNBEKANNT": 3
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 225 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 3 Stationen (Live-Abfrage 12:26:29)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "LichtBlick QuickCharge",
+    "addr": "Husumer Straße 17a, 25821 Breklum",
+    "cc": "DE",
+    "price": 0.59,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-08T10:18:53+00:00",
+    "total": 26.38,
+    "energyKWh": 40,
+    "detourKm": 29.4,
+    "kw": 400,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "ENBW",
+    "addr": "Bredstedter Straße 41, 25813 Husum",
+    "cc": "DE",
+    "price": 0.79,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-11T12:57:48.467+01:00",
+    "total": 31.84,
+    "energyKWh": 40,
+    "detourKm": 1.9,
+    "kw": 300,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 23 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "Stadtwerke Husum GmbH",
+    "addr": "Robert-Koch-Str. 32, 25813 Husum",
+    "cc": "DE",
+    "price": 0.69,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-07T16:39:20.662036Z",
+    "total": 28.29,
+    "energyKWh": 40,
+    "detourKm": 6.3,
+    "kw": 150,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "Stadtwerke Husum GmbH",
+    "addr": "Husumer Str. 50, 25821 Breklum",
+    "cc": "DE",
+    "price": 0.69,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-07T16:38:42.026235Z",
+    "total": 30.95,
+    "energyKWh": 40,
+    "detourKm": 30.3,
+    "kw": 150,
+    "why": "Anderer Betreiber, 0,5 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "21 Stationen · 15 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "verdict": "Husum · 25813 · DE21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 1,
+  "at": "2026-12-12T11:26:29.452Z",
+  "errors": []
+ },
+ "ort-37073": {
+  "mode": "place",
+  "where": "Göttingen · 37073 · DE",
+  "routeKm": null,
+  "stations": 46,
+  "bySource": {
+   "afir": 46
+  },
+  "priced": 42,
+  "statusCount": {
+   "UNBEKANNT": 2,
+   "VERALTET": 2,
+   "HINWEIS": 8,
+   "BESTÄTIGT": 34
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 506 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 13 Stationen (Live-Abfrage 12:26:31)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "ChargePoint",
+    "addr": "Hans-Böckler-Straße 22, 37079 Göttingen",
+    "cc": "DE",
+    "price": 0.476,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 19.77,
+    "energyKWh": 40,
+    "detourKm": 9.6,
+    "kw": 150,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "Stadtwerke Göttingen Aktiengesellschaft",
+    "addr": "Platz der Göttinger Sieben 5, 37073 Göttingen",
+    "cc": "DE",
+    "price": 0.59,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-11T07:40:35.261Z",
+    "total": 23.88,
+    "energyKWh": 40,
+    "detourKm": 2.9,
+    "kw": 150,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 27 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "Kaufland",
+    "addr": "Kurze-Geismar-Straße 26-30, 37073 Göttingen",
+    "cc": "DE",
+    "price": 0.55,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 22.42,
+    "energyKWh": 40,
+    "detourKm": 4.8,
+    "kw": 50,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "Tesla, Inc.",
+    "addr": "Otto-Brenner-Straße 2, 37081 Göttingen",
+    "cc": "DE",
+    "price": 0.54,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T00:20:30Z",
+    "total": 22.31,
+    "energyKWh": 40,
+    "detourKm": 8.2,
+    "kw": 250,
+    "why": "Anderer Betreiber, 1,8 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "46 Stationen · 42 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "verdict": "Göttingen · 37073 · DE46 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:32.427Z",
+  "errors": []
+ },
+ "ort-Wien": {
+  "mode": "place",
+  "where": "Wien · AT",
+  "routeKm": null,
+  "stations": 12,
+  "bySource": {
+   "ocm": 12
+  },
+  "priced": 0,
+  "statusCount": {
+   "UNBEKANNT": 9,
+   "VERALTET": 3
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 17 Stationen (Live-Abfrage 12:26:34)"
+  ],
+  "recs": [],
+  "status": "12 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:26",
+  "verdict": "Wien · AT12 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:35.147Z",
+  "errors": []
+ },
+ "ort-Innsbruck": {
+  "mode": "place",
+  "where": "Innsbruck · AT",
+  "routeKm": null,
+  "stations": 13,
+  "bySource": {
+   "ocm": 13
+  },
+  "priced": 0,
+  "statusCount": {
+   "VERALTET": 2,
+   "UNBEKANNT": 11
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 171 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 16 Stationen (Live-Abfrage 12:26:37)"
+  ],
+  "recs": [],
+  "status": "13 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:26",
+  "verdict": "Innsbruck · AT13 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.",
+  "seconds": 1,
+  "at": "2026-12-12T11:26:37.376Z",
+  "errors": []
+ },
+ "ort-Bozen": {
+  "mode": "place",
+  "where": "Bozen · 39100 · IT",
+  "routeKm": null,
+  "stations": 21,
+  "bySource": {
+   "ocm": 21
+  },
+  "priced": 0,
+  "statusCount": {
+   "VERALTET": 18,
+   "UNBEKANNT": 3
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 21 Stationen (Live-Abfrage 12:26:39)"
+  ],
+  "recs": [],
+  "status": "21 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:26",
+  "verdict": "Bozen · 39100 · IT21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:40.391Z",
+  "errors": []
+ },
+ "ort-Amsterdam": {
+  "mode": "place",
+  "where": "Amsterdam · NL",
+  "routeKm": null,
+  "stations": 104,
+  "bySource": {
+   "ndw": 104
+  },
+  "priced": 80,
+  "statusCount": {
+   "UNBEKANNT": 6,
+   "BESTÄTIGT": 27,
+   "HINWEIS": 53,
+   "VERALTET": 18
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 391 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:26:42)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Vattenfall InCharge",
+    "addr": "Overdiemerweg 35, 1111 PP Diemen",
+    "cc": "NL",
+    "price": 0.4101,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "NDW Open Data (NL)",
+    "updated": "2026-12-11T01:26:24Z",
+    "total": 18.15,
+    "energyKWh": 40,
+    "detourKm": 26.6,
+    "kw": 200,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "E-Flux by Road",
+    "addr": "purmerland 32, 1451mc Purmerland",
+    "cc": "NL",
+    "price": 0.5082,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "NDW Open Data (NL)",
+    "updated": "2026-12-07T11:22:06.093Z",
+    "total": 23.02,
+    "energyKWh": 40,
+    "detourKm": 33.1,
+    "kw": 117,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "E-Flux by Road",
+    "addr": "E.J. Ruijgplein 1, 1398KK Muiden",
+    "cc": "NL",
+    "price": 0.6897,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "NDW Open Data (NL)",
+    "updated": "2026-12-07T11:31:44.407Z",
+    "total": 31.13,
+    "energyKWh": 40,
+    "detourKm": 32.1,
+    "kw": 180,
+    "why": "Anderer Betreiber, 2,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "104 Stationen · 80 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "verdict": "Amsterdam · NL104 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:43.157Z",
+  "errors": []
+ },
+ "ort-Zagreb": {
+  "mode": "place",
+  "where": "Stadt Zagreb · HR",
+  "routeKm": null,
+  "stations": 19,
+  "bySource": {
+   "ocm": 19
+  },
+  "priced": 1,
+  "statusCount": {
+   "UNBEKANNT": 17,
+   "VERALTET": 1,
+   "HINWEIS": 1
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 19 Stationen (Live-Abfrage 12:26:45)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Ionity",
+    "addr": "Selska ul. 19, 10361 Otok Svibovski",
+    "cc": "HR",
+    "price": 0.81,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "IONITY Direct ohne Registrierung – Art je Standort nicht belegt",
+    "source": "somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)",
+    "updated": "2026-06-23",
+    "total": 36.98,
+    "energyKWh": 40,
+    "detourKm": 35.4,
+    "kw": 350,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   }
+  ],
+  "status": "19 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:26",
+  "verdict": "Stadt Zagreb · HR19 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:46.008Z",
+  "errors": []
+ },
+ "ort-Madrid": {
+  "mode": "place",
+  "where": "Madrid · ES",
+  "routeKm": null,
+  "stations": 399,
+  "bySource": {
+   "ocm": 399
+  },
+  "priced": 36,
+  "statusCount": {
+   "HINWEIS": 40,
+   "VERALTET": 336,
+   "UNBEKANNT": 23
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 459 Stationen (Live-Abfrage 12:26:48)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Plenergy (ES)",
+    "addr": "Avenida de los Rosales, 28041",
+    "cc": "ES",
+    "price": 0.36,
+    "status": "HINWEIS",
+    "tarif": "Preisangabe Community (OCM)",
+    "pay": "Zahlungsweg unbekannt – vor Ort prüfen",
+    "source": "Open Charge Map",
+    "updated": "2026-12-03T19:40:00Z",
+    "total": 15.38,
+    "energyKWh": 40,
+    "detourKm": 17,
+    "kw": 60,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "Telpark (ES)",
+    "addr": " Calle Serrano, 41, 28001 Madrid, España, 28001 Madrid",
+    "cc": "ES",
+    "price": 0.39,
+    "status": "HINWEIS",
+    "tarif": "Preisangabe Community (OCM)",
+    "pay": "Zahlungsweg unbekannt – vor Ort prüfen",
+    "source": "Open Charge Map",
+    "updated": "2026-09-17T07:09:00Z",
+    "total": 15.93,
+    "energyKWh": 40,
+    "detourKm": 5.3,
+    "kw": 120,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 36 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "Plenergy (ES)",
+    "addr": "Carretera de Villaverde a Vallecas, 28018",
+    "cc": "ES",
+    "price": 0.36,
+    "status": "HINWEIS",
+    "tarif": "Preisangabe Community (OCM)",
+    "pay": "Zahlungsweg unbekannt – vor Ort prüfen",
+    "source": "Open Charge Map",
+    "updated": "2026-12-03T19:40:00Z",
+    "total": 15.59,
+    "energyKWh": 40,
+    "detourKm": 20.6,
+    "kw": 60,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "EDP",
+    "addr": "Calle del Talbot, 28041",
+    "cc": "ES",
+    "price": 0.58,
+    "status": "HINWEIS",
+    "tarif": "Preisangabe Community (OCM)",
+    "pay": "Zahlungsweg unbekannt – vor Ort prüfen",
+    "source": "Open Charge Map",
+    "updated": "2026-10-28T19:11:00Z",
+    "total": 24.72,
+    "energyKWh": 40,
+    "detourKm": 16.4,
+    "kw": 60,
+    "why": "Anderer Betreiber, 1,7 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "399 Stationen · 36 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "verdict": "Madrid · ES399 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:49.133Z",
+  "errors": []
+ },
+ "ac-Fürth": {
+  "mode": "place",
+  "where": "Fürth · DE",
+  "routeKm": null,
+  "stations": 195,
+  "bySource": {
+   "afir": 195
+  },
+  "priced": 188,
+  "statusCount": {
+   "BESTÄTIGT": 185,
+   "HINWEIS": 3,
+   "UNBEKANNT": 4,
+   "VERALTET": 3
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 43 Stationen (Live-Abfrage 12:26:51)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Fürth (IIS)",
+    "addr": "Flugplatzstr. 75, 90768 Fürth",
+    "cc": "DE",
+    "price": 0.2867,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:01:49+00:00",
+    "total": 11.98,
+    "energyKWh": 40,
+    "detourKm": 5.6,
+    "kw": 22,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "TankE GmbH",
+    "addr": "Friedrichstraße 13-15, 90762 Fürth",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T00:46:33.963Z",
+    "total": 18.22,
+    "energyKWh": 40,
+    "detourKm": 8.8,
+    "kw": 11,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "ChargePoint",
+    "addr": "90 Flugplatzstraße, 90768 Fürth",
+    "cc": "DE",
+    "price": 0.4522,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-11T11:36:50Z",
+    "total": 18.48,
+    "energyKWh": 40,
+    "detourKm": 5.4,
+    "kw": 22,
+    "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "195 Stationen · 188 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "verdict": "Fürth · DE195 Stationen im Umkreis von 5 km (AC). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:51.940Z",
+  "errors": []
+ },
+ "nacht-Fürth-0200": {
+  "mode": "place",
+  "where": "Fürth · DE",
+  "routeKm": null,
+  "stations": 143,
+  "bySource": {
+   "afir": 143
+  },
+  "priced": 135,
+  "statusCount": {
+   "HINWEIS": 25,
+   "BESTÄTIGT": 110,
+   "UNBEKANNT": 5,
+   "VERALTET": 3
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:26:53)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Tesla, Inc.",
+    "addr": "Seeackerstraße 33, 90765 Fürth",
+    "cc": "DE",
+    "price": 0.34,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T03:50:25Z",
+    "total": 14.21,
+    "energyKWh": 40,
+    "detourKm": 11.2,
+    "kw": 250,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Kurt-Schumacher-Straße 2, 90522 Oberasbach",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T21:59:22.399Z",
+    "total": 18.86,
+    "energyKWh": 40,
+    "detourKm": 17.9,
+    "kw": 50,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "Ladebusiness",
+    "addr": "Hans-Vogel-Straße 113, 90765 Fürth",
+    "cc": "DE",
+    "price": 0.6295,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-08T10:08:00Z",
+    "total": 26.71,
+    "energyKWh": 40,
+    "detourKm": 9.4,
+    "kw": 300,
+    "why": "Anderer Betreiber, 1,6 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
+  "seconds": 2,
+  "at": "2026-12-12T11:26:54.744Z",
+  "errors": []
+ },
+ "strecke-Nürnberg-München-90": {
+  "mode": "route",
+  "where": "Nürnberg · DE → München · DE",
+  "routeKm": 170,
+  "stations": 375,
+  "bySource": {
+   "afir": 375
+  },
+  "priced": 355,
+  "statusCount": {
+   "HINWEIS": 53,
+   "BESTÄTIGT": 302,
+   "VERALTET": 9,
+   "UNBEKANNT": 11
+  },
+  "kmCoverage": [
+   0,
+   170
+  ],
+  "pricedKm": {
+   "n": 355,
+   "first": 0,
+   "last": 170,
+   "gapsOver80km": []
+  },
+  "trip": {
+   "arrivePct": 43,
+   "noStop": true
+  },
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 55 Stationen (Live-Abfrage 12:26:59)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Fraunhofer-München (ZV)",
+    "addr": "Lichtenbergstraße 11, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.2641,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:00:58+00:00",
+    "total": 11.44,
+    "energyKWh": 40,
+    "detourKm": 14.7,
+    "kmAlong": 152,
+    "kw": 160,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "Fraunhofer ESK",
+    "addr": "Hansastraße 27, 80686 München",
+    "cc": "DE",
+    "price": 0.353,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:01:13+00:00",
+    "total": 14.84,
+    "energyKWh": 40,
+    "detourKm": 8.3,
+    "kmAlong": 169,
+    "kw": 160,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 31 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Strategischer Stopp vor dem Ziel",
+    "op": "Tesla, Inc.",
+    "addr": "Siebenecken 1, 85276 Pfaffenhofen an der Ilm",
+    "cc": "DE",
+    "price": 0.4,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T02:10:44Z",
+    "total": 16.53,
+    "energyKWh": 40,
+    "detourKm": 8.3,
+    "kmAlong": 123,
+    "kw": 250,
+    "why": "Bei km 123 von 170: möglichst spät laden, Ankunft mit Reserve, günstigster Lader im letzten Routenabschnitt."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "BMW Group Corporate Charging",
+    "addr": "Lilienthalallee 26, 80939 München",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T22:00:35.988Z",
+    "total": 17.97,
+    "energyKWh": 40,
+    "detourKm": 5.3,
+    "kmAlong": 161,
+    "kw": 150,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "Charge Construct GmbH",
+    "addr": "Blütenstraße 20, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.9401,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 37.8,
+    "energyKWh": 40,
+    "detourKm": 1.3,
+    "kmAlong": 155,
+    "kw": 150,
+    "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "375 Stationen · 355 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:27",
+  "verdict": "Kein Ladestopp nötig170 km · ca. 1 h 51 min Fahrzeit. Szenario: Ankunft mit ≈ 43 % (Reserve 15 %, 16,0 kWh/100 km). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel.",
+  "seconds": 5,
+  "at": "2026-12-12T11:27:01.196Z",
+  "errors": []
+ },
+ "strecke-Nürnberg-München-40": {
+  "mode": "route",
+  "where": "Nürnberg · DE → München · DE",
+  "routeKm": 170,
+  "stations": 375,
+  "bySource": {
+   "afir": 375
+  },
+  "priced": 355,
+  "statusCount": {
+   "HINWEIS": 53,
+   "BESTÄTIGT": 302,
+   "VERALTET": 9,
+   "UNBEKANNT": 11
+  },
+  "kmCoverage": [
+   0,
+   170
+  ],
+  "pricedKm": {
+   "n": 355,
+   "first": 0,
+   "last": 170,
+   "gapsOver80km": []
+  },
+  "trip": {
+   "arrivePct": -7,
+   "noStop": false
+  },
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 55 Stationen (Live-Abfrage 12:27:05)"
+  ],
+  "recs": [
+   {
+    "label": "Strategischer Ladestopp",
+    "op": "Tesla, Inc.",
+    "addr": "Kraftsbucher Str 10, 91171 Greding",
+    "cc": "DE",
+    "price": 0.53,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T03:10:27Z",
+    "total": 7.48,
+    "energyKWh": 14,
+    "detourKm": 1.3,
+    "kmAlong": 56,
+    "kw": 250,
+    "why": "km 56: Ankunft ≈ 24 %, 14 kWh laden bis ≈ 49 % – reicht bis zum Ziel mit 15 % Reserve. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+   },
+   {
+    "label": "Alternative zu Stopp 1 (±60 km)",
+    "op": "ALDI SE & Co. KG Adelsdorf",
+    "addr": "Äußere Sulzbacher Straße 164, 90491 Nürnberg",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-03-03T22:00:00.349Z",
+    "total": 18.42,
+    "energyKWh": 40,
+    "detourKm": 11.6,
+    "kmAlong": 0,
+    "kw": 50,
+    "why": "Günstigster Lader im Umfeld von Stopp 1 (km 0); Vergleichsbasis 40 kWh."
+   },
+   {
+    "label": "Ersatzlader für Stopp 1",
+    "op": "EWE Go GmbH",
+    "addr": "An der Autobahn 4, 91171 Greding",
+    "cc": "DE",
+    "price": 0.85,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-08-27T14:59:03.005Z",
+    "total": 34.08,
+    "energyKWh": 40,
+    "detourKm": 0.6,
+    "kmAlong": 56,
+    "kw": 300,
+    "why": "Anderer Betreiber, 0,1 km von Stopp 1 – falls dort belegt/defekt."
+   }
+  ],
+  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27",
+  "verdict": "1 Ladestopp empfohlen170 km · ca. 1 h 51 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -7 %; mindestens 13 kWh nachladen für 15 % Reserve. Ladeplan: km 56 (14 kWh) · Ladekosten gesamt ≈ 7,48 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "seconds": 4,
+  "at": "2026-12-12T11:27:06.829Z",
+  "errors": []
+ },
+ "strecke-Nürnberg-Innsbruck": {
+  "mode": "route",
+  "where": "Nürnberg · DE → Innsbruck · AT",
+  "routeKm": 337,
+  "stations": 480,
+  "bySource": {
+   "afir": 462,
+   "ocm": 18
+  },
+  "priced": 446,
+  "statusCount": {
+   "HINWEIS": 71,
+   "BESTÄTIGT": 375,
+   "VERALTET": 11,
+   "UNBEKANNT": 23
+  },
+  "kmCoverage": [
+   0,
+   332
+  ],
+  "pricedKm": {
+   "n": 446,
+   "first": 0,
+   "last": 272,
+   "gapsOver80km": []
+  },
+  "trip": {
+   "arrivePct": -14,
+   "noStop": false
+  },
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 89 Stationen (Live-Abfrage 12:27:11)"
+  ],
+  "recs": [
+   {
+    "label": "Strategischer Ladestopp",
+    "op": "Fraunhofer-München (ZV)",
+    "addr": "Lichtenbergstraße 11, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.2641,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:00:58+00:00",
+    "total": 5.5,
+    "energyKWh": 20,
+    "detourKm": 14.7,
+    "kmAlong": 152,
+    "kw": 160,
+    "why": "km 152: Ankunft ≈ 36 %, 20 kWh laden bis ≈ 70 % – reicht bis zum Ziel mit 15 % Reserve. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+   },
+   {
+    "label": "Alternative zu Stopp 1 (±60 km)",
+    "op": "Tesla, Inc.",
+    "addr": "Siebenecken 1, 85276 Pfaffenhofen an der Ilm",
+    "cc": "DE",
+    "price": 0.4,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T02:10:44Z",
+    "total": 16.53,
+    "energyKWh": 40,
+    "detourKm": 8.3,
+    "kmAlong": 123,
+    "kw": 250,
+    "why": "Günstigster Lader im Umfeld von Stopp 1 (km 123); Vergleichsbasis 40 kWh."
+   },
+   {
+    "label": "Ersatzlader für Stopp 1",
+    "op": "Charge Construct GmbH",
+    "addr": "Blütenstraße 20, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.9401,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 37.8,
+    "energyKWh": 40,
+    "detourKm": 1.3,
+    "kmAlong": 155,
+    "kw": 150,
+    "why": "Anderer Betreiber, 3,0 km von Stopp 1 – falls dort belegt/defekt."
+   }
+  ],
+  "status": "480 Stationen · 446 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27",
+  "verdict": "1 Ladestopp empfohlen337 km · ca. 3 h 33 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -14 %; mindestens 17 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (20 kWh) · Ladekosten gesamt ≈ 5,50 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "seconds": 6,
+  "at": "2026-12-12T11:27:14.052Z",
+  "errors": []
+ },
+ "strecke-Nürnberg-Venedig-Brenner": {
+  "mode": "route",
+  "where": "Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT",
+  "routeKm": 717,
+  "stations": 638,
+  "bySource": {
+   "afir": 462,
+   "ocm": 176
+  },
+  "priced": 449,
+  "statusCount": {
+   "HINWEIS": 74,
+   "BESTÄTIGT": 375,
+   "VERALTET": 57,
+   "UNBEKANNT": 132
+  },
+  "kmCoverage": [
+   0,
+   710
+  ],
+  "pricedKm": {
+   "n": 449,
+   "first": 0,
+   "last": 574,
+   "gapsOver80km": [
+    [
+     272,
+     367
+    ],
+    [
+     367,
+     503
+    ]
+   ]
+  },
+  "trip": {
+   "arrivePct": -145,
+   "noStop": false
+  },
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 255 Stationen (Live-Abfrage 12:27:21)"
+  ],
+  "recs": [
+   {
+    "label": "Ladestopp 1 von 3",
+    "op": "Fraunhofer-München (ZV)",
+    "addr": "Lichtenbergstraße 11, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.2641,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:00:58+00:00",
+    "total": 9.79,
+    "energyKWh": 35,
+    "detourKm": 14.7,
+    "kmAlong": 152,
+    "kw": 160,
+    "why": "km 152: Ankunft ≈ 30 %, 35 kWh laden bis ≈ 90 % – reicht bis zum nächsten Stopp. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+   },
+   {
+    "label": "Ladestopp 2 von 3",
+    "op": "Ionity",
+    "addr": "Via San Valentino, 39041 Brennero",
+    "cc": "IT",
+    "price": 0.91,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "IONITY Direct ohne Registrierung – Art je Standort nicht belegt",
+    "source": "somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)",
+    "updated": "2026-06-23",
+    "total": 38.05,
+    "energyKWh": 40,
+    "detourKm": 1.2,
+    "kmAlong": 367,
+    "kw": 350,
+    "why": "km 367: Ankunft ≈ 20 %, 40 kWh laden bis ≈ 90 % – reicht bis zum nächsten Stopp. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+   },
+   {
+    "label": "Ladestopp 3 von 3",
+    "op": "Ionity",
+    "addr": "Via Ezio Maccani 155, 38100 Trento",
+    "cc": "IT",
+    "price": 0.91,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "IONITY Direct ohne Registrierung – Art je Standort nicht belegt",
+    "source": "somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)",
+    "updated": "2026-06-23",
+    "total": 25.46,
+    "energyKWh": 26,
+    "detourKm": 29.4,
+    "kmAlong": 503,
+    "kw": 350,
+    "why": "km 503: Ankunft ≈ 43 %, 26 kWh laden bis ≈ 89 % – reicht bis zum Ziel mit 15 % Reserve. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+   },
+   {
+    "label": "Alternative zu Stopp 1 (±60 km)",
+    "op": "Tesla, Inc.",
+    "addr": "Siebenecken 1, 85276 Pfaffenhofen an der Ilm",
+    "cc": "DE",
+    "price": 0.4,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T02:10:44Z",
+    "total": 17.2,
+    "energyKWh": 40,
+    "detourKm": 8.3,
+    "kmAlong": 123,
+    "kw": 250,
+    "why": "Günstigster Lader im Umfeld von Stopp 1 (km 123); Vergleichsbasis 40 kWh."
+   },
+   {
+    "label": "Ersatzlader für Stopp 1",
+    "op": "Charge Construct GmbH",
+    "addr": "Blütenstraße 20, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.9401,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 39.23,
+    "energyKWh": 40,
+    "detourKm": 1.3,
+    "kmAlong": 155,
+    "kw": 150,
+    "why": "Anderer Betreiber, 3,0 km von Stopp 1 – falls dort belegt/defekt."
+   }
+  ],
+  "status": "638 Stationen · 449 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:27",
+  "verdict": "3 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -145 %; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (35 kWh), km 367 (40 kWh), km 503 (26 kWh) · Ladekosten gesamt ≈ 73,30 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "seconds": 7,
+  "at": "2026-12-12T11:27:22.724Z",
+  "errors": []
+ },
+ "strecke-Nürnberg-Venedig-ohneSOC": {
+  "mode": "route",
+  "where": "Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT",
+  "routeKm": 717,
+  "stations": 638,
+  "bySource": {
+   "afir": 462,
+   "ocm": 176
+  },
+  "priced": 449,
+  "statusCount": {
+   "HINWEIS": 74,
+   "BESTÄTIGT": 375,
+   "VERALTET": 57,
+   "UNBEKANNT": 132
+  },
+  "kmCoverage": [
+   0,
+   710
+  ],
+  "pricedKm": {
+   "n": 449,
+   "first": 0,
+   "last": 574,
+   "gapsOver80km": [
+    [
+     272,
+     367
+    ],
+    [
+     367,
+     503
+    ]
+   ]
+  },
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 255 Stationen (Live-Abfrage 12:27:29)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Fraunhofer-München (ZV)",
+    "addr": "Lichtenbergstraße 11, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.2641,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-12-12T06:00:58+00:00",
+    "total": 11.44,
+    "energyKWh": 40,
+    "detourKm": 14.7,
+    "kmAlong": 152,
+    "kw": 160,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Strategischer Stopp vor dem Ziel",
+    "op": "Ionity",
+    "addr": "Via Ezio Maccani 155, 38100 Trento",
+    "cc": "IT",
+    "price": 0.91,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "IONITY Direct ohne Registrierung – Art je Standort nicht belegt",
+    "source": "somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)",
+    "updated": "2026-06-23",
+    "total": 40.68,
+    "energyKWh": 40,
+    "detourKm": 29.4,
+    "kmAlong": 503,
+    "kw": 350,
+    "why": "Bei km 503 von 717: möglichst spät laden, Ankunft mit Reserve, günstigster Lader im letzten Routenabschnitt."
+   },
+   {
+    "label": "Fremdanbieter ohne App/Registrierung",
+    "op": "ALDI SE & Co. KG Ebersberg",
+    "addr": "Carl-Zeiss-Straße 49, 85521 Hohenbrunn",
+    "cc": "DE",
+    "price": 0.44,
+    "status": "HINWEIS",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-09-04T10:57:06.580Z",
+    "total": 17.89,
+    "energyKWh": 40,
+    "detourKm": 4.1,
+    "kmAlong": 184,
+    "kw": 50,
+    "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "Charge Construct GmbH",
+    "addr": "Blütenstraße 20, 85748 Garching bei München",
+    "cc": "DE",
+    "price": 0.9401,
+    "status": "BESTÄTIGT",
+    "tarif": "Ad-hoc-Preis (ohne Vertrag)",
+    "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-18T13:09:36Z",
+    "total": 37.8,
+    "energyKWh": 40,
+    "detourKm": 1.3,
+    "kmAlong": 155,
+    "kw": 150,
+    "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ],
+  "status": "638 Stationen · 449 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:27",
+  "verdict": "717 km · ca. 7 h 39 min FahrzeitOhne Akkustand keine Reichweitenaussage – Empfehlungen als Szenario für 40 kWh. Akkustand unter „Filter & Fahrzeug“ eintragen.",
+  "seconds": 8,
+  "at": "2026-12-12T11:27:31.814Z",
+  "errors": []
+ },
+ "zahlung-nur-Tesla-Konto": {
+  "mode": "place",
+  "where": "Nürnberg · DE",
+  "routeKm": null,
+  "stations": 148,
+  "bySource": {
+   "afir": 148
+  },
+  "priced": 4,
+  "statusCount": {
+   "HINWEIS": 31,
+   "BESTÄTIGT": 113,
+   "UNBEKANNT": 2,
+   "VERALTET": 2
+  },
+  "kmCoverage": null,
+  "pricedKm": null,
+  "trip": null,
+  "sources": [
+   "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
+   "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 12:27:33)"
+  ],
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Tesla, Inc.",
+    "addr": "Wendelsteiner Str. 3, 90537 Feucht",
+    "cc": "DE",
+    "price": 0.51,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T04:00:48Z",
+    "total": 23.49,
+    "energyKWh": 40,
+    "detourKm": 37.9,
+    "kw": 250,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Bequemste Option",
+    "op": "Tesla, Inc.",
+    "addr": "Seeackerstraße 33, 90765 Fürth",
+    "cc": "DE",
+    "price": 0.65,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T03:50:25Z",
+    "total": 28.12,
+    "energyKWh": 40,
+    "detourKm": 20.4,
+    "kw": 250,
+    "why": "Kürzeste Standzeit inkl. Umweg (≈ 40 min), höchstens 15 % teurer als die günstigste."
+   },
+   {
+    "label": "Später günstiger",
+    "op": "Tesla, Inc.",
+    "addr": "Am Kohlschlag 2, 90571 Schwaig",
+    "cc": "DE",
+    "price": 0.62,
+    "status": "HINWEIS",
+    "tarif": "Tesla-Fahrertarif unbekannt – Obergrenze",
+    "pay": "Tesla-Konto (automatisch am Supercharger)",
+    "source": "Mobilithek AFIR (via Ladekrone)",
+    "updated": "2026-11-06T01:00:41Z",
+    "total": 27.15,
+    "energyKWh": 40,
+    "detourKm": 23.7,
+    "kw": 250,
+    "why": "Ab 23:12 0,39 €/kWh statt 0,62 €/kWh."
+   }
+  ],
+  "status": "148 Stationen · 4 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27"
+ }
+}
