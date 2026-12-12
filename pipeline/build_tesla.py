@@ -130,11 +130,11 @@ def main():
         if r.get('cc') in EUROPE and r.get('la') is not None and r.get('T'):
             eu.append({k: r.get(k) for k in ('u', 'cc', 'name', 'city', 'street', 'la', 'lo', 'tz', 'cur', 'model', 'kw', 'stalls', 'open', 'idle', 'checked', 'lm', 'T', 'N')})
     try:  # EZB-Referenzkurse (1 EUR = x Fremdwährung) für Supercharger außerhalb des Euroraums
-        fxr = json.loads(get('https://api.frankfurter.app/latest?from=EUR')).get('rates', {})
+        fxr = json.loads(get('https://api.frankfurter.dev/v1/latest?base=EUR')).get('rates', {})
     except Exception as e:
         fxr = {}
         print('Keine Wechselkurse:', e)
-    meta = {'v': 1, 'fx': fxr, 'fxSource': 'EZB-Referenzkurse via frankfurter.app', 'generated': now, 'source': 'Kilowatt Index', 'sourceUrl': BASE + '/',
+    meta = {'v': 1, 'fx': fxr, 'fxSource': 'EZB-Referenzkurse via frankfurter.dev', 'generated': now, 'source': 'Kilowatt Index', 'sourceUrl': BASE + '/',
             'license': 'Zahlen mit Nennung „Kilowatt Index“ und Link auf die Stationsseite (kilowattindex.com/about/)',
             'fetched': len(todo), 'errors': errors, 'count': len(eu)}
     print(json.dumps(meta, ensure_ascii=False))
