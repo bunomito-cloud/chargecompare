@@ -1,0 +1,4498 @@
+[
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 21436,
+        "ChargePointID": 106726,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-alperia-bolzano-p-zza-verdi-t6770.html",
+        "DateCreated": "2019-08-30T17:38:04.75Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 19412,
+        "ChargePointID": 106726,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM106726/OCM-106726.orig.2019083017382019.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM106726/OCM-106726.thmb.2019083017382019.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-08-30T17:39:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-08-30T17:39:00Z",
+    "ID": 106726,
+    "UUID": "CA0AAA94-89E8-4A92-AE30-E82AFF0847FD",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 107072,
+      "Title": "Fast Bolzano Centro | Neogy",
+      "AddressLine1": "Piazza Giuseppe Verdi, 5",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.494756896008,
+      "Longitude": 11.3541374229549,
+      "Distance": 0.3607701024412951,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 150429,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 150430,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 150431,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 64,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-08-30T17:39:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2018-06-27T14:23:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 28133,
+        "ChargePointID": 42254,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "AndreaDFC",
+        "Comment": "Nuovissima colonnina da 50 kW: sarebbe solo un\u0027ottima notizia, se non l\u0027avessero installata in posizione difficile da raggiungere con auto dotata di porta di ricarica verso il posteriore. Avrebbero dovuto scegliere una posizione diversa degli stalli oppure dotare la colonnina di cavi pi\u00F9 lunghi.",
+        "Rating": 3,
+        "DateCreated": "2023-02-10T09:52:31.517Z",
+        "User": {
+          "ID": 16290,
+          "Username": "AndreaDFC",
+          "ReputationPoints": 57,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/80fb12ac6f237dbb3628f4761868e0b5?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 36554,
+        "ChargePointID": 42254,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42254/OCM-42254.orig.2023021009534994.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42254/OCM-42254.thmb.2023021009534994.jpg",
+        "Comment": "Fase di test con offerta di utilizzo gratuito dal 16-1-2023 al 19-2-2023",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 16290,
+          "Username": "AndreaDFC",
+          "ReputationPoints": 57,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/80fb12ac6f237dbb3628f4761868e0b5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2023-02-10T09:54:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2023-02-11T08:43:00Z",
+    "ID": 42254,
+    "UUID": "CBC02103-C841-47D0-AD27-F095B12F5645",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 42600,
+      "Title": "Alperia Neogy BZ Mazzini",
+      "AddressLine1": "Piazza Giuseppe Mazzini",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.501302893786914,
+      "Longitude": 11.339818295784653,
+      "RelatedURL": "https://www.user.neogy.it/",
+      "Distance": 1.1459432849692381,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 50799,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2023-02-11T08:43:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2015-03-03T16:48:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.bec.energy/",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3327,
+      "Title": "Be Charge (Italy)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-06-11T14:42:00Z",
+    "ID": 193423,
+    "UUID": "BF83FD21-28A6-4C16-8481-F07D2A85F87B",
+    "DataProviderID": 1,
+    "OperatorID": 3327,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 193782,
+      "Title": "BeCharge Fast - Via Roma - Romstra\u00DFe",
+      "AddressLine1": "94 Via Roma - Romstra\u00DFe",
+      "Town": "Bolzano",
+      "StateOrProvince": "Trentino-Alto Adige - S\u00FCdtirol",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.48768791654251,
+      "Longitude": 11.34315515252274,
+      "Distance": 1.4156361331572629,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 314657,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 75,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 314658,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-06-11T14:42:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2022-06-11T10:02:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.tesla.com/en_AU/support/non-tesla-supercharging",
+      "Comments": "Tesla charging including support for non-tesla vehicles",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3534,
+      "Title": "Tesla (including non-tesla)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-07-31T08:15:00Z",
+    "ID": 302173,
+    "UUID": "5A728247-E292-458D-9831-9FD98E85BDBF",
+    "DataProviderID": 1,
+    "OperatorID": 3534,
+    "UsageTypeID": 4,
+    "UsageCost": "20:00-16:00 \u20AC 0.43/kWh  16:00-20:00 \u20AC 0.48/kWh",
+    "AddressInfo": {
+      "ID": 302560,
+      "Title": "Supercharger Tesla Bolzano",
+      "AddressLine1": "Via Galileo Galilei - Galileo-Galilei-Stra\u00DFe",
+      "AddressLine2": "Oltrisarco-Aslago - Oberau-Haslach",
+      "Town": "BolBolzano ",
+      "StateOrProvince": "Trentino-Alto Adige/S\u00FCdtirol",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.48625977822638,
+      "Longitude": 11.336527252121641,
+      "Distance": 1.8690479292812754,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 566107,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 250,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 12
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "P1 parking inside shopping center",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-07-31T08:15:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2024-07-30T02:47:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 21388,
+        "ChargePointID": 149624,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM149624/OCM-149624.orig.2020030114343555.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM149624/OCM-149624.thmb.2020030114343555.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-03-01T14:35:00Z"
+      },
+      {
+        "ID": 21389,
+        "ChargePointID": 149624,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM149624/OCM-149624.orig.2020030114345501.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM149624/OCM-149624.thmb.2020030114345501.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-03-01T14:35:00Z"
+      },
+      {
+        "ID": 21390,
+        "ChargePointID": 149624,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM149624/OCM-149624.orig.2020030114351422.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM149624/OCM-149624.thmb.2020030114351422.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-03-01T14:35:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-03-01T14:35:00Z",
+    "ID": 149624,
+    "UUID": "CD8F8E52-CDA2-43DA-A8A1-CED4F121C7CF",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 149977,
+      "Title": "InCar Audi Bozen | Neogy",
+      "AddressLine1": "Via Vincenzo Lancia, 14",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.48420795084053,
+      "Longitude": 11.336589068504054,
+      "RelatedURL": "https://www.incar.bz.it/it/homepage",
+      "Distance": 2.0318733629613446,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 207737,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 207738,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 207739,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 64,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "GeneralComments": "Lun - Ven: 8 - 12/14 - 18 Sab: 8 - 12",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-03-01T14:35:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-03-01T14:31:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-08-13T12:05:00Z",
+    "ID": 25795,
+    "UUID": "13F77EAE-72CE-4E65-99FC-EE1A09CEEB37",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 26141,
+      "Title": "ENZIAN OFFICE | Neogy",
+      "AddressLine1": "Via J. Ressel, 2",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.4823924060581,
+      "Longitude": 11.3282124204293,
+      "RelatedURL": "https://nextcharge.app/map?lang=it\u0026station=OCPI-123-LOC1007\u0026provider=Neogy\u0026location=46.482559,11.328055",
+      "Distance": 2.6285515293917023,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 28168,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 3
+      },
+      {
+        "ID": 318035,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 75,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 318036,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 63,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 4,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-08-13T12:05:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2014-11-25T13:47:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-04T10:09:00Z",
+    "ID": 162276,
+    "UUID": "1121544E-A744-46B0-8C97-A91D10622F0C",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 162633,
+      "Title": "FAST BOLZANO Volta | NEOGY",
+      "AddressLine1": "Via Alessandro Volta, 17",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.47952128370946,
+      "Longitude": 11.331780788173774,
+      "Distance": 2.6674904785159126,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233556,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233557,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233558,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 64,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-04T10:09:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-04T10:09:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 17894,
+        "ChargePointID": 49240,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "polianto",
+        "Rating": 4,
+        "RelatedURL": "http://www.forumelettrico.it/forum/colonnina-fast-alperia-50kw-dc-bolzano-lungo-isarco-sinistro-via-volta-t1805.html",
+        "DateCreated": "2017-11-04T18:04:30.947Z",
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      },
+      {
+        "ID": 17446,
+        "ChargePointID": 49240,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "polianto",
+        "Comment": "Attivata con card Duferco. Posizione difficile da raggiungere anche con un buon navigatore.",
+        "Rating": 4,
+        "DateCreated": "2017-07-02T18:53:46.327Z",
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 12946,
+        "ChargePointID": 49240,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM49240/OCM-49240.orig.2017070218522499.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM49240/OCM-49240.thmb.2017070218522499.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-07-02T18:53:00Z"
+      },
+      {
+        "ID": 8793,
+        "ChargePointID": 49240,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM49240/OCM-49240.orig.2016121216192303.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM49240/OCM-49240.thmb.2016121216192303.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2016-12-12T16:20:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-08T05:19:00Z",
+    "ID": 49240,
+    "UUID": "CCD40896-F4E5-41EF-9CF5-9CDEAAEC9301",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 49586,
+      "Title": "Lungo Isarco Sinistro | Neogy",
+      "AddressLine1": "Lungo Isarco Sinistro",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.4810345526585,
+      "Longitude": 11.3239530294639,
+      "Distance": 2.9749091837993786,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 60869,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 60870,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-08T05:19:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2015-07-15T10:36:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 24429,
+        "ChargePointID": 42390,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "Carlomanda",
+        "Comment": "Ricarica perfetta con app Enel-X",
+        "Rating": 5,
+        "DateCreated": "2021-05-31T17:14:10.703Z",
+        "User": {
+          "ID": 30566,
+          "Username": "Carlomanda",
+          "ReputationPoints": 65,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/3a2e0541d753727562634f6c015d2c26?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 17885,
+        "ChargePointID": 42390,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "polianto",
+        "Comment": "Tutto ok, due posti auto ma solo una presa.",
+        "Rating": 3,
+        "RelatedURL": "http://www.forumelettrico.it/forum/post11967.html#p11967",
+        "DateCreated": "2017-11-02T18:55:51.513Z",
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 13628,
+        "ChargePointID": 42390,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42390/OCM-42390.orig.2017110218502461.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42390/OCM-42390.thmb.2017110218502461.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-11-02T18:51:00Z"
+      },
+      {
+        "ID": 13629,
+        "ChargePointID": 42390,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42390/OCM-42390.orig.2017110218504084.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42390/OCM-42390.thmb.2017110218504084.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-11-02T18:51:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-06-11T14:59:00Z",
+    "ID": 42390,
+    "UUID": "C29418BC-CD4B-4859-ACF8-B4CA8EC27501",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 42736,
+      "Title": "Bolzano Stadio del Football | Neogy",
+      "AddressLine1": "Via Resia 1",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.493101674349,
+      "Longitude": 11.3152459386578,
+      "Distance": 3.0161254128692954,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 314666,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 314667,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 63,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-06-11T14:59:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2015-03-07T18:55:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-06-08T14:43:00Z",
+    "ID": 157467,
+    "UUID": "814D7892-D0E8-4F41-BC85-65BF3F5932AE",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 157821,
+      "Title": "FAST FieraMesse BolzanoBozen | NEOGY",
+      "AddressLine1": "Piazza Fiera",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.47317175985876,
+      "Longitude": 11.325797484891154,
+      "Distance": 3.5048787259025924,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 226827,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 226828,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-06-08T14:43:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-06-08T14:43:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 29973,
+        "ChargePointID": 303708,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Situate nel parcheggio al primo piano della fiera, appena salita la rampa e girando a destra. Leggi la recensione completa qui: https://www.forumelettrico.it/forum/colonnine-neogy-high-power-fiera-di-bolzano-bz-via-marco-polo-21-t38871.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnine-neogy-high-power-fiera-di-bolzano-bz-via-marco-polo-21-t38871.html",
+        "DateCreated": "2024-08-31T10:01:32.433Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 43468,
+        "ChargePointID": 303708,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.orig.2024083110014228.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.thmb.2024083110014228.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-31T10:02:00Z"
+      },
+      {
+        "ID": 43469,
+        "ChargePointID": 303708,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.orig.2024083110014946.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.thmb.2024083110014946.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-31T10:02:00Z"
+      },
+      {
+        "ID": 43470,
+        "ChargePointID": 303708,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.orig.2024083110015639.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.thmb.2024083110015639.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-31T10:02:00Z"
+      },
+      {
+        "ID": 43471,
+        "ChargePointID": 303708,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.orig.2024083110020448.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.thmb.2024083110020448.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-31T10:02:00Z"
+      },
+      {
+        "ID": 43472,
+        "ChargePointID": 303708,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.orig.2024083110021217.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM303708/OCM-303708.thmb.2024083110021217.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-31T10:02:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-08-31T10:02:00Z",
+    "ID": 303708,
+    "UUID": "2CA51992-DE3E-45C4-9EF5-C1C1CF9C2051",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 304097,
+      "Title": "Neogy Fiera di Bolzano",
+      "AddressLine1": "Via Marco Polo 21",
+      "Town": "Bolzano",
+      "StateOrProvince": "BZ",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.472526,
+      "Longitude": 11.326932,
+      "RelatedURL": "https://www.forumelettrico.it/forum/colonnine-neogy-high-power-fiera-di-bolzano-bz-via-marco-polo-21-t38871.html",
+      "Distance": 3.509743266133206,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 573211,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 400,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 5
+      },
+      {
+        "ID": 573212,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 22
+      }
+    ],
+    "NumberOfPoints": 27,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-08-31T10:02:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2024-08-31T10:01:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 27954,
+        "ChargePointID": 189254,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "Roberto ",
+        "Comment": "working ok",
+        "Rating": 5,
+        "DateCreated": "2022-12-27T14:22:33.47Z",
+        "User": {
+          "ID": 27473,
+          "Username": "Roberto ",
+          "ReputationPoints": 1513,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/1360726a5f03848d658ef3e35616c585?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 24858,
+        "ChargePointID": 189254,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Si trova all\u0027ingresso della val d\u0027Ega, prosegue per Carezza, Cavalese e piste da sci della zona. Leggi la recensione completa qui:  https://www.forumelettrico.it/forum/colonnina-fast-neogy-cornedo-all-isarco-t19588.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-neogy-cornedo-all-isarco-t19588.html",
+        "DateCreated": "2021-09-17T05:05:09.307Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 140,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 140,
+          "Title": "Equipment \u0026 Location Confirmed Correct"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 29277,
+        "ChargePointID": 189254,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM189254/OCM-189254.orig.2021091705052856.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM189254/OCM-189254.thmb.2021091705052856.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-09-17T05:06:00Z"
+      },
+      {
+        "ID": 29278,
+        "ChargePointID": 189254,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM189254/OCM-189254.orig.2021091705053473.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM189254/OCM-189254.thmb.2021091705053473.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-09-17T05:06:00Z"
+      },
+      {
+        "ID": 29276,
+        "ChargePointID": 189254,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM189254/OCM-189254.orig.2021091705052051.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM189254/OCM-189254.thmb.2021091705052051.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-09-17T05:05:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-12-27T14:23:00Z",
+    "ID": 189254,
+    "UUID": "B6E34FC2-257C-41E3-8A8E-84DF6635F958",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 189613,
+      "Title": "Neogy ",
+      "AddressLine1": "Zona Produttiva Cardano 11",
+      "Town": "Cornedo all\u0027Isarco",
+      "StateOrProvince": "BZ",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.491894,
+      "Longitude": 11.399316,
+      "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-neogy-cornedo-all-isarco-t19588.html",
+      "Distance": 3.5346994142733563,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 306025,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 306026,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 63,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-12-27T14:23:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2021-09-17T05:02:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 29930,
+        "ChargePointID": 195163,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Nessun problema con app Recharge Around di Repower sulla CCS Combo 2 di sinistra ed ho interrotto avvicinandomi all\u0027auto e premendo il pulsante sulla presa auto. Leggi la recensione completa qui: https://www.forumelettrico.it/forum/post456246.html#p456246",
+        "RelatedURL": "https://www.forumelettrico.it/forum/post456246.html#p456246",
+        "DateCreated": "2024-08-16T14:17:30.283Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 28577,
+        "ChargePointID": 195163,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Ottima per chi deve caricare in viaggio essendo, a poche centinaia di metri dall\u0027uscita Bolzano Sud. Leggi la recensione completa qui: https://www.forumelettrico.it/forum/colonnina-fast-alperia-neogy-100kw-via-keplero-bolzano-agip-t26991.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-alperia-neogy-100kw-via-keplero-bolzano-agip-t26991.html",
+        "DateCreated": "2023-05-29T14:17:40.473Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 43261,
+        "ChargePointID": 195163,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.orig.2024081614173801.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.thmb.2024081614173801.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-16T14:18:00Z"
+      },
+      {
+        "ID": 43262,
+        "ChargePointID": 195163,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.orig.2024081614174249.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.thmb.2024081614174249.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-16T14:18:00Z"
+      },
+      {
+        "ID": 43263,
+        "ChargePointID": 195163,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.orig.2024081614174785.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.thmb.2024081614174785.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-16T14:18:00Z"
+      },
+      {
+        "ID": 43264,
+        "ChargePointID": 195163,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.orig.2024081614175340.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.thmb.2024081614175340.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-16T14:18:00Z"
+      },
+      {
+        "ID": 43265,
+        "ChargePointID": 195163,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.orig.2024081614175888.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.thmb.2024081614175888.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-16T14:18:00Z"
+      },
+      {
+        "ID": 37935,
+        "ChargePointID": 195163,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.orig.2023052914174830.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.thmb.2023052914174830.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2023-05-29T14:18:00Z"
+      },
+      {
+        "ID": 37936,
+        "ChargePointID": 195163,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.orig.2023052914175354.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195163/OCM-195163.thmb.2023052914175354.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2023-05-29T14:18:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-08-16T14:18:00Z",
+    "ID": 195163,
+    "UUID": "14A4947C-B30F-409D-8ECE-B84370093C83",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 195522,
+      "Title": "Neogy Shell",
+      "AddressLine1": "Via Giovanni Keplero 1",
+      "Town": "Bolzano",
+      "StateOrProvince": "Trentino-Alto Adige - S\u00FCdtirol",
+      "Postcode": "39100",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.47163361141443,
+      "Longitude": 11.317277600755915,
+      "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-alperia-neogy-100kw-via-keplero-bolzano-agip-t26991.html",
+      "Distance": 4.06207431034129,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 318037,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 318038,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 63,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-08-16T14:18:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2022-08-13T12:08:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-06-11T14:42:00Z",
+    "ID": 193422,
+    "UUID": "0726A398-CCA3-4ADF-A96C-2B78F681D10E",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 193781,
+      "Title": "Neogy Fast - Mebo-Schnellstra\u00DFe - Superstrada Mebo",
+      "AddressLine1": "Mebo-Schnellstra\u00DFe - Superstrada Mebo",
+      "Town": "Eppan an der Weinstra\u00DFe - Appiano sulla Strada del Vino",
+      "StateOrProvince": "Trentino-Alto Adige - S\u00FCdtirol",
+      "Postcode": "39018",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.49443576687588,
+      "Longitude": 11.280610901072123,
+      "Distance": 5.631667765225594,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 314655,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 314656,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 63,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-06-11T14:42:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2022-06-11T09:57:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 29939,
+        "ChargePointID": 70143,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Situate nel parcheggio del campo da golf, dovre troviamo anche altre colonnine di diversi gestori ed un ristorante che fa anche da bar. Leggi la recensione completa qui: https://www.forumelettrico.it/forum/colonnine-da-emobil-high-power-golf-club-eppan-via-riva-di-sotto-74-appiano-sulla-strada-del-vino-bz-t38719.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnine-da-emobil-high-power-golf-club-eppan-via-riva-di-sotto-74-appiano-sulla-strada-del-vino-bz-t38719.html",
+        "DateCreated": "2024-08-18T13:45:28.713Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 21782,
+        "ChargePointID": 70143,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "polianto",
+        "Comment": "Con e-UP! del 2014 non \u00E8 partita la ricarica       https://www.forumelettrico.it/forum/colonnina-hpc-neogy-golfclub-appiano-sulla-strada-del-vino-via-riva-di-sotto-74-t7795.html",
+        "Rating": 2,
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-hpc-neogy-golfclub-appiano-sulla-strada-del-vino-via-riva-di-sotto-74-t7795.html",
+        "DateCreated": "2019-11-07T17:07:25.027Z",
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 30,
+        "CheckinStatusType": {
+          "IsPositive": false,
+          "IsAutomatedCheckin": false,
+          "ID": 30,
+          "Title": "Failed to Charge (Equipment Not Compatible)"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 43299,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2024081813454735.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2024081813454735.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-18T13:46:00Z"
+      },
+      {
+        "ID": 43300,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2024081813455335.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2024081813455335.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-18T13:46:00Z"
+      },
+      {
+        "ID": 43301,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2024081813455984.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2024081813455984.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-18T13:46:00Z"
+      },
+      {
+        "ID": 43302,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2024081813460628.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2024081813460628.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-18T13:46:00Z"
+      },
+      {
+        "ID": 43303,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2024081813461206.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2024081813461206.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-08-18T13:46:00Z"
+      },
+      {
+        "ID": 20330,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2019111015583332.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2019111015583332.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-11-10T15:59:00Z"
+      },
+      {
+        "ID": 20304,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2019110817562129.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2025112809341250.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-11-08T17:57:00Z"
+      },
+      {
+        "ID": 20305,
+        "ChargePointID": 70143,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.orig.2019110817564757.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM70143/OCM-70143.thmb.2025112809341897.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-11-08T17:57:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-08-18T13:46:00Z",
+    "ID": 70143,
+    "UUID": "8FD1F735-B13A-4C1F-8919-CE30E69683DA",
+    "DataProviderID": 1,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 70489,
+      "Title": "Da Emobil Golf Club",
+      "AddressLine1": "Via Riva di Sotto 74",
+      "AddressLine2": "Riva di Sotto",
+      "Town": "Appiano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39057",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.4971584604171,
+      "Longitude": 11.2576382918428,
+      "RelatedURL": "https://www.forumelettrico.it/forum/colonnine-da-emobil-high-power-golf-club-eppan-via-riva-di-sotto-74-appiano-sulla-strada-del-vino-bz-t38719.html",
+      "Distance": 7.376594667908287,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 100073,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 178504,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Voltage": 400,
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 178505,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Voltage": 400,
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 3,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-08-18T13:46:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2016-07-10T14:30:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "ID": 1,
+      "Title": "(Unknown Operator)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-06-11T15:03:00Z",
+    "ID": 175587,
+    "UUID": "A52E6C29-5047-4D03-A5C2-399405E6EF85",
+    "DataProviderID": 1,
+    "OperatorID": 1,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 175946,
+      "Title": "84 Via Kennedy - Kennedystra\u00DFe",
+      "AddressLine1": "84 Via Kennedy - Kennedystra\u00DFe",
+      "Town": "Laives - Leifers",
+      "StateOrProvince": "Trentino-Alto Adige - S\u00FCdtirol",
+      "Postcode": "39055",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.42860692656376,
+      "Longitude": 11.340796775236072,
+      "Distance": 7.78214433097369,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 272610,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 272611,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-06-11T15:03:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2021-05-30T12:50:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 30020,
+        "ChargePointID": 42393,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Situata accanto all\u0027ingresso del centro storico dove troviamo negozi e servizi di vario tipo. Leggi la recensione completa qui: https://www.forumelettrico.it/forum/colonnina-neogy-22-kw-appiano-sulla-strada-del-vino-bz-via-johann-georg-plazer-20-t39150.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-neogy-22-kw-appiano-sulla-strada-del-vino-bz-via-johann-georg-plazer-20-t39150.html",
+        "DateCreated": "2024-09-23T16:53:28.333Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 10152,
+        "ChargePointID": 42393,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "Riccardo Fox",
+        "Comment": "22 kwh reali! ",
+        "Rating": 5,
+        "DateCreated": "2016-04-12T06:51:12.907Z",
+        "User": {
+          "ID": 9227,
+          "Username": "Riccardo Fox",
+          "ReputationPoints": 15
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 43660,
+        "ChargePointID": 42393,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.orig.2024092316533974.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.thmb.2024092316533974.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-23T16:54:00Z"
+      },
+      {
+        "ID": 43661,
+        "ChargePointID": 42393,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.orig.2024092316534636.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.thmb.2024092316534636.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-23T16:54:00Z"
+      },
+      {
+        "ID": 43662,
+        "ChargePointID": 42393,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.orig.2024092316535471.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.thmb.2024092316535471.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-23T16:54:00Z"
+      },
+      {
+        "ID": 43663,
+        "ChargePointID": 42393,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.orig.2024092316540198.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.thmb.2024092316540198.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-23T16:54:00Z"
+      },
+      {
+        "ID": 43664,
+        "ChargePointID": 42393,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.orig.2024092316541044.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.thmb.2024092316541044.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-23T16:54:00Z"
+      },
+      {
+        "ID": 6204,
+        "ChargePointID": 42393,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.orig.2016041206481001.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM42393/OCM-42393.thmb.2016041206481001.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 9227,
+          "Username": "Riccardo Fox",
+          "ReputationPoints": 15
+        },
+        "DateCreated": "2016-04-12T06:48:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2025-12-29T21:11:00Z",
+    "ID": 42393,
+    "UUID": "4942B2EE-AD65-43FD-A06E-C2CFC023FC6E",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 42739,
+      "Title": "Neogy San Michele",
+      "AddressLine1": "Via J. G. Plazer, 18",
+      "Town": "Appiano",
+      "StateOrProvince": "BZ",
+      "Postcode": "39057",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.45584868882548,
+      "Longitude": 11.25866029386998,
+      "RelatedURL": "https://app.neogy.it/map?stationCode=325271431",
+      "Distance": 8.675598434262582,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 51001,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2,
+        "Comments": ""
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2025-12-29T21:11:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2015-03-07T19:21:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-09-10T11:24:00Z",
+    "ID": 202359,
+    "UUID": "96E66176-FAB0-4F05-9654-96899497A668",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 202726,
+      "Title": "NEOGY Via Peter Mayr Sta\u00DFe",
+      "AddressLine1": "Via Peter Mayr Sta\u00DFe",
+      "Town": "Ritten - Renon",
+      "StateOrProvince": "Trentino-Alto Adige - S\u00FCdtirol",
+      "Postcode": "39040",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.53926259034816,
+      "Longitude": 11.457571001227848,
+      "RelatedURL": "https://nextcharge.app/map?lang=it\u0026station=OCPI-123-LOC12586\u0026provider=Neogy\u0026location=46.539068,11.457734",
+      "Distance": 9.157150219802778,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 338428,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 338429,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 338430,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 64,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-09-10T11:24:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2022-09-10T11:24:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 30035,
+        "ChargePointID": 195164,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Situata nel parcheggio del centro commerciale Maxi Mode Center dove troviamo un bar e diversi negozi. Leggi la recensione completa qui: https://www.forumelettrico.it/forum/colonnina-neogy-ultra-fast-maxi-mode-center-appiano-sulla-strada-del-vino-bz-via-caldaro-55-t39237.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-neogy-ultra-fast-maxi-mode-center-appiano-sulla-strada-del-vino-bz-via-caldaro-55-t39237.html",
+        "DateCreated": "2024-09-28T13:26:08.74Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 43705,
+        "ChargePointID": 195164,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.orig.2024092813262947.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.thmb.2024092813262947.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-28T13:27:00Z"
+      },
+      {
+        "ID": 43706,
+        "ChargePointID": 195164,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.orig.2024092813263616.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.thmb.2024092813263616.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-28T13:27:00Z"
+      },
+      {
+        "ID": 43707,
+        "ChargePointID": 195164,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.orig.2024092813264234.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.thmb.2024092813264234.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-28T13:27:00Z"
+      },
+      {
+        "ID": 43703,
+        "ChargePointID": 195164,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.orig.2024092813261724.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.thmb.2024092813261724.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-28T13:26:00Z"
+      },
+      {
+        "ID": 43704,
+        "ChargePointID": 195164,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.orig.2024092813262314.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM195164/OCM-195164.thmb.2024092813262314.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2024-09-28T13:26:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-09-28T13:27:00Z",
+    "ID": 195164,
+    "UUID": "996693D8-2695-453A-A227-8212AC50EE54",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 195523,
+      "Title": "Neogy Maxi Mode Center",
+      "AddressLine1": "Via Caldaro 55",
+      "Town": "Appiano sulla Strada del Vino BZ",
+      "StateOrProvince": "Trentino-Alto Adige - S\u00FCdtirol",
+      "Postcode": "39057",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.440263878807684,
+      "Longitude": 11.259725419169854,
+      "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-neogy-ultra-fast-maxi-mode-center-appiano-sulla-strada-del-vino-bz-via-caldaro-55-t39237.html",
+      "Distance": 9.661498490743002,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 318039,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 318040,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 63,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-09-28T13:27:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2022-08-13T12:12:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 21820,
+        "ChargePointID": 112412,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-neogy-caldaro-parkplatz-p2-weinterasse-t7819.html",
+        "DateCreated": "2019-11-15T08:32:03.96Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": true
+      },
+      {
+        "ID": 21793,
+        "ChargePointID": 112412,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "polianto",
+        "Comment": "https://www.forumelettrico.it/forum/colonnina-fast-neogy-caldaro-parkplatz-p2-weinterasse-t7819.html",
+        "DateCreated": "2019-11-09T11:53:18.15Z",
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": true
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 20325,
+        "ChargePointID": 112412,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.orig.2019110911092994.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.thmb.2025112809342191.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-11-09T11:10:00Z"
+      },
+      {
+        "ID": 20319,
+        "ChargePointID": 112412,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.orig.2019110911053304.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.thmb.2019110911053304.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-11-09T11:06:00Z"
+      },
+      {
+        "ID": 20316,
+        "ChargePointID": 112412,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.orig.2019110911043937.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.thmb.2019110911043937.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-11-09T11:05:00Z"
+      },
+      {
+        "ID": 20317,
+        "ChargePointID": 112412,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.orig.2019110911045899.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM112412/OCM-112412.thmb.2019110911045899.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 1606,
+          "Username": "polianto",
+          "ReputationPoints": 12412,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/173761d62438ae07e57afd55e258f3a5?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-11-09T11:05:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-08-13T12:10:00Z",
+    "ID": 112412,
+    "UUID": "B37FCB5F-58F3-4F07-B7AA-31AF2BA9BEF1",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 112758,
+      "Title": "Fast Caldaro dei Prati | Neogy",
+      "AddressLine1": "Via dei Prati, 3",
+      "Town": "Caldaro",
+      "StateOrProvince": "BZ",
+      "Postcode": "39052",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.4139025975101,
+      "Longitude": 11.2480163892008,
+      "RelatedURL": "https://nextcharge.app/map?lang=it\u0026station=OCPI-123-LOC20842\u0026provider=Neogy\u0026location=46.471623,11.317218",
+      "Distance": 12.383801784274835,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 158117,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 158118,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 158119,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 64,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-08-13T12:10:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2018-10-29T11:51:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.alperiagroup.eu",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 164,
+      "Title": "Alperia (IT)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 24653,
+        "ChargePointID": 188447,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Lungo la superstrada Merano-Bolzano in direzione Bolzano. Leggi la recensione completa qui \u003E   https://www.forumelettrico.it/forum/colonnina-fast-neogy-ads-mebo-sud-t18558.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-neogy-ads-mebo-sud-t18558.html",
+        "DateCreated": "2021-07-26T09:25:30.083Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 28786,
+        "ChargePointID": 188447,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM188447/OCM-188447.orig.2021072609254017.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM188447/OCM-188447.thmb.2021072609254017.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-07-26T09:26:00Z"
+      },
+      {
+        "ID": 28787,
+        "ChargePointID": 188447,
+        "ItemURL": "https://media.openchargemap.io/images/IT/OCM188447/OCM-188447.orig.2021072609254734.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/IT/OCM188447/OCM-188447.thmb.2021072609254734.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-07-26T09:26:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-06-11T15:03:00Z",
+    "ID": 188447,
+    "UUID": "9264B3CD-6AC2-479F-9BFF-BA02677A5F7D",
+    "DataProviderID": 1,
+    "OperatorID": 164,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 188806,
+      "Title": "Neogy AdS MeBo Sud",
+      "AddressLine1": "SS 38 km 211,500",
+      "Town": "Terlano",
+      "StateOrProvince": "BZ",
+      "CountryID": 112,
+      "Country": {
+        "ISOCode": "IT",
+        "ContinentCode": "EU",
+        "ID": 112,
+        "Title": "Italy"
+      },
+      "Latitude": 46.563604,
+      "Longitude": 11.213293,
+      "RelatedURL": "https://www.forumelettrico.it/forum/colonnina-fast-neogy-ads-mebo-sud-t18558.html",
+      "Distance": 13.002863655596665,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 304296,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 100,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 304297,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 85,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-06-11T15:03:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2021-07-26T09:25:00Z",
+    "SubmissionStatusTypeID": 200
+  }
+]
