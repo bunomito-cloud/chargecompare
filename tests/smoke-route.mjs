@@ -1,0 +1,12 @@
+import { launch, open, searchRoute, summary, OUT } from './e2e-lib.mjs';
+const { ctx, page, log } = await launch('/tmp/claude-0/s/469257935097/scratchpad/prof-smoke');
+await open(page);
+const [from, to, via, soc] = process.argv.slice(2);
+await searchRoute(page, from, to, via ? via.split('|') : [], soc ? { '#soc': soc } : {});
+console.log(await page.textContent('#status'));
+const s = await summary(page); s.pricedKm = s.pricedKm && s.pricedKm.length + ' priced, sample: ' + s.pricedKm.filter((_, i) => i % 10 === 0).join(',');
+console.log(JSON.stringify(s, null, 1).slice(0, 6000));
+await page.waitForFunction(() => window.CC.tilesReady, null, { timeout: 20000 }).catch(() => {});
+await page.locator('#map').screenshot({ path: OUT + 'smoke-route.png' });
+console.log(log.slice(0, 10).join('\n'));
+await ctx.close();

@@ -79,22 +79,23 @@ async function tileSource(key, base, tiles, onErr) {
   return { meta, stations: res.filter(Boolean).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated }))) };
 }
 
-const CUR = { 10: 'dc', 20: 'ac', 30: 'ac' };
+// OCM CurrentTypeID: 10 = AC einphasig, 20 = AC dreiphasig, 30 = DC
+const CUR = { 10: 'ac', 20: 'ac', 30: 'dc' };
 const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs1' };
 
 function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
-function normOCM(p) {
+export function normOCM(p) {
   const a = p.AddressInfo || {};
-  const groups = (p.Connections || []).map(c => ({ n: c.Quantity || 1, cur: CUR[c.CurrentTypeID] || (c.PowerKW >= 50 ? 'dc' : 'ac'), kw: c.PowerKW || null, conn: [OCM_CONN[c.ConnectionTypeID] || 'other'], r: [] }));
+  const groups = (p.Connections || []).map(c => { const conn = OCM_CONN[c.ConnectionTypeID] || 'other'; const cur = ['ccs', 'chademo', 'ccs1'].includes(conn) ? 'dc' : CUR[c.CurrentTypeID] || (c.PowerKW > 43 ? 'dc' : 'ac'); return { n: c.Quantity || 1, cur, kw: c.PowerKW || null, conn: [conn], r: [] }; });
   const op = p.OperatorInfo?.Title && !/unknown/i.test(p.OperatorInfo.Title) ? p.OperatorInfo.Title : (a.Title || '');
   return {
     id: `ocm:${p.ID}`, src: 'ocm', op, name: a.Title || op, addr: [a.AddressLine1, [a.Postcode, a.Town].filter(Boolean).join(' ')].filter(Boolean).join(', '),
     lat: a.Latitude, lon: a.Longitude, cc: a.Country?.ISOCode || '', groups, rates: [], extra: [], oh: null,
-    usageCost: p.UsageCost || null, usage: p.UsageType?.Title || null, verified: p.DateLastVerified || p.DateLastStatusUpdate || null,
+    usageCost: p.UsageCost || null, usage: p.UsageType?.Title || null, access: p.UsageType?.Title ? `${p.UsageType.Title} (Community-Angabe OCM)` : 'Zugang nicht angegeben', verified: p.DateLastVerified || p.DateLastStatusUpdate || null,
     operational: p.StatusType ? p.StatusType.IsOperational !== false : true, isTesla: /tesla/i.test(op), ocmUrl: `https://map.openchargemap.io/?id=${p.ID}`,
   };
 }
@@ -136,7 +137,7 @@ export async function loadStations({ center, radiusKm, profile, corridorKm, ocmK
   const gk = (la, lo) => `${Math.round(la * 200)}_${Math.round(lo * 200)}`;
   for (const m of machine) { const k = gk(m.lat, m.lon); (grid.get(k) || grid.set(k, []).get(k)).push(m); }
   const near = s => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`); if (l && l.some(m => haversine(m, s) < 0.08)) return true; } return false; };
-  const ocmOnly = oc.filter(s => !['DE', 'NL'].includes(s.cc) && !near(s));
+  const ocmOnly = oc.filter(s => !['DE', 'NL'].includes(s.cc) && !near(s) && !/private/i.test(s.usage || ''));
   return { stations: [...machine, ...ocmOnly], sources };
 }
 

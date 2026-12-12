@@ -1,4 +1,4 @@
-import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, STATUS, RANKABLE } from './core.js';
+import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC } from './store.js';
 
@@ -154,8 +154,26 @@ async function runRoute(pts, when) {
 
 // ---------- Darstellung ----------
 function finish(res) {
-  const pool = res.trip && res.mode === 'route' && !res.trip.noStop ? res.cands.filter(c => c.enough !== false) : res.cands;
-  res.recs = recommend(pool, { mode: res.mode, routeKm: res.routeKm, car: S.car });
+  res.plan = null;
+  if (res.trip && res.mode === 'route' && !res.trip.noStop) {
+    res.plan = planStops(res.cands, S.car, res.routeKm);
+    const n = res.plan.stops.length;
+    const recs = res.plan.stops.slice(0, 3).map((p, i) => ({ key: 'plan' + i, label: n > 1 ? `Ladestopp ${i + 1} von ${n}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost,
+      why: `km ${Math.round(p.c.kmAlong)}: Ankunft ≈ ${Math.round(p.arrivePct)} %, ${Math.round(p.E)} kWh laden bis ≈ ${Math.round(p.departPct)} % – ${i === n - 1 ? 'reicht bis zum Ziel mit ' + S.car.reservePct + ' % Reserve' : 'reicht bis zum nächsten Stopp'}. Gewählt als günstigster Lader im hinteren Teil der Reichweite.` }));
+    const s1 = res.plan.stops[0];
+    if (s1) {
+      const used = new Set(recs.map(r => r.c.st.id));
+      const win = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && Math.abs(c.kmAlong - s1.c.kmAlong) <= 60 && !used.has(c.st.id));
+      const per = c => c.cost.total;
+      const cheap = [...win].sort((a, b) => per(a) - per(b))[0];
+      if (cheap && recs.length < 5) { used.add(cheap.st.id); recs.push({ key: 'alt', label: 'Alternative zu Stopp 1 (±60 km)', c: cheap, why: `Günstigster Lader im Umfeld von Stopp 1 (km ${Math.round(cheap.kmAlong)}); Vergleichsbasis ${S.car.energyKWh} kWh.` }); }
+      const backup = win.filter(c => !used.has(c.st.id) && c.st.op !== s1.c.st.op).sort((a, b) => haversine(a.st, s1.c.st) - haversine(b.st, s1.c.st))[0];
+      if (backup && recs.length < 5) recs.push({ key: 'backup', label: 'Ersatzlader für Stopp 1', c: backup, why: `Anderer Betreiber, ${haversine(backup.st, s1.c.st).toFixed(1).replace('.', ',')} km von Stopp 1 – falls dort belegt/defekt.` });
+    }
+    res.recs = recs;
+  } else {
+    res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car });
+  }
   last = res;
   renderVerdict(res); renderRecs(res); renderAll(res); renderMap(res); renderSources(res);
   if (!res._rerun) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -172,7 +190,11 @@ function renderVerdict(res) {
     const head = `${Math.round(res.routeKm)} km · ca. ${Math.floor(res.routeMin / 60)} h ${Math.round(res.routeMin % 60)} min Fahrzeit`;
     if (!t) v.innerHTML = `<b>${esc(head)}</b>Ohne Akkustand keine Reichweitenaussage – Empfehlungen als Szenario für ${S.car.energyKWh} kWh. Akkustand unter „Filter &amp; Fahrzeug“ eintragen.`;
     else if (t.noStop) v.innerHTML = `<b>Kein Ladestopp nötig</b>${esc(head)}. Szenario: Ankunft mit ≈ ${pct(t.arrivePct)} (Reserve ${S.car.reservePct} %, ${eur(t.cons * 100, 1)} kWh/100 km${S.car.tempC != null ? ', ' + S.car.tempC + ' °C' : ''}). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel.`;
-    else { v.className = 'warn'; v.innerHTML = `<b>Ladestopp nötig</b>${esc(head)}. Szenario: ohne Laden Ankunft mit ≈ ${pct(t.arrivePct)}; mindestens ${eur(t.chargeNeeded, 0)} kWh nachladen für ${S.car.reservePct} % Reserve. Empfehlungen sind auf Stopps begrenzt, die mit ${S.car.energyKWh} kWh das Ziel mit Reserve erreichen.`; }
+    else {
+      v.className = 'warn'; const p = res.plan;
+      v.innerHTML = `<b>${p && !p.infeasible ? p.stops.length + ' Ladestopp' + (p.stops.length > 1 ? 's' : '') + ' empfohlen' : 'Ladestopp nötig'}</b>${esc(head)}. Szenario: ohne Laden Ankunft mit ≈ ${pct(t.arrivePct)}; mindestens ${eur(t.chargeNeeded, 0)} kWh nachladen für ${S.car.reservePct} % Reserve.` +
+        (p && !p.infeasible ? ` Ladeplan: ${p.stops.map(s => 'km ' + Math.round(s.c.kmAlong) + ' (' + Math.round(s.E) + ' kWh)').join(', ')} · Ladekosten gesamt ≈ ${eur(p.total)} € · Ankunft ≈ ${pct(p.arrivePct)}. Keine Reichweitengarantie.` : p ? ` <br>Kein lückenloser Plan mit belastbaren Preisen ab km ${Math.round(p.atKm ?? 0)} – dort Preise recherchieren oder Lader ohne Preis prüfen.` : '');
+    }
   } else {
     const n = res.cands.length;
     v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${S.car.current === 'ac' ? 'AC' : S.car.current === 'dc' ? 'DC ≥ ' + S.car.minKw + ' kW' : 'alle'}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
@@ -205,7 +227,7 @@ function histFor(c) {
 }
 
 function card(r, i, res) {
-  const c = r.c, o = c.offer, k = c.cost;
+  const c = r.c, o = c.offer, k = r.cost || c.cost, E = r.E ? Math.round(r.E) : S.car.energyKWh;
   const kw = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW ${c.cur.toUpperCase()}` : c.cur.toUpperCase();
   const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourExact ? '' : ' (geschätzt)'}` : '–';
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
@@ -213,7 +235,7 @@ function card(r, i, res) {
   return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">
     <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
     <h3>${esc(c.st.op || c.st.name)}</h3><div class="addr">${esc(c.st.addr)}</div>
-    <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${S.car.energyKWh} kWh nutzbar</span></div>
+    <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${E} kWh nutzbar</span></div>
     <p class="why">${esc(r.why)}</p>
     <div class="facts">
       <div><span>Tarif</span>${esc(o.label)}</div>
@@ -224,6 +246,7 @@ function card(r, i, res) {
       <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min</div>
       <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}</div>
       <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
+      <div><span>Zugang</span>${esc(c.st.access || 'unbekannt')}</div>
       ${soc}
     </div>
     <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(offerLine).join('')}${histFor(c)}</ul></details>
