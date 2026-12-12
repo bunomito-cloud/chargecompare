@@ -5,6 +5,8 @@ import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice,
 export const VERSION = '2.3';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? esc(u) : '#';
 const eur = (v, d = 2) => v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const BADGE = { [STATUS.OK]: 'b-ok', [STATUS.HINT]: 'b-hint', [STATUS.OLD]: 'b-old', [STATUS.UNK]: 'b-unk' };
 const badge = s => `<span class="badge ${BADGE[s] || 'b-unk'}">${esc(s)}</span>`;
@@ -304,7 +306,7 @@ function offerLine(o) {
   const next = o.next ? ` · ab ${o.next.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}: ${o.next.energy == null ? 'kein Preis' : eur(o.next.energy) + ' €/kWh'}` : '';
   return `<li>${badge(o.status)} <b>${esc(o.label)}</b>: ${val}${fees ? ' ' + fees : ''}${next}<br>
     <span class="src">Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
-    ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${esc(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
+    ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${safeUrl(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
 }
 
 // ---------- Betriebsstatus & Belegung (getrennt vom Preis, eigener Datenstand) ----------
@@ -438,7 +440,7 @@ document.addEventListener('click', e => {
 });
 
 function renderSources(res) {
-  $('#srcList').innerHTML = res.sources.map(s => `<li>${s.ok ? '✓' : '✗'} <b>${esc(s.name)}</b>: ${esc(s.info)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Info</a>` : ''}</li>`).join('') +
+  $('#srcList').innerHTML = res.sources.map(s => `<li>${s.ok ? '✓' : '✗'} <b>${esc(s.name)}</b>: ${esc(s.info)}${s.url ? ` · <a href="${safeUrl(s.url)}" target="_blank" rel="noopener">Info</a>` : ''}</li>`).join('') +
     `<li>Recherche-/Eigene Preise: ${ctx(new Date()).research.length} Einträge (siehe „Preise recherchieren“)</li>`;
 }
 
@@ -498,7 +500,7 @@ function renderResearch() {
   const all = [...shipped.map(e => ({ ...e, _sh: true })), ...loadResearch()];
   $('#researchList').innerHTML = all.map(e => {
     const st = e.historic ? STATUS.OLD : (now - new Date(e.checked)) / 864e5 > (e.maxAgeDays || 30) ? STATUS.OLD : e.confidence === 'bestaetigt' ? STATUS.OK : STATUS.HINT;
-    return `<li><span>${badge(st)} <b>${esc(e.stationName || e.operator)}</b> ${esc(e.country || '')} ${esc((e.current || '').toUpperCase())} · ${e.upTo ? 'bis zu ' : ''}${eur(e.energy)} ${esc(e.currency)}/kWh · ${esc(e.kind || 'adhoc')}${e.window ? ' · ' + esc(e.window.from + '–' + e.window.to) : ''}<br><span class="small">${e.origin === 'user' ? 'eigene Erfassung' : e._sh ? 'mitgeliefert' : 'KI-Import'} · geprüft ${esc(new Date(e.checked).toLocaleString('de-DE'))}${e.source?.url ? ` · <a href="${esc(e.source.url)}" target="_blank" rel="noopener">Quelle</a>` : ''}</span></span>${e._sh ? '' : `<button type="button" data-del="${esc(e.id)}">Löschen</button>`}</li>`;
+    return `<li><span>${badge(st)} <b>${esc(e.stationName || e.operator)}</b> ${esc(e.country || '')} ${esc((e.current || '').toUpperCase())} · ${e.upTo ? 'bis zu ' : ''}${eur(e.energy)} ${esc(e.currency)}/kWh · ${esc(e.kind || 'adhoc')}${e.window ? ' · ' + esc(e.window.from + '–' + e.window.to) : ''}<br><span class="small">${e.origin === 'user' ? 'eigene Erfassung' : e._sh ? 'mitgeliefert' : 'KI-Import'} · geprüft ${esc(new Date(e.checked).toLocaleString('de-DE'))}${e.source?.url ? ` · <a href="${safeUrl(e.source.url)}" target="_blank" rel="noopener">Quelle</a>` : ''}</span></span>${e._sh ? '' : `<button type="button" data-del="${esc(e.id)}">Löschen</button>`}</li>`;
   }).join('') || '<li>Noch keine Einträge.</li>';
 }
 $('#researchList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { removeResearch(b.dataset.del); renderResearch(); rerun(); } });

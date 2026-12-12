@@ -11,9 +11,14 @@ export const SRC = {
 async function getJSON(url, opts = {}, ms = 25000) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch(url, { ...opts, signal: ctl.signal });
+    const host = (() => { try { return new URL(url, location.href).host; } catch { return 'Dienst'; } })();
+    let r;
+    try { r = await fetch(url, { ...opts, signal: ctl.signal }); }
+    catch (e) { // verständliche Meldung statt „Failed to fetch“
+      throw new Error(ctl.signal.aborted ? `${host} antwortet nicht (Zeitüberschreitung ${Math.round(ms / 1000)} s)` : navigator.onLine === false ? 'Keine Internetverbindung' : `${host} nicht erreichbar (Netzwerkfehler)`);
+    }
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (!r.ok) throw new Error(`${host}: HTTP ${r.status}${r.status === 429 ? ' (zu viele Anfragen – bitte kurz warten)' : r.status === 401 || r.status === 403 ? ' (Zugriff verweigert – Schlüssel ungültig oder gesperrt?)' : ''}`);
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -95,10 +100,13 @@ async function tileSource(key, base, tiles, onErr, current = 'dc') {
     const k = base + t;
     const dir = key === 'ndw' && current === 'dc' ? 'dc' : 'tiles';
     const k2 = k + dir;
-    if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json?g=${encodeURIComponent(meta.generated || '')}`).catch(() => null));
+    if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json?g=${encodeURIComponent(meta.generated || '')}`)
+      .catch(e => { tileCache.delete(k2); return { failed: true, error: e }; })); // fehlgeschlagene Kachel nicht merken – nächster Abruf versucht neu
     return tileCache.get(k2);
   }));
-  return { meta, stations: res.filter(Boolean).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated, _stAt: r.status_at || null }))) };
+  const failed = res.filter(r => r && r.failed);
+  if (failed.length) onErr(new Error(`${failed.length} von ${want.length} Kacheln nicht ladbar – Stationen in diesem Gebiet fehlen (${failed[0].error.message})`));
+  return { meta, partial: failed.length > 0, stations: res.filter(r => r && !r.failed).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated, _stAt: r.status_at || null }))) };
 }
 
 // ---------- Tesla-Supercharger-Preise (Kilowatt Index, täglich per GitHub Action) ----------
@@ -229,9 +237,9 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     ).catch(e => { err(SRC.ocm.name)(e); return []; }),
     teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
   ]);
-  if (de.meta) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
-  if (nl.meta) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
-  if (oc.length || ocmKey) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
+  if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
+  if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
+  if ((oc.length || ocmKey) && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   const machine = [...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw'))];
   // OCM nur, wo keine Maschinendaten-Station in 80 m liegt (keine Dubletten)
   const grid = new Map();
