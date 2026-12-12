@@ -27,6 +27,8 @@ FILTER = [
     'nwr/landuse=village_green,recreation_ground',
     'wr/parking=multi-storey,underground',
     'nwr/amenity=charging_station',
+    'nwr/highway=services,rest_area',
+    'nwr/toilets=yes',  # Toiletten in Tankstellen, Gastronomie, Einkaufszentren usw. – nur wenn ausdrücklich erfasst
 ]
 CLOSED = {'private', 'no'}
 
@@ -45,12 +47,23 @@ def classify(t):
     if a == 'shelter': return 'd', 'shelter:' + (t.get('shelter_type') or '')
     if a == 'parking' and t.get('parking') in ('multi-storey', 'underground'): return 'd', t['parking']
     if a == 'charging_station' and t.get('covered') in ('yes', 'roof', 'partial'): return 'd', 'cs:' + t['covered']
+    hw = t.get('highway')
+    if hw == 'services': return 'r', 'services'          # Raststätte (Autobahn)
+    if hw == 'rest_area' and t.get('toilets') == 'yes': return 't', 'rest_area'  # Parkplatz/Rastplatz mit WC
+    if t.get('toilets') == 'yes':                        # sonstiger Ort mit ausdrücklich erfasster Toilette
+        for k in ('amenity', 'shop', 'tourism', 'leisure', 'building'):
+            if t.get(k): return 't', f'in:{k}={t[k]}'[:40]
+        return 't', 'in:other'
     return None
 
 
 def extra(t, kat):
     x = {}
-    if kat == 't':
+    if kat == 't' and t.get('toilets') == 'yes' and t.get('amenity') != 'toilets':  # Toilette in einem Betrieb
+        x['wc'] = 'yes'
+        for k, short in (('toilets:access', 'wa'), ('toilets:fee', 'wf'), ('toilets:wheelchair', 'ww')):
+            if t.get(k): x[short] = t[k][:40]
+    elif kat == 't':
         for k, short in (('access', 'a'), ('fee', 'f'), ('charge', 'p'), ('wheelchair', 'w'), ('changing_table', 'b'), ('unisex', 'u')):
             if t.get(k): x[short] = t[k][:40]
     elif t.get('toilets') in ('yes', 'no'):
