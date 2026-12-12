@@ -1,0 +1,246 @@
+{
+ "R": {
+  "S1": [
+   "OK GETEC-Standort gefunden (2 Meldungen zusammengeführt: eround:06102174808f8d4e5365fe4ed3f7392f, eround:6ef17b7cfe24e60685952412772408b4)",
+   "OK nur noch ein Eintrag statt zwei übereinanderliegender",
+   "OK Listentitel „E-Center Schätz – GETEC mobility solutions“",
+   "OK Standortname über identische Adresse belegt (Quelle addr, Art Supermarkt)",
+   "OK Ladepunkte 4 (4×ac22), als mögliche Doppelmeldung gekennzeichnet (2 identische Meldungen)",
+   "OK Position: Position laut Betreibermeldung (AFIR). Die Adresse gehört laut OpenStreetMap zu „E-Center Schätz“ (Supermarkt); die genaue Lage der Ladepunkte auf dem Gelände ist nicht unabhängig bestätigt.",
+   "OK smopi (Kurt-Triest-Str. 1, anderer Betreiber) erhält keinen Namen aus der Nähe (nicht im AC-Ergebnis)",
+   "OK Popup: E-Center Schätz – GETEC mobility solutions | Kurt-Triest-Straße 5, 90441 Nürnberg | Preis: 0,32 €/kWh · Ad-hoc-Preis (ohne Vertrag) · BESTÄTIGT | Betreiber: GETEC mobility solutions GmbH | Leistung: 22 kW AC · 4 Ladepunkte (ggf. doppelt gemeldet)",
+   "OK ✓ OpenStreetMap-Standortabgleich: 195 von 464 Stationen einer OSM-Ladestation zugeordnet, 72 mit belegtem Standortnamen, Stand 13.12.2026"
+  ],
+  "S2": [
+   "OK Nürnberg Hauptbahnhof: „ALDI SE & Co. KG Adelsdorf“ → Meldeposition 49.465610,11.123420 (address)",
+   "OK Kennzeichnung Navigationsziel vorhanden",
+   "OK Nürnberg Hauptbahnhof: „ALDI SE & Co. KG Adelsdorf“ → OSM-Ladeposition 49.456318,11.121459 (confirmed)",
+   "OK Kennzeichnung Navigationsziel vorhanden",
+   "OK Nürnberg Hauptbahnhof: „ALDI SE & Co. KG Adelsdorf“ → OSM-Ladeposition 49.465444,11.076227 (confirmed)",
+   "OK Kennzeichnung Navigationsziel vorhanden",
+   "OK Nürnberg Hauptbahnhof: „N-ERGIE Aktiengesellschaft“ → OSM-Ladeposition 49.451161,11.102692 (moved)",
+   "OK Kennzeichnung Navigationsziel vorhanden",
+   "OK Kurt-Triest-Straße 5, 90441 Nürnberg: „E-Center Schätz – GETEC mobility solutions“ → Meldeposition 49.431730,11.044280 (address)",
+   "OK Kennzeichnung Navigationsziel vorhanden",
+   "OK Kurt-Triest-Straße 5, 90441 Nürnberg: „reev GmbH“ → Meldeposition 49.429210,11.089130 (unconfirmed)",
+   "OK Kennzeichnung Navigationsziel vorhanden",
+   "OK Kurt-Triest-Straße 5, 90441 Nürnberg: „ChargePoint“ → Meldeposition 49.429180,11.088410 (unconfirmed)",
+   "OK Kennzeichnung Navigationsziel vorhanden"
+  ],
+  "S3": [
+   "OK Nürnberg Hauptbahnhof: 45 Stationen · 14 mit belegtem Standortnamen · Positionen {\"confirmed\":15,\"address\":9,\"unconfirmed\":15,\"near\":3,\"moved\":3} · Zusammenführungen 12 · ungeprüfte Dubletten 0",
+   "OK Fürth Seeackerstraße: 8 Stationen · 3 mit belegtem Standortnamen · Positionen {\"confirmed\":2,\"address\":1,\"unconfirmed\":4,\"moved\":1} · Zusammenführungen 4 · ungeprüfte Dubletten 0",
+   "OK München Hauptbahnhof: 33 Stationen · 9 mit belegtem Standortnamen · Positionen {\"confirmed\":4,\"unconfirmed\":22,\"address\":5,\"near\":1,\"moved\":1} · Zusammenführungen 11 · ungeprüfte Dubletten 0",
+   "OK Bamberg: 18 Stationen · 6 mit belegtem Standortnamen · Positionen {\"confirmed\":10,\"unconfirmed\":7,\"doubt\":1} · Zusammenführungen 5 · ungeprüfte Dubletten 0",
+   "OK Innsbruck: 6 Stationen · 1 mit belegtem Standortnamen · Positionen {\"confirmed\":2,\"unconfirmed\":4} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
+   "OK Bozen: 13 Stationen · 1 mit belegtem Standortnamen · Positionen {\"unconfirmed\":3,\"moved\":2,\"confirmed\":8} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
+   "OK Mestre: 9 Stationen · 1 mit belegtem Standortnamen · Positionen {\"confirmed\":3,\"unconfirmed\":4,\"address\":1,\"moved\":1} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
+   "OK 1012 AB Amsterdam: 11 Stationen · 0 mit belegtem Standortnamen · Positionen {\"unconfirmed\":10,\"moved\":1} · Zusammenführungen 0 · ungeprüfte Dubletten 0"
+  ],
+  "S4": [
+   "OK 16 Stationen trotz Ausfall; ✗ OpenStreetMap-Standortabgleich: Teile nicht ladbar – Abgleich ausgesetzt"
+  ],
+  "Konsole": [
+   "OK keine JS-Fehler (0) "
+  ]
+ },
+ "ref": {
+  "s1": {
+   "id": "eround:06102174808f8d4e5365fe4ed3f7392f",
+   "ids": [
+    "eround:06102174808f8d4e5365fe4ed3f7392f",
+    "eround:6ef17b7cfe24e60685952412772408b4"
+   ],
+   "op": "GETEC mobility solutions GmbH",
+   "addr": "Kurt-Triest-Straße 5, 90441 Nürnberg",
+   "src": "afir",
+   "lat": 49.43173,
+   "lon": 11.04428,
+   "points": 4,
+   "total": 4,
+   "twins": 2,
+   "site": "E-Center Schätz",
+   "siteSrc": "addr",
+   "kind": "Supermarkt",
+   "pos": "address",
+   "posText": "Position laut Betreibermeldung (AFIR). Die Adresse gehört laut OpenStreetMap zu „E-Center Schätz“ (Supermarkt); die genaue Lage der Ladepunkte auf dem Gelände ist nicht unabhängig bestätigt.",
+   "nav": null,
+   "osm": null,
+   "title": "E-Center Schätz – GETEC mobility solutions",
+   "groups": "4×ac22"
+  }
+ },
+ "quer": [
+  {
+   "q": "Nürnberg Hauptbahnhof",
+   "n": 45,
+   "named": [
+    "Shell – ENBW [addr/Tankstelle]",
+    "Bauhaus – ENBW [addr/Baumarkt]",
+    "OBI – ENBW [addr/Baumarkt]",
+    "evpoint – ENBW [csname]"
+   ],
+   "lv": {
+    "confirmed": 15,
+    "address": 9,
+    "unconfirmed": 15,
+    "near": 3,
+    "moved": 3
+   },
+   "merged": [
+    "ENBW Äußere Bayreuther Straße 134, 90411 Nürnberg: 2 Meldungen, 4 Punkte",
+    "ENBW Geisseestraße 89, 90439 Nürnberg: 4 Meldungen, 8 Punkte",
+    "ENBW Leyherstr. 123, 90431 Nürnberg: 4 Meldungen, 8 Punkte"
+   ],
+   "conflicts": [
+    "Shell – ENBW: Hauptquelle 4, OSM 4",
+    "OBI – ENBW: Hauptquelle 8, OSM 8",
+    "ALDI SE & Co. KG Adelsdorf: Hauptquelle 2, OSM 2"
+   ],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 195 von 464 Stationen einer OSM-Ladestation zugeordnet, 72 mit belegtem Standortnamen, Stand 13.12.2026"
+  },
+  {
+   "q": "Fürth Seeackerstraße",
+   "n": 8,
+   "named": [
+    "Fürth-Ronhof Supercharger – Tesla, Inc. [csname]",
+    "E-Center – Eviny [addr/Supermarkt]",
+    "REWE – ENBW [addr/Supermarkt]"
+   ],
+   "lv": {
+    "confirmed": 2,
+    "address": 1,
+    "unconfirmed": 4,
+    "moved": 1
+   },
+   "merged": [
+    "infra fürth service gmbh Karl-Bröger-Straße 32, 90765 Fürth: 2 Meldungen, 2 Punkte",
+    "Ladebusiness Hans-Vogel-Straße 113, 90765 Fürth: 2 Meldungen, 2 Punkte",
+    "ChargePoint 90 Flugplatzstraße, 90768 Fürth: 2 Meldungen, 4 Punkte"
+   ],
+   "conflicts": [],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 414 von 914 Stationen einer OSM-Ladestation zugeordnet, 169 mit belegtem Standortnamen, Stand 13.12.2026"
+  },
+  {
+   "q": "München Hauptbahnhof",
+   "n": 33,
+   "named": [
+    "McDonald's – EWE Go [area/Parkplatz]",
+    "Aldi Süd – Wirelane [addr/Supermarkt]",
+    "Audi Zentrum München Albrechtstraße – MOON POWER [addr/Autohaus]",
+    "Rewe – JOLT Energy [addr/Supermarkt]"
+   ],
+   "lv": {
+    "confirmed": 4,
+    "unconfirmed": 22,
+    "address": 5,
+    "near": 1,
+    "moved": 1
+   },
+   "merged": [
+    "Fraunhofer ESK Hansastraße 27, 80686 München: 13 Meldungen, 1 Punkte",
+    "Wirelane GmbH Pilgersheimer Straße 38, 81543 München: 2 Meldungen, 4 Punkte",
+    "Comfortcharge GmbH Spiridon-Louis-Ring 9, 80809 München: 2 Meldungen, 4 Punkte"
+   ],
+   "conflicts": [
+    "Audi Zentrum München Albrechtstraße – MOON POWER: Hauptquelle 8, OSM 6"
+   ],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 109 von 894 Stationen einer OSM-Ladestation zugeordnet, 127 mit belegtem Standortnamen, Stand 13.12.2026"
+  },
+  {
+   "q": "Bamberg",
+   "n": 18,
+   "named": [
+    "OBI – ENBW [addr/Baumarkt]",
+    "McDonald's – EWE Go [addr/Schnellrestaurant]",
+    "McDonald's – EWE Go [addr/Schnellrestaurant]",
+    "Hornbach – Pfalzwerke [addr/Baumarkt]"
+   ],
+   "lv": {
+    "confirmed": 10,
+    "unconfirmed": 7,
+    "doubt": 1
+   },
+   "merged": [
+    "ENBW Biegenhofstraße 2, 96103 Hallstadt: 4 Meldungen, 8 Punkte",
+    "ENBW Laubanger 14, 96052 Bamberg: 6 Meldungen, 12 Punkte",
+    "Pfalzwerke AG Laubanger 5-9, 96052 Bamberg: 2 Meldungen, 2 Punkte"
+   ],
+   "conflicts": [
+    "McDonald's – EWE Go: Hauptquelle 2, OSM 4",
+    "IONITY: Hauptquelle 13, OSM 28"
+   ],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 37 von 102 Stationen einer OSM-Ladestation zugeordnet, 14 mit belegtem Standortnamen, Stand 13.12.2026"
+  },
+  {
+   "q": "Innsbruck",
+   "n": 6,
+   "named": [
+    "Holiday Inn Innsbruck – Tesla (including non-tesla) [addr/Hotel]"
+   ],
+   "lv": {
+    "confirmed": 2,
+    "unconfirmed": 4
+   },
+   "merged": [],
+   "conflicts": [
+    "Holiday Inn Innsbruck – Tesla (including non-tesla): Hauptquelle 6, OSM 4",
+    "Fastcharger DEZ Shopping Mall: Hauptquelle 1, OSM 4"
+   ],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 4 von 18 Stationen einer OSM-Ladestation zugeordnet, 4 mit belegtem Standortnamen, Stand 13.12.2026"
+  },
+  {
+   "q": "Bozen",
+   "n": 13,
+   "named": [
+    "Twenty Shopping Center – Tesla (including non-tesla) [area/Einkaufszentrum]"
+   ],
+   "lv": {
+    "unconfirmed": 3,
+    "moved": 2,
+    "confirmed": 8
+   },
+   "merged": [],
+   "conflicts": [
+    "Alperia (IT): Hauptquelle 1, OSM 2",
+    "Alperia (IT): Hauptquelle 1, OSM 4",
+    "Alperia (IT): Hauptquelle 1, OSM 1"
+   ],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 10 von 13 Stationen einer OSM-Ladestation zugeordnet, 1 mit belegtem Standortnamen, Stand 13.12.2026"
+  },
+  {
+   "q": "Mestre",
+   "n": 9,
+   "named": [
+    "Motorclass Venezia – VIRTA [addr/Autohaus]"
+   ],
+   "lv": {
+    "confirmed": 3,
+    "unconfirmed": 4,
+    "address": 1,
+    "moved": 1
+   },
+   "merged": [],
+   "conflicts": [
+    "Enel X: Hauptquelle 1, OSM 2",
+    "Enel X: Hauptquelle 1, OSM 4"
+   ],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 5 von 10 Stationen einer OSM-Ladestation zugeordnet, 2 mit belegtem Standortnamen, Stand 13.12.2026"
+  },
+  {
+   "q": "1012 AB Amsterdam",
+   "n": 11,
+   "named": [],
+   "lv": {
+    "unconfirmed": 10,
+    "moved": 1
+   },
+   "merged": [],
+   "conflicts": [
+    "Shell Recharge: Hauptquelle 2, OSM 2"
+   ],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 14 von 91 Stationen einer OSM-Ladestation zugeordnet, 17 mit belegtem Standortnamen, Stand 13.12.2026"
+  }
+ ],
+ "fails": []
+}
