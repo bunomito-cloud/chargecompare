@@ -13,7 +13,9 @@ export const HISTORIC = [
 
 export function loadSettings() {
   const s = read(K.settings, {});
-  return { car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '' };
+  // Migration 2.1: alte Standardreserve 15 % -> neue Standardreserve 20 % (individuelle Werte bleiben)
+  if ((s.v || 1) < 2) { if (s.car && s.car.reservePct === 15) s.car.reservePct = 20; s.v = 2; write(K.settings, s); }
+  return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '' };
 }
 export const saveSettings = s => write(K.settings, s);
 
@@ -115,9 +117,15 @@ Antworte NUR mit einem JSON-Array in diesem Format:
 [{"operator":"IONITY","match":"ionity","country":"AT","current":"dc","minKw":50,"kind":"adhoc","energy":0.75,"currency":"EUR","minute":null,"session":0,"upTo":false,"payment":["card","applepay","qr"],"paymentText":"Kartenterminal/kontaktlos","source":{"title":"IONITY Preise","url":"https://..."},"sourceDate":"2026-07-01","checked":"${date}","confidence":"bestaetigt","note":""}]`;
 }
 
-export function exportAll() { return JSON.stringify({ app: 'ChargeCompare 2.0', exported: localISO(), settings: read(K.settings, {}), research: loadResearch() }, null, 1); }
+// Sicherung ohne API-Schlüssel (nur auf ausdrücklichen Wunsch mit Schlüssel)
+export function exportAll({ withKey = false } = {}) {
+  const st = { ...read(K.settings, {}) }; if (!withKey) delete st.ocmKey;
+  return JSON.stringify({ app: 'ChargeCompare 2.0', exported: localISO(), settings: st, research: loadResearch() }, null, 1);
+}
 export function importAll(text) {
   const j = JSON.parse(text);
   if (j.app !== 'ChargeCompare 2.0') throw new Error('Keine ChargeCompare-Sicherung');
-  write(K.settings, j.settings || {}); saveResearch(j.research || []);
+  const keep = read(K.settings, {}).ocmKey; const ns = { ...(j.settings || {}) };
+  if (!ns.ocmKey && keep) ns.ocmKey = keep; // vorhandenen Schlüssel nicht durch Sicherung ohne Schlüssel löschen
+  write(K.settings, ns); saveResearch(j.research || []);
 }

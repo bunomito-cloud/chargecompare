@@ -5,6 +5,7 @@ export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
   ndw: { name: 'NDW Open Data (NL)', url: './data/nl', info: 'https://opendata.ndw.nu/' },
   ocm: { name: 'Open Charge Map', url: 'https://api.openchargemap.io/v3/poi', info: 'https://openchargemap.org' },
+  kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: './data/tesla/sites.json', info: 'https://kilowattindex.com/about/' },
 };
 
 async function getJSON(url, opts = {}, ms = 25000) {
@@ -100,6 +101,65 @@ async function tileSource(key, base, tiles, onErr, current = 'dc') {
   return { meta, stations: res.filter(Boolean).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated }))) };
 }
 
+// ---------- Tesla-Supercharger-Preise (Kilowatt Index, täglich per GitHub Action) ----------
+let kwiHit = null;
+async function teslaSites(tiles) {
+  if (!kwiHit || Date.now() - kwiHit.t > 18e5) {
+    const d = await getJSON(SRC.kwi.url, { cache: 'no-cache' });
+    if (!d || !d.sites) throw new Error('Tesla-Preisdaten nicht verfügbar');
+    kwiHit = { t: Date.now(), d };
+  }
+  const want = new Set(tiles);
+  return { meta: kwiHit.d.meta, sites: kwiHit.d.sites.filter(x => want.has(`${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`)).map(x => ({ ...x, _fx: kwiHit.d.meta.fx || {}, _gen: kwiHit.d.meta.generated })) };
+}
+function kwiStation(x) {
+  return { id: 'kwi:' + x.u, src: 'kwi', op: 'Tesla', name: `Tesla Supercharger ${x.name || ''}`.trim(), addr: [x.street, x.city].filter(Boolean).join(', '), lat: x.la, lon: x.lo, cc: x.cc,
+    groups: [{ cur: 'dc', kw: x.kw || 250, conn: ['ccs'], n: x.stalls || 0, r: [] }], rates: [], extra: [], isTesla: true,
+    access: x.open === 'all' ? 'Supercharger, für alle E-Autos geöffnet' : 'Supercharger (Tesla-Fahrzeuge)', kwi: x };
+}
+
+// Stundenpreise (24 Werte, Ortszeit der Station). 7 Reihen = je Wochentag (Mo..So), 1 Reihe = jeden Tag gleich.
+const tzFmt = new Map();
+function hourIn(tz, date) {
+  if (!tzFmt.has(tz)) tzFmt.set(tz, new Intl.DateTimeFormat('en-GB', { timeZone: tz || 'Europe/Berlin', hour: '2-digit', weekday: 'short', hourCycle: 'h23' }));
+  const p = Object.fromEntries(tzFmt.get(tz).formatToParts(date).map(x => [x.type, x.value]));
+  return { h: +p.hour % 24, wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) };
+}
+export function kwiPrice(rows, tz, date) {
+  if (!rows || !rows.length) return null;
+  const { h, wd } = hourIn(tz, date);
+  const row = rows.length === 7 ? rows[wd] : rows[0];
+  return row && row[h] != null ? row[h] : null;
+}
+function kwiOffer(x, which, date, now, fxRates) {
+  const rows = x[which]; const v = kwiPrice(rows, x.tz, date);
+  if (v == null) return null;
+  const rates = { ...(x._fx || {}), ...(fxRates || {}) };
+  const conv = fx(v, x.cur, rates);
+  const ageD = x.checked ? (now - new Date(x.checked)) / 864e5 : Infinity;
+  const genD = x._gen ? (now - new Date(x._gen)) / 864e5 : Infinity;
+  let status = ageD <= 3 && genD <= 3 ? STATUS.OK : ageD <= 10 ? STATUS.HINT : STATUS.OLD;
+  let why = `Von Kilowatt Index ${x.checked ? 'am ' + new Date(x.checked).toLocaleString('de-DE') : ''} geprüfter Supercharger-Preis${x.lm ? ', letzte Preisänderung ' + new Date(x.lm).toLocaleDateString('de-DE') : ''}`;
+  if (x.model === 'dynamic' && status === STATUS.OK) { status = STATUS.HINT; why += '; dynamischer Preis (abhängig von der Auslastung)'; }
+  if (conv == null) { status = STATUS.UNK; why = `Kein Wechselkurs für ${x.cur}`; }
+  // nächste Preisänderung / günstigste Zeit in den nächsten 24 h
+  let next = null, ahead = null;
+  for (let m = 60; m <= 24 * 60; m += 60) {
+    const t = new Date(date.getTime() + m * 6e4); const pv = kwiPrice(rows, x.tz, t);
+    if (pv == null) continue;
+    if (!next && pv !== v) next = { at: new Date(Math.floor(t.getTime() / 36e5) * 36e5), energy: fx(pv, x.cur, rates) };
+    if (pv < v - 1e-9 && (!ahead || fx(pv, x.cur, rates) < ahead.energy - 1e-9)) ahead = { at: new Date(Math.floor(t.getTime() / 36e5) * 36e5), energy: fx(pv, x.cur, rates) };
+  }
+  const tesla = which === 'T';
+  return {
+    kind: tesla ? 'tesla' : 'tesla-adhoc', label: tesla ? 'Tesla-Fahrertarif' : 'Preis für Fremdfahrzeuge (nur Vergleich)',
+    energy: conv, energyOrig: v, currency: x.cur || 'EUR', minute: null, session: 0, status, why,
+    source: 'Kilowatt Index', sourceUrl: x.u, updated: x.lm || null, fetched: x.checked || x._gen,
+    methods: tesla ? ['tesla'] : ['app'], payText: tesla ? PAY.tesla : 'Tesla-App (Fremdfahrzeug)', payStatus: tesla ? STATUS.OK : STATUS.HINT,
+    next, ahead, model: x.model, idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
+  };
+}
+
 // OCM CurrentTypeID: 10 = AC einphasig, 20 = AC dreiphasig, 30 = DC
 const CUR = { 10: 'ac', 20: 'ac', 30: 'dc' };
 const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs1' };
@@ -141,13 +201,14 @@ export async function loadStations({ center, radiusKm, profile, corridorKm, ocmK
   const tiles = profile ? tilesForRoute(profile, corridorKm) : tilesForRadius(center.lat, center.lon, radiusKm);
   const sources = [];
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
-  const [de, nl, oc] = await Promise.all([
+  const [de, nl, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
     (profile
       ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
       : ocm({ latitude: center.lat, longitude: center.lon, distance: String(radiusKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
     ).catch(e => { err(SRC.ocm.name)(e); return []; }),
+    teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
   ]);
   if (de.meta) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
   if (nl.meta) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
@@ -158,8 +219,21 @@ export async function loadStations({ center, radiusKm, profile, corridorKm, ocmK
   const gk = (la, lo) => `${Math.round(la * 200)}_${Math.round(lo * 200)}`;
   for (const m of machine) { const k = gk(m.lat, m.lon); (grid.get(k) || grid.set(k, []).get(k)).push(m); }
   const near = s => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`); if (l && l.some(m => haversine(m, s) < 0.08)) return true; } return false; };
-  const ocmOnly = oc.filter(s => !['DE', 'NL'].includes(s.cc) && !near(s) && !/private/i.test(s.usage || ''));
-  return { stations: [...machine, ...ocmOnly], sources };
+  // Ausfallsicherung: Fällt AFIR (DE) bzw. NDW (NL) aus, springen dort die OCM-Standorte ein (Preise dann nur, wo belegt)
+  const skip = new Set([...(de.meta ? ['DE'] : []), ...(nl.meta ? ['NL'] : [])]);
+  const ocmOnly = oc.filter(s => !skip.has(s.cc) && !near(s) && !/private/i.test(s.usage || ''));
+  const all = [...machine, ...ocmOnly];
+  if (ts) {
+    // Tesla-Preise an vorhandene Tesla-Stationen (≤ 400 m) anhängen, sonst als eigene Supercharger-Station
+    let attached = 0;
+    for (const x of ts.sites) {
+      let best = null, bd = 0.4;
+      for (const st of all) if (st.isTesla && !st.kwi) { const d = haversine(st, { lat: x.la, lon: x.lo }); if (d < bd) { bd = d; best = st; } }
+      if (best) { best.kwi = x; attached++; } else all.push(kwiStation(x));
+    }
+    sources.push({ name: SRC.kwi.name, ok: true, info: `${ts.sites.length} Supercharger mit Fahrertarif (${attached} zugeordnet), Stand ${new Date(ts.meta.generated).toLocaleString('de-DE')}`, generated: ts.meta.generated, url: SRC.kwi.info });
+  }
+  return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
 }
 
 // ---------- Angebote je Station ----------
@@ -248,14 +322,14 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates }
     if (p && p.energy != null) all.push({ kind: 'adhoc', label: 'Preisangabe Community (OCM)', energy: p.energy, currency: 'EUR', session: 0, minute: null, status: age <= 90 ? STATUS.HINT : STATUS.OLD, why: age <= 90 ? 'Community-Angabe, nicht amtlich' : `Community-Angabe, zuletzt bestätigt ${st.verified ? new Date(st.verified).toLocaleDateString('de-DE') : 'nie'}`, source: SRC.ocm.name, sourceUrl: st.ocmUrl, updated: st.verified, fetched: now.toISOString(), methods: null, payText: PAY.unknown, payStatus: STATUS.UNK, freeText: st.usageCost });
     else all.push({ kind: 'info', label: 'Preistext (OCM)', energy: null, status: p?.obsolete ? STATUS.OLD : STATUS.UNK, why: p?.obsolete ? 'Angabe in Kuna (vor 2023) – veraltet' : 'Nicht als €/kWh auswertbar', source: SRC.ocm.name, sourceUrl: st.ocmUrl, freeText: st.usageCost, payText: PAY.unknown, payStatus: STATUS.UNK });
   }
-  // Tesla: Fahrertarif maßgeblich. Ohne Erfassung: Ad-hoc-Preis als Obergrenze (HINWEIS).
+  // Tesla: nur der Tesla-Fahrertarif zählt. Fremdfahrzeugpreise sind nie Ersatz oder Obergrenze.
   if (st.isTesla) {
-    const driver = all.filter(o => o.kind === 'tesla' && RANKABLE(o.status));
-    const adhoc = all.filter(o => o.kind === 'tesla-adhoc' && RANKABLE(o.status)).sort((a, b) => a.energy - b.energy)[0];
-    if (!driver.length && adhoc) all.push({ ...adhoc, kind: 'tesla-bound', label: 'Tesla-Fahrertarif unbekannt – Obergrenze', status: STATUS.HINT, why: 'Fahrertarif wird nicht per AFIR gemeldet; gerechnet mit dem Ad-hoc-Preis für Fremdfahrzeuge als Obergrenze. Tatsächlichen Preis in der Tesla-App prüfen und erfassen.', methods: ['tesla'], payText: PAY.tesla, payStatus: STATUS.OK, ahead: adhoc.ahead });
+    if (st.kwi) { for (const w of ['T', 'N']) { const o = kwiOffer(st.kwi, w, date, now, fxRates); if (o) all.push(o); } }
+    for (const o of all) if (o.kind === 'tesla-adhoc') o.label = 'Preis für Fremdfahrzeuge (nur Vergleich, gilt nicht für Tesla-Fahrer)';
+    if (!all.some(o => o.kind === 'tesla' && o.energy != null)) all.push({ kind: 'tesla-unknown', label: 'Tesla-Fahrertarif', energy: null, status: STATUS.UNK, why: 'Für diesen Supercharger liegt kein belegter Fahrertarif vor. Der Preis für Fremdfahrzeuge wird bewusst nicht verwendet.', source: '–', payText: PAY.tesla, payStatus: STATUS.OK, methods: ['tesla'] });
   }
   for (const o of all) { o.payOk = o.methods ? payCompatible(o.methods, profile) : null; }
-  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && (st.isTesla ? ['tesla', 'tesla-bound'].includes(o.kind) : o.kind !== 'tesla'));
+  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
   const prio = o => (o.source === 'Eigene Erfassung' ? 0 : o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name) ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
   pool.sort((a, b) => prio(a) - prio(b) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));

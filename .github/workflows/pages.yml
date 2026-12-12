@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +27,14 @@ jobs:
         run: node --test tests/core.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
+      - name: Tesla-Fahrertarife aktualisieren (Kilowatt Index, inkrementell)
+        # Ausfallsicherung: schlägt der Abruf fehl, bleibt der zuletzt veröffentlichte bzw. mitgelieferte Stand erhalten
+        run: |
+          LIVE=https://bunomito-cloud.github.io/chargecompare/data/tesla
+          python pipeline/build_tesla.py --out app/data/tesla --prev $LIVE/cache.json --workers 3 || {
+            echo "Tesla-Abruf fehlgeschlagen – vorheriger Stand wird verwendet"
+            curl -sf $LIVE/sites.json -o /tmp/s.json && curl -sf $LIVE/cache.json -o /tmp/c.json && mv /tmp/s.json /tmp/c.json app/data/tesla/ || true
+          }
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app
