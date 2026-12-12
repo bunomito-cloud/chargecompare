@@ -51,3 +51,23 @@ test('AC/DC-Filter: OCM-Stromarten korrekt', () => {
   assert.equal(matchingGroups(st, { current: 'ac', minKw: 0 }).length, 1);
   assert.equal(matchingGroups(st, { current: 'dc', minKw: 100, ccsOnly: true }).length, 1);
 });
+import { offersFor } from '../app/js/data.js';
+test('Fremdwährung: ohne Kurs UNBEKANNT, mit Kurs umgerechnet, Original bleibt erhalten', () => {
+  const st = { id: 'ocm:9', src: 'ocm', op: 'GOFAST', name: 'GOFAST', cc: 'CH', lat: 47, lon: 8.5, groups: [{ n: 2, cur: 'dc', kw: 150, conn: ['ccs'], r: [] }], rates: [], extra: [] };
+  const e = { id: 'x', operator: 'GOFAST', match: 'gofast', country: 'CH', current: 'dc', kind: 'adhoc', energy: 0.69, currency: 'CHF', payment: ['card'], checked: new Date().toISOString(), confidence: 'bestaetigt', source: { title: 't', url: 'https://example.org' } };
+  const base = { date: new Date(), now: new Date(), filters: { current: 'dc', minKw: 50, ccsOnly: true }, research: [e], profile: { visa: true } };
+  const a = offersFor(st, { ...base, fxRates: {} });
+  assert.equal(a.all[0].status, 'UNBEKANNT'); assert.equal(a.best, null);
+  const b = offersFor(st, { ...base, fxRates: { CHF: 0.92 } });
+  assert.ok(Math.abs(b.best.energy - 0.69 / 0.92) < 1e-9); assert.equal(b.best.energyOrig, 0.69); assert.equal(b.best.currency, 'CHF');
+});
+test('Tesla: Fahrertarif getrennt, ohne Erfassung Obergrenze = Ad-hoc (HINWEIS)', () => {
+  const st = { id: 'tesla:1', src: 'afir', op: 'Tesla, Inc.', cc: 'DE', lat: 49.49, lon: 10.99, isTesla: true, gen: new Date().toISOString(), groups: [{ n: 8, cur: 'dc', kw: 250, conn: ['ccs'], r: [0] }], rates: [{ p: [{ t: 'kwh', v: 0.65 }], u: new Date().toISOString() }], extra: [] };
+  const ctx = { date: new Date(), now: new Date(), filters: { current: 'dc', minKw: 50, ccsOnly: true }, research: [], profile: { tesla: true, visa: true }, fxRates: {} };
+  const o = offersFor(st, ctx);
+  assert.equal(o.best.kind, 'tesla-bound'); assert.equal(o.best.status, 'HINWEIS'); assert.equal(o.best.energy, 0.65);
+  assert.ok(o.all.some(x => x.kind === 'tesla-adhoc' && /Fremdfahrzeuge/.test(x.label)));
+  const u = { id: 'u', stationId: 'tesla:1', operator: 'Tesla', kind: 'tesla', energy: 0.31, currency: 'EUR', payment: ['tesla'], checked: new Date().toISOString(), confidence: 'bestaetigt', origin: 'user' };
+  const o2 = offersFor(st, { ...ctx, research: [u] });
+  assert.equal(o2.best.kind, 'tesla'); assert.equal(o2.best.energy, 0.31); assert.equal(o2.best.status, 'BESTÄTIGT');
+});
