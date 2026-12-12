@@ -1,12 +1,13 @@
 {
- "when": "2026-12-12T13:45:50.487Z",
+ "when": "2026-12-12T13:52:38.559Z",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
  "R": {
   "version-cache": [
    "OK Cache nach Update: [\"cc2-shell-v2.2\"] (alter Cache entfernt)",
    "OK Service Worker wird nie aus dem HTTP-Cache geladen (updateViaCache=none)",
    "OK Versionsanzeige „v2.2“",
-   "OK Einstellungen/Schlüssel/Recherche erhalten: {\"res\":25,\"comf\":12,\"key\":true,\"research\":1}"
+   "OK Einstellungen/Schlüssel/Recherche erhalten: {\"res\":25,\"comf\":12,\"key\":true,\"research\":1}",
+   "OK Update während der Nutzung: kein Neuladen, Hinweis „v2.2 · Update bereit – tippen“"
   ],
   "zur-karte-legende": [
    "OK Button verborgen, solange die Karte sichtbar ist",

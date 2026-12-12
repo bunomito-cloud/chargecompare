@@ -440,11 +440,12 @@ $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = load
 // ---------- Start ----------
 (async () => {
   fillForm();
-  try { shipped = (await (await fetch('data/research/tariffs.json', { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
-  renderResearch();
+  // letzte Eingaben sofort (vor jedem Netzabruf) wiederherstellen – sonst würde ein früher Tipp auf „Ort / PLZ“ überschrieben
   const l = loadLast();
   if (l?.mode === 'route') { setMode('route'); $('#from').value = l.from || ''; $('#to').value = l.to || ''; (l.vias || []).forEach(addVia); }
   else if (l?.place) $('#place').value = l.place;
+  try { shipped = (await (await fetch('data/research/tariffs.json', { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
+  renderResearch();
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // Updates zuverlässig laden: SW-Skript nie aus dem HTTP-Cache, bei jeder Rückkehr in die App auf neue Version prüfen.
