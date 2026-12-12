@@ -1,9 +1,10 @@
 import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
+import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.4';
+export const VERSION = '2.5';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -322,7 +323,7 @@ function finish(res, { fromComfort = false } = {}) {
   // Komfort-Empfehlung: günstigster Lader mit Toilette + (geöffneter) Verpflegung/Einkauf, Mehrkosten ggü. günstigster Option
   const cr = comfortRec(res);
   if (cr) {
-    const ex = cr.extra < 0.005 ? 'keine Mehrkosten – zugleich die günstigste Option' : `Mehrkosten ≈ ${eur(cr.extra)} € gegenüber der günstigsten Option (${esc(cr.cheapest.st.op || cr.cheapest.st.name)}, ${eur(cr.cheapest.cost.total)} €) für ${S.car.energyKWh} kWh`;
+    const ex = cr.extra < 0.005 ? 'keine Mehrkosten – zugleich die günstigste Option' : `Mehrkosten ≈ ${eur(cr.extra)} € gegenüber der günstigsten Option (${esc(stTitle(cr.cheapest.st))}, ${eur(cr.cheapest.cost.total)} €) für ${S.car.energyKWh} kWh`;
     const txt = `Im Umkreis von ${S.comfortM} m: ${cfShort(cr.cf)}. ${ex}.`;
     const hit = res.recs.find(r => r.c.st.id === cr.c.st.id);
     if (hit) hit.why += ` Zugleich Komfortstopp: ${txt}`;
@@ -382,7 +383,7 @@ function comfortSummary(res) {
   const stand = cfMeta ? `OSM-Stand ${new Date(Object.values(cfMeta.sources || {})[0]?.osm_timestamp || cfMeta.generated).toLocaleDateString('de-DE')}${cfMeta.offline ? ', Gerätespeicher (offline)' : ''}` : '';
   const err = cfErr ? ` · Infrastrukturdaten teilweise nicht ladbar (${esc(cfErr.message || cfErr)}) – dort unbekannt` : '';
   const filt = req.length ? ` · Filter „nur mit ${req.join(' + ')}“ (≤ ${S.comfortM} m): ${res.base.length - res.cands.length} von ${res.base.length} Stationen ausgeblendet${res.cfHidden ? `, ${res.cfHidden} davon mangels geladener Daten` : ''}${res.cfCapped ? ' (sehr großes Gebiet – Daten nur für die günstigsten Stationen geladen)' : ''}` : '';
-  const cr = res.comfort ? ` · Komfortstopp: ${esc(res.comfort.c.st.op || res.comfort.c.st.name)} (${res.comfort.extra < 0.005 ? 'ohne Mehrkosten' : '+' + eur(res.comfort.extra) + ' €'})` : '';
+  const cr = res.comfort ? ` · Komfortstopp: ${esc(stTitle(res.comfort.c.st))} (${res.comfort.extra < 0.005 ? 'ohne Mehrkosten' : '+' + eur(res.comfort.extra) + ' €'})` : '';
   return ` <br><span class="small">Infrastruktur im Umkreis ${S.comfortM} m${stand ? ' (' + stand + ')' : ''}${cr}${filt}${err}. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.</span>`;
 }
 // Symbole für Liste/Karte; '' wenn noch nicht geladen
@@ -433,7 +434,7 @@ function statusSummary(res) {
 }
 
 function navLinks(c, res) {
-  const { lat, lon } = c.st;
+  const np = navPoint(c.st), lat = (+np.lat).toFixed(6), lon = (+np.lon).toFixed(6);
   const apple = `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d`;
   let google = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`;
   if (res.mode === 'route') { const a = res.pts[0], b = res.pts[res.pts.length - 1]; google = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&waypoints=${lat},${lon}&travelmode=driving`; }
@@ -477,13 +478,15 @@ function card(r, i, res) {
   const soc = r.arr != null ? `<div><span>Akku Ankunft → nach Laden</span>≈ ${Math.round(r.arr)} % → ${Math.round(r.dep)} %</div>` : c.socArrive != null ? `<div><span>Akku an Station / am Ziel (mit ${S.car.energyKWh} kWh)</span>≈ ${Math.round(c.socArrive)} % / ${Math.round(c.arriveDestPct)} %</div>` : '';
   return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">
     <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
-    <h3>${esc(c.st.op || c.st.name)}</h3><div class="addr">${esc(c.st.addr)}</div>
+    <h3>${esc(stTitle(c.st))}</h3><div class="addr">${esc(c.st.addr)}</div>
     <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
     <p class="why">${esc(r.why)}</p>
     <div class="facts">
       <div><span>Tarif</span>${esc(o.label)}</div>
       <div><span>Zahlung</span>${esc(o.payText)}</div>
-      <div><span>Leistung · Punkte</span>${esc(kw)} · ${c.points}</div>
+      <div><span>Leistung · Ladepunkte</span>${esc(kw)} · ${esc(pointsInfo(c.st, c.points).text)}</div>
+      ${c.st.siteName ? `<div><span>Standort (OpenStreetMap)</span>${esc(siteLine(c.st))}</div>` : ''}
+      <div class="pos ${esc(c.st.pos?.level || 'unconfirmed')}"><span>Navigationsziel</span>${esc(c.st.pos?.text || 'Position laut Quelle, nicht unabhängig bestätigt')}</div>
       <div><span>Lage</span>${esc(pos)}</div>
       <div><span>Mehrweg (hin+zurück)</span>${detour} = ${eur(k.detourKWh, 1)} kWh</div>
       <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min</div>
@@ -495,9 +498,16 @@ function card(r, i, res) {
       <div class="cf"><span>Infrastruktur ≤ ${S.comfortM} m (OpenStreetMap)</span>${cfFact(c, res)}</div>
     </div>
     <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
+    <details class="xck"><summary class="small">Datenabgleich der Quellen</summary>${xcheckHtml(c)}</details>
     <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(offerLine).join('')}${histFor(c)}</ul></details>
     <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button></div>
   </article>`;
+}
+
+const XCK = { ok: '✓', warn: '⚠', unk: '?' };
+const POSL = { confirmed: 'durch OpenStreetMap bestätigt', moved: 'korrigiert auf OSM-Ladeposition', address: 'Adresse bestätigt, genaue Ladeposition nicht', doubt: 'Koordinate möglicherweise ungenau', near: 'nicht gesichert', unconfirmed: 'nicht unabhängig bestätigt' };
+function xcheckHtml(c) {
+  return `<ul class="xck">${crossCheck(c.st, c.points).map(([k, v, l]) => `<li class="${l}"><b>${XCK[l]} ${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>`;
 }
 
 function renderRecs(res) {
@@ -510,7 +520,7 @@ function stLine(c, res) {
   const price = o ? `${eur(o.energyHi ?? o.energy)} €` : best ? `${eur(best.energy)} € ${best.status === STATUS.OLD ? '(veraltet)' : ''}` : 'Preis unbekannt';
   const st = o ? o.status : best ? best.status : STATUS.UNK;
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;
-  return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(c.st.op || c.st.name)}</span><span>${price} ${badge(st)}</span></div>
+  return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(stTitle(c.st))}</span><span>${price} ${badge(st)}</span></div>
     <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)} · ${Math.round(c.st.maxKw || 0)} kW · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
 }
 
@@ -546,7 +556,7 @@ function renderMap(res, { noFit = false } = {}) {
     const txt = n ? `${n} · ${o ? eur(price) : '?'}` : o ? eur(price) : old ? 'alt ' + eur(old.energy) : '';
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
     const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${sb}</div>` : `<div class="pmdot">${sb}</div>`, iconSize: null });
-    const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op, price: o ? price : null, avail: ak });
+    const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: 360 });
     m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
     m.on('click', () => select(c.st.id, false));
@@ -562,9 +572,11 @@ function renderMap(res, { noFit = false } = {}) {
 function popupHtml(c, res, o, price, old) {
   const a = c.avail || {};
   const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
-  return `<div class="pop"><b>${esc(c.st.op || c.st.name)}</b><br>${esc(c.st.addr)}
+  return `<div class="pop"><b>${esc(stTitle(c.st))}</b><br>${esc(c.st.addr)}
   <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(o.label) + ' · ' + esc(o.status) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
-  <br><b>Leistung:</b> ${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${c.cur.toUpperCase()} · ${c.points} Ladepunkt${c.points === 1 ? '' : 'e'}
+  ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
+  <br><b>Leistung:</b> ${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}
+  <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
   <br><b>Zahlung:</b> ${esc(o?.payText || c.offers[0]?.payText || 'unbekannt')}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}
@@ -598,7 +610,7 @@ let priceSt = null;
 function openPrice(id) {
   const c = last?.cands.find(x => x.st.id === id); if (!c) return;
   priceSt = c.st;
-  $('#pTitle').textContent = `Preis erfassen: ${c.st.op || c.st.name}`;
+  $('#pTitle').textContent = `Preis erfassen: ${stTitle(c.st)}`;
   $('#pSub').textContent = `${c.st.addr} · gespeichert mit lokaler Uhrzeit, 30 Tage als BESTÄTIGT gültig.`;
   $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card';
   $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR';
