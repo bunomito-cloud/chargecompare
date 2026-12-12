@@ -1,0 +1,3395 @@
+[
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.tanke-wienenergie.at/",
+      "PhonePrimaryContact": "0800 510 820",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 142,
+      "Title": "TANKE Wien Energie"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2016-12-16T19:19:00Z",
+    "ID": 75565,
+    "UUID": "A6B2FAB7-7367-436E-A9BD-0D35596F3101",
+    "DataProviderID": 1,
+    "OperatorID": 142,
+    "OperatorsReference": "47",
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 75911,
+      "Title": "Wipark Garage Beethovenplatz",
+      "AddressLine1": "Beethovenplatz 3",
+      "Town": "Wien",
+      "Postcode": "1010",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.2023399,
+      "Longitude": 16.3771212,
+      "AccessComments": "Details zum Elektrotankstellenort: Tiefgarage, Abfahrtsebene links",
+      "Distance": 0.7349471085586261,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 108930,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "Voltage": 400,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 108931,
+        "ConnectionTypeID": 28,
+        "ConnectionType": {
+          "FormalName": "CEE 7/4",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 28,
+          "Title": "CEE 7/4 - Schuko - Type F"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "Voltage": 230,
+        "PowerKW": 4,
+        "CurrentTypeID": 10,
+        "CurrentType": {
+          "Description": "Alternating Current - Single Phase",
+          "ID": 10,
+          "Title": "AC (Single-Phase)"
+        },
+        "Quantity": 6
+      },
+      {
+        "ID": 108932,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 6,
+    "GeneralComments": "Wien Energie Tanke-Karte; WienMobil-Karte BMW i-ChargeNow-Karte; intercharge-App",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2016-12-16T19:19:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2016-12-16T19:19:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2017-01-23T16:36:00Z",
+    "ID": 77751,
+    "UUID": "A002D146-1164-423E-A987-D8AE9A594BDB",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "OperatorsReference": "AT*SMA*EAT0900002*001AC,AT*SMA*EAT0900002*001DC,AT*SMA*EAT0900002*002DC",
+    "UsageTypeID": 1,
+    "UsageCost": "\u20AC0,45/min ; Andere Tarife mo\u0308glich",
+    "AddressInfo": {
+      "ID": 78097,
+      "Title": "Schnellladestation Burger King",
+      "AddressLine1": "Gaudenzdorfer G\u00FCrtel 77",
+      "Town": "Wien",
+      "StateOrProvince": "Wien",
+      "Postcode": "1120",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.187714,
+      "Longitude": 16.338949,
+      "Distance": 3.330031100986325,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 112312,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112322,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112323,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 3,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2017-01-23T16:36:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2017-01-23T14:12:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.tanke-wienenergie.at/",
+      "PhonePrimaryContact": "0800 510 820",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 142,
+      "Title": "TANKE Wien Energie"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 24485,
+        "ChargePointID": 90004,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "cicko",
+        "Comment": "Wien Energie Karte",
+        "Rating": 4,
+        "DateCreated": "2021-06-14T18:50:33.02Z",
+        "User": {
+          "ID": 18249,
+          "Username": "cicko",
+          "ReputationPoints": 62,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/7e652df83f10b26747ceff90c7ca0772?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 17459,
+        "ChargePointID": 90004,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "cbrandlehner",
+        "Comment": "Free of charge in July 2017",
+        "Rating": 5,
+        "DateCreated": "2017-07-05T14:50:54.907Z",
+        "User": {
+          "ID": 15466,
+          "Username": "cbrandlehner",
+          "ReputationPoints": 14,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/2b48e6c90095ef4b5c797d948d24b0de?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 12950,
+        "ChargePointID": 90004,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM90004/OCM-90004.orig.2017070309233068.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM90004/OCM-90004.thmb.2017070309233068.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 15466,
+          "Username": "cbrandlehner",
+          "ReputationPoints": 14,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/2b48e6c90095ef4b5c797d948d24b0de?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-07-03T09:24:00Z"
+      },
+      {
+        "ID": 12948,
+        "ChargePointID": 90004,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM90004/OCM-90004.orig.2017070309223302.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM90004/OCM-90004.thmb.2017070309223302.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 15466,
+          "Username": "cbrandlehner",
+          "ReputationPoints": 14,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/2b48e6c90095ef4b5c797d948d24b0de?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-07-03T09:23:00Z"
+      },
+      {
+        "ID": 12949,
+        "ChargePointID": 90004,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM90004/OCM-90004.orig.2017070309230089.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM90004/OCM-90004.thmb.2017070309230089.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 15466,
+          "Username": "cbrandlehner",
+          "ReputationPoints": 14,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/2b48e6c90095ef4b5c797d948d24b0de?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-07-03T09:23:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2021-07-02T10:49:00Z",
+    "ID": 90004,
+    "UUID": "9EA1CD2E-2F26-4927-92DA-83DDC0C508CE",
+    "DataProviderID": 1,
+    "OperatorID": 142,
+    "UsageTypeID": 1,
+    "UsageCost": "Free",
+    "AddressInfo": {
+      "ID": 90350,
+      "Title": "Tower of Power",
+      "AddressLine1": "Innstrasse 29",
+      "Town": "Wien",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.234656730552985,
+      "Longitude": 16.39369989866441,
+      "Distance": 3.371985591820964,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 127591,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        }
+      },
+      {
+        "ID": 127592,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "PowerKW": 32,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        }
+      },
+      {
+        "ID": 127593,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        }
+      },
+      {
+        "ID": 127594,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 20,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        }
+      },
+      {
+        "ID": 127595,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 20,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        }
+      },
+      {
+        "ID": 273223,
+        "ConnectionTypeID": 13,
+        "ConnectionType": {
+          "FormalName": "Europlug 2-Pin (CEE 7/16)",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 13,
+          "Title": "Europlug 2-Pin (CEE 7/16)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 1,
+        "Level": {
+          "Comments": "Under 2 kW, usually domestic socket types",
+          "IsFastChargeCapable": false,
+          "ID": 1,
+          "Title": "Level 1 : Low (Under 2kW)"
+        },
+        "Amps": 10,
+        "Voltage": 230,
+        "PowerKW": 2.3,
+        "CurrentTypeID": 10,
+        "CurrentType": {
+          "Description": "Alternating Current - Single Phase",
+          "ID": 10,
+          "Title": "AC (Single-Phase)"
+        },
+        "Quantity": 4
+      }
+    ],
+    "NumberOfPoints": 9,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2021-07-02T10:49:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2017-07-03T08:57:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2017-01-23T16:42:00Z",
+    "ID": 77740,
+    "UUID": "75A51FF7-88AB-49FE-8049-7ACF445A3502",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "OperatorsReference": "AT*SMA*EAT0901604*001AC,AT*SMA*EAT0901604*001DC,AT*SMA*EAT0901604*002DC",
+    "UsageTypeID": 1,
+    "UsageCost": "\u20AC0,45/min ; Andere Tarife mo\u0308glich",
+    "AddressInfo": {
+      "ID": 78086,
+      "Title": "Schnellladestation Hilton",
+      "AddressLine1": "Handelskai 269",
+      "Town": "Wien",
+      "StateOrProvince": "Wien",
+      "Postcode": "1020",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.214072,
+      "Longitude": 16.421335,
+      "Distance": 3.7175041748030178,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 112301,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112326,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112327,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 3,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2017-01-23T16:42:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2017-01-23T14:09:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://info.lidl/en",
+      "Comments": "GB*LDL,FR*LDL,DE*LDL",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 38,
+      "Title": "Lidl"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-04-20T15:51:00Z",
+    "ID": 125553,
+    "UUID": "13508AF7-8C8D-4987-B9F4-DAB186494013",
+    "DataProviderID": 1,
+    "OperatorID": 38,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 125899,
+      "Title": "Lidl Wien - Herzgasse ",
+      "AddressLine1": "Herzgasse 67",
+      "Town": "Wien",
+      "Postcode": "1100",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.173321,
+      "Longitude": 16.366474,
+      "Distance": 3.87782542661884,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 175932,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 175933,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 175934,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "F\u00FCr Kunden w\u00E4hrend des Einkaufs, maximal 1 Stunde.",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-04-20T15:51:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-04-20T15:50:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.tanke-wienenergie.at/",
+      "PhonePrimaryContact": "0800 510 820",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 142,
+      "Title": "TANKE Wien Energie"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2018-05-31T14:40:00Z",
+    "ID": 75586,
+    "UUID": "C9432DAC-8A10-4FED-8662-EBD634DCBB26",
+    "DataProviderID": 1,
+    "OperatorID": 142,
+    "OperatorsReference": "13058",
+    "UsageTypeID": 4,
+    "UsageCost": "9,60\u20AC/stunde",
+    "AddressInfo": {
+      "ID": 75932,
+      "Title": "Abb Wienerberg",
+      "AddressLine1": "Clemens-Holzmeister-Stra\u00DFe 4",
+      "Town": "Wien",
+      "Postcode": "1109",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.1676738,
+      "Longitude": 16.3467796,
+      "Distance": 4.858238413408918,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 108971,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 108972,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 109044,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Wien Energie Tanke-Karte; Ladekarte kann bei ABB Portier entliehen werden (MO-FR 8-17 Uhr)",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2018-05-31T14:40:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2016-12-16T19:55:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": false,
+      "IsUserSelectable": true,
+      "ID": 150,
+      "Title": "Planned For Future Date"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2018-05-31T05:41:00Z",
+    "ID": 105079,
+    "UUID": "10849027-6481-4F00-99CB-0193BEF9F990",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "OperatorsReference": "AT*SMA*EAT0901860*001DC",
+    "UsageTypeID": 1,
+    "UsageCost": "\u20AC0,45/min ; Andere Tarife mo\u0308glich",
+    "AddressInfo": {
+      "ID": 105425,
+      "Title": "Schnellladestation Hpc Verteilerkreis Wien",
+      "AddressLine1": "Ludwig Von H\u00F6hnel Gasse 2",
+      "Town": "Wien",
+      "StateOrProvince": "Wien",
+      "Postcode": "1100",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.159558,
+      "Longitude": 16.385148,
+      "Distance": 5.473994352645671,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 148182,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 150,
+        "StatusType": {
+          "IsOperational": false,
+          "IsUserSelectable": true,
+          "ID": 150,
+          "Title": "Planned For Future Date"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "StatusTypeID": 150,
+    "DateLastStatusUpdate": "2018-05-31T05:41:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2018-05-30T05:44:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "ID": 1,
+      "Title": "(Unknown Operator)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": true,
+      "IsMembershipRequired": false,
+      "IsAccessKeyRequired": false,
+      "ID": 5,
+      "Title": "Public - Pay At Location"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2025-07-16T15:59:00Z",
+    "ID": 459839,
+    "UUID": "373D0335-D2DF-4F22-B25D-0429574DFF51",
+    "DataProviderID": 1,
+    "OperatorID": 1,
+    "UsageTypeID": 5,
+    "UsageCost": "35 ct/kWh",
+    "AddressInfo": {
+      "ID": 460228,
+      "Title": "TPV Hypercharger",
+      "AddressLine1": "Gutheil Schoder Gasse 17",
+      "AddressLine2": "IVAM Real Estate",
+      "Town": "Wien",
+      "Postcode": "1230",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.15716544285195,
+      "Longitude": 16.334049855779597,
+      "ContactTelephone1": "016620720201",
+      "Distance": 6.314094303542428,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 773739,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 4
+      }
+    ],
+    "NumberOfPoints": 1,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2025-07-16T15:59:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2025-07-13T15:57:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2026-01-05T00:22:00Z",
+    "ID": 472438,
+    "UUID": "3C273861-81DF-4147-A0A9-C053F0384C2C",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 472827,
+      "Title": "SMATRICS EnBW Hadikgasse",
+      "AddressLine1": "Hadikgasse 186, 1140 Wien",
+      "AddressLine2": "",
+      "Town": "Vienna",
+      "StateOrProvince": "Vienna",
+      "Postcode": "1140",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.1923263224968,
+      "Longitude": 16.280491263382714,
+      "Distance": 7.002502038404358,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 793371,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 200,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 6
+      },
+      {
+        "ID": 793372,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 400,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 6
+      }
+    ],
+    "NumberOfPoints": 12,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2026-01-05T00:22:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2026-01-02T00:18:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.tesla.com/en_AU/support/non-tesla-supercharging",
+      "Comments": "Tesla charging including support for non-tesla vehicles",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3534,
+      "Title": "Tesla (including non-tesla)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2025-06-06T16:19:00Z",
+    "ID": 313249,
+    "UUID": "0A05FCD4-1A38-4EEC-9D9C-DA923F97C983",
+    "DataProviderID": 1,
+    "OperatorID": 3534,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 313638,
+      "Title": "Tesla Supercharger Wien",
+      "AddressLine1": "20 Hackinger Stra\u00DFe",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.193088,
+      "Longitude": 16.277066,
+      "Distance": 7.228704595790626,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 603362,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 250,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 8
+      }
+    ],
+    "NumberOfPoints": 8,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2025-06-06T16:19:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2025-06-03T16:15:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.tesla.com/en_AU/support/non-tesla-supercharging",
+      "Comments": "Tesla charging including support for non-tesla vehicles",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3534,
+      "Title": "Tesla (including non-tesla)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2025-06-06T16:19:00Z",
+    "ID": 313248,
+    "UUID": "57B2DBF2-43BA-44C5-9075-EA3E9EE5B2D6",
+    "DataProviderID": 1,
+    "OperatorID": 3534,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 313637,
+      "Title": "Tesla Supercharger Wien",
+      "AddressLine1": "Gewerbepark Stadlau",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.247238,
+      "Longitude": 16.46446,
+      "Distance": 8.12064443491085,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 603361,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 250,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 16
+      }
+    ],
+    "NumberOfPoints": 16,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2025-06-06T16:19:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2025-06-03T16:15:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2017-01-23T16:22:00Z",
+    "ID": 70577,
+    "UUID": "77F378FF-7AB4-46FB-AA33-42EEA6E38BAD",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "OperatorsReference": "AT*SMA*EAT0300015*001AC",
+    "UsageTypeID": 1,
+    "UsageCost": "\u20AC0,45/min ; Andere Tarife mo\u0308glich",
+    "AddressInfo": {
+      "ID": 70923,
+      "Title": "Schnellladestation BILLA, 3400 Klosterneuburg",
+      "AddressLine1": "Wiener Stra\u00DFe 9",
+      "Town": "Klosterneuburg",
+      "Postcode": "3400",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.2979231228426,
+      "Longitude": 16.3340681791306,
+      "ContactTelephone1": "\u002B43 1 532 24 00",
+      "ContactEmail": "info@smatrics.com",
+      "AccessComments": "Billa Parkplatz, Supermarkt ist offen: Mo-Fr 07:15 - 19:30 \u0026 Sa 07:15 - 18:00, Ladestation 24/7",
+      "RelatedURL": "https://smatrics.com",
+      "Distance": 10.385906938009112,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 101026,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 101027,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 101028,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 24,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2017-01-23T16:22:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2016-07-26T09:08:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://ella.at/",
+      "Comments": "uses the Be Energised backend",
+      "PhonePrimaryContact": "\u002B43 800 203004",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3287,
+      "Title": "Ella"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 18005,
+        "ChargePointID": 92359,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnine-ella-fast-hofer-wien-w-albert-schweitzer-gasse-1a-t1993.html",
+        "DateCreated": "2017-12-06T11:52:02.287Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 13771,
+        "ChargePointID": 92359,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM92359/OCM-92359.orig.2017120611522128.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM92359/OCM-92359.thmb.2017120611522128.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-12-06T11:53:00Z"
+      },
+      {
+        "ID": 13772,
+        "ChargePointID": 92359,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM92359/OCM-92359.orig.2017120611524902.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM92359/OCM-92359.thmb.2017120611524902.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-12-06T11:53:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2017-12-06T11:53:00Z",
+    "ID": 92359,
+    "UUID": "0D10FFCF-E6A8-4B04-B7B5-082B88B7A5F6",
+    "DataProviderID": 1,
+    "OperatorID": 3287,
+    "OperatorsReference": "AT*ELA*E1000077,AT*ELA*E1000078,AT*ELA*E1000079,AT*ELA*E1000075,AT*ELA*E1000076",
+    "UsageTypeID": 4,
+    "UsageCost": "DC 50kW:\u20AC0,30/min;AC 43 kW:\u20AC0,15/min;AC \u003C=22kW \u20AC0,29/kWh overstay \u20AC3,00/stunde ab 13 stunde ",
+    "AddressInfo": {
+      "ID": 92705,
+      "Title": "Wien Autohof Schnellader und Supportlader",
+      "AddressLine1": "Albert-Schweitzer-Gasse 1A",
+      "AddressLine2": "Hadersdorf",
+      "Town": "Wien",
+      "Postcode": "1140",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.2064441582941,
+      "Longitude": 16.2227759521148,
+      "Distance": 11.059536842120522,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 130911,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 125,
+        "Voltage": 500,
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130912,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 125,
+        "Voltage": 500,
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130913,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130914,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "Voltage": 400,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130915,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "Voltage": 400,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2017-12-06T11:53:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2017-09-01T09:00:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.tanke-wienenergie.at/",
+      "PhonePrimaryContact": "0800 510 820",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 142,
+      "Title": "TANKE Wien Energie"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 17817,
+        "ChargePointID": 75583,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "http://www.forumelettrico.it/forum/colonnina-wien-energie-fast-shopping-city-sud-scs-vosendorf-md-sudring-2334-t1677.html\n",
+        "DateCreated": "2017-10-16T16:15:47.17Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 13527,
+        "ChargePointID": 75583,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM75583/OCM-75583.orig.2017101616164997.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM75583/OCM-75583.thmb.2017101616164997.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-10-16T16:17:00Z"
+      },
+      {
+        "ID": 13528,
+        "ChargePointID": 75583,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM75583/OCM-75583.orig.2017101616165858.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM75583/OCM-75583.thmb.2017101616165858.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-10-16T16:17:00Z"
+      },
+      {
+        "ID": 13526,
+        "ChargePointID": 75583,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM75583/OCM-75583.orig.2017101616160661.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM75583/OCM-75583.thmb.2017101616160661.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-10-16T16:16:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2017-10-16T16:17:00Z",
+    "ID": 75583,
+    "UUID": "72E6E07D-CB88-4E4F-868A-9B49C3ED9536",
+    "DataProviderID": 1,
+    "OperatorID": 142,
+    "OperatorsReference": "3345173",
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 75929,
+      "Title": "Shopping City S\u00FCd PP S\u00FCd",
+      "AddressLine1": "SCS-Stra\u00DFe B\u00FCrocenter B4",
+      "Town": "V\u00F6sendorf",
+      "Postcode": "2334",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.1134144,
+      "Longitude": 16.3184372,
+      "AccessComments": "Details zum Elektrotankstellenort: Shopping City S\u00FCd, Parkplatz S\u00FCd, Eingang 1, Mulitplex Saturn, Parkreihe L1",
+      "Distance": 11.24277807926641,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 108965,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "Voltage": 400,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 108966,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Wien Energie Tanke-Karte; WienMobil-Karte; EVN Tanke-Karte",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2017-10-16T16:17:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2016-12-16T19:51:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "Comments": "For use when the operator of the equipment is a single business owner connected to the location and equipment is not part of a larger network",
+      "IsPrivateIndividual": false,
+      "ID": 45,
+      "Title": "(Business Owner at Location)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": true,
+      "IsMembershipRequired": false,
+      "IsAccessKeyRequired": false,
+      "ID": 5,
+      "Title": "Public - Pay At Location"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 21944,
+        "ChargePointID": 155494,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM155494/OCM-155494.orig.2020041414363805.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM155494/OCM-155494.thmb.2020041414363805.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 25686,
+          "Username": "Stromquelle",
+          "ReputationPoints": 35,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/c6403def34e01c779c6846f5d7547e64?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-04-14T14:37:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-11-24T09:58:00Z",
+    "ID": 155494,
+    "UUID": "2DAB7F06-C8D7-47A6-963C-F6CB00541C46",
+    "DataProviderID": 1,
+    "OperatorID": 45,
+    "UsageTypeID": 5,
+    "UsageCost": "Direct Payment AC: 0,32 EUR/kWh \u0026 1,00 EUR/h - Direct Payment DC: 0,32 EUR/kWh \u0026 0,20 EUR/min",
+    "AddressInfo": {
+      "ID": 155848,
+      "Title": "Stromquelle",
+      "AddressLine1": "Alfred Feierfeilstrasse 3",
+      "Town": "Perchtoldsdorf",
+      "Postcode": "2380",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.11894840193685,
+      "Longitude": 16.288695080365187,
+      "ContactTelephone1": "0664 251 3210",
+      "ContactTelephone2": "01 90545450",
+      "RelatedURL": "http://www.stromquelle.at",
+      "Distance": 11.671577183220498,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 220113,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 259828,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Voltage": 500,
+        "PowerKW": 22.5,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 259829,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Voltage": 900,
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 259830,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Voltage": 500,
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 259831,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 4,
+    "GeneralComments": "",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-11-24T09:58:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-04-14T14:36:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://ella.at/",
+      "Comments": "uses the Be Energised backend",
+      "PhonePrimaryContact": "\u002B43 800 203004",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3287,
+      "Title": "Ella"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 20098,
+        "ChargePointID": 92193,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "PowerCruiseControl",
+        "Comment": "Good GPS positioning\nPowerCruiseControl.com",
+        "Rating": 5,
+        "DateCreated": "2018-09-01T07:23:19.153Z",
+        "User": {
+          "ID": 18504,
+          "Username": "PowerCruiseControl",
+          "ReputationPoints": 214,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/5d1bdbad1703e66f5c5079ea52f0c92a?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      },
+      {
+        "ID": 17872,
+        "ChargePointID": 92193,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "http://www.forumelettrico.it/forum/colonnina-ella-in-johann-steinbock-strasze-18-brunn-am-gebirge-austria-t1407.html\r\n",
+        "DateCreated": "2017-10-30T17:54:44.013Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        }
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 16450,
+        "ChargePointID": 92193,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.orig.2018090107433263.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.thmb.2018090107433263.jpg",
+        "Comment": "PowerCruiseControl.com",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 18504,
+          "Username": "PowerCruiseControl",
+          "ReputationPoints": 214,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/5d1bdbad1703e66f5c5079ea52f0c92a?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2018-09-01T07:44:00Z"
+      },
+      {
+        "ID": 13603,
+        "ChargePointID": 92193,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.orig.2017103017535311.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.thmb.2017103017535311.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-10-30T17:54:00Z"
+      },
+      {
+        "ID": 13604,
+        "ChargePointID": 92193,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.orig.2017103017540187.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.thmb.2017103017540187.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-10-30T17:54:00Z"
+      },
+      {
+        "ID": 13605,
+        "ChargePointID": 92193,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.orig.2017103017540898.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.thmb.2017103017540898.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-10-30T17:54:00Z"
+      },
+      {
+        "ID": 13606,
+        "ChargePointID": 92193,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.orig.2017103017541654.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM92193/OCM-92193.thmb.2017103017541654.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2017-10-30T17:54:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2018-09-03T19:39:00Z",
+    "ID": 92193,
+    "UUID": "3E488E3E-7FE1-4FB0-84C5-DF3FA61BCB6A",
+    "DataProviderID": 1,
+    "OperatorID": 3287,
+    "OperatorsReference": "AT*ELA*E1000028,AT*ELA*E1000029,AT*ELA*E1000030,AT*ELA*E1000031,AT*ELA*E1000080",
+    "UsageTypeID": 4,
+    "UsageCost": "Payment",
+    "AddressInfo": {
+      "ID": 92539,
+      "Title": "Ella",
+      "AddressLine1": "Johann Steinb\u00F6ck-Stra\u00DFe, 18",
+      "AddressLine2": "",
+      "Town": "Brunn am Gebirge",
+      "StateOrProvince": "",
+      "Postcode": "2345",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.105482,
+      "Longitude": 16.310274,
+      "ContactTelephone1": "",
+      "ContactTelephone2": "",
+      "ContactEmail": "",
+      "AccessComments": "",
+      "RelatedURL": "http://www.forumelettrico.it/forum/colonnina-ella-in-johann-steinbock-strasze-18-brunn-am-gebirge-austria-t1407.html",
+      "Distance": 12.284645588211676,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 130713,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 125,
+        "Voltage": 500,
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130714,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 125,
+        "Voltage": 500,
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130715,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130908,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "Voltage": 400,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 130909,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "Voltage": 400,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "GeneralComments": "",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2018-09-03T19:39:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2017-08-30T16:29:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2017-01-23T16:40:00Z",
+    "ID": 77720,
+    "UUID": "1274ADB5-E859-4A4A-9D71-1E09E4221AF6",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "OperatorsReference": "AT*SMA*EAT0300079*001AC,AT*SMA*EAT0300079*001DC,AT*SMA*EAT0300079*002DC",
+    "UsageTypeID": 1,
+    "UsageCost": "\u20AC0,45/min ; Andere Tarife mo\u0308glich",
+    "AddressInfo": {
+      "ID": 78066,
+      "Title": "Schnellladestation Stadtgemeinde M\u00F6dling",
+      "AddressLine1": "Norbert Spronglgasse 5",
+      "Town": "M\u00F6dling",
+      "StateOrProvince": "Nieder\u00F6sterreich",
+      "Postcode": "2340",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 48.087416,
+      "Longitude": 16.284667,
+      "Distance": 14.891757360302114,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 112281,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112320,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112321,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 3,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2017-01-23T16:40:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2017-01-23T14:03:00Z",
+    "SubmissionStatusTypeID": 200
+  }
+]

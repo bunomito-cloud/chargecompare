@@ -1,0 +1,3125 @@
+[
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://elen.hep.hr/ELEN-charging-stations.aspx",
+      "PhonePrimaryContact": "\u002B385 163 22123",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3311,
+      "Title": "Elen"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-11-25T09:35:00Z",
+    "ID": 134822,
+    "UUID": "96657CDF-7F1F-41FE-B2B6-933F9FC7B129",
+    "DataProviderID": 1,
+    "OperatorID": 3311,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 135168,
+      "Title": "ELEN Boti\u0107ev trg",
+      "AddressLine1": "Trg Luke Boti\u0107a 1",
+      "AddressLine2": "Trnje",
+      "Town": "Zagreb",
+      "StateOrProvince": "City of Zagreb",
+      "Postcode": "10000 ZAGREB",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.804100647552815,
+      "Longitude": 15.994071144300733,
+      "AccessComments": "https://www.plugshare.com/location/203930",
+      "RelatedURL": "https://elen.hep.hr/",
+      "Distance": 1.5310762143334151,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188647,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 188648,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 188649,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2
+      }
+    ],
+    "NumberOfPoints": 4,
+    "GeneralComments": "Open 24/7 \r\n2 x 50 kW DC, 2 x 43 kW AC",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-11-25T09:35:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-24T17:23:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.hrvatskitelekom.hr/",
+      "Comments": "Primarily a telco, but operates some EV chargepoints",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3384,
+      "Title": "Hrvatski Telekom"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-06-10T20:28:00Z",
+    "ID": 157439,
+    "UUID": "26BA706E-83B5-42C3-AD05-3E16DFB07417",
+    "DataProviderID": 1,
+    "OperatorID": 3384,
+    "UsageTypeID": 1,
+    "UsageCost": "2,98 HRK per kWh",
+    "AddressInfo": {
+      "ID": 157793,
+      "Title": "Konzum centar Sarajevska",
+      "AddressLine1": "6 Sarajevska cesta",
+      "Town": "Zagreb",
+      "StateOrProvince": "",
+      "Postcode": "10000",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.77050804774066,
+      "Longitude": 16.003827510625797,
+      "Distance": 5.228719131790033,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 226782,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 226783,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "activate with plugsurfing or HT RFID",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-06-10T20:28:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-06-06T08:46:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://elen.hep.hr/ELEN-charging-stations.aspx",
+      "PhonePrimaryContact": "\u002B385 163 22123",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3311,
+      "Title": "Elen"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-11-25T12:03:00Z",
+    "ID": 134838,
+    "UUID": "32037E10-1797-4F06-9B42-BC6E0FB966FF",
+    "DataProviderID": 1,
+    "OperatorID": 3311,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135184,
+      "Title": "ELEN Zagreba\u010Dka avenija SJEVER",
+      "AddressLine1": "Zagreba\u010Dka avenija 90",
+      "AddressLine2": "Tre\u0161njevka - sjever",
+      "Town": "Zagreb",
+      "StateOrProvince": "Grad Zagreb",
+      "Postcode": "10000",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.795794,
+      "Longitude": 15.917596,
+      "AccessComments": "https://www.plugshare.com/location/212265",
+      "RelatedURL": "https://elen.hep.hr",
+      "Distance": 5.429808422387743,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188664,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188665,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188666,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Open 24/7\r\n1x 50kW DC CCS/ChaDEMO\r\n1x 43kW type 2",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-11-25T12:03:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-25T09:53:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.plugsurfing.com/",
+      "PhonePrimaryContact": "\u002B49 30 9599814 10 ",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "support@plugsurfing.com",
+      "IsRestrictedEdit": false,
+      "ID": 3266,
+      "Title": "PlugSurfing"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-09-11T10:40:00Z",
+    "ID": 202433,
+    "UUID": "49B83ED5-440D-4C95-B0F4-4F3E5E4A880B",
+    "DataProviderID": 1,
+    "OperatorID": 3266,
+    "UsageTypeID": 4,
+    "UsageCost": "Depends on provider",
+    "AddressInfo": {
+      "ID": 202800,
+      "Title": "Porsche Moon Zagreb",
+      "AddressLine1": "Miroslava Miholi\u0107a 2",
+      "Town": "Zagreb",
+      "Postcode": "10175",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.7606655909903,
+      "Longitude": 15.983633258019154,
+      "Distance": 6.043037721246794,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 338557,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "Reference": "HR*PHR*E425*00001",
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 338578,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "Reference": "HR*PHR*E425*00002",
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 338579,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "Reference": "HR*PHR*E425*00003",
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "GeneralComments": "Porsche moon hpc station, activate via plugsurfing",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-09-11T10:40:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2022-09-11T09:57:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://molplugee.si/en",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3378,
+      "Title": "MOL"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-12-03T10:23:00Z",
+    "ID": 134818,
+    "UUID": "6F24F703-743F-4816-AE05-CB073399F2F7",
+    "DataProviderID": 1,
+    "OperatorID": 3378,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135164,
+      "Title": "Tifon Buzin",
+      "AddressLine1": "Baneki 18",
+      "AddressLine2": "Novi Zagreb - istok",
+      "Town": "Buzin",
+      "StateOrProvince": "City of Zagreb",
+      "Postcode": "10010",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.74919192837186,
+      "Longitude": 15.99137996749755,
+      "AccessComments": "https://www.plugshare.com/location/176276",
+      "RelatedURL": "https://molplugee.hr/en/chargers",
+      "Distance": 7.353586521421689,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188811,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188812,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188813,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "1x50kW CHAdeMO\r\n1x50kW CCS\r\n1x43kW Type2\r\nOpen 24/7 ",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-12-03T10:23:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-24T17:10:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.petrol.eu/road/car/electrical-mobility-petrol",
+      "Comments": "PETROL is a fuel supplier and runs charge points in Slovenia, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 13,
+      "Title": "PETROL"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-12-03T10:19:00Z",
+    "ID": 134821,
+    "UUID": "580B638E-F930-4558-AD62-3477F2B117FD",
+    "DataProviderID": 1,
+    "OperatorID": 13,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135167,
+      "Title": "Petrol Slavonska avenija",
+      "AddressLine1": "\u010Culine\u010Dka cesta 252",
+      "AddressLine2": "Pe\u0161\u010Denica - \u017Ditnjak",
+      "Town": "Zagreb",
+      "StateOrProvince": "City of Zagreb",
+      "Postcode": "10373",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.80296348679798,
+      "Longitude": 16.075658409408902,
+      "ContactTelephone1": "\u002B385 1 2498 309",
+      "Distance": 7.38169218173013,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188805,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188806,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188807,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Open 24/7 \r\n1x50kW CHAdeMO\r\n1x50kW CCS\r\n1x43kW Type2\r\nRFID/APP Petrol",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-12-03T10:19:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-24T17:20:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "ID": 1,
+      "Title": "(Unknown Operator)"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-12-12T13:05:00Z",
+    "ID": 135244,
+    "UUID": "375F8CF8-A24B-4E4B-8AE6-C9E04BB21959",
+    "DataProviderID": 1,
+    "OperatorID": 1,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135590,
+      "Title": "Ford Jankomir",
+      "AddressLine1": "Ljubljanska avenija 4",
+      "AddressLine2": "Stenjevec",
+      "Town": "Zagreb",
+      "StateOrProvince": "Grad Zagreb",
+      "Postcode": "10090",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.79805045378191,
+      "Longitude": 15.872350250009276,
+      "Distance": 8.705646204704873,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 189460,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 189461,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 189466,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 189467,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "50 kw CCS\u002BChademo , 22kw Type2\r\nParking: Free\r\nDining, Restrooms, EV Parking, Shopping",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-12-12T13:05:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-12-12T10:33:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://molplugee.si/en",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3378,
+      "Title": "MOL"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-12-03T10:24:00Z",
+    "ID": 134817,
+    "UUID": "D4B5829C-5CD9-46F3-847C-1BD99349F374",
+    "DataProviderID": 1,
+    "OperatorID": 3378,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135163,
+      "Title": "Tifon Lu\u010Dko",
+      "AddressLine1": "Karlova\u010Dka cesta 88",
+      "AddressLine2": "Novi Zagreb - zapad",
+      "Town": "Zagreb",
+      "StateOrProvince": "City of Zagreb",
+      "Postcode": "10250",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.75887356600697,
+      "Longitude": 15.902031358773229,
+      "AccessComments": "https://www.plugshare.com/location/173611",
+      "RelatedURL": "https://molplugee.hr/en/chargers",
+      "Distance": 8.797651911253613,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188814,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188815,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188816,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "1x50kW CHAdeMO\r\n1x50kW CCS\r\n1x43kW Type2\r\nOpen 24/7 ",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-12-03T10:24:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-24T17:07:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://elen.hep.hr/ELEN-charging-stations.aspx",
+      "PhonePrimaryContact": "\u002B385 163 22123",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3311,
+      "Title": "Elen"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 23637,
+        "ChargePointID": 148769,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "DavorP",
+        "Comment": "",
+        "DateCreated": "2020-12-11T16:30:18.843Z",
+        "User": {
+          "ID": 22474,
+          "Username": "DavorP",
+          "ReputationPoints": 352,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/7c3dac873c5444ac04fb0cc40969ecbc?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 22750,
+        "ChargePointID": 148769,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "DavorP",
+        "Comment": "",
+        "Rating": 5,
+        "DateCreated": "2020-06-06T11:29:56.117Z",
+        "User": {
+          "ID": 22474,
+          "Username": "DavorP",
+          "ReputationPoints": 352,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/7c3dac873c5444ac04fb0cc40969ecbc?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 22714,
+        "ChargePointID": 148769,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "DavorP",
+        "Comment": "",
+        "Rating": 5,
+        "DateCreated": "2020-05-31T11:17:34.233Z",
+        "User": {
+          "ID": 22474,
+          "Username": "DavorP",
+          "ReputationPoints": 352,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/7c3dac873c5444ac04fb0cc40969ecbc?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 22522,
+        "ChargePointID": 148769,
+        "ItemURL": "https://media.openchargemap.io/images/HR/OCM148769/OCM-148769.orig.2020053111175693.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/HR/OCM148769/OCM-148769.thmb.2020053111175693.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 22474,
+          "Username": "DavorP",
+          "ReputationPoints": 352,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/7c3dac873c5444ac04fb0cc40969ecbc?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-05-31T11:18:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-12-11T16:30:00Z",
+    "ID": 148769,
+    "UUID": "0B3E4C66-11CF-461A-9559-95540907CA22",
+    "DataProviderID": 1,
+    "OperatorID": 3311,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 149121,
+      "Title": "Odmori\u0161te Plitvice - jug",
+      "AddressLine1": "Novi Zagreb - zapad",
+      "Town": "Zagreb",
+      "StateOrProvince": "Grad Zagreb",
+      "Postcode": "10250",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.77462226983448,
+      "Longitude": 15.878496854667219,
+      "AccessComments": "Motorway direction east.",
+      "Distance": 9.195100361479712,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 206596,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 206597,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 206598,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "1x50kW CHAdeMO\r\n1x50kW CCS\r\n1x43kW Type2\r\nRFID ELEN\r\n",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-12-11T16:30:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-02-10T11:47:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://molplugee.si/en",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3378,
+      "Title": "MOL"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-07-08T15:39:00Z",
+    "ID": 121476,
+    "UUID": "8F4069BE-E5D8-4CBD-95A8-9002DB3954B4",
+    "DataProviderID": 1,
+    "OperatorID": 3378,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 121822,
+      "Title": "Tifon - Ljubljanska avenija",
+      "AddressLine1": "Ljubljanska avenija 10.",
+      "AddressLine2": "Stenjevec",
+      "Town": "Zagreb",
+      "StateOrProvince": "Grad Zagreb",
+      "Postcode": "10090",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.79699774817732,
+      "Longitude": 15.865914985911445,
+      "RelatedURL": "https://molplugee.hr/en",
+      "Distance": 9.218054286231943,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 171175,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 171176,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 171213,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-07-08T15:39:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-04-03T07:56:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "ID": 1,
+      "Title": "(Unknown Operator)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-11-09T00:44:00Z",
+    "ID": 305906,
+    "UUID": "F290C498-5010-4502-B38F-941612E0DD59",
+    "DataProviderID": 1,
+    "OperatorID": 1,
+    "UsageTypeID": 4,
+    "UsageCost": "0,50 \u20AC/kWh",
+    "AddressInfo": {
+      "ID": 306295,
+      "Title": "Electrip Jankomir",
+      "AddressLine1": "Velimira \u0160korpika 25",
+      "Town": "Zagreb ",
+      "Postcode": "10000",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.796521456122434,
+      "Longitude": 15.859408149615888,
+      "Distance": 9.72209457963553,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 579074,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 400,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 6,
+        "Comments": "Free until 10.11.2024"
+      }
+    ],
+    "NumberOfPoints": 6,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-11-09T00:44:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2024-11-06T00:40:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.plugsurfing.com/",
+      "PhonePrimaryContact": "\u002B49 30 9599814 10 ",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "support@plugsurfing.com",
+      "IsRestrictedEdit": false,
+      "ID": 3266,
+      "Title": "PlugSurfing"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2022-09-11T17:58:00Z",
+    "ID": 191302,
+    "UUID": "339AEE0B-E133-42A0-82C1-2E2F26BFFBFB",
+    "DataProviderID": 1,
+    "OperatorID": 3266,
+    "UsageTypeID": 1,
+    "UsageCost": "Depends on provider.",
+    "AddressInfo": {
+      "ID": 191661,
+      "Title": "Porsche Jankomir",
+      "AddressLine1": "Ulica Velimira \u0160korpika",
+      "Town": "Zagreb",
+      "StateOrProvince": "",
+      "Postcode": "10090",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.79835336447064,
+      "Longitude": 15.857952694775463,
+      "RelatedURL": "https://moon-power.hr/",
+      "Distance": 9.791695379867987,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 310495,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 350,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 310496,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 75,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 4,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2022-09-11T17:58:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2022-02-05T09:27:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://molplugee.si/en",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3378,
+      "Title": "MOL"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-12-03T10:22:00Z",
+    "ID": 134820,
+    "UUID": "C060D86F-73C2-4885-B545-19B888C91DAC",
+    "DataProviderID": 1,
+    "OperatorID": 3378,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135166,
+      "Title": "Tifon Zagreb ISTOK",
+      "AddressLine1": "Slavonska avenija 110",
+      "Town": "Ivanja Reka",
+      "StateOrProvince": "City of Zagreb",
+      "Postcode": "10375",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.80344857125948,
+      "Longitude": 16.115351587691293,
+      "RelatedURL": "https://molplugee.hr/en/chargers",
+      "Distance": 10.415370801341899,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188808,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188809,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188810,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Open 24/7 \r\n\r\n1x50kW CHAdeMO\r\n1x50kW CCS\r\n1x43kW Type2",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-12-03T10:22:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-24T17:16:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://info.lidl/en",
+      "Comments": "GB*LDL,FR*LDL,DE*LDL",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 38,
+      "Title": "Lidl"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-12-01T09:29:00Z",
+    "ID": 134837,
+    "UUID": "C2E269D4-1144-457B-81AB-B9ED2EA5AEE8",
+    "DataProviderID": 1,
+    "OperatorID": 38,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135183,
+      "Title": "Lidl Velika Gorica",
+      "AddressLine1": "Ulica kneza Ljudevita Posavskog",
+      "AddressLine2": "Podbre\u017Enica",
+      "Town": "Zagreba\u010Dka \u017Eupanija",
+      "StateOrProvince": "Zagreba\u010Dka \u017Eupanija",
+      "Postcode": "10410",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.72033888074279,
+      "Longitude": 16.05360917763005,
+      "AccessComments": "Lidl opening hours only.",
+      "Distance": 11.901475760770335,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188653,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188654,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188766,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 10,
+        "CurrentType": {
+          "Description": "Alternating Current - Single Phase",
+          "ID": 10,
+          "Title": "AC (Single-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Free Plug \u0026 Charge for LIDL customers",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-12-01T09:29:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-25T09:47:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://elen.hep.hr/ELEN-charging-stations.aspx",
+      "PhonePrimaryContact": "\u002B385 163 22123",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3311,
+      "Title": "Elen"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-11-25T09:37:00Z",
+    "ID": 134819,
+    "UUID": "0BCDE258-382F-4159-B03A-BA01E52530EC",
+    "DataProviderID": 1,
+    "OperatorID": 3311,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 135165,
+      "Title": "ELEN Kobiljak",
+      "AddressLine1": "Selska 26",
+      "Town": "Popovec",
+      "StateOrProvince": "City of Zagreb",
+      "Postcode": "10360",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.82542257488777,
+      "Longitude": 16.143310548450245,
+      "AccessComments": "https://www.plugshare.com/location/194422",
+      "RelatedURL": "https://elen.hep.hr/",
+      "Distance": 12.55406037241579,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 188650,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188651,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 188652,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "1x50kW CHAdeMO\r\n1x50kW CCS\r\n1x43kW Type2\r\nOpen 24/7 \r\nELEN Rfid",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-11-25T09:37:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-11-24T17:13:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.ionity.eu/",
+      "Comments": "NO*IOY,NL*IOY,FR*ION,FR*IOY,GB*IOY,IE*IOY,DE*IOY,BE*IOY,CH*IOY,IT*IOY,ES*IOY,HR*IOY,HU*IOY,PL*IOY,CZ*IOY,SK*IOY,AT*IOY,DK*IOY,SE*IOY,FI*IOY,EE*IOY,LV*IOY,LT*IOY Pan-European High-power CCS charging network joint venture of BMW Group, Daimler AG, Ford Motor Company and the Volkswagen Group",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3299,
+      "Title": "Ionity"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 28774,
+        "ChargePointID": 149177,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "Skoda enyaq",
+        "Comment": "there are 4 chargers but only 3 are working, one out of order",
+        "Rating": 4,
+        "DateCreated": "2023-07-17T13:51:20.94Z",
+        "User": {
+          "ID": 46981,
+          "Username": "Skoda enyaq",
+          "ReputationPoints": 17,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/039d74306ebf98cd86e5658dd0f95f10?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      },
+      {
+        "ID": 22189,
+        "ChargePointID": 149177,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "DavorP",
+        "Comment": "still free",
+        "Rating": 5,
+        "DateCreated": "2020-02-19T11:47:49.1Z",
+        "User": {
+          "ID": 22474,
+          "Username": "DavorP",
+          "ReputationPoints": 352,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/7c3dac873c5444ac04fb0cc40969ecbc?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 38748,
+        "ChargePointID": 149177,
+        "ItemURL": "https://media.openchargemap.io/images/HR/OCM149177/OCM-149177.orig.2023071713500702.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/HR/OCM149177/OCM-149177.thmb.2023071713500702.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 46981,
+          "Username": "Skoda enyaq",
+          "ReputationPoints": 17,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/039d74306ebf98cd86e5658dd0f95f10?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2023-07-17T13:50:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2023-07-17T13:51:00Z",
+    "ID": 149177,
+    "UUID": "699B932F-ECE9-4B1C-A940-D0DF1C9A3B5C",
+    "DataProviderID": 1,
+    "OperatorID": 3299,
+    "UsageTypeID": 1,
+    "UsageCost": "5,60 kn/kWh",
+    "AddressInfo": {
+      "ID": 149530,
+      "Title": "IONITY Sop",
+      "AddressLine1": "Selska ul. 19",
+      "Town": "Otok Svibovski",
+      "StateOrProvince": "",
+      "Postcode": "10361",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.783814856804526,
+      "Longitude": 16.15123835573945,
+      "Distance": 13.570224772530509,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 207141,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 350,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 4
+      }
+    ],
+    "NumberOfPoints": 4,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2023-07-17T13:51:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-02-19T06:54:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 20520,
+        "ChargePointID": 135134,
+        "ItemURL": "https://media.openchargemap.io/images/HR/OCM135134/OCM-135134.orig.2019120718314101.jpeg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/HR/OCM135134/OCM-135134.thmb.2019120718314101.jpeg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 22474,
+          "Username": "DavorP",
+          "ReputationPoints": 352,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/7c3dac873c5444ac04fb0cc40969ecbc?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2019-12-07T18:32:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2019-12-08T18:28:00Z",
+    "ID": 135134,
+    "UUID": "DA19724C-80E8-48BA-BB3F-43FF8DBD2022",
+    "DataProviderID": 1,
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 135480,
+      "Title": "IKEA Zagreb",
+      "AddressLine1": "Alfreda Nobela 2",
+      "Town": "Otok Svibovski",
+      "Postcode": "10361",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.79374396946372,
+      "Longitude": 16.155265094050037,
+      "AccessComments": "IKEA Parking lot",
+      "Distance": 13.637052115246831,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 189151,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        }
+      },
+      {
+        "ID": 189152,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        }
+      },
+      {
+        "ID": 189153,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        }
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2019-12-08T18:28:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-12-07T17:51:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://elen.hep.hr/ELEN-charging-stations.aspx",
+      "PhonePrimaryContact": "\u002B385 163 22123",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3311,
+      "Title": "Elen"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-01-12T12:28:00Z",
+    "ID": 146603,
+    "UUID": "5C769FB5-9BD8-4099-8E5A-17DAC970F6CB",
+    "DataProviderID": 1,
+    "OperatorID": 3311,
+    "OperatorsReference": "611",
+    "UsageTypeID": 1,
+    "AddressInfo": {
+      "ID": 146955,
+      "Title": "ELEN Velika Gorica",
+      "AddressLine1": "Trg kralja Tomislava",
+      "Town": "Velika Gorica",
+      "StateOrProvince": "Zagreba\u010Dka \u017Eupanija",
+      "Postcode": "10410",
+      "CountryID": 60,
+      "Country": {
+        "ISOCode": "HR",
+        "ContinentCode": "EU",
+        "ID": 60,
+        "Title": "Croatia"
+      },
+      "Latitude": 45.71186354339628,
+      "Longitude": 16.080062958255667,
+      "ContactTelephone1": "0800 300 404",
+      "RelatedURL": "https://elen.hep.hr/",
+      "Distance": 13.761771762537165,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 203843,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 203844,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 203854,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 63,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "1x50 kw CCS\r\n1x50 kw CHAdeMO\r\n1x43 kw AC",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-01-12T12:28:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-01-12T10:09:00Z",
+    "SubmissionStatusTypeID": 200
+  }
+]

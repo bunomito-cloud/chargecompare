@@ -1,0 +1,3266 @@
+[
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.tesla.com/en_AU/support/non-tesla-supercharging",
+      "Comments": "Tesla charging including support for non-tesla vehicles",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3534,
+      "Title": "Tesla (including non-tesla)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 23040,
+        "ChargePointID": 75365,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "interssl.com",
+        "Comment": "Highly recommended: Tomaselli Gelateria at Baggersee, approx. 4 min away (by car!) .. ",
+        "DateCreated": "2020-08-07T14:13:56.157Z",
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 23752,
+        "ChargePointID": 75365,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM75365/OCM-75365.orig.2020080214404330.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM75365/OCM-75365.thmb.2020080214404330.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T14:41:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-05-20T11:08:00Z",
+    "ID": 75365,
+    "UUID": "F5A71E50-1FF5-4CCD-A613-2701CA5D55D1",
+    "DataProviderID": 1,
+    "OperatorID": 3534,
+    "OperatorsReference": "19276",
+    "UsageTypeID": 4,
+    "UsageCost": "\u20AC0.37/kWh peak 0.41",
+    "AddressInfo": {
+      "ID": 75711,
+      "Title": "Innsbruck Supercharger",
+      "AddressLine1": "16 Bernhard-H\u00F6fel-Stra\u00DFe",
+      "AddressLine2": "Gewerbegebiet Ro\u00DFau",
+      "Town": "Innsbruck",
+      "StateOrProvince": "Innsbruck-Stadt",
+      "Postcode": "6020",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.264861,
+      "Longitude": 11.428453,
+      "RelatedURL": "https://www.tesla.com/",
+      "Distance": 1.9016364567732236,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 108670,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 6
+      }
+    ],
+    "NumberOfPoints": 6,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-05-20T11:08:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2016-12-14T17:51:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "ID": 1,
+      "Title": "(Unknown Operator)"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 23733,
+        "ChargePointID": 162179,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.orig.2020080209404008.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.thmb.2020080209404008.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T09:41:00Z"
+      },
+      {
+        "ID": 23734,
+        "ChargePointID": 162179,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.orig.2020080209405547.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.thmb.2020080209405547.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T09:41:00Z"
+      },
+      {
+        "ID": 23735,
+        "ChargePointID": 162179,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.orig.2020080209411225.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.thmb.2020080209411225.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T09:41:00Z"
+      },
+      {
+        "ID": 23731,
+        "ChargePointID": 162179,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.orig.2020080209401352.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.thmb.2020080209401352.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T09:40:00Z"
+      },
+      {
+        "ID": 23732,
+        "ChargePointID": 162179,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.orig.2020080209402695.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162179/OCM-162179.thmb.2020080209402695.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T09:40:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-04T09:36:00Z",
+    "ID": 162179,
+    "UUID": "666D3930-608F-4A40-89D2-EF363295AC8E",
+    "DataProviderID": 1,
+    "OperatorID": 1,
+    "UsageTypeID": 1,
+    "UsageCost": "paid",
+    "AddressInfo": {
+      "ID": 162536,
+      "Title": "Fastcharger DEZ Shopping Mall",
+      "AddressLine1": "Leopold-Wedl-Weg",
+      "AddressLine2": "Amras",
+      "Town": "Innsbruck",
+      "StateOrProvince": "Tirol",
+      "Postcode": "6020",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.262195136675956,
+      "Longitude": 11.42828356847565,
+      "RelatedURL": "https://www.ikb.at/elektromobilitaet",
+      "Distance": 1.9824488110788292,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233395,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233396,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233397,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Operator: IKB.at",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-04T09:36:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-02T09:40:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 23834,
+        "ChargePointID": 162195,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162195/OCM-162195.orig.2020080315533533.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162195/OCM-162195.thmb.2020080315533533.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-03T15:54:00Z"
+      },
+      {
+        "ID": 23835,
+        "ChargePointID": 162195,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162195/OCM-162195.orig.2020080315534597.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162195/OCM-162195.thmb.2020080315534597.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-03T15:54:00Z"
+      },
+      {
+        "ID": 23836,
+        "ChargePointID": 162195,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162195/OCM-162195.orig.2020080315535612.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162195/OCM-162195.thmb.2020080315535612.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-03T15:54:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-04T09:30:00Z",
+    "ID": 162195,
+    "UUID": "4C5B1BC0-4228-41F1-8552-610A2086DBE3",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "UsageTypeID": 1,
+    "UsageCost": "paid",
+    "AddressInfo": {
+      "ID": 162552,
+      "Title": "IKEA (Smatrics)",
+      "AddressLine1": "Amraser-See-Stra\u00DFe",
+      "AddressLine2": "Amras",
+      "Town": "Innsbruck",
+      "StateOrProvince": "Tirol",
+      "Postcode": "6020",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.26119385720847,
+      "Longitude": 11.431505568291982,
+      "RelatedURL": "https://smatrics.com/",
+      "Distance": 2.2497015005152616,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233420,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233421,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233422,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-04T09:30:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-02T12:35:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": false,
+      "IsAccessKeyRequired": false,
+      "ID": 6,
+      "Title": "Private - For Staff, Visitors or Customers"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 24047,
+        "ChargePointID": 133813,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.orig.2020080819334393.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.thmb.2020080819334393.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-08T19:34:00Z"
+      },
+      {
+        "ID": 24046,
+        "ChargePointID": 133813,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.orig.2020080819332074.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.thmb.2020080819332074.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-08T19:33:00Z"
+      },
+      {
+        "ID": 23971,
+        "ChargePointID": 133813,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.orig.2020080719094497.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.thmb.2020080719094497.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-07T19:10:00Z"
+      },
+      {
+        "ID": 23972,
+        "ChargePointID": 133813,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.orig.2020080719095603.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.thmb.2020080719095603.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-07T19:10:00Z"
+      },
+      {
+        "ID": 23973,
+        "ChargePointID": 133813,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.orig.2020080719101018.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM133813/OCM-133813.thmb.2020080719101018.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-07T19:10:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2023-01-24T19:23:00Z",
+    "ID": 133813,
+    "UUID": "741902DF-BD0D-4273-BA48-E2122642B8E2",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "UsageTypeID": 6,
+    "AddressInfo": {
+      "ID": 134159,
+      "Title": "Mitterweg",
+      "AddressLine1": "Mitterweg",
+      "AddressLine2": "H\u00F6tting",
+      "Town": "Innsbruck",
+      "StateOrProvince": "Statutarstadt Innsbruck",
+      "Postcode": "6020",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.25806092427703,
+      "Longitude": 11.376666553662176,
+      "Distance": 2.3945332529092993,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 187535,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 4
+      },
+      {
+        "ID": 187536,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 4
+      }
+    ],
+    "NumberOfPoints": 4,
+    "GeneralComments": "4 x CHAdeMO 50 kW\r\n4 x Combo Typ 2 (CCS) EU 50 kW",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2023-01-24T19:23:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2019-10-27T12:00:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "ID": 1,
+      "Title": "(Unknown Operator)"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 23469,
+        "ChargePointID": 162087,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.orig.2020080204013354.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.thmb.2020080204013354.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T04:02:00Z"
+      },
+      {
+        "ID": 23470,
+        "ChargePointID": 162087,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.orig.2020080204014669.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.thmb.2020080204014669.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T04:02:00Z"
+      },
+      {
+        "ID": 23424,
+        "ChargePointID": 162087,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.orig.2020080203055361.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.thmb.2020080203055361.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T03:06:00Z"
+      },
+      {
+        "ID": 23425,
+        "ChargePointID": 162087,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.orig.2020080203060842.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.thmb.2020080203060842.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T03:06:00Z"
+      },
+      {
+        "ID": 23426,
+        "ChargePointID": 162087,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.orig.2020080203062567.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162087/OCM-162087.thmb.2020080203062567.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T03:06:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-04T09:57:00Z",
+    "ID": 162087,
+    "UUID": "23396E4E-120F-45B6-A907-26B312445940",
+    "DataProviderID": 1,
+    "OperatorID": 1,
+    "UsageTypeID": 1,
+    "UsageCost": "paid charging, free parking",
+    "AddressInfo": {
+      "ID": 162444,
+      "Title": "Autoland Tirol GmbH",
+      "AddressLine1": "Haller Stra\u00DFe 233",
+      "AddressLine2": "Arzl",
+      "Town": "Innsbruck",
+      "StateOrProvince": "Tirol",
+      "Postcode": "6020",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.277005831950476,
+      "Longitude": 11.4407461579342,
+      "Distance": 2.911783254465042,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233291,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233292,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233293,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Operator: IBK.at",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-04T09:57:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-02T03:05:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-04T09:31:00Z",
+    "ID": 162243,
+    "UUID": "D3D237E0-D050-4465-824F-55A3C7380F47",
+    "DataProviderID": 1,
+    "UsageTypeID": 1,
+    "UsageCost": "paid charging, free parking",
+    "AddressInfo": {
+      "ID": 162600,
+      "Title": "Autoland Tirol GmbH",
+      "AddressLine1": "Haller Stra\u00DFe 233",
+      "AddressLine2": "Arzl",
+      "Town": "Innsbruck",
+      "StateOrProvince": "Tirol",
+      "Postcode": "6020",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.27700477711855,
+      "Longitude": 11.440757000082272,
+      "RelatedURL": "https://www.ikb.at/elektromobilitaet/ladestationen",
+      "Distance": 2.9125262789060287,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233500,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 16,
+        "PowerKW": 11,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233501,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233502,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233503,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 75,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 75,
+          "Title": "Partly Operational (Mixed)"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Operator: IKB.at",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-04T09:31:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-03T11:25:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "Comments": "For use when the operator of the equipment is a single business owner connected to the location and equipment is not part of a larger network",
+      "IsPrivateIndividual": false,
+      "ID": 45,
+      "Title": "(Business Owner at Location)"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 23405,
+        "ChargePointID": 162083,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162083/OCM-162083.orig.2020080202314638.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162083/OCM-162083.thmb.2020080202314638.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T02:32:00Z"
+      },
+      {
+        "ID": 23406,
+        "ChargePointID": 162083,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162083/OCM-162083.orig.2020080202320377.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162083/OCM-162083.thmb.2020080202320377.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T02:32:00Z"
+      },
+      {
+        "ID": 23407,
+        "ChargePointID": 162083,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162083/OCM-162083.orig.2020080202322124.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162083/OCM-162083.thmb.2020080202322124.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-02T02:32:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-04T09:58:00Z",
+    "ID": 162083,
+    "UUID": "D8950B1A-59AB-4A2C-B272-791997575216",
+    "DataProviderID": 1,
+    "OperatorID": 45,
+    "UsageTypeID": 1,
+    "UsageCost": "paid charging, free parking",
+    "AddressInfo": {
+      "ID": 162440,
+      "Title": "\u00D6AMTC Fahrzechnikzentrum Zenzenhof",
+      "AddressLine1": "Handlhofweg 81",
+      "AddressLine2": "Vill",
+      "Town": "Innsbruck",
+      "StateOrProvince": "Tirol",
+      "Postcode": "6080",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.226279,
+      "Longitude": 11.391246,
+      "RelatedURL": "https://www.oeamtc.at/",
+      "Distance": 4.84692742649644,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233283,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233284,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233285,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "Operaor: OEAMTC.at",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-04T09:58:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-02T02:31:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 23841,
+        "ChargePointID": 162242,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162242/OCM-162242.orig.2020080316043998.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162242/OCM-162242.thmb.2020080316043998.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-03T16:05:00Z"
+      },
+      {
+        "ID": 23842,
+        "ChargePointID": 162242,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162242/OCM-162242.orig.2020080316045229.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162242/OCM-162242.thmb.2020080316045229.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-03T16:05:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-04T09:29:00Z",
+    "ID": 162242,
+    "UUID": "9279A9DD-0B85-4B83-8223-93798BE229A9",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "UsageTypeID": 1,
+    "UsageCost": "paid",
+    "AddressInfo": {
+      "ID": 162599,
+      "Title": "Smatrics OMV",
+      "AddressLine1": "Schl\u00F6gelstra\u00DFe 77",
+      "AddressLine2": "Heiligkreuz",
+      "Town": "Stadt Hall in Tirol",
+      "StateOrProvince": "Bezirk Innsbruck-Land",
+      "Postcode": "6060",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.27363833972248,
+      "Longitude": 11.473826888144686,
+      "RelatedURL": "https://smatrics.com/ladenetz",
+      "Distance": 5.293541198664407,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233497,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233498,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233499,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-04T09:29:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-03T11:15:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.da-emobil.com/ladenetz",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3320,
+      "Title": "da emobil"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 23904,
+        "ChargePointID": 162278,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162278/OCM-162278.orig.2020080517533263.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162278/OCM-162278.thmb.2020080517533263.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-05T17:54:00Z"
+      },
+      {
+        "ID": 23905,
+        "ChargePointID": 162278,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162278/OCM-162278.orig.2020080517534451.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162278/OCM-162278.thmb.2020080517534451.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-05T17:54:00Z"
+      },
+      {
+        "ID": 23906,
+        "ChargePointID": 162278,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162278/OCM-162278.orig.2020080517535445.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162278/OCM-162278.thmb.2020080517535445.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-05T17:54:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-05T17:54:00Z",
+    "ID": 162278,
+    "UUID": "82B49C61-A931-467C-B425-5FD5D3C9C6BE",
+    "DataProviderID": 1,
+    "OperatorID": 3320,
+    "UsageTypeID": 1,
+    "UsageCost": "paid charging, free parking",
+    "AddressInfo": {
+      "ID": 162635,
+      "Title": "Fastcharger ENI Gutmann",
+      "AddressLine1": "Innsbrucker Strasse 90",
+      "Town": "Stadt Hall in Tirol",
+      "StateOrProvince": "Bezirk Innsbruck-Land",
+      "Postcode": "6060",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.276777220153576,
+      "Longitude": 11.474323096120315,
+      "ContactTelephone1": "\u002B43 50 22 77 22 99",
+      "RelatedURL": "https://www.da-emobil.com/",
+      "Distance": 5.3756521367408645,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233561,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 75,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233562,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233563,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "GeneralComments": "24/7 service",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-05T17:54:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-04T12:34:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://www.tesla.com/en_AU/support/non-tesla-supercharging",
+      "Comments": "Tesla charging including support for non-tesla vehicles",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3534,
+      "Title": "Tesla (including non-tesla)"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2024-05-20T11:08:00Z",
+    "ID": 256905,
+    "UUID": "1B13EE96-61D9-49AF-A174-7712EA712DC1",
+    "DataProviderID": 1,
+    "OperatorID": 3534,
+    "UsageTypeID": 4,
+    "UsageCost": "\u20AC0.40/kWh; peak 0.44",
+    "AddressInfo": {
+      "ID": 257289,
+      "Title": "SuC Hall in Tirol",
+      "AddressLine1": "Schl\u00F6glstra\u00DFe",
+      "Town": "Stadt Hall in Tirol",
+      "StateOrProvince": "Tirol",
+      "Postcode": "6060",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.27313709591874,
+      "Longitude": 11.476123399985454,
+      "Distance": 5.461060440580631,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 428206,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 250,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 16
+      }
+    ],
+    "NumberOfPoints": 16,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2024-05-20T11:08:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2023-03-14T14:32:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://smatrics.com/ladenetz#",
+      "Comments": "SMATRICS runs charge points in Austria and Germany, part of the CENTRAL EUROPEAN GREEN CORRIDORS (CEGC) PROJECT",
+      "PhonePrimaryContact": " \u002B43 1 532 24 00",
+      "IsPrivateIndividual": false,
+      "ContactEmail": "info@smatrics.com",
+      "IsRestrictedEdit": false,
+      "ID": 3253,
+      "Title": "SMATRICS Netz"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 23912,
+        "ChargePointID": 77736,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM77736/OCM-77736.orig.2020080603310092.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM77736/OCM-77736.thmb.2020080603310092.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-06T03:31:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-06T03:31:00Z",
+    "ID": 77736,
+    "UUID": "ACEFCEE0-8D54-46A8-B43D-E4348DF25274",
+    "DataProviderID": 1,
+    "OperatorID": 3253,
+    "OperatorsReference": "AT*SMA*EAT0701695*001AC,AT*SMA*EAT0701695*001DC,AT*SMA*EAT0701695*002DC",
+    "UsageTypeID": 1,
+    "UsageCost": "\u20AC0,45/min ; Andere Tarife mo\u0308glich",
+    "AddressInfo": {
+      "ID": 78082,
+      "Title": "Schnellladestation Cyta V\u00F6ls",
+      "AddressLine1": "Cytastra\u00DFe 1",
+      "Town": "V\u00F6ls",
+      "StateOrProvince": "Tirol",
+      "Postcode": "6176",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.258583,
+      "Longitude": 11.322852,
+      "Distance": 6.231983028323536,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 112297,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112318,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 112319,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 3,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-06T03:31:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2017-01-23T14:07:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "Comments": "For use when the operator of the equipment is a single business owner connected to the location and equipment is not part of a larger network",
+      "IsPrivateIndividual": false,
+      "ID": 45,
+      "Title": "(Business Owner at Location)"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 23035,
+        "ChargePointID": 161910,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "interssl.com",
+        "Comment": "Very popular charger, as it\u0027s 50 kW and free!",
+        "Rating": 5,
+        "DateCreated": "2020-08-05T17:52:40.64Z",
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 23902,
+        "ChargePointID": 161910,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM161910/OCM-161910.orig.2020080517520514.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM161910/OCM-161910.thmb.2020080517520514.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-05T17:52:00Z"
+      },
+      {
+        "ID": 23903,
+        "ChargePointID": 161910,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM161910/OCM-161910.orig.2020080517521694.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM161910/OCM-161910.thmb.2020080517521694.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-05T17:52:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-08-05T17:53:00Z",
+    "ID": 161910,
+    "UUID": "EF30F148-CD3C-47C9-AC8F-E8DE7FA2491A",
+    "DataProviderID": 1,
+    "OperatorID": 45,
+    "UsageTypeID": 1,
+    "UsageCost": "free",
+    "AddressInfo": {
+      "ID": 162267,
+      "Title": "Lidl",
+      "AddressLine1": "2 Getznerstra\u00DFe",
+      "Town": "Hall in Tirol",
+      "StateOrProvince": "Tyrol",
+      "Postcode": "6060",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.27767167636199,
+      "Longitude": 11.494798024251281,
+      "AccessComments": "If the first car is charging on Type 2, you can also charge CCS/ChaDeMo, otherwise only 1 car can charge at a time.",
+      "Distance": 6.917871838011877,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233013,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233014,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 6
+      },
+      {
+        "ID": 233015,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "Voltage": 400,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "GeneralComments": "This is the fastest free charger available in this region. It\u0027s popular, expect it may be occupied.  Two cars may charge at the same time, but only if the first one doesn\u0027t use the chargers full capacity.",
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-08-05T17:53:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-07-28T05:35:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "https://has-to-be.com",
+      "Comments": "also known as has.to.be",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3261,
+      "Title": "Be Energised (has-to-be)"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": false,
+      "IsUserSelectable": true,
+      "ID": 150,
+      "Title": "Planned For Future Date"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "UserComments": [
+      {
+        "ID": 24870,
+        "ChargePointID": 162082,
+        "CommentTypeID": 10,
+        "CommentType": {
+          "ID": 10,
+          "Title": "General Comment"
+        },
+        "UserName": "ForumElettrico.it",
+        "Comment": "Di fronte vi \u00E8 un bar, accanto un McDonald\u0027s e un ristorante tipico Austriaco. Leggi la recensione completa qui: https://www.forumelettrico.it/forum/colonnine-ikb-ultrafast-europabrucke-parkpl-t19970.html",
+        "RelatedURL": "https://www.forumelettrico.it/forum/colonnine-ikb-ultrafast-europabrucke-parkpl-t19970.html",
+        "DateCreated": "2021-09-20T05:14:46.96Z",
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "CheckinStatusTypeID": 10,
+        "CheckinStatusType": {
+          "IsPositive": true,
+          "IsAutomatedCheckin": false,
+          "ID": 10,
+          "Title": "Charged Successfully"
+        },
+        "IsActionedByEditor": false
+      }
+    ],
+    "MediaItems": [
+      {
+        "ID": 29302,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2021092005150925.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2021092005150925.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-09-20T05:15:00Z"
+      },
+      {
+        "ID": 29303,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2021092005151501.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2021092005151501.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-09-20T05:15:00Z"
+      },
+      {
+        "ID": 29304,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2021092005152094.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2021092005152094.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 11749,
+          "Username": "ForumElettrico.it",
+          "ReputationPoints": 23487,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/8f482f7e667741b53f05b06210bca268?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2021-09-20T05:15:00Z"
+      },
+      {
+        "ID": 24158,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2020081411544021.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2020081411544021.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-14T11:55:00Z"
+      },
+      {
+        "ID": 24159,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2020081411545267.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2020081411545267.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-14T11:55:00Z"
+      },
+      {
+        "ID": 24154,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2020081411535115.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2020081411535115.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-14T11:54:00Z"
+      },
+      {
+        "ID": 24155,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2020081411540201.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2020081411540201.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-14T11:54:00Z"
+      },
+      {
+        "ID": 24156,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2020081411541150.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2020081411541150.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-14T11:54:00Z"
+      },
+      {
+        "ID": 24157,
+        "ChargePointID": 162082,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.orig.2020081411542581.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162082/OCM-162082.thmb.2020081411542581.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-08-14T11:54:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2025-01-13T10:23:00Z",
+    "ID": 162082,
+    "UUID": "383B73E6-6DE9-4F13-A35D-8E4BEF174486",
+    "DataProviderID": 1,
+    "OperatorID": 3261,
+    "UsageTypeID": 1,
+    "UsageCost": "paid charging, free parking",
+    "AddressInfo": {
+      "ID": 162439,
+      "Title": "Raststation Europabr\u00FCcke",
+      "AddressLine1": "Raststation Europabr\u00FCcke",
+      "Town": "Gemeinde Sch\u00F6nberg im Stubaital",
+      "StateOrProvince": "Bezirk Innsbruck-Land",
+      "Postcode": "6141",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.197218562548585,
+      "Longitude": 11.397460862484763,
+      "RelatedURL": "https://www.ikb.at/elektromobilitaet/eladekarte-tarife",
+      "Distance": 7.996987304189053,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233282,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 150,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 4
+      },
+      {
+        "ID": 234145,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 2,
+        "Level": {
+          "Comments": "Over 2 kW, usually non-domestic socket type",
+          "IsFastChargeCapable": false,
+          "ID": 2,
+          "Title": "Level 2 : Medium (Over 2kW)"
+        },
+        "Amps": 32,
+        "PowerKW": 22,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "GeneralComments": "Operator: IKB.at",
+    "StatusTypeID": 150,
+    "DateLastStatusUpdate": "2025-01-13T10:23:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-02T02:25:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.da-emobil.com/ladenetz",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3320,
+      "Title": "da emobil"
+    },
+    "UsageType": {
+      "ID": 1,
+      "Title": "Public"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "MediaItems": [
+      {
+        "ID": 25129,
+        "ChargePointID": 162170,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162170/OCM-162170.orig.2020101815034377.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162170/OCM-162170.thmb.2020101815034377.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-10-18T15:04:00Z"
+      },
+      {
+        "ID": 25130,
+        "ChargePointID": 162170,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162170/OCM-162170.orig.2020101815035620.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162170/OCM-162170.thmb.2020101815035620.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-10-18T15:04:00Z"
+      },
+      {
+        "ID": 25131,
+        "ChargePointID": 162170,
+        "ItemURL": "https://media.openchargemap.io/images/AT/OCM162170/OCM-162170.orig.2020101815040883.jpg",
+        "ItemThumbnailURL": "https://media.openchargemap.io/images/AT/OCM162170/OCM-162170.thmb.2020101815040883.jpg",
+        "Comment": "",
+        "IsEnabled": true,
+        "IsVideo": false,
+        "IsFeaturedItem": false,
+        "IsExternalResource": false,
+        "User": {
+          "ID": 26760,
+          "Username": "interssl.com",
+          "ReputationPoints": 992,
+          "ProfileImageURL": "https://www.gravatar.com/avatar/48fc20ce82889c251d5a6306b0026cfa?s=80\u0026d=robohash"
+        },
+        "DateCreated": "2020-10-18T15:04:00Z"
+      }
+    ],
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2020-10-18T15:04:00Z",
+    "ID": 162170,
+    "UUID": "3788BC6C-B9DA-4472-A7DD-9C801E5E4567",
+    "DataProviderID": 1,
+    "OperatorID": 3320,
+    "UsageTypeID": 1,
+    "UsageCost": "paid charging, free parking",
+    "AddressInfo": {
+      "ID": 162527,
+      "Title": "Andy\u0027s Fachwerkstatt GmbH",
+      "AddressLine1": "Gewerbepark 9",
+      "AddressLine2": "Bachl",
+      "Town": "Gemeinde Axams",
+      "StateOrProvince": "Bezirk Innsbruck-Land",
+      "Postcode": "6094",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.23644966919673,
+      "Longitude": 11.274733387443575,
+      "RelatedURL": "https://da-emobil.at/",
+      "Distance": 10.406168484554977,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 233383,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 200,
+        "PowerKW": 75,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 233384,
+        "ConnectionTypeID": 25,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2 Type 2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 25,
+          "Title": "Type 2 (Socket Only)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 1,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2020-10-18T15:04:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2020-08-02T08:54:00Z",
+    "SubmissionStatusTypeID": 200
+  },
+  {
+    "DataProvider": {
+      "WebsiteURL": "http://openchargemap.org",
+      "DataProviderStatusType": {
+        "IsProviderEnabled": true,
+        "ID": 1,
+        "Title": "Manual Data Entry"
+      },
+      "IsRestrictedEdit": false,
+      "IsOpenDataLicensed": true,
+      "IsApprovedImport": true,
+      "License": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "ID": 1,
+      "Title": "Open Charge Map Contributors"
+    },
+    "OperatorInfo": {
+      "WebsiteURL": "http://www.da-emobil.com/ladenetz",
+      "IsPrivateIndividual": false,
+      "IsRestrictedEdit": false,
+      "ID": 3320,
+      "Title": "da emobil"
+    },
+    "UsageType": {
+      "IsPayAtLocation": false,
+      "IsMembershipRequired": true,
+      "IsAccessKeyRequired": true,
+      "ID": 4,
+      "Title": "Public - Membership Required"
+    },
+    "StatusType": {
+      "IsOperational": true,
+      "IsUserSelectable": true,
+      "ID": 50,
+      "Title": "Operational"
+    },
+    "SubmissionStatus": {
+      "IsLive": true,
+      "ID": 200,
+      "Title": "Submission Published"
+    },
+    "IsRecentlyVerified": false,
+    "DateLastVerified": "2018-07-24T13:32:00Z",
+    "ID": 107228,
+    "UUID": "9A960BB6-EFB5-46F9-9426-7F3992310BF8",
+    "DataProviderID": 1,
+    "OperatorID": 3320,
+    "UsageTypeID": 4,
+    "AddressInfo": {
+      "ID": 107574,
+      "Title": "ENI-GUTMANN Tankstelle - Mieders",
+      "AddressLine1": "Stubaitalstra\u00DFe 10",
+      "Town": "Mieders",
+      "StateOrProvince": "Innsbruck-Land",
+      "Postcode": "6142",
+      "CountryID": 19,
+      "Country": {
+        "ISOCode": "AT",
+        "ContinentCode": "EU",
+        "ID": 19,
+        "Title": "Austria"
+      },
+      "Latitude": 47.1714741705552,
+      "Longitude": 11.3834530935646,
+      "ContactTelephone1": "\u002B43 512 3333 123",
+      "RelatedURL": "http://www.da-emobil.com/ladenetz",
+      "Distance": 10.954834651166024,
+      "DistanceUnit": 1
+    },
+    "Connections": [
+      {
+        "ID": 151236,
+        "ConnectionTypeID": 1036,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-2",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 1036,
+          "Title": "Type 2 (Tethered Connector) "
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "Amps": 64,
+        "Voltage": 400,
+        "PowerKW": 43,
+        "CurrentTypeID": 20,
+        "CurrentType": {
+          "Description": "Alternating Current - Three Phase",
+          "ID": 20,
+          "Title": "AC (Three-Phase)"
+        },
+        "Quantity": 2
+      },
+      {
+        "ID": 151237,
+        "ConnectionTypeID": 33,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration FF",
+          "IsDiscontinued": false,
+          "IsObsolete": false,
+          "ID": 33,
+          "Title": "CCS (Type 2)"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      },
+      {
+        "ID": 151238,
+        "ConnectionTypeID": 2,
+        "ConnectionType": {
+          "FormalName": "IEC 62196-3 Configuration AA",
+          "ID": 2,
+          "Title": "CHAdeMO"
+        },
+        "StatusTypeID": 50,
+        "StatusType": {
+          "IsOperational": true,
+          "IsUserSelectable": true,
+          "ID": 50,
+          "Title": "Operational"
+        },
+        "LevelID": 3,
+        "Level": {
+          "Comments": "40KW and Higher",
+          "IsFastChargeCapable": true,
+          "ID": 3,
+          "Title": "Level 3:  High (Over 40kW)"
+        },
+        "PowerKW": 50,
+        "CurrentTypeID": 30,
+        "CurrentType": {
+          "Description": "Direct Current",
+          "ID": 30,
+          "Title": "DC"
+        },
+        "Quantity": 1
+      }
+    ],
+    "NumberOfPoints": 2,
+    "StatusTypeID": 50,
+    "DateLastStatusUpdate": "2018-07-24T13:32:00Z",
+    "DataQualityLevel": 1,
+    "DateCreated": "2018-07-23T09:13:00Z",
+    "SubmissionStatusTypeID": 200
+  }
+]
