@@ -20,7 +20,7 @@
 | Persistenz nach Neustart | erfüllt | Abschnitt 5 |
 | Rechercheworkflow real getestet | erfüllt | Abschnitt 4 |
 | Mobile Darstellung | erfüllt (Chromium iPhone-Emulation) | Screenshots; Safari/WebKit nicht verfügbar |
-| Nutzbar auf dem iPhone | **App fertig; Hosting technisch blockiert (Repo kann nicht angelegt werden)** | offener Punkt 1 |
+| Nutzbar auf dem iPhone | erfüllt: veröffentlicht unter https://bunomito-cloud.github.io/chargecompare/, Safari-Test vom Nutzer bestätigt | Abschnitt „Veröffentlichung“ |
 
 ## 10. Offene Punkte und bekannte Grenzen (ehrlich)
 
