@@ -22,9 +22,27 @@ Kontakt laut Seite: „contact the site owner via the address listed on the doma
 
 **Empfehlung:** Die Nutzung beim Betreiber anfragen (Kontakt über die Domain-Registrierung). Nur der Nutzer kann die Anfrage stellen. Fällt die Antwort negativ aus, wird der Schritt „Tesla-Fahrertarife aktualisieren“ in `.github/workflows/pages.yml` entfernt und `app/data/tesla/` gelöscht. Die App zeigt Tesla-Fahrertarife dann wieder als UNBEKANNT (oder eigene Erfassung) und funktioniert sonst unverändert. Kostenpflichtige Alternativen wurden nicht geprüft und nicht genutzt.
 
+## Praxistest auf dem iPhone (Nutzer, Safari, 12.12.2026)
+
+Vom Nutzer auf seinem iPhone in Safari mit der veröffentlichten Version 2.2 praktisch getestet und als **bestanden** bestätigt:
+
+| Funktion | Ergebnis |
+|---|---|
+| Standort- und PLZ-Suche | bestanden |
+| Internationale Standortsuche mit OCM-Schlüssel | bestanden |
+| AC-/DC-Auswahl | bestanden |
+| Kartendarstellung und Preiskennzeichnung | bestanden |
+| Kartenlegende | bestanden |
+| Versionsanzeige | bestanden |
+| Rücksprung zur Karte („↑ Zur Karte“) | bestanden |
+
+Laut Nutzer sind Bedienung und Suchgeschwindigkeit gut.
+
+**Nicht Teil des Praxistests**, nur in Chromium mit iPhone-13-Emulation geprüft (lokal und live): Streckenplanung mit Ladeplan und Ladepausen, Tesla-Fahrertarife je Uhrzeit, Zahlungsprofil, Update-Hinweis „Update bereit – tippen“, Datenerhalt nach Update/Neustart, Export/Sicherung, Rechercheworkflow, Home-Bildschirm-App.
+
 ## Verbleibende Einschränkungen
 
 1. **Kilowatt Index**: Ob die Nutzungserlaubnis die automatische Übernahme des ganzen Datensatzes deckt, ist offen (siehe oben).
-2. **Gerätetest**: 2.2 ist in Chromium mit iPhone-13-Emulation geprüft, auch gegen die Live-Seite. Ein Test auf dem echten iPhone in Safari und als Home-Bildschirm-App steht aus. Dort zuerst prüfen, ob neben dem Titel „v2.2“ steht.
+2. **Gerätetest**: Nur die im Abschnitt „Praxistest auf dem iPhone“ genannten Funktionen hat der Nutzer bestätigt. Alles andere ist nur in der iPhone-Emulation geprüft.
 3. **Ankunftszeit**: Die Ladedauer ist eine Schätzung (mittlere Ladeleistung). Echte Ladekurven, Pausen außerhalb der Ladestopps und Verkehr sind nicht berücksichtigt.
 4. Die übrigen Einschränkungen aus `ABNAHME-2.1.md` bleiben bestehen: Nicht-Tesla-Preise in AT/IT, Zahlungsart je Säule, Öffnungszeiten, Maut nur manuell.

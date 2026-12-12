@@ -50,3 +50,14 @@ Die Action `.github/workflows/pages.yml` testet, baut die NL-Daten und veröffen
 
 Lizenzen: App-Code frei nutzbar. Daten: Mobilithek-Angebote CC0/CC-BY (Namensnennung in der App), NDW Open Data,
 Open Charge Map CC BY 4.0, Karte © OpenStreetMap-Mitwirkende (ODbL). Leaflet BSD-2.
+
+## Mögliche Weiterentwicklung (offen)
+
+Grundsatz: Preise sollen automatisch kommen. Manuelle Preisrecherche und Preiseingabe durch den Nutzer sollen nicht der Standardweg sein.
+
+1. **Automatische Fremdanbieterpreise in Österreich und Norditalien verbessern.** Bozen und Innsbruck haben heute fast nur Tesla-Fahrertarife.
+2. **E-Control-Schnittstelle (Österreich)** als weitere Datenquelle anbinden. Sie ist kostenlos, braucht aber eine Registrierung des Nutzers unter admin.ladestellen.at. Der Schlüssel darf nicht veröffentlicht werden, deshalb gehört er als Secret in die GitHub Action.
+3. **Veröffentlichte Betreibertarife** automatisch übernehmen, wenn ihr Geltungsbereich belegt ist (z. B. Preislisten mit Gültigkeit „alle Ladepunkte in AT/IT“).
+4. **Nutzungsrechte der Tesla-Preisquelle (Kilowatt Index)** abschließend klären, siehe `ABNAHME-2.2.md`. Bei negativer Antwort den Workflow-Schritt entfernen und `app/data/tesla/` löschen.
+5. **OCM-Schlüssel bei Versionsupdates** beobachten. Er liegt in localStorage und hat das Update 2.1 → 2.2 im Test überstanden. iOS kann den Speicher von Web-Apps aber nach längerer Nichtnutzung löschen. Bei Verlust den Schlüssel neu eintragen.
+
