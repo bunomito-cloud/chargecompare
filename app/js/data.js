@@ -209,7 +209,7 @@ function researchMatches(e, st, groups) {
   if (e.country && e.country !== '*' && !st.cc) return false;
   let re; try { re = new RegExp(e.match || e.operator, 'i'); } catch { return false; }
   if (!re.test(st.op) && !re.test(st.name)) return false;
-  return groups.some(g => (!e.current || e.current === '*' || g.cur === e.current) && (!e.minKw || (g.kw || 0) >= e.minKw));
+  return groups.some(g => (!e.current || e.current === '*' || g.cur === e.current) && (!e.minKw || (g.kw || 0) >= e.minKw) && (!e.maxKw || (g.kw || 0) <= e.maxKw));
 }
 
 function researchOffer(e, now, fxRates, date) {
