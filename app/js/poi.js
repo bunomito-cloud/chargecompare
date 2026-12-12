@@ -21,12 +21,15 @@ const ART = {
   supermarket: 'Supermarkt', convenience: 'Lebensmittel/Späti', kiosk: 'Kiosk', department_store: 'Kaufhaus', mall: 'Einkaufszentrum',
   chemist: 'Drogerie', variety_store: 'Sonderpostenmarkt', fuel: 'Tankstelle (Shop)',
   park: 'Park', picnic_site: 'Picknickplatz', village_green: 'Grünfläche', recreation_ground: 'Freizeitgelände',
-  'multi-storey': 'Parkhaus', underground: 'Tiefgarage',
+  'multi-storey': 'Parkhaus', underground: 'Tiefgarage', services: 'Raststätte', rest_area: 'Rastplatz mit Toilette',
 };
+const IN = { fuel: 'Tankstelle', restaurant: 'Restaurant', cafe: 'Café', fast_food: 'Imbiss', mall: 'Einkaufszentrum', supermarket: 'Supermarkt', department_store: 'Kaufhaus',
+  parking: 'Parkplatz', hotel: 'Hotel', attraction: 'Sehenswürdigkeit', townhall: 'Rathaus', library: 'Bibliothek', museum: 'Museum', place_of_worship: 'Kirche', bar: 'Bar', pub: 'Kneipe', train_station: 'Bahnhof', shelter: 'Unterstand' };
 export function artName(r) {
   if (ART[r[1]]) return ART[r[1]];
   if (r[1].startsWith('shelter')) return { public_transport: 'Wartehäuschen', picnic_shelter: 'Schutzhütte (Picknick)', weather_shelter: 'Wetterschutzhütte' }[r[1].split(':')[1]] || 'Unterstand';
   if (r[1].startsWith('cs:')) return 'Ladeplatz überdacht';
+  if (r[1].startsWith('in:')) { const v = r[1].split('=')[1] || ''; return 'Toilette in ' + (IN[v] || v.replace(/_/g, ' ') || 'Einrichtung'); }
   return r[1];
 }
 
@@ -128,7 +131,7 @@ export function comfortOf(st, recs, radiusM, date) {
     const key = x.id || `${r[0]}${r[2]},${r[3]}`; if (seen.has(key)) continue; seen.add(key);
     const d = x.p ? distToPoly(st, x.p) : haversine(st, { lat: r[2], lon: r[3] }) * 1000;
     if (d > radiusM) continue;
-    items.push({ kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), x, state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date) });
+    items.push({ kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date) });
   }
   items.sort((a, b) => a.d - b.d);
   const has = {};
@@ -154,7 +157,7 @@ export function comfortScore(cf) {
   return s;
 }
 export function toiletText(i) {
-  if (i.kat === 't') {
+  if (i.kat === 't' && i.x.wc !== 'yes') {
     const a = { yes: 'öffentlich', public: 'öffentlich', customers: 'nur für Kunden', permissive: 'geduldet', destination: 'für Besucher' }[i.x.a] || (i.x.a ? i.x.a : 'Zugang unbekannt');
     const f = i.x.f === 'no' ? 'kostenlos' : i.x.f === 'yes' ? 'gebührenpflichtig' + (i.x.p ? ` (${i.x.p})` : '') : 'Gebühr unbekannt';
     const w = i.x.w === 'yes' ? ' · rollstuhlgerecht' : i.x.w === 'limited' ? ' · eingeschränkt rollstuhlgerecht' : i.x.w === 'no' ? ' · nicht rollstuhlgerecht' : '';

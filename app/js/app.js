@@ -24,6 +24,7 @@ const map = L.map('map', { zoomControl: true, attributionControl: true }).setVie
 const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
 tiles.on('loading', () => { app.tilesReady = false; }); tiles.on('load', () => { app.tilesReady = true; });
 const layer = L.layerGroup().addTo(map);
+const cfLayer = L.layerGroup().addTo(map); // Infrastruktur der geöffneten Station, einzeln (2.4)
 // Cluster gegen Überlagerung; Cluster-Symbol zeigt Anzahl und günstigsten aktuellen Preis
 const cluster = L.markerClusterGroup({ maxClusterRadius: 38, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
   iconCreateFunction: cl => { const ps = cl.getAllChildMarkers().map(m => m.options.price).filter(v => v != null); const min = ps.length ? Math.min(...ps) : null;
@@ -384,6 +385,18 @@ function cfIcons(c, res) {
   const k = [toiletAny(cf) && 't', cf.has.c?.length && 'c', cf.has.r?.length && 'r', cf.has.s?.length && 's', cf.has.g?.length && 'g', (cf.has.d?.length || cf.covered) && 'd'].filter(Boolean);
   return k.length ? `<span class="cfi" title="${esc(k.map(x => CATS[x].name).join(', '))} im Umkreis ${S.comfortM} m">${k.map(x => CATS[x].sym).join('')}</span>` : `<span class="cfi small" title="keine OSM-Einträge im Umkreis">–</span>`;
 }
+// Einrichtungen der geöffneten Station einzeln auf der Karte (Name, Art, Entfernung, Öffnungszustand im Tooltip)
+function showCfOnMap(c, res) {
+  cfLayer.clearLayers();
+  const cf = cfOf(c, res); if (!cf || cf.nodata) return;
+  L.circle([c.st.lat, c.st.lon], { radius: S.comfortM, color: '#b07800', weight: 1, dashArray: '4 4', fillOpacity: 0, interactive: false }).addTo(cfLayer);
+  for (const i of cf.items.slice(0, 60)) {
+    const ll = [i.lat, i.lon]; // Flächen (Park, Parkhaus): Mittelpunkt
+    const tip = `${CATS[i.kat].sym} ${esc(i.name || 'ohne Namen')} · ${esc(i.art)} · ${i.d} m${i.state ? ' · ' + esc(i.state.text) : ''}${i.kat === 't' || i.x.wc === 'yes' ? ' · ' + esc(toiletText(i)) : ''}`;
+    L.marker(ll, { icon: L.divIcon({ className: '', html: `<div class="cfm" title="${esc(i.name || i.art)}">${CATS[i.kat].sym}</div>`, iconSize: null }), zIndexOffset: -500, keyboard: false })
+      .bindTooltip(tip, { direction: 'top' }).addTo(cfLayer);
+  }
+}
 function cfFact(c, res) {
   const cf = cfOf(c, res);
   if (!cf) return cfErr ? 'unbekannt (Daten nicht ladbar)' : 'wird geladen …';
@@ -505,6 +518,7 @@ function renderAll(res) {
 }
 
 function renderMap(res) {
+  cfLayer.clearLayers();
   layer.clearLayers(); cluster.clearLayers(); markers.clear();
   const recIds = new Map(res.recs.map((r, i) => [r.c.st.id, i + 1]));
   const bounds = [];
@@ -528,7 +542,7 @@ function renderMap(res) {
     const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${sb}</div>` : `<div class="pmdot">${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op, price: o ? price : null, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: 360 });
-    m.on('popupopen', () => { if (!cfOf(c, res)) ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
+    m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
     m.on('click', () => select(c.st.id, false));
     (n ? layer : cluster).addLayer(m); // Empfehlungen nie im Cluster verstecken
     markers.set(c.st.id, m);
