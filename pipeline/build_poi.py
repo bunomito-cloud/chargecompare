@@ -188,6 +188,8 @@ Lizenz: Open Database License (ODbL) 1.0 – https://opendatacommons.org/license
 Quelle der Rohdaten: Geofabrik-Länderauszüge (https://download.geofabrik.de/), Stand siehe meta.json.
 Verarbeitung: pipeline/build_poi.py im Repository (Filter auf Toiletten, Gastronomie, Einkauf,
 Grünflächen, Wetterschutz; Koordinaten auf 5 Nachkommastellen gerundet, Flächen vereinfacht).
+Ordner cs/: Ladestationen (Position, Name, Betreiber, Kapazität, umgebende benannte Fläche) und
+benannte Betriebe mit Adresse für den Standortabgleich (pipeline/osm_sites.py).
 Diese Datenbank steht unter derselben Lizenz (ODbL) zur Weiterverwendung zur Verfügung.
 Die Lizenz der App selbst (siehe LICENSE im Repository) gilt nicht für diese Daten.
 """
