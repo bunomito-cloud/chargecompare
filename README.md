@@ -62,3 +62,11 @@ Grundsatz: Preise sollen automatisch kommen. Manuelle Preisrecherche und Preisei
 5. **OCM-Schlüssel bei Versionsupdates** beobachten. Er liegt in localStorage und hat das Update 2.1 → 2.2 im Test überstanden. iOS kann den Speicher von Web-Apps aber nach längerer Nichtnutzung löschen. Bei Verlust den Schlüssel neu eintragen.
 
 6. **Live-Belegung für Deutschland** über Mobilithek-Abonnements der dynamischen AFIR-Datenangebote (je Betreiber, kostenlos, aber mit Registrierung und Vertragsannahme durch den Nutzer). Erst nach Freigabe; Zugangsdaten nur als GitHub-Secret.
+
+## Sicherheit, Lizenz und Betrieb
+
+- `SICHERHEIT.md`: Prüfergebnis, Konzept privates Entwicklungsrepository/öffentliche Bereitstellung, Sicherung und Wiederherstellung.
+- `OCM-SCHLUESSEL.md`: Speicherung des Schlüssels und Machbarkeit eines zentralen OCM-Zugangs.
+- `STATUS-2.4.md`: Mobilithek-Belegung (Freigabe ausstehend), vorbereitete Architektur.
+- `LICENSE` (alle Rechte vorbehalten) und `THIRD-PARTY-NOTICES.md` (Fremdlizenzen, Datenrechte).
+- Tests: `node --test tests/core.test.mjs`, E2E-Läufe `tests/acceptance*.mjs`, `tests/storage.mjs` (Speicherung), `tests/resilience.mjs` (Netz- und Quellenausfälle); gegen die Live-Seite mit `CC_URL=https://bunomito-cloud.github.io/chargecompare/`.
