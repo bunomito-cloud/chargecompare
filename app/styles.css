@@ -93,3 +93,12 @@ label.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14
 .av.free{background:#e3f3e8;color:#1e7a3c}.av.part{background:var(--amberbg);color:var(--amber)}.av.full{background:#fbe6e1;color:#b3361f}.av.down{background:#14161a;color:#fff}.av.unk{border:1px dashed var(--grey);color:var(--grey)}
 .facts .stat{grid-column:1/-1}
 .facts div span.av{display:inline-block;color:inherit;font-size:11px}.facts div span.av.free{color:#1e7a3c}.facts div span.av.part{color:var(--amber)}.facts div span.av.full{color:#b3361f}.facts div span.av.down{color:#fff}.facts div span.av.unk{color:var(--grey)}
+
+/* 2.4 Infrastruktur & Ladekomfort */
+.cfreq{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;margin:4px 0 6px}.cfreq .small{flex-basis:100%}
+.cfi{font-size:13px;letter-spacing:1px;white-space:nowrap}
+.st .cfi{margin-left:4px}
+.facts .cf{grid-column:1/-1}
+.cfl{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px}.cfl li{padding:5px 0;border-bottom:1px solid var(--line)}
+.cfl .o{color:#1e7a3c;font-weight:600}.cfl .x{color:#b3361f;font-weight:600}.cfl .u{color:var(--mute)}
+.pop .cfl li{padding:2px 0;border:0}
