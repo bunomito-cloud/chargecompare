@@ -1,10 +1,13 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
+import { groupSites, ocmDuplicate, attachOSM } from './sites.js';
+import { loadTiles as loadPoiTiles } from './poi.js';
 import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
   ndw: { name: 'NDW Open Data (NL)', url: './data/nl', info: 'https://opendata.ndw.nu/' },
   ocm: { name: 'Open Charge Map', url: 'https://api.openchargemap.io/v3/poi', info: 'https://openchargemap.org' },
+  osmcs: { name: 'OpenStreetMap-Standortabgleich', info: 'https://www.openstreetmap.org/copyright' },
   kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: './data/tesla/sites.json', info: 'https://kilowattindex.com/about/' },
 };
 
@@ -172,7 +175,7 @@ function kwiOffer(x, which, date, now, fxRates) {
 const CUR = { 10: 'ac', 20: 'ac', 30: 'dc' };
 const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs1' };
 
-function normTile(s, src) {
+export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
   return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: 'ndw', at: s._stAt, dc: s.st.dc, ac: s.st.ac, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
@@ -181,9 +184,10 @@ export function normOCM(p) {
   const a = p.AddressInfo || {};
   const groups = (p.Connections || []).map(c => { const conn = OCM_CONN[c.ConnectionTypeID] || 'other'; const cur = ['ccs', 'chademo', 'ccs1'].includes(conn) ? 'dc' : CUR[c.CurrentTypeID] || (c.PowerKW > 43 ? 'dc' : 'ac'); return { n: c.Quantity || 1, cur, kw: c.PowerKW || null, conn: [conn], r: [] }; });
   const op = p.OperatorInfo?.Title && !/unknown/i.test(p.OperatorInfo.Title) ? p.OperatorInfo.Title : (a.Title || '');
+  const nconn = groups.reduce((s, g) => s + (g.n || 0), 0), npoints = p.NumberOfPoints > 0 ? p.NumberOfPoints : null;
   return {
     id: `ocm:${p.ID}`, src: 'ocm', op, name: a.Title || op, addr: [a.AddressLine1, [a.Postcode, a.Town].filter(Boolean).join(' ')].filter(Boolean).join(', '),
-    lat: a.Latitude, lon: a.Longitude, cc: a.Country?.ISOCode || '', groups, rates: [], extra: [], oh: null,
+    lat: a.Latitude, lon: a.Longitude, cc: a.Country?.ISOCode || '', groups, nconn, npoints, rates: [], extra: [], oh: null,
     usageCost: p.UsageCost || null, usage: p.UsageType?.Title || null, access: p.UsageType?.Title ? `${p.UsageType.Title} (Community-Angabe OCM)` : 'Zugang nicht angegeben', verified: p.DateLastVerified || p.DateLastStatusUpdate || null,
     operational: ![150, 200, 210].includes(p.StatusTypeID ?? p.StatusType?.ID), // geplant/entfernt: keine Ladestation
     status: { src: 'ocm', code: p.StatusTypeID ?? p.StatusType?.ID ?? 0, at: p.DateLastStatusUpdate || null }, isTesla: /tesla/i.test(op), ocmUrl: `https://map.openchargemap.io/?id=${p.ID}`,
@@ -227,6 +231,8 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);
   const sources = [];
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
+  // OSM-Ladestationen für den Standortabgleich (gleiche 0,25°-Kacheln); Ausfall = Abgleich nicht verfügbar, Stationen bleiben
+  const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.failed === 0, partial: r.failed > 0, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e }));
   const [de, nl, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
@@ -240,12 +246,13 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
   if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if ((oc.length || ocmKey) && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
-  const machine = [...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw'))];
-  // OCM nur, wo keine Maschinendaten-Station in 80 m liegt (keine Dubletten)
+  // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
+  const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw'))]);
+  // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
   const grid = new Map();
   const gk = (la, lo) => `${Math.round(la * 200)}_${Math.round(lo * 200)}`;
   for (const m of machine) { const k = gk(m.lat, m.lon); (grid.get(k) || grid.set(k, []).get(k)).push(m); }
-  const near = s => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`); if (l && l.some(m => haversine(m, s) < 0.08)) return true; } return false; };
+  const near = s => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`); if (l && ocmDuplicate(s, l)) return true; } return false; };
   // Ausfallsicherung: Fällt AFIR (DE) bzw. NDW (NL) aus, springen dort die OCM-Standorte ein (Preise dann nur, wo belegt)
   const skip = new Set([...(de.meta ? ['DE'] : []), ...(nl.meta ? ['NL'] : [])]);
   const ocmOnly = oc.filter(s => !skip.has(s.cc) && !near(s) && !/private/i.test(s.usage || ''));
@@ -260,6 +267,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     }
     sources.push({ name: SRC.kwi.name, ok: true, info: `${ts.sites.length} Supercharger mit Fahrertarif (${attached} zugeordnet), Stand ${new Date(ts.meta.generated).toLocaleString('de-DE')}`, generated: ts.meta.generated, url: SRC.kwi.info });
   }
+  const cs = await csP;
+  const os = attachOSM(all, cs.tiles, cs.ok);
+  sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}`, url: SRC.osmcs.info }
+    : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'Teile nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
 }
 
@@ -362,5 +373,7 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates }
   pool.sort((a, b) => prio(a) - prio(b) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
   const best = pool[0] || null;
   const kw = Math.max(0, ...groups.map(g => g.kw || 0));
-  return { all, best, groups, maxKw: kw, points: groups.reduce((s, g) => s + (g.n || 0), 0) };
+  let points = groups.reduce((s, g) => s + (g.n || 0), 0);
+  if (st.npoints && groups.length === st.groups.length) points = Math.min(points, st.npoints); // OCM: Anschlüsse ≠ gleichzeitig nutzbare Ladepunkte
+  return { all, best, groups, maxKw: kw, points };
 }

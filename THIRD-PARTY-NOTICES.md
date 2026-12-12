@@ -30,3 +30,10 @@
 | Quelle | Lizenz / Bedingungen |
 |---|---|
 | OpenStreetMap über Geofabrik-Länderauszüge (download.geofabrik.de: Deutschland, Österreich, Italien, Niederlande) | © OpenStreetMap-Mitwirkende, **ODbL 1.0**. Die aufbereiteten Kacheln (`data/poi/`, nur in der Veröffentlichung, nicht im Repository) sind eine abgeleitete Datenbank und stehen ihrerseits unter ODbL, siehe `data/poi/LICENSE.txt`. Namensnennung in der App unter „Quellen & Datenstand“. Abruf wöchentlich, ein Download je Land, ohne Registrierung. Erzeugt von `pipeline/build_poi.py`; die App-Lizenz (`LICENSE`) gilt nicht für diese Daten. |
+
+## Standort- und Ladepunktabgleich (ab 2.5)
+
+| Quelle | Lizenz / Bedingungen |
+|---|---|
+| OpenStreetMap über Geofabrik-Länderauszüge (wie oben) – Ladestationen (`amenity=charging_station`), benannte Flächen (Parkplätze, Märkte, Hotels, Tankstellen …) und benannte Betriebe mit Adresse | © OpenStreetMap-Mitwirkende, **ODbL 1.0**. Abgeleitete Datenbank `data/poi/cs/` (nur in der Veröffentlichung), gleicher Lizenzhinweis `data/poi/LICENSE.txt`, gleiche wöchentliche Aufbereitung (`pipeline/osm_sites.py`). Namensnennung in der App unter „Quellen & Datenstand“ („OpenStreetMap-Standortabgleich“). |
+

@@ -73,3 +73,10 @@ Hinweis: iOS kann den Speicher von Web-Apps löschen, die lange (Wochen) nicht g
 
 ## Kurzer Geräte-Check nach der Installation
 Bamberg suchen → Karte mit Preisen, Empfehlungen sichtbar? „Apple Karten“ öffnet die Navigation? App schließen, neu öffnen → letzter Ort und Einstellungen noch da?
+
+## Standortname, Ladepunkte und Navigationsziel (ab 2.5)
+
+- Titel „Standort – Betreiber“ (z. B. „E-Center Schätz – GETEC mobility solutions“), wenn der Standort belegt ist (gleiche Adresse oder OSM-Ladestation des Betreibers auf der Fläche); sonst nur der Betreiber.
+- „Navigationsziel“ in jeder Empfehlung: bestätigt / korrigiert auf OSM-Ladeposition / Adresse bestätigt / möglicherweise ungenau / nicht unabhängig bestätigt. Apple Karten und Google Maps erhalten genau diese Koordinate.
+- „Datenabgleich der Quellen“ (aufklappbar): Standort, Betreiber, Position, Ladepunkte mit ✓ / ⚠ / ?. Nichts muss aktiviert oder gepflegt werden.
+
