@@ -32,3 +32,5 @@
 4. **Zahlungswege**: AFIR meldet die Zahlungsart je Säule nicht. Ad-hoc-Zahlung (Karte/QR) bleibt ein HINWEIS. Am Supercharger zahlt der Tesla automatisch über das Tesla-Konto.
 5. **Abhängigkeit von Drittdiensten**: Ladekrone (AFIR-Aufbereitung), Kilowatt Index, OSRM-Demo-Server, Nominatim, Open Charge Map. Bei Ausfall zeigt die App einen Quellenfehler und arbeitet mit den übrigen Quellen weiter.
 6. **Gerätetest**: Den Safari-Test auf dem iPhone hat der Nutzer für 2.0 bestätigt. 2.1 ist in Chromium mit iPhone-Emulation geprüft.
+7. **Live-Abnahme**: Der erste Lauf gegen GitHub Pages brach beim Ausfalltest mit einem Zeitlimit ab, wohl wegen einer langsamen Drittquelle. Der Einzeltest und der vollständige zweite Lauf bestanden ohne Fehler (Ergebnisse oben).
+8. **Datenaktualisierung**: Täglich um 04:17 UTC über GitHub Actions. Tesla-Tarife werden nur bei geänderten Stationsseiten neu geladen. Schlägt der Abruf fehl, bleibt der vorherige veröffentlichte Stand.
