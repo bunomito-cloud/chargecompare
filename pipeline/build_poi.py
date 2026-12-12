@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Infrastruktur rund um Ladestationen aus OpenStreetMap (Geofabrik-Länderauszüge).
+
+Lädt je Land den aktuellen Geofabrik-Auszug (*.osm.pbf), filtert mit osmium-tool nur die
+benötigten Kategorien und schreibt kompakte Kacheln (0,1° × 0,1°) für die App:
+  t Toilette · c Café/Bäckerei · r Restaurant/Imbiss · s Einkauf · g Grünfläche · d Dach/Wetterschutz
+
+Ausgabe:  OUT/meta.json, OUT/t/<y>_<x>.json, OUT/LICENSE.txt
+Datensatz: [kat, art, lat, lon, name, öffnungszeiten, extra?]  (extra nur wenn vorhanden)
+Lizenz der Ausgabe: ODbL 1.0 (abgeleitete Datenbank aus OpenStreetMap), getrennt von allen anderen App-Daten.
+
+Keine Live-Abfrageserver (Overpass/Nominatim) – nur die frei herunterladbaren Geofabrik-Dateien,
+ein Abruf pro Land und Lauf (wöchentlich), ohne Registrierung.
+"""
+import argparse, json, math, os, subprocess, sys, time, urllib.request
+from collections import defaultdict
+from datetime import datetime, timezone
+
+GEOFABRIK = 'https://download.geofabrik.de/europe/{c}-latest.osm.pbf'
+UA = 'ChargeCompare-pipeline/1.0 (weekly; +https://github.com/bunomito-cloud/chargecompare)'
+DEG = 0.1
+
+FILTER = [
+    'nwr/amenity=toilets,cafe,ice_cream,restaurant,fast_food,biergarten,food_court,shelter,fuel',
+    'nwr/shop=bakery,pastry,supermarket,convenience,kiosk,department_store,mall,chemist,variety_store',
+    'nwr/leisure=park,picnic_site',
+    'nwr/landuse=village_green,recreation_ground',
+    'wr/parking=multi-storey,underground',
+    'nwr/amenity=charging_station',
+]
+CLOSED = {'private', 'no'}
+
+
+def classify(t):
+    """-> (kat, art) oder None"""
+    a, s, l, lu = t.get('amenity'), t.get('shop'), t.get('leisure'), t.get('landuse')
+    if a == 'toilets': return 't', 'wc'
+    if a in ('cafe', 'ice_cream'): return 'c', a
+    if s in ('bakery', 'pastry'): return 'c', s
+    if a in ('restaurant', 'fast_food', 'biergarten', 'food_court'): return 'r', a
+    if s in ('supermarket', 'convenience', 'kiosk', 'department_store', 'mall', 'chemist', 'variety_store'): return 's', s
+    if a == 'fuel': return 's', 'fuel'
+    if l in ('park', 'picnic_site'): return 'g', l
+    if lu in ('village_green', 'recreation_ground'): return 'g', lu
+    if a == 'shelter': return 'd', 'shelter:' + (t.get('shelter_type') or '')
+    if a == 'parking' and t.get('parking') in ('multi-storey', 'underground'): return 'd', t['parking']
+    if a == 'charging_station' and t.get('covered') in ('yes', 'roof', 'partial'): return 'd', 'cs:' + t['covered']
+    return None
+
+
+def extra(t, kat):
+    x = {}
+    if kat == 't':
+        for k, short in (('access', 'a'), ('fee', 'f'), ('charge', 'p'), ('wheelchair', 'w'), ('changing_table', 'b'), ('unisex', 'u')):
+            if t.get(k): x[short] = t[k][:40]
+    elif t.get('toilets') in ('yes', 'no'):
+        x['wc'] = t['toilets']
+        for k, short in (('toilets:access', 'wa'), ('toilets:fee', 'wf'), ('toilets:wheelchair', 'ww')):
+            if t.get(k): x[short] = t[k][:40]
+    if kat in ('c', 'r') and t.get('outdoor_seating'): x['o'] = t['outdoor_seating'][:10]
+    if kat == 'd' and t.get('access'): x['a'] = t['access'][:20]
+    if t.get('fee') and kat in ('g', 'd'): x['f'] = t['fee'][:20]
+    return x
+
+
+def ring_of(geom):
+    if geom['type'] == 'Polygon': return geom['coordinates'][0]
+    if geom['type'] == 'MultiPolygon': return max((p[0] for p in geom['coordinates']), key=len)
+    return None
+
+
+def centroid(ring):
+    a = cx = cy = 0.0
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:]):
+        f = x0 * y1 - x1 * y0; a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f
+    if abs(a) < 1e-14:
+        return sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
+    return cx / (3 * a), cy / (3 * a)
+
+
+def thin(ring, n=24):
+    if len(ring) <= n: pts = ring
+    else:
+        step = (len(ring) - 1) / (n - 1)
+        pts = [ring[round(i * step)] for i in range(n)]
+    out = []
+    for lon, lat in pts: out += [round(lat, 5), round(lon, 5)]
+    return out
+
+
+def tile(lat, lon): return f'{math.floor(lat / DEG)}_{math.floor(lon / DEG)}'
+
+
+def download(c, dst):
+    url = GEOFABRIK.format(c=c)
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA})
+            with urllib.request.urlopen(req, timeout=120) as r, open(dst, 'wb') as f:
+                while True:
+                    b = r.read(1 << 22)
+                    if not b: break
+                    f.write(b)
+            return
+        except Exception as e:
+            print(f'  Download {c} Versuch {attempt + 1} fehlgeschlagen: {e}', file=sys.stderr)
+            time.sleep(30 * (attempt + 1))
+    raise RuntimeError(f'Download {c} fehlgeschlagen')
+
+
+def osm_timestamp(pbf):
+    r = subprocess.run(['osmium', 'fileinfo', '-g', 'header.option.osmosis_replication_timestamp', pbf], capture_output=True, text=True)
+    return r.stdout.strip() or None
+
+
+def process(pbf, tiles, stats, cc):
+    flt = pbf + '.flt.pbf'
+    subprocess.run(['osmium', 'tags-filter', '--overwrite', '-o', flt, pbf, *FILTER], check=True)
+    p = subprocess.Popen(['osmium', 'export', '-f', 'geojsonseq', '-x', 'print_record_separator=false',
+                          '--geometry-types=point,polygon', '-a', 'type,id', flt], stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
+    for line in p.stdout:
+        f = json.loads(line)
+        t = f['properties']
+        k = classify(t)
+        if not k: continue
+        kat, art = k
+        if t.get('access') in CLOSED: stats['closed'] += 1; continue
+        g = f['geometry']; poly = None
+        if g['type'] == 'Point': lon, lat = g['coordinates']
+        else:
+            ring = ring_of(g)
+            if not ring: continue
+            lon, lat = centroid(ring)
+            if kat in ('g', 'd'): poly = ring
+        name = (t.get('name') or t.get('brand') or '')[:60]
+        oh = (t.get('opening_hours') or '')[:160]
+        rec = [kat, art, round(lat, 5), round(lon, 5), name, oh]
+        x = extra(t, kat)
+        if poly:
+            x['id'] = f"{t.get('@type', '?')[0]}{t.get('@id', '')}"
+            x['p'] = thin(poly)
+        if x: rec.append(x)
+        keys = {tile(lat, lon)}
+        if poly:
+            la = [q[1] for q in poly]; lo = [q[0] for q in poly]
+            ts = {f'{y}_{x2}' for y in range(math.floor(min(la) / DEG), math.floor(max(la) / DEG) + 1)
+                  for x2 in range(math.floor(min(lo) / DEG), math.floor(max(lo) / DEG) + 1)}
+            if len(ts) <= 30: keys |= ts
+        for key in keys: tiles[key].append(rec)
+        stats[kat] += 1; stats['oh_' + kat] += bool(oh); stats['name_' + kat] += bool(name)
+        if kat == 't': stats['t_access'] += bool(t.get('access')); stats['t_fee'] += bool(t.get('fee'))
+        stats['cc_' + cc] += 1
+    if p.wait() != 0: raise RuntimeError('osmium export fehlgeschlagen')
+    os.remove(flt)
+
+
+LICENSE = """Diese Daten (Ordner data/poi) sind eine abgeleitete Datenbank aus OpenStreetMap.
+© OpenStreetMap-Mitwirkende – https://www.openstreetmap.org/copyright
+Lizenz: Open Database License (ODbL) 1.0 – https://opendatacommons.org/licenses/odbl/1-0/
+Quelle der Rohdaten: Geofabrik-Länderauszüge (https://download.geofabrik.de/), Stand siehe meta.json.
+Verarbeitung: pipeline/build_poi.py im Repository (Filter auf Toiletten, Gastronomie, Einkauf,
+Grünflächen, Wetterschutz; Koordinaten auf 5 Nachkommastellen gerundet, Flächen vereinfacht).
+Diese Datenbank steht unter derselben Lizenz (ODbL) zur Weiterverwendung zur Verfügung.
+Die Lizenz der App selbst (siehe LICENSE im Repository) gilt nicht für diese Daten.
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--countries', default='germany,austria,italy,netherlands')
+    ap.add_argument('--work', default='/tmp/osm')
+    ap.add_argument('--out', default='app/data/poi')
+    ap.add_argument('--pbf', help='lokale Datei statt Download (Tests); Format land=pfad[,land=pfad]')
+    a = ap.parse_args()
+    os.makedirs(a.work, exist_ok=True)
+    local = dict(x.split('=', 1) for x in a.pbf.split(',')) if a.pbf else {}
+    tiles, stats, sources = defaultdict(list), defaultdict(int), {}
+    for c in a.countries.split(','):
+        t0 = time.time()
+        pbf = local.get(c) or os.path.join(a.work, c + '.osm.pbf')
+        if c not in local:
+            print(f'{c}: Download …', flush=True); download(c, pbf)
+        size = os.path.getsize(pbf)
+        ts = osm_timestamp(pbf)
+        process(pbf, tiles, stats, c)
+        if c not in local: os.remove(pbf)
+        sources[c] = {'url': GEOFABRIK.format(c=c), 'osm_timestamp': ts, 'bytes': size, 'seconds': round(time.time() - t0)}
+        print(f'{c}: {size / 1e6:.0f} MB, Stand {ts}, {stats["cc_" + c]} Objekte, {time.time() - t0:.0f} s', flush=True)
+    os.makedirs(os.path.join(a.out, 't'), exist_ok=True)
+    total = 0
+    for k, recs in tiles.items():
+        recs.sort(key=lambda r: (r[0], r[2], r[3]))
+        s = json.dumps(recs, ensure_ascii=False, separators=(',', ':'))
+        total += len(s.encode())
+        with open(os.path.join(a.out, 't', k + '.json'), 'w', encoding='utf-8') as f: f.write(s)
+    meta = {'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'deg': DEG, 'license': 'ODbL-1.0',
+            'attribution': '© OpenStreetMap-Mitwirkende (ODbL) · Auszüge: Geofabrik', 'sources': sources,
+            'tiles': sorted(tiles), 'stats': dict(stats), 'bytes': total}
+    with open(os.path.join(a.out, 'meta.json'), 'w', encoding='utf-8') as f: json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(a.out, 'LICENSE.txt'), 'w', encoding='utf-8') as f: f.write(LICENSE)
+    print(f'{len(tiles)} Kacheln, {total / 1e6:.1f} MB gesamt', flush=True)
+    print(json.dumps(dict(stats), sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()

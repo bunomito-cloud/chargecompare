@@ -1,0 +1,54 @@
+name: POI-Machbarkeitsprobe (Geofabrik)
+# Nur auf dem Probe-Branch: echter Abruf der Geofabrik-Auszüge, Messung von Laufzeit/Größe/Datenqualität.
+# Keine Veröffentlichung, kein Einfluss auf die App.
+on:
+  push:
+    branches: [infra-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: osmium-tool installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && osmium --version | head -1 && df -h / | tail -1 && nproc && free -g | head -2
+      - name: POI bauen (DE, AT, IT, NL)
+        run: |
+          /usr/bin/time -v python pipeline/build_poi.py --countries germany,austria,italy,netherlands --out probe/poi 2> time.log | tee build.log
+          grep -E "Maximum resident|Elapsed" time.log
+          echo "::notice title=Build::$(grep -E '^[a-z]+:' build.log | tr '\n' ' ')"
+          echo "::notice title=Gesamt::$(tail -2 build.log | head -1) · $(grep -E 'Maximum resident|Elapsed' time.log | tr -s ' ' | tr '\n' ' ')"
+          echo "::notice title=Stats::$(tail -1 build.log)"
+          du -sh probe/poi; ls probe/poi/t | wc -l
+          echo "::notice title=Größe::$(du -sh probe/poi | cut -f1) · $(ls probe/poi/t | wc -l) Kacheln · gzip $(tar czf - probe/poi | wc -c) Bytes · größte Kachel $(ls -S probe/poi/t | head -1) $(stat -c %s probe/poi/t/$(ls -S probe/poi/t | head -1))"
+      - name: Stichproben
+        run: |
+          python - <<'PY'
+          import json, math
+          def tiles(lat, lon):
+              return {f'{math.floor((lat+dy)/0.1)}_{math.floor((lon+dx)/0.1)}' for dy in (-0.01,0,0.01) for dx in (-0.015,0,0.015)}
+          def dist(a,b,c,d):
+              r=math.pi/180; h=math.sin((c-a)*r/2)**2+math.cos(a*r)*math.cos(c*r)*math.sin((d-b)*r/2)**2; return 2*6371008.8*math.asin(math.sqrt(h))
+          for name,lat,lon in [('Tesla Fuerth',49.49438,10.9943),('Bamberg Zentrum',49.8728,10.8565),('Schweinfurt',50.0446,10.2310),('Bozen',46.4983,11.3548),('Innsbruck',47.2692,11.4041),('Amsterdam',52.3730,4.8923)]:
+              seen=set(); rows=[]
+              for t in tiles(lat,lon):
+                  try: recs=json.load(open(f'probe/poi/t/{t}.json'))
+                  except FileNotFoundError: continue
+                  for r in recs:
+                      key=(r[0],r[2],r[3])
+                      if key in seen: continue
+                      seen.add(key); d=dist(lat,lon,r[2],r[3])
+                      if d<=500: rows.append((round(d),r))
+              rows.sort(key=lambda x:x[0])
+              cnt={k:sum(1 for _,r in rows if r[0]==k) for k in 'tcrsgd'}
+              wc=sum(1 for _,r in rows if r[0]!='t' and len(r)>6 and r[6].get('wc')=='yes')
+              oh=sum(1 for _,r in rows if r[5])
+              print(f"::notice title={name} 500m::{cnt} WC in POI: {wc} · mit Öffnungszeiten {oh}/{len(rows)}")
+              print(name, json.dumps([(d,r[:6]) for d,r in rows[:25]], ensure_ascii=False))
+          PY
+      - name: Daten für lokalen App-Test auf dem Probe-Branch ablegen
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe/poi && git commit -q -m "POI-Probe: Geofabrik-Auszüge DE/AT/IT/NL (ODbL)" && git push -q origin HEAD:infra-probe
