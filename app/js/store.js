@@ -17,7 +17,21 @@ export function loadSettings() {
   if ((s.v || 1) < 2) { if (s.car && s.car.reservePct === 15) s.car.reservePct = 20; s.v = 2; write(K.settings, s); }
   return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true };
 }
-export const saveSettings = s => write(K.settings, s);
+// Der OCM-Schlüssel wird nur über den Einstellungsdialog geändert (setKey). Jede andere Speicherung übernimmt den
+// gespeicherten Schlüssel – ein zweites, älteres App-Fenster kann ihn so nicht mehr mit seinem alten Stand löschen.
+export function saveSettings(s, { setKey = false } = {}) {
+  if (!setKey) s.ocmKey = read(K.settings, {}).ocmKey || ''; // gespeicherter Stand gewinnt immer
+  const ok = write(K.settings, s);
+  return ok && (!setKey || read(K.settings, {}).ocmKey === s.ocmKey);
+}
+// Speicherumgebung erkennen und verständlich beschreiben (iOS: Home-Bildschirm-App und Safari-Tab speichern getrennt).
+export async function storageInfo() {
+  const standalone = !!(navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches);
+  let persisted = null, writable = true;
+  try { localStorage.setItem('cc2.probe', '1'); localStorage.removeItem('cc2.probe'); } catch { writable = false; }
+  try { persisted = await navigator.storage?.persist?.() ?? null; } catch { }
+  return { standalone, persisted, writable };
+}
 
 export const loadResearch = () => read(K.research, []);
 export const saveResearch = list => write(K.research, list);

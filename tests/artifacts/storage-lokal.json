@@ -1,0 +1,17 @@
+{
+ "R": [
+  "OK Schlüssel gespeichert",
+  "OK zweites, älteres Fenster: Schlüssel bleibt nach Suche erhalten",
+  "OK zweites Fenster übernimmt den Schlüssel ohne Neuladen",
+  "OK zweites Fenster überschreibt geänderte Fahrzeugdaten nicht",
+  "OK nach Neuladen vorhanden",
+  "OK nach Browser-Neustart: Schlüssel, Kapazität 55 und die Eingaben der letzten Suche (Akku leer, Erlangen) erhalten (TESTKEY-123, 55, null)",
+  "OK nach Service-Worker-Update/Neuladen: Schlüssel erhalten",
+  "OK Speicherhinweis: „Gespeichert in Safari auf diesem Gerät. Achtung: Safari löscht Website-Daten nach 7 Tagen ohne Nutzung, im privaten Modus beim Schließen des Tabs. Die Home-Bildschirm-App ist davon nicht betroffen, hat aber einen eigenen Speicher – Schlüssel dort einmal eintragen.“",
+  "OK bewusst gelöschter Schlüssel wird von einem älteren Fenster nicht wiederhergestellt",
+  "OK Sicherung enthält den Schlüssel nicht",
+  "OK nicht beschreibbarer Speicher erkannt: „Einstellungen konnten nicht dauerhaft gespeichert werden (privater Safari-Modus oder Speic…“",
+  "OK Einstellungen zeigen „Speichern nicht möglich“"
+ ],
+ "fails": []
+}

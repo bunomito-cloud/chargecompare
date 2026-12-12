@@ -1,6 +1,6 @@
 import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
-import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC } from './store.js';
+import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
 export const VERSION = '2.3';
 const $ = s => document.querySelector(s);
@@ -261,7 +261,7 @@ function tollText(charge) {
 function renderVerdict(res) {
   const v = $('#verdict'); v.hidden = false; v.className = '';
   const bad = res.sources.filter(s => !s.ok);
-  if (!res.cands.length && bad.length) { v.className = 'warn'; v.innerHTML = `<b>Keine Stationen gefunden</b>${bad.map(s => esc(s.name) + ': ' + esc(s.info)).join(' · ')}${bad.some(s => /OCM-Schlüssel/.test(s.info)) ? ' – Außerhalb von Deutschland und den Niederlanden wird ein kostenloser Open-Charge-Map-Schlüssel benötigt (Einstellungen → Datenzugang).' : ''}`; return; }
+  if (!res.cands.length && bad.length) { v.className = 'warn'; v.innerHTML = `<b>Keine Stationen gefunden</b>${bad.map(s => esc(s.name) + ': ' + esc(s.info)).join(' · ')}${bad.some(s => /OCM-Schlüssel/.test(s.info)) ? ' – Außerhalb von Deutschland und den Niederlanden wird ein kostenloser Open-Charge-Map-Schlüssel benötigt (Einstellungen → Datenzugang).' + (S.ocmKey ? '' : ' War er schon eingetragen? Häufige Ursachen: Home-Bildschirm-App und Safari-Tab speichern getrennt; Safari löscht Website-Daten nach 7 Tagen ohne Nutzung bzw. im privaten Modus beim Schließen.') : ''}`; return; }
   const t = res.trip;
   const pct = x => `${Math.round(x)} %`;
   if (res.mode === 'route') {
@@ -509,6 +509,9 @@ $('#btnSettings').onclick = () => {
   $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
   $('#sPay').innerHTML = PAYS.map(([k, l]) => `<label><input type="checkbox" data-pay="${k}" ${S.profile[k] ? 'checked' : ''}>${l}</label>`).join('');
+  storageInfo().then(i => { $('#sStore').innerHTML = !i.writable ? '<b>Speichern nicht möglich</b> – vermutlich privater Safari-Modus. Schlüssel und Einstellungen gelten nur bis zum Schließen des Tabs.'
+    : i.standalone ? `Gespeichert in dieser Home-Bildschirm-App${i.persisted ? ' (dauerhafter Speicher gewährt)' : ''}. Safari-Tabs haben einen eigenen, getrennten Speicher.`
+    : 'Gespeichert in Safari auf diesem Gerät. Achtung: Safari löscht Website-Daten nach 7 Tagen ohne Nutzung, im privaten Modus beim Schließen des Tabs. Die Home-Bildschirm-App ist davon nicht betroffen, hat aber einen eigenen Speicher – Schlüssel dort einmal eintragen.'; }).catch(() => { });
   $('#sHist').innerHTML = HISTORIC.map(h => `<li>${badge(STATUS.OLD)} ${esc(h.label)}: ${eur(h.energy)} €/kWh – ${esc(h.note)}</li>`).join('');
   $('#dlgSettings').showModal();
 };
@@ -519,10 +522,16 @@ $('#dlgSettings').addEventListener('close', () => {
   S.ocmKey = $('#sOcm').value.trim();
   S.fx = Object.fromEntries($('#sFx').value.split(/[;,\n]/).map(s => s.split('=').map(x => x.trim())).filter(([k, v]) => /^[A-Z]{3}$/i.test(k) && +v > 0).map(([k, v]) => [k.toUpperCase(), +v]));
   document.querySelectorAll('[data-pay]').forEach(i => { S.profile[i.dataset.pay] = i.checked; });
-  saveSettings(S); rerun();
+  if (!saveSettings(S, { setKey: true })) say('Einstellungen konnten nicht dauerhaft gespeichert werden (privater Safari-Modus oder Speicher voll). Sie gelten nur bis zum Schließen.', true);
+  else if (S.ocmKey) storageInfo().catch(() => { });
+  rerun();
 });
 $('#exportBtn').onclick = async () => { const t = exportAll(); $('#backup').value = t; try { await navigator.clipboard.writeText(t); } catch { } };
 $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = loadSettings(); fillForm(); renderResearch(); say('Sicherung eingespielt.'); } catch (e) { say(e.message, true); } };
+
+// Änderungen aus einem anderen Fenster übernehmen; nach Rückkehr aus dem Seiten-Cache neu lesen
+window.addEventListener('storage', e => { if (e.key === 'cc2.settings' || e.key === null) S = loadSettings(); });
+window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); });
 
 // ---------- Start ----------
 (async () => {
@@ -534,6 +543,7 @@ $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = load
   try { shipped = (await (await fetch('data/research/tariffs.json', { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
   renderResearch();
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
+  storageInfo().catch(() => { }); // dauerhaften Speicher anfragen (ohne Rückfrage an den Nutzer)
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // Updates zuverlässig laden: SW-Skript nie aus dem HTTP-Cache, bei jeder Rückkehr in die App auf neue Version prüfen.
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
