@@ -1,10 +1,10 @@
 {
  "R": [
-  "OK OSRM nicht erreichbar: 147 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise)] 147 Stationen · 142 mit aktuellem Preis · 5 Empfehlungen · berechnet 22:47",
+  "OK OSRM nicht erreichbar: 110 Stationen, Mehrwege als Schätzung (0 exakt), 4 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich] 110 Stationen · 105 mit aktuellem Preis · 4 Empfehlungen · berechnet 00:22",
   "OK Ortssuche nicht erreichbar: verständliche Meldung „nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)“",
-  "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise)), 3 Stationen aus übrigen Quellen",
-  "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (4; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise))",
-  "OK Wien wieder normal: 14 Stationen, 4 Empfehlungen",
+  "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich), 3 Stationen aus übrigen Quellen",
+  "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (4; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich)",
+  "OK Wien wieder normal: 14 Stationen, 2 Empfehlungen",
   "OK internationale Suche Madrid: 405 Stationen",
   "OK offline: App startet aus dem Cache, Einstellungen vorhanden",
   "OK offline: Suche meldet Fehler statt alter Daten („Keine Internetverbindung“)",
