@@ -53,8 +53,11 @@ jobs:
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: app/data/poi
-          key: poi-v1-${{ steps.wk.outputs.w }}
-          restore-keys: poi-v1-
+          # v2: zusätzlich OSM-Ladestationen mit Standortkontext (cs/); Rückfall auf v1, falls der Neuaufbau scheitert
+          key: poi-v2-${{ steps.wk.outputs.w }}
+          restore-keys: |
+            poi-v2-
+            poi-v1-
       - name: Infrastruktur (OpenStreetMap via Geofabrik, ODbL) – wöchentlich neu aufbereiten
         id: poibuild
         # Einmal pro Kalenderwoche (Tageslauf oder Push); stündliche Läufe nutzen nur den Cache.
@@ -72,7 +75,7 @@ jobs:
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: app/data/poi
-          key: poi-v1-${{ steps.wk.outputs.w }}
+          key: poi-v2-${{ steps.wk.outputs.w }}
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)
         run: |
           npx --yes esbuild@0.28.2 app/js/*.js --minify --outdir=app/js --allow-overwrite --format=esm --target=es2020 --legal-comments=none "--banner:js=/* ChargeCompare – alle Rechte vorbehalten, siehe LICENSE im Repository */"

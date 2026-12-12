@@ -4,20 +4,50 @@ Je OSM-Ladestation (amenity=charging_station): Position, Name, Betreiber/Marke/N
 Fahrzeuge laut OSM), DC-Hinweis, Zugang, Überdachung – und ein Standortname NUR, wenn die Ladestation innerhalb einer
 benannten Fläche liegt (Kundenparkplatz, Markt-/Tankstellen-/Hotelgelände, Raststätte, Einzelhandelsfläche).
 Bloße Nähe zu einem Geschäft ergibt keinen Standortnamen.
-Ausgabe: Kacheln 0,25° (wie die Ladedaten) – [lat, lon, name, betreiber, kapazität, standort, standortart, extra]
+Ausgabe: Kacheln 0,25° (wie die Ladedaten) – {"c": [[lat, lon, name, betreiber, kapazität, standort, standortart, extra]],
+ "a": [[lat, lon, name, art, straße_norm, hausnr, plz]]} – a: benannte Betriebe mit Adresse für den Adressabgleich
+(Standortname nur bei identischer Straße + Hausnummer wie in der Ladepunktmeldung, nie wegen bloßer Nähe).
 """
 import math, re
 from collections import defaultdict
 
 SDEG = 0.25
-GENERIC_PARK = re.compile(r'^(p\s?\d*|parkplatz|parking|kundenparkplatz|parkdeck|tiefgarage|parkhaus|stellplätze?|besucherparkplatz)$', re.I)
+GENERIC_PARK = re.compile(r'^(p\s?\d*|(e-?|elektro(fahrzeug|auto)?-?|kunden-?|besucher-?|mitarbeiter-?|öffentlicher\s)?(parkplatz|parkplätze|parking|parkdeck|tiefgarage|parkhaus|stellplätze?|ladeparkplatz))$', re.I)
 GENERIC_CS = re.compile(r'^(e-?)?(lade(station|säule|punkt)|charging( station| point)?|elektrotankstelle|stromtankstelle|e-?tankstelle|wallbox)$', re.I)
 SITE_KIND = {
     'parking': 'Parkplatz', 'fuel': 'Tankstelle', 'hotel': 'Hotel', 'motel': 'Motel', 'services': 'Raststätte', 'rest_area': 'Rastplatz',
     'retail': 'Einkaufsgelände', 'car': 'Autohaus', 'supermarket': 'Supermarkt', 'mall': 'Einkaufszentrum', 'department_store': 'Kaufhaus',
     'doityourself': 'Baumarkt', 'furniture': 'Möbelhaus', 'restaurant': 'Restaurant', 'fast_food': 'Schnellrestaurant', 'cafe': 'Café',
 }
-SITE_FILTER = ['wr/amenity=parking', 'wr/shop', 'wr/tourism=hotel,motel', 'wr/landuse=retail', 'wr/building=retail,supermarket,commercial,hotel']
+SITE_FILTER = ['wr/amenity=parking', 'wr/shop', 'wr/tourism=hotel,motel', 'wr/landuse=retail', 'wr/building=retail,supermarket,commercial,hotel',
+               # Adressabgleich: Betriebe, an deren Adresse Ladepunkte typischerweise gemeldet werden
+               'n/shop=supermarket,mall,department_store,doityourself,hardware,furniture,car,garden_centre', 'n/tourism=hotel,motel']
+ADDR_SHOP = {'supermarket', 'mall', 'department_store', 'doityourself', 'hardware', 'furniture', 'car', 'garden_centre'}
+ADDR_RANK = {'Einkaufszentrum': 0, 'Parkplatz': 2, 'Restaurant': 2, 'Schnellrestaurant': 2}
+
+
+def street_norm(s):
+    """gleiche Regel wie app/js/sites.js streetNorm"""
+    s = (s or '').lower().replace('ß', 'ss').replace('strasse', 'str').replace('str.', 'str')
+    return re.sub(r'[^a-z0-9äöüàèéìòù]+', '', s)
+
+
+def hn_norm(s): return re.sub(r'\s+', '', (s or '').lower())
+
+
+def addr_candidate(t):
+    """benannter Betrieb mit vollständiger Adresse -> (name, art) oder None"""
+    if not (t.get('addr:street') and t.get('addr:housenumber')): return None
+    name = t.get('name') or t.get('brand')
+    if not name: return None
+    sh, a, tour, hw = t.get('shop'), t.get('amenity'), t.get('tourism'), t.get('highway')
+    if sh in ADDR_SHOP: return name, SITE_KIND.get(sh, 'Geschäft')
+    if a == 'fuel': return name, 'Tankstelle'
+    if a == 'parking' and t.get('name') and not GENERIC_PARK.match(t['name'].strip()): return t['name'], 'Parkplatz'
+    if tour in ('hotel', 'motel'): return name, SITE_KIND[tour]
+    if hw == 'services': return name, 'Raststätte'
+    if a in ('restaurant', 'fast_food') and (t.get('brand') or t.get('drive_through') == 'yes'): return name, SITE_KIND[a]
+    return None
 
 
 def stile(lat, lon): return f'{math.floor(lat / SDEG)}_{math.floor(lon / SDEG)}'
@@ -85,7 +115,13 @@ def ring_area(ring):
 class Sites:
     """sammelt Ladestationen und benannte Flächen eines Landes; ordnet am Ende per Enthaltensein zu"""
     def __init__(self):
-        self.cs, self.polys, self.grid = [], [], defaultdict(list)
+        self.cs, self.polys, self.grid, self.addrs = [], [], defaultdict(list), []
+
+    def add_addr(self, t, lon, lat):
+        c = addr_candidate(t)
+        if not c: return
+        rec = [round(lat, 5), round(lon, 5), c[0][:60], c[1], street_norm(t['addr:street'])[:60], hn_norm(t['addr:housenumber'])[:15], (t.get('addr:postcode') or '')[:8]]
+        self.addrs.append(rec)
 
     def add_cs(self, t, lon, lat): self.cs.append(cs_record(t, lon, lat))
 
@@ -115,4 +151,6 @@ class Sites:
             out[stile(s['lat'], s['lon'])].append(rec)
             stats['cs'] += 1; stats['cs_op'] += bool(s['op']); stats['cs_cap'] += s['cap'] is not None
             stats['cs_name'] += bool(s['name']); stats['cs_site'] += bool(site)
-        self.cs, self.polys, self.grid = [], [], defaultdict(list)
+        for a in self.addrs:
+            out['a:' + stile(a[0], a[1])].append(a); stats['addr'] += 1
+        self.cs, self.polys, self.grid, self.addrs = [], [], defaultdict(list), []
