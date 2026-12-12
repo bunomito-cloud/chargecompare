@@ -44,7 +44,7 @@ def classify(t):
     if a == 'fuel': return 's', 'fuel'
     if l in ('park', 'picnic_site'): return 'g', l
     if lu in ('village_green', 'recreation_ground'): return 'g', lu
-    if a == 'shelter': return 'd', 'shelter:' + (t.get('shelter_type') or '')
+    if a == 'shelter' and t.get('shelter_type') != 'public_transport': return 'd', 'shelter:' + (t.get('shelter_type') or '')  # Bus-Wartehäuschen: für Ladepausen ohne Belang
     if a == 'parking' and t.get('parking') in ('multi-storey', 'underground'): return 'd', t['parking']
     if a == 'charging_station' and t.get('covered') in ('yes', 'roof', 'partial'): return 'd', 'cs:' + t['covered']
     hw = t.get('highway')
@@ -64,7 +64,7 @@ def extra(t, kat):
         for k, short in (('toilets:access', 'wa'), ('toilets:fee', 'wf'), ('toilets:wheelchair', 'ww')):
             if t.get(k): x[short] = t[k][:40]
     elif kat == 't':
-        for k, short in (('access', 'a'), ('fee', 'f'), ('charge', 'p'), ('wheelchair', 'w'), ('changing_table', 'b'), ('unisex', 'u')):
+        for k, short in (('access', 'a'), ('fee', 'f'), ('charge', 'ch'), ('wheelchair', 'w'), ('changing_table', 'b'), ('unisex', 'u')):
             if t.get(k): x[short] = t[k][:40]
     elif t.get('toilets') in ('yes', 'no'):
         x['wc'] = t['toilets']
@@ -91,13 +91,13 @@ def centroid(ring):
     return cx / (3 * a), cy / (3 * a)
 
 
-def thin(ring, n=24):
+def thin(ring, n=12):
     if len(ring) <= n: pts = ring
     else:
         step = (len(ring) - 1) / (n - 1)
         pts = [ring[round(i * step)] for i in range(n)]
     out = []
-    for lon, lat in pts: out += [round(lat, 5), round(lon, 5)]
+    for lon, lat in pts: out += [round(lat, 4), round(lon, 4)]  # ≈ 11 m – genügt für „Abstand zur Fläche“
     return out
 
 

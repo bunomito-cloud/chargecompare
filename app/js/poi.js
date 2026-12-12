@@ -129,7 +129,7 @@ export function comfortOf(st, recs, radiusM, date) {
   for (const r of recs) {
     const x = r[6] || {};
     const key = x.id || `${r[0]}${r[2]},${r[3]}`; if (seen.has(key)) continue; seen.add(key);
-    const d = x.p ? distToPoly(st, x.p) : haversine(st, { lat: r[2], lon: r[3] }) * 1000;
+    const d = Array.isArray(x.p) ? distToPoly(st, x.p) : haversine(st, { lat: r[2], lon: r[3] }) * 1000;
     if (d > radiusM) continue;
     items.push({ kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date) });
   }
@@ -159,7 +159,7 @@ export function comfortScore(cf) {
 export function toiletText(i) {
   if (i.kat === 't' && i.x.wc !== 'yes') {
     const a = { yes: 'öffentlich', public: 'öffentlich', customers: 'nur für Kunden', permissive: 'geduldet', destination: 'für Besucher' }[i.x.a] || (i.x.a ? i.x.a : 'Zugang unbekannt');
-    const f = i.x.f === 'no' ? 'kostenlos' : i.x.f === 'yes' ? 'gebührenpflichtig' + (i.x.p ? ` (${i.x.p})` : '') : 'Gebühr unbekannt';
+    const f = i.x.f === 'no' ? 'kostenlos' : i.x.f === 'yes' ? 'gebührenpflichtig' + (i.x.ch ? ` (${i.x.ch})` : '') : 'Gebühr unbekannt';
     const w = i.x.w === 'yes' ? ' · rollstuhlgerecht' : i.x.w === 'limited' ? ' · eingeschränkt rollstuhlgerecht' : i.x.w === 'no' ? ' · nicht rollstuhlgerecht' : '';
     return `${a} · ${f}${w}${i.x.b === 'yes' ? ' · Wickeltisch' : ''}`;
   }
