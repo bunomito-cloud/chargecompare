@@ -80,6 +80,13 @@ await page.evaluate(() => {
   await page.locator('#legend').screenshot({ path: OUT + `22-${tag}-legende.png` });
   await page.locator('#map').scrollIntoViewIfNeeded();
   await page.screenshot({ path: OUT + `22-${tag}-karte.png` });
+  if (tag === 'live') {
+    // Update trifft ein, während ein Ergebnis angezeigt wird → kein Neuladen mitten in der Nutzung, nur Hinweis
+    const r0 = await page.evaluate(() => { navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); return window.CC.runs; });
+    await page.waitForTimeout(1500);
+    const u = await page.evaluate(() => ({ runs: window.CC.runs, state: !!window.CC.state(), ver: document.querySelector('#ver').textContent }));
+    check('version-cache', u.runs === r0 && u.state && /Update bereit/.test(u.ver), `Update während der Nutzung: kein Neuladen, Hinweis „${u.ver}“`);
+  }
 }
 
 // 3) Ladepausen in der Ankunftszeit (Nürnberg–Venedig über Brenner, 08:00)

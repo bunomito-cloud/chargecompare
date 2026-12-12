@@ -454,8 +454,11 @@ $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = load
     let had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!had) { had = true; return; } // Erstinstallation: nichts zu tun
-      if (!app.runs) location.reload(); // noch keine Suche → sofort neue Version laden (Einstellungen liegen in localStorage)
-      else { const v = $('#ver'); v.textContent = `v${VERSION} · Update bereit – tippen`; v.style.cursor = 'pointer'; v.onclick = () => location.reload(); }
+      // Nie mitten in eine Eingabe oder Berechnung hinein neu laden: nur wenn die App im Hintergrund ist, sonst Hinweis zum Tippen.
+      const reloadWhenHidden = () => { if (document.visibilityState === 'hidden') location.reload(); };
+      if (document.visibilityState === 'hidden') return location.reload();
+      document.addEventListener('visibilitychange', reloadWhenHidden);
+      const v = $('#ver'); v.textContent = `v${VERSION} · Update bereit – tippen`; v.style.cursor = 'pointer'; v.onclick = () => location.reload();
     });
   }
 })();
