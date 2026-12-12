@@ -5,3 +5,4 @@ __pycache__/
 app/data/nl/
 dist/
 app/data/tesla/cache.partial.json
+app/data/poi/

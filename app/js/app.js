@@ -1,8 +1,9 @@
 import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
+import { CATS, WALK_FACTOR, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.3';
+export const VERSION = '2.4';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -16,7 +17,7 @@ let S = loadSettings();
 let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })) };
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0 };
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -54,6 +55,7 @@ function fillForm() {
   $('#energy').value = c.energyKWh; $('#radius').value = c.radiusKm; $('#corridor').value = S.corridorKm;
   $('#current').value = c.current; $('#minKw').value = c.minKw; $('#soc').value = c.socPct ?? '';
   $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || '';
+  $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s;
   const d = new Date(); d.setSeconds(0, 0);
   $('#when').value = localISO(d).slice(0, 16);
   summarize();
@@ -65,12 +67,14 @@ export function filterText(car) {
 function summarize() {
   const cur = $('#current').value, mk = $('#minKw').value;
   $('#minKw').disabled = cur === 'ac';
-  $('#optSummary').textContent = `· ${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}`;
+  const req = [['#cfT', '🚻'], ['#cfF', '🍽'], ['#cfS', '🛒']].filter(([id]) => $(id).checked).map(([, y]) => y).join('');
+  $('#optSummary').textContent = `· ${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}${req ? ' · nur mit ' + req : ''}`;
 }
 function readForm() {
   const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
   Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp') });
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
+  S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked };
   saveSettings(S);
 }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -87,6 +91,8 @@ function addVia(v = '') {
 }
 $('#addVia').onclick = () => addVia();
 document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventListener('change', summarize); i.addEventListener('input', summarize); });
+// Komfort-Filter/Umkreis: keine neue Stationssuche – nur Infrastruktur nachladen (falls nötig) und neu bewerten
+['#cfRadius', '#cfT', '#cfF', '#cfS'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); cfMemo.clear(); if (last) { finish(last); } }));
 // Filterwechsel: Einstellungen sofort übernehmen und vorhandenes Ergebnis neu berechnen, damit Karte/Liste/Übersicht übereinstimmen
 ['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
 
@@ -222,7 +228,76 @@ async function runRoute(pts, when) {
 }
 
 // ---------- Darstellung ----------
-function finish(res) {
+// ---------- Infrastruktur & Ladekomfort (2.4) ----------
+const cfMemo = new Map();
+let cfMeta = null, cfErr = null;
+const reqActive = () => S.comfortReq.t || S.comfortReq.f || S.comfortReq.s;
+// Zeitpunkt für Öffnungszeiten: Ankunft an der Station (Strecke: ETA; Ort: Startzeit + Fahrzeit bei ≈ 50 km/h)
+function whenFor(c, res) {
+  if (c.eta) return c.eta;
+  const t = res?.when || new Date(), km = c.roadKm ?? (c.dist != null ? c.dist * 1.3 : 0);
+  return new Date(t.getTime() + km / 50 * 3600e3);
+}
+function cfOf(c, res) {
+  const R = S.comfortM, w = whenFor(c, res), k = `${c.st.id}|${R}|${Math.floor(w / 6e4)}`;
+  if (cfMemo.has(k)) return cfMemo.get(k);
+  const recs = recsFor(c.st, R);
+  const v = !recs ? null : recs.nodata ? { items: [], has: {}, wcIn: [], covered: null, nodata: true } : comfortOf(c.st, recs, R, w); // null = noch nicht geladen (unbekannt, nicht „keine“)
+  if (v) cfMemo.set(k, v);
+  return v;
+}
+function cfPass(c, res) {
+  const cf = cfOf(c, res); if (!cf || cf.nodata) return null; // unbekannt ≠ „nicht vorhanden“
+  return (!S.comfortReq.t || toiletAny(cf)) && (!S.comfortReq.f || foodAny(cf)) && (!S.comfortReq.s || shopAny(cf));
+}
+// Welche Stationen Infrastruktur brauchen: Empfehlungen, die günstigsten 40 der Liste; bei aktivem Filter alle (max. 250 Kacheln)
+const CF_TILE_CAP = 250;
+let cfBusy = null;
+async function enrichComfort(res) {
+  if (cfBusy) { await cfBusy.catch(() => { }); if (res !== last) return; }
+  const base = res.base || res.cands;
+  const want = new Map();
+  for (const r of res.recs || []) want.set(r.c.st.id, r.c.st);
+  const priced = base.filter(c => c.offer && c.payOk !== false && USABLE(c)).sort((a, b) => a.cost.total - b.cost.total);
+  for (const c of (reqActive() ? base : priced.slice(0, 40))) want.set(c.st.id, c.st);
+  const sts = [...want.values()];
+  const n = tilesNeeded(sts, S.comfortM);
+  if (!n) { if (!cfMeta) { try { cfMeta = await poiMeta(); } catch (e) { cfErr = e; } } return; }
+  if (n > CF_TILE_CAP) { res.cfCapped = true; sts.splice(0, sts.length, ...sts.slice(0, Math.max(40, Math.floor(sts.length * CF_TILE_CAP / n)))); }
+  const show = reqActive();
+  cfBusy = ensureFor(sts, S.comfortM, (d, t) => { if (show && res === last) say(`Infrastruktur wird geladen … ${d}/${t} Kacheln`); });
+  try { const r = await cfBusy; cfMeta = r.meta; cfErr = r.failed ? new Error(`${r.failed} Kacheln nicht ladbar`) : null; app.cfLoads++; if (r.added) cfMemo.clear(); }
+  catch (e) { cfErr = e; }
+  finally { cfBusy = null; }
+  if (res === last) finish(res, { fromComfort: true });
+}
+function comfortRec(res) {
+  const pool = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && USABLE(c) && c.cost && (c.socArrive == null || c.socArrive >= 10));
+  let scope = pool;
+  const s1 = res.plan?.stops?.[0];
+  if (s1) scope = pool.filter(c => Math.abs(c.kmAlong - s1.c.kmAlong) <= 60);
+  if (!scope.length) return null;
+  const cheapest = scope.reduce((a, b) => (b.cost.total < a.cost.total ? b : a));
+  const good = scope.map(c => ({ c, cf: cfOf(c, res) })).filter(x => x.cf && comfortScore(x.cf) >= 4).sort((a, b) => a.c.cost.total - b.c.cost.total)[0];
+  if (!good) return null;
+  const extra = good.c.cost.total - cheapest.cost.total;
+  return { c: good.c, cf: good.cf, extra, cheapest };
+}
+function cfShort(cf) {
+  const p = [];
+  const wc = cf.has.t?.[0] || cf.wcIn[0]; if (wc) p.push(`Toilette ${wc.d} m${wc.kat === 't' ? '' : ' (im Betrieb)'}`);
+  const fo = [...(cf.has.c || []), ...(cf.has.r || []), ...(cf.has.s || [])].sort((a, b) => (b.state?.open === true) - (a.state?.open === true) || a.d - b.d)[0];
+  if (fo) p.push(`${fo.name || fo.art} ${fo.d} m${fo.state?.known ? (fo.state.open ? ' (geöffnet)' : ' (geschlossen)') : ' (Öffnungszeiten unbekannt)'}`);
+  if (cf.covered) p.push('Ladeplatz überdacht');
+  return p.join(' · ');
+}
+
+function finish(res, { fromComfort = false } = {}) {
+  res.base ||= res.cands;
+  res.cfHidden = 0;
+  if (reqActive()) {
+    res.cands = res.base.filter(c => { const p = cfPass(c, res); if (p === null) res.cfHidden++; return p === true; });
+  } else res.cands = res.base;
   res.plan = null;
   if (res.trip && res.mode === 'route' && !res.trip.noStop) {
     res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice });
@@ -243,13 +318,25 @@ function finish(res) {
   } else {
     res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car });
   }
+  // Komfort-Empfehlung: günstigster Lader mit Toilette + (geöffneter) Verpflegung/Einkauf, Mehrkosten ggü. günstigster Option
+  const cr = comfortRec(res);
+  if (cr) {
+    const ex = cr.extra < 0.005 ? 'keine Mehrkosten – zugleich die günstigste Option' : `Mehrkosten ≈ ${eur(cr.extra)} € gegenüber der günstigsten Option (${esc(cr.cheapest.st.op || cr.cheapest.st.name)}, ${eur(cr.cheapest.cost.total)} €) für ${S.car.energyKWh} kWh`;
+    const txt = `Im Umkreis von ${S.comfortM} m: ${cfShort(cr.cf)}. ${ex}.`;
+    const hit = res.recs.find(r => r.c.st.id === cr.c.st.id);
+    if (hit) hit.why += ` Zugleich Komfortstopp: ${txt}`;
+    else res.recs.push({ key: 'comfort', label: 'Komfortstopp (Toilette & Verpflegung)', c: cr.c, why: txt });
+    res.comfort = cr;
+  } else res.comfort = null;
   last = res; app.runs++;
   renderVerdict(res); renderRecs(res); renderAll(res); renderMap(res); renderSources(res);
   if (!res._rerun && !res.viewport) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
   res._rerun = true;
+  if (!fromComfort) enrichComfort(res);
+  if (reqActive() && res.cfHidden && cfBusy) return say(`Komfortfilter aktiv · Infrastruktur wird geladen …`);
   const priced = res.cands.filter(c => c.offer).length;
   if (res.viewport) return say(`${res.cands.length} Stationen im Kartenausschnitt · ${priced} mit aktuellem Preis · ${res.recs.length} Empfehlungen · berechnet ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} · Entfernungen ab ${res.origin.short}`);
-  say(`${res.cands.length} Stationen · ${priced} mit aktuellem Preis · ${res.recs.length} Empfehlungen · berechnet ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`);
+  say(`${res.cands.length} Stationen${reqActive() ? ` (Komfortfilter: ${res.base.length - res.cands.length} ausgeblendet${res.cfHidden ? `, davon ${res.cfHidden} ohne geladene Infrastrukturdaten` : ''})` : ''} · ${priced} mit aktuellem Preis · ${res.recs.length} Empfehlungen · berechnet ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`);
 }
 
 // Maut: streckenbezogen, vom Nutzer eingegeben (Originalwährung), gleich für alle Ladeoptionen –
@@ -281,7 +368,44 @@ function renderVerdict(res) {
     else v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
-  v.innerHTML += statusSummary(res);
+  v.innerHTML += statusSummary(res) + comfortSummary(res);
+}
+function comfortSummary(res) {
+  const req = [S.comfortReq.t && 'Toilette', S.comfortReq.f && 'Gastronomie', S.comfortReq.s && 'Einkauf'].filter(Boolean);
+  const stand = cfMeta ? `OSM-Stand ${new Date(Object.values(cfMeta.sources || {})[0]?.osm_timestamp || cfMeta.generated).toLocaleDateString('de-DE')}${cfMeta.offline ? ', Gerätespeicher (offline)' : ''}` : '';
+  const err = cfErr ? ` · Infrastrukturdaten teilweise nicht ladbar (${esc(cfErr.message || cfErr)}) – dort unbekannt` : '';
+  const filt = req.length ? ` · Filter „nur mit ${req.join(' + ')}“ (≤ ${S.comfortM} m): ${res.base.length - res.cands.length} von ${res.base.length} Stationen ausgeblendet${res.cfHidden ? `, ${res.cfHidden} davon mangels geladener Daten` : ''}${res.cfCapped ? ' (sehr großes Gebiet – Daten nur für die günstigsten Stationen geladen)' : ''}` : '';
+  const cr = res.comfort ? ` · Komfortstopp: ${esc(res.comfort.c.st.op || res.comfort.c.st.name)} (${res.comfort.extra < 0.005 ? 'ohne Mehrkosten' : '+' + eur(res.comfort.extra) + ' €'})` : '';
+  return ` <br><span class="small">Infrastruktur im Umkreis ${S.comfortM} m${stand ? ' (' + stand + ')' : ''}${cr}${filt}${err}. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.</span>`;
+}
+// Symbole für Liste/Karte; '' wenn noch nicht geladen
+function cfIcons(c, res) {
+  const cf = cfOf(c, res); if (!cf || cf.nodata) return '';
+  const k = [toiletAny(cf) && 't', cf.has.c?.length && 'c', cf.has.r?.length && 'r', cf.has.s?.length && 's', cf.has.g?.length && 'g', (cf.has.d?.length || cf.covered) && 'd'].filter(Boolean);
+  return k.length ? `<span class="cfi" title="${esc(k.map(x => CATS[x].name).join(', '))} im Umkreis ${S.comfortM} m">${k.map(x => CATS[x].sym).join('')}</span>` : `<span class="cfi small" title="keine OSM-Einträge im Umkreis">–</span>`;
+}
+function cfFact(c, res) {
+  const cf = cfOf(c, res);
+  if (!cf) return cfErr ? 'unbekannt (Daten nicht ladbar)' : 'wird geladen …';
+  if (cf.nodata) return 'keine Daten für dieses Gebiet – unbekannt';
+  return cfIcons(c, res) + ' ' + esc(cfShort(cf) || (cf.items.length ? cf.items.length + ' Einträge' : 'keine Einträge – kann unvollständig sein'));
+}
+function cfItem(i) {
+  const st = i.kat === 'g' || i.kat === 'd' ? '' : i.state.known ? `<span class="${i.state.open ? 'o' : 'x'}">${esc(i.state.text)}</span>` : `<span class="u">${esc(i.state.text)}</span>`;
+  const extra = i.kat === 't' || i.x.wc === 'yes' ? ` · ${esc(toiletText(i))}` : '';
+  const walk = i.d === 0 ? 'direkt am Ladeort' : `${i.d} m Luftlinie · ca. ${Math.round(i.d * WALK_FACTOR / 10) * 10} m Fußweg (geschätzt)`;
+  return `<li>${CATS[i.kat].sym} <b>${esc(i.name || 'ohne Namen')}</b> <span class="small">${esc(i.art)}</span><br><span class="small">${walk}</span>${st ? ' · ' + st : ''}${extra}</li>`;
+}
+function cfDetails(c, res, { max = 40, compact = false } = {}) {
+  const cf = cfOf(c, res);
+  if (!cf) return cfErr ? '<span class="small">Infrastruktur nicht verfügbar (Daten nicht ladbar) – unbekannt.</span>' : '<span class="small">Infrastruktur wird geladen …</span>';
+  if (cf.nodata) return '<span class="small">Für dieses Gebiet liegen keine Infrastrukturdaten vor (aufbereitet: Deutschland, Österreich, Italien, Niederlande) – unbekannt.</span>';
+  if (!cf.items.length) return `<span class="small">Keine Einträge in OpenStreetMap im Umkreis von ${S.comfortM} m – kann unvollständig sein.</span>`;
+  const w = whenFor(c, res);
+  let items = cf.items;
+  if (compact) { const per = {}; items = items.filter(i => (per[i.kat] = (per[i.kat] || 0) + 1) <= 2); }
+  const wcIn = cf.wcIn.length && !cf.has.t?.length ? '<li class="small">Keine öffentliche Toilette eingetragen; Toilette im Betrieb (siehe Einträge mit Toilettenhinweis).</li>' : '';
+  return `<span class="small">Öffnungszeiten zur Ankunft ≈ ${w.toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}${cf.covered ? ' · <b>Ladeplatz laut OSM überdacht</b>' : ''}</span><ul class="cfl">${items.slice(0, max).map(cfItem).join('')}${wcIn}</ul>${items.length > max ? `<span class="small">… und ${items.length - max} weitere</span>` : ''}`;
 }
 function statusSummary(res) {
   const n = k => res.cands.filter(c => avKind(c) === k).length, live = res.cands.filter(c => c.avail?.live).length, down = n('down');
@@ -349,7 +473,9 @@ function card(r, i, res) {
       <div><span>Zugang</span>${esc(c.st.access || 'unbekannt')}</div>
       ${statusFacts(c, res)}
       ${soc}
+      <div class="cf"><span>Infrastruktur ≤ ${S.comfortM} m (OpenStreetMap)</span>${cfFact(c, res)}</div>
     </div>
+    <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
     <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(offerLine).join('')}${histFor(c)}</ul></details>
     <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button></div>
   </article>`;
@@ -366,7 +492,7 @@ function stLine(c, res) {
   const st = o ? o.status : best ? best.status : STATUS.UNK;
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;
   return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(c.st.op || c.st.name)}</span><span>${price} ${badge(st)}</span></div>
-    <div class="l2">${avBadge(c)} ${esc(c.st.addr)} · ${Math.round(c.st.maxKw || 0)} kW · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
+    <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)} · ${Math.round(c.st.maxKw || 0)} kW · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
 }
 
 function renderAll(res) {
@@ -401,7 +527,8 @@ function renderMap(res) {
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
     const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${sb}</div>` : `<div class="pmdot">${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op, price: o ? price : null, avail: ak });
-    m.bindPopup(() => popupHtml(c, res, o, price, old));
+    m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: 360 });
+    m.on('popupopen', () => { if (!cfOf(c, res)) ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
     m.on('click', () => select(c.st.id, false));
     (n ? layer : cluster).addLayer(m); // Empfehlungen nie im Cluster verstecken
     markers.set(c.st.id, m);
@@ -421,7 +548,8 @@ function popupHtml(c, res, o, price, old) {
   <br><b>Zahlung:</b> ${esc(o?.payText || c.offers[0]?.payText || 'unbekannt')}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}
-  <br><small>Preisquelle: ${esc(o?.source || '–')}${pdate} · Statusquelle: ${esc(a.src === 'NDW' ? 'NDW Open Data (OCPI)' : a.src === 'OCM' ? 'Open Charge Map (Community)' : 'keine – Quelle liefert keinen Status')}${a.at ? ' · Statusstand ' + new Date(a.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : ''}</small></div>`;
+  <div class="cfpop"><b>Infrastruktur ≤ ${S.comfortM} m:</b> ${cfDetails(c, res, { max: 8, compact: true })}</div>
+  <small>Preisquelle: ${esc(o?.source || '–')}${pdate} · Statusquelle: ${esc(a.src === 'NDW' ? 'NDW Open Data (OCPI)' : a.src === 'OCM' ? 'Open Charge Map (Community)' : 'keine – Quelle liefert keinen Status')}${a.at ? ' · Statusstand ' + new Date(a.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : ''}</small></div>`;
 }
 
 function select(id, fromList) {
@@ -441,7 +569,8 @@ document.addEventListener('click', e => {
 
 function renderSources(res) {
   $('#srcList').innerHTML = res.sources.map(s => `<li>${s.ok ? '✓' : '✗'} <b>${esc(s.name)}</b>: ${esc(s.info)}${s.url ? ` · <a href="${safeUrl(s.url)}" target="_blank" rel="noopener">Info</a>` : ''}</li>`).join('') +
-    `<li>Recherche-/Eigene Preise: ${ctx(new Date()).research.length} Einträge (siehe „Preise recherchieren“)</li>`;
+    `<li>Recherche-/Eigene Preise: ${ctx(new Date()).research.length} Einträge (siehe „Preise recherchieren“)</li>` +
+    `<li>${cfErr && !cfMeta ? '✗' : '✓'} <b>Infrastruktur (OpenStreetMap via Geofabrik, ODbL)</b>: ${cfMeta ? Object.entries(cfMeta.sources || {}).map(([k, v]) => ({ germany: 'DE', austria: 'AT', italy: 'IT', netherlands: 'NL' }[k] || k) + ' Stand ' + (v.osm_timestamp ? new Date(v.osm_timestamp).toLocaleDateString('de-DE') : '?')).join(', ') + ' · aufbereitet ' + new Date(cfMeta.generated).toLocaleDateString('de-DE') + ' · wöchentlich aktualisiert' + (cfMeta.offline ? ' · aus Gerätespeicher' : '') : cfErr ? 'nicht erreichbar – ' + esc(cfErr.message || cfErr) : 'noch nicht geladen'} · außerhalb von DE/AT/IT/NL keine Daten</li>`;
 }
 
 // ---------- Preis erfassen ----------
@@ -467,10 +596,11 @@ $('#dlgPrice').addEventListener('close', () => {
 function rerun() {
   if (!last) return;
   const c = ctx(last.when);
-  if (last.mode === 'place') last.cands = last.cands.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { dist: x.dist, roadKm: x.roadKm })));
-  else last.cands = last.cands.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })));
+  const all = last.base || last.cands; // auch durch den Komfortfilter ausgeblendete Stationen neu bewerten
+  if (last.mode === 'place') last.base = all.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { dist: x.dist, roadKm: x.roadKm })));
+  else last.base = all.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })));
   if (last.mode === 'route' && last.trip) {
-    for (const x of last.cands) { const soc = socAtKm(S.car, x.kmAlong + (x.detourKm || 0) / 2); x.socArrive = soc; x.reachable = soc >= 5; const after = Math.min(S.car.capacityKWh, S.car.capacityKWh * soc / 100 + S.car.energyKWh); x.arriveDestPct = (after - (last.routeKm - x.kmAlong + (x.detourKm || 0) / 2) * last.trip.cons) / S.car.capacityKWh * 100; x.enough = x.arriveDestPct >= S.car.reservePct; }
+    for (const x of last.base) { const soc = socAtKm(S.car, x.kmAlong + (x.detourKm || 0) / 2); x.socArrive = soc; x.reachable = soc >= 5; const after = Math.min(S.car.capacityKWh, S.car.capacityKWh * soc / 100 + S.car.energyKWh); x.arriveDestPct = (after - (last.routeKm - x.kmAlong + (x.detourKm || 0) / 2) * last.trip.cons) / S.car.capacityKWh * 100; x.enough = x.arriveDestPct >= S.car.reservePct; }
   }
   finish(last);
 }

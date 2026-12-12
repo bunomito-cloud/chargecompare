@@ -3,6 +3,7 @@ name: App + Daten bereitstellen
 # Täglich: kompletter Lauf inkl. Tesla-Fahrertarife. Stündlich: nur Preise+Status NL neu (Status-Aktualität),
 # Tesla-Daten werden dann unverändert vom veröffentlichten Stand übernommen. Kein Polling im Browser.
 # DE-Preise kommen stündlich direkt aus dem Ladekrone-Feed (Mobilithek/AFIR), AT/IT/HR/ES live aus Open Charge Map.
+# Infrastruktur (Toiletten, Gastronomie, Einkauf …): wöchentlich aus Geofabrik-OSM-Auszügen DE/AT/IT/NL, zwischen den Läufen im Actions-Cache.
 on:
   push:
     branches: [main]
@@ -44,6 +45,34 @@ jobs:
             echo "Tesla-Abruf fehlgeschlagen – vorheriger Stand wird verwendet"
             curl -sf $LIVE/sites.json -o /tmp/s.json && curl -sf $LIVE/cache.json -o /tmp/c.json && mv /tmp/s.json /tmp/c.json app/data/tesla/ || true
           }
+      - name: Infrastruktur – Kalenderwoche
+        id: wk
+        run: echo "w=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Infrastruktur (OSM) – letzten Stand aus dem Actions-Cache holen
+        id: poicache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: app/data/poi
+          key: poi-v1-${{ steps.wk.outputs.w }}
+          restore-keys: poi-v1-
+      - name: Infrastruktur (OpenStreetMap via Geofabrik, ODbL) – wöchentlich neu aufbereiten
+        id: poibuild
+        # Einmal pro Kalenderwoche (Tageslauf oder Push); stündliche Läufe nutzen nur den Cache.
+        # Ausfallsicherung: schlägt Download/Aufbau fehl, bleibt der letzte Stand aus dem Cache veröffentlicht.
+        if: steps.poicache.outputs.cache-hit != 'true' && github.event.schedule != '47 * * * *'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          if python pipeline/build_poi.py --out /tmp/poi --work /tmp/osm; then
+            rm -rf app/data/poi && mv /tmp/poi app/data/poi && echo "built=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Infrastruktur-Aufbau fehlgeschlagen – vorheriger Stand bleibt"
+          fi
+      - name: Infrastruktur – neuen Stand im Cache sichern
+        if: steps.poibuild.outputs.built == '1'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: app/data/poi
+          key: poi-v1-${{ steps.wk.outputs.w }}
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)
         run: |
           npx --yes esbuild@0.28.2 app/js/*.js --minify --outdir=app/js --allow-overwrite --format=esm --target=es2020 --legal-comments=none "--banner:js=/* ChargeCompare – alle Rechte vorbehalten, siehe LICENSE im Repository */"

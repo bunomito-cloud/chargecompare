@@ -53,6 +53,12 @@
       <label>Komfortgrenze Aufpreis (%)<input id="comfort" type="number" inputmode="decimal" min="0" max="100"></label>
       <label>Verbrauch (kWh/100 km)<input id="cons" type="number" inputmode="decimal" min="8" max="40" step="0.5"></label>
       <label>Außentemperatur (°C)<input id="temp" type="number" inputmode="decimal" min="-30" max="45" placeholder="optional"></label>
+      <label>Umkreis Infrastruktur<select id="cfRadius"><option value="100">100 m</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1000 m</option></select></label>
+    </div>
+    <div class="cfreq" role="group" aria-label="Nur Stationen mit"><span class="small">Nur Stationen mit:</span>
+      <label class="chk"><input type="checkbox" id="cfT"> 🚻 Toilette</label>
+      <label class="chk"><input type="checkbox" id="cfF"> 🍽 Gastronomie</label>
+      <label class="chk"><input type="checkbox" id="cfS"> 🛒 Einkauf</label>
     </div>
   </details>
   <button id="go" class="primary" type="submit">Empfehlung berechnen</button>
@@ -72,6 +78,7 @@
   <li><span><span class="sb free">✓</span> <span class="sb part"></span> <span class="sb full">●</span></span><span>Belegung (Momentaufnahme, NL): frei · teilweise belegt · vollständig belegt</span></li>
   <li><span><span class="sb down">✕</span></span><span>außer Betrieb/gestört – nie empfohlen, nur mit Schalter sichtbar</span></li>
   <li><span><span class="sb unk">?</span></span><span>Betriebsstatus/Belegung unbekannt (keine, veraltete oder ausgefallene Statusquelle – nicht „defekt“)</span></li>
+  <li><span class="cfi">🚻☕🍽🛒🌳☂</span><span>Infrastruktur im Umkreis (Toilette, Café/Bäckerei, Restaurant/Imbiss, Einkauf, Grünfläche, Wetterschutz) – Daten aus OpenStreetMap, können unvollständig sein; fehlendes Symbol heißt nicht „nicht vorhanden“</span></li>
   <li><span><span class="lgline"></span> <span class="lgcircle"></span></span><span>Route · Startpunkt mit Suchradius (Entfernungen gelten immer ab dem Startpunkt)</span></li>
 </ul>
 <label class="chk"><input type="checkbox" id="showOld"> veraltete Preise auf der Karte zeigen</label>
@@ -98,7 +105,7 @@
   <summary>Quellen &amp; Datenstand</summary>
   <ul id="srcList"></ul>
   <p class="small">Statusstufen: <b>BESTÄTIGT</b> amtliche Betreibermeldung (AFIR/OCPI) bzw. selbst abgelesen, ≤ 30 Tage · <b>HINWEIS</b> Sekundärquelle, „bis zu“-Angabe, unklare MwSt oder Obergrenze – fließt konservativ in die Rangfolge · <b>VERALTET</b> und <b>UNBEKANNT</b> werden angezeigt, aber nie als aktuelles Angebot gewertet.</p>
-  <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0).</p>
+  <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0). Infrastruktur (Toiletten, Gastronomie, Einkauf, Grünflächen, Wetterschutz): © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, <a href="data/poi/LICENSE.txt" target="_blank" rel="noopener">ODbL</a>, Auszüge von Geofabrik; Entfernungen als Luftlinie, Fußweg nur geschätzt.</p>
 </details>
 </main>
 <button id="toMap" class="tomap" type="button" hidden aria-label="Zur Karte zurück">↑ Zur Karte</button>
