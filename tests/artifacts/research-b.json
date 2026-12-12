@@ -1,0 +1,172 @@
+{
+ "importMsg": "5 neu, 0 aktualisiert · abgelehnt: Tesla: source.url fehlt – ohne Quelle keine Übernahme",
+ "nachRecherche-Innsbruck": {
+  "status": "13 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:27",
+  "statusCount": {
+   "VERALTET": 2,
+   "UNBEKANNT": 7,
+   "HINWEIS": 4
+  },
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "(Business Owner at Location)",
+    "addr": "2 Getznerstraße, 6060 Hall in Tirol",
+    "cc": "AT",
+    "price": 0.29,
+    "status": "HINWEIS",
+    "tarif": "Vertrags-/App-Tarif",
+    "pay": "Nur mit Lidl-Plus-App",
+    "source": "electrive.net: Lidl senkt DC-Ladepreis in Österreich auf 29 Cent/kWh",
+    "updated": "2026-04-13",
+    "total": 12.59,
+    "energyKWh": 40,
+    "detourKm": 21.4,
+    "kw": 50,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "SMATRICS Netz",
+    "addr": "Schlögelstraße 77, 6060 Stadt Hall in Tirol",
+    "cc": "AT",
+    "price": 0.65,
+    "status": "HINWEIS",
+    "tarif": "Vertrags-/App-Tarif",
+    "pay": "SMATRICS Charge Direct Simple (Konto/App, ohne Ladekarte, monatlich kündbar)",
+    "source": "SMATRICS Direct-Tarife (offiziell)",
+    "updated": "2024-10-08",
+    "total": 27.85,
+    "energyKWh": 40,
+    "detourKm": 17.8,
+    "kw": 50,
+    "why": "Anderer Betreiber, 1,6 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ]
+ },
+ "nachRecherche-Wien": {
+  "status": "12 Stationen · 6 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:27",
+  "statusCount": {
+   "HINWEIS": 6,
+   "VERALTET": 3,
+   "UNBEKANNT": 3
+  },
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Lidl",
+    "addr": "Herzgasse 67, 1100 Wien",
+    "cc": "AT",
+    "price": 0.29,
+    "status": "HINWEIS",
+    "tarif": "Vertrags-/App-Tarif",
+    "pay": "Nur mit Lidl-Plus-App",
+    "source": "electrive.net: Lidl senkt DC-Ladepreis in Österreich auf 29 Cent/kWh",
+    "updated": "2026-04-13",
+    "total": 12.1,
+    "energyKWh": 40,
+    "detourKm": 10.8,
+    "kw": 50,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   },
+   {
+    "label": "Ersatzlader",
+    "op": "SMATRICS Netz",
+    "addr": "Gaudenzdorfer Gürtel 77, 1120 Wien",
+    "cc": "AT",
+    "price": 0.65,
+    "status": "HINWEIS",
+    "tarif": "Vertrags-/App-Tarif",
+    "pay": "SMATRICS Charge Direct Simple (Konto/App, ohne Ladekarte, monatlich kündbar)",
+    "source": "SMATRICS Direct-Tarife (offiziell)",
+    "updated": "2024-10-08",
+    "total": 26.95,
+    "energyKWh": 40,
+    "detourKm": 9.2,
+    "kw": 50,
+    "why": "Anderer Betreiber, 2,6 km von der Hauptempfehlung – falls dort belegt/defekt."
+   }
+  ]
+ },
+ "nachRecherche-Bozen": {
+  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:27",
+  "statusCount": {
+   "VERALTET": 18,
+   "HINWEIS": 1,
+   "UNBEKANNT": 2
+  },
+  "recs": [
+   {
+    "label": "Günstigste Option",
+    "op": "Be Charge (Italy)",
+    "addr": "94 Via Roma - Romstraße, 39100 Bolzano",
+    "cc": "IT",
+    "price": 0.85,
+    "status": "HINWEIS",
+    "tarif": "Vertrags-/App-Tarif",
+    "pay": "Plenitude/Be-Charge-App, a consumo ohne Abo",
+    "source": "ChargeCostLab: Ricaricare senza garage (2026)",
+    "updated": "2026-12-01",
+    "total": 34.49,
+    "energyKWh": 40,
+    "detourKm": 3.6,
+    "kw": 75,
+    "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+   }
+  ]
+ },
+ "wiederverwendung-Salzburg": {
+  "status": "28 Stationen · 26 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:27",
+  "statusCount": {
+   "BESTÄTIGT": 19,
+   "HINWEIS": 7,
+   "UNBEKANNT": 2
+  },
+  "recs": [
+   "reev GmbH 0.3438 HINWEIS Ad-hoc-Preis (ohne Vertrag) | Mobilithek AFIR (via Ladekrone)",
+   "ALDI SE & Co. KG Ebersberg 0.44 BESTÄTIGT Ad-hoc-Preis (ohne Vertrag) | Mobilithek AFIR (via Ladekrone)",
+   "ALDI SE & Co. KG Ebersberg 0.47 HINWEIS Ad-hoc-Preis (ohne Vertrag) | Mobilithek AFIR (via Ladekrone)",
+   "Ladenetz 0.6902 BESTÄTIGT Ad-hoc-Preis (ohne Vertrag) | Mobilithek AFIR (via Ladekrone)"
+  ]
+ },
+ "teslaId": "tesla:a7d58265-9ed1-4b3f-b29f-ef728ef85700",
+ "teslaAfter": {
+  "best": {
+   "label": "Tesla-Fahrertarif",
+   "energy": 0.31,
+   "status": "BESTÄTIGT",
+   "fetched": "2026-12-12T12:27:48+01:00",
+   "pay": "Tesla-Konto"
+  },
+  "adhoc": [
+   0.65
+  ]
+ },
+ "operatorScopeMeran": {
+  "alperia": 5,
+  "withUserPrice": 5,
+  "status": "5 Stationen · 5 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27"
+ },
+ "restart": {
+  "same": true,
+  "before": {
+   "research": 7
+  },
+  "after": {
+   "settings": "{\"car\":{\"name\":\"Tesla Model 3 SR (LFP, 2021)\",\"capacityKWh\":57.5,\"dcMaxKw\":170,\"acMaxKw\":11,\"consumption\":17.5,\"socPct\":55,\"reservePct\":15,\"tempC\":null,\"energyKWh\":40,\"lossPct\":0,\"precondKWh\":1.5,\"minKw\":50,\"current\":\"dc\",\"radiusKm\":15},\"profile\":{\"tesla\":true,\"visa\":true,\"mastercard\":true,\"girocard\":true,\"maestro\":true,\"applepay\":true,\"apps\":true,\"rfid\":false},\"ocmKey\":\"proxy-injected\",\"fx\":{},\"corridorKm\":5}",
+   "research": 7,
+   "last": "{\"mode\":\"place\",\"place\":\"Meran\"}",
+   "soc": "55",
+   "cons": "17.5",
+   "place": "Meran",
+   "list": 12
+  }
+ },
+ "restoredPlace": "Meran",
+ "teslaAfterRestart": {
+  "label": "Tesla-Fahrertarif",
+  "energy": 0.31,
+  "status": "BESTÄTIGT"
+ },
+ "errors": []
+}

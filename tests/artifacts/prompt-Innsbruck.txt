@@ -1,0 +1,18 @@
+Recherchiere mit Websuche die AKTUELLEN Ladepreise (Stand 2026-12-12T12:27:37+01:00) für diese Ladestationsbetreiber im Raum Innsbruck · AT:
+- SMATRICS Netz (AT, DC, bis 50 kW, z. B. Amraser-See-Straße, 6020 Innsbruck)
+- da emobil (AT, DC, bis 75 kW, z. B. Innsbrucker Strasse 90, 6060 Stadt Hall in Tirol)
+- Tesla (including non-tesla) (AT, DC, bis 150 kW, z. B. 16 Bernhard-Höfel-Straße, 6020 Innsbruck)
+- Autoland Tirol GmbH (AT, DC, bis 50 kW, z. B. Haller Straße 233, 6020 Innsbruck)
+- (Business Owner at Location) (AT, DC, bis 150 kW, z. B. Handlhofweg 81, 6080 Innsbruck)
+- Fastcharger DEZ Shopping Mall (AT, DC, bis 50 kW, z. B. Leopold-Wedl-Weg, 6020 Innsbruck)
+
+Regeln:
+1. Nur Preise mit Quelle (URL). Bevorzugt offizielle Betreiberseite oder amtliche Plattform (AFIR, E-Control, PUN). Keine Schätzungen.
+2. Gesucht ist der Ad-hoc-Preis OHNE Vertrag/Registrierung (Karte/QR). App-/Abotarife nur zusätzlich mit kind "contract".
+3. Geltungsbereich eindeutig: gilt der Preis landesweit für alle Säulen des Betreibers (dann country setzen) oder nur für einen Standort? Unklar => weglassen.
+4. "bis zu"-Angaben mit "upTo": true kennzeichnen. Nur offizielle, eindeutige Angaben mit "confidence": "bestaetigt", sonst "hinweis".
+5. Zahlungsweg angeben (payment aus: card, applepay, girocard, qr, app, rfid, contract, tesla).
+6. Originalwährung beibehalten (currency).
+
+Antworte NUR mit einem JSON-Array in diesem Format:
+[{"operator":"IONITY","match":"ionity","country":"AT","current":"dc","minKw":50,"kind":"adhoc","energy":0.75,"currency":"EUR","minute":null,"session":0,"upTo":false,"payment":["card","applepay","qr"],"paymentText":"Kartenterminal/kontaktlos","source":{"title":"IONITY Preise","url":"https://..."},"sourceDate":"2026-07-01","checked":"2026-12-12T12:27:37+01:00","confidence":"bestaetigt","note":""}]
