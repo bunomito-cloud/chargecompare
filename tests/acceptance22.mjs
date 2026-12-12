@@ -29,13 +29,13 @@ await page.evaluate(() => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForTimeout(2500);
     const keys = await page.evaluate(() => caches.keys());
-    check(id, keys.includes('cc2-shell-v2.2') && !keys.includes('cc2-shell-v2'), `Cache nach Update: ${JSON.stringify(keys)} (alter Cache entfernt)`);
+    check(id, keys.length === 1 && keys[0] === 'cc2-shell-v' + (await page.evaluate(() => window.CC.version)) && !keys.includes('cc2-shell-v2'), `Cache nach Update: ${JSON.stringify(keys)} (alter Cache entfernt)`);
     const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return r?.updateViaCache; });
     check(id, reg === 'none', `Service Worker wird nie aus dem HTTP-Cache geladen (updateViaCache=${reg})`);
   } else check(id, true, 'Service Worker nur über HTTPS – Prüfung im Live-Lauf');
   await open(page);
   const v = await page.$eval('#ver', e => e.textContent);
-  check(id, v === 'v2.2', `Versionsanzeige „${v}“`);
+  check(id, v === 'v' + (await page.evaluate(() => window.CC.version)) && /^v2\.[2-9]/.test(v), `Versionsanzeige „${v}“`);
   const kept = await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('cc2.settings')); const r = JSON.parse(localStorage.getItem('cc2.research') || '[]'); return { res: S.car.reservePct, comf: S.car.comfortPct, key: !!S.ocmKey, research: r.length }; });
   check(id, kept.res === 25 && kept.comf === 12 && kept.key && kept.research === 1, `Einstellungen/Schlüssel/Recherche erhalten: ${JSON.stringify(kept)}`);
 }
