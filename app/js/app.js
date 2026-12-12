@@ -158,7 +158,7 @@ function finish(res) {
   if (res.trip && res.mode === 'route' && !res.trip.noStop) {
     res.plan = planStops(res.cands, S.car, res.routeKm);
     const n = res.plan.stops.length;
-    const recs = res.plan.stops.slice(0, 3).map((p, i) => ({ key: 'plan' + i, label: n > 1 ? `Ladestopp ${i + 1} von ${n}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost,
+    const recs = res.plan.stops.slice(0, 3).map((p, i) => ({ key: 'plan' + i, label: n > 1 ? `Ladestopp ${i + 1} von ${n}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost, arr: p.arrivePct, dep: p.departPct,
       why: `km ${Math.round(p.c.kmAlong)}: Ankunft ≈ ${Math.round(p.arrivePct)} %, ${Math.round(p.E)} kWh laden bis ≈ ${Math.round(p.departPct)} % – ${i === n - 1 ? 'reicht bis zum Ziel mit ' + S.car.reservePct + ' % Reserve' : 'reicht bis zum nächsten Stopp'}. Gewählt als günstigster Lader im hinteren Teil der Reichweite.` }));
     const s1 = res.plan.stops[0];
     if (s1) {
@@ -233,11 +233,11 @@ function card(r, i, res) {
   const kw = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW ${c.cur.toUpperCase()}` : c.cur.toUpperCase();
   const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourExact ? '' : ' (geschätzt)'}` : '–';
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
-  const soc = c.socArrive != null ? `<div><span>Akku an Station / am Ziel</span>≈ ${Math.round(c.socArrive)} % / ${Math.round(c.arriveDestPct)} %</div>` : '';
+  const soc = r.arr != null ? `<div><span>Akku Ankunft → nach Laden</span>≈ ${Math.round(r.arr)} % → ${Math.round(r.dep)} %</div>` : c.socArrive != null ? `<div><span>Akku an Station / am Ziel (mit ${S.car.energyKWh} kWh)</span>≈ ${Math.round(c.socArrive)} % / ${Math.round(c.arriveDestPct)} %</div>` : '';
   return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">
     <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
     <h3>${esc(c.st.op || c.st.name)}</h3><div class="addr">${esc(c.st.addr)}</div>
-    <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${E} kWh nutzbar</span></div>
+    <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
     <p class="why">${esc(r.why)}</p>
     <div class="facts">
       <div><span>Tarif</span>${esc(o.label)}</div>
@@ -283,13 +283,20 @@ function renderMap(res) {
   const bounds = [];
   if (res.coords) { const ll = res.coords.map(([lo, la]) => [la, lo]); L.polyline(ll, { color: '#0b5d63', weight: 5, opacity: .8 }).addTo(layer); bounds.push(...ll); }
   if (res.where) { L.circle([res.where.lat, res.where.lon], { radius: S.car.radiusKm * 1000, color: '#0b5d63', weight: 1, fillOpacity: .03 }).addTo(layer); bounds.push([res.where.lat, res.where.lon]); }
-  for (const c of res.cands) {
+  const COL = { [STATUS.OK]: '#0b5d63', [STATUS.HINT]: '#a86b00', [STATUS.OLD]: '#7b858c', [STATUS.UNK]: '#7b858c' };
+  const labelled = new Set([...res.cands].filter(c => c.cost).sort((a, b) => a.cost.total - b.cost.total).slice(0, 12).map(c => c.st.id));
+  for (const c of [...res.cands].sort((a, b) => (recIds.has(a.st.id) - recIds.has(b.st.id)))) {
     const o = c.offer; const n = recIds.get(c.st.id);
-    const txt = n ? `${n} · ${o ? eur(o.energyHi ?? o.energy) : '?'}` : o ? eur(o.energyHi ?? o.energy) : '?';
-    const cls = n ? 'rec' : PM[o ? o.status : STATUS.UNK];
-    const icon = L.divIcon({ className: '', html: `<div class="pm ${cls}">${esc(txt)}</div>`, iconSize: null });
-    const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op }).addTo(layer);
-    m.bindPopup(`<b>${esc(c.st.op)}</b><br>${esc(c.st.addr)}<br>${o ? eur(o.energyHi ?? o.energy) + ' €/kWh ' + esc(o.status) : 'Preis unbekannt'}`);
+    let m;
+    if (n || labelled.has(c.st.id)) {
+      const txt = n ? `${n} · ${o ? eur(o.energyHi ?? o.energy) : '?'}` : eur(o.energyHi ?? o.energy);
+      const icon = L.divIcon({ className: '', html: `<div class="pm ${n ? 'pmrec' : PM[o.status]}">${esc(txt)}</div>`, iconSize: null });
+      m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : 100, title: c.st.op });
+    } else {
+      m = L.circleMarker([c.st.lat, c.st.lon], { radius: 6, weight: 2, color: '#fff', fillColor: COL[o ? o.status : STATUS.UNK], fillOpacity: o ? 1 : .55 });
+    }
+    m.addTo(layer);
+    m.bindPopup(`<b>${esc(c.st.op)}</b><br>${esc(c.st.addr)}<br>${o ? eur(o.energyHi ?? o.energy) + ' €/kWh ' + esc(o.status) : 'kein aktueller Preis'}`);
     m.on('click', () => select(c.st.id, false));
     markers.set(c.st.id, m);
     if (!res.coords && n) bounds.push([c.st.lat, c.st.lon]);
@@ -303,7 +310,7 @@ function select(id, fromList) {
   const el = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
   if (el) { el.classList.add('sel'); if (!fromList) { if (el.closest('#allWrap')) $('#allWrap').open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   const m = markers.get(id);
-  if (m) { m.getElement()?.querySelector('.pm')?.classList.add('sel'); if (fromList) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); $('#map').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+  if (m) { m.getElement?.()?.querySelector?.('.pm')?.classList.add('sel'); if (fromList) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); $('#map').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 }
 document.addEventListener('click', e => {
   const pb = e.target.closest('[data-price]'); if (pb) { openPrice(pb.dataset.price); return; }

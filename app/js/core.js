@@ -234,30 +234,34 @@ export function socAtKm(car, km) {
 export function recommend(cands, { mode, routeKm, car }) {
   const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && c.reachable !== false && c.payOk !== false);
   const recs = [], used = new Set();
-  const take = (key, label, c, why) => { if (c && !used.has(c.st.id)) { used.add(c.st.id); recs.push({ key, label, c, why }); } };
+  const site = c => `${(c.st.op || '').toLowerCase().slice(0, 12)}|${c.st.lat.toFixed(3)}|${c.st.lon.toFixed(3)}`;
+  const usedSites = new Set();
+  const take = (key, label, c, why) => { if (c && !used.has(c.st.id) && !usedSites.has(site(c))) { used.add(c.st.id); usedSites.add(site(c)); recs.push({ key, label, c, why }); } };
+  const free = c => !used.has(c.st.id) && !usedSites.has(site(c));
   const byCost = [...ranked].sort((a, b) => a.cost.total - b.cost.total);
   const cheapest = byCost[0];
   take('cheap', 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren.`);
 
   // Bequem/schnell: minimale Zeit (Laden + Umweg), max. 15 % teurer als günstigste
   const timeOf = c => c.cost.minutes + (c.detourKm || 0) / 60 * 60 / 1.2; // Umweg mit ~72 km/h
-  const comfy = [...ranked].filter(c => !cheapest || c.cost.total <= cheapest.cost.total * 1.15 + 2).sort((a, b) => timeOf(a) - timeOf(b)).find(c => !used.has(c.st.id));
+  const comfy = [...ranked].filter(c => !cheapest || c.cost.total <= cheapest.cost.total * 1.15 + 2).sort((a, b) => timeOf(a) - timeOf(b)).find(free);
   take('fast', 'Bequemste Option', comfy, comfy && `Kürzeste Standzeit inkl. Umweg (≈ ${Math.round(timeOf(comfy))} min), höchstens 15 % teurer als die günstigste.`);
 
   if (mode === 'route' && routeKm) {
-    const late = ranked.filter(c => c.kmAlong >= routeKm * 0.6 && c.kmAlong <= routeKm - 5).sort((a, b) => a.cost.total - b.cost.total).find(c => !used.has(c.st.id));
+    const late = ranked.filter(c => c.kmAlong >= routeKm * 0.6 && c.kmAlong <= routeKm - 5).sort((a, b) => a.cost.total - b.cost.total).find(free);
     take('strategic', 'Strategischer Stopp vor dem Ziel', late, late && `Bei km ${Math.round(late.kmAlong)} von ${Math.round(routeKm)}: möglichst spät laden, Ankunft mit Reserve, günstigster Lader im letzten Routenabschnitt.`);
   } else {
-    const later = ranked.filter(c => c.ahead && c.ahead.energy < c.offer.energy - 0.03).sort((a, b) => a.ahead.energy - b.ahead.energy).find(c => !used.has(c.st.id));
+    const floor = cheapest ? (cheapest.offer.energyHi ?? cheapest.offer.energy) : Infinity;
+    const later = ranked.filter(c => c.ahead && c.ahead.energy < c.offer.energy - 0.03 && c.ahead.energy < floor - 0.01).sort((a, b) => a.ahead.energy - b.ahead.energy).find(free);
     take('later', 'Später günstiger', later, later && `Ab ${later.ahead.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} ${later.ahead.energy.toFixed(2).replace('.', ',')} €/kWh statt ${later.offer.energy.toFixed(2).replace('.', ',')} €/kWh.`);
   }
 
-  const noApp = byCost.filter(c => c.offer.kind === 'adhoc' && !/tesla/i.test(c.st.op || '')).find(c => !used.has(c.st.id));
+  const noApp = byCost.filter(c => c.offer.kind === 'adhoc' && !/tesla/i.test(c.st.op || '')).find(free);
   take('noapp', 'Fremdanbieter ohne App/Registrierung', noApp, noApp && 'Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig.');
 
   const main = recs[0]?.c;
   if (main) {
-    const backup = byCost.filter(c => !used.has(c.st.id) && (c.st.op || '') !== (main.st.op || '') && c.st.maxKw >= (car.current === 'dc' ? car.minKw : 0))
+    const backup = byCost.filter(c => free(c) && (c.st.op || '') !== (main.st.op || '') && c.st.maxKw >= (car.current === 'dc' ? car.minKw : 0))
       .sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
     take('backup', 'Ersatzlader', backup, backup && `Anderer Betreiber, ${haversine(backup.st, main.st).toFixed(1).replace('.', ',')} km von der Hauptempfehlung – falls dort belegt/defekt.`);
   }
@@ -285,7 +289,8 @@ export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxP
       const want = Math.min(maxKWh, (routeKm - c.kmAlong + half) * cons + reserveKWh + 1);
       const E = Math.max(5, want - arrive);
       const precond = c.cur === 'dc' && car.tempC != null && car.tempC < 10;
-      const cost = costOf(c.offer, { energyKWh: E, detourKm: 0, kw: c.st.maxKw, current: c.cur, car, precond });
+      const dK = (c.detourKm || 0) * cons;
+      const cost = costOf(c.offer, { energyKWh: Math.max(1, E - dK), detourKm: c.detourKm || 0, kw: c.st.maxKw, current: c.cur, car, precond });
       const score = cost.total + cost.minutes * 0.10 + half * 2 * cons * (c.offer.energyHi ?? c.offer.energy);
       if (!best || score < best.score) best = { c, E, cost, score, arrivePct: arrive / cap * 100, departPct: (arrive + E) / cap * 100 };
     }

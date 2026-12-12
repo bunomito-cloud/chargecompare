@@ -36,7 +36,7 @@ export async function summary(page) {
       pricedKm: r.mode === 'route' ? r.cands.filter(c => c.offer).map(c => Math.round(c.kmAlong)).sort((a, b) => a - b) : null,
       trip: r.trip ? { arrivePct: Math.round(r.trip.arrivePct), noStop: r.trip.noStop } : null,
       sources: r.sources.map(s => `${s.ok ? 'OK' : 'FEHLER'} ${s.name}: ${s.info}`),
-      recs: r.recs.map(x => ({ label: x.label, op: x.c.st.op, addr: x.c.st.addr, cc: x.c.st.cc, price: x.c.offer.energyHi ?? x.c.offer.energy, status: x.c.offer.status, tarif: x.c.offer.label, pay: x.c.offer.payText, source: x.c.offer.source, updated: x.c.offer.updated, total: Math.round(x.c.cost.total * 100) / 100, detourKm: x.c.detourKm && Math.round(x.c.detourKm * 10) / 10, kmAlong: x.c.kmAlong && Math.round(x.c.kmAlong), kw: x.c.st.maxKw, why: x.why })),
+      recs: r.recs.map(x => ({ label: x.label, op: x.c.st.op, addr: x.c.st.addr, cc: x.c.st.cc, price: x.c.offer.energyHi ?? x.c.offer.energy, status: x.c.offer.status, tarif: x.c.offer.label, pay: x.c.offer.payText, source: x.c.offer.source, updated: x.c.offer.updated, total: Math.round((x.cost || x.c.cost).total * 100) / 100, energyKWh: Math.round(x.E || window.CC.settings().car.energyKWh), detourKm: x.c.detourKm && Math.round(x.c.detourKm * 10) / 10, kmAlong: x.c.kmAlong && Math.round(x.c.kmAlong), kw: x.c.st.maxKw, why: x.why })),
     };
   });
 }
