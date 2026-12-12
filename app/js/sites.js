@@ -87,7 +87,9 @@ export const isGenericSite = n => !n || GENERIC_SITE.test(String(n).trim());
 export const streetNorm = s => String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/strasse/g, 'str').replace(/str\./g, 'str').replace(/[^a-z0-9äöüàèéìòù]+/g, '');
 const hnNorm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
 export function parseAddr(a) {
-  const parts = String(a || '').split(','), mm = parts[0].trim().match(/^(.*?)\s+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/);
+  const parts = String(a || '').split(','), p0 = parts[0].trim();
+  let mm = p0.match(/^(.*?)\s+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/);
+  if (!mm) { const lead = p0.match(/^(\d+[a-zA-Z]?)\s+(\D.*)$/); if (lead) mm = [p0, lead[2], lead[1]]; } // „16 Bernhard-Höfel-Straße“ (OCM)
   if (!mm) return null;
   const pc = parts.slice(1).join(',').match(/\b(\d{4,5})\b/);
   return { street: streetNorm(mm[1]), hn: hnNorm(mm[2]), pc: pc ? pc[1] : '' };
@@ -177,13 +179,16 @@ export function pointsInfo(st, points) {
   if (st.twins >= 2) notes.push(`${st.twins} Meldungen mit identischer Position und Ausstattung – mögliche Doppelmeldung`);
   if (st.npoints && st.nconn > st.npoints) notes.push(`${st.nconn} Anschlüsse, ${st.npoints} gleichzeitig nutzbare Ladepunkte laut OCM`);
   const cap = st.osm?.how === 'op' ? st.osm.cap : null;
+  // OSM-Kapazität gilt für den ganzen Standort – mit allen Ladepunkten vergleichen, nicht nur mit den gefilterten (AC/DC)
+  let total = st.groups.reduce((s, g) => s + (g.n || 0), 0); if (st.npoints) total = Math.min(total, st.npoints);
+  if (total > points) notes.push(`insgesamt ${total} Ladepunkte am Standort (Filter zeigt ${points})`);
   if (st.osm?.capBad != null) notes.push(`OSM-Kapazität ${st.osm.capBad} unplausibel – nicht verwendet`);
   let state = 'single';
   if (cap != null) {
-    if (cap === points) { state = 'agree'; notes.push(`OpenStreetMap nennt ebenfalls ${cap}`); }
-    else { state = 'conflict'; notes.push(`OpenStreetMap nennt ${cap} – Angaben widersprechen sich`); }
+    if (cap === total) { state = 'agree'; notes.push(`OpenStreetMap nennt ebenfalls ${cap}${total !== points ? ' (gesamt)' : ''}`); }
+    else { state = 'conflict'; notes.push(`OpenStreetMap nennt ${cap} Ladeplätze, Hauptquelle ${total} – Angaben widersprechen sich`); }
   } else if (st.twins >= 2) state = 'doubt';
-  return { n: points, state, notes, text: `${points} Ladepunkt${points === 1 ? '' : 'e'}${state === 'conflict' ? ` (OSM: ${cap})` : state === 'doubt' ? ' (ggf. doppelt gemeldet)' : ''}` };
+  return { n: points, state, notes, text: `${points} Ladepunkt${points === 1 ? '' : 'e'}${state === 'conflict' ? ` (OSM: ${cap}${total !== points ? ' gesamt' : ''})` : state === 'doubt' ? ' (ggf. doppelt gemeldet)' : ''}` };
 }
 
 // Quellenabgleich für die Detailansicht

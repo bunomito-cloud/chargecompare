@@ -51,9 +51,13 @@ from osm_sites import street_norm, hn_norm
 def parse_addr(a):
     parts = (a or '').split(',')
     m = ADDR_RE.match(parts[0].strip())
-    if not m: return None
+    if m: st_, hn = m.group(1), m.group(2)
+    else:
+        m = re.match(r'^(\d+[a-zA-Z]?)\s+(\D.*)$', parts[0].strip())
+        if not m: return None
+        st_, hn = m.group(2), m.group(1)
     pc = re.search(r'\b(\d{4,5})\b', ','.join(parts[1:]))
-    return street_norm(m.group(1)), hn_norm(m.group(2)), pc.group(1) if pc else ''
+    return street_norm(st_), hn_norm(hn), pc.group(1) if pc else ''
 
 
 def hn_eq(a, b):

@@ -115,6 +115,8 @@ test('Adressen lesen, Hausnummernbereiche, generische Namen', () => {
   assert.deepEqual(parseAddr('Kurt-Triest-Str. 5, 90441 Nürnberg'), { street: 'kurttrieststr', hn: '5', pc: '90441' });
   assert.deepEqual(parseAddr('Eugen-Papst-Str. 9A, 82487 Oberammergau'), { street: 'eugenpapststr', hn: '9a', pc: '82487' });
   assert.equal(parseAddr('Kirchenplatz, 84359 Simbach am Inn'), null);
+  assert.deepEqual(parseAddr('16 Bernhard-Höfel-Straße, 6020 Innsbruck'), { street: 'bernhardhöfelstr', hn: '16', pc: '6020' });
+  assert.deepEqual(parseAddr('Via Federico Tosatto 22, 30174 Mestre'), { street: 'viafedericotosatto', hn: '22', pc: '30174' });
   assert.equal(addrMatch({ lat: 48, lon: 11, addr: 'Hauptstraße 5-7, 80000 X' }, [[48, 11, 'Markt', 'Supermarkt', 'hauptstr', '6', '']]).why, 'ok');
   for (const n of ['Elektrofahrzeug-Parkplatz', 'HPC Ladestation', 'Kundenparkplatz', 'Autostrom', 'P2']) assert.ok(isGenericSite(n), n);
   for (const n of ['Bahnhof Villingen', 'Bauhaus', 'E-Center Schätz']) assert.ok(!isGenericSite(n), n);

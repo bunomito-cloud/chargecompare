@@ -20,9 +20,9 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-   "OK Open Charge Map: 26 Stationen (Live-Abfrage 23:02:43)",
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 23:23:01)",
    "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12",
-   "FEHLER OpenStreetMap-Standortabgleich: für diesen Datenstand noch nicht verfügbar"
+   "OK OpenStreetMap-Standortabgleich: 469 von 1074 Stationen einer OSM-Ladestation zugeordnet, 200 mit belegtem Standortnamen, Stand 12.12.2026"
   ],
   "recs": [
    {
@@ -94,10 +94,10 @@
     "why": "Anderer Betreiber, 4,5 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "111 Stationen · 107 mit aktuellem Preis · 4 Empfehlungen · berechnet 23:02",
+  "status": "111 Stationen · 107 mit aktuellem Preis · 4 Empfehlungen · berechnet 23:23",
   "verdict": "Nürnberg · DE111 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Betriebsstatus: für keine Station aktuelle Belegungsdaten · 111 Status unbekannt. Belegung nur für NL; DE/AT/IT/Tesla liefern keine frei zugängliche Live-Belegung. Infrastruktur im Umkreis 500 m. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
   "seconds": 2,
-  "at": "2026-12-12T22:02:44.015Z",
+  "at": "2026-12-12T22:23:02.392Z",
   "errors": []
  },
  "ort-Fürth": {

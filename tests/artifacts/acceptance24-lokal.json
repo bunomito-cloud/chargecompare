@@ -5,11 +5,11 @@
    "OK Karte zeigt Infrastruktur-Zeile: „Infrastruktur ≤ 500 m (OpenStreetMap) ☕🍽🛒“",
    "OK alle Einträge ≤ 500 m (max 492 m)",
    "OK Symbole in der Stationsliste: 108",
-   "OK Quelle & Datenstand: ✓ Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50 · Info✓ NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50 · Info✓ Open Charge Map: 22 Stationen (Live-Abfrage 23:01:52) · Info✓ Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · Info✗ OpenStreetMap-Standortabgleich: für diesen Datenstand noch nicht verfügbarRecherche-/Eigene Preise: 7 Einträge (siehe „Preise recherchieren“)✓ Infrastruktur (OpenStreetMap via Geofabrik, ODbL): DE Stand 11.12.2026, AT Stand 11.12.2026, IT Stand 11.12.2026, NL Stand 11.12.2026 · aufbereitet 12.12.2026 · wöchentlich aktualisiert · außerhalb von DE/AT/IT/NL keine Daten",
+   "OK Quelle & Datenstand: ✓ Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50 · Info✓ NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50 · Info✓ Open Charge Map: 22 Stationen (Live-Abfrage 23:22:17) · Info✓ Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · Info✓ OpenStreetMap-Standortabgleich: 414 von 914 Stationen einer OSM-Ladestation zugeordnet, 169 mit belegtem Standortnamen, Stand 12.12.2026 · InfoRecherche-/Eigene Preise: 7 Einträge (siehe „Preise recherchieren“)✓ Infrastruktur (OpenStreetMap via Geofabrik, ODbL): DE Stand 11.12.2026, AT Stand 11.12.2026, IT Stand 11.12.2026, NL Stand 11.12.2026 · aufbereitet 12.12.2026 · wöchentlich aktualisiert · außerhalb von DE/AT/IT/NL keine Daten",
    "OK Günstigste Option: Tesla, Inc. – 7 Einträge [s,r,c] · Öffnungszeiten bekannt 5, unbekannt 2 · s Lidl 58 m geschlossen · öffnet Mo 07:00 | r Cosiana 72 m geschlossen · öffnet So 12:00 | c Der Beck 90 m geschlossen · öffnet So 07:30 | r Ricchi e Poveri 159 m geschlossen · öffnet So 17:00",
    "OK Später günstiger: Tesla, Inc. – 11 Einträge [s,c,r] · Öffnungszeiten bekannt 9, unbekannt 2 · s TEDi 67 m geschlossen · öffnet Mo 09:00 | s dm 105 m geschlossen · öffnet Mo 08:00 | c Der Beck 131 m geschlossen · öffnet Mo 07:00 | s Netto Marken-Discount 134 m geschlossen · öffnet Mo 07:00",
    "OK Fremdanbieter ohne App/Registrierung: ALDI SE & Co. KG Adelsdorf – 25 Einträge [s,r,d,c,g] · Öffnungszeiten bekannt 15, unbekannt 8 · s Aldi Süd 3 m geschlossen · öffnet Mo 08:00 | r Casa Mendoza 114 m Öffnungszeiten: Mo-Fr 17:30-23:00,Sa \"nach Vereinbarung\",Sa[1] \"Paella\" | r China Restaurant Phönix 130 m geschlossen · öffnet So 11:30 | s NORMA 149 m geschlossen · öffnet Mo 08:00",
-   "OK Popup:  ≤ 500 m: Öffnungszeiten zur Ankunft ≈ Sa., 23:06 | 🛒 TEDi Sonderpostenmarkt | 67 m Luftlinie · ca. 90 m Fußweg (geschätzt) · geschlossen · öffnet Mo 09:00 | 🛒 dm Drogerie | 105 m Luftlinie · ca. 140 m Fußweg (geschätzt) · geschlossen · öffnet Mo 08:00 | ☕ D"
+   "OK Popup:  ≤ 500 m: Öffnungszeiten zur Ankunft ≈ Sa., 23:27 | 🛒 TEDi Sonderpostenmarkt | 67 m Luftlinie · ca. 90 m Fußweg (geschätzt) · geschlossen · öffnet Mo 09:00 | 🛒 dm Drogerie | 105 m Luftlinie · ca. 140 m Fußweg (geschätzt) · geschlossen · öffnet Mo 08:00 | ☕ D"
   ],
   "I2 Umkreis": [
    "OK 100 m: Empfehlung 1 3 Einträge, max 96 m",
@@ -29,14 +29,14 @@
    "OK Umkreis gespeichert (500 m)"
   ],
   "I4 Komfort": [
-   "OK Komfortstopp Tesla, Inc.: „Im Umkreis von 500 m: Toilette 422 m · McDonald's 44 m (geöffnet). Mehrkosten ≈ 0,26 € gegenüber der günstigsten Option (Tesla, Inc., 12,13 €) für 40 kWh.“",
+   "OK Komfortstopp Tesla, Inc.: „Im Umkreis von 500 m: Toilette 422 m · McDonald's 44 m (geöffnet). Mehrkosten ≈ 0,26 € gegenüber der günstigsten Option (Nahversorgungszentrum Behringersdorf – Tesla, Inc., 12,13 €) für 40 kWh.“",
    "OK Mehrkosten 0.26 € (günstigste 12.13 €)"
   ],
   "I5 Karte": [
    "OK eigene Kartenbewegungen: 0 Infrastrukturabrufe"
   ],
   "I6 Gerätespeicher": [
-   "OK nach Neustart: 0 Kachel-Downloads, 9 aus dem Gerätespeicher"
+   "OK nach Neustart: 0 Kachel-Downloads, 13 aus dem Gerätespeicher"
   ],
   "I7 Orte": [
    "OK Nürnberg Hauptbahnhof: 5 Empfehlungen · Empfehlung 1 (Tesla, Inc., Am Kohlschlag 2, 90571 Schwaig, 49.48148,11.19696): 7 Einträge [s,r,c] · s Lidl 58 m geschlossen · öffnet Mo 07:00 | r Cosiana 72 m geschlossen · öffnet So 12:00",
