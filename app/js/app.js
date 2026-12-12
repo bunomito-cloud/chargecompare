@@ -2,7 +2,7 @@ import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, 
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC } from './store.js';
 
-export const VERSION = '2.2';
+export const VERSION = '2.3';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = (v, d = 2) => v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -14,7 +14,7 @@ let S = loadSettings();
 let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map };
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price })) };
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -26,8 +26,25 @@ const cluster = L.markerClusterGroup({ maxClusterRadius: 38, disableClusteringAt
   iconCreateFunction: cl => { const ps = cl.getAllChildMarkers().map(m => m.options.price).filter(v => v != null); const min = ps.length ? Math.min(...ps) : null;
     return L.divIcon({ className: '', html: `<div class="pmc ${min == null ? 'unk' : tierOf(min)}"><b>${cl.getChildCount()}</b>${min != null ? '<br>ab ' + eur(min) : ''}</div>`, iconSize: null }); } }).addTo(map);
 let tiers = [0, 0];
+// Nur echte Gesten auf der Karte (Ziehen, Pinch/Scroll-Zoom, Zoomtasten, Doppeltipp) lösen das Nachladen aus –
+// eigene Bewegungen der App (Einpassen nach Suche, Auswahl aus der Liste) nie.
+let userAct = 0;
+['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(ev => $('#map').addEventListener(ev, () => { userAct = Date.now(); }, { passive: true, capture: true }));
+map.on('popupopen', () => quiet(800, true)); // Mitführen der Karte beim Öffnen eines Popups ist keine neue Suche
+map.on('movestart', () => clearTimeout(vpTimer));
+map.on('moveend', () => {
+  if (Date.now() < quietUntil) { if (quietOnce) { quietUntil = 0; quietOnce = false; } return; }
+  if (Date.now() - userAct > 4000 || S.autoMap === false || !last || last.mode !== 'place') return;
+  clearTimeout(vpTimer); vpTimer = setTimeout(loadViewport, 450); // erst nach Ende der Bewegung
+});
 const tierOf = v => v <= tiers[0] ? 'cheap' : v <= tiers[1] ? 'mid' : 'dear';
 const markers = new Map();
+let selId = null;
+// ---------- Dynamische Kartensuche (2.3): nach Verschieben/Zoomen den sichtbaren Ausschnitt nachladen ----------
+const VP_MAX_KM = 160; // größere Ausschnitte (Diagonale) werden nicht nachgeladen – hineinzoomen
+let quietUntil = 0, quietOnce = false, vpTimer = null, vpBusy = false, vpQueued = false, vpSeq = 0;
+const quiet = (ms = 1200, once = false) => { const u = Date.now() + ms; if (Date.now() < quietUntil && !quietOnce) { quietUntil = Math.max(quietUntil, u); return; } quietUntil = u; quietOnce = once; }; // once: nur die nächste Bewegung (Einpassen nach Suche) ignorieren // eigene Kartenbewegungen (Einpassen, Auswahl, Popup) lösen kein Nachladen aus
+const roadCache = new Map();
 
 // ---------- Formular ----------
 function fillForm() {
@@ -69,7 +86,7 @@ function addVia(v = '') {
 $('#addVia').onclick = () => addVia();
 document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventListener('change', summarize); i.addEventListener('input', summarize); });
 // Filterwechsel: Einstellungen sofort übernehmen und vorhandenes Ergebnis neu berechnen, damit Karte/Liste/Übersicht übereinstimmen
-['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
+['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
 
 const say = (t, err = false) => { const s = $('#status'); s.textContent = t; s.classList.toggle('err', err); };
 
@@ -116,6 +133,7 @@ function candidate(st, c, detourKm, extra = {}) {
 }
 
 async function runPlace(p, when) {
+  vpSeq++; clearTimeout(vpTimer); userAct = 0;
   say(`Ladestationen um ${p.short} werden geladen …`);
   const c = ctx(when);
   const { stations, sources } = await loadStations({ center: p, radiusKm: S.car.radiusKm, ocmKey: S.ocmKey, current: S.car.current });
@@ -127,10 +145,39 @@ async function runPlace(p, when) {
   const rd = await roadDistances(p, top.map(x => x.st));
   top.forEach((x, i) => { if (rd[i] != null) { x.roadKm = rd[i]; Object.assign(x, candidate(x.st, c, 2 * rd[i], { dist: x.dist, roadKm: rd[i] })); x.detourExact = true; } });
   const trip = tripModel(S.car, 0);
-  finish({ mode: 'place', where: p, when, cands, sources, trip, routeKm: null });
+  finish({ mode: 'place', where: p, origin: p, when, cands, sources, trip, routeKm: null });
 }
 
+async function loadViewport() {
+  if (!last || last.mode !== 'place' || $('#go').disabled) return; // keine Konkurrenz zu einer laufenden Suche
+  if (vpBusy) { vpQueued = true; return; } // nie parallel: nach Abschluss nur den neuesten Ausschnitt laden
+  const b = map.getBounds(), box = { s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() };
+  const diag = haversine({ lat: box.s, lon: box.w }, { lat: box.n, lon: box.e });
+  if (diag > VP_MAX_KM) { say(`Kartenausschnitt zu groß zum Nachladen (≈ ${Math.round(diag)} km Diagonale) – bitte hineinzoomen. Angezeigt bleiben die zuletzt geladenen Stationen.`); return; }
+  const origin = last.origin || last.where, seq = ++vpSeq; vpBusy = true;
+  say('Kartenausschnitt wird geladen …');
+  try {
+    const { stations, sources } = await loadStations({ bounds: box, ocmKey: S.ocmKey, current: S.car.current });
+    const c = ctx(last.when), ok = `${origin.lat},${origin.lon}|`;
+    let cands = stations.filter(st => st.operational !== false && b.contains([st.lat, st.lon])).map(st => {
+      const d = haversine(origin, st), rk = roadCache.get(ok + st.id);
+      return candidate(st, c, rk != null ? 2 * rk : 2 * d * 1.3, { dist: d, roadKm: rk, detourExact: rk != null });
+    }).filter(Boolean);
+    // echte Straßenentfernung ab Startpunkt für die 40 günstigsten noch ohne – eine OSRM-Anfrage, Ergebnis gemerkt
+    const need = cands.filter(x => x.roadKm == null && x.cost).sort((a, b) => a.cost.total - b.cost.total).slice(0, 40);
+    if (need.length) {
+      const rd = await roadDistances(origin, need.map(x => x.st));
+      need.forEach((x, i) => { if (rd[i] != null) { roadCache.set(ok + x.st.id, rd[i]); Object.assign(x, candidate(x.st, c, 2 * rd[i], { dist: x.dist, roadKm: rd[i], detourExact: true })); } });
+    }
+    if (seq !== vpSeq || !last || last.mode !== 'place' || $('#go').disabled) return; // überholt
+    finish({ mode: 'place', where: origin, origin, when: last.when, cands, sources, trip: last.trip, routeKm: null, viewport: { ...box, km: Math.round(diag) }, _rerun: true });
+  } catch (e) { say('Kartenausschnitt konnte nicht geladen werden: ' + (e.message || e), true); }
+  finally { vpBusy = false; if (vpQueued) { vpQueued = false; loadViewport(); } }
+}
+app.loadViewport = loadViewport;
+
 async function runRoute(pts, when) {
+  vpSeq++; clearTimeout(vpTimer); userAct = 0;
   say('Route wird berechnet …');
   const r = await route(pts);
   const prof = routeProfile(r.coords);
@@ -196,9 +243,10 @@ function finish(res) {
   }
   last = res; app.runs++;
   renderVerdict(res); renderRecs(res); renderAll(res); renderMap(res); renderSources(res);
-  if (!res._rerun) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!res._rerun && !res.viewport) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
   res._rerun = true;
   const priced = res.cands.filter(c => c.offer).length;
+  if (res.viewport) return say(`${res.cands.length} Stationen im Kartenausschnitt · ${priced} mit aktuellem Preis · ${res.recs.length} Empfehlungen · berechnet ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} · Entfernungen ab ${res.origin.short}`);
   say(`${res.cands.length} Stationen · ${priced} mit aktuellem Preis · ${res.recs.length} Empfehlungen · berechnet ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`);
 }
 
@@ -227,7 +275,8 @@ function renderVerdict(res) {
     }
   } else {
     const n = res.cands.length;
-    v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
+    if (res.viewport) v.innerHTML = `<b>Kartenausschnitt · Startpunkt ${esc(res.origin.short)}</b>${n} Stationen im sichtbaren Ausschnitt (${filterText(S.car)}). Entfernung, Mehrweg und Kosten gelten ab ${esc(res.origin.short)} – nicht ab der Kartenmitte. Vergleich für ${S.car.energyKWh} kWh nutzbare Energie.`;
+    else v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
 }
@@ -332,11 +381,13 @@ function renderMap(res) {
     markers.set(c.st.id, m);
     if (!res.coords && n) bounds.push([c.st.lat, c.st.lon]);
   }
-  if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+  if (bounds.length && !res.viewport) { userAct = 0; map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 }); }
+  if (selId && markers.get(selId)) markers.get(selId).getElement?.()?.querySelector?.('.pm')?.classList.add('sel');
   setTimeout(() => map.invalidateSize(), 50);
 }
 
 function select(id, fromList) {
+  selId = id; if (fromList) userAct = 0; // Auswahl aus der Liste bewegt die Karte – keine Nutzergeste
   document.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
   const el = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
   if (el) { el.classList.add('sel'); if (!fromList) { if (el.closest('#allWrap')) $('#allWrap').open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
@@ -472,3 +523,5 @@ $('#ver').textContent = 'v' + VERSION;
   btn.onclick = () => { mapEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); btn.hidden = true; };
 }
 $('#showOld').addEventListener('change', () => { if (last) renderMap(last); });
+$('#autoMap').checked = S.autoMap !== false;
+$('#autoMap').addEventListener('change', e => { S.autoMap = e.target.checked; saveSettings(S); if (S.autoMap && last?.mode === 'place') loadViewport(); });

@@ -1,5 +1,5 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
-import { tilesForRadius, tilesForRoute, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE } from './core.js';
+import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
@@ -196,9 +196,26 @@ async function ocm(params, key) {
   return (r || []).map(normOCM).filter(s => s.lat && s.lon);
 }
 
-// Stationen für Umkreis oder Route laden. Liefert {stations, sources:[{name, ok, info}]}
-export async function loadStations({ center, radiusKm, profile, corridorKm, ocmKey, current }) {
-  const tiles = profile ? tilesForRoute(profile, corridorKm) : tilesForRadius(center.lat, center.lon, radiusKm);
+// OCM für einen Kartenausschnitt: Ergebnisse 10 min je abgefragtem Rechteck merken. Liegt ein neuer Ausschnitt
+// vollständig in einem schon geladenen Rechteck, wird nichts abgefragt. Abgefragt wird der Ausschnitt + 30 % Rand (Vorrat fürs Verschieben).
+const ocmBoxes = [];
+export const ocmStats = { requests: 0, reused: 0 };
+async function ocmBox(b, key, current) {
+  const now = Date.now();
+  for (let i = ocmBoxes.length - 1; i >= 0; i--) if (now - ocmBoxes[i].t > 6e5 || ocmBoxes[i].current !== current) ocmBoxes.splice(i, 1);
+  const hit = ocmBoxes.find(x => x.s <= b.s && x.w <= b.w && x.n >= b.n && x.e >= b.e);
+  if (hit) { ocmStats.reused++; return hit.list; }
+  const mLa = (b.n - b.s) * 0.3, mLo = (b.e - b.w) * 0.3;
+  const q = { s: b.s - mLa, w: b.w - mLo, n: b.n + mLa, e: b.e + mLo };
+  ocmStats.requests++;
+  const list = await ocm({ boundingbox: `(${q.n.toFixed(4)},${q.w.toFixed(4)}),(${q.s.toFixed(4)},${q.e.toFixed(4)})`, ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, key);
+  ocmBoxes.push({ ...q, t: now, current, list }); if (ocmBoxes.length > 12) ocmBoxes.shift();
+  return list;
+}
+
+// Stationen für Umkreis, Kartenausschnitt (bounds {s,w,n,e}) oder Route laden. Liefert {stations, sources:[{name, ok, info}]}
+export async function loadStations({ center, radiusKm, bounds, profile, corridorKm, ocmKey, current }) {
+  const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);
   const sources = [];
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
   const [de, nl, oc, ts] = await Promise.all([
@@ -206,6 +223,7 @@ export async function loadStations({ center, radiusKm, profile, corridorKm, ocmK
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
     (profile
       ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
+      : bounds ? ocmBox(bounds, ocmKey, current)
       : ocm({ latitude: center.lat, longitude: center.lon, distance: String(radiusKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
     ).catch(e => { err(SRC.ocm.name)(e); return []; }),
     teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),

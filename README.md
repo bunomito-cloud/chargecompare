@@ -1,4 +1,4 @@
-# ChargeCompare 2.2 – Ladeassistent fürs iPhone
+# ChargeCompare 2.3 – Ladeassistent fürs iPhone
 
 Schlanke Web-App (PWA, ohne Konto, ohne Server-Backend) für ein Tesla Model 3 SR (LFP).
 Sie liefert **3–5 begründete Ladeempfehlungen** statt einer Stationsliste: günstigste, bequemste, strategisch vor dem Ziel,

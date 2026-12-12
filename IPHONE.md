@@ -30,6 +30,7 @@
 - „Veraltete Preise zeigen“ blendet alte Preisangaben grau und kursiv ein. Sie zählen nie im Vergleich.
 - Wechselst du einen Filter (AC/DC, Mindestleistung, Radius, Reserve, Komfortgrenze), rechnet die App das Ergebnis sofort neu.
 - Die **Legende** unter der Karte zeigt die Farben in einer Zeile. Ein Tipp auf „Legende“ klappt alle Markerarten mit Erklärung und den aktuellen Preisgrenzen auf.
+- **Karte folgt** (Schalter unter der Karte, standardmäßig an): Verschiebst oder zoomst du die Karte nach einer Ortssuche, lädt die App Stationen und Preise des sichtbaren Ausschnitts nach, sobald die Bewegung endet. Liste und Empfehlungen zeigen dann den Ausschnitt. Entfernung, Mehrweg und Kosten gelten weiter ab dem gesuchten Ort, nicht ab der Kartenmitte. Ist der Ausschnitt zu groß (über ca. 160 km Diagonale), erscheint „bitte hineinzoomen“. Bei Strecken lädt die App nichts nach.
 - Scrollst du unter die Karte, erscheint unten rechts **„↑ Zur Karte“**. Ein Tipp springt zurück, ohne neu zu rechnen. Ausschnitt, Zoom und ausgewählte Station bleiben erhalten.
 
 ## Version und Updates
