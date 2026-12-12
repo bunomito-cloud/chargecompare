@@ -13,6 +13,7 @@ Keine Live-Abfrageserver (Overpass/Nominatim) – nur die frei herunterladbaren 
 ein Abruf pro Land und Lauf (wöchentlich), ohne Registrierung.
 """
 import argparse, json, math, os, subprocess, sys, time, urllib.request
+from osm_sites import Sites, SITE_FILTER
 from collections import defaultdict
 from datetime import datetime, timezone
 
@@ -29,7 +30,7 @@ FILTER = [
     'nwr/amenity=charging_station',
     'nwr/highway=services,rest_area',
     'nwr/toilets=yes',  # Toiletten in Tankstellen, Gastronomie, Einkaufszentren usw. – nur wenn ausdrücklich erfasst
-]
+] + SITE_FILTER  # benannte Flächen für den Standortnamen von Ladestationen (osm_sites.py)
 CLOSED = {'private', 'no'}
 
 
@@ -126,14 +127,22 @@ def osm_timestamp(pbf):
     return r.stdout.strip() or None
 
 
-def process(pbf, tiles, stats, cc):
+def process(pbf, tiles, stats, cc, cstiles):
     flt = pbf + '.flt.pbf'
     subprocess.run(['osmium', 'tags-filter', '--overwrite', '-o', flt, pbf, *FILTER], check=True)
     p = subprocess.Popen(['osmium', 'export', '-f', 'geojsonseq', '-x', 'print_record_separator=false',
                           '--geometry-types=point,polygon', '-a', 'type,id', flt], stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
+    sites = Sites()
     for line in p.stdout:
         f = json.loads(line)
         t = f['properties']
+        g0 = f['geometry']
+        if t.get('amenity') == 'charging_station':
+            if g0['type'] == 'Point': sites.add_cs(t, *g0['coordinates'])
+            else:
+                r0 = ring_of(g0)
+                if r0: sites.add_cs(t, *centroid(r0))
+        elif g0['type'] != 'Point': sites.add_poly(t, g0)
         k = classify(t)
         if not k: continue
         kat, art = k
@@ -164,6 +173,7 @@ def process(pbf, tiles, stats, cc):
         if kat == 't': stats['t_access'] += bool(t.get('access')); stats['t_fee'] += bool(t.get('fee'))
         stats['cc_' + cc] += 1
     if p.wait() != 0: raise RuntimeError('osmium export fehlgeschlagen')
+    sites.resolve(cstiles, stats)
     os.remove(flt)
 
 
@@ -187,7 +197,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
     local = dict(x.split('=', 1) for x in a.pbf.split(',')) if a.pbf else {}
-    tiles, stats, sources = defaultdict(list), defaultdict(int), {}
+    tiles, stats, sources, cstiles = defaultdict(list), defaultdict(int), {}, defaultdict(list)
     for c in a.countries.split(','):
         t0 = time.time()
         pbf = local.get(c) or os.path.join(a.work, c + '.osm.pbf')
@@ -195,11 +205,14 @@ def main():
             print(f'{c}: Download …', flush=True); download(c, pbf)
         size = os.path.getsize(pbf)
         ts = osm_timestamp(pbf)
-        process(pbf, tiles, stats, c)
+        process(pbf, tiles, stats, c, cstiles)
         if c not in local: os.remove(pbf)
         sources[c] = {'url': GEOFABRIK.format(c=c), 'osm_timestamp': ts, 'bytes': size, 'seconds': round(time.time() - t0)}
         print(f'{c}: {size / 1e6:.0f} MB, Stand {ts}, {stats["cc_" + c]} Objekte, {time.time() - t0:.0f} s', flush=True)
     os.makedirs(os.path.join(a.out, 't'), exist_ok=True)
+    os.makedirs(os.path.join(a.out, 'cs'), exist_ok=True)
+    for k, recs in cstiles.items():
+        with open(os.path.join(a.out, 'cs', k + '.json'), 'w', encoding='utf-8') as f: json.dump(recs, f, ensure_ascii=False, separators=(',', ':'))
     total = 0
     for k, recs in tiles.items():
         recs.sort(key=lambda r: (r[0], r[2], r[3]))
@@ -208,7 +221,7 @@ def main():
         with open(os.path.join(a.out, 't', k + '.json'), 'w', encoding='utf-8') as f: f.write(s)
     meta = {'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'deg': DEG, 'license': 'ODbL-1.0',
             'attribution': '© OpenStreetMap-Mitwirkende (ODbL) · Auszüge: Geofabrik', 'sources': sources,
-            'tiles': sorted(tiles), 'stats': dict(stats), 'bytes': total}
+            'tiles': sorted(tiles), 'cs_deg': 0.25, 'cs_tiles': sorted(cstiles), 'stats': dict(stats), 'bytes': total}
     with open(os.path.join(a.out, 'meta.json'), 'w', encoding='utf-8') as f: json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(a.out, 'LICENSE.txt'), 'w', encoding='utf-8') as f: f.write(LICENSE)
     print(f'{len(tiles)} Kacheln, {total / 1e6:.1f} MB gesamt', flush=True)
