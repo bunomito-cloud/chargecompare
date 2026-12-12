@@ -28,12 +28,12 @@ const st = () => page.evaluate(() => {
   const cf = id => { const v = window.CC.comfort(id); return v === null ? null : v && { n: v.items.length, nodata: !!v.nodata, kats: Object.keys(v.has), wc: !!(v.has.t?.length || v.wcIn.length), food: !!(v.has.c?.length || v.has.r?.length), shop: !!v.has.s?.length, maxD: Math.max(0, ...v.items.map(i => i.d)), unknownOH: v.items.filter(i => i.state && !i.state.known).length, withOH: v.items.filter(i => i.state?.known).length, first: v.items.slice(0, 4).map(i => `${i.kat} ${i.name || '(ohne Namen)'} ${i.d} m ${i.state?.text || ''}`) }; };
   return {
     n: r.cands.length, base: r.base.length, radius: S.comfortM,
-    recs: r.recs.map(x => ({ id: x.c.st.id, key: x.key, label: x.label, op: x.c.st.op, total: x.c.cost?.total, why: x.why, cf: cf(x.c.st.id) })),
+    recs: r.recs.map(x => ({ id: x.c.st.id, key: x.key, label: x.label, op: x.c.st.op, addr: x.c.st.addr, ll: [x.c.st.lat.toFixed(5), x.c.st.lon.toFixed(5)].join(','), total: x.c.cost?.total, why: x.why, cf: cf(x.c.st.id) })),
     cands: r.cands.map(c => ({ id: c.st.id, cf: cf(c.st.id) })),
     comfort: r.comfort ? { id: r.comfort.c.st.id, extra: r.comfort.extra, cheapest: r.comfort.cheapest.cost.total } : null,
     verdict: document.querySelector('#verdict').innerText, status: document.querySelector('#status').textContent,
     card0: document.querySelector('#recs .rec')?.innerText || '', listIcons: document.querySelectorAll('#all .cfi').length,
-    sources: document.querySelector('#srcList').innerText, poi: window.CC.poiStats(),
+    sources: document.querySelector('#srcList').textContent, poi: window.CC.poiStats(),
   };
 });
 
@@ -104,7 +104,7 @@ for (const q of ['Nürnberg Hauptbahnhof', 'Bamberg', 'Schweinfurt', 'Innsbruck'
   s = await st();
   const r = s.recs[0];
   if (q === 'Madrid') check('I7 Orte', s.recs.every(x => x.cf?.nodata), `Madrid (nicht aufbereitet): ${s.recs.length} Empfehlungen, Infrastruktur als „keine Daten für dieses Gebiet“ gekennzeichnet`);
-  else check('I7 Orte', s.recs.length > 0 && s.recs.every(x => x.cf && !x.cf.nodata), `${q}: ${s.recs.length} Empfehlungen · Empfehlung 1 (${r?.op}): ${r?.cf?.n} Einträge [${r?.cf?.kats.join(',')}] · ${r?.cf?.first.slice(0, 2).join(' | ')}`);
+  else check('I7 Orte', s.recs.length > 0 && s.recs.every(x => x.cf && !x.cf.nodata), `${q}: ${s.recs.length} Empfehlungen · Empfehlung 1 (${r?.op}, ${r?.addr}, ${r?.ll}): ${r?.cf?.n} Einträge [${r?.cf?.kats.join(',')}] · ${r?.cf?.first.slice(0, 2).join(' | ')}`);
 }
 
 // ---- 8. Route mit Filter Toilette (Nürnberg → München) ----

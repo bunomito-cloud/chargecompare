@@ -46,6 +46,17 @@
 - Gestörte Stationen werden nie empfohlen und sind ausgeblendet; einblenden über Legende → „gestörte Stationen zeigen“.
 - Belegung ist eine Momentaufnahme; bei weiter entfernten Zielen weist die Karte darauf hin, dass sie sich bis zur Ankunft ändern kann.
 
+## Infrastruktur am Ladeort (ab 2.4)
+
+Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
+
+- **Stationsliste:** Symbole 🚻 Toilette · ☕ Café/Bäckerei · 🍽 Restaurant/Imbiss · 🛒 Einkauf · 🌳 Grünfläche · ☂ Wetterschutz/überdacht (im Umkreis, Standard 500 m). „–“ = in OpenStreetMap nichts eingetragen.
+- **Empfehlungen:** Zeile „Infrastruktur ≤ 500 m“ und darunter „Infrastruktur im Umkreis“ mit allen Einrichtungen einzeln: Name, Art, Entfernung (Luftlinie und geschätzter Fußweg), Öffnungszustand zur Ankunftszeit, bei Toiletten Zugang und Gebühr. Fehlende Angaben stehen ausdrücklich als „unbekannt“ da.
+- **Station antippen (Karte):** Popup mit den nächsten Einrichtungen; auf der Karte erscheinen sie als einzelne Punkte mit Umkreis.
+- **Komfortstopp:** zusätzliche Empfehlung mit Toilette und (geöffneter) Verpflegung bzw. Einkauf, mit den Mehrkosten gegenüber der günstigsten Option.
+- **Einstellen:** „Filter & Fahrzeug“ → „Umkreis Infrastruktur“ (100/250/500/1000 m) und „Nur Stationen mit: Toilette / Gastronomie / Einkauf“. Wird gespeichert.
+- Daten: OpenStreetMap (Deutschland, Österreich, Italien, Niederlande), wöchentlich aktualisiert, im Gerät zwischengespeichert. Außerhalb dieser Länder: „keine Daten für dieses Gebiet“.
+
 ## Version und Updates
 - Neben dem Titel steht die geladene Version (z. B. **v2.2**).
 - Die App sucht bei jedem Öffnen nach Updates. Ist ein Update bereit, steht neben dem Titel „Update bereit – tippen“. Ein Tipp lädt die neue Version. Einstellungen, Schlüssel und gespeicherte Preise bleiben erhalten.
