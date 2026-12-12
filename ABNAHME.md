@@ -1,6 +1,6 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:40:46 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:41:51 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
 Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
@@ -229,3 +229,11 @@ Keine Seiten- oder Konsolenfehler in allen Fällen.
 8. **Fremddienste**: Der DE-Preisfeed hängt vom Open-Source-Projekt Ladekrone ab (MIT; Daten CC0/CC-BY). Ausfallsicherung: eigener Mobilithek-Zugang (Zertifikat) mit demselben Collector. OSRM-Demo, Nominatim und OSM-Kacheln sind für private, geringe Nutzung gedacht.
 9. **Safari/WebKit** konnte hier nicht getestet werden → kurze Geräteprüfung nach Installation (siehe IPHONE.md).
 10. Die Ladezeit ist eine Schätzung (≈ 65 % der Spitzenleistung im Mittel). Verbrauch und Temperaturaufschlag sind Szenario-Annahmen und keine Reichweitengarantie.
+
+### Nachrecherche 12.12.2026 (Bozen, Zagreb, Madrid)
+Gezielte Websuche nach aktuellen Ad-hoc-Preisen der Hauptbetreiber:
+- **Neogy/Alperia (Bozen):** Der jüngste Beleg ist der Adiconsum-Bericht für Juni 2026 mit 0,45 €/kWh. Die AC/DC-Zuordnung ist dort nicht eindeutig. Übernommen als VERALTET. Bozen zeigt jetzt bei 18 von 21 Stationen diesen Orientierungspreis, rankt ihn aber nicht.
+- **ELEN/HEP (Zagreb):** Die offizielle Preisliste vom 01.04.2025 nennt 0,78 €/kWh für über 50 kW. Eine spätere Erhöhung auf 0,86 €/kWh ist gemeldet, das Datum ist aber unklar. Übernommen als VERALTET.
+- **Iberdrola (Madrid):** Gefunden wurden nur undatierte Drittangaben. Nicht übernommen.
+
+Ergebnis: Für diese Betreiber gibt es keine aktuelle (≤ 30 Tage) belegte Preisquelle. Eine bessere Abdeckung ist nur durch Erfassung vor Ort oder eine offizielle Betreiberquelle möglich. Die App zeigt die alten Preise ausdrücklich als VERALTET und nicht als aktuell.
