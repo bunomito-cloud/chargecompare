@@ -192,24 +192,25 @@ export function poiMeta() {
 }
 export function tilesNear(st, radiusM) { return tilesForRadius(st.lat, st.lon, radiusM / 1000 + 0.05, DEG); }
 // Kacheln sicherstellen (mit Gerätespeicher). Fehlende Kacheln laut meta = keine OSM-Einträge (leeres Array).
-export async function loadTiles(keys, onProgress) {
+export async function loadTiles(keys, onProgress, dir = 't') {
   const meta = await poiMeta();
-  const have = new Set(meta.tiles), g = encodeURIComponent(meta.generated);
+  const have = new Set(dir === 'cs' ? meta.cs_tiles || [] : meta.tiles), g = encodeURIComponent(meta.generated);
   let cache = null; if (hasCaches()) { try { cache = await caches.open(CACHE); } catch { } }
   let done = 0;
   const one = k => {
-    if (mem.has(k)) return mem.get(k);
+    const mk = dir + k;
+    if (mem.has(mk)) return mem.get(mk);
     const p = (async () => {
       if (!have.has(k)) return [];
-      const url = `${BASE}/t/${k}.json?g=${g}`;
+      const url = `${BASE}/${dir}/${k}.json?g=${g}`;
       if (cache) { try { const hit = await cache.match(url); if (hit) { poiStats.fromDevice++; return await hit.json(); } } catch { } }
       const r = await fetch(url);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const txt = await r.text(); poiStats.fetched++;
       if (cache) cache.put(url, new Response(txt, { headers: { 'Content-Type': 'application/json' } })).catch(() => { });
       return JSON.parse(txt);
-    })().catch(e => { mem.delete(k); poiStats.failed++; throw e; });
-    mem.set(k, p); return p;
+    })().catch(e => { mem.delete(mk); poiStats.failed++; throw e; });
+    mem.set(mk, p); return p;
   };
   const list = [...new Set(keys)], out = new Map(); let failed = 0;
   for (let i = 0; i < list.length; i += 6) {
@@ -222,7 +223,7 @@ export async function loadTiles(keys, onProgress) {
 let pruned = '';
 async function pruneOld(cache, g) {
   if (pruned === g) return; pruned = g;
-  try { for (const req of await cache.keys()) { const u = new URL(req.url); if (u.pathname.includes('/t/') && u.searchParams.get('g') !== decodeURIComponent(g)) cache.delete(req); } } catch { }
+  try { for (const req of await cache.keys()) { const u = new URL(req.url); if (/\/(t|cs)\//.test(u.pathname) && u.searchParams.get('g') !== decodeURIComponent(g)) cache.delete(req); } } catch { }
 }
 // synchron: Daten der Station, falls alle nötigen Kacheln bereits geladen sind – sonst null (= unbekannt, nicht „keine“)
 const ready = new Map();
