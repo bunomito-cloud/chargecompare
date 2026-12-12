@@ -2,7 +2,7 @@
 import { launch, open, searchPlace, searchRoute, summary, OUT } from './e2e-lib.mjs';
 import fs from 'node:fs';
 
-const PROFILE = '/tmp/claude-0/s/469257935097/scratchpad/prof-accept';
+const PROFILE = '/tmp/claude-0/s/469257935097/scratchpad/prof-final';
 const only = process.argv[2];
 const { ctx, page, log } = await launch(PROFILE);
 await open(page);
