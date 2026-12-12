@@ -20,7 +20,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 26 Stationen (Live-Abfrage 12:26:11)"
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 12:42:13)"
   ],
   "recs": [
    {
@@ -72,7 +72,7 @@
     "energyKWh": 40,
     "detourKm": 20.4,
     "kw": 250,
-    "why": "Ab 00:11 0,34 €/kWh statt 0,65 €/kWh."
+    "why": "Ab 00:12 0,34 €/kWh statt 0,65 €/kWh."
    },
    {
     "label": "Fremdanbieter ohne App/Registrierung",
@@ -109,10 +109,10 @@
     "why": "Anderer Betreiber, 1,3 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "148 Stationen · 144 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:26",
+  "status": "148 Stationen · 144 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:42",
   "verdict": "Nürnberg · DE148 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
   "seconds": 2,
-  "at": "2026-12-12T11:26:12.670Z",
+  "at": "2026-12-12T11:42:14.232Z",
   "errors": []
  },
  "ort-Fürth": {
@@ -136,7 +136,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:26:14)"
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:42:16)"
   ],
   "recs": [
    {
@@ -188,7 +188,7 @@
     "energyKWh": 40,
     "detourKm": 11.2,
     "kw": 250,
-    "why": "Ab 00:11 0,34 €/kWh statt 0,65 €/kWh."
+    "why": "Ab 00:12 0,34 €/kWh statt 0,65 €/kWh."
    },
    {
     "label": "Fremdanbieter ohne App/Registrierung",
@@ -225,10 +225,10 @@
     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "143 Stationen · 135 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:26",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:42",
   "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:15.313Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:16.716Z",
   "errors": []
  },
  "ort-Bamberg": {
@@ -251,7 +251,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 458 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 7 Stationen (Live-Abfrage 12:26:17)"
+   "OK Open Charge Map: 7 Stationen (Live-Abfrage 12:42:18)"
   ],
   "recs": [
    {
@@ -323,10 +323,10 @@
     "why": "Anderer Betreiber, 0,5 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "52 Stationen · 51 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "status": "52 Stationen · 51 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:42",
   "verdict": "Bamberg · DE52 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:18.072Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:19.134Z",
   "errors": []
  },
  "ort-Schweinfurt": {
@@ -349,7 +349,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 501 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 10 Stationen (Live-Abfrage 12:26:20)"
+   "OK Open Charge Map: 10 Stationen (Live-Abfrage 12:42:21)"
   ],
   "recs": [
    {
@@ -421,10 +421,10 @@
     "why": "Anderer Betreiber, 0,1 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "59 Stationen · 58 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "status": "59 Stationen · 58 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:42",
   "verdict": "Schweinfurt · DE59 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
   "seconds": 2,
-  "at": "2026-12-12T11:26:21.112Z",
+  "at": "2026-12-12T11:42:21.947Z",
   "errors": []
  },
  "ort-München": {
@@ -448,7 +448,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 2837 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 50 Stationen (Live-Abfrage 12:26:23)"
+   "OK Open Charge Map: 50 Stationen (Live-Abfrage 12:42:24)"
   ],
   "recs": [
    {
@@ -500,7 +500,7 @@
     "energyKWh": 40,
     "detourKm": 10.2,
     "kw": 250,
-    "why": "Ab 00:11 0,34 €/kWh statt 0,60 €/kWh."
+    "why": "Ab 00:12 0,34 €/kWh statt 0,60 €/kWh."
    },
    {
     "label": "Fremdanbieter ohne App/Registrierung",
@@ -537,10 +537,10 @@
     "why": "Anderer Betreiber, 0,0 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "270 Stationen · 259 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:26",
+  "status": "270 Stationen · 259 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:42",
   "verdict": "München · DE270 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
   "seconds": 2,
-  "at": "2026-12-12T11:26:24.473Z",
+  "at": "2026-12-12T11:42:25.208Z",
   "errors": []
  },
  "ort-Karlsruhe": {
@@ -564,7 +564,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1305 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 25 Stationen (Live-Abfrage 12:26:26)"
+   "OK Open Charge Map: 25 Stationen (Live-Abfrage 12:42:27)"
   ],
   "recs": [
    {
@@ -619,10 +619,10 @@
     "why": "Anderer Betreiber, 2,3 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "139 Stationen · 136 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "status": "139 Stationen · 136 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:42",
   "verdict": "Karlsruhe · DE139 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 1,
-  "at": "2026-12-12T11:26:27.093Z",
+  "seconds": 2,
+  "at": "2026-12-12T11:42:28.395Z",
   "errors": []
  },
  "ort-Husum": {
@@ -646,7 +646,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 225 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 3 Stationen (Live-Abfrage 12:26:29)"
+   "OK Open Charge Map: 3 Stationen (Live-Abfrage 12:42:30)"
   ],
   "recs": [
    {
@@ -718,10 +718,10 @@
     "why": "Anderer Betreiber, 0,5 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "21 Stationen · 15 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "status": "21 Stationen · 15 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:42",
   "verdict": "Husum · 25813 · DE21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
   "seconds": 1,
-  "at": "2026-12-12T11:26:29.452Z",
+  "at": "2026-12-12T11:42:30.561Z",
   "errors": []
  },
  "ort-37073": {
@@ -745,7 +745,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 506 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 13 Stationen (Live-Abfrage 12:26:31)"
+   "OK Open Charge Map: 13 Stationen (Live-Abfrage 12:42:32)"
   ],
   "recs": [
    {
@@ -817,10 +817,10 @@
     "why": "Anderer Betreiber, 1,8 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "46 Stationen · 42 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "status": "46 Stationen · 42 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:42",
   "verdict": "Göttingen · 37073 · DE46 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:32.427Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:32.869Z",
   "errors": []
  },
  "ort-Wien": {
@@ -842,13 +842,13 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 17 Stationen (Live-Abfrage 12:26:34)"
+   "OK Open Charge Map: 17 Stationen (Live-Abfrage 12:42:34)"
   ],
   "recs": [],
-  "status": "12 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:26",
+  "status": "12 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:42",
   "verdict": "Wien · AT12 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:35.147Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:35.074Z",
   "errors": []
  },
  "ort-Innsbruck": {
@@ -870,13 +870,13 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 171 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 16 Stationen (Live-Abfrage 12:26:37)"
+   "OK Open Charge Map: 16 Stationen (Live-Abfrage 12:42:37)"
   ],
   "recs": [],
-  "status": "13 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:26",
+  "status": "13 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:42",
   "verdict": "Innsbruck · AT13 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.",
   "seconds": 1,
-  "at": "2026-12-12T11:26:37.376Z",
+  "at": "2026-12-12T11:42:37.227Z",
   "errors": []
  },
  "ort-Bozen": {
@@ -898,13 +898,13 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 21 Stationen (Live-Abfrage 12:26:39)"
+   "OK Open Charge Map: 21 Stationen (Live-Abfrage 12:42:39)"
   ],
   "recs": [],
-  "status": "21 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:26",
+  "status": "21 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 12:42",
   "verdict": "Bozen · 39100 · IT21 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg. Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:40.391Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:39.586Z",
   "errors": []
  },
  "ort-Amsterdam": {
@@ -928,7 +928,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 391 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:26:42)"
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:42:41)"
   ],
   "recs": [
    {
@@ -983,10 +983,10 @@
     "why": "Anderer Betreiber, 2,2 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "104 Stationen · 80 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "status": "104 Stationen · 80 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:42",
   "verdict": "Amsterdam · NL104 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:43.157Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:41.978Z",
   "errors": []
  },
  "ort-Zagreb": {
@@ -1009,7 +1009,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 19 Stationen (Live-Abfrage 12:26:45)"
+   "OK Open Charge Map: 19 Stationen (Live-Abfrage 12:42:44)"
   ],
   "recs": [
    {
@@ -1030,10 +1030,10 @@
     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
    }
   ],
-  "status": "19 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:26",
+  "status": "19 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:42",
   "verdict": "Stadt Zagreb · HR19 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:46.008Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:44.579Z",
   "errors": []
  },
  "ort-Madrid": {
@@ -1056,7 +1056,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 459 Stationen (Live-Abfrage 12:26:48)"
+   "OK Open Charge Map: 459 Stationen (Live-Abfrage 12:42:47)"
   ],
   "recs": [
    {
@@ -1128,10 +1128,10 @@
     "why": "Anderer Betreiber, 1,7 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "399 Stationen · 36 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:26",
+  "status": "399 Stationen · 36 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:42",
   "verdict": "Madrid · ES399 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
   "seconds": 2,
-  "at": "2026-12-12T11:26:49.133Z",
+  "at": "2026-12-12T11:42:47.685Z",
   "errors": []
  },
  "ac-Fürth": {
@@ -1155,7 +1155,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 43 Stationen (Live-Abfrage 12:26:51)"
+   "OK Open Charge Map: 43 Stationen (Live-Abfrage 12:42:49)"
   ],
   "recs": [
    {
@@ -1210,10 +1210,10 @@
     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "195 Stationen · 188 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "status": "195 Stationen · 188 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:42",
   "verdict": "Fürth · DE195 Stationen im Umkreis von 5 km (AC). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
-  "seconds": 2,
-  "at": "2026-12-12T11:26:51.940Z",
+  "seconds": 1,
+  "at": "2026-12-12T11:42:50.292Z",
   "errors": []
  },
  "nacht-Fürth-0200": {
@@ -1237,7 +1237,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:26:53)"
+   "OK Open Charge Map: 23 Stationen (Live-Abfrage 12:42:52)"
   ],
   "recs": [
    {
@@ -1292,10 +1292,10 @@
     "why": "Anderer Betreiber, 1,6 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:26",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:42",
   "verdict": "Fürth · DE143 Stationen im Umkreis von 15 km (DC ≥ 50 kW). Vergleich für 40 kWh nutzbare Energie inkl. Hin- und Rückweg.",
   "seconds": 2,
-  "at": "2026-12-12T11:26:54.744Z",
+  "at": "2026-12-12T11:42:52.937Z",
   "errors": []
  },
  "strecke-Nürnberg-München-90": {
@@ -1330,7 +1330,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 55 Stationen (Live-Abfrage 12:26:59)"
+   "OK Open Charge Map: 55 Stationen (Live-Abfrage 12:42:57)"
   ],
   "recs": [
    {
@@ -1424,10 +1424,10 @@
     "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "375 Stationen · 355 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:27",
-  "verdict": "Kein Ladestopp nötig170 km · ca. 1 h 51 min Fahrzeit. Szenario: Ankunft mit ≈ 43 % (Reserve 15 %, 16,0 kWh/100 km). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel.",
+  "status": "375 Stationen · 355 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:42",
+  "verdict": "Kein Ladestopp nötig170 km · ca. 1 h 51 min Fahrzeit. Szenario: Ankunft mit ≈ 43 % (Reserve 15 %, 16,0 kWh/100 km). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel. · Maut nicht eingerechnet (keine Angabe)",
   "seconds": 5,
-  "at": "2026-12-12T11:27:01.196Z",
+  "at": "2026-12-12T11:42:58.662Z",
   "errors": []
  },
  "strecke-Nürnberg-München-40": {
@@ -1462,7 +1462,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 55 Stationen (Live-Abfrage 12:27:05)"
+   "OK Open Charge Map: 55 Stationen (Live-Abfrage 12:43:03)"
   ],
   "recs": [
    {
@@ -1520,10 +1520,10 @@
     "why": "Anderer Betreiber, 0,1 km von Stopp 1 – falls dort belegt/defekt."
    }
   ],
-  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27",
-  "verdict": "1 Ladestopp empfohlen170 km · ca. 1 h 51 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -7 %; mindestens 13 kWh nachladen für 15 % Reserve. Ladeplan: km 56 (14 kWh) · Ladekosten gesamt ≈ 7,48 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:43",
+  "verdict": "1 Ladestopp empfohlen170 km · ca. 1 h 51 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 13 kWh nachladen für 15 % Reserve. Ladeplan: km 56 (14 kWh) · Ladekosten gesamt ≈ 7,48 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
   "seconds": 4,
-  "at": "2026-12-12T11:27:06.829Z",
+  "at": "2026-12-12T11:43:04.187Z",
   "errors": []
  },
  "strecke-Nürnberg-Innsbruck": {
@@ -1559,7 +1559,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 89 Stationen (Live-Abfrage 12:27:11)"
+   "OK Open Charge Map: 89 Stationen (Live-Abfrage 12:43:08)"
   ],
   "recs": [
    {
@@ -1617,10 +1617,10 @@
     "why": "Anderer Betreiber, 3,0 km von Stopp 1 – falls dort belegt/defekt."
    }
   ],
-  "status": "480 Stationen · 446 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27",
-  "verdict": "1 Ladestopp empfohlen337 km · ca. 3 h 33 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -14 %; mindestens 17 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (20 kWh) · Ladekosten gesamt ≈ 5,50 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
-  "seconds": 6,
-  "at": "2026-12-12T11:27:14.052Z",
+  "status": "480 Stationen · 446 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:43",
+  "verdict": "1 Ladestopp empfohlen337 km · ca. 3 h 33 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 17 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (20 kWh) · Ladekosten gesamt ≈ 5,50 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "seconds": 5,
+  "at": "2026-12-12T11:43:10.266Z",
   "errors": []
  },
  "strecke-Nürnberg-Venedig-Brenner": {
@@ -1665,7 +1665,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 255 Stationen (Live-Abfrage 12:27:21)"
+   "OK Open Charge Map: 255 Stationen (Live-Abfrage 12:43:17)"
   ],
   "recs": [
    {
@@ -1759,10 +1759,10 @@
     "why": "Anderer Betreiber, 3,0 km von Stopp 1 – falls dort belegt/defekt."
    }
   ],
-  "status": "638 Stationen · 449 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:27",
-  "verdict": "3 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -145 %; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (35 kWh), km 367 (40 kWh), km 503 (26 kWh) · Ladekosten gesamt ≈ 73,30 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
+  "status": "638 Stationen · 449 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:43",
+  "verdict": "3 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (35 kWh), km 367 (40 kWh), km 503 (26 kWh) · Ladekosten gesamt ≈ 73,30 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.",
   "seconds": 7,
-  "at": "2026-12-12T11:27:22.724Z",
+  "at": "2026-12-12T11:43:18.810Z",
   "errors": []
  },
  "strecke-Nürnberg-Venedig-ohneSOC": {
@@ -1804,7 +1804,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 255 Stationen (Live-Abfrage 12:27:29)"
+   "OK Open Charge Map: 255 Stationen (Live-Abfrage 12:43:25)"
   ],
   "recs": [
    {
@@ -1880,10 +1880,10 @@
     "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
    }
   ],
-  "status": "638 Stationen · 449 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:27",
+  "status": "638 Stationen · 449 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:43",
   "verdict": "717 km · ca. 7 h 39 min FahrzeitOhne Akkustand keine Reichweitenaussage – Empfehlungen als Szenario für 40 kWh. Akkustand unter „Filter & Fahrzeug“ eintragen.",
-  "seconds": 8,
-  "at": "2026-12-12T11:27:31.814Z",
+  "seconds": 7,
+  "at": "2026-12-12T11:43:27.680Z",
   "errors": []
  },
  "zahlung-nur-Tesla-Konto": {
@@ -1907,7 +1907,7 @@
   "sources": [
    "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
    "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-   "OK Open Charge Map: 26 Stationen (Live-Abfrage 12:27:33)"
+   "OK Open Charge Map: 26 Stationen (Live-Abfrage 12:43:29)"
   ],
   "recs": [
    {
@@ -1959,9 +1959,9 @@
     "energyKWh": 40,
     "detourKm": 23.7,
     "kw": 250,
-    "why": "Ab 23:12 0,39 €/kWh statt 0,62 €/kWh."
+    "why": "Ab 23:13 0,39 €/kWh statt 0,62 €/kWh."
    }
   ],
-  "status": "148 Stationen · 4 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27"
+  "status": "148 Stationen · 4 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:43"
  }
 }

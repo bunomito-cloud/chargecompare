@@ -1,6 +1,6 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:41:51 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:43:33 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
 Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
@@ -9,20 +9,20 @@ Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/cor
 | Fall | Ort (geocodiert) | Stationen | mit aktuellem Preis | Status | Empfehlungen | Quellen OK | Dauer |
 |---|---|---|---|---|---|---|---|
 | ort-Nürnberg | Nürnberg · DE | 148 | 144 | HINWEIS 31, BESTÄTIGT 113, UNBEKANNT 2, VERALTET 2 | 5 | 3/3 | 2s |
-| ort-Fürth | Fürth · DE | 143 | 135 | HINWEIS 25, BESTÄTIGT 110, UNBEKANNT 5, VERALTET 3 | 5 | 3/3 | 2s |
-| ort-Bamberg | Bamberg · DE | 52 | 51 | BESTÄTIGT 45, HINWEIS 6, UNBEKANNT 1 | 4 | 3/3 | 2s |
+| ort-Fürth | Fürth · DE | 143 | 135 | HINWEIS 25, BESTÄTIGT 110, UNBEKANNT 5, VERALTET 3 | 5 | 3/3 | 1s |
+| ort-Bamberg | Bamberg · DE | 52 | 51 | BESTÄTIGT 45, HINWEIS 6, UNBEKANNT 1 | 4 | 3/3 | 1s |
 | ort-Schweinfurt | Schweinfurt · DE | 59 | 58 | UNBEKANNT 1, HINWEIS 9, BESTÄTIGT 49 | 4 | 3/3 | 2s |
 | ort-München | München · DE | 270 | 259 | HINWEIS 39, BESTÄTIGT 220, VERALTET 5, UNBEKANNT 6 | 5 | 3/3 | 2s |
-| ort-Karlsruhe | Karlsruhe · DE | 139 | 136 | HINWEIS 28, BESTÄTIGT 108, VERALTET 2, UNBEKANNT 1 | 3 | 3/3 | 1s |
+| ort-Karlsruhe | Karlsruhe · DE | 139 | 136 | HINWEIS 28, BESTÄTIGT 108, VERALTET 2, UNBEKANNT 1 | 3 | 3/3 | 2s |
 | ort-Husum | Husum · 25813 · DE | 21 | 15 | BESTÄTIGT 14, HINWEIS 1, VERALTET 3, UNBEKANNT 3 | 4 | 3/3 | 1s |
-| ort-37073 | Göttingen · 37073 · DE | 46 | 42 | UNBEKANNT 2, VERALTET 2, HINWEIS 8, BESTÄTIGT 34 | 4 | 3/3 | 2s |
-| ort-Wien | Wien · AT | 12 | 0 | UNBEKANNT 9, VERALTET 3 | 0 | 3/3 | 2s |
+| ort-37073 | Göttingen · 37073 · DE | 46 | 42 | UNBEKANNT 2, VERALTET 2, HINWEIS 8, BESTÄTIGT 34 | 4 | 3/3 | 1s |
+| ort-Wien | Wien · AT | 12 | 0 | UNBEKANNT 9, VERALTET 3 | 0 | 3/3 | 1s |
 | ort-Innsbruck | Innsbruck · AT | 13 | 0 | VERALTET 2, UNBEKANNT 11 | 0 | 3/3 | 1s |
-| ort-Bozen | Bozen · 39100 · IT | 21 | 0 | VERALTET 18, UNBEKANNT 3 | 0 | 3/3 | 2s |
-| ort-Amsterdam | Amsterdam · NL | 104 | 80 | UNBEKANNT 6, BESTÄTIGT 27, HINWEIS 53, VERALTET 18 | 3 | 3/3 | 2s |
-| ort-Zagreb | Stadt Zagreb · HR | 19 | 1 | UNBEKANNT 17, VERALTET 1, HINWEIS 1 | 1 | 3/3 | 2s |
+| ort-Bozen | Bozen · 39100 · IT | 21 | 0 | VERALTET 18, UNBEKANNT 3 | 0 | 3/3 | 1s |
+| ort-Amsterdam | Amsterdam · NL | 104 | 80 | UNBEKANNT 6, BESTÄTIGT 27, HINWEIS 53, VERALTET 18 | 3 | 3/3 | 1s |
+| ort-Zagreb | Stadt Zagreb · HR | 19 | 1 | UNBEKANNT 17, VERALTET 1, HINWEIS 1 | 1 | 3/3 | 1s |
 | ort-Madrid | Madrid · ES | 399 | 36 | HINWEIS 40, VERALTET 336, UNBEKANNT 23 | 4 | 3/3 | 2s |
-| ac-Fürth | Fürth · DE | 195 | 188 | BESTÄTIGT 185, HINWEIS 3, UNBEKANNT 4, VERALTET 3 | 3 | 3/3 | 2s |
+| ac-Fürth | Fürth · DE | 195 | 188 | BESTÄTIGT 185, HINWEIS 3, UNBEKANNT 4, VERALTET 3 | 3 | 3/3 | 1s |
 | nacht-Fürth-0200 | Fürth · DE | 143 | 135 | HINWEIS 25, BESTÄTIGT 110, UNBEKANNT 5, VERALTET 3 | 3 | 3/3 | 2s |
 
 ### Empfehlungen je Ort (Auszug: Platz 1–3)
@@ -31,13 +31,13 @@ Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/cor
 
 - Günstigste Option: ALDI SE & Co. KG Adelsdorf, Äußere Sulzbacher Straße 164, 90491 Nürnberg – **0,44 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 18,42 € für 40 kWh · Mehrweg 11,60 km · 50 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-03-03 — _Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren._
 - Bequemste Option: ALDI SE & Co. KG Adelsdorf, Grolandstraße 43, 90408 Nürnberg – **0,47 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 19,13 € für 40 kWh · Mehrweg 4,40 km · 150 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-03-03 — _Kürzeste Standzeit inkl. Umweg (≈ 29 min), höchstens 15 % teurer als die günstigste._
-- Später günstiger: Tesla, Inc., Seeackerstraße 33, 90765 Fürth – **0,65 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 28,12 € für 40 kWh · Mehrweg 20,40 km · 250 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-11-06 — _Ab 00:11 0,34 €/kWh statt 0,65 €/kWh._
+- Später günstiger: Tesla, Inc., Seeackerstraße 33, 90765 Fürth – **0,65 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 28,12 € für 40 kWh · Mehrweg 20,40 km · 250 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-11-06 — _Ab 00:12 0,34 €/kWh statt 0,65 €/kWh._
 
 **ort-Fürth** – Fürth · DE
 
 - Günstigste Option: ALDI SE & Co. KG Adelsdorf, Kurt-Schumacher-Straße 2, 90522 Oberasbach – **0,44 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 18,86 € für 40 kWh · Mehrweg 17,90 km · 50 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-03-03 — _Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren._
 - Bequemste Option: ChargePoint, 90 Flugplatzstraße, 90768 Fürth – **0,48 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 20,45 € für 40 kWh · Mehrweg 5,30 km · 150 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-01-26 — _Kürzeste Standzeit inkl. Umweg (≈ 30 min), höchstens 15 % teurer als die günstigste._
-- Später günstiger: Tesla, Inc., Seeackerstraße 33, 90765 Fürth – **0,65 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 27,16 € für 40 kWh · Mehrweg 11,20 km · 250 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-11-06 — _Ab 00:11 0,34 €/kWh statt 0,65 €/kWh._
+- Später günstiger: Tesla, Inc., Seeackerstraße 33, 90765 Fürth – **0,65 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 27,16 € für 40 kWh · Mehrweg 11,20 km · 250 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-11-06 — _Ab 00:12 0,34 €/kWh statt 0,65 €/kWh._
 
 **ort-Bamberg** – Bamberg · DE
 
@@ -55,7 +55,7 @@ Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/cor
 
 - Günstigste Option: Fraunhofer ESK, Hansastraße 27, 80686 München – **0,35 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 14,89 € für 40 kWh · Mehrweg 9,20 km · 160 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-12-12 — _Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren._
 - Bequemste Option: BMW Group Corporate Charging, Lilienthalallee 26, 80939 München – **0,44 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 18,99 € für 40 kWh · Mehrweg 19,70 km · 150 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-03-03 — _Kürzeste Standzeit inkl. Umweg (≈ 43 min), höchstens 15 % teurer als die günstigste._
-- Später günstiger: Tesla, Inc., Flößergasse 6f, 81369 München – **0,60 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 24,98 € für 40 kWh · Mehrweg 10,20 km · 250 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-11-06 — _Ab 00:11 0,34 €/kWh statt 0,60 €/kWh._
+- Später günstiger: Tesla, Inc., Flößergasse 6f, 81369 München – **0,60 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 24,98 € für 40 kWh · Mehrweg 10,20 km · 250 kW · Quelle: Mobilithek AFIR (via Ladekrone), Tarifmeldung 2026-11-06 — _Ab 00:12 0,34 €/kWh statt 0,60 €/kWh._
 
 **ort-Karlsruhe** – Karlsruhe · DE
 
@@ -125,7 +125,7 @@ Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/cor
 | strecke-Nürnberg-Venedig-Brenner | Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT | 717 | 638 | 0–710 | 449 (km 0–574) | [[272,367],[367,503]] | Stopp nötig (ohne Laden -145 %) |
 | strecke-Nürnberg-Venedig-ohneSOC | Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT | 717 | 638 | 0–710 | 449 (km 0–574) | [[272,367],[367,503]] | ohne SOC: nur Szenario |
 
-**strecke-Nürnberg-München-90** – Kein Ladestopp nötig170 km · ca. 1 h 51 min Fahrzeit. Szenario: Ankunft mit ≈ 43 % (Reserve 15 %, 16,0 kWh/100 km). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel.
+**strecke-Nürnberg-München-90** – Kein Ladestopp nötig170 km · ca. 1 h 51 min Fahrzeit. Szenario: Ankunft mit ≈ 43 % (Reserve 15 %, 16,0 kWh/100 km). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel. · Maut nicht eingerechnet (keine Angabe)
 
 - Günstigste Option: Fraunhofer-München (ZV) (DE), Lichtenbergstraße 11, 85748 Garching bei München – km 152 – **0,26 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 11,44 € für 40 kWh · Umweg 14,70 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 - Bequemste Option: Fraunhofer ESK (DE), Hansastraße 27, 80686 München – km 169 – **0,35 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 14,84 € für 40 kWh · Umweg 8,30 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
@@ -133,19 +133,19 @@ Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/cor
 - Fremdanbieter ohne App/Registrierung: BMW Group Corporate Charging (DE), Lilienthalallee 26, 80939 München – km 161 – **0,44 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 17,97 € für 40 kWh · Umweg 5,30 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 - Ersatzlader: Charge Construct GmbH (DE), Blütenstraße 20, 85748 Garching bei München – km 155 – **0,94 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 37,80 € für 40 kWh · Umweg 1,30 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 
-**strecke-Nürnberg-München-40** – 1 Ladestopp empfohlen170 km · ca. 1 h 51 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -7 %; mindestens 13 kWh nachladen für 15 % Reserve. Ladeplan: km 56 (14 kWh) · Ladekosten gesamt ≈ 7,48 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.
+**strecke-Nürnberg-München-40** – 1 Ladestopp empfohlen170 km · ca. 1 h 51 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 13 kWh nachladen für 15 % Reserve. Ladeplan: km 56 (14 kWh) · Ladekosten gesamt ≈ 7,48 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.
 
 - Strategischer Ladestopp: Tesla, Inc. (DE), Kraftsbucher Str 10, 91171 Greding – km 56 – **0,53 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 7,48 € für 14 kWh · Umweg 1,30 km · Zahlung: Tesla-Konto (automatisch am Supercharger)
 - Alternative zu Stopp 1 (±60 km): ALDI SE & Co. KG Adelsdorf (DE), Äußere Sulzbacher Straße 164, 90491 Nürnberg – km 0 – **0,44 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 18,42 € für 40 kWh · Umweg 11,60 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 - Ersatzlader für Stopp 1: EWE Go GmbH (DE), An der Autobahn 4, 91171 Greding – km 56 – **0,85 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 34,08 € für 40 kWh · Umweg 0,60 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 
-**strecke-Nürnberg-Innsbruck** – 1 Ladestopp empfohlen337 km · ca. 3 h 33 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -14 %; mindestens 17 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (20 kWh) · Ladekosten gesamt ≈ 5,50 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.
+**strecke-Nürnberg-Innsbruck** – 1 Ladestopp empfohlen337 km · ca. 3 h 33 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 17 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (20 kWh) · Ladekosten gesamt ≈ 5,50 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.
 
 - Strategischer Ladestopp: Fraunhofer-München (ZV) (DE), Lichtenbergstraße 11, 85748 Garching bei München – km 152 – **0,26 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 5,50 € für 20 kWh · Umweg 14,70 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 - Alternative zu Stopp 1 (±60 km): Tesla, Inc. (DE), Siebenecken 1, 85276 Pfaffenhofen an der Ilm – km 123 – **0,40 €/kWh** HINWEIS · Tesla-Fahrertarif unbekannt – Obergrenze · ≈ 16,53 € für 40 kWh · Umweg 8,30 km · Zahlung: Tesla-Konto (automatisch am Supercharger)
 - Ersatzlader für Stopp 1: Charge Construct GmbH (DE), Blütenstraße 20, 85748 Garching bei München – km 155 – **0,94 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 37,80 € für 40 kWh · Umweg 1,30 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 
-**strecke-Nürnberg-Venedig-Brenner** – 3 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden Ankunft mit ≈ -145 %; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (35 kWh), km 367 (40 kWh), km 503 (26 kWh) · Ladekosten gesamt ≈ 73,30 € · Ankunft ≈ 17 %. Keine Reichweitengarantie.
+**strecke-Nürnberg-Venedig-Brenner** – 3 Ladestopps empfohlen717 km · ca. 7 h 39 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 92 kWh nachladen für 15 % Reserve. Ladeplan: km 152 (35 kWh), km 367 (40 kWh), km 503 (26 kWh) · Ladekosten gesamt ≈ 73,30 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 17 %. Keine Reichweitengarantie.
 
 - Ladestopp 1 von 3: Fraunhofer-München (ZV) (DE), Lichtenbergstraße 11, 85748 Garching bei München – km 152 – **0,26 €/kWh** BESTÄTIGT · Ad-hoc-Preis (ohne Vertrag) · ≈ 9,79 € für 35 kWh · Umweg 14,70 km · Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet
 - Ladestopp 2 von 3: Ionity (IT), Via San Valentino, 39041 Brennero – km 367 – **0,91 €/kWh** HINWEIS · Ad-hoc-Preis (ohne Vertrag) · ≈ 38,05 € für 40 kWh · Umweg 1,20 km · Zahlung: IONITY Direct ohne Registrierung – Art je Standort nicht belegt
