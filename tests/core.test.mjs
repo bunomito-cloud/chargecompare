@@ -42,3 +42,12 @@ test('Empfehlungen: veraltet/unbekannt nie im Ranking', () => {
   const r = recommend([mk('a',0.2,STATUS.OLD), mk('b',0.5,STATUS.OK,'Y'), mk('c',0.6,STATUS.HINT,'Z'), mk('d',0.1,STATUS.UNK)], {mode:'place', car:CAR_DEFAULTS});
   assert.equal(r[0].c.st.id, 'b'); assert.ok(!r.some(x => ['a','d'].includes(x.c.st.id)));
 });
+import { normOCM, matchingGroups } from '../app/js/data.js';
+test('AC/DC-Filter: OCM-Stromarten korrekt', () => {
+  const st = normOCM({ ID: 1, AddressInfo: { Latitude: 46, Longitude: 11, Country: { ISOCode: 'IT' } }, Connections: [
+    { ConnectionTypeID: 33, CurrentTypeID: 30, PowerKW: 150, Quantity: 2 }, { ConnectionTypeID: 25, CurrentTypeID: 20, PowerKW: 22, Quantity: 2 }, { ConnectionTypeID: 33, CurrentTypeID: null, PowerKW: 50 }] });
+  assert.deepEqual(st.groups.map(g => g.cur), ['dc', 'ac', 'dc']);
+  assert.equal(matchingGroups(st, { current: 'dc', minKw: 50, ccsOnly: true }).length, 2);
+  assert.equal(matchingGroups(st, { current: 'ac', minKw: 0 }).length, 1);
+  assert.equal(matchingGroups(st, { current: 'dc', minKw: 100, ccsOnly: true }).length, 1);
+});
