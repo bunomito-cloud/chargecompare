@@ -9,6 +9,12 @@
    - *Sicherheitsreserve* (Standard 20 %) und *Komfortgrenze* (Standard 15 % Aufpreis für die „bequemste“ Option) unter „Filter & Fahrzeug“.
    - Fahrzeugwerte passen für das Model 3 SR LFP (57,5 kWh nutzbar, 170 kW DC, 11 kW AC); bei Bedarf ändern.
 
+### Damit der OCM-Schlüssel erhalten bleibt
+- **Immer die Home-Bildschirm-App benutzen.** Sie und Safari-Tabs haben getrennte Speicher: Ein in Safari eingetragener Schlüssel fehlt in der Home-Bildschirm-App und umgekehrt.
+- In normalen Safari-Tabs löscht iOS Website-Daten nach **7 Tagen ohne Nutzung**, im **privaten Modus** beim Schließen des Tabs. Die Home-Bildschirm-App ist davon nicht betroffen.
+- Unter *Einstellungen → Datenzugang* steht, wo gerade gespeichert wird. Kann nicht gespeichert werden, meldet die App das.
+- Auch „Verlauf und Websitedaten löschen“ in den iOS-Einstellungen entfernt den Schlüssel. Updates der App löschen ihn nicht.
+
 ## Benutzen
 - **Ort/PLZ**: Ort oder Postleitzahl eingeben → „Empfehlung berechnen“. Standard: 15 km, DC ab 50 kW, 40 kWh.
 - **Strecke**: Start, Ziel, optional Zwischenziele (z. B. „Brennerpass“ für die Brennerroute).
