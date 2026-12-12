@@ -18,11 +18,23 @@ async function getJSON(url, opts = {}, ms = 25000) {
 }
 
 // ---------- Geocoding (Nominatim) ----------
+const EU = 'de,at,ch,it,nl,be,lu,fr,es,pt,hr,si,cz,pl,dk,hu,sk';
+const BIG = ['state', 'province', 'region', 'country', 'state_district', 'continent'];
+const CITY = ['city', 'town', 'village'];
 export async function geocode(q) {
   const u = new URL('https://nominatim.openstreetmap.org/search');
-  u.search = new URLSearchParams({ q, format: 'jsonv2', limit: '5', addressdetails: '1', 'accept-language': 'de' });
-  const res = await getJSON(u, { headers: { Accept: 'application/json' } });
-  return (res || []).map(r => ({ lat: +r.lat, lon: +r.lon, label: r.display_name, short: [r.address?.city || r.address?.town || r.address?.village || r.name, r.address?.postcode, r.address?.country_code?.toUpperCase()].filter(Boolean).join(' · '), cc: r.address?.country_code?.toUpperCase() }));
+  const plz = /^\s*\d{4,5}\s*$/.test(q);
+  u.search = new URLSearchParams({ q: q.trim(), format: 'jsonv2', limit: '6', addressdetails: '1', 'accept-language': 'de', ...(plz ? { countrycodes: EU } : {}) });
+  let res = (await getJSON(u, { headers: { Accept: 'application/json' } })) || [];
+  if (plz) res = [...res].sort((x, y) => (x.address?.country_code !== 'de') - (y.address?.country_code !== 'de'));
+  res = [...res].sort((x, y) => BIG.includes(x.addresstype) - BIG.includes(y.addresstype));
+  // Kreis/Provinz an erster Stelle, gleichnamige Stadt in der Nähe vorhanden -> Stadt (z. B. Provinz Bozen vs. Stadt Bozen)
+  if (res[0] && res[0].addresstype === 'county') {
+    const n0 = res[0].name?.split(/[ ,-]/)[0];
+    const c = res.find(r => CITY.includes(r.addresstype) && r.name?.split(/[ ,-]/)[0] === n0 && Math.hypot(r.lat - res[0].lat, (r.lon - res[0].lon) * 0.7) < 0.45);
+    if (c) res = [c, ...res.filter(r => r !== c)];
+  }
+  return res.map(r => ({ lat: +r.lat, lon: +r.lon, label: r.display_name, type: r.addresstype, short: [r.address?.city || r.address?.town || r.address?.village || r.address?.county || r.name, r.address?.postcode, r.address?.country_code?.toUpperCase()].filter(Boolean).join(' · '), cc: r.address?.country_code?.toUpperCase() }));
 }
 
 // ---------- Routing (OSRM) ----------
