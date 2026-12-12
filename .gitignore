@@ -3,3 +3,4 @@ feasibility/pun_main.js
 node_modules/
 tests/artifacts/
 __pycache__/
+app/data/nl/

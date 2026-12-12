@@ -77,16 +77,25 @@ export async function detours(pairs) {
 
 // ---------- Kachelquellen ----------
 const tileCache = new Map();
-async function tileSource(key, base, tiles, onErr) {
-  const meta = tileCache.get(base + 'meta') || await getJSON(`${base}/meta.json`).catch(e => { onErr(e); return null; });
+async function tileSource(key, base, tiles, onErr, current = 'dc') {
+  // Metadaten max. 15 min zwischenspeichern; neuer Datenstand => Kachel-Cache verwerfen
+  let hit = tileCache.get(base + 'meta');
+  if (!hit || Date.now() - hit.t > 9e5) {
+    const meta = await getJSON(`${base}/meta.json`, { cache: 'no-cache' }).catch(e => { onErr(e); return null; });
+    if (meta && hit && hit.meta.generated !== meta.generated) for (const k of [...tileCache.keys()]) if (k.startsWith(base)) tileCache.delete(k);
+    hit = meta ? { t: Date.now(), meta } : null;
+    if (hit) tileCache.set(base + 'meta', hit);
+  }
+  const meta = hit?.meta;
   if (!meta) return { meta: null, stations: [] };
-  tileCache.set(base + 'meta', meta);
   const have = new Set(meta.tiles);
   const want = tiles.filter(t => have.has(t));
   const res = await Promise.all(want.map(async t => {
     const k = base + t;
-    if (!tileCache.has(k)) tileCache.set(k, getJSON(`${base}/${key === 'ndw' ? 'dc' : 'tiles'}/${t}.json`).catch(() => null));
-    return tileCache.get(k);
+    const dir = key === 'ndw' && current === 'dc' ? 'dc' : 'tiles';
+    const k2 = k + dir;
+    if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json`).catch(() => null));
+    return tileCache.get(k2);
   }));
   return { meta, stations: res.filter(Boolean).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated }))) };
 }
@@ -134,7 +143,7 @@ export async function loadStations({ center, radiusKm, profile, corridorKm, ocmK
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
   const [de, nl, oc] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
-    tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name)),
+    tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
     (profile
       ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
       : ocm({ latitude: center.lat, longitude: center.lon, distance: String(radiusKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
