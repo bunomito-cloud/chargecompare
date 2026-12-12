@@ -1,6 +1,6 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:44:47 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:58:55 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
 Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
@@ -237,3 +237,8 @@ Gezielte Websuche nach aktuellen Ad-hoc-Preisen der Hauptbetreiber:
 - **Iberdrola (Madrid):** Gefunden wurden nur undatierte Drittangaben. Nicht übernommen.
 
 Ergebnis: Für diese Betreiber gibt es keine aktuelle (≤ 30 Tage) belegte Preisquelle. Eine bessere Abdeckung ist nur durch Erfassung vor Ort oder eine offizielle Betreiberquelle möglich. Die App zeigt die alten Preise ausdrücklich als VERALTET und nicht als aktuell.
+
+### Sicherheitsprüfung vor Veröffentlichung (12.12.2026)
+Geprüft wurden alle 15 Commits der Git-Historie mit allen Dateiständen, einschließlich Testdaten, Protokollen, Prompts und Commit-Nachrichten. Gesucht wurde nach API-Schlüsseln, Tokens, Passwörtern, privaten Schlüsseln, `.env`- und Credential-Dateien, E-Mail-Adressen, Sitzungslinks und lokalen Zugangspfaden.
+
+Ergebnis: Es sind keine Schlüssel oder Zugangsdaten enthalten. Der Open-Charge-Map-Schlüssel steht nur als Platzhalter `proxy-injected` in den Testskripten, der echte Schlüssel wird ausschließlich im Browser des Nutzers gespeichert. Der Commit-Autor ist `Claude <noreply@anthropic.com>`. Es gibt keine persönlichen Daten des Nutzers. Gefundene E-Mail-Adressen sind öffentliche Betreiber-Kontakte aus Open-Charge-Map-Rohdaten (`feasibility/`).
