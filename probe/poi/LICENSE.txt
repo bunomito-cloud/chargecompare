@@ -1,0 +1,8 @@
+Diese Daten (Ordner data/poi) sind eine abgeleitete Datenbank aus OpenStreetMap.
+© OpenStreetMap-Mitwirkende – https://www.openstreetmap.org/copyright
+Lizenz: Open Database License (ODbL) 1.0 – https://opendatacommons.org/licenses/odbl/1-0/
+Quelle der Rohdaten: Geofabrik-Länderauszüge (https://download.geofabrik.de/), Stand siehe meta.json.
+Verarbeitung: pipeline/build_poi.py im Repository (Filter auf Toiletten, Gastronomie, Einkauf,
+Grünflächen, Wetterschutz; Koordinaten auf 5 Nachkommastellen gerundet, Flächen vereinfacht).
+Diese Datenbank steht unter derselben Lizenz (ODbL) zur Weiterverwendung zur Verfügung.
+Die Lizenz der App selbst (siehe LICENSE im Repository) gilt nicht für diese Daten.
