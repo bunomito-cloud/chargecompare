@@ -1,13 +1,13 @@
 {
- "when": "2026-12-12T19:09:21.074Z",
+ "when": "2026-12-12T21:36:58.866Z",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
  "R": {
   "version-cache": [
-   "OK Cache nach Update: [\"cc2-shell-v2.3\"] (alter Cache entfernt)",
+   "OK Cache nach Update: [\"cc2-shell-v2.4\"] (alter Cache entfernt)",
    "OK Service Worker wird nie aus dem HTTP-Cache geladen (updateViaCache=none)",
-   "OK Versionsanzeige „v2.3“",
+   "OK Versionsanzeige „v2.4“",
    "OK Einstellungen/Schlüssel/Recherche erhalten: {\"res\":25,\"comf\":12,\"key\":true,\"research\":1}",
-   "OK Update während der Nutzung: kein Neuladen, Hinweis „v2.3 · Update bereit – tippen“"
+   "OK Update während der Nutzung: kein Neuladen, Hinweis „v2.4 · Update bereit – tippen“"
   ],
   "zur-karte-legende": [
    "OK Button verborgen, solange die Karte sichtbar ist",
@@ -15,7 +15,7 @@
    "OK am Seitenende kein Bedienelement verdeckt []",
    "OK Karte nach Tippen oben im Bild (top 72 px)",
    "OK keine Neuberechnung (Läufe 1 → 1)",
-   "OK Ausschnitt/Zoom unverändert (49.4945,10.9944 z13)",
+   "OK Ausschnitt/Zoom unverändert (49.49438,10.9943 z13)",
    "OK Auswahl erhalten (true)",
    "OK Button wieder verborgen",
    "OK kompakte Legendenzeile (günstig/mittel/teuer/unbekannt/Tipp) ohne Aufklappen sichtbar",

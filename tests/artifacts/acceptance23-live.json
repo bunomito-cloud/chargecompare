@@ -1,17 +1,17 @@
 {
- "when": "2026-12-12T19:14:16.321Z",
+ "when": "2026-12-12T21:41:46.028Z",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
  "R": {
   "gesten": [
    "OK Auswahl aus der Liste zentriert die Karte, löst aber kein Nachladen aus (Läufe 1 → 1)",
-   "OK echte Ziehgeste: Karte verschoben (49.544 → 49.520), Ausschnitt nach 2.0 s nachgeladen (4 Stationen)",
+   "OK echte Ziehgeste: Karte verschoben (49.544 → 49.520), Ausschnitt nach 1.9 s nachgeladen (4 Stationen)",
    "OK Tipp auf Marker (Popup) löst kein Nachladen aus"
   ],
   "Nbg-Bamberg": [
    "OK Startsuche Nürnberg: 148 Stationen, 144 mit Preis"
   ],
   "Nbg-Bamberg · Erlangen": [
-   "OK Ausschnitt nachgeladen in 1.5 s: 21 Stationen, 20 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Ausschnitt nachgeladen in 1.4 s: 21 Stationen, 20 mit Preis; Startpunkt bleibt Nürnberg · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.5999, 11.0001, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (21 Einträge, „Alle 21 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -21,7 +21,7 @@
    "OK Filter DC eingehalten"
   ],
   "Nbg-Bamberg · Forchheim": [
-   "OK Ausschnitt nachgeladen in 1.8 s: 28 Stationen, 28 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Ausschnitt nachgeladen in 1.4 s: 28 Stationen, 28 mit Preis; Startpunkt bleibt Nürnberg · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.7199, 11.0601, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (28 Einträge, „Alle 28 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -51,7 +51,7 @@
    "OK AC-Filter im Ausschnitt: 107 AC-Stationen, Karte bleibt (49.89, 10.89)"
   ],
   "Nbg-Bamberg · großer Ausschnitt": [
-   "OK Zoom 9 (≈ 93 km Diagonale) in 2.0 s: 289 Stationen als 29 Kartensymbole (20 Sammelmarker)"
+   "OK Zoom 9 (≈ 93 km Diagonale) in 2.3 s: 289 Stationen als 29 Kartensymbole (20 Sammelmarker)"
   ],
   "Nbg-Bamberg · Grenze": [
    "OK Zoom 7: „Kartenausschnitt zu groß zum Nachladen (≈ 373 km Diagonale) …“ – keine Datenabrufe, vorhandene Marker bleiben gruppiert"
@@ -64,7 +64,7 @@
    "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 50/50 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 222 km)"
   ],
   "Ffm-Wuerzburg · Hanau": [
-   "OK Ausschnitt nachgeladen in 1.5 s: 32 Stationen, 27 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
+   "OK Ausschnitt nachgeladen in 1.6 s: 32 Stationen, 27 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
    "OK Karte nicht zurückgesetzt (Mitte 50.1299, 8.9199, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (32 Einträge, „Alle 32 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -107,7 +107,7 @@
    "OK Startsuche Innsbruck: 13 Stationen, 2 mit Preis"
   ],
   "Innsbruck-Bozen · Brenner": [
-   "OK Ausschnitt nachgeladen in 1.3 s: 3 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
+   "OK Ausschnitt nachgeladen in 1.4 s: 3 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
    "OK Karte nicht zurückgesetzt (Mitte 47.0002, 11.4999, Zoom 11)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (3 Einträge, „Alle 3 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -117,7 +117,7 @@
    "OK Filter DC eingehalten"
   ],
   "Innsbruck-Bozen · Sterzing": [
-   "OK Ausschnitt nachgeladen in 1.0 s: 5 Stationen, 0 mit Preis; Startpunkt bleibt Innsbruck · AT",
+   "OK Ausschnitt nachgeladen in 0.9 s: 5 Stationen, 0 mit Preis; Startpunkt bleibt Innsbruck · AT",
    "OK Karte nicht zurückgesetzt (Mitte 46.9, 11.4299, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (5 Einträge, „Alle 5 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -127,7 +127,7 @@
    "OK Filter DC eingehalten"
   ],
   "Innsbruck-Bozen · Brixen": [
-   "OK Ausschnitt nachgeladen in 1.1 s: 6 Stationen, 0 mit Preis; Startpunkt bleibt Innsbruck · AT",
+   "OK Ausschnitt nachgeladen in 1.0 s: 6 Stationen, 0 mit Preis; Startpunkt bleibt Innsbruck · AT",
    "OK Karte nicht zurückgesetzt (Mitte 46.72, 11.65, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (6 Einträge, „Alle 6 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -137,7 +137,7 @@
    "OK Filter DC eingehalten"
   ],
   "Innsbruck-Bozen · Bozen": [
-   "OK Ausschnitt nachgeladen in 1.1 s: 13 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
+   "OK Ausschnitt nachgeladen in 1.2 s: 13 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
    "OK Karte nicht zurückgesetzt (Mitte 46.4999, 11.3499, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (13 Einträge, „Alle 13 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -148,7 +148,7 @@
    "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 13/13 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 221 km)"
   ],
   "Innsbruck-Bozen · Tesla": [
-   "OK Supercharger im Ausschnitt Bozen mit Fahrertarif: [{\"n\":\"Supercharger Tesla Bolzano\",\"e\":0.47,\"k\":\"tesla\",\"s\":\"BESTÄTIGT\"}]"
+   "OK Supercharger im Ausschnitt Bozen mit Fahrertarif: [{\"n\":\"Supercharger Tesla Bolzano\",\"e\":0.28,\"k\":\"tesla\",\"s\":\"BESTÄTIGT\"}]"
   ],
   "strecke-unverändert": [
    "OK Strecke Nürnberg–München (375 Stationen): Verschieben ändert nichts"
@@ -164,7 +164,7 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Erlangen",
-   "ms": 1468,
+   "ms": 1416,
    "stationen": 21,
    "mitPreis": 20,
    "netz": {
@@ -179,13 +179,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 2
+    },
+    "bunomito-cloud.github.io": {
+     "n": 2,
+     "kb": 12
     }
    }
   },
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Forchheim",
-   "ms": 1756,
+   "ms": 1412,
    "stationen": 28,
    "mitPreis": 28,
    "netz": {
@@ -204,13 +208,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 2
+    },
+    "bunomito-cloud.github.io": {
+     "n": 1,
+     "kb": 7
     }
    }
   },
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Bamberg",
-   "ms": 1207,
+   "ms": 1187,
    "stationen": 26,
    "mitPreis": 25,
    "netz": {
@@ -225,13 +233,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 2
+    },
+    "bunomito-cloud.github.io": {
+     "n": 3,
+     "kb": 18
     }
    }
   },
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "zurück Forchheim (Cache)",
-   "ms": 521,
+   "ms": 513,
    "netz": {
     "Kartenkacheln": {
      "n": 2,
@@ -242,7 +254,7 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Zoom 9 Nürnberg–Bamberg gesamt",
-   "ms": 1999,
+   "ms": 2272,
    "stationen": 289,
    "netz": {
     "Kartenkacheln": {
@@ -260,13 +272,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 4
+    },
+    "bunomito-cloud.github.io": {
+     "n": 5,
+     "kb": 18
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Hanau",
-   "ms": 1478,
+   "ms": 1603,
    "stationen": 32,
    "mitPreis": 27,
    "netz": {
@@ -281,13 +297,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 2
+    },
+    "bunomito-cloud.github.io": {
+     "n": 3,
+     "kb": 31
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Aschaffenburg",
-   "ms": 1435,
+   "ms": 1361,
    "stationen": 23,
    "mitPreis": 22,
    "netz": {
@@ -306,13 +326,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 2
+    },
+    "bunomito-cloud.github.io": {
+     "n": 2,
+     "kb": 21
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Spessart A3",
-   "ms": 1357,
+   "ms": 1362,
    "stationen": 12,
    "mitPreis": 12,
    "netz": {
@@ -331,13 +355,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 1
+    },
+    "bunomito-cloud.github.io": {
+     "n": 3,
+     "kb": 8
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Würzburg",
-   "ms": 1530,
+   "ms": 1529,
    "stationen": 50,
    "mitPreis": 49,
    "netz": {
@@ -356,13 +384,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 4
+    },
+    "bunomito-cloud.github.io": {
+     "n": 4,
+     "kb": 44
     }
    }
   },
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Brenner",
-   "ms": 1300,
+   "ms": 1407,
    "stationen": 3,
    "mitPreis": 1,
    "netz": {
@@ -377,13 +409,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 1
+    },
+    "bunomito-cloud.github.io": {
+     "n": 2,
+     "kb": 4
     }
    }
   },
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Sterzing",
-   "ms": 970,
+   "ms": 917,
    "stationen": 5,
    "mitPreis": 0,
    "netz": {
@@ -400,7 +436,7 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Brixen",
-   "ms": 1079,
+   "ms": 1017,
    "stationen": 6,
    "mitPreis": 0,
    "netz": {
@@ -417,13 +453,13 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Bozen",
-   "ms": 1092,
+   "ms": 1161,
    "stationen": 13,
    "mitPreis": 1,
    "netz": {
     "Kartenkacheln": {
      "n": 4,
-     "kb": 116
+     "kb": 115
     },
     "api.openchargemap.io": {
      "n": 1,
@@ -432,6 +468,10 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 1
+    },
+    "bunomito-cloud.github.io": {
+     "n": 1,
+     "kb": 15
     }
    }
   }
