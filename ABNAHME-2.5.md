@@ -49,7 +49,23 @@ Aktualisierung: wöchentlich mit der Infrastruktur-Aufbereitung (gleicher Geofab
 
 ## 4. Tests
 
-LOKAL_UND_LIVE
+Automatisierte Tests (Node) und End-to-End-Tests in **iPhone-13-Emulation** (Playwright/Chromium, echte Netzwerke). **Kein Test auf einem echten iPhone** – der steht weiterhin aus (siehe Bericht).
+
+| Prüfung | Lokal | Live (bunomito-cloud.github.io/chargecompare, 13.12.2026) |
+|---|---|---|
+| Unit-Tests core / poi / sites | 19 / 4 / 9 bestanden | – |
+| acceptance25 (Standortdaten: GETEC, Navigation, Querschnitt DE/AT/IT/NL, Ausfall OSM-Abgleich) | bestanden | bestanden |
+| acceptance24 (Infrastruktur, Komfort, Filter, Gerätespeicher) | bestanden | bestanden |
+| acceptance 2.0 (Orte, PLZ, international, Strecken, Zahlung, Tesla-Fahrertarif) | 22/22 | 22/22 |
+| acceptance21 / 22 / 23 / 23s (Einstellungen, Karte, AC/DC, dynamische Kartensuche, Strecken) | bestanden | bestanden |
+| resilience (Ausfälle Ortssuche/Routing/Quellen, späte Antworten) | bestanden | bestanden |
+| storage (OCM-Schlüssel und Einstellungen nach Neustart/Versionswechsel, Speicher voll) | bestanden | bestanden |
+
+Live-Querschnitt (Umkreis 3–5 km, DC): Nürnberg Hbf 45 Stationen (14 mit Standortnamen, Positionen: 15 bestätigt, 3 korrigiert, 9 Adresse, 3 nicht gesichert, 15 unbestätigt, 12 Zusammenführungen) · Fürth 8 (3) · München Hbf 33 (9) · Bamberg 18 (6) ·
+Innsbruck 6 (1: „Holiday Inn Innsbruck – Tesla“; 2 bestätigt) · Bozen 13 (1: „Twenty Shopping Center – Tesla“; 8 bestätigt, 2 korrigiert) · Mestre 9 (1: „Motorclass Venezia – VIRTA“; 3 bestätigt) · Amsterdam 11 (0; 1 korrigiert).
+Doppelte Einträge gleicher Betreiber/Position/Ausstattung: 0 an allen Orten. Navigationslinks (Apple/Google) zeigen in allen geprüften Empfehlungen exakt auf das ausgewiesene Ziel (6 Nachkommastellen).
+
+Veröffentlichte Daten: 87 887 OSM-Ladestationen und 147 511 Betriebe mit Adresse (DE/AT/IT/NL), 1 742 Kacheln, 17 MB gesamt; größte Kachel 176 kB roh / 46 kB übertragen (gzip), danach aus dem Gerätespeicher.
 
 ## 5. Nicht zuverlässig lösbare Abweichungen (dokumentiert, nicht still korrigiert)
 
