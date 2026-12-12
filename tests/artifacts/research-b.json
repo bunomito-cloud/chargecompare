@@ -1,7 +1,7 @@
 {
  "importMsg": "5 neu, 0 aktualisiert · abgelehnt: Tesla: source.url fehlt – ohne Quelle keine Übernahme",
  "nachRecherche-Innsbruck": {
-  "status": "13 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:27",
+  "status": "13 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:44",
   "statusCount": {
    "VERALTET": 2,
    "UNBEKANNT": 7,
@@ -45,7 +45,7 @@
   ]
  },
  "nachRecherche-Wien": {
-  "status": "12 Stationen · 6 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:27",
+  "status": "12 Stationen · 6 mit aktuellem Preis · 2 Empfehlungen · berechnet 12:44",
   "statusCount": {
    "HINWEIS": 6,
    "VERALTET": 3,
@@ -89,7 +89,7 @@
   ]
  },
  "nachRecherche-Bozen": {
-  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:27",
+  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 12:44",
   "statusCount": {
    "VERALTET": 18,
    "HINWEIS": 1,
@@ -116,7 +116,7 @@
   ]
  },
  "wiederverwendung-Salzburg": {
-  "status": "28 Stationen · 26 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:27",
+  "status": "28 Stationen · 26 mit aktuellem Preis · 4 Empfehlungen · berechnet 12:44",
   "statusCount": {
    "BESTÄTIGT": 19,
    "HINWEIS": 7,
@@ -135,7 +135,7 @@
    "label": "Tesla-Fahrertarif",
    "energy": 0.31,
    "status": "BESTÄTIGT",
-   "fetched": "2026-12-12T12:27:48+01:00",
+   "fetched": "2026-12-12T12:44:32+01:00",
    "pay": "Tesla-Konto"
   },
   "adhoc": [
@@ -145,7 +145,7 @@
  "operatorScopeMeran": {
   "alperia": 5,
   "withUserPrice": 5,
-  "status": "5 Stationen · 5 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:27"
+  "status": "5 Stationen · 5 mit aktuellem Preis · 3 Empfehlungen · berechnet 12:44"
  },
  "restart": {
   "same": true,
@@ -153,13 +153,13 @@
    "research": 7
   },
   "after": {
-   "settings": "{\"car\":{\"name\":\"Tesla Model 3 SR (LFP, 05/2021)\",\"capacityKWh\":57.5,\"dcMaxKw\":170,\"acMaxKw\":11,\"consumption\":17.5,\"socPct\":55,\"reservePct\":15,\"tempC\":null,\"energyKWh\":40,\"lossPct\":0,\"precondKWh\":1.5,\"minKw\":50,\"current\":\"dc\",\"radiusKm\":15},\"profile\":{\"tesla\":true,\"visa\":true,\"mastercard\":true,\"girocard\":true,\"maestro\":true,\"applepay\":true,\"apps\":true,\"rfid\":false},\"ocmKey\":\"proxy-injected\",\"fx\":{},\"corridorKm\":5}",
+   "settings": "{\"car\":{\"name\":\"Tesla Model 3 SR (LFP, 05/2021)\",\"capacityKWh\":57.5,\"dcMaxKw\":170,\"acMaxKw\":11,\"consumption\":17.5,\"socPct\":55,\"reservePct\":15,\"tempC\":null,\"energyKWh\":40,\"lossPct\":0,\"precondKWh\":1.5,\"minKw\":50,\"current\":\"dc\",\"radiusKm\":15},\"profile\":{\"tesla\":true,\"visa\":true,\"mastercard\":true,\"girocard\":true,\"maestro\":true,\"applepay\":true,\"apps\":true,\"rfid\":false},\"ocmKey\":\"proxy-injected\",\"fx\":{},\"corridorKm\":5,\"toll\":\"\"}",
    "research": 7,
    "last": "{\"mode\":\"place\",\"place\":\"Meran\"}",
    "soc": "55",
    "cons": "17.5",
    "place": "Meran",
-   "list": 12
+   "list": 14
   }
  },
  "restoredPlace": "Meran",
