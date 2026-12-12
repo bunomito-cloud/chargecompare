@@ -6,7 +6,7 @@
   ]
  },
  "fuerth-02uhr": {
-  "status": "143 Stationen · 133 mit aktuellem Preis · 4 Empfehlungen · berechnet 13:46",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -15,7 +15,7 @@
    "bySource": {
     "afir": 143
    },
-   "priced": 133,
+   "priced": 135,
    "statusCount": {
     "BESTÄTIGT": 112,
     "HINWEIS": 23,
@@ -28,12 +28,29 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 13:46:49)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:14:20)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Seeackerstraße 33, 90765 Fürth",
+     "cc": "DE",
+     "price": 0.24,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 10.03,
+     "energyKWh": 40,
+     "detourKm": 11.2,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Fremdanbieter ohne App/Registrierung",
      "op": "ALDI SE & Co. KG Adelsdorf",
      "addr": "Kurt-Schumacher-Straße 2, 90522 Oberasbach",
      "cc": "DE",
@@ -47,58 +64,24 @@
      "energyKWh": 40,
      "detourKm": 17.9,
      "kw": 50,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
-    },
-    {
-     "label": "Bequemste Option",
-     "op": "ChargePoint",
-     "addr": "90 Flugplatzstraße, 90768 Fürth",
-     "cc": "DE",
-     "price": 0.476,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-01-26T10:43:11Z",
-     "total": 20.45,
-     "energyKWh": 40,
-     "detourKm": 5.3,
-     "kw": 150,
-     "why": "≈ 30 min Standzeit inkl. Umweg statt 94 min (−64 min) für +1,59 € (8,4 % teurer); Komfortgrenze 15 %."
-    },
-    {
-     "label": "Fremdanbieter ohne App/Registrierung",
-     "op": "ALDI SE & Co. KG Adelsdorf",
-     "addr": "Äußere Sulzbacher Straße 164, 90491 Nürnberg",
-     "cc": "DE",
-     "price": 0.44,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-03-03T22:00:00.349Z",
-     "total": 19.66,
-     "energyKWh": 40,
-     "detourKm": 29.2,
-     "kw": 50,
      "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
     },
     {
      "label": "Ersatzlader",
-     "op": "Kaufland",
-     "addr": "Rothenburger Straße 70, 90522 Oberasbach",
+     "op": "ALDI SE & Co. KG Adelsdorf",
+     "addr": "Karolinenstraße 90, 90763 Fürth",
      "cc": "DE",
-     "price": 0.55,
-     "status": "BESTÄTIGT",
+     "price": 0.47,
+     "status": "HINWEIS",
      "tarif": "Ad-hoc-Preis (ohne Vertrag)",
      "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
      "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-18T13:09:36Z",
-     "total": 23.61,
+     "updated": "2026-03-03T21:57:48.004Z",
+     "total": 19.67,
      "energyKWh": 40,
-     "detourKm": 18.3,
-     "kw": 50,
-     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "detourKm": 11.6,
+     "kw": 150,
+     "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
@@ -107,35 +90,55 @@
     "name": "Tesla, Inc.",
     "addr": "Seeackerstraße 33, 90765 Fürth",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.24,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.34,
      0.34
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.24
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Wetterkreuz 7, 91058 Erlangen",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.54,
      0.54
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    }
   ],
   "checks": [
    "OK Supercharger Fürth Seeackerstraße gefunden",
-   "FEHLER Fahrertarif undefined €/kWh (undefined, undefined)",
-   "FEHLER Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
+   "OK Fahrertarif 0.24 €/kWh (BESTÄTIGT, Kilowatt Index)",
+   "OK Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
    "OK Fremdfahrzeugpreis 0.34 getrennt",
-   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (18.86 €)"
+   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (10.03 €)"
   ]
  },
  "fuerth-06uhr": {
-  "status": "143 Stationen · 133 mit aktuellem Preis · 4 Empfehlungen · berechnet 13:46",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -144,7 +147,7 @@
    "bySource": {
     "afir": 143
    },
-   "priced": 133,
+   "priced": 135,
    "statusCount": {
     "BESTÄTIGT": 112,
     "HINWEIS": 23,
@@ -157,12 +160,29 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 13:46:54)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:14:25)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Seeackerstraße 33, 90765 Fürth",
+     "cc": "DE",
+     "price": 0.29,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 12.12,
+     "energyKWh": 40,
+     "detourKm": 11.2,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Fremdanbieter ohne App/Registrierung",
      "op": "ALDI SE & Co. KG Adelsdorf",
      "addr": "Kurt-Schumacher-Straße 2, 90522 Oberasbach",
      "cc": "DE",
@@ -176,58 +196,24 @@
      "energyKWh": 40,
      "detourKm": 17.9,
      "kw": 50,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
-    },
-    {
-     "label": "Bequemste Option",
-     "op": "ChargePoint",
-     "addr": "90 Flugplatzstraße, 90768 Fürth",
-     "cc": "DE",
-     "price": 0.476,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-01-26T10:43:11Z",
-     "total": 20.45,
-     "energyKWh": 40,
-     "detourKm": 5.3,
-     "kw": 150,
-     "why": "≈ 30 min Standzeit inkl. Umweg statt 94 min (−64 min) für +1,59 € (8,4 % teurer); Komfortgrenze 15 %."
-    },
-    {
-     "label": "Fremdanbieter ohne App/Registrierung",
-     "op": "ALDI SE & Co. KG Adelsdorf",
-     "addr": "Äußere Sulzbacher Straße 164, 90491 Nürnberg",
-     "cc": "DE",
-     "price": 0.44,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-03-03T22:00:00.349Z",
-     "total": 19.66,
-     "energyKWh": 40,
-     "detourKm": 29.2,
-     "kw": 50,
      "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
     },
     {
      "label": "Ersatzlader",
-     "op": "Kaufland",
-     "addr": "Rothenburger Straße 70, 90522 Oberasbach",
+     "op": "ALDI SE & Co. KG Adelsdorf",
+     "addr": "Karolinenstraße 90, 90763 Fürth",
      "cc": "DE",
-     "price": 0.55,
-     "status": "BESTÄTIGT",
+     "price": 0.47,
+     "status": "HINWEIS",
      "tarif": "Ad-hoc-Preis (ohne Vertrag)",
      "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
      "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-18T13:09:36Z",
-     "total": 23.61,
+     "updated": "2026-03-03T21:57:48.004Z",
+     "total": 19.67,
      "energyKWh": 40,
-     "detourKm": 18.3,
-     "kw": 50,
-     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "detourKm": 11.6,
+     "kw": 150,
+     "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
@@ -236,35 +222,55 @@
     "name": "Tesla, Inc.",
     "addr": "Seeackerstraße 33, 90765 Fürth",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.29,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.4,
      0.4
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.29
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Wetterkreuz 7, 91058 Erlangen",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.54,
      0.54
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    }
   ],
   "checks": [
    "OK Supercharger Fürth Seeackerstraße gefunden",
-   "FEHLER Fahrertarif undefined €/kWh (undefined, undefined)",
-   "FEHLER Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
+   "OK Fahrertarif 0.29 €/kWh (BESTÄTIGT, Kilowatt Index)",
+   "OK Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
    "OK Fremdfahrzeugpreis 0.4 getrennt",
-   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (18.86 €)"
+   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (12.12 €)"
   ]
  },
  "fuerth-12uhr": {
-  "status": "143 Stationen · 133 mit aktuellem Preis · 4 Empfehlungen · berechnet 13:46",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -273,7 +279,7 @@
    "bySource": {
     "afir": 143
    },
-   "priced": 133,
+   "priced": 135,
    "statusCount": {
     "BESTÄTIGT": 112,
     "HINWEIS": 23,
@@ -286,12 +292,46 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 13:46:58)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:14:28)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Wetterkreuz 7, 91058 Erlangen",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.43,
+     "energyKWh": 40,
+     "detourKm": 29.3,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+    },
+    {
+     "label": "Bequemste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Seeackerstraße 33, 90765 Fürth",
+     "cc": "DE",
+     "price": 0.46,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 19.22,
+     "energyKWh": 40,
+     "detourKm": 11.2,
+     "kw": 250,
+     "why": "≈ 32 min Standzeit inkl. Umweg statt 49 min (−17 min) für +1,80 € (10,3 % teurer); Komfortgrenze 15 %."
+    },
+    {
+     "label": "Fremdanbieter ohne App/Registrierung",
      "op": "ALDI SE & Co. KG Adelsdorf",
      "addr": "Kurt-Schumacher-Straße 2, 90522 Oberasbach",
      "cc": "DE",
@@ -305,58 +345,24 @@
      "energyKWh": 40,
      "detourKm": 17.9,
      "kw": 50,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+     "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
     },
     {
-     "label": "Bequemste Option",
-     "op": "ChargePoint",
-     "addr": "90 Flugplatzstraße, 90768 Fürth",
-     "cc": "DE",
-     "price": 0.476,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-01-26T10:43:11Z",
-     "total": 20.45,
-     "energyKWh": 40,
-     "detourKm": 5.3,
-     "kw": 150,
-     "why": "≈ 30 min Standzeit inkl. Umweg statt 94 min (−64 min) für +1,59 € (8,4 % teurer); Komfortgrenze 15 %."
-    },
-    {
-     "label": "Fremdanbieter ohne App/Registrierung",
+     "label": "Ersatzlader",
      "op": "ALDI SE & Co. KG Adelsdorf",
-     "addr": "Äußere Sulzbacher Straße 164, 90491 Nürnberg",
+     "addr": "Cumianastraße 5, 91058 Erlangen",
      "cc": "DE",
      "price": 0.44,
      "status": "HINWEIS",
      "tarif": "Ad-hoc-Preis (ohne Vertrag)",
      "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
      "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-03-03T22:00:00.349Z",
-     "total": 19.66,
+     "updated": "2026-03-03T21:58:10.311Z",
+     "total": 20.05,
      "energyKWh": 40,
-     "detourKm": 29.2,
+     "detourKm": 34.8,
      "kw": 50,
-     "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
-    },
-    {
-     "label": "Ersatzlader",
-     "op": "Kaufland",
-     "addr": "Rothenburger Straße 70, 90522 Oberasbach",
-     "cc": "DE",
-     "price": 0.55,
-     "status": "BESTÄTIGT",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-18T13:09:36Z",
-     "total": 23.61,
-     "energyKWh": 40,
-     "detourKm": 18.3,
-     "kw": 50,
-     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "why": "Anderer Betreiber, 4,0 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
@@ -365,35 +371,55 @@
     "name": "Tesla, Inc.",
     "addr": "Seeackerstraße 33, 90765 Fürth",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.46,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.65,
      0.65
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.46
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Wetterkreuz 7, 91058 Erlangen",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.54,
      0.54
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    }
   ],
   "checks": [
    "OK Supercharger Fürth Seeackerstraße gefunden",
-   "FEHLER Fahrertarif undefined €/kWh (undefined, undefined)",
-   "FEHLER Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
+   "OK Fahrertarif 0.46 €/kWh (BESTÄTIGT, Kilowatt Index)",
+   "OK Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
    "OK Fremdfahrzeugpreis 0.65 getrennt",
-   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (18.86 €)"
+   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (17.43 €)"
   ]
  },
  "fuerth-21uhr": {
-  "status": "143 Stationen · 133 mit aktuellem Preis · 4 Empfehlungen · berechnet 13:47",
+  "status": "143 Stationen · 135 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -402,7 +428,7 @@
    "bySource": {
     "afir": 143
    },
-   "priced": 133,
+   "priced": 135,
    "statusCount": {
     "BESTÄTIGT": 112,
     "HINWEIS": 23,
@@ -415,12 +441,29 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 13:47:03)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:14:33)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Seeackerstraße 33, 90765 Fürth",
+     "cc": "DE",
+     "price": 0.41,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.13,
+     "energyKWh": 40,
+     "detourKm": 11.2,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Fremdanbieter ohne App/Registrierung",
      "op": "ALDI SE & Co. KG Adelsdorf",
      "addr": "Kurt-Schumacher-Straße 2, 90522 Oberasbach",
      "cc": "DE",
@@ -434,58 +477,24 @@
      "energyKWh": 40,
      "detourKm": 17.9,
      "kw": 50,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
-    },
-    {
-     "label": "Bequemste Option",
-     "op": "ChargePoint",
-     "addr": "90 Flugplatzstraße, 90768 Fürth",
-     "cc": "DE",
-     "price": 0.476,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-01-26T10:43:11Z",
-     "total": 20.45,
-     "energyKWh": 40,
-     "detourKm": 5.3,
-     "kw": 150,
-     "why": "≈ 30 min Standzeit inkl. Umweg statt 94 min (−64 min) für +1,59 € (8,4 % teurer); Komfortgrenze 15 %."
-    },
-    {
-     "label": "Fremdanbieter ohne App/Registrierung",
-     "op": "ALDI SE & Co. KG Adelsdorf",
-     "addr": "Äußere Sulzbacher Straße 164, 90491 Nürnberg",
-     "cc": "DE",
-     "price": 0.44,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-03-03T22:00:00.349Z",
-     "total": 19.66,
-     "energyKWh": 40,
-     "detourKm": 29.2,
-     "kw": 50,
      "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
     },
     {
      "label": "Ersatzlader",
-     "op": "Kaufland",
-     "addr": "Rothenburger Straße 70, 90522 Oberasbach",
+     "op": "ALDI SE & Co. KG Adelsdorf",
+     "addr": "Karolinenstraße 90, 90763 Fürth",
      "cc": "DE",
-     "price": 0.55,
-     "status": "BESTÄTIGT",
+     "price": 0.47,
+     "status": "HINWEIS",
      "tarif": "Ad-hoc-Preis (ohne Vertrag)",
      "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
      "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-18T13:09:36Z",
-     "total": 23.61,
+     "updated": "2026-03-03T21:57:48.004Z",
+     "total": 19.67,
      "energyKWh": 40,
-     "detourKm": 18.3,
-     "kw": 50,
-     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "detourKm": 11.6,
+     "kw": 150,
+     "why": "Anderer Betreiber, 3,0 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
@@ -494,35 +503,55 @@
     "name": "Tesla, Inc.",
     "addr": "Seeackerstraße 33, 90765 Fürth",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.41,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.58,
      0.58
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.41
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Wetterkreuz 7, 91058 Erlangen",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.54,
      0.54
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    }
   ],
   "checks": [
    "OK Supercharger Fürth Seeackerstraße gefunden",
-   "FEHLER Fahrertarif undefined €/kWh (undefined, undefined)",
-   "FEHLER Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
+   "OK Fahrertarif 0.41 €/kWh (BESTÄTIGT, Kilowatt Index)",
+   "OK Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
    "OK Fremdfahrzeugpreis 0.58 getrennt",
-   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (18.86 €)"
+   "OK Günstigste Empfehlung = Minimum der Gesamtkosten (17.13 €)"
   ]
  },
  "ort-Erlangen": {
-  "status": "108 Stationen · 98 mit aktuellem Preis · 4 Empfehlungen · berechnet 13:47",
+  "status": "108 Stationen · 101 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Erlangen · DE",
@@ -531,7 +560,7 @@
    "bySource": {
     "afir": 108
    },
-   "priced": 98,
+   "priced": 101,
    "statusCount": {
     "BESTÄTIGT": 87,
     "HINWEIS": 14,
@@ -544,12 +573,46 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 15 Stationen (Live-Abfrage 13:47:06)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 15 Stationen (Live-Abfrage 14:14:38)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Wetterkreuz 7, 91058 Erlangen",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 16.65,
+     "energyKWh": 40,
+     "detourKm": 16.9,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Später günstiger",
+     "op": "Tesla, Inc.",
+     "addr": "Seeackerstraße 33, 90765 Fürth",
+     "cc": "DE",
+     "price": 0.46,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 20.17,
+     "energyKWh": 40,
+     "detourKm": 24.1,
+     "kw": 250,
+     "why": "Ab 00:00 0,24 €/kWh statt 0,46 €/kWh."
+    },
+    {
+     "label": "Fremdanbieter ohne App/Registrierung",
      "op": "ALDI SE & Co. KG Adelsdorf",
      "addr": "Cumianastraße 5, 91058 Erlangen",
      "cc": "DE",
@@ -563,116 +626,110 @@
      "energyKWh": 40,
      "detourKm": 7.5,
      "kw": 50,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
-    },
-    {
-     "label": "Bequemste Option",
-     "op": "ALDI SE & Co. KG Adelsdorf",
-     "addr": "Henkestraße 92, 91052 Erlangen",
-     "cc": "DE",
-     "price": 0.47,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-03-03T21:58:59.055Z",
-     "total": 19.59,
-     "energyKWh": 40,
-     "detourKm": 10.6,
-     "kw": 150,
-     "why": "≈ 34 min Standzeit inkl. Umweg statt 82 min (−48 min) für +1,46 € (8,1 % teurer); Komfortgrenze 15 %."
-    },
-    {
-     "label": "Fremdanbieter ohne App/Registrierung",
-     "op": "ALDI SE & Co. KG Adelsdorf",
-     "addr": "Ohmstraße 5, 91074 Herzogenaurach",
-     "cc": "DE",
-     "price": 0.44,
-     "status": "BESTÄTIGT",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-06T09:31:31.228Z",
-     "total": 18.89,
-     "energyKWh": 40,
-     "detourKm": 18.3,
-     "kw": 50,
      "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
     },
     {
      "label": "Ersatzlader",
-     "op": "Kaufland",
-     "addr": "Carl Thiersch Straße 4, 91052 Erlangen",
+     "op": "TotalEnergies",
+     "addr": "Reutleser Weg 15, 91058 Erlangen",
      "cc": "DE",
-     "price": 0.55,
+     "price": 0.6545,
      "status": "BESTÄTIGT",
      "tarif": "Ad-hoc-Preis (ohne Vertrag)",
      "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
      "source": "Mobilithek AFIR (via Ladekrone)",
      "updated": "2026-11-18T13:09:36Z",
-     "total": 23.03,
+     "total": 28.01,
      "energyKWh": 40,
-     "detourKm": 11.7,
-     "kw": 180,
-     "why": "Anderer Betreiber, 2,7 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "detourKm": 17.5,
+     "kw": 75.2,
+     "why": "Anderer Betreiber, 0,2 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
   "checks": [
-   "OK Bequemste 19.59 € ≤ Komfortgrenze (20.85 €)",
-   "OK Bequemste schneller (34 < 82 min)",
-   "OK Aufpreis im Text korrekt (8,1 %)",
+   "OK keine „bequemste“ Option nötig (günstigste ist zugleich schnell genug oder nichts im Komfortrahmen)",
    "OK Empfehlungen nur mit aktuellen Preisen",
    "OK Tesla-Empfehlungen nur mit Fahrertarif",
-   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":0,\"dear\":1,\"rec\":4,\"old\":0,\"unkDots\":0,\"clusters\":10}"
+   "OK Preise auf der Karte: {\"cheap\":2,\"mid\":0,\"dear\":0,\"rec\":4,\"old\":0,\"unkDots\":2,\"clusters\":11}"
   ],
   "tesla": [
    {
     "name": "Tesla, Inc.",
     "addr": "Seeackerstraße 33, 90765 Fürth",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.46,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.65,
      0.65
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.46
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Wetterkreuz 7, 91058 Erlangen",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.54,
      0.54
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Willy-Brandt-Allee 1, 91301 Forchheim",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.45,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.61,
      0.61
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.45
+    }
    }
   ],
   "map": {
-   "cheap": 0,
+   "cheap": 2,
    "mid": 0,
-   "dear": 1,
+   "dear": 0,
    "rec": 4,
    "old": 0,
-   "unkDots": 0,
-   "clusters": 10
+   "unkDots": 2,
+   "clusters": 11
   }
  },
  "ort-Bamberg": {
-  "status": "52 Stationen · 51 mit aktuellem Preis · 3 Empfehlungen · berechnet 13:47",
+  "status": "52 Stationen · 51 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Bamberg · DE",
@@ -693,8 +750,8 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 458 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 7 Stationen (Live-Abfrage 13:47:11)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 7 Stationen (Live-Abfrage 14:14:42)",
+    "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -768,7 +825,7 @@
   }
  },
  "ort-Schweinfurt": {
-  "status": "59 Stationen · 57 mit aktuellem Preis · 3 Empfehlungen · berechnet 13:47",
+  "status": "59 Stationen · 58 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Schweinfurt · DE",
@@ -777,7 +834,7 @@
    "bySource": {
     "afir": 59
    },
-   "priced": 57,
+   "priced": 58,
    "statusCount": {
     "UNBEKANNT": 1,
     "BESTÄTIGT": 50,
@@ -789,12 +846,29 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 501 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 10 Stationen (Live-Abfrage 13:47:16)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 10 Stationen (Live-Abfrage 14:14:47)",
+    "OK Kilowatt Index (Tesla-Preise): 4 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Straßburgstraße 3, 97424 Kreisfreie Stadt Schweinfurt",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 16.15,
+     "energyKWh": 40,
+     "detourKm": 8.8,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Fremdanbieter ohne App/Registrierung",
      "op": "Comfortcharge GmbH",
      "addr": "Sven-Wingquist-Straße 2, 97424 Schweinfurt",
      "cc": "DE",
@@ -808,10 +882,10 @@
      "energyKWh": 40,
      "detourKm": 5.5,
      "kw": 150,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+     "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
     },
     {
-     "label": "Fremdanbieter ohne App/Registrierung",
+     "label": "Ersatzlader",
      "op": "ALDI SE & Co. KG Helmstadt",
      "addr": "Schweinfurter Straße 122, 97464 Niederwerrn",
      "cc": "DE",
@@ -825,24 +899,7 @@
      "energyKWh": 40,
      "detourKm": 9.3,
      "kw": 150,
-     "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
-    },
-    {
-     "label": "Ersatzlader",
-     "op": "ChargePoint",
-     "addr": "Madridstraße 15, 97424 Schweinfurt",
-     "cc": "DE",
-     "price": 0.476,
-     "status": "BESTÄTIGT",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-18T13:09:36Z",
-     "total": 19.86,
-     "energyKWh": 40,
-     "detourKm": 10.8,
-     "kw": 150,
-     "why": "Anderer Betreiber, 2,5 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "why": "Anderer Betreiber, 4,6 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
@@ -857,12 +914,22 @@
     "name": "Tesla, Inc.",
     "addr": "Straßburgstraße 3, 97424 Kreisfreie Stadt Schweinfurt",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.54,
      0.54
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    }
   ],
   "map": {
@@ -876,7 +943,7 @@
   }
  },
  "ort-München": {
-  "status": "270 Stationen · 251 mit aktuellem Preis · 3 Empfehlungen · berechnet 13:47",
+  "status": "270 Stationen · 259 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "München · DE",
@@ -885,7 +952,7 @@
    "bySource": {
     "afir": 270
    },
-   "priced": 251,
+   "priced": 259,
    "statusCount": {
     "BESTÄTIGT": 228,
     "HINWEIS": 31,
@@ -898,8 +965,8 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 2837 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 50 Stationen (Live-Abfrage 13:47:21)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 50 Stationen (Live-Abfrage 14:14:52)",
+    "OK Kilowatt Index (Tesla-Preise): 14 Supercharger mit Fahrertarif (14 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -920,6 +987,23 @@
      "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
     },
     {
+     "label": "Später günstiger",
+     "op": "Tesla, Inc.",
+     "addr": "Flößergasse 6f, 81369 München",
+     "cc": "DE",
+     "price": 0.43,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.9,
+     "energyKWh": 40,
+     "detourKm": 10.2,
+     "kw": 250,
+     "why": "Ab 00:00 0,24 €/kWh statt 0,43 €/kWh."
+    },
+    {
      "label": "Fremdanbieter ohne App/Registrierung",
      "op": "BMW Group Corporate Charging",
      "addr": "Petuelring 130, 80788 München",
@@ -938,20 +1022,20 @@
     },
     {
      "label": "Ersatzlader",
-     "op": "ALDI SE & Co. KG Kleinaitingen",
-     "addr": "Landsberger Str. 388, 80687 München",
+     "op": "Tesla, Inc.",
+     "addr": "Pasinger Bahnhofsplatz 5, 81241 Munich",
      "cc": "DE",
-     "price": 0.44,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-07-27T08:27:57.256Z",
-     "total": 18.65,
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 16.74,
      "energyKWh": 40,
-     "detourKm": 15,
-     "kw": 50,
-     "why": "Anderer Betreiber, 3,4 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "detourKm": 18.3,
+     "kw": 250,
+     "why": "Anderer Betreiber, 4,9 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
@@ -959,110 +1043,190 @@
    "OK keine „bequemste“ Option nötig (günstigste ist zugleich schnell genug oder nichts im Komfortrahmen)",
    "OK Empfehlungen nur mit aktuellen Preisen",
    "OK Tesla-Empfehlungen nur mit Fahrertarif",
-   "OK Preise auf der Karte: {\"cheap\":4,\"mid\":2,\"dear\":2,\"rec\":3,\"old\":0,\"unkDots\":0,\"clusters\":20}"
+   "OK Preise auf der Karte: {\"cheap\":2,\"mid\":0,\"dear\":1,\"rec\":4,\"old\":0,\"unkDots\":0,\"clusters\":22}"
   ],
   "tesla": [
    {
     "name": "Tesla, Inc.",
     "addr": "Pasinger Bahnhofsplatz 5, 81241 Munich",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.52,
      0.52
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Ludwig-Koch-Straße 3, 81249 München",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.44,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.6,
      0.6
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.44
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Hanauer Str 68, 80993 München",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.45,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.61,
      0.61
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.45
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Zusestraße 7, 85649 Brunnthal",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.47,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.66,
      0.66
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.47
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Am Ausbesserungswerk 8, 80939 München",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.37,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.49,
      0.49
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.37
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Willy-Brandt-Platz 5, 81829 München",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.47,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.63,
      0.63
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.47
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Flößergasse 6f, 81369 München",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.43,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.6,
      0.6
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.43
+    }
    },
    {
     "name": "Tesla, Inc.",
     "addr": "Gyßlingstraße 15, 80805 München",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.46,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.69,
      0.69
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.46
+    }
    }
   ],
   "map": {
-   "cheap": 4,
-   "mid": 2,
-   "dear": 2,
-   "rec": 3,
+   "cheap": 2,
+   "mid": 0,
+   "dear": 1,
+   "rec": 4,
    "old": 0,
    "unkDots": 0,
-   "clusters": 20
+   "clusters": 22
   }
  },
  "ort-Weiden": {
-  "status": "20 Stationen · 18 mit aktuellem Preis · 3 Empfehlungen · berechnet 13:47",
+  "status": "20 Stationen · 19 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Weiden in der Oberpfalz · 92637 · DE",
@@ -1071,7 +1235,7 @@
    "bySource": {
     "afir": 20
    },
-   "priced": 18,
+   "priced": 19,
    "statusCount": {
     "BESTÄTIGT": 18,
     "HINWEIS": 1,
@@ -1083,12 +1247,29 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 267 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 6 Stationen (Live-Abfrage 13:47:27)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 6 Stationen (Live-Abfrage 14:14:56)",
+    "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Am Gewerbepark 2, 92670 Windischeschenbach",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.86,
+     "energyKWh": 40,
+     "detourKm": 36.2,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Fremdanbieter ohne App/Registrierung",
      "op": "ALDI SE & Co. KG Regenstauf",
      "addr": "Neustädter Straße 47, 92637 Weiden",
      "cc": "DE",
@@ -1102,41 +1283,24 @@
      "energyKWh": 40,
      "detourKm": 6.1,
      "kw": 50,
-     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
-    },
-    {
-     "label": "Fremdanbieter ohne App/Registrierung",
-     "op": "GETEC mobility solutions GmbH",
-     "addr": "Robert-Bosch-Str. 2, 92637 Weiden",
-     "cc": "DE",
-     "price": 0.48,
-     "status": "BESTÄTIGT",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-12-07T16:39:05.675186Z",
-     "total": 19.55,
-     "energyKWh": 40,
-     "detourKm": 4.6,
-     "kw": 50,
      "why": "Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig."
     },
     {
      "label": "Ersatzlader",
-     "op": "Lidl",
-     "addr": "Zur Centralwerkstätte 22, 92637 Weiden",
+     "op": "Allego",
+     "addr": "Am Gewerbepark 2A, 92670 Windischeschenbach",
      "cc": "DE",
-     "price": 0.55,
+     "price": 0.7616,
      "status": "BESTÄTIGT",
      "tarif": "Ad-hoc-Preis (ohne Vertrag)",
      "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
      "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-18T13:09:36Z",
-     "total": 22.34,
+     "updated": "2026-12-03T08:22:20Z",
+     "total": 34.86,
      "energyKWh": 40,
-     "detourKm": 3.8,
-     "kw": 50,
-     "why": "Anderer Betreiber, 1,3 km von der Hauptempfehlung – falls dort belegt/defekt."
+     "detourKm": 36.1,
+     "kw": 400,
+     "why": "Anderer Betreiber, 0,0 km von der Hauptempfehlung – falls dort belegt/defekt."
     }
    ]
   },
@@ -1144,33 +1308,43 @@
    "OK keine „bequemste“ Option nötig (günstigste ist zugleich schnell genug oder nichts im Komfortrahmen)",
    "OK Empfehlungen nur mit aktuellen Preisen",
    "OK Tesla-Empfehlungen nur mit Fahrertarif",
-   "OK Preise auf der Karte: {\"cheap\":1,\"mid\":1,\"dear\":1,\"rec\":3,\"old\":0,\"unkDots\":0,\"clusters\":1}"
+   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":1,\"dear\":0,\"rec\":3,\"old\":0,\"unkDots\":1,\"clusters\":3}"
   ],
   "tesla": [
    {
     "name": "Tesla, Inc.",
     "addr": "Am Gewerbepark 2, 92670 Windischeschenbach",
     "src": "afir",
-    "driver": [],
+    "driver": [
+     {
+      "e": 0.39,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
     "foreign": [
+     0.53,
      0.53
     ],
-    "unknown": true,
-    "best": null
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.39
+    }
    }
   ],
   "map": {
-   "cheap": 1,
+   "cheap": 0,
    "mid": 1,
-   "dear": 1,
+   "dear": 0,
    "rec": 3,
    "old": 0,
-   "unkDots": 0,
-   "clusters": 1
+   "unkDots": 1,
+   "clusters": 3
   }
  },
  "ort-Innsbruck": {
-  "status": "13 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 13:47",
+  "status": "13 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 14:14",
   "summary": {
    "mode": "place",
    "where": "Innsbruck · AT",
@@ -1179,9 +1353,9 @@
    "bySource": {
     "ocm": 13
    },
-   "priced": 0,
+   "priced": 2,
    "statusCount": {
-    "VERALTET": 2,
+    "BESTÄTIGT": 2,
     "UNBEKANNT": 11
    },
    "kmCoverage": null,
@@ -1190,49 +1364,106 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 171 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 16 Stationen (Live-Abfrage 13:47:30)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 16 Stationen (Live-Abfrage 14:14:59)",
+    "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
-   "recs": []
+   "recs": [
+    {
+     "label": "Günstigste Option",
+     "op": "Tesla (including non-tesla)",
+     "addr": "16 Bernhard-Höfel-Straße, 6020 Innsbruck",
+     "cc": "AT",
+     "price": 0.44,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 18.17,
+     "energyKWh": 40,
+     "detourKm": 8.1,
+     "kw": 150,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Später günstiger",
+     "op": "Tesla (including non-tesla)",
+     "addr": "Schlöglstraße, 6060 Stadt Hall in Tirol",
+     "cc": "AT",
+     "price": 0.44,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 18.84,
+     "energyKWh": 40,
+     "detourKm": 17.6,
+     "kw": 250,
+     "why": "Ab 20:00 0,32 €/kWh statt 0,44 €/kWh."
+    }
+   ]
   },
   "checks": [
    "OK keine „bequemste“ Option nötig (günstigste ist zugleich schnell genug oder nichts im Komfortrahmen)",
    "OK Empfehlungen nur mit aktuellen Preisen",
    "OK Tesla-Empfehlungen nur mit Fahrertarif",
-   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":0,\"dear\":0,\"rec\":0,\"old\":0,\"unkDots\":0,\"clusters\":0}"
+   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":0,\"dear\":0,\"rec\":2,\"old\":0,\"unkDots\":1,\"clusters\":3}"
   ],
   "tesla": [
    {
     "name": "Innsbruck Supercharger",
     "addr": "16 Bernhard-Höfel-Straße, 6020 Innsbruck",
     "src": "ocm",
-    "driver": [],
-    "foreign": [],
-    "unknown": true,
-    "best": null
+    "driver": [
+     {
+      "e": 0.44,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
+    "foreign": [
+     0.59
+    ],
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.44
+    }
    },
    {
     "name": "SuC Hall in Tirol",
     "addr": "Schlöglstraße, 6060 Stadt Hall in Tirol",
     "src": "ocm",
-    "driver": [],
-    "foreign": [],
-    "unknown": true,
-    "best": null
+    "driver": [
+     {
+      "e": 0.44,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
+    "foreign": [
+     0.61
+    ],
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.44
+    }
    }
   ],
   "map": {
    "cheap": 0,
    "mid": 0,
    "dear": 0,
-   "rec": 0,
+   "rec": 2,
    "old": 0,
-   "unkDots": 0,
-   "clusters": 0
+   "unkDots": 1,
+   "clusters": 3
   }
  },
  "ort-Bozen": {
-  "status": "21 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 13:47",
+  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 14:15",
   "summary": {
    "mode": "place",
    "where": "Bozen · 39100 · IT",
@@ -1241,10 +1472,11 @@
    "bySource": {
     "ocm": 21
    },
-   "priced": 0,
+   "priced": 1,
    "statusCount": {
-    "VERALTET": 18,
-    "UNBEKANNT": 3
+    "VERALTET": 17,
+    "UNBEKANNT": 3,
+    "BESTÄTIGT": 1
    },
    "kmCoverage": null,
    "pricedKm": null,
@@ -1252,40 +1484,69 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 21 Stationen (Live-Abfrage 13:47:35)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 21 Stationen (Live-Abfrage 14:15:02)",
+    "OK Kilowatt Index (Tesla-Preise): 1 Supercharger mit Fahrertarif (1 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
-   "recs": []
+   "recs": [
+    {
+     "label": "Günstigste Option",
+     "op": "Tesla (including non-tesla)",
+     "addr": "Via Galileo Galilei - Galileo-Galilei-Straße, 39100 BolBolzano ",
+     "cc": "IT",
+     "price": 0.47,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 19.3,
+     "energyKWh": 40,
+     "detourKm": 6.6,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    }
+   ]
   },
   "checks": [
    "OK keine „bequemste“ Option nötig (günstigste ist zugleich schnell genug oder nichts im Komfortrahmen)",
    "OK Empfehlungen nur mit aktuellen Preisen",
    "OK Tesla-Empfehlungen nur mit Fahrertarif",
-   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":0,\"dear\":0,\"rec\":0,\"old\":0,\"unkDots\":3,\"clusters\":2}"
+   "OK Preise auf der Karte: {\"cheap\":0,\"mid\":0,\"dear\":0,\"rec\":1,\"old\":0,\"unkDots\":5,\"clusters\":1}"
   ],
   "tesla": [
    {
     "name": "Supercharger Tesla Bolzano",
     "addr": "Via Galileo Galilei - Galileo-Galilei-Straße, 39100 BolBolzano ",
     "src": "ocm",
-    "driver": [],
-    "foreign": [],
-    "unknown": true,
-    "best": null
+    "driver": [
+     {
+      "e": 0.47,
+      "s": "BESTÄTIGT",
+      "src": "Kilowatt Index"
+     }
+    ],
+    "foreign": [
+     0.66
+    ],
+    "unknown": false,
+    "best": {
+     "kind": "tesla",
+     "e": 0.47
+    }
    }
   ],
   "map": {
    "cheap": 0,
    "mid": 0,
    "dear": 0,
-   "rec": 0,
+   "rec": 1,
    "old": 0,
-   "unkDots": 3,
-   "clusters": 2
+   "unkDots": 5,
+   "clusters": 1
   }
  },
  "ac-90431": {
-  "status": "408 Stationen · 375 mit aktuellem Preis · 3 Empfehlungen · berechnet 13:47",
+  "status": "408 Stationen · 375 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:15",
   "summary": {
    "mode": "place",
    "where": "Nürnberg · 90431 · DE",
@@ -1307,8 +1568,8 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 959 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 90 Stationen (Live-Abfrage 13:47:41)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 90 Stationen (Live-Abfrage 14:15:09)",
+    "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (3 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -1380,7 +1641,7 @@
   }
  },
  "strecke-Nbg-Muc": {
-  "status": "375 Stationen · 342 mit aktuellem Preis · 3 Empfehlungen · berechnet 13:47",
+  "status": "375 Stationen · 355 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:15",
   "summary": {
    "mode": "route",
    "where": "Nürnberg · DE → München · DE",
@@ -1389,7 +1650,7 @@
    "bySource": {
     "afir": 375
    },
-   "priced": 342,
+   "priced": 355,
    "statusCount": {
     "BESTÄTIGT": 316,
     "HINWEIS": 39,
@@ -1487,10 +1748,13 @@
     18,
     18,
     18,
+    18,
     31,
     36,
     36,
     42,
+    42,
+    56,
     56,
     56,
     56,
@@ -1608,15 +1872,21 @@
     107,
     107,
     107,
+    107,
     113,
     122,
     123,
+    123,
+    124,
     124,
     124,
     125,
     134,
     134,
+    134,
     144,
+    148,
+    148,
     148,
     148,
     148,
@@ -1664,6 +1934,7 @@
     161,
     161,
     161,
+    161,
     162,
     162,
     162,
@@ -1687,6 +1958,8 @@
     164,
     164,
     164,
+    164,
+    165,
     165,
     165,
     165,
@@ -1718,6 +1991,7 @@
     169,
     169,
     169,
+    170,
     170,
     170,
     170,
@@ -1751,91 +2025,91 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 55 Stationen (Live-Abfrage 13:47:56)",
-    "OK Kilowatt Index (Tesla-Preise): 1 Supercharger mit Fahrertarif (1 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 55 Stationen (Live-Abfrage 14:15:22)",
+    "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
      "label": "Strategischer Ladestopp",
-     "op": "N-ERGIE Aktiengesellschaft",
-     "addr": "Varusstraße -, 85095 Denkendorf",
+     "op": "Tesla, Inc.",
+     "addr": "Kraftsbucher Str 10, 91171 Greding",
      "cc": "DE",
-     "price": 0.62,
+     "price": 0.39,
      "status": "BESTÄTIGT",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-12-11T17:43:08.773Z",
-     "total": 12.27,
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-10-10T00:00:00.000Z",
+     "total": 7.75,
      "energyKWh": 20,
-     "detourKm": 0.8,
-     "kmAlong": 73,
-     "kw": 300,
-     "why": "km 73: Ankunft ≈ 15 %, 20 kWh laden bis ≈ 49 % – reicht bis zum Ziel mit 20 % Reserve. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+     "detourKm": 1.3,
+     "kmAlong": 56,
+     "kw": 250,
+     "why": "km 56: Ankunft ≈ 19 %, 20 kWh laden bis ≈ 54 % – reicht bis zum Ziel mit 20 % Reserve. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
     },
     {
      "label": "Alternative zu Stopp 1 (±60 km)",
-     "op": "ALDI SE & Co. KG Geisenfeld",
-     "addr": "Gugelhammerweg 1, 90537 Feucht",
+     "op": "Tesla, Inc.",
+     "addr": "Wendelsteiner Str. 3, 90537 Feucht",
      "cc": "DE",
-     "price": 0.44,
+     "price": 0.27,
      "status": "BESTÄTIGT",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-11-04T09:51:12.143Z",
-     "total": 18.58,
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 11.4,
      "energyKWh": 40,
      "detourKm": 13.9,
      "kmAlong": 18,
-     "kw": 50,
+     "kw": 250,
      "why": "Günstigster Lader im Umfeld von Stopp 1 (km 18); Vergleichsbasis 40 kWh."
     },
     {
      "label": "Ersatzlader für Stopp 1",
-     "op": "Ladenetz",
-     "addr": "Dieselstraße 2A, 85134 Stammham",
+     "op": "EWE Go GmbH",
+     "addr": "An der Autobahn 4, 91171 Greding",
      "cc": "DE",
-     "price": 0.6902,
-     "status": "BESTÄTIGT",
+     "price": 0.85,
+     "status": "HINWEIS",
      "tarif": "Ad-hoc-Preis (ohne Vertrag)",
      "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
      "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-10-14T13:59:31Z",
-     "total": 27.77,
+     "updated": "2026-08-27T14:59:03.005Z",
+     "total": 34.08,
      "energyKWh": 40,
-     "detourKm": 1.4,
-     "kmAlong": 83,
-     "kw": 150,
-     "why": "Anderer Betreiber, 9,4 km von Stopp 1 – falls dort belegt/defekt."
+     "detourKm": 0.6,
+     "kmAlong": 56,
+     "kw": 300,
+     "why": "Anderer Betreiber, 0,1 km von Stopp 1 – falls dort belegt/defekt."
     }
    ]
   },
   "checks": [
    "OK Ladeplan mit 1 Stopp(s)",
-   "OK Stopp km 73: Ankunft 15 % ≥ 10 % (erreichbar), Preis zur Ankunft 06:47",
+   "OK Stopp km 56: Ankunft 19 % ≥ 10 % (erreichbar), Preis zur Ankunft 06:36",
    "OK Alternative zu Stopp 1 (±60 km): erreichbar mit 28 %",
-   "OK Ersatzlader für Stopp 1: erreichbar mit 12 %",
+   "OK Ersatzlader für Stopp 1: erreichbar mit 19 %",
    "OK Reserve-Einstellung 20 %"
   ]
  },
  "strecke-Nbg-Venedig": {
-  "status": "639 Stationen · 434 mit aktuellem Preis · 5 Empfehlungen · berechnet 13:48",
+  "status": "641 Stationen · 465 mit aktuellem Preis · 5 Empfehlungen · berechnet 14:15",
   "summary": {
    "mode": "route",
    "where": "Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT",
    "routeKm": 717,
-   "stations": 639,
+   "stations": 641,
    "bySource": {
     "afir": 462,
     "ocm": 176,
-    "kwi": 1
+    "kwi": 3
    },
-   "priced": 434,
+   "priced": 465,
    "statusCount": {
-    "BESTÄTIGT": 399,
+    "BESTÄTIGT": 411,
     "HINWEIS": 54,
-    "VERALTET": 55,
+    "VERALTET": 45,
     "UNBEKANNT": 131
    },
    "kmCoverage": [
@@ -1929,10 +2203,13 @@
     18,
     18,
     18,
+    18,
     31,
     36,
     36,
     42,
+    42,
+    56,
     56,
     56,
     56,
@@ -2050,15 +2327,21 @@
     107,
     107,
     107,
+    107,
     113,
     122,
     123,
+    123,
+    124,
     124,
     124,
     125,
     134,
     134,
+    134,
     144,
+    148,
+    148,
     148,
     148,
     148,
@@ -2095,6 +2378,7 @@
     158,
     158,
     158,
+    158,
     159,
     159,
     159,
@@ -2139,6 +2423,7 @@
     171,
     171,
     171,
+    171,
     174,
     174,
     175,
@@ -2162,6 +2447,7 @@
     184,
     184,
     184,
+    185,
     185,
     185,
     185,
@@ -2179,12 +2465,17 @@
     199,
     199,
     202,
+    202,
+    202,
     203,
     203,
     203,
+    208,
     211,
     211,
     211,
+    218,
+    218,
     218,
     218,
     218,
@@ -2237,6 +2528,8 @@
     233,
     233,
     233,
+    233,
+    233,
     235,
     236,
     236,
@@ -2264,18 +2557,30 @@
     242,
     242,
     242,
+    253,
     257,
     257,
     257,
     257,
     257,
+    270,
     272,
+    328,
+    332,
     367,
+    406,
+    451,
     500,
     503,
+    531,
+    533,
+    550,
+    574,
     574,
     600,
+    601,
     656,
+    675,
     706
    ],
    "trip": {
@@ -2285,8 +2590,8 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 255 Stationen (Live-Abfrage 13:48:13)",
-    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 255 Stationen (Live-Abfrage 14:15:37)",
+    "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
    "recs": [
     {
@@ -2309,57 +2614,57 @@
     },
     {
      "label": "Ladestopp 2 von 3",
-     "op": "Ionity",
-     "addr": "Via San Valentino, 39041 Brennero",
-     "cc": "IT",
-     "price": 0.91,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "IONITY Direct ohne Registrierung – Art je Standort nicht belegt",
-     "source": "somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)",
-     "updated": "2026-06-23",
-     "total": 32.46,
-     "energyKWh": 36,
-     "detourKm": 1.2,
-     "kmAlong": 367,
-     "kw": 350,
-     "why": "km 367: Ankunft ≈ 28 %, 36 kWh laden bis ≈ 90 % – reicht bis zum nächsten Stopp. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
-    },
-    {
-     "label": "Ladestopp 3 von 3",
      "op": "Tesla (including non-tesla)",
-     "addr": "Via Belgio, 16, 37135 Verona",
-     "cc": "IT",
-     "price": 0.47,
+     "addr": "Schlöglstraße, 6060 Stadt Hall in Tirol",
+     "cc": "AT",
+     "price": 0.39,
      "status": "BESTÄTIGT",
      "tarif": "Tesla-Fahrertarif",
      "pay": "Tesla-Konto (automatisch am Supercharger)",
      "source": "Kilowatt Index",
      "updated": "2026-11-06T00:00:00.000Z",
-     "total": 11.43,
-     "energyKWh": 24,
-     "detourKm": 47.3,
-     "kmAlong": 600,
-     "kw": 150,
-     "why": "km 600: Ankunft ≈ 18 %, 24 kWh laden bis ≈ 61 % – reicht bis zum Ziel mit 20 % Reserve. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+     "total": 11.97,
+     "energyKWh": 31,
+     "detourKm": 17,
+     "kmAlong": 328,
+     "kw": 250,
+     "why": "km 328: Ankunft ≈ 37 %, 31 kWh laden bis ≈ 90 % – reicht bis zum nächsten Stopp. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
+    },
+    {
+     "label": "Ladestopp 3 von 3",
+     "op": "Tesla (including non-tesla)",
+     "addr": "Hotel nerocubo, Rovereto",
+     "cc": "IT",
+     "price": 0.43,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 10.82,
+     "energyKWh": 25,
+     "detourKm": 5.7,
+     "kmAlong": 533,
+     "kw": 250,
+     "why": "km 533: Ankunft ≈ 30 %, 25 kWh laden bis ≈ 74 % – reicht bis zum Ziel mit 20 % Reserve. Gewählt als günstigster Lader im hinteren Teil der Reichweite."
     },
     {
      "label": "Alternative zu Stopp 1 (±60 km)",
-     "op": "ALDI SE & Co. KG Ebersberg",
-     "addr": "Carl-Zeiss-Straße 49, 85521 Hohenbrunn",
+     "op": "Tesla, Inc.",
+     "addr": "Siebenecken 1, 85276 Pfaffenhofen an der Ilm",
      "cc": "DE",
-     "price": 0.44,
-     "status": "HINWEIS",
-     "tarif": "Ad-hoc-Preis (ohne Vertrag)",
-     "pay": "Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet",
-     "source": "Mobilithek AFIR (via Ladekrone)",
-     "updated": "2026-09-04T10:57:06.580Z",
-     "total": 17.89,
+     "price": 0.3,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 12.4,
      "energyKWh": 40,
-     "detourKm": 4.1,
-     "kmAlong": 184,
-     "kw": 50,
-     "why": "Günstigster Lader im Umfeld von Stopp 1 (km 184); Vergleichsbasis 40 kWh."
+     "detourKm": 8.3,
+     "kmAlong": 123,
+     "kw": 250,
+     "why": "Günstigster Lader im Umfeld von Stopp 1 (km 123); Vergleichsbasis 40 kWh."
     },
     {
      "label": "Ersatzlader für Stopp 1",
@@ -2382,35 +2687,35 @@
    ]
   },
   "checks": [
-   "OK Ladeplan km 152 Ad-hoc-Preis (ohne Vertrag) 0.26 | km 367 Ad-hoc-Preis (ohne Vertrag) 0.91 | km 600 Tesla-Fahrertarif 0.47",
+   "OK Ladeplan km 152 Ad-hoc-Preis (ohne Vertrag) 0.26 | km 328 Tesla-Fahrertarif 0.39 | km 533 Tesla-Fahrertarif 0.43",
    "OK Stopp km 152 erreichbar (36 %)",
-   "OK Stopp km 367 erreichbar (28 %)",
-   "OK Stopp km 600 erreichbar (18 %)",
-   "OK Alternative zu Stopp 1 (±60 km): erreichbar mit 28 %",
+   "OK Stopp km 328 erreichbar (37 %)",
+   "OK Stopp km 533 erreichbar (30 %)",
+   "OK Alternative zu Stopp 1 (±60 km): erreichbar mit 45 %",
    "OK Ersatzlader für Stopp 1: erreichbar mit 37 %",
-   "OK Supercharger entlang der Route mit Fahrertarif: 5/34"
+   "OK Supercharger entlang der Route mit Fahrertarif: 36/36"
   ],
   "teslaAlong": {
-   "total": 34,
-   "withDriver": 5,
+   "total": 36,
+   "withDriver": 36,
    "byCc": [
     [
      "DE",
-     1
+     20
     ],
     [
      "IT",
-     4
+     12
     ],
     [
      "AT",
-     0
+     4
     ]
    ]
   }
  },
  "zahlung-nur-tesla": {
-  "status": "148 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 13:48",
+  "status": "148 Stationen · 4 mit aktuellem Preis · 2 Empfehlungen · berechnet 14:15",
   "summary": {
    "mode": "place",
    "where": "Nürnberg · DE",
@@ -2419,7 +2724,7 @@
    "bySource": {
     "afir": 148
    },
-   "priced": 0,
+   "priced": 4,
    "statusCount": {
     "BESTÄTIGT": 117,
     "HINWEIS": 27,
@@ -2435,25 +2740,65 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 12.12.2026, 09:58:50",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 26 Stationen (Live-Abfrage 13:48:19)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 26 Stationen (Live-Abfrage 14:15:42)",
+    "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
-   "recs": []
+   "recs": [
+    {
+     "label": "Günstigste Option",
+     "op": "Tesla, Inc.",
+     "addr": "Wetterkreuz 7, 91058 Erlangen",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.05,
+     "energyKWh": 40,
+     "detourKm": 23.2,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren. Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ 15 % Aufpreis)."
+    },
+    {
+     "label": "Später günstiger",
+     "op": "Tesla, Inc.",
+     "addr": "Seeackerstraße 33, 90765 Fürth",
+     "cc": "DE",
+     "price": 0.46,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 19.9,
+     "energyKWh": 40,
+     "detourKm": 20.4,
+     "kw": 250,
+     "why": "Ab 00:00 0,24 €/kWh statt 0,46 €/kWh."
+    }
+   ]
   },
   "checks": [
-   "FEHLER nur Tesla-Fahrertarife empfohlen (0)"
+   "OK nur Tesla-Fahrertarife empfohlen (2)"
   ]
  },
  "ausfall-afir": {
-  "status": "0 Stationen · 0 mit aktuellem Preis · 0 Empfehlungen · berechnet 13:48",
+  "status": "20 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 14:15",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
    "routeKm": null,
-   "stations": 0,
-   "bySource": {},
-   "priced": 0,
-   "statusCount": {},
+   "stations": 20,
+   "bySource": {
+    "ocm": 20
+   },
+   "priced": 2,
+   "statusCount": {
+    "UNBEKANNT": 18,
+    "BESTÄTIGT": 2
+   },
    "kmCoverage": null,
    "pricedKm": null,
    "trip": {
@@ -2463,14 +2808,49 @@
    "sources": [
     "FEHLER Mobilithek AFIR (via Ladekrone): Failed to fetch",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 12:25:11",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 13:48:21)",
-    "OK Kilowatt Index (Tesla-Preise): 0 Supercharger mit Fahrertarif (0 zugeordnet), Stand 12.12.2026, 13:46:00"
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:15:44)",
+    "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12"
    ],
-   "recs": []
+   "recs": [
+    {
+     "label": "Günstigste Option",
+     "op": "Tesla (including non-tesla)",
+     "addr": "Select Hotel Erlangen",
+     "cc": "DE",
+     "price": 0.39,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 17.44,
+     "energyKWh": 40,
+     "detourKm": 29.4,
+     "kw": 250,
+     "why": "Niedrigste Gesamtkosten für 40 kWh nutzbare Energie inkl. Mehrweg und Gebühren."
+    },
+    {
+     "label": "Bequemste Option",
+     "op": "Tesla (including non-tesla)",
+     "addr": "Edeka Center",
+     "cc": "DE",
+     "price": 0.46,
+     "status": "BESTÄTIGT",
+     "tarif": "Tesla-Fahrertarif",
+     "pay": "Tesla-Konto (automatisch am Supercharger)",
+     "source": "Kilowatt Index",
+     "updated": "2026-11-06T00:00:00.000Z",
+     "total": 19.22,
+     "energyKWh": 40,
+     "detourKm": 11.2,
+     "kw": 250,
+     "why": "≈ 32 min Standzeit inkl. Umweg statt 49 min (−17 min) für +1,79 € (10,3 % teurer); Komfortgrenze 15 %."
+    }
+   ]
   },
   "checks": [
    "OK Ausfall wird als Quellenfehler angezeigt",
-   "FEHLER App arbeitet mit verbleibenden Quellen weiter (0 Stationen, 0 mit Preis)"
+   "OK App arbeitet mit verbleibenden Quellen weiter (20 Stationen, 2 mit Preis)"
   ]
  },
  "datenerhalt": {
@@ -2480,16 +2860,5 @@
   ]
  },
  "_console": [],
- "_fails": [
-  "fuerth-02uhr: Fahrertarif undefined €/kWh (undefined, undefined)",
-  "fuerth-02uhr: Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
-  "fuerth-06uhr: Fahrertarif undefined €/kWh (undefined, undefined)",
-  "fuerth-06uhr: Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
-  "fuerth-12uhr: Fahrertarif undefined €/kWh (undefined, undefined)",
-  "fuerth-12uhr: Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
-  "fuerth-21uhr: Fahrertarif undefined €/kWh (undefined, undefined)",
-  "fuerth-21uhr: Rangpreis ist der Fahrertarif, nicht der Fremdfahrzeugpreis",
-  "zahlung-nur-tesla: nur Tesla-Fahrertarife empfohlen (0)",
-  "ausfall-afir: App arbeitet mit verbleibenden Quellen weiter (0 Stationen, 0 mit Preis)"
- ]
+ "_fails": []
 }
