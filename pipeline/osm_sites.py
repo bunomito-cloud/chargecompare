@@ -1,0 +1,118 @@
+"""Ladestationen aus OpenStreetMap mit belegtem Standortkontext (Teil von build_poi.py).
+
+Je OSM-Ladestation (amenity=charging_station): Position, Name, Betreiber/Marke/Netz, Kapazität (gleichzeitig ladbare
+Fahrzeuge laut OSM), DC-Hinweis, Zugang, Überdachung – und ein Standortname NUR, wenn die Ladestation innerhalb einer
+benannten Fläche liegt (Kundenparkplatz, Markt-/Tankstellen-/Hotelgelände, Raststätte, Einzelhandelsfläche).
+Bloße Nähe zu einem Geschäft ergibt keinen Standortnamen.
+Ausgabe: Kacheln 0,25° (wie die Ladedaten) – [lat, lon, name, betreiber, kapazität, standort, standortart, extra]
+"""
+import math, re
+from collections import defaultdict
+
+SDEG = 0.25
+GENERIC_PARK = re.compile(r'^(p\s?\d*|parkplatz|parking|kundenparkplatz|parkdeck|tiefgarage|parkhaus|stellplätze?|besucherparkplatz)$', re.I)
+GENERIC_CS = re.compile(r'^(e-?)?(lade(station|säule|punkt)|charging( station| point)?|elektrotankstelle|stromtankstelle|e-?tankstelle|wallbox)$', re.I)
+SITE_KIND = {
+    'parking': 'Parkplatz', 'fuel': 'Tankstelle', 'hotel': 'Hotel', 'motel': 'Motel', 'services': 'Raststätte', 'rest_area': 'Rastplatz',
+    'retail': 'Einkaufsgelände', 'car': 'Autohaus', 'supermarket': 'Supermarkt', 'mall': 'Einkaufszentrum', 'department_store': 'Kaufhaus',
+    'doityourself': 'Baumarkt', 'furniture': 'Möbelhaus', 'restaurant': 'Restaurant', 'fast_food': 'Schnellrestaurant', 'cafe': 'Café',
+}
+SITE_FILTER = ['wr/amenity=parking', 'wr/shop', 'wr/tourism=hotel,motel', 'wr/landuse=retail', 'wr/building=retail,supermarket,commercial,hotel']
+
+
+def stile(lat, lon): return f'{math.floor(lat / SDEG)}_{math.floor(lon / SDEG)}'
+
+
+def norm(s): return re.sub(r'[^a-z0-9äöüß]+', ' ', (s or '').lower()).strip()
+
+
+def site_candidate(t, geom_type):
+    """benannte Fläche, die einen Standort beschreibt -> (name, art) oder None"""
+    if geom_type == 'Point': return None
+    a, sh, tour, hw, lu, b = t.get('amenity'), t.get('shop'), t.get('tourism'), t.get('highway'), t.get('landuse'), t.get('building')
+    if a == 'parking':
+        nm = t.get('name') if t.get('name') and not GENERIC_PARK.match(t['name'].strip()) else None
+        nm = nm or t.get('operator') or t.get('brand')
+        return (nm, 'Parkplatz') if nm else None
+    name = t.get('name') or t.get('brand')
+    if not name: return None
+    if sh: return name, SITE_KIND.get(sh, 'Geschäft')
+    if a in ('fuel', 'restaurant', 'fast_food', 'cafe'): return name, SITE_KIND[a]
+    if tour in ('hotel', 'motel'): return name, SITE_KIND[tour]
+    if hw in ('services', 'rest_area'): return name, SITE_KIND[hw]
+    if lu == 'retail': return name, 'Einkaufsgelände'
+    if b in ('retail', 'supermarket', 'commercial', 'hotel'): return name, {'hotel': 'Hotel', 'supermarket': 'Supermarkt'}.get(b, 'Geschäftsgebäude')
+    return None
+
+
+def cs_record(t, lon, lat):
+    op = t.get('operator') or ''
+    brand = t.get('brand') or t.get('network') or ''
+    name = (t.get('name') or '').strip()
+    if name and (GENERIC_CS.match(name) or norm(name) in (norm(op), norm(brand))): name = ''
+    cap = None
+    try: cap = int(str(t.get('capacity', '')).split(';')[0])
+    except ValueError: pass
+    sockets = 0; dc = False
+    for k, v in t.items():
+        if k.startswith('socket:') and k.count(':') == 1:
+            try: sockets += int(v)
+            except ValueError: pass
+            if k in ('socket:type2_combo', 'socket:chademo', 'socket:tesla_supercharger_ccs'): dc = True
+    x = {}
+    if brand and norm(brand) != norm(op): x['b'] = brand[:40]
+    if t.get('access'): x['a'] = t['access'][:20]
+    if t.get('covered'): x['c'] = t['covered'][:10]
+    if sockets: x['s'] = sockets
+    if dc: x['dc'] = 1
+    return {'lat': lat, 'lon': lon, 'name': name[:60], 'op': op[:60], 'cap': cap, 'x': x}
+
+
+def point_in_ring(lon, lat, ring):
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]; xj, yj = ring[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi: inside = not inside
+        j = i
+    return inside
+
+
+def ring_area(ring):
+    return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:]))) / 2
+
+
+class Sites:
+    """sammelt Ladestationen und benannte Flächen eines Landes; ordnet am Ende per Enthaltensein zu"""
+    def __init__(self):
+        self.cs, self.polys, self.grid = [], [], defaultdict(list)
+
+    def add_cs(self, t, lon, lat): self.cs.append(cs_record(t, lon, lat))
+
+    def add_poly(self, t, geom):
+        c = site_candidate(t, geom['type'])
+        if not c: return
+        rings = [geom['coordinates'][0]] if geom['type'] == 'Polygon' else [p[0] for p in geom['coordinates']]
+        for ring in rings:
+            if len(ring) < 4 or len(ring) > 5000: continue
+            lo = [p[0] for p in ring]; la = [p[1] for p in ring]
+            bb = (min(lo), min(la), max(lo), max(la))
+            if (bb[2] - bb[0]) > 0.05 or (bb[3] - bb[1]) > 0.05: continue  # > ~4 km: kein Standort
+            idx = len(self.polys); self.polys.append((c[0][:60], c[1], ring, bb, ring_area(ring)))
+            for gy in range(math.floor(bb[1] * 100), math.floor(bb[3] * 100) + 1):
+                for gx in range(math.floor(bb[0] * 100), math.floor(bb[2] * 100) + 1): self.grid[(gy, gx)].append(idx)
+
+    def resolve(self, out, stats):
+        for s in self.cs:
+            best = None
+            for idx in self.grid.get((math.floor(s['lat'] * 100), math.floor(s['lon'] * 100)), ()):
+                name, kind, ring, bb, area = self.polys[idx]
+                if bb[0] <= s['lon'] <= bb[2] and bb[1] <= s['lat'] <= bb[3] and point_in_ring(s['lon'], s['lat'], ring):
+                    if best is None or area < best[2]: best = (name, kind, area)
+            site, kind = (best[0], best[1]) if best else ('', '')
+            rec = [round(s['lat'], 6), round(s['lon'], 6), s['name'], s['op'], s['cap'], site, kind]
+            if s['x']: rec.append(s['x'])
+            out[stile(s['lat'], s['lon'])].append(rec)
+            stats['cs'] += 1; stats['cs_op'] += bool(s['op']); stats['cs_cap'] += s['cap'] is not None
+            stats['cs_name'] += bool(s['name']); stats['cs_site'] += bool(site)
+        self.cs, self.polys, self.grid = [], [], defaultdict(list)
