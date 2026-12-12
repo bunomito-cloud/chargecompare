@@ -57,3 +57,17 @@ Gegen diese Live-URL liefen erneut die vollständige Abnahme (alle Orte, Strecke
 
 ### Geräteprüfung (12.12.2026)
 Der Nutzer hat bestätigt, dass der Link https://bunomito-cloud.github.io/chargecompare/ in Safari auf seinem iPhone funktioniert. Damit ist der offene Punkt „Safari auf echtem iPhone“ erledigt.
+
+## Feststellung unlösbarer Hindernisse je 2.0-Anforderung (Stand 12.12.2026)
+
+| 2.0-Anforderung | Stand | Hindernis / Beleg |
+|---|---|---|
+| Machbarkeit vor App-Bau | erfüllt | Commit `65af286` „Machbarkeitsprüfung Datenquellen“ (10:59 UTC) vor dem ersten App-Commit `ea348cf` (11:09 UTC) |
+| Reale E2E-Tests aller Orte und Strecken | erfüllt | 22 Fälle gegen GitHub Pages bestanden (Tabelle oben) |
+| Rechercheworkflow real getestet | erfüllt | Abschnitt 4 |
+| Zahlungsart je Säule eindeutig | **unlösbar mit zulässigen Quellen** | AFIR-DE, NDW und OCM melden keine Zahlungsart je Säule, Kilowatt Index nur für Supercharger (Tesla-Konto). Die App zeigt den belegten Zahlungsweg (Tesla-Konto, Recherche-Eintrag) als BESTÄTIGT, sonst als HINWEIS |
+| Öffnungszeiten | **unlösbar mit zulässigen Quellen** | AFIR-DE/OCM melden sie meist nicht. Die App zeigt „nicht gemeldet“ und nimmt nie 24/7 an |
+| Maut ohne Doppelzählung | erfüllt soweit möglich; automatische Berechnung **unlösbar** | Für DE/AT/IT gibt es keine offene, kostenlose Maut-API. Die Eingabe in Originalwährung ist getrennt von den Ladekosten getestet (live: 31,30 € + 42,40 € = 73,70 €) |
+| Fremdwährung | erfüllt | EZB-Kurse über die tägliche GitHub Action. Ohne Kurs: UNBEKANNT, nie 0 |
+| Mobile Darstellung | erfüllt in iPhone-13-Emulation; Gerätetest **nur durch den Nutzer möglich** | Keine physischen Geräte in der Cloud-Umgebung. Der Nutzer hat Safari für 2.0 bestätigt |
+| Nicht-Tesla-Preise AT/IT | **unlösbar ohne Nutzerschritt bzw. ohne Quelle** | E-Control: Registrierung durch den Nutzer nötig. PUN Italien: keine offene API |
