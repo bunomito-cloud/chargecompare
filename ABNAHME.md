@@ -1,6 +1,6 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:29:43 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 12:37:34 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
 Unit-Tests der Logik: **9 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
@@ -215,11 +215,11 @@ Keine Seiten- oder Konsolenfehler in allen Fällen.
 | Persistenz nach Neustart | erfüllt | Abschnitt 5 |
 | Rechercheworkflow real getestet | erfüllt | Abschnitt 4 |
 | Mobile Darstellung | erfüllt (Chromium iPhone-Emulation) | Screenshots; Safari/WebKit nicht verfügbar |
-| Nutzbar auf dem iPhone | **wartet auf Freigabe zur Veröffentlichung** | siehe offene Punkte |
+| Nutzbar auf dem iPhone | **App fertig; Hosting technisch blockiert (Repo kann nicht angelegt werden)** | offener Punkt 1 |
 
 ## 10. Offene Punkte und bekannte Grenzen (ehrlich)
 
-1. **Bereitstellung**: Die App ist fertig gebaut, aber noch nicht veröffentlicht (Hosting z. B. über GitHub Pages braucht deine Freigabe). Bis dahin läuft sie lokal (`python3 tests/serve.py app`).
+1. **Bereitstellung (Freigabe erteilt, technisch blockiert)**: Die Veröffentlichung über GitHub Pages ist freigegeben. Diese Sitzung darf aber kein GitHub-Repository anlegen: Öffentliche Repos sind gesperrt, und ein privates lehnt die GitHub-Integration mit „403 Resource not accessible by integration“ ab. Lösung in 3 Schritten: (a) Lege auf github.com ein leeres Repository `chargecompare` an (öffentlich, sonst gibt es kein Gratis-Pages). (b) Pushe den Code: ZIP entpacken, dann `git init && git add -A && git commit -m init && git branch -M main && git remote add origin https://github.com/<konto>/chargecompare.git && git push -u origin main`, oder hänge das Repo einer neuen Claude-Sitzung an, die das übernimmt. (c) Unter *Settings → Pages → Source* „GitHub Actions“ wählen. Die Action veröffentlicht dann `https://<konto>.github.io/chargecompare/`. Bis dahin läuft die App lokal (`python3 tests/serve.py app`).
 2. **Tesla-Fahrertarif** wird von Tesla nicht offen veröffentlicht. Bis du ihn aus der Tesla-App erfasst, rechnet die App mit dem Ad-hoc-Preis für Fremdfahrzeuge als Obergrenze (HINWEIS). Dass der Fahrertarif nie höher ist, ist eine plausible, aber nicht belegte Annahme.
 3. **Österreich/Italien/Kroatien/Spanien**: Es gibt keine frei nutzbare Preis-API (E-Control nur mit kostenloser Registrierung; die italienische PUN hat keine offene API). Preise kommen deshalb aus Recherche (KI-Prompt + Import), Vor-Ort-Erfassung (auch als Betreibertarif) oder OCM-Freitext. Neogy/Alperia (Südtirol): letzter belegter Stand Jan. 2026 → VERALTET.
 4. **Zahlungsart je Säule** ist in AFIR nicht enthalten. Kartenterminal-Pflicht gilt laut AFIR für neue DC ≥ 50 kW seit 13.04.2024, Nachrüstung bestehender DC ≥ 50 kW im TEN-T-Netz bis 01.01.2027. Deshalb lautet der Zahlungsstatus HINWEIS.
