@@ -177,7 +177,7 @@ export function parseFreeText(text) {
 // ---------- Kosten ----------
 export const CAR_DEFAULTS = {
   name: 'Tesla Model 3 SR (LFP, 2021)', capacityKWh: 57.5, dcMaxKw: 170, acMaxKw: 11,
-  consumption: 16, socPct: null, reservePct: 15, tempC: null, energyKWh: 40,
+  consumption: 16, socPct: null, reservePct: 20, comfortPct: 15, tempC: null, energyKWh: 40,
   lossPct: 0, precondKWh: 1.5, minKw: 50, current: 'dc', radiusKm: 15,
 };
 
@@ -242,10 +242,15 @@ export function recommend(cands, { mode, routeKm, car }) {
   const cheapest = byCost[0];
   take('cheap', 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren.`);
 
-  // Bequem/schnell: minimale Zeit (Laden + Umweg), max. 15 % teurer als günstigste
+  // Bequem/schnell: deutlich weniger Zeit (Laden + Umweg) als die günstigste, Aufpreis höchstens Komfortgrenze (Standard 15 %)
   const timeOf = c => c.cost.minutes + (c.detourKm || 0) / 60 * 60 / 1.2; // Umweg mit ~72 km/h
-  const comfy = [...ranked].filter(c => !cheapest || c.cost.total <= cheapest.cost.total * 1.15 + 2).sort((a, b) => timeOf(a) - timeOf(b)).find(free);
-  take('fast', 'Bequemste Option', comfy, comfy && `Kürzeste Standzeit inkl. Umweg (≈ ${Math.round(timeOf(comfy))} min), höchstens 15 % teurer als die günstigste.`);
+  const lim = (car.comfortPct ?? 15) / 100;
+  const comfy = cheapest && [...ranked].filter(c => c !== cheapest && c.cost.total <= cheapest.cost.total * (1 + lim) && timeOf(c) <= timeOf(cheapest) - 5)
+    .sort((a, b) => timeOf(a) - timeOf(b)).find(free);
+  if (comfy) {
+    const extra = comfy.cost.total - cheapest.cost.total, pct = extra / cheapest.cost.total * 100, saved = timeOf(cheapest) - timeOf(comfy);
+    take('fast', 'Bequemste Option', comfy, `≈ ${Math.round(timeOf(comfy))} min Standzeit inkl. Umweg statt ${Math.round(timeOf(cheapest))} min (−${Math.round(saved)} min) für ${extra <= 0.005 ? 'keinen Aufpreis' : '+' + extra.toFixed(2).replace('.', ',') + ' € (' + pct.toFixed(1).replace('.', ',') + ' % teurer)'}; Komfortgrenze ${Math.round(lim * 100)} %.`);
+  } else if (cheapest && recs[0]) recs[0].why += ` Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ ${Math.round(lim * 100)} % Aufpreis).`;
 
   if (mode === 'route' && routeKm) {
     const late = ranked.filter(c => c.kmAlong >= routeKm * 0.6 && c.kmAlong <= routeKm - 5).sort((a, b) => a.cost.total - b.cost.total).find(free);
@@ -261,8 +266,9 @@ export function recommend(cands, { mode, routeKm, car }) {
 
   const main = recs[0]?.c;
   if (main) {
-    const backup = byCost.filter(c => free(c) && (c.st.op || '') !== (main.st.op || '') && c.st.maxKw >= (car.current === 'dc' ? car.minKw : 0))
-      .sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
+    // Ersatzlader: anderer Betreiber; bevorzugt der günstigste im Umkreis von 5 km um die Hauptempfehlung, sonst der nächstgelegene
+    const pool = byCost.filter(c => free(c) && (c.st.op || '') !== (main.st.op || '') && c.st.maxKw >= (car.current === 'dc' ? car.minKw : 0));
+    const backup = pool.filter(c => haversine(c.st, main.st) <= 5).sort((a, b) => a.cost.total - b.cost.total)[0] || pool.sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
     take('backup', 'Ersatzlader', backup, backup && `Anderer Betreiber, ${haversine(backup.st, main.st).toFixed(1).replace('.', ',')} km von der Hauptempfehlung – falls dort belegt/defekt.`);
   }
   return recs.slice(0, 5);

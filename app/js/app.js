@@ -13,13 +13,19 @@ let S = loadSettings();
 let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false };
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0 };
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
 const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
 tiles.on('loading', () => { app.tilesReady = false; }); tiles.on('load', () => { app.tilesReady = true; });
 const layer = L.layerGroup().addTo(map);
+// Cluster gegen Überlagerung; Cluster-Symbol zeigt Anzahl und günstigsten aktuellen Preis
+const cluster = L.markerClusterGroup({ maxClusterRadius: 38, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
+  iconCreateFunction: cl => { const ps = cl.getAllChildMarkers().map(m => m.options.price).filter(v => v != null); const min = ps.length ? Math.min(...ps) : null;
+    return L.divIcon({ className: '', html: `<div class="pmc ${min == null ? 'unk' : tierOf(min)}"><b>${cl.getChildCount()}</b>${min != null ? '<br>ab ' + eur(min) : ''}</div>`, iconSize: null }); } }).addTo(map);
+let tiers = [0, 0];
+const tierOf = v => v <= tiers[0] ? 'cheap' : v <= tiers[1] ? 'mid' : 'dear';
 const markers = new Map();
 
 // ---------- Formular ----------
@@ -27,17 +33,23 @@ function fillForm() {
   const c = S.car;
   $('#energy').value = c.energyKWh; $('#radius').value = c.radiusKm; $('#corridor').value = S.corridorKm;
   $('#current').value = c.current; $('#minKw').value = c.minKw; $('#soc').value = c.socPct ?? '';
-  $('#reserve').value = c.reservePct; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || '';
+  $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || '';
   const d = new Date(); d.setSeconds(0, 0);
   $('#when').value = localISO(d).slice(0, 16);
   summarize();
 }
+// Eine Beschreibung des Filters für Übersicht, Urteil und Liste (immer aus demselben Zustand)
+export function filterText(car) {
+  return car.current === 'ac' ? `AC (Fahrzeug max. ${car.acMaxKw || 11} kW)` : car.current === 'dc' ? `DC ≥ ${car.minKw || 0} kW` : 'AC + DC';
+}
 function summarize() {
-  $('#optSummary').textContent = `· ${$('#radius').value} km · ${$('#current').value.toUpperCase()} ≥ ${$('#minKw').value} kW${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}`;
+  const cur = $('#current').value, mk = $('#minKw').value;
+  $('#minKw').disabled = cur === 'ac';
+  $('#optSummary').textContent = `· ${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}`;
 }
 function readForm() {
   const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
-  Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 15), consumption: n('#cons', 16), tempC: n('#temp') });
+  Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp') });
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
   saveSettings(S);
 }
@@ -54,7 +66,9 @@ function addVia(v = '') {
   $('#vias').append(d);
 }
 $('#addVia').onclick = () => addVia();
-document.querySelectorAll('.opts input,.opts select').forEach(i => i.addEventListener('change', summarize));
+document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventListener('change', summarize); i.addEventListener('input', summarize); });
+// Filterwechsel: Einstellungen sofort übernehmen und vorhandenes Ergebnis neu berechnen, damit Karte/Liste/Übersicht übereinstimmen
+['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
 
 const say = (t, err = false) => { const s = $('#status'); s.textContent = t; s.classList.toggle('err', err); };
 
@@ -121,6 +135,8 @@ async function runRoute(pts, when) {
   const prof = routeProfile(r.coords);
   say(`Route ${Math.round(r.km)} km · Ladestationen entlang der gesamten Strecke werden geladen …`);
   const c = ctx(when);
+  // Zeitabhängige Tarife zur voraussichtlichen Ankunftszeit am Lader bewerten (Fahrzeit anteilig, ohne vorherige Ladepausen)
+  const cAt = km => ({ ...c, date: new Date(when.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
   const corridor = S.corridorKm;
   const { stations, sources } = await loadStations({ profile: prof, corridorKm: corridor, ocmKey: S.ocmKey, current: S.car.current });
   let cands = [];
@@ -128,7 +144,7 @@ async function runRoute(pts, when) {
     if (st.operational === false) continue;
     const n = nearestOnRoute(prof, st);
     if (n.d > corridor) continue;
-    const cd = candidate(st, c, 2 * n.d * 1.3, { kmAlong: n.km, offRoute: n.d, rp: { lat: n.lat, lon: n.lon } });
+    const cd = candidate(st, cAt(n.km), 2 * n.d * 1.3, { eta: cAt(n.km).date, kmAlong: n.km, offRoute: n.d, rp: { lat: n.lat, lon: n.lon } });
     if (cd) cands.push(cd);
   }
   // je 30-km-Abschnitt die 4 günstigsten + alle ohne Preis bleiben gelistet; echte Umwege für die Auswahl
@@ -137,7 +153,7 @@ async function runRoute(pts, when) {
   for (const x of cands.filter(x => x.cost)) { const k = Math.floor(x.kmAlong / 30); (seg.get(k) || seg.set(k, []).get(k)).push(x); }
   const sel = [...seg.values()].flatMap(l => l.sort((a, b) => a.cost.total - b.cost.total).slice(0, 4));
   const dt = await detours(sel.map(x => ({ from: x.rp, to: x.st })));
-  sel.forEach((x, i) => { if (dt[i] != null) { Object.assign(x, candidate(x.st, c, dt[i], { kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; } });
+  sel.forEach((x, i) => { if (dt[i] != null) { Object.assign(x, candidate(x.st, cAt(x.kmAlong), dt[i], { eta: x.eta, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; } });
   const trip = tripModel(S.car, r.km);
   if (trip) {
     for (const x of cands) {
@@ -163,7 +179,7 @@ function finish(res) {
     const s1 = res.plan.stops[0];
     if (s1) {
       const used = new Set(recs.map(r => r.c.st.id));
-      const win = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && Math.abs(c.kmAlong - s1.c.kmAlong) <= 60 && !used.has(c.st.id));
+      const win = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && Math.abs(c.kmAlong - s1.c.kmAlong) <= 60 && !used.has(c.st.id) && (c.socArrive == null || c.socArrive >= 10)); // nur erreichbar mit ≥ 10 % Ankunft
       const per = c => c.cost.total;
       const cheap = [...win].sort((a, b) => per(a) - per(b))[0];
       if (cheap && recs.length < 5) { used.add(cheap.st.id); recs.push({ key: 'alt', label: 'Alternative zu Stopp 1 (±60 km)', c: cheap, why: `Günstigster Lader im Umfeld von Stopp 1 (km ${Math.round(cheap.kmAlong)}); Vergleichsbasis ${S.car.energyKWh} kWh.` }); }
@@ -174,7 +190,7 @@ function finish(res) {
   } else {
     res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car });
   }
-  last = res;
+  last = res; app.runs++;
   renderVerdict(res); renderRecs(res); renderAll(res); renderMap(res); renderSources(res);
   if (!res._rerun) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
   res._rerun = true;
@@ -207,7 +223,7 @@ function renderVerdict(res) {
     }
   } else {
     const n = res.cands.length;
-    v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${S.car.current === 'ac' ? 'AC' : S.car.current === 'dc' ? 'DC ≥ ' + S.car.minKw + ' kW' : 'alle'}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
+    v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
 }
@@ -222,9 +238,10 @@ function navLinks(c, res) {
 
 function offerLine(o) {
   const val = o.energy == null ? (o.freeText ? `„${esc(o.freeText)}“` : 'kein Preis') : `${eur(o.energy)}${o.energyHi ? '–' + eur(o.energyHi) : ''} €/kWh${o.currency && o.currency !== 'EUR' ? ` (${eur(o.energyOrig)} ${esc(o.currency)})` : ''}`;
-  const fees = [o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
-  const when = o.updated ? `Tarif gemeldet ${new Date(o.updated).toLocaleDateString('de-DE')}` : '';
-  const fetched = o.fetched ? `abgerufen ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
+  const fees = [o.idleNote ? esc(o.idleNote) : '', o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
+  const kw = o.source === 'Kilowatt Index';
+  const when = o.updated ? `${kw ? 'letzte Preisänderung' : 'Tarif gemeldet'} ${new Date(o.updated).toLocaleDateString('de-DE')}` : '';
+  const fetched = o.fetched ? `${kw ? 'geprüft' : 'abgerufen'} ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
   const next = o.next ? ` · ab ${o.next.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}: ${o.next.energy == null ? 'kein Preis' : eur(o.next.energy) + ' €/kWh'}` : '';
   return `<li>${badge(o.status)} <b>${esc(o.label)}</b>: ${val}${fees ? ' ' + fees : ''}${next}<br>
     <span class="src">Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
@@ -240,7 +257,7 @@ function card(r, i, res) {
   const c = r.c, o = c.offer, k = r.cost || c.cost, E = r.E ? Math.round(r.E) : S.car.energyKWh;
   const kw = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW ${c.cur.toUpperCase()}` : c.cur.toUpperCase();
   const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourExact ? '' : ' (geschätzt)'}` : '–';
-  const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
+  const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}${c.eta ? ' · Ankunft ≈ ' + c.eta.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' (Preis zu dieser Zeit)' : ''}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
   const soc = r.arr != null ? `<div><span>Akku Ankunft → nach Laden</span>≈ ${Math.round(r.arr)} % → ${Math.round(r.dep)} %</div>` : c.socArrive != null ? `<div><span>Akku an Station / am Ziel (mit ${S.car.energyKWh} kWh)</span>≈ ${Math.round(c.socArrive)} % / ${Math.round(c.arriveDestPct)} %</div>` : '';
   return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">
     <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
@@ -286,26 +303,27 @@ function renderAll(res) {
 }
 
 function renderMap(res) {
-  layer.clearLayers(); markers.clear();
+  layer.clearLayers(); cluster.clearLayers(); markers.clear();
   const recIds = new Map(res.recs.map((r, i) => [r.c.st.id, i + 1]));
   const bounds = [];
   if (res.coords) { const ll = res.coords.map(([lo, la]) => [la, lo]); L.polyline(ll, { color: '#0b5d63', weight: 5, opacity: .8 }).addTo(layer); bounds.push(...ll); }
-  if (res.where) { L.circle([res.where.lat, res.where.lon], { radius: S.car.radiusKm * 1000, color: '#0b5d63', weight: 1, fillOpacity: .03 }).addTo(layer); bounds.push([res.where.lat, res.where.lon]); }
-  const COL = { [STATUS.OK]: '#0b5d63', [STATUS.HINT]: '#a86b00', [STATUS.OLD]: '#7b858c', [STATUS.UNK]: '#7b858c' };
-  const labelled = new Set([...res.cands].filter(c => c.cost).sort((a, b) => a.cost.total - b.cost.total).slice(0, 12).map(c => c.st.id));
-  for (const c of [...res.cands].sort((a, b) => (recIds.has(a.st.id) - recIds.has(b.st.id)))) {
+  if (res.where) { const ci = L.circle([res.where.lat, res.where.lon], { radius: S.car.radiusKm * 1000, color: '#0b5d63', weight: 1, fillOpacity: .03 }).addTo(layer); bounds.push([res.where.lat, res.where.lon]); if (!res.recs.length) { const b = ci.getBounds(); bounds.push([b.getSouth(), b.getWest()], [b.getNorth(), b.getEast()]); } }
+  // Preisstufen: Drittel der aktuellen (rangfähigen) Preise im Ergebnis – günstig / mittel / teuer
+  const pv = res.cands.filter(c => c.offer).map(c => c.offer.energyHi ?? c.offer.energy).sort((a, b) => a - b);
+  tiers = pv.length ? [pv[Math.floor((pv.length - 1) / 3)], pv[Math.floor((pv.length - 1) * 2 / 3)]] : [0, 0];
+  const showOld = $('#showOld')?.checked;
+  for (const c of res.cands) {
     const o = c.offer; const n = recIds.get(c.st.id);
-    let m;
-    if (n || labelled.has(c.st.id)) {
-      const txt = n ? `${n} · ${o ? eur(o.energyHi ?? o.energy) : '?'}` : eur(o.energyHi ?? o.energy);
-      const icon = L.divIcon({ className: '', html: `<div class="pm ${n ? 'pmrec' : PM[o.status]}">${esc(txt)}</div>`, iconSize: null });
-      m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : 100, title: c.st.op });
-    } else {
-      m = L.circleMarker([c.st.lat, c.st.lon], { radius: 6, weight: 2, color: '#fff', fillColor: COL[o ? o.status : STATUS.UNK], fillOpacity: o ? 1 : .55 });
-    }
-    m.addTo(layer);
-    m.bindPopup(`<b>${esc(c.st.op)}</b><br>${esc(c.st.addr)}<br>${o ? eur(o.energyHi ?? o.energy) + ' €/kWh ' + esc(o.status) : 'kein aktueller Preis'}`);
+    const price = o ? (o.energyHi ?? o.energy) : null;
+    // veralteter Preis (nur Anzeige, nie im Ranking)
+    const old = !o && showOld ? c.offers.filter(x => x.status === STATUS.OLD && x.energy != null).sort((a, b) => a.energy - b.energy)[0] : null;
+    const cls = n ? 'pmrec' : o ? tierOf(price) + (o.status === STATUS.HINT ? ' hint' : '') : old ? 'old' : 'unk';
+    const txt = n ? `${n} · ${o ? eur(price) : '?'}` : o ? eur(price) : old ? 'alt ' + eur(old.energy) : '';
+    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}">${esc(txt)}</div>` : '<div class="pmdot"></div>', iconSize: null });
+    const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: c.st.op, price: o ? price : null });
+    m.bindPopup(`<b>${esc(c.st.op)}</b><br>${esc(c.st.addr)}<br>${o ? eur(price) + ' €/kWh · ' + esc(o.label) + ' · ' + esc(o.status) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}`);
     m.on('click', () => select(c.st.id, false));
+    (n ? layer : cluster).addLayer(m); // Empfehlungen nie im Cluster verstecken
     markers.set(c.st.id, m);
     if (!res.coords && n) bounds.push([c.st.lat, c.st.lon]);
   }
@@ -318,6 +336,7 @@ function select(id, fromList) {
   const el = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
   if (el) { el.classList.add('sel'); if (!fromList) { if (el.closest('#allWrap')) $('#allWrap').open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   const m = markers.get(id);
+  if (m && cluster.hasLayer(m) && fromList) cluster.zoomToShowLayer(m, () => m.openPopup());
   if (m) { m.getElement?.()?.querySelector?.('.pm')?.classList.add('sel'); if (fromList) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); $('#map').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 }
 document.addEventListener('click', e => {
@@ -424,3 +443,4 @@ $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = load
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 })();
+$('#showOld').addEventListener('change', () => { if (last) renderMap(last); });

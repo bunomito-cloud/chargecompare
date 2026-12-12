@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -47,7 +48,8 @@
       <label>Stromart<select id="current"><option value="dc">DC (Schnelllader)</option><option value="ac">AC</option><option value="any">Alle</option></select></label>
       <label>Mindestleistung (kW)<input id="minKw" type="number" inputmode="decimal" min="0" max="400"></label>
       <label>Akkustand jetzt (%)<input id="soc" type="number" inputmode="decimal" min="1" max="100" placeholder="optional"></label>
-      <label>Zielreserve (%)<input id="reserve" type="number" inputmode="decimal" min="0" max="80"></label>
+      <label>Sicherheitsreserve (%)<input id="reserve" type="number" inputmode="decimal" min="0" max="80"></label>
+      <label>Komfortgrenze Aufpreis (%)<input id="comfort" type="number" inputmode="decimal" min="0" max="100"></label>
       <label>Verbrauch (kWh/100 km)<input id="cons" type="number" inputmode="decimal" min="8" max="40" step="0.5"></label>
       <label>Außentemperatur (°C)<input id="temp" type="number" inputmode="decimal" min="-30" max="45" placeholder="optional"></label>
     </div>
@@ -57,6 +59,7 @@
 
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <div id="map" aria-label="Karte"></div>
+<div class="legend" id="legend"><span><i style="background:#1e7a3c"></i>günstig</span><span><i style="background:#b07800"></i>mittel</span><span><i style="background:#b3361f"></i>teuer</span><span><i style="background:#7b858c"></i>Preis unbekannt</span><span><i style="background:#14161a;outline:2px solid #ffb000"></i>Empfehlung</span><label class="chk"><input type="checkbox" id="showOld"> veraltete Preise zeigen (nicht im Vergleich)</label></div>
 
 <section id="verdict" hidden></section>
 <section id="recs" aria-label="Empfehlungen"></section>
@@ -126,6 +129,7 @@
 </dialog>
 
 <script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

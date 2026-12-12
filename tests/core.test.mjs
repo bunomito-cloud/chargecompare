@@ -61,11 +61,13 @@ test('Fremdwährung: ohne Kurs UNBEKANNT, mit Kurs umgerechnet, Original bleibt 
   const b = offersFor(st, { ...base, fxRates: { CHF: 0.92 } });
   assert.ok(Math.abs(b.best.energy - 0.69 / 0.92) < 1e-9); assert.equal(b.best.energyOrig, 0.69); assert.equal(b.best.currency, 'CHF');
 });
-test('Tesla: Fahrertarif getrennt, ohne Erfassung Obergrenze = Ad-hoc (HINWEIS)', () => {
+test('Tesla: ohne Fahrertarif UNBEKANNT, Fremdfahrzeugpreis nie Ersatz', () => {
   const st = { id: 'tesla:1', src: 'afir', op: 'Tesla, Inc.', cc: 'DE', lat: 49.49, lon: 10.99, isTesla: true, gen: new Date().toISOString(), groups: [{ n: 8, cur: 'dc', kw: 250, conn: ['ccs'], r: [0] }], rates: [{ p: [{ t: 'kwh', v: 0.65 }], u: new Date().toISOString() }], extra: [] };
   const ctx = { date: new Date(), now: new Date(), filters: { current: 'dc', minKw: 50, ccsOnly: true }, research: [], profile: { tesla: true, visa: true }, fxRates: {} };
   const o = offersFor(st, ctx);
-  assert.equal(o.best.kind, 'tesla-bound'); assert.equal(o.best.status, 'HINWEIS'); assert.equal(o.best.energy, 0.65);
+  assert.equal(o.best, null);
+  assert.ok(o.all.some(x => x.kind === 'tesla-unknown' && x.status === 'UNBEKANNT' && x.energy == null));
+  assert.ok(!o.all.some(x => x.kind === 'tesla-bound'));
   assert.ok(o.all.some(x => x.kind === 'tesla-adhoc' && /Fremdfahrzeuge/.test(x.label)));
   const u = { id: 'u', stationId: 'tesla:1', operator: 'Tesla', kind: 'tesla', energy: 0.31, currency: 'EUR', payment: ['tesla'], checked: new Date().toISOString(), confidence: 'bestaetigt', origin: 'user' };
   const o2 = offersFor(st, { ...ctx, research: [u] });
@@ -78,4 +80,50 @@ test('Maut-Eingabe: Originalwährung, Umrechnung, fehlender Kurs, leer', () => {
   const r = parseToll('EUR 10; 40 CHF', { CHF: 0.93 }); assert.equal(r.eur.toFixed(2), '47.20');
   assert.deepEqual(parseToll('9 HRK', {}).missing, ['HRK']);
   assert.ok(Number.isNaN(parseToll('zehn Euro').eur));
+});
+
+import { kwiPrice } from '../app/js/data.js';
+const KWI = { u: 'https://kilowattindex.com/site/300671/', cc: 'DE', name: 'EDEKA', la: 49.494394, lo: 10.994375, tz: 'Europe/Berlin', cur: 'EUR', model: 'time-of-use',
+  T: [[0.24,0.24,0.24,0.24,0.29,0.29,0.29,0.29,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.41,0.41,0.41,0.41]],
+  N: [[0.34,0.34,0.34,0.34,0.4,0.4,0.4,0.4,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.58,0.58,0.58,0.58]] };
+test('Tesla-Fahrertarif (Kilowatt Index): Stundenpreis in Ortszeit, Wochentagsreihen', () => {
+  // 12.12.2026 = Samstag; Winterzeit UTC+1
+  assert.equal(kwiPrice(KWI.T, 'Europe/Berlin', new Date('2026-12-12T01:30:00Z')), 0.24); // 02:30 lokal
+  assert.equal(kwiPrice(KWI.T, 'Europe/Berlin', new Date('2026-12-12T04:30:00Z')), 0.29); // 05:30
+  assert.equal(kwiPrice(KWI.T, 'Europe/Berlin', new Date('2026-12-12T11:00:00Z')), 0.46); // 12:00
+  assert.equal(kwiPrice(KWI.T, 'Europe/Berlin', new Date('2026-12-12T20:00:00Z')), 0.41); // 21:00
+  const week = [0,1,2,3,4,5,6].map(d => Array(24).fill(d / 10));
+  assert.equal(kwiPrice(week, 'Europe/Berlin', new Date('2026-12-12T11:00:00Z')), 0.5); // Samstag = Index 5
+  assert.equal(kwiPrice(week, 'Europe/Berlin', new Date('2026-12-14T11:00:00Z')), 0); // Montag
+});
+test('Tesla-Station mit Kilowatt-Index-Daten: Fahrertarif rangfähig, Fremdpreis nur Vergleich', () => {
+  const now = new Date('2026-12-12T11:00:00Z');
+  const x = { ...KWI, checked: '2026-12-11T08:11:00+00:00', lm: '2026-11-06', _gen: '2026-12-12T05:00:00Z', _fx: {} };
+  const st = { id: 'tesla:1', src: 'afir', op: 'Tesla, Inc.', cc: 'DE', lat: 49.49, lon: 10.99, isTesla: true, gen: now.toISOString(), groups: [{ n: 8, cur: 'dc', kw: 250, conn: ['ccs'], r: [0] }], rates: [{ p: [{ t: 'kwh', v: 0.65 }], u: now.toISOString() }], extra: [], kwi: x };
+  const o = offersFor(st, { date: now, now, filters: { current: 'dc', minKw: 50, ccsOnly: true }, research: [], profile: { tesla: true }, fxRates: {} });
+  assert.equal(o.best.kind, 'tesla'); assert.equal(o.best.energy, 0.46); assert.equal(o.best.status, 'BESTÄTIGT'); assert.equal(o.best.source, 'Kilowatt Index');
+  assert.ok(o.best.ahead && o.best.ahead.energy === 0.24);
+  const n = o.all.find(y => y.kind === 'tesla-adhoc' && y.energy === 0.65); assert.ok(n);
+  // Nacht 02:00: 0,24
+  const night = new Date('2026-12-12T01:00:00Z');
+  assert.equal(offersFor(st, { date: night, now, filters: { current: 'dc', minKw: 50, ccsOnly: true }, research: [], profile: { tesla: true }, fxRates: {} }).best.energy, 0.24);
+  // Daten älter als 10 Tage -> VERALTET, nicht rangfähig
+  const st2 = { ...st, kwi: { ...x, checked: '2026-11-20T00:00:00Z' } };
+  assert.equal(offersFor(st2, { date: now, now, filters: { current: 'dc', minKw: 50, ccsOnly: true }, research: [], profile: { tesla: true }, fxRates: {} }).best, null);
+  // Fremdwährung ohne Kurs -> UNBEKANNT; mit Kurs aus Datenstand umgerechnet
+  const st3 = { ...st, kwi: { ...x, cur: 'CHF', _fx: { CHF: 0.92 } } };
+  const o3 = offersFor(st3, { date: now, now, filters: { current: 'dc', minKw: 50, ccsOnly: true }, research: [], profile: { tesla: true }, fxRates: {} });
+  assert.ok(Math.abs(o3.best.energy - 0.46 / 0.92) < 1e-9); assert.equal(o3.best.energyOrig, 0.46);
+});
+test('Bequemste Option: nur wenn schneller als die günstigste, Aufpreis korrekt (München-Fall)', () => {
+  const mk = (id, total, minutes, detourKm, op) => ({ st: { id, op, lat: 48.1 + id.length / 100, lon: 11.5, maxKw: 150 }, offer: { status: STATUS.OK, kind: 'adhoc', energy: 0.5 }, cost: { total, minutes }, detourKm, payOk: true });
+  const fraun = mk('f', 18.42, 30, 9.2, 'Fraunhofer'), bmw = mk('bb', 22.93, 96, 13.2, 'BMW');
+  let r = recommend([fraun, bmw], { mode: 'place', car: { ...CAR_DEFAULTS } });
+  assert.ok(!r.some(x => x.key === 'fast'), 'langsamere/teurere Option darf nicht „bequemste“ sein');
+  const quick = mk('qqq', 20.5, 12, 2, 'Schnell');
+  r = recommend([fraun, bmw, quick], { mode: 'place', car: { ...CAR_DEFAULTS } });
+  const f = r.find(x => x.key === 'fast'); assert.equal(f.c.st.id, 'qqq');
+  assert.match(f.why, /11,3 % teurer/); // (20,50-18,42)/18,42 = 11,29 %
+  r = recommend([fraun, bmw, quick], { mode: 'place', car: { ...CAR_DEFAULTS, comfortPct: 10 } });
+  assert.ok(!r.some(x => x.key === 'fast'), 'Komfortgrenze 10 % schließt 11,3 % aus');
 });
