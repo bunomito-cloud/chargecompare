@@ -505,6 +505,7 @@ function card(r, i, res) {
 }
 
 const XCK = { ok: '✓', warn: '⚠', unk: '?' };
+const POSL = { confirmed: 'durch OpenStreetMap bestätigt', moved: 'korrigiert auf OSM-Ladeposition', address: 'Adresse bestätigt, genaue Ladeposition nicht', doubt: 'Koordinate möglicherweise ungenau', near: 'nicht gesichert', unconfirmed: 'nicht unabhängig bestätigt' };
 function xcheckHtml(c) {
   return `<ul class="xck">${crossCheck(c.st, c.points).map(([k, v, l]) => `<li class="${l}"><b>${XCK[l]} ${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>`;
 }
@@ -575,7 +576,7 @@ function popupHtml(c, res, o, price, old) {
   <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(o.label) + ' · ' + esc(o.status) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
   <br><b>Leistung:</b> ${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}
-  <br><b>Position:</b> ${esc(c.st.pos?.level === 'confirmed' ? 'durch OpenStreetMap bestätigt' : c.st.pos?.level === 'moved' ? 'korrigiert auf OSM-Ladeposition' : 'nicht unabhängig bestätigt')}
+  <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
   <br><b>Zahlung:</b> ${esc(o?.payText || c.offers[0]?.payText || 'unbekannt')}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}

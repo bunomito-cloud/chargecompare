@@ -143,6 +143,11 @@ def process(pbf, tiles, stats, cc, cstiles):
                 r0 = ring_of(g0)
                 if r0: sites.add_cs(t, *centroid(r0))
         elif g0['type'] != 'Point': sites.add_poly(t, g0)
+        if t.get('addr:housenumber') and t.get('amenity') != 'charging_station':
+            if g0['type'] == 'Point': sites.add_addr(t, *g0['coordinates'])
+            else:
+                r1 = ring_of(g0)
+                if r1: sites.add_addr(t, *centroid(r1))
         k = classify(t)
         if not k: continue
         kat, art = k
@@ -211,8 +216,12 @@ def main():
         print(f'{c}: {size / 1e6:.0f} MB, Stand {ts}, {stats["cc_" + c]} Objekte, {time.time() - t0:.0f} s', flush=True)
     os.makedirs(os.path.join(a.out, 't'), exist_ok=True)
     os.makedirs(os.path.join(a.out, 'cs'), exist_ok=True)
-    for k, recs in cstiles.items():
-        with open(os.path.join(a.out, 'cs', k + '.json'), 'w', encoding='utf-8') as f: json.dump(recs, f, ensure_ascii=False, separators=(',', ':'))
+    cskeys = sorted({k.split(':', 1)[-1] for k in cstiles}); csbytes = 0
+    for k in cskeys:
+        body = json.dumps({'c': cstiles.get(k, []), 'a': cstiles.get('a:' + k, [])}, ensure_ascii=False, separators=(',', ':'))
+        csbytes += len(body.encode())
+        with open(os.path.join(a.out, 'cs', k + '.json'), 'w', encoding='utf-8') as f: f.write(body)
+    stats['cs_bytes'] = csbytes
     total = 0
     for k, recs in tiles.items():
         recs.sort(key=lambda r: (r[0], r[2], r[3]))
@@ -221,7 +230,7 @@ def main():
         with open(os.path.join(a.out, 't', k + '.json'), 'w', encoding='utf-8') as f: f.write(s)
     meta = {'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'deg': DEG, 'license': 'ODbL-1.0',
             'attribution': '© OpenStreetMap-Mitwirkende (ODbL) · Auszüge: Geofabrik', 'sources': sources,
-            'tiles': sorted(tiles), 'cs_deg': 0.25, 'cs_tiles': sorted(cstiles), 'stats': dict(stats), 'bytes': total}
+            'tiles': sorted(tiles), 'cs_deg': 0.25, 'cs_tiles': cskeys, 'stats': dict(stats), 'bytes': total}
     with open(os.path.join(a.out, 'meta.json'), 'w', encoding='utf-8') as f: json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(a.out, 'LICENSE.txt'), 'w', encoding='utf-8') as f: f.write(LICENSE)
     print(f'{len(tiles)} Kacheln, {total / 1e6:.1f} MB gesamt', flush=True)

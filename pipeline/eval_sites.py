@@ -42,6 +42,44 @@ def group_afir(rows):
     return sites
 
 
+ADDR_RE = re.compile(r'^(.*?)\s+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$')
+RANK = {'Einkaufszentrum': 0, 'Parkplatz': 2, 'Restaurant': 2, 'Schnellrestaurant': 2}
+sys.path.insert(0, __import__('os').path.dirname(__file__))
+from osm_sites import street_norm, hn_norm
+
+
+def parse_addr(a):
+    parts = (a or '').split(',')
+    m = ADDR_RE.match(parts[0].strip())
+    if not m: return None
+    pc = re.search(r'\b(\d{4,5})\b', ','.join(parts[1:]))
+    return street_norm(m.group(1)), hn_norm(m.group(2)), pc.group(1) if pc else ''
+
+
+def hn_eq(a, b):
+    if a == b: return True
+    def rng(x):
+        m = re.match(r'^(\d+)[a-z]?-(\d+)[a-z]?$', x)
+        return (int(m.group(1)), int(m.group(2))) if m else None
+    def num(x):
+        m = re.match(r'^(\d+)$', x); return int(m.group(1)) if m else None
+    for r, n in ((rng(a), num(b)), (rng(b), num(a))):
+        if r and n is not None and r[0] <= n <= r[1]: return True
+    return False
+
+
+def addr_match(site, addrs_near):
+    """wie app/js/sites.js addrMatch: gleiche Straße + Hausnummer (+ PLZ, falls beidseitig), ≤ 300 m, eindeutiger Betrieb höchster Stufe"""
+    pa = parse_addr(site['addr'])
+    if not pa: return None, 'unparsed'
+    hits = [a for a in addrs_near if a[4] == pa[0] and hn_eq(a[5], pa[1]) and not (a[6] and pa[2] and a[6] != pa[2]) and hav(site['la'], site['lo'], a[0], a[1]) <= 300]
+    if not hits: return None, 'none'
+    best = min(RANK.get(a[3], 1) for a in hits)
+    top = {a[2] for a in hits if RANK.get(a[3], 1) == best}
+    if len(top) > 1: return None, 'ambiguous'
+    return [a for a in hits if a[2] in top][0], 'ok'
+
+
 def match(site, cs_near):
     """OSM-Ladestation: Betreiber/Marke passt und ≤ 80 m; ohne Betreiberangabe nur eindeutig ≤ 25 m"""
     cands = []
@@ -65,14 +103,12 @@ def main(out_dir, cc='DE'):
         except Exception: continue
         rows += d if isinstance(d, list) else d.get('stations', [])
     rows = [r for r in rows if 47 < r['la'] < 55.2 and 5.8 < r['lo'] < 15.1]
-    cs = defaultdict(list)
-    for f in tiles:
-        pass
+    cs = defaultdict(list); ad = defaultdict(list)
     import glob, os
     for p in glob.glob(os.path.join(out_dir, 'cs', '*.json')):
-        k = os.path.basename(p)[:-5]; cs[k] = json.load(open(p))
+        k = os.path.basename(p)[:-5]; d = json.load(open(p)); cs[k] = d['c'] if isinstance(d, dict) else d; ad[k] = d.get('a', []) if isinstance(d, dict) else []
     sites = group_afir(rows)
-    st = Counter(); dist_b = Counter(); capcmp = Counter(); refs = []
+    st = Counter(); dist_b = Counter(); capcmp = Counter(); refs = []; addr_samples = []
     for s in sites:
         st['sites'] += 1; st['merged'] += len(s['members']) > 1
         y, x = math.floor(s['la'] / 0.25), math.floor(s['lo'] / 0.25)
@@ -86,15 +122,21 @@ def main(out_dir, cc='DE'):
             if c[4] is not None:
                 st['cap'] += 1
                 capcmp['gleich' if c[4] == s['evse'] else 'OSM kleiner' if c[4] < s['evse'] else 'OSM größer'] += 1
+        an = [c for a in (-1, 0, 1) for b in (-1, 0, 1) for c in ad.get(f'{y + a}_{x + b}', []) if abs(c[0] - s['la']) < 0.004 and abs(c[1] - s['lo']) < 0.006]
+        am, why = addr_match(s, an)
+        st['addr_' + why] += 1
+        named = bool(m and m[1] == 'op' and (m[2][5] or m[2][2])) or bool(am)
+        st['named_any'] += named
+        if am and len(addr_samples) < 60 and hash(s['addr']) % 53 == 0: addr_samples.append({'op': s['op'], 'addr': s['addr'], 'name': am[2], 'art': am[3], 'dist_m': round(hav(s['la'], s['lo'], am[0], am[1]))})
         if 'Kurt-Triest' in (s['addr'] or '') or (len(refs) < 40 and len(s['members']) > 1 and m and hash(s['addr']) % 37 == 0):
-            refs.append({'op': s['op'], 'addr': s['addr'], 'afir': [s['la'], s['lo']], 'eintraege': len(s['members']), 'evse': s['evse'],
+            refs.append({'adresse_osm': am and am[2:4], 'op': s['op'], 'addr': s['addr'], 'afir': [s['la'], s['lo']], 'eintraege': len(s['members']), 'evse': s['evse'],
                          'osm': m and {'dist_m': round(m[0]), 'wie': m[1], 'pos': m[2][:2], 'name': m[2][2], 'op': m[2][3], 'kapazitaet': m[2][4], 'standort': m[2][5], 'art': m[2][6]},
                          'osm_kandidaten_150m': [(round(hav(s['la'], s['lo'], c[0], c[1])), c[3], c[5], c[4]) for c in near if hav(s['la'], s['lo'], c[0], c[1]) < 150][:6]})
-    res = {'afir_eintraege': len(rows), 'stats': dict(st), 'abstand': dict(dist_b), 'kapazitaet_vs_afir_evse': dict(capcmp), 'refs': refs}
+    res = {'afir_eintraege': len(rows), 'stats': dict(st), 'abstand': dict(dist_b), 'kapazitaet_vs_afir_evse': dict(capcmp), 'refs': refs, 'adress_stichprobe': addr_samples}
     json.dump(res, open(os.path.join(out_dir, 'eval_sites.json'), 'w'), ensure_ascii=False, indent=1)
     n = st['sites'] or 1
     print(f"AFIR {len(rows)} Einträge -> {st['sites']} Standorte ({st['merged']} zusammengeführt) · OSM-Treffer {st['matched']} ({100 * st['matched'] / n:.0f} %, Betreiber {st['matched_op']}, nur Nähe {st['matched_near']}) · "
-          f"Standortname {st['site_name']} ({100 * st['site_name'] / n:.0f} %) · Kapazität {st['cap']} {dict(capcmp)} · Abstand {dict(dist_b)}")
+          f"Standortname OSM-Fläche {st['site_name']} · Adresse {st['addr_ok']} (mehrdeutig {st['addr_ambiguous']}, nicht lesbar {st['addr_unparsed']}) · benannt gesamt {st['named_any']} ({100 * st['named_any'] / n:.0f} %) · Kapazität {st['cap']} {dict(capcmp)} · Abstand {dict(dist_b)}")
 
 
 if __name__ == '__main__':

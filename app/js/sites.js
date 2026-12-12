@@ -75,14 +75,51 @@ export function ocmDuplicate(o, near) {
   return false;
 }
 
-// OSM-Ladestationen (Pipeline-Datensätze [lat, lon, name, op, cap, site, kind, x])
+// OSM-Kacheln: {c: Ladestationen [lat, lon, name, op, cap, site, kind, x], a: Betriebe mit Adresse [lat, lon, name, art, straße, hausnr, plz]}
 const csObj = r => ({ lat: r[0], lon: r[1], name: r[2] || '', op: r[3] || '', cap: r[4] ?? null, site: r[5] || '', kind: r[6] || '', x: r[7] || {} });
+const tileParts = t => Array.isArray(t) ? { c: t, a: [] } : { c: t?.c || [], a: t?.a || [] };
+// Kapazität > 50 ist bei einer Ladestation unplausibel (in OSM gelegentlich kW statt Stellplätze) – wird nicht verwendet
+const CAP_MAX = 50;
+const GENERIC_SITE = /^(p\s?\d*|(e-?|elektro(fahrzeug|auto)?-?|kunden-?|besucher-?|mitarbeiter-?)?(parkplatz|parkplätze|parking|parkdeck|tiefgarage|parkhaus|stellplätze?)|(e-?|hpc[- ]?)?(lade(station|säule|punkt|park)|charging( station| point| hub)?|elektrotankstelle|stromtankstelle|e-?tankstelle|wallbox|autostrom|schnelllader?))$/i;
+export const isGenericSite = n => !n || GENERIC_SITE.test(String(n).trim());
+
+// Adresse „Straße Hausnummer, PLZ Ort“ -> Normalform (gleiche Regel wie pipeline/osm_sites.py)
+export const streetNorm = s => String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/strasse/g, 'str').replace(/str\./g, 'str').replace(/[^a-z0-9äöüàèéìòù]+/g, '');
+const hnNorm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+export function parseAddr(a) {
+  const parts = String(a || '').split(','), mm = parts[0].trim().match(/^(.*?)\s+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/);
+  if (!mm) return null;
+  const pc = parts.slice(1).join(',').match(/\b(\d{4,5})\b/);
+  return { street: streetNorm(mm[1]), hn: hnNorm(mm[2]), pc: pc ? pc[1] : '' };
+}
+function hnEq(a, b) {
+  if (a === b) return true;
+  const rng = x => { const q = x.match(/^(\d+)[a-z]?-(\d+)[a-z]?$/); return q ? [+q[1], +q[2]] : null; }, num = x => /^\d+$/.test(x) ? +x : null;
+  for (const [r, n] of [[rng(a), num(b)], [rng(b), num(a)]]) if (r && n != null && r[0] <= n && n <= r[1]) return true;
+  return false;
+}
+const RANK = { Einkaufszentrum: 0, Parkplatz: 2, Restaurant: 2, Schnellrestaurant: 2 };
+// Betrieb unter derselben Adresse wie die Ladepunktmeldung (nicht bloße Nähe): eindeutig, ≤ 300 m, PLZ gleich (falls beidseitig vorhanden)
+export function addrMatch(st, addrs) {
+  const pa = parseAddr(st.addr); if (!pa) return { why: 'unparsed' };
+  const hits = addrs.filter(r => r[4] === pa.street && hnEq(r[5], pa.hn) && !(r[6] && pa.pc && r[6] !== pa.pc) && haversine(st, { lat: r[0], lon: r[1] }) <= 0.3);
+  if (!hits.length) return { why: 'none' };
+  const best = Math.min(...hits.map(r => RANK[r[3]] ?? 1)), top = [...new Set(hits.filter(r => (RANK[r[3]] ?? 1) === best).map(r => r[2]))];
+  if (top.length > 1) return { why: 'ambiguous', names: top };
+  const r = hits.find(x => x[2] === top[0]);
+  return { why: 'ok', name: r[2], kind: r[3], lat: r[0], lon: r[1], d: haversine(st, { lat: r[0], lon: r[1] }) * 1000 };
+}
+
 export function attachOSM(stations, csTiles, ok) {
-  const stats = { checked: 0, matched: 0, named: 0, moved: 0 };
+  const stats = { checked: 0, matched: 0, named: 0, byAddr: 0, moved: 0 };
   for (const st of stations) {
-    st.pos = posInfo(st, null, ok); if (!ok) continue;
-    const y = Math.floor(st.lat / SDEG), x = Math.floor(st.lon / SDEG), near = [];
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const r of csTiles.get(`${y + a}_${x + b}`) || []) if (Math.abs(r[0] - st.lat) < 0.0015 && Math.abs(r[1] - st.lon) < 0.0025) near.push(csObj(r));
+    st.pos = posInfo(st, null, null, ok); if (!ok) continue;
+    const y = Math.floor(st.lat / SDEG), x = Math.floor(st.lon / SDEG), near = [], addrs = [];
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const t = tileParts(csTiles.get(`${y + a}_${x + b}`));
+      for (const r of t.c) if (Math.abs(r[0] - st.lat) < 0.0015 && Math.abs(r[1] - st.lon) < 0.0025) near.push(csObj(r));
+      for (const r of t.a) if (Math.abs(r[0] - st.lat) < 0.004 && Math.abs(r[1] - st.lon) < 0.006) addrs.push(r);
+    }
     stats.checked++;
     const ot = opTokens(st.op), hit = [], anon = [];
     for (const c of near) {
@@ -93,30 +130,38 @@ export function attachOSM(stations, csTiles, ok) {
     let osm = null;
     if (hit.length) {
       hit.sort((a, b) => a.d - b.d);
-      // mehrere OSM-Objekte desselben Betreibers am Standort: zusammen betrachten (Kapazität nur, wenn bei allen angegeben)
+      // mehrere OSM-Objekte desselben Betreibers am Standort: zusammen betrachten (Kapazität nur, wenn bei allen plausibel angegeben)
       const same = hit.filter(c => haversine(c, hit[0]) * 1000 <= 60);
-      osm = { ...hit[0], how: 'op', n: same.length, cap: same.every(c => c.cap != null) ? same.reduce((s, c) => s + c.cap, 0) : null, site: same.find(c => c.site)?.site || '', kind: same.find(c => c.site)?.kind || '', name: same.find(c => c.name)?.name || '' };
+      const caps = same.map(c => c.cap), capBad = caps.some(c => c != null && (c < 1 || c > CAP_MAX));
+      osm = { ...hit[0], how: 'op', n: same.length, cap: !capBad && caps.every(c => c != null) ? caps.reduce((s, c) => s + c, 0) : null, capBad: capBad ? caps.find(c => c != null && (c < 1 || c > CAP_MAX)) : null, site: same.map(c => c.site).find(n => !isGenericSite(n)) || '', kind: '', name: same.map(c => c.name).find(n => !isGenericSite(n)) || '' };
+      osm.kind = same.find(c => c.site === osm.site)?.kind || '';
     } else if (anon.length === 1) osm = { ...anon[0], how: 'near', n: 1 };
-    if (!osm) { st.pos = posInfo(st, null, ok); continue; }
-    stats.matched++;
-    st.osm = osm;
-    if (osm.how === 'op') {
+    const am = addrMatch(st, addrs);
+    st.addrMatch = am;
+    if (osm) { stats.matched++; st.osm = osm; }
+    if (osm?.how === 'op') {
       const sn = osm.site || osm.name;
-      if (sn && !sameOperator(sn, st.op)) { st.siteName = sn; st.siteKind = osm.site ? osm.kind : ''; stats.named++; }
+      if (sn && !sameOperator(sn, st.op)) { st.siteName = sn; st.siteKind = osm.site ? osm.kind : ''; st.siteSrc = osm.site ? 'area' : 'csname'; }
       st.nav = { lat: osm.lat, lon: osm.lon, src: 'osm' };
       if (osm.d > 25) stats.moved++;
     }
-    st.pos = posInfo(st, osm, ok);
+    if (!st.siteName && am.why === 'ok' && !sameOperator(am.name, st.op)) { st.siteName = am.name; st.siteKind = am.kind; st.siteSrc = 'addr'; stats.byAddr++; }
+    if (st.siteName) stats.named++;
+    st.pos = posInfo(st, osm, am, ok);
   }
   return stats;
 }
 
-function posInfo(st, osm, ok) {
+function posInfo(st, osm, am, ok) {
   const base = st.src === 'afir' ? 'Betreibermeldung (AFIR)' : st.src === 'ndw' ? 'Betreibermeldung (NDW)' : st.src === 'ocm' ? 'Community-Angabe (Open Charge Map)' : st.src === 'kwi' ? 'Kilowatt Index' : 'Quelle';
-  if (!osm) return { level: 'unconfirmed', text: `Position laut ${base}, nicht unabhängig bestätigt${ok ? ' – keine passende Ladestation in OpenStreetMap' : ' (OSM-Abgleich nicht verfügbar)'}` };
-  if (osm.how === 'near') return { level: 'near', text: `Position laut ${base}; ${m(osm.d / 1000)} m daneben ist in OpenStreetMap eine Ladestation ohne Betreiberangabe erfasst – Zuordnung nicht gesichert` };
-  if (osm.d <= 25) return { level: 'confirmed', text: `Ladeposition durch OpenStreetMap bestätigt (Abweichung ${Math.round(osm.d)} m)` };
-  return { level: 'moved', text: `${base} liegt ${Math.round(osm.d)} m neben der in OpenStreetMap erfassten Ladestation desselben Betreibers – Navigation führt zur OSM-Ladeposition` };
+  if (osm?.how === 'op') {
+    if (osm.d <= 25) return { level: 'confirmed', text: `Ladeposition durch OpenStreetMap bestätigt (Abweichung ${Math.round(osm.d)} m)` };
+    return { level: 'moved', text: `${base} liegt ${Math.round(osm.d)} m neben der in OpenStreetMap erfassten Ladestation desselben Betreibers – Navigation führt zur OSM-Ladeposition` };
+  }
+  const addr = am?.why === 'ok' ? (am.d > 150 ? ` Achtung: Die gemeldete Koordinate liegt ${Math.round(am.d)} m von „${am.name}“ (gleiche Adresse) entfernt – möglicherweise ungenau.` : ` Die Adresse gehört laut OpenStreetMap zu „${am.name}“ (${am.kind}); die genaue Lage der Ladepunkte auf dem Gelände ist nicht unabhängig bestätigt.`) : '';
+  if (osm?.how === 'near') return { level: 'near', text: `Position laut ${base}; ${Math.round(osm.d)} m daneben ist in OpenStreetMap eine Ladestation ohne Betreiberangabe erfasst – Zuordnung nicht gesichert.${addr}` };
+  if (am?.why === 'ok') return { level: am.d > 150 ? 'doubt' : 'address', text: `Position laut ${base}.${addr}` };
+  return { level: 'unconfirmed', text: `Position laut ${base}, nicht unabhängig bestätigt${ok ? ' – keine passende Ladestation in OpenStreetMap' : ' (OSM-Abgleich nicht verfügbar)'}` };
 }
 
 // Anzeige: „Standort – Betreiber“ (Standort nur, wenn belegt)
@@ -132,6 +177,7 @@ export function pointsInfo(st, points) {
   if (st.twins >= 2) notes.push(`${st.twins} Meldungen mit identischer Position und Ausstattung – mögliche Doppelmeldung`);
   if (st.npoints && st.nconn > st.npoints) notes.push(`${st.nconn} Anschlüsse, ${st.npoints} gleichzeitig nutzbare Ladepunkte laut OCM`);
   const cap = st.osm?.how === 'op' ? st.osm.cap : null;
+  if (st.osm?.capBad != null) notes.push(`OSM-Kapazität ${st.osm.capBad} unplausibel – nicht verwendet`);
   let state = 'single';
   if (cap != null) {
     if (cap === points) { state = 'agree'; notes.push(`OpenStreetMap nennt ebenfalls ${cap}`); }
@@ -144,11 +190,12 @@ export function pointsInfo(st, points) {
 export function crossCheck(st, points) {
   const rows = [], osm = st.osm;
   const pi = pointsInfo(st, points);
-  if (st.siteName) rows.push(['Standort', `${st.siteName}${st.siteKind ? ' (' + st.siteKind + ')' : ''} – laut OpenStreetMap liegt die Ladestation des Betreibers ${osm.site ? 'auf dieser Fläche' : 'unter diesem Namen'}`, 'ok']);
-  else rows.push(['Standort', osm?.how === 'op' ? 'OpenStreetMap nennt keinen Standortnamen' : 'kein Standortname belegt (Name wird nicht aus bloßer Nähe abgeleitet)', 'unk']);
+  const am = st.addrMatch;
+  if (st.siteName) rows.push(['Standort', `${st.siteName}${st.siteKind ? ' (' + st.siteKind + ')' : ''} – ${st.siteSrc === 'addr' ? `gleiche Adresse wie die Ladepunktmeldung (${st.addr}) laut OpenStreetMap` : st.siteSrc === 'area' ? 'die OSM-Ladestation des Betreibers liegt auf dieser Fläche' : 'Name der OSM-Ladestation des Betreibers'}`, 'ok']);
+  else rows.push(['Standort', am?.why === 'ambiguous' ? `unter der Adresse sind mehrere Betriebe erfasst (${am.names.slice(0, 3).join(', ')}) – kein Standortname gewählt` : 'kein Standortname belegt (Name wird nicht aus bloßer Nähe abgeleitet)', 'unk']);
   if (osm?.how === 'op') rows.push(['Betreiber', `${st.op}${osm.op || osm.x.b ? ' · OSM: ' + (osm.op || osm.x.b) : ''}`, 'ok']);
   else rows.push(['Betreiber', `${st.op || 'unbekannt'} (nur eine Quelle)`, 'unk']);
-  rows.push(['Position', st.pos?.text || '–', st.pos?.level === 'confirmed' ? 'ok' : st.pos?.level === 'moved' ? 'warn' : 'unk']);
+  rows.push(['Position', st.pos?.text || '–', st.pos?.level === 'confirmed' ? 'ok' : st.pos?.level === 'moved' || st.pos?.level === 'doubt' ? 'warn' : 'unk']);
   rows.push(['Ladepunkte', `${pi.text}${pi.notes.length ? ' – ' + pi.notes.join('; ') : ''}`, pi.state === 'agree' ? 'ok' : pi.state === 'conflict' || pi.state === 'doubt' ? 'warn' : 'unk']);
   if (osm?.how === 'op' && osm.x.a && /private|customers|no/.test(osm.x.a)) rows.push(['Zugang (OSM)', osm.x.a === 'customers' ? 'nur für Kunden' : osm.x.a, 'warn']);
   return rows;
