@@ -231,8 +231,21 @@ export function socAtKm(car, km) {
 
 // ---------- Empfehlungen ----------
 // cands: [{st, offer, cost, detourKm, kmAlong, socArrive, reachable}]
+// Nachweislich defekte/geschlossene Stationen (alle kompatiblen Ladepunkte gestört) nie empfehlen; „unbekannt“ bleibt empfehlbar.
+export const USABLE = c => c.avail?.kind !== 'down';
+// Vollständig belegte Empfehlung: nahe Alternative (≤ 5 km, nicht voll) im Begründungstext nennen.
+export function withFullAlt(recs, pool) {
+  for (const r of recs) {
+    if (r.c.avail?.kind !== 'full') continue;
+    const alt = pool.filter(c => c.cost && c.st.id !== r.c.st.id && c.avail?.kind !== 'full' && USABLE(c) && haversine(c.st, r.c.st) <= 5)
+      .sort((a, b) => (a.avail?.kind === 'unk') - (b.avail?.kind === 'unk') || a.cost.total - b.cost.total)[0];
+    r.why = (r.why || '') + ` Laut Momentaufnahme vollständig belegt – ${alt ? `Alternative: ${alt.st.op || alt.st.name} (${haversine(alt.st, r.c.st).toFixed(1).replace('.', ',')} km entfernt, ${alt.avail?.kind === 'unk' ? 'Belegung unbekannt' : alt.avail.kind === 'free' ? 'frei' : 'teilweise belegt'}, ≈ ${alt.cost.total.toFixed(2).replace('.', ',')} €).` : 'keine nicht belegte Alternative mit Preis im Umkreis von 5 km.'}`;
+    r.fullAlt = alt || null;
+  }
+  return recs;
+}
 export function recommend(cands, { mode, routeKm, car }) {
-  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && c.reachable !== false && c.payOk !== false);
+  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && c.reachable !== false && c.payOk !== false && USABLE(c));
   const recs = [], used = new Set();
   const site = c => `${(c.st.op || '').toLowerCase().slice(0, 12)}|${c.st.lat.toFixed(3)}|${c.st.lon.toFixed(3)}`;
   const usedSites = new Set();
@@ -271,7 +284,7 @@ export function recommend(cands, { mode, routeKm, car }) {
     const backup = pool.filter(c => haversine(c.st, main.st) <= 5).sort((a, b) => a.cost.total - b.cost.total)[0] || pool.sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
     take('backup', 'Ersatzlader', backup, backup && `Anderer Betreiber, ${haversine(backup.st, main.st).toFixed(1).replace('.', ',')} km von der Hauptempfehlung – falls dort belegt/defekt.`);
   }
-  return recs.slice(0, 5);
+  return withFullAlt(recs.slice(0, 5), ranked);
 }
 
 // ---------- Ladeplan für lange Strecken (mehrere Stopps) ----------
@@ -281,7 +294,7 @@ export function recommend(cands, { mode, routeKm, car }) {
 export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxPct = 90, reprice = null } = {}) {
   const cons = car.consumption * tempFactor(car.tempC) / 100, cap = car.capacityKWh;
   const minKWh = cap * minPct / 100, reserveKWh = cap * car.reservePct / 100, maxKWh = cap * maxPct / 100;
-  const pool = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && c.kmAlong != null);
+  const pool = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && c.kmAlong != null && USABLE(c));
   let km = 0, soc = cap * car.socPct / 100, delay = 0; const stops = [];
   for (let i = 0; i < maxStops; i++) {
     if (soc - (routeKm - km) * cons >= reserveKWh) break;
@@ -321,4 +334,45 @@ export function parseToll(text, fx = {}) {
     if (c === 'EUR') eur += v; else if (fx[c] > 0) eur += v * fx[c]; else missing.push(c);
   }
   return { eur, missing, orig: text.trim() };
+}
+
+// ---------- Betriebsstatus & Belegung (2.3) ----------
+// Getrennt vom Preis. Quellen: NDW (OCPI-EVSE-Status, Momentaufnahme) und Open Charge Map (Community-Meldung, nie Belegung).
+// Ergebnis: kind = free | part | full | down | unk; betrieb/belegung = Texte mit eigenem Datenstand.
+export const LIVE_MAX_MIN = 90;      // Belegung nur, wenn die Momentaufnahme höchstens 90 min alt ist
+export const STATUS_MAX_MIN = 1440;  // Störungsmeldungen (NDW) höchstens 24 h
+const hhmm = d => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+export function stationStatus(st, cur = 'dc', now = new Date()) {
+  const s = st.status;
+  const unk = (betrieb = 'unbekannt – Quelle liefert keinen Betriebsstatus', extra = {}) => ({ kind: 'unk', betrieb, belegung: 'unbekannt', src: s?.src || null, ...extra });
+  if (!s) return unk();
+  if (s.src === 'ndw') {
+    const rows = cur === 'any' ? ['dc', 'ac'] : [cur];
+    let a = 0, c = 0, o = 0, u = 0;
+    for (const k of rows) if (s[k]) { a += s[k][0]; c += s[k][1]; o += s[k][2]; u += s[k][3]; }
+    const total = a + c + o + u;
+    const age = (now - new Date(s.at)) / 6e4;
+    const base = { src: 'NDW', at: s.at, ageMin: Math.round(age), total, free: a, busy: c, down: o, unknown: u };
+    if (!total || !(age >= -5)) return unk('unbekannt', base);
+    if (age > STATUS_MAX_MIN) return unk(`unbekannt – letzte Meldung (${hhmm(s.at)}) ist veraltet`, base);
+    const stand = `NDW, Stand ${hhmm(s.at)}`;
+    if (o === total) return { kind: 'down', ...base, betrieb: `außer Betrieb – alle ${total} kompatiblen Ladepunkte gestört (${stand})`, belegung: '–' };
+    const betrieb = o ? `teilweise gestört – ${o} von ${total} Ladepunkten außer Betrieb, ${total - o} funktionsfähig (${stand})` : u === total ? `unbekannt (${stand})` : `in Betrieb (${stand})`;
+    if (age > LIVE_MAX_MIN) return unk(betrieb, { ...base, belegung: `unbekannt – Momentaufnahme älter als ${LIVE_MAX_MIN} min` });
+    const known = a + c;
+    const occ = `${a} von ${total - o} funktionsfähigen Ladepunkten frei${u ? `, ${u} ohne Meldung` : ''} (Momentaufnahme vor ${Math.max(0, Math.round(age))} min)`;
+    const kind = !known ? 'unk' : a === 0 ? 'full' : c > 0 ? 'part' : 'free';
+    return { ...base, kind, live: true, partDown: o > 0, betrieb, belegung: kind === 'unk' ? 'unbekannt' : kind === 'full' ? `vollständig belegt – ${occ}` : kind === 'part' ? `teilweise belegt – ${occ}` : `frei – ${occ}` };
+  }
+  if (s.src === 'ocm') {
+    const days = s.at ? (now - new Date(s.at)) / 864e5 : Infinity;
+    const stand = s.at ? `Community-Meldung Open Charge Map vom ${new Date(s.at).toLocaleDateString('de-DE')}` : 'Community-Meldung Open Charge Map ohne Datum';
+    const base = { src: 'OCM', at: s.at || null, belegung: 'unbekannt (Open Charge Map meldet keine Live-Belegung)' };
+    if ((s.code === 100 && days <= 180) || (s.code === 30 && days <= 30)) return { kind: 'down', ...base, betrieb: `${s.code === 30 ? 'vorübergehend nicht verfügbar' : 'außer Betrieb'} – ${stand}, nicht live geprüft`, belegung: '–' };
+    if (s.code === 100 || s.code === 30) return { kind: 'unk', ...base, betrieb: `unbekannt – Störungsmeldung ist alt (${stand})` };
+    if (s.code === 75) return { kind: 'unk', ...base, partDown: true, betrieb: `teilweise in Betrieb laut ${stand}` };
+    if (s.code === 50) return { kind: 'unk', ...base, betrieb: `in Betrieb laut ${stand}` };
+    return { kind: 'unk', ...base, betrieb: 'unbekannt' };
+  }
+  return unk();
 }

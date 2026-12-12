@@ -1,11 +1,14 @@
 name: App + Daten bereitstellen
-# Baut die NL-Daten (NDW) täglich neu und veröffentlicht die App auf GitHub Pages.
+# Baut die NL-Daten (NDW, inkl. Ladepunkt-Status) neu und veröffentlicht die App auf GitHub Pages.
+# Täglich: kompletter Lauf inkl. Tesla-Fahrertarife. Stündlich: nur Preise+Status NL neu (Status-Aktualität),
+# Tesla-Daten werden dann unverändert vom veröffentlichten Stand übernommen. Kein Polling im Browser.
 # DE-Preise kommen stündlich direkt aus dem Ladekrone-Feed (Mobilithek/AFIR), AT/IT/HR/ES live aus Open Charge Map.
 on:
   push:
     branches: [main]
   schedule:
     - cron: "17 4 * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +30,13 @@ jobs:
         run: node --test tests/core.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
+      - name: Tesla-Fahrertarife übernehmen (stündlicher Statuslauf)
+        if: github.event.schedule == '47 * * * *'
+        run: |
+          LIVE=https://bunomito-cloud.github.io/chargecompare/data/tesla
+          curl -sf $LIVE/sites.json -o /tmp/s.json && curl -sf $LIVE/cache.json -o /tmp/c.json && mv /tmp/s.json /tmp/c.json app/data/tesla/ || echo "Live-Stand nicht abrufbar – mitgelieferter Stand bleibt"
       - name: Tesla-Fahrertarife aktualisieren (Kilowatt Index, inkrementell)
+        if: github.event.schedule != '47 * * * *'
         # Ausfallsicherung: schlägt der Abruf fehl, bleibt der zuletzt veröffentlichte bzw. mitgelieferte Stand erhalten
         run: |
           LIVE=https://bunomito-cloud.github.io/chargecompare/data/tesla

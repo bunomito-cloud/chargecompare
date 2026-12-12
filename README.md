@@ -10,7 +10,7 @@ oder sagt „kein Ladestopp nötig“.
 | Gebiet | Standorte | Preise | Aktualität |
 |---|---|---|---|
 | Deutschland | Mobilithek/AFIR (über das Open-Source-Projekt Ladekrone) | Ad-hoc-Preise der Betreiber inkl. Zeitfenster und Minutengebühren | stündlich |
-| Niederlande | NDW Open Data (OCPI) | Tarife der Betreiber | täglich (GitHub Action) |
+| Niederlande | NDW Open Data (OCPI) | Tarife der Betreiber, Betriebsstatus und Belegung je Ladepunkt | Tarife und Status stündlich (GitHub Action) |
 | Tesla Supercharger (Europa) | Kilowatt Index (öffentliche Stationsseiten, laut robots.txt erlaubt; Nennung + Link; **Umfang der Nutzungserlaubnis ungeklärt**, siehe `ABNAHME-2.2.md`) | **Tesla-Fahrertarif** je Stunde (Ortszeit) und Preis für Fremdfahrzeuge (nur Vergleich) | täglich, inkrementell (GitHub Action) |
 | AT/IT/HR/ES/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
 | Karte/Geocoding/Route | OpenStreetMap, Nominatim, OSRM | – | live |
@@ -61,3 +61,4 @@ Grundsatz: Preise sollen automatisch kommen. Manuelle Preisrecherche und Preisei
 4. **Nutzungsrechte der Tesla-Preisquelle (Kilowatt Index)** abschließend klären, siehe `ABNAHME-2.2.md`. Bei negativer Antwort den Workflow-Schritt entfernen und `app/data/tesla/` löschen.
 5. **OCM-Schlüssel bei Versionsupdates** beobachten. Er liegt in localStorage und hat das Update 2.1 → 2.2 im Test überstanden. iOS kann den Speicher von Web-Apps aber nach längerer Nichtnutzung löschen. Bei Verlust den Schlüssel neu eintragen.
 
+6. **Live-Belegung für Deutschland** über Mobilithek-Abonnements der dynamischen AFIR-Datenangebote (je Betreiber, kostenlos, aber mit Registrierung und Vertragsannahme durch den Nutzer). Erst nach Freigabe; Zugangsdaten nur als GitHub-Secret.

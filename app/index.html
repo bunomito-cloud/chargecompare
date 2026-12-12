@@ -60,7 +60,7 @@
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <div id="map" aria-label="Karte"></div>
 <label class="chk automap"><input type="checkbox" id="autoMap" checked> Karte folgt: beim Verschieben und Zoomen Stationen im Ausschnitt nachladen</label>
-<details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pmdot"></span>unbekannt <span class="pm pmrec">1 · Tipp</span> <u>Legende</u></summary>
+<details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pmdot"></span>unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
 <ul>
   <li><span class="pm pmrec">1 · 0,39</span><span>Empfehlung: Rang · Preis €/kWh</span></li>
   <li><span><span class="pm cheap">0,35</span> <span class="pm mid">0,49</span> <span class="pm dear">0,69</span></span><span>Preis €/kWh, Farbe = Drittel der aktuellen Preise <span id="lgTiers"></span></span></li>
@@ -68,9 +68,13 @@
   <li><span class="pmdot"></span><span>kein aktueller Preis (UNBEKANNT)</span></li>
   <li><span class="pm old">alt 0,49</span><span>veralteter Preis – nur mit Schalter, nie im Vergleich</span></li>
   <li><span><span class="pmc cheap"><b>5</b><br>ab 0,44</span> <span class="pmc unk"><b>3</b></span></span><span>mehrere Stationen; Rand = Stufe des günstigsten Preises, grau = ohne Preis</span></li>
+  <li><span><span class="sb free">✓</span> <span class="sb part"></span> <span class="sb full">●</span></span><span>Belegung (Momentaufnahme, NL): frei · teilweise belegt · vollständig belegt</span></li>
+  <li><span><span class="sb down">✕</span></span><span>außer Betrieb/gestört – nie empfohlen, nur mit Schalter sichtbar</span></li>
+  <li><span><span class="sb unk">?</span></span><span>Betriebsstatus/Belegung unbekannt (keine, veraltete oder ausgefallene Statusquelle – nicht „defekt“)</span></li>
   <li><span><span class="lgline"></span> <span class="lgcircle"></span></span><span>Route · Startpunkt mit Suchradius (Entfernungen gelten immer ab dem Startpunkt)</span></li>
 </ul>
-<label class="chk"><input type="checkbox" id="showOld"> veraltete Preise auf der Karte zeigen</label></details>
+<label class="chk"><input type="checkbox" id="showOld"> veraltete Preise auf der Karte zeigen</label>
+<label class="chk"><input type="checkbox" id="showDown"> gestörte Stationen (außer Betrieb) zeigen <span id="downCnt"></span></label></details>
 
 <section id="verdict" hidden></section>
 <section id="recs" aria-label="Empfehlungen"></section>
