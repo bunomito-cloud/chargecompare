@@ -1,6 +1,6 @@
 # Prüfprotokoll ChargeCompare 2.1
 
-Erzeugt 12.12.2026, 14:26:14 aus `tests/artifacts/acceptance21.json`.
+Erzeugt 12.12.2026, 14:35:42 aus `tests/artifacts/acceptance21.json`.
 Live-Daten, Chromium mit iPhone-13-Emulation, frisches Profil mit simuliertem Bestandsprofil (Version 2.0).
 
 **Ergebnis: alle Prüfungen bestanden.**
@@ -356,3 +356,14 @@ Konsole (gefiltert): keine Fehler
 6. **Gerätetest**: Den Safari-Test auf dem iPhone hat der Nutzer für 2.0 bestätigt. 2.1 ist in Chromium mit iPhone-Emulation geprüft.
 7. **Live-Abnahme**: Der erste Lauf gegen GitHub Pages brach beim Ausfalltest mit einem Zeitlimit ab, wohl wegen einer langsamen Drittquelle. Der Einzeltest und der vollständige zweite Lauf bestanden ohne Fehler (Ergebnisse oben).
 8. **Datenaktualisierung**: Täglich um 04:17 UTC über GitHub Actions. Tesla-Tarife werden nur bei geänderten Stationsseiten neu geladen. Schlägt der Abruf fehl, bleibt der vorherige veröffentlichte Stand.
+
+## Unlösbare Hindernisse je Anforderung (Feststellung)
+
+| Anforderung | Hindernis | Geprüfte Quellen/Wege | Verhalten der App |
+|---|---|---|---|
+| Zahlungsart je Säule bestätigt | Keine zulässige Quelle liefert sie je Säule. AFIR-DE enthält nur Ad-hoc-Preis und Betreiber, OCM-Angaben sind Freitext. | Mobilithek AFIR, NDW (NL), OCM, Kilowatt Index, Betreiberseiten (Rechercheworkflow) | Supercharger: Tesla-Konto BESTÄTIGT. AFIR-Ad-hoc: Karte/QR als HINWEIS. Recherche-Einträge übernehmen den belegten Zahlungsweg. |
+| Öffnungszeiten | AFIR-DE und OCM melden sie meist nicht, NDW teilweise | wie oben | gemeldet → angezeigt und geprüft, sonst „nicht gemeldet“ (nie als 24/7 angenommen) |
+| Maut automatisch | Es gibt keine offene, kostenlose Maut-Schnittstelle für DE/AT/IT | ASFINAG, Autostrade, Vignettenportale (nur Webseiten ohne API) | Eingabe je Strecke in Originalwährung, getrennt von den Ladekosten. Ohne Wechselkurs wird nichts umgerechnet. Live getestet: 31,30 € + 42,40 € = 73,70 €. |
+| Wechselkurse | In der Sandbox nicht erreichbar, in GitHub Actions verfügbar | frankfurter.dev (EZB) | Live-Daten vom 12.12.2026 enthalten 29 Kurse. Ohne Kurs: UNBEKANNT. |
+| Test auf echtem iPhone | Kein physisches Gerät in der Cloud-Umgebung | Chromium mit iPhone-13-Emulation, 22 + 8 Fälle live | Safari-Test für 2.0 vom Nutzer bestätigt. 2.1 ist dieselbe Seite und braucht keine neue Installation. |
+| Nicht-Tesla-Preise AT/IT | E-Control erfordert eine Registrierung durch den Nutzer, PUN hat keine API | E-Control (HTTP 401), PUN | UNBEKANNT bzw. Rechercheworkflow, keine unbelegten Preise |
