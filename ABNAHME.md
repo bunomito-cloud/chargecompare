@@ -1,6 +1,6 @@
 # Gesamtabnahme ChargeCompare 2.0 – Prüfprotokoll
 
-Erzeugt automatisch aus den Messdaten am 12.12.2026, 13:09:54 (Europe/Berlin).
+Erzeugt automatisch aus den Messdaten am 12.12.2026, 13:14:59 (Europe/Berlin).
 Umgebung: Chromium (Playwright) mit iPhone-13-Profil (390×844, Touch, DPR 3), Sprache de-DE, Zeitzone Europe/Berlin, **echte Live-Daten** (Nominatim, OSRM, OSM-Karte, Mobilithek-AFIR via Ladekrone, NDW, Open Charge Map). Keine Beispieldaten.
 Unit-Tests der Logik: **10 bestanden, 0 fehlgeschlagen** (`node --test tests/core.test.mjs`).
 
@@ -249,3 +249,6 @@ Die App ist live unter **https://bunomito-cloud.github.io/chargecompare/**. Sie 
 Gegen diese Live-URL liefen erneut die vollständige Abnahme (alle Orte, Strecken und das Zahlungsprofil, alle bestanden, Zahlen wie oben), der Rechercheworkflow mit Neustart (identische Ergebnisse) sowie die Prüfung des Service Workers (aktiv, keine Konsolenfehler).
 
 **Wichtig fürs iPhone:** Außerhalb von Deutschland und den Niederlanden braucht die App einen eigenen, kostenlosen Open-Charge-Map-Schlüssel (Einstellungen → Datenzugang, siehe IPHONE.md). Die Tests liefen mit einem Schlüssel, den die Testumgebung einsetzt. Er ist nicht im Code enthalten.
+
+### Geräteprüfung (12.12.2026)
+Der Nutzer hat bestätigt, dass der Link https://bunomito-cloud.github.io/chargecompare/ in Safari auf seinem iPhone funktioniert. Damit ist der offene Punkt „Safari auf echtem iPhone“ erledigt.

@@ -54,3 +54,6 @@ Die App ist live unter **https://bunomito-cloud.github.io/chargecompare/**. Sie 
 Gegen diese Live-URL liefen erneut die vollständige Abnahme (alle Orte, Strecken und das Zahlungsprofil, alle bestanden, Zahlen wie oben), der Rechercheworkflow mit Neustart (identische Ergebnisse) sowie die Prüfung des Service Workers (aktiv, keine Konsolenfehler).
 
 **Wichtig fürs iPhone:** Außerhalb von Deutschland und den Niederlanden braucht die App einen eigenen, kostenlosen Open-Charge-Map-Schlüssel (Einstellungen → Datenzugang, siehe IPHONE.md). Die Tests liefen mit einem Schlüssel, den die Testumgebung einsetzt. Er ist nicht im Code enthalten.
+
+### Geräteprüfung (12.12.2026)
+Der Nutzer hat bestätigt, dass der Link https://bunomito-cloud.github.io/chargecompare/ in Safari auf seinem iPhone funktioniert. Damit ist der offene Punkt „Safari auf echtem iPhone“ erledigt.
