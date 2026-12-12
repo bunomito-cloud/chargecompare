@@ -1,0 +1,61 @@
+{
+ "R": {
+  "I1 Fürth": [
+   "OK 154 Stationen, 5 Empfehlungen, Infrastruktur für alle Empfehlungen geladen",
+   "OK Karte zeigt Infrastruktur-Zeile: „Infrastruktur ≤ 500 m (OpenStreetMap) ☕🍽🛒“",
+   "OK alle Einträge ≤ 500 m (max 497 m)",
+   "OK Symbole in der Stationsliste: 140",
+   "FEHLER Quelle & Datenstand: undefined",
+   "OK Günstigste Option: Tesla, Inc. – 11 Einträge [s,c,r] · Öffnungszeiten bekannt 9, unbekannt 2 · s TEDi 67 m geschlossen · öffnet Mo 09:00 | s dm 105 m geschlossen · öffnet Mo 08:00 | c Der Beck 131 m geschlossen · öffnet Mo 07:00 | s Netto Marken-Discount 134 m geschlossen · öffnet Mo 07:00",
+   "OK Später günstiger: Tesla, Inc. – 7 Einträge [s,r,c] · Öffnungszeiten bekannt 5, unbekannt 2 · s Lidl 58 m geschlossen · öffnet Mo 07:00 | r Cosiana 72 m geschlossen · öffnet So 12:00 | c Der Beck 90 m geschlossen · öffnet So 07:30 | r Ricchi e Poveri 159 m geschlossen · öffnet So 17:00",
+   "OK Fremdanbieter ohne App/Registrierung: ALDI SE & Co. KG Adelsdorf – 25 Einträge [s,r,d,c,g] · Öffnungszeiten bekannt 15, unbekannt 8 · s Aldi Süd 3 m geschlossen · öffnet Mo 08:00 | r Casa Mendoza 114 m Öffnungszeiten: Mo-Fr 17:30-23:00,Sa \"nach Vereinbarung\",Sa[1] \"Paella\" | r China Restaurant Phönix 130 m geöffnet bis 22:30 | s NORMA 149 m geschlossen · öffnet Mo 08:00",
+   "OK Popup:  ≤ 500 m: Öffnungszeiten zur Ankunft ≈ Sa., 21:58 | 🛒 TEDi Sonderpostenmarkt | 67 m Luftlinie · ca. 90 m Fußweg (geschätzt) · geschlossen · öffnet Mo 09:00 | 🛒 dm Drogerie | 105 m Luftlinie · ca. 140 m Fußweg (geschätzt) · geschlossen · öffnet Mo 08:00 | ☕ D"
+  ],
+  "I2 Umkreis": [
+   "OK 100 m: Empfehlung 1 1 Einträge, max 96 m",
+   "OK 250 m: Empfehlung 1 5 Einträge, max 247 m",
+   "OK 1000 m: Empfehlung 1 19 Einträge, max 995 m",
+   "OK 500 m: Empfehlung 1 11 Einträge, max 497 m",
+   "OK keine erneute Stationsabfrage beim Umstellen (0 Anfragen)"
+  ],
+  "I3 Filter": [
+   "OK nur mit Toilette: 88 von 154 Stationen, alle Empfehlungen erfüllen es (4)",
+   "OK Hinweis: Filter „nur mit Toilette“ (≤ 500 m): 66 von 154 Stationen ausgeblendet. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
+   "OK nur mit Gastronomie: 149 von 154 Stationen, alle Empfehlungen erfüllen es (5)",
+   "OK Hinweis: Filter „nur mit Gastronomie“ (≤ 500 m): 5 von 154 Stationen ausgeblendet. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
+   "OK nur mit Einkauf: 134 von 154 Stationen, alle Empfehlungen erfüllen es (5)",
+   "OK Hinweis: Filter „nur mit Einkauf“ (≤ 500 m): 20 von 154 Stationen ausgeblendet. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.",
+   "OK Filter aus: wieder alle 154 Stationen",
+   "OK Umkreis gespeichert (500 m)"
+  ],
+  "I4 Komfort": [
+   "OK Komfortstopp Tesla, Inc.: „Im Umkreis von 500 m: Toilette 167 m · Autohof Tennenlohe 119 m (geöffnet). keine Mehrkosten – zugleich die günstigste Option.“",
+   "OK Mehrkosten 0.00 € (günstigste 17.29 €)"
+  ],
+  "I5 Karte": [
+   "OK eigene Kartenbewegungen: 0 Infrastrukturabrufe"
+  ],
+  "I6 Gerätespeicher": [
+   "OK nach Neustart: 0 Kachel-Downloads, 8 aus dem Gerätespeicher"
+  ],
+  "I7 Orte": [
+   "OK Nürnberg Hauptbahnhof: 5 Empfehlungen · Empfehlung 1 (Tesla, Inc.): 15 Einträge [c,s,t,d,r] · c Rösner 82 m geschlossen · öffnet Mo 08:00 | s Norma 100 m geschlossen · öffnet Mo 07:00",
+   "OK Bamberg: 3 Empfehlungen · Empfehlung 1 (ALDI SE & Co. KG Adelsdorf): 10 Einträge [s,c,r,d] · s Orlen Express 44 m durchgehend geöffnet | s Aldi Süd 56 m geschlossen · öffnet Mo 08:00",
+   "OK Schweinfurt: 3 Empfehlungen · Empfehlung 1 (Tesla, Inc.): 5 Einträge [r,t,s] · r Burger King 105 m geöffnet bis 06:00 | t (ohne Namen) 112 m Öffnungszeiten unbekannt",
+   "OK Innsbruck: 2 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla)): 14 Einträge [d,s,c,r] · d Supercharger Hall in Tirol, Austria 64 m  | s T & G 88 m geschlossen · öffnet Mo 07:30",
+   "OK Bozen: 1 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla)): 26 Einträge [c,s,r,t,g] · c Loacker 35 m Öffnungszeiten unbekannt | s Twenty Shopping Center 35 m Öffnungszeiten unbekannt",
+   "OK Venezia Mestre: 2 Empfehlungen · Empfehlung 1 (Tesla (including non-tesla)): 0 Einträge [] · ",
+   "OK 1012 AB Amsterdam: 5 Empfehlungen · Empfehlung 1 (Vattenfall InCharge): 8 Einträge [r,s,t] · r Sushi Daily 422 m Öffnungszeiten unbekannt | s Albert Heijn XL 422 m geschlossen · öffnet Mo 08:00",
+   "OK Madrid (nicht aufbereitet): 5 Empfehlungen, Infrastruktur als „keine Daten für dieses Gebiet“ gekennzeichnet"
+  ],
+  "I8 Route": [
+   "OK Nürnberg→München, nur mit Toilette: 207 von 375 Stationen, 3 Empfehlungen, alle mit Toilette · Strategischer Ladestopp / Alternative zu Stopp 1 (±60 km) / Ersatzlader für Stopp 1"
+  ],
+  "Konsole": [
+   "OK keine JS-Fehler (0)"
+  ]
+ },
+ "fails": [
+  "I1 Fürth: Quelle & Datenstand: undefined"
+ ]
+}
