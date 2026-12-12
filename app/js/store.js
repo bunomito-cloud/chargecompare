@@ -54,7 +54,7 @@ export function validateEntry(raw, origin) {
   if (!e.match && e.operator) e.match = e.operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   try { new RegExp(e.match || '.', 'i'); } catch { return err('match ist kein gültiges Muster'); }
   e.origin = origin; e.importedAt = localISO();
-  e.id = e.id || `${origin}-${(e.operator || e.stationId).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${e.country || 'x'}-${e.current || 'x'}-${e.kind || 'adhoc'}`;
+  e.id = e.id || `${origin}-${(e.operator || e.stationId).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${e.country || 'x'}-${e.current || 'x'}-${e.kind || 'adhoc'}-${e.minKw || 0}-${e.maxKw || 'max'}`;
   return { ok: true, entry: e };
 }
 
@@ -80,7 +80,13 @@ export function importResearch(text, origin = 'ai') {
   return { added, replaced, errors, total: list.length };
 }
 
-export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note, window }) {
+export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note, window, scope = 'station', current = 'dc' }) {
+  if (scope === 'operator' && st.op && st.cc) {
+    const op = { operator: st.op, match: st.op.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), country: st.cc, current, energy, currency, kind, payment, note, window: window || null, checked: localISO(), confidence: 'bestaetigt', source: { title: 'Selbst abgelesen, Betreibertarif (Säule/App)' } };
+    const v = validateEntry(op, 'user'); if (!v.ok) return v;
+    v.entry.id = `user-op-${st.op}-${st.cc}-${current}-${kind}`;
+    const list = loadResearch().filter(x => x.id !== v.entry.id); list.push(v.entry); saveResearch(list); return v;
+  }
   const e = { stationId: st.id, stationName: st.name || st.op, lat: st.lat, lon: st.lon, operator: st.op, energy, currency, kind, payment, note, window: window || null, checked: localISO(), confidence: 'bestaetigt', source: { title: kind === 'tesla' ? 'Tesla-App (selbst abgelesen)' : 'Selbst abgelesen (Säule/App)' } };
   const v = validateEntry(e, 'user');
   if (!v.ok) return v;

@@ -184,6 +184,8 @@ function finish(res) {
 
 function renderVerdict(res) {
   const v = $('#verdict'); v.hidden = false; v.className = '';
+  const bad = res.sources.filter(s => !s.ok);
+  if (!res.cands.length && bad.length) { v.className = 'warn'; v.innerHTML = `<b>Keine Stationen gefunden</b>${bad.map(s => esc(s.name) + ': ' + esc(s.info)).join(' · ')}${bad.some(s => /OCM-Schlüssel/.test(s.info)) ? ' – Außerhalb von Deutschland und den Niederlanden wird ein kostenloser Open-Charge-Map-Schlüssel benötigt (Einstellungen → Datenzugang).' : ''}`; return; }
   const t = res.trip;
   const pct = x => `${Math.round(x)} %`;
   if (res.mode === 'route') {
@@ -322,14 +324,14 @@ function openPrice(id) {
   $('#pTitle').textContent = `Preis erfassen: ${c.st.op || c.st.name}`;
   $('#pSub').textContent = `${c.st.addr} · gespeichert mit lokaler Uhrzeit, 30 Tage als BESTÄTIGT gültig.`;
   $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card';
-  $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR';
+  $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR';
   $('#dlgPrice').showModal();
 }
 $('#dlgPrice').addEventListener('close', () => {
   if ($('#dlgPrice').returnValue !== 'save' || !priceSt) return;
   const v = Number($('#pVal').value.replace(',', '.'));
   const from = $('#pFrom').value, to = $('#pTo').value;
-  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null });
+  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null, scope: $('#pScope').checked ? 'operator' : 'station', current: last?.cands.find(x => x.st.id === priceSt.id)?.cur || 'dc' });
   if (!r.ok) { say(r.error, true); return; }
   renderResearch(); rerun();
 });
