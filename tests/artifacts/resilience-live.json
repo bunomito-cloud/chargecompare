@@ -1,7 +1,7 @@
 {
  "R": [
-  "OK OSRM nicht erreichbar: 147 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise)] 147 Stationen · 142 mit aktuellem Preis · 5 Empfehlungen · berechnet 20:08",
-  "OK Ortssuche nicht erreichbar: verständliche Meldung „nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)“",
+  "OK OSRM nicht erreichbar: 147 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise)] 147 Stationen · 142 mit aktuellem Preis · 5 Empfehlungen · berechnet 22:35",
+  "FEHLER Ortssuche nicht erreichbar: verständliche Meldung „147 Stationen · 142 mit aktuellem Preis · 5 Empfehlungen · berechnet 22:35“",
   "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise)), 3 Stationen aus übrigen Quellen",
   "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (4; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise))",
   "OK Wien wieder normal: 14 Stationen, 4 Empfehlungen",
@@ -10,5 +10,7 @@
   "OK offline: Suche meldet Fehler statt alter Daten („Keine Internetverbindung“)",
   "OK keine Skript- oder CSP-Fehler (0) "
  ],
- "fails": []
+ "fails": [
+  "Ortssuche nicht erreichbar: verständliche Meldung „147 Stationen · 142 mit aktuellem Preis · 5 Empfehlungen · berechnet 22:35“"
+ ]
 }

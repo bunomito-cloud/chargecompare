@@ -338,6 +338,8 @@ function finish(res, { fromComfort = false } = {}) {
   if (!res._rerun && !res.viewport) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
   res._rerun = true;
   if (!fromComfort) enrichComfort(res);
+  // Nachgeladene Infrastruktur überschreibt nie eine Fehlermeldung einer späteren (fehlgeschlagenen) Suche
+  if (fromComfort && ($('#status').classList.contains('err') || $('#go').disabled)) return;
   if (reqActive() && res.cfHidden && cfBusy) return say(`Komfortfilter aktiv · Infrastruktur wird geladen …`);
   const priced = res.cands.filter(c => c.offer).length;
   if (res.viewport) return say(`${res.cands.length} Stationen im Kartenausschnitt · ${priced} mit aktuellem Preis · ${res.recs.length} Empfehlungen · berechnet ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} · Entfernungen ab ${res.origin.short}`);
