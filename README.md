@@ -1,4 +1,4 @@
-# ChargeCompare 2.3 – Ladeassistent fürs iPhone
+# ChargeCompare 2.4 – Ladeassistent fürs iPhone
 
 Schlanke Web-App (PWA, ohne Konto, ohne Server-Backend) für ein Tesla Model 3 SR (LFP).
 Sie liefert **3–5 begründete Ladeempfehlungen** statt einer Stationsliste: günstigste, bequemste, strategisch vor dem Ziel,
@@ -14,6 +14,7 @@ oder sagt „kein Ladestopp nötig“.
 | Tesla Supercharger (Europa) | Kilowatt Index (öffentliche Stationsseiten, laut robots.txt erlaubt; Nennung + Link; **Umfang der Nutzungserlaubnis ungeklärt**, siehe `ABNAHME-2.2.md`) | **Tesla-Fahrertarif** je Stunde (Ortszeit) und Preis für Fremdfahrzeuge (nur Vergleich) | täglich, inkrementell (GitHub Action) |
 | AT/IT/HR/ES/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
 | Karte/Geocoding/Route | OpenStreetMap, Nominatim, OSRM | – | live |
+| Infrastruktur am Ladeort (Toiletten, Cafés/Bäckereien, Restaurants/Imbisse, Einkauf, Grünflächen, Wetterschutz) | OpenStreetMap über Geofabrik-Länderauszüge DE/AT/IT/NL (ODbL), aufbereitet von `pipeline/build_poi.py` | – | wöchentlich (GitHub Action, Zwischenstand im Actions-Cache) |
 
 Qualitätsstufen: **BESTÄTIGT** (amtliche Betreibermeldung bzw. selbst abgelesen, ≤ 30 Tage), **HINWEIS** (Sekundärquelle,
 „bis zu“-Angabe, unklare MwSt oder dynamischer Supercharger-Preis; wird konservativ gerechnet), **VERALTET** und **UNBEKANNT**
@@ -25,9 +26,11 @@ Qualitätsstufen: **BESTÄTIGT** (amtliche Betreibermeldung bzw. selbst abgelese
 app/                 statische PWA (index.html, styles.css, js/, vendor/leaflet, data/)
   js/core.js         Logik: Zeitfenster, Status, Kosten, Energiemodell, Empfehlungen, Ladeplan
   js/data.js         Geocoding, Routing, Stationsquellen, Angebote/Zahlungswege je Station
+  js/poi.js          Infrastruktur: Kacheln laden/zwischenspeichern, Öffnungszeiten, Entfernungen, Komfortbewertung
   js/store.js        Speicherung (localStorage), Recherche-Prompt und validierter Import
   data/research/     mitgelieferte Recherche (altert automatisch)
 pipeline/build_nl.py NDW -> Kacheln (läuft in der GitHub Action)
+pipeline/build_poi.py Geofabrik-OSM -> Infrastruktur-Kacheln (wöchentlich in der GitHub Action)
 tests/               Unit-Tests, echte E2E-Abnahme (Playwright, iPhone-Profil), Protokollgenerator
 .github/workflows/   Veröffentlichung auf GitHub Pages + tägliche NL-Daten
 ```
@@ -67,6 +70,7 @@ Grundsatz: Preise sollen automatisch kommen. Manuelle Preisrecherche und Preisei
 
 - `SICHERHEIT.md`: Prüfergebnis, Konzept privates Entwicklungsrepository/öffentliche Bereitstellung, Sicherung und Wiederherstellung.
 - `OCM-SCHLUESSEL.md`: Speicherung des Schlüssels und Machbarkeit eines zentralen OCM-Zugangs.
-- `STATUS-2.4.md`: Mobilithek-Belegung (Freigabe ausstehend), vorbereitete Architektur.
+- `STATUS-2.4.md`: Mobilithek-Belegung (Freigabe ausstehend, weiterhin zurückgestellt), vorbereitete Architektur.
+- `ABNAHME-2.4.md`: Infrastruktur & Ladekomfort (Version 2.4), Machbarkeit, Tests, Einschränkungen.
 - `LICENSE` (alle Rechte vorbehalten) und `THIRD-PARTY-NOTICES.md` (Fremdlizenzen, Datenrechte).
 - Tests: `node --test tests/core.test.mjs`, E2E-Läufe `tests/acceptance*.mjs`, `tests/storage.mjs` (Speicherung), `tests/resilience.mjs` (Netz- und Quellenausfälle); gegen die Live-Seite mit `CC_URL=https://bunomito-cloud.github.io/chargecompare/`.

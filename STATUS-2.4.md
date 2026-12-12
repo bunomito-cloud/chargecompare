@@ -1,6 +1,6 @@
 # ChargeCompare 2.4 – Live-Ladeplatzbelegung: Zwischenstand
 
-Stand: 12.12.2026. Die App bleibt unverändert auf Version 2.3. Für 2.4 wurde kein Code geändert.
+Stand: 12.12.2026. Die Mobilithek-Anbindung ist weiterhin zurückgestellt; dafür wurde kein Code geändert. Hinweis: Die App-Version 2.4 enthält stattdessen die Infrastruktur-Erweiterung (siehe `ABNAHME-2.4.md`); die Belegung folgt in einer späteren Version.
 
 ## Ergebnis der Machbarkeitsprüfung
 

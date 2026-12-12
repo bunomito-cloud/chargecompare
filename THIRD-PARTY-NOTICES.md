@@ -24,3 +24,9 @@
 | Open Charge Map | OCM-eigene Daten CC BY-SA 4.0; andere Datenanbieter je eigene Lizenz; Live-Abfrage mit dem Schlüssel des Nutzers |
 | Kilowatt Index (Tesla-Fahrertarife) | **Nutzungsrecht ungeklärt** – Anfrage beim Betreiber offen. Bei negativer Antwort den Workflow-Schritt entfernen und `app/data/tesla/` löschen. |
 | Wechselkurse (frankfurter.dev, EZB-Referenzkurse) | frei nutzbar |
+
+## Infrastruktur rund um Ladestationen (ab 2.4)
+
+| Quelle | Lizenz / Bedingungen |
+|---|---|
+| OpenStreetMap über Geofabrik-Länderauszüge (download.geofabrik.de: Deutschland, Österreich, Italien, Niederlande) | © OpenStreetMap-Mitwirkende, **ODbL 1.0**. Die aufbereiteten Kacheln (`data/poi/`, nur in der Veröffentlichung, nicht im Repository) sind eine abgeleitete Datenbank und stehen ihrerseits unter ODbL, siehe `data/poi/LICENSE.txt`. Namensnennung in der App unter „Quellen & Datenstand“. Abruf wöchentlich, ein Download je Land, ohne Registrierung. Erzeugt von `pipeline/build_poi.py`; die App-Lizenz (`LICENSE`) gilt nicht für diese Daten. |
