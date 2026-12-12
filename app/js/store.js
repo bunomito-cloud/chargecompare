@@ -1,0 +1,117 @@
+// Persistenz (localStorage) + KI-Rechercheworkflow (Prompt erzeugen, Antwort validiert übernehmen)
+import { CAR_DEFAULTS } from './core.js';
+
+const K = { settings: 'cc2.settings', research: 'cc2.research', last: 'cc2.last', log: 'cc2.log' };
+const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+export const PROFILE_DEFAULTS = { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, apps: true, rfid: false };
+export const HISTORIC = [
+  { id: 'hist-fuerth-sc', label: 'Supercharger Fürth (Tesla-Fahrertarif)', energy: 0.29, currency: 'EUR', note: 'Historischer Vergleichswert aus dem Profil – kein aktuelles Angebot.' },
+  { id: 'hist-ladeverbund-ac', label: 'Ladeverbund (AC)', energy: 0.42, currency: 'EUR', note: 'Historischer Vergleichswert aus dem Profil – kein aktuelles Angebot.' },
+];
+
+export function loadSettings() {
+  const s = read(K.settings, {});
+  return { car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5 };
+}
+export const saveSettings = s => write(K.settings, s);
+
+export const loadResearch = () => read(K.research, []);
+export const saveResearch = list => write(K.research, list);
+export const loadLast = () => read(K.last, null);
+export const saveLast = v => write(K.last, v);
+
+// Lokale Zeit mit Offset, z. B. 2026-12-12T14:05:00+01:00
+export function localISO(d = new Date()) {
+  const off = -d.getTimezoneOffset(), sg = off >= 0 ? '+' : '-', p = n => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${sg}${p(off / 60)}:${p(off % 60)}`;
+}
+
+const METHODS = ['card', 'applepay', 'girocard', 'qr', 'app', 'rfid', 'contract', 'tesla'];
+const CURRENCIES = /^[A-Z]{3}$/;
+
+// Validiert einen Recherche-Eintrag. Liefert {ok, entry|error}
+export function validateEntry(raw, origin) {
+  const e = { ...raw };
+  const err = m => ({ ok: false, error: `${e.operator || e.stationName || 'Eintrag'}: ${m}` });
+  if (!e.operator && !e.stationId) return err('operator oder stationId fehlt');
+  if (typeof e.energy !== 'number' || !(e.energy >= 0 && e.energy < 5)) return err('energy (Preis je kWh) fehlt oder unplausibel');
+  e.currency = (e.currency || 'EUR').toUpperCase();
+  if (!CURRENCIES.test(e.currency)) return err('currency ungültig');
+  if (!e.source || !e.source.url || !/^https?:\/\//.test(e.source.url)) { if (origin !== 'user') return err('source.url fehlt – ohne Quelle keine Übernahme'); }
+  if (e.country && e.country !== '*' && !/^[A-Z]{2}$/.test(e.country)) return err('country muss ISO-2 sein');
+  if (!e.stationId && (!e.country || e.country === '*')) return err('Betreibertarif braucht ein Land (Geltungsbereich)');
+  if (e.payment && (!Array.isArray(e.payment) || e.payment.some(m => !METHODS.includes(m)))) return err(`payment nur aus ${METHODS.join(', ')}`);
+  if (e.kind && !['adhoc', 'tesla', 'contract'].includes(e.kind)) return err('kind muss adhoc, tesla oder contract sein');
+  if (e.current && !['dc', 'ac', '*'].includes(e.current)) return err('current muss dc, ac oder * sein');
+  if (e.minute && typeof e.minute.v !== 'number') return err('minute.v fehlt');
+  const checked = e.checked ? new Date(e.checked) : null;
+  if (!checked || isNaN(checked)) return err('checked (Prüfdatum ISO) fehlt');
+  if (checked > new Date(Date.now() + 864e5)) return err('checked liegt in der Zukunft');
+  e.confidence = e.confidence === 'bestaetigt' ? 'bestaetigt' : 'hinweis';
+  if (e.upTo) e.confidence = 'hinweis';
+  if (!e.match && e.operator) e.match = e.operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  try { new RegExp(e.match || '.', 'i'); } catch { return err('match ist kein gültiges Muster'); }
+  e.origin = origin; e.importedAt = localISO();
+  e.id = e.id || `${origin}-${(e.operator || e.stationId).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${e.country || 'x'}-${e.current || 'x'}-${e.kind || 'adhoc'}`;
+  return { ok: true, entry: e };
+}
+
+// Text (z. B. KI-Antwort mit Fließtext) -> JSON-Array herauslösen
+export function extractJSON(text) {
+  const t = String(text || '').trim();
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = fence ? fence[1] : t.slice(Math.min(...['[', '{'].map(c => t.indexOf(c)).filter(i => i >= 0)));
+  const j = JSON.parse(body);
+  return Array.isArray(j) ? j : (j.tariffs || j.entries || [j]);
+}
+
+export function importResearch(text, origin = 'ai') {
+  let arr; try { arr = extractJSON(text); } catch (e) { return { added: 0, errors: [`Kein gültiges JSON: ${e.message}`] }; }
+  const list = loadResearch(); const errors = []; let added = 0, replaced = 0;
+  for (const raw of arr) {
+    const v = validateEntry(raw, origin);
+    if (!v.ok) { errors.push(v.error); continue; }
+    const i = list.findIndex(x => x.id === v.entry.id);
+    if (i >= 0) { list[i] = v.entry; replaced++; } else { list.push(v.entry); added++; }
+  }
+  saveResearch(list);
+  return { added, replaced, errors, total: list.length };
+}
+
+export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note, window }) {
+  const e = { stationId: st.id, stationName: st.name || st.op, lat: st.lat, lon: st.lon, operator: st.op, energy, currency, kind, payment, note, window: window || null, checked: localISO(), confidence: 'bestaetigt', source: { title: kind === 'tesla' ? 'Tesla-App (selbst abgelesen)' : 'Selbst abgelesen (Säule/App)' } };
+  const v = validateEntry(e, 'user');
+  if (!v.ok) return v;
+  v.entry.id = `user-${st.id}-${kind}${window ? '-' + window.from : ''}`;
+  const list = loadResearch().filter(x => x.id !== v.entry.id); list.push(v.entry); saveResearch(list);
+  return v;
+}
+
+export function removeResearch(id) { saveResearch(loadResearch().filter(x => x.id !== id)); }
+
+// Prompt für eine externe KI (Claude, ChatGPT …) mit Websuche
+export function researchPrompt({ place, operators, date }) {
+  const ops = operators.map(o => `- ${o.op} (${o.cc || 'Land?'}, ${o.cur.toUpperCase()}, bis ${o.kw} kW, z. B. ${o.addr})`).join('\n');
+  return `Recherchiere mit Websuche die AKTUELLEN Ladepreise (Stand ${date}) für diese Ladestationsbetreiber im Raum ${place}:
+${ops}
+
+Regeln:
+1. Nur Preise mit Quelle (URL). Bevorzugt offizielle Betreiberseite oder amtliche Plattform (AFIR, E-Control, PUN). Keine Schätzungen.
+2. Gesucht ist der Ad-hoc-Preis OHNE Vertrag/Registrierung (Karte/QR). App-/Abotarife nur zusätzlich mit kind "contract".
+3. Geltungsbereich eindeutig: gilt der Preis landesweit für alle Säulen des Betreibers (dann country setzen) oder nur für einen Standort? Unklar => weglassen.
+4. "bis zu"-Angaben mit "upTo": true kennzeichnen. Nur offizielle, eindeutige Angaben mit "confidence": "bestaetigt", sonst "hinweis".
+5. Zahlungsweg angeben (payment aus: card, applepay, girocard, qr, app, rfid, contract, tesla).
+6. Originalwährung beibehalten (currency).
+
+Antworte NUR mit einem JSON-Array in diesem Format:
+[{"operator":"IONITY","match":"ionity","country":"AT","current":"dc","minKw":50,"kind":"adhoc","energy":0.75,"currency":"EUR","minute":null,"session":0,"upTo":false,"payment":["card","applepay","qr"],"paymentText":"Kartenterminal/kontaktlos","source":{"title":"IONITY Preise","url":"https://..."},"sourceDate":"2026-07-01","checked":"${date}","confidence":"bestaetigt","note":""}]`;
+}
+
+export function exportAll() { return JSON.stringify({ app: 'ChargeCompare 2.0', exported: localISO(), settings: read(K.settings, {}), research: loadResearch() }, null, 1); }
+export function importAll(text) {
+  const j = JSON.parse(text);
+  if (j.app !== 'ChargeCompare 2.0') throw new Error('Keine ChargeCompare-Sicherung');
+  write(K.settings, j.settings || {}); saveResearch(j.research || []);
+}

@@ -1,0 +1,265 @@
+// ChargeCompare 2.0 – reine Logik (ohne DOM), in Node und Browser nutzbar.
+// Preise, Zeitfenster, Datenqualität, Kosten, Energiemodell, Empfehlungen.
+
+export const STATUS = { OK: 'BESTÄTIGT', HINT: 'HINWEIS', OLD: 'VERALTET', UNK: 'UNBEKANNT' };
+const DAY = 864e5;
+
+// ---------- Geometrie ----------
+export function haversine(a, b) {
+  const R = 6371.0088, r = Math.PI / 180;
+  const dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function tilesForBox(s, w, n, e, deg = 0.25) {
+  const out = [];
+  for (let y = Math.floor(s / deg); y <= Math.floor(n / deg); y++)
+    for (let x = Math.floor(w / deg); x <= Math.floor(e / deg); x++) out.push(`${y}_${x}`);
+  return out;
+}
+
+export function tilesForRadius(lat, lon, km, deg = 0.25) {
+  const dLa = km / 111.2, dLo = km / (111.2 * Math.cos(lat * Math.PI / 180));
+  return tilesForBox(lat - dLa, lon - dLo, lat + dLa, lon + dLo, deg);
+}
+
+// Route (Array von [lon,lat]) -> kumulierte km, ausgedünnte Punkte
+export function routeProfile(coords) {
+  const pts = []; let km = 0, prev = null;
+  for (const [lon, lat] of coords) {
+    const p = { lat, lon };
+    if (prev) km += haversine(prev, p);
+    if (!prev || km - pts[pts.length - 1].km > 0.5) pts.push({ lat, lon, km });
+    prev = p;
+  }
+  const last = coords[coords.length - 1];
+  if (pts.length && pts[pts.length - 1].km < km) pts.push({ lat: last[1], lon: last[0], km });
+  return { pts, km };
+}
+
+export function tilesForRoute(profile, km, deg = 0.25) {
+  const set = new Set();
+  for (let i = 0; i < profile.pts.length; i += 2) {
+    const p = profile.pts[i];
+    for (const t of tilesForRadius(p.lat, p.lon, km, deg)) set.add(t);
+  }
+  return [...set];
+}
+
+// Nächster Routenpunkt (Luftlinie) -> {km entlang der Route, Abstand}
+export function nearestOnRoute(profile, p) {
+  let best = null;
+  for (const q of profile.pts) {
+    const d = haversine(q, p);
+    if (!best || d < best.d) best = { d, km: q.km, lat: q.lat, lon: q.lon };
+  }
+  return best;
+}
+
+// ---------- Zeit (Ortszeit Mitteleuropa) ----------
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+export function localParts(date) {
+  const p = Object.fromEntries(fmt.formatToParts(date).map(x => [x.type, x.value]));
+  return { wd: WD[p.weekday], hm: `${p.hour}:${p.minute}`, ymd: `${p.year}-${p.month}-${p.day}`, month: +p.month };
+}
+
+function inClock(hm, s, e) {
+  if (e === '24:00') e = '23:59:59';
+  if (s === e) return true;
+  return s < e ? (hm >= s && hm < e) : (hm >= s || hm < e);
+}
+
+function periodMatches(per, date, lp) {
+  if (per.a) {
+    if (per.a[0] && date < new Date(per.a[0])) return false;
+    if (per.a[1] && date >= new Date(per.a[1])) return false;
+  }
+  if (per.sp && !per.d) return false;              // nur Sondertage: nicht bestimmbar -> trifft nicht zu
+  if (per.d && !per.d.includes(lp.wd)) return false;
+  if (per.m && !per.m.includes(lp.month)) return false;
+  if (per.t && !per.t.some(([s, e]) => inClock(lp.hm, s, e))) return false;
+  return true;
+}
+
+export function validAt(w, date, lp = localParts(date)) {
+  if (!w) return true;
+  if (w.s && date < new Date(w.s)) return false;
+  if (w.e && date > new Date(w.e)) return false;
+  if (w.in && w.in.length && !w.in.some(p => periodMatches(p, date, lp))) return false;
+  if (w.ex && w.ex.some(p => periodMatches(p, date, lp))) return false;
+  return true;
+}
+
+// Tarif (Kachelschema) zum Zeitpunkt auswerten. Konservativ: bei Überlappung der höhere kWh-Preis.
+export function evalRate(rate, date) {
+  const lp = localParts(date);
+  if (!validAt(rate.w, date, lp)) return null;
+  const act = (rate.p || []).filter(c => validAt(c.w, date, lp));
+  let kwh = act.filter(c => c.t === 'kwh' && !c.f);
+  if (!kwh.length) kwh = act.filter(c => c.t === 'kwh');
+  const free = act.some(c => c.t === 'free');
+  let energy;
+  if (kwh.length) {
+    const restricted = kwh.filter(c => c.w && (c.w.in || c.w.ex));
+    energy = Math.max(...(restricted.length ? restricted : kwh).map(c => c.v));
+  } else if (free) energy = 0; else return null;
+  const out = { energy, session: 0, minute: null, idle: null };
+  const mins = act.filter(c => c.t === 'min');
+  if (mins.length) { const m = mins.reduce((a, b) => ((a.f || 0) <= (b.f || 0) ? a : b)); out.minute = { v: m.v, from: m.f || 0, cap: m.cap ?? null }; }
+  const idle = act.filter(c => c.t === 'idle');
+  if (idle.length) out.idle = { v: idle[0].v, from: idle[0].f || 0 };
+  out.session = act.filter(c => c.t === 'base' || c.t === 'flat').reduce((s, c) => s + c.v, 0);
+  return out;
+}
+
+// Wann ändert sich der Preis als Nächstes (15-min-Raster, 24 h)? -> {at, energy} | null
+export function nextChange(rate, date) {
+  const now = evalRate(rate, date);
+  for (let m = 15; m <= 24 * 60; m += 15) {
+    const t = new Date(date.getTime() + m * 6e4);
+    const p = evalRate(rate, t);
+    if ((p?.energy ?? null) !== (now?.energy ?? null)) return { at: t, energy: p?.energy ?? null };
+  }
+  return null;
+}
+
+// Günstigster Preis in den nächsten 24 h
+export function cheapestAhead(rate, date) {
+  let best = null;
+  for (let m = 0; m <= 24 * 60; m += 15) {
+    const t = new Date(date.getTime() + m * 6e4);
+    const p = evalRate(rate, t);
+    if (p && (!best || p.energy < best.energy - 1e-9)) best = { at: t, energy: p.energy };
+  }
+  return best;
+}
+
+// ---------- Datenqualität ----------
+// AFIR/NDW-Maschinendaten: Feed-Alter (generated) und Alter der Tarifmeldung (u)
+export function machineStatus({ generated, updated, now, vq }) {
+  const feedAge = generated ? (now - new Date(generated)) / DAY : Infinity;
+  if (feedAge > 7) return { status: STATUS.OLD, why: `Datenfeed ${Math.round(feedAge)} Tage alt` };
+  const age = updated ? (now - new Date(updated)) / DAY : null;
+  if (age !== null && age > 365) return { status: STATUS.OLD, why: `Tarifmeldung ${Math.round(age)} Tage alt` };
+  if (vq === 'unklar') return { status: STATUS.HINT, why: 'MwSt-Angabe der Quelle uneindeutig – gerechnet mit Obergrenze' };
+  if (age !== null && age > 90) return { status: STATUS.HINT, why: `Tarif seit ${Math.round(age)} Tagen unverändert gemeldet` };
+  if (feedAge > 2) return { status: STATUS.HINT, why: `Datenfeed ${Math.round(feedAge)} Tage alt` };
+  return { status: STATUS.OK, why: 'Offizielle AFIR-/OCPI-Meldung des Betreibers' };
+}
+
+// Recherche-/Nutzerpreise: geprüft am (checked), Gültigkeit (validUntil), Vertrauensstufe
+export function researchStatus(entry, now) {
+  if (entry.historic) return { status: STATUS.OLD, why: 'Historischer Vergleichswert' };
+  if (entry.validUntil && now > new Date(entry.validUntil)) return { status: STATUS.OLD, why: 'Gültigkeit abgelaufen' };
+  const age = (now - new Date(entry.checked)) / DAY;
+  const maxAge = entry.maxAgeDays || 30;
+  if (!(age <= maxAge)) return { status: STATUS.OLD, why: `Geprüft vor ${Math.round(age)} Tagen (> ${maxAge})` };
+  if (entry.confidence === 'bestaetigt') return { status: STATUS.OK, why: entry.origin === 'user' ? 'Selbst abgelesen' : 'Offizielle Betreiberangabe' };
+  return { status: STATUS.HINT, why: entry.upTo ? 'Nur „bis zu“-Angabe – als Obergrenze gerechnet' : 'Sekundärquelle / nicht amtlich bestätigt' };
+}
+
+export const RANKABLE = s => s === STATUS.OK || s === STATUS.HINT;
+
+// ---------- Preis aus Freitext (OCM UsageCost) ----------
+export function parseFreeText(text) {
+  if (!text) return null;
+  const t = String(text).replace(/\s+/g, ' ');
+  if (/\b(HRK|kn)\b/i.test(t)) return { currency: 'HRK', energy: null, obsolete: true };
+  const m = t.match(/(?:€|EUR)\s*(\d+(?:[.,]\d+)?)\s*(?:\/|per|pro)\s*kWh|(\d+(?:[.,]\d+)?)\s*(?:€|EUR|euro)\s*(?:\/|per|pro)\s*kWh/i);
+  if (m) return { currency: 'EUR', energy: parseFloat((m[1] || m[2]).replace(',', '.')) };
+  const ct = t.match(/(\d+(?:[.,]\d+)?)\s*ct\s*\/?\s*kWh/i);
+  if (ct) return { currency: 'EUR', energy: parseFloat(ct[1].replace(',', '.')) / 100 };
+  return null;
+}
+
+// ---------- Kosten ----------
+export const CAR_DEFAULTS = {
+  name: 'Tesla Model 3 SR (LFP, 05/2021)', capacityKWh: 57.5, dcMaxKw: 170, acMaxKw: 11,
+  consumption: 16, socPct: null, reservePct: 15, tempC: null, energyKWh: 40,
+  lossPct: 0, precondKWh: 1.5, minKw: 50, current: 'dc', radiusKm: 15,
+};
+
+// mittlere Ladeleistung (Schätzung): DC-Ladekurve ~65 % der Spitzenleistung im Mittel
+export function avgPower(stationKw, current, car) {
+  if (current === 'ac') return Math.min(stationKw || 11, car.acMaxKw);
+  return Math.max(10, Math.min(stationKw || 50, car.dcMaxKw) * 0.65);
+}
+
+// Temperaturfaktor auf Verbrauch (Szenario-Annahme: +1 % je °C unter 15 °C, max +30 %)
+export function tempFactor(tempC) {
+  if (tempC === null || tempC === undefined || tempC === '') return 1;
+  return 1 + Math.min(0.3, Math.max(0, 15 - tempC) * 0.01);
+}
+
+// Kosten für gleiche nutzbare Energie E. detourKm = Mehrweg (hin+zurück), gilt als zusätzlich zu ladende Energie.
+export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false }) {
+  const cons = car.consumption * tempFactor(car.tempC) / 100;
+  const detourKWh = detourKm * cons;
+  const preKWh = precond ? (car.precondKWh || 0) : 0;
+  const lossF = 1 / (1 - (car.lossPct || 0) / 100);
+  const bought = (energyKWh + detourKWh + preKWh) * lossF;
+  const p = price.energyHi ?? price.energy;              // konservativ: Obergrenze
+  const minutes = bought / avgPower(kw, current, car) * 60;
+  let timeFee = 0;
+  if (price.minute) {
+    timeFee = Math.max(0, minutes - (price.minute.from || 0)) * price.minute.v;
+    if (price.minute.cap != null) timeFee = Math.min(timeFee, price.minute.cap);
+  }
+  const energyCost = bought * p;
+  const total = energyCost + (price.session || 0) + timeFee;
+  return { total, energyCost, session: price.session || 0, timeFee, bought, detourKWh, preKWh, lossKWh: bought - (energyKWh + detourKWh + preKWh), minutes, perKWh: total / energyKWh };
+}
+
+// ---------- Energiemodell Route ----------
+export function tripModel(car, routeKm) {
+  if (car.socPct === null || car.socPct === undefined || car.socPct === '') return null;
+  const cons = car.consumption * tempFactor(car.tempC) / 100;
+  const startKWh = car.capacityKWh * car.socPct / 100;
+  const needKWh = routeKm * cons;
+  const arriveKWh = startKWh - needKWh;
+  const reserveKWh = car.capacityKWh * car.reservePct / 100;
+  return { cons, startKWh, needKWh, arrivePct: arriveKWh / car.capacityKWh * 100, reserveKWh, chargeNeeded: Math.max(0, reserveKWh - arriveKWh), noStop: arriveKWh >= reserveKWh };
+}
+
+// SOC bei Ankunft an Station (km entlang der Route + halber Mehrweg)
+export function socAtKm(car, km) {
+  const cons = car.consumption * tempFactor(car.tempC) / 100;
+  return (car.capacityKWh * car.socPct / 100 - km * cons) / car.capacityKWh * 100;
+}
+
+// ---------- Empfehlungen ----------
+// cands: [{st, offer, cost, detourKm, kmAlong, socArrive, reachable}]
+export function recommend(cands, { mode, routeKm, car }) {
+  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && c.reachable !== false && c.payOk !== false);
+  const recs = [], used = new Set();
+  const take = (key, label, c, why) => { if (c && !used.has(c.st.id)) { used.add(c.st.id); recs.push({ key, label, c, why }); } };
+  const byCost = [...ranked].sort((a, b) => a.cost.total - b.cost.total);
+  const cheapest = byCost[0];
+  take('cheap', 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren.`);
+
+  // Bequem/schnell: minimale Zeit (Laden + Umweg), max. 15 % teurer als günstigste
+  const timeOf = c => c.cost.minutes + (c.detourKm || 0) / 60 * 60 / 1.2; // Umweg mit ~72 km/h
+  const comfy = [...ranked].filter(c => !cheapest || c.cost.total <= cheapest.cost.total * 1.15 + 2).sort((a, b) => timeOf(a) - timeOf(b)).find(c => !used.has(c.st.id));
+  take('fast', 'Bequemste Option', comfy, comfy && `Kürzeste Standzeit inkl. Umweg (≈ ${Math.round(timeOf(comfy))} min), höchstens 15 % teurer als die günstigste.`);
+
+  if (mode === 'route' && routeKm) {
+    const late = ranked.filter(c => c.kmAlong >= routeKm * 0.6 && c.kmAlong <= routeKm - 5).sort((a, b) => a.cost.total - b.cost.total).find(c => !used.has(c.st.id));
+    take('strategic', 'Strategischer Stopp vor dem Ziel', late, late && `Bei km ${Math.round(late.kmAlong)} von ${Math.round(routeKm)}: möglichst spät laden, Ankunft mit Reserve, günstigster Lader im letzten Routenabschnitt.`);
+  } else {
+    const later = ranked.filter(c => c.ahead && c.ahead.energy < c.offer.energy - 0.03).sort((a, b) => a.ahead.energy - b.ahead.energy).find(c => !used.has(c.st.id));
+    take('later', 'Später günstiger', later, later && `Ab ${later.ahead.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} ${later.ahead.energy.toFixed(2).replace('.', ',')} €/kWh statt ${later.offer.energy.toFixed(2).replace('.', ',')} €/kWh.`);
+  }
+
+  const noApp = byCost.filter(c => c.offer.kind === 'adhoc' && !/tesla/i.test(c.st.op || '')).find(c => !used.has(c.st.id));
+  take('noapp', 'Fremdanbieter ohne App/Registrierung', noApp, noApp && 'Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig.');
+
+  const main = recs[0]?.c;
+  if (main) {
+    const backup = byCost.filter(c => !used.has(c.st.id) && (c.st.op || '') !== (main.st.op || '') && c.st.maxKw >= (car.current === 'dc' ? car.minKw : 0))
+      .sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
+    take('backup', 'Ersatzlader', backup, backup && `Anderer Betreiber, ${haversine(backup.st, main.st).toFixed(1).replace('.', ',')} km von der Hauptempfehlung – falls dort belegt/defekt.`);
+  }
+  return recs.slice(0, 5);
+}

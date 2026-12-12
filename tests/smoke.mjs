@@ -1,0 +1,11 @@
+import { launch, open, searchPlace, summary, OUT } from './e2e-lib.mjs';
+const { ctx, page, log } = await launch('/tmp/claude-0/s/469257935097/scratchpad/prof-smoke');
+await open(page);
+await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('cc2.settings')||'{}'); s.ocmKey='proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(s)); });
+await open(page);
+await searchPlace(page, process.argv[2] || 'Bamberg');
+console.log(await page.textContent('#status'));
+console.log(JSON.stringify(await summary(page), null, 1).slice(0, 4000));
+await page.screenshot({ path: OUT + 'smoke.png', fullPage: false });
+console.log(log.slice(0, 15).join('\n'));
+await ctx.close();
