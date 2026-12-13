@@ -5,6 +5,8 @@
 import { haversine, tilesForRadius } from './core.js';
 
 export const DEG = 0.1;
+// Höchstes unterstütztes Infrastruktur-Datenformat (meta.schema); geprüft von pipeline/check_poi.py vor Übernahme/Veröffentlichung
+export const POI_SCHEMA_MAX = 3;
 export const RADII = [100, 250, 500, 1000];
 export const WALK_FACTOR = 1.3; // Fußweg ≈ Luftlinie × 1,3 (Schätzung, keine Fußgänger-Route)
 export const CATS = {

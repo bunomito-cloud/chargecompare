@@ -205,3 +205,59 @@ export function crossCheck(st, points) {
   if (osm?.how === 'op' && osm.x.a && /private|customers|no/.test(osm.x.a)) rows.push(['Zugang (OSM)', osm.x.a === 'customers' ? 'nur für Kunden' : osm.x.a, 'warn']);
   return rows;
 }
+
+// ---------- 2.7: Ergänzung aus OpenStreetMap ----------
+// Eindeutig identifizierte OSM-Ladestationen (Betreiber oder Marke bekannt, öffentlich), die in keiner Primärquelle
+// (AFIR, NDW, OCM, Tesla) vorkommen, werden als eigene, auswählbare Station aufgenommen – gekennzeichnet als
+// Erfassungslücke der Primärquellen. Preis, Zahlung und (sofern nicht in OSM) Leistung bleiben „unbekannt“.
+// Abgedeckt gilt ein OSM-Objekt, wenn eine Primärstation ≤ 60 m entfernt ist oder derselbe Betreiber ≤ 200 m.
+const SUP_CLOSED = new Set(['private', 'no', 'delivery', 'agricultural', 'forestry']);
+export function osmSupplements(stations, csTiles, tiles) {
+  const grid = new Map(), gk = (la, lo) => `${Math.floor(la * 100)}_${Math.floor(lo * 100)}`;
+  for (const s of stations) { const k = gk(s.lat, s.lon); (grid.get(k) || grid.set(k, []).get(k)).push(s); }
+  const covered = c => {
+    const ct = new Set([...opTokens(c.op), ...opTokens(c.x.b)]);
+    const y = Math.floor(c.lat * 100), x = Math.floor(c.lon * 100);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get(`${y + a}_${x + b}`) || []) {
+      const d = haversine(s, c) * 1000;
+      if (d <= 60) return true;
+      if (d <= 200 && ct.size && (meet(ct, opTokens(s.op)) || meet(ct, opTokens(s.name)))) return true;
+    }
+    return false;
+  };
+  const free = [];
+  for (const t of tiles) for (const r of tileParts(csTiles.get(t)).c) {
+    const c = csObj(r);
+    if (!(c.op || c.x.b) || SUP_CLOSED.has(c.x.a) || covered(c)) continue;
+    free.push(c);
+  }
+  // mehrere OSM-Ladesäulen desselben Betreibers/derselben Marke ≤ 60 m = ein Standort
+  const out = [], used = new Set();
+  for (let i = 0; i < free.length; i++) {
+    if (used.has(i)) continue;
+    const a = free[i], key = (a.op || a.x.b).toLowerCase(), grp = [a]; used.add(i);
+    for (let j = i + 1; j < free.length; j++) if (!used.has(j) && (free[j].op || free[j].x.b).toLowerCase() === key && haversine(a, free[j]) * 1000 <= 60) { grp.push(free[j]); used.add(j); }
+    out.push(supStation(grp));
+  }
+  return out;
+}
+function supStation(grp) {
+  const lat = grp.reduce((s, c) => s + c.lat, 0) / grp.length, lon = grp.reduce((s, c) => s + c.lon, 0) / grp.length;
+  const op = grp.find(c => c.op)?.op || '', brand = grp.find(c => c.x.b)?.x.b || '';
+  const caps = grp.map(c => c.cap), cap = caps.every(c => c != null && c >= 1 && c <= CAP_MAX) ? caps.reduce((s, c) => s + c, 0) : null;
+  const dc = grp.some(c => c.x.dc), kw = Math.max(0, ...grp.map(c => c.x.kw || 0)) || null, akw = Math.max(0, ...grp.map(c => c.x.akw || 0)) || null;
+  const sockets = grp.some(c => c.x.s);
+  const groups = dc ? [{ n: cap, cur: 'dc', kw, conn: ['ccs'], r: [] }] : sockets ? [{ n: cap, cur: 'ac', kw: akw, conn: ['type2'], r: [] }] : [{ n: cap, cur: 'unk', kw: null, conn: [], r: [] }];
+  const site = grp.map(c => c.site).find(n => n && !isGenericSite(n)) || '', name = grp.map(c => c.name).find(n => n && !isGenericSite(n)) || '';
+  const x = grp[0].x;
+  return {
+    id: `osm:${lat.toFixed(5)}_${lon.toFixed(5)}`, src: 'osm', supplement: true, op: op || brand, brand, name: name || op || brand, addr: '',
+    lat, lon, cc: '', groups, nconn: null, npoints: cap, rates: [], extra: [], oh: x.oh || null, nObj: grp.length,
+    access: x.a ? `Zugang laut OSM: ${x.a}` : 'Zugang nicht angegeben (OSM)', verified: grp.map(c => c.x.cd).filter(Boolean).sort().pop() || null,
+    status: null, isTesla: /tesla/i.test(op + ' ' + brand), operational: true,
+    siteName: site || '', siteKind: site ? grp.find(c => c.site === site)?.kind || '' : '', siteSrc: site ? 'area' : '',
+    nav: { lat, lon, src: 'osm' }, osm: { ...grp[0], how: 'self', n: grp.length },
+    pos: { level: 'osm', text: 'Position laut OpenStreetMap (nur dort erfasst)' },
+    osmUrl: `https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)}#map=19/${lat.toFixed(5)}/${lon.toFixed(5)}`,
+  };
+}

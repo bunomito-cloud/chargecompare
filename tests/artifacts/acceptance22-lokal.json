@@ -1,29 +1,29 @@
 {
- "when": "2026-12-12T22:06:29.736Z",
+ "when": "2026-12-13T14:00:57.757Z",
  "base": "http://127.0.0.1:8765/",
  "R": {
   "version-cache": [
    "OK Service Worker nur über HTTPS – Prüfung im Live-Lauf",
-   "OK Versionsanzeige „v2.5“",
+   "OK Versionsanzeige „v2.7“",
    "OK Einstellungen/Schlüssel/Recherche erhalten: {\"res\":25,\"comf\":12,\"key\":true,\"research\":1}"
   ],
   "zur-karte-legende": [
    "OK Button verborgen, solange die Karte sichtbar ist",
    "OK Button unten rechts sichtbar (271,610 107×40 bei 390×664)",
    "OK am Seitenende kein Bedienelement verdeckt []",
-   "OK Karte nach Tippen oben im Bild (top 72 px)",
+   "OK Karte nach Tippen oben im Bild (top 64 px)",
    "OK keine Neuberechnung (Läufe 1 → 1)",
-   "OK Ausschnitt/Zoom unverändert (49.49438,10.9943 z13)",
+   "OK Ausschnitt/Zoom unverändert (49.54443,11.02839 z13)",
    "OK Auswahl erhalten (true)",
    "OK Button wieder verborgen",
    "OK kompakte Legendenzeile (günstig/mittel/teuer/unbekannt/Tipp) ohne Aufklappen sichtbar",
-   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"sel\",\"pmdot\",\"cheap\",\"hint\",\"pmc\",\"mid\"]",
+   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"sel\",\"pmc\",\"cheap\",\"mid\",\"pmdot\",\"sup\",\"hint\"]",
    "OK Legende unterscheidet unbekannt / veraltet / Hinweis und nennt die Preisgrenzen"
   ],
   "ladepausen": [
    "OK Stopps [{\"km\":123,\"verz\":0,\"laden\":20,\"an\":\"09:18\",\"preis\":0.3},{\"km\":270,\"verz\":27,\"laden\":14,\"an\":\"11:20\",\"preis\":0.36},{\"km\":451,\"verz\":53,\"laden\":17,\"an\":\"13:41\",\"preis\":0.47},{\"km\":675,\"verz\":78,\"laden\":4,\"an\":\"16:31\",\"preis\":0.5}]",
    "OK Karte zeigt „inkl. … min vorheriger Ladepausen (Preis zu dieser Zeit)“",
-   "Stopps: [{\"km\":123,\"delay\":0,\"eta\":1797236327884,\"charge\":20,\"price\":0.3,\"kind\":\"tesla\"},{\"km\":270,\"delay\":27,\"eta\":1797243607939,\"charge\":14,\"price\":0.36,\"kind\":\"tesla\"},{\"km\":451,\"delay\":53,\"eta\":1797252077821,\"charge\":17,\"price\":0.47,\"kind\":\"tesla\"},{\"km\":675,\"delay\":78,\"eta\":1797262261920,\"charge\":4,\"price\":0.5,\"kind\":\"tesla\"}]"
+   "Stopps: [{\"km\":123,\"delay\":0,\"eta\":1797236327890,\"charge\":20,\"price\":0.3,\"kind\":\"tesla\"},{\"km\":270,\"delay\":27,\"eta\":1797243607952,\"charge\":14,\"price\":0.36,\"kind\":\"tesla\"},{\"km\":451,\"delay\":53,\"eta\":1797252077609,\"charge\":17,\"price\":0.47,\"kind\":\"tesla\"},{\"km\":675,\"delay\":78,\"eta\":1797262261688,\"charge\":4,\"price\":0.5,\"kind\":\"tesla\"}]"
   ],
   "konsole": [
    "OK keine Skriptfehler ()"

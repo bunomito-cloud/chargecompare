@@ -1,0 +1,65 @@
+{
+ "tag": "lokal",
+ "base": "http://127.0.0.1:8765/",
+ "at": "2026-12-13T13:58:54.087Z",
+ "R": {
+  "S0": [
+   "OK Version 2.7"
+  ],
+  "S1": [
+   "OK Shell Recharge Sigmundstr. 104 als auswählbare Station ([{\"id\":\"osm:49.45294_11.01422\",\"src\":\"osm\",\"sup\":true,\"unsure\":true,\"marker\":true}]) – nur in OpenStreetMap erfasst, in AFIR und OCM nicht gemeldet",
+   "OK Allego/ATU Sigmundstr. 174 mit DC-Filter sichtbar ([{\"id\":\"eco_movement:DELOC002827\",\"kw\":150,\"price\":0.7616}])",
+   "OK Abdeckung erklärt: Abdeckung: 41 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 41 nur AC) · 1 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar) · 1 nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet) · 1 mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt.",
+   "OK Popup kennzeichnet Erfassungslücke, unbestätigten Filter und unbekannten Preis (Shell Recharge Preis: kein aktueller Preis (UNBEKANNT) ⚠ Nur in OpenStreetMap erfasst (4 OSM-Objekte) – in AFIR/NDW und Open Charge Map nicht gemeldet. Preis, Zahlung und Betriebsstatus unbekannt, Str)"
+  ],
+  "S2": [
+   "OK GETEC 0.32 €/kWh (AFIR)",
+   "OK Kartenterminal: Kartenterminal nicht belegt (AFIR-Pflicht ist kein Nachweis eines Terminals)",
+   "OK Karte: Abrechnungsregel „nicht veröffentlicht“ und Kartenterminal-Zeile",
+   "OK Filter „Kartenterminal bestätigt“: 0 von 11 Stationen mit positiv belegtem Terminal, unbekannte ausgeblendet"
+  ],
+  "S3": [
+   "OK Fürth: 1 Supercharger, 1 Marker mit „T“ (sichtbar/ungeclustert)",
+   "OK Tesla-Karte: Abrechnungsregel „Tarif zum Anschlusszeitpunkt“",
+   "OK SoC 5 % + 40 kWh (≈ 75 %): nur Hinweis auf Gebühr nach Ladeende, keine 80-%-Warnung",
+   "OK SoC 20 % + 40 kWh (≈ 90 %): Warnung Überlastungsgebühr ab 80 %"
+  ],
+  "S4": [
+   "OK Filter „nur Tesla Supercharger“: 4 Stationen, alle Supercharger; Empfehlungen cheap, later",
+   "OK Schwarze Empfehlungsmarker: 2 (= Anzahl Empfehlungen)",
+   "OK Tesla-Stationen nur mit AC (Destination Charger): 0, davon mit T: 0"
+  ],
+  "S5": [
+   "OK GPS-Suche: Aktueller Standort (±25 m), 28 Stationen",
+   "OK Position nicht gespeichert (letzte Suche enthält keine Koordinaten)",
+   "OK Koordinaten auf ≈ 10 m gerundet (49.4485, 11.0628)",
+   "OK Verweigerte Freigabe: „Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. i…“",
+   "OK Manuelle Suche nach verweigerter Freigabe unverändert"
+  ],
+  "S6": [
+   "OK Prognose gespeichert: Fürth-Ronhof Supercharger, 41.79 kWh, ≈ 19.22 €",
+   "OK Soll-Ist: normalisierte Prognose, Abweichung €/%, Effektivpreis, Anzahl/keine Scheinsicherheit",
+   "OK Störungsbeobachtung ohne Ladevorgang gespeichert",
+   "OK Export: Ladeprotokoll gekennzeichnet, ohne API-Schlüssel"
+  ],
+  "S7": [
+   "OK Nach Neustart: OCM-Schlüssel erhalten, Ladeprotokoll 2 Einträge",
+   "OK Einzelnen Eintrag gelöscht"
+  ],
+  "S8": [
+   "OK Darmstadt: 58 Stationen, 4 Empfehlungen (1.: Tesla, Inc. 0.38 €/kWh) · Abdeckung: 131 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 130 nur AC) · 21 ohne aktuellen Preis (grau, „Preis unbek",
+   "OK Heidelberg: 96 Stationen, 3 Empfehlungen (1.: Tesla, Inc. 0.38 €/kWh) · Abdeckung: 170 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 169 nur AC) · 41 ohne aktuellen Preis (grau, „Preis unbek",
+   "OK Cottbus: 26 Stationen, 4 Empfehlungen (1.: Tesla, Inc. 0.39 €/kWh) · Abdeckung: 39 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 39 nur AC) · 8 ohne aktuellen Preis (grau, „Preis unbekann",
+   "OK Innsbruck: 12 Stationen, 2 Empfehlungen (1.: Tesla (including non-tesla) 0.44 €/kWh) · Abdeckung: 1 weitere Station durch den Filter „DC ≥ 50 kW“ ausgeblendet · 10 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtba",
+   "OK Bozen: 19 Stationen, 1 Empfehlungen (1.: Tesla (including non-tesla) 0.47 €/kWh) · Abdeckung: 18 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar).",
+   "OK Amsterdam: 64 Stationen, 4 Empfehlungen (1.: Vattenfall InCharge 0.4101 €/kWh) · Abdeckung: 9 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 5 nur AC) · 18 ohne aktuellen Preis (grau, „Preis unbekannt"
+  ],
+  "S9": [
+   "OK keine JS-Fehler ()"
+  ]
+ },
+ "fails": [],
+ "info": {
+  "terminalConfirmed": "0/11 (Nürnberg-Gebiet 1 km, AC)"
+ }
+}

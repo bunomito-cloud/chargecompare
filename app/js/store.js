@@ -15,7 +15,7 @@ export function loadSettings() {
   const s = read(K.settings, {});
   // Migration 2.1: alte Standardreserve 15 % -> neue Standardreserve 20 % (individuelle Werte bleiben)
   if ((s.v || 1) < 2) { if (s.car && s.car.reservePct === 15) s.car.reservePct = 20; s.v = 2; write(K.settings, s); }
-  return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) } };
+  return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) }, gps: { onStart: false, follow: false, ...(s.gps || {}) }, filt: { sc: false, term: false, ...(s.filt || {}) } };
 }
 // Der OCM-Schlüssel wird nur über den Einstellungsdialog geändert (setKey). Jede andere Speicherung übernimmt den
 // gespeicherten Schlüssel – ein zweites, älteres App-Fenster kann ihn so nicht mehr mit seinem alten Stand löschen.
@@ -134,10 +134,14 @@ Antworte NUR mit einem JSON-Array in diesem Format:
 [{"operator":"IONITY","match":"ionity","country":"AT","current":"dc","minKw":50,"kind":"adhoc","energy":0.75,"currency":"EUR","minute":null,"session":0,"upTo":false,"payment":["card","applepay","qr"],"paymentText":"Kartenterminal/kontaktlos","source":{"title":"IONITY Preise","url":"https://..."},"sourceDate":"2026-07-01","checked":"${date}","confidence":"bestaetigt","note":""}]`;
 }
 
-// Sicherung ohne API-Schlüssel (nur auf ausdrücklichen Wunsch mit Schlüssel)
-export function exportAll({ withKey = false } = {}) {
+// Sicherung ohne API-Schlüssel (nur auf ausdrücklichen Wunsch mit Schlüssel). 2.7: persönliches Ladeprotokoll
+// optional und ausdrücklich als persönliche Verlaufsdaten gekennzeichnet.
+export function exportAll({ withKey = false, withJournal = true } = {}) {
   const st = { ...read(K.settings, {}) }; if (!withKey) delete st.ocmKey;
-  return JSON.stringify({ app: 'ChargeCompare 2.0', exported: localISO(), settings: st, research: loadResearch() }, null, 1);
+  const out = { app: 'ChargeCompare 2.0', exported: localISO(), settings: st, research: loadResearch() };
+  const j = read('cc2.journal', []);
+  if (withJournal && j.length) out.personal = { hinweis: 'PERSÖNLICHE VERLAUFSDATEN (Ladeprotokoll mit Orten, Zeiten, Beträgen) – nicht öffentlich weitergeben', journal: j };
+  return JSON.stringify(out, null, 1);
 }
 export function importAll(text) {
   const j = JSON.parse(text);
@@ -145,4 +149,10 @@ export function importAll(text) {
   const keep = read(K.settings, {}).ocmKey; const ns = { ...(j.settings || {}) };
   if (!ns.ocmKey && keep) ns.ocmKey = keep; // vorhandenen Schlüssel nicht durch Sicherung ohne Schlüssel löschen
   write(K.settings, ns); saveResearch(j.research || []);
+  if (Array.isArray(j.personal?.journal)) {
+    // zusammenführen statt überschreiben (gleiche id = bereits vorhanden)
+    const cur = read('cc2.journal', []), ids = new Set(cur.map(e => e.id));
+    const add = j.personal.journal.filter(e => e && typeof e.id === 'string' && (e.type === 'charge' || e.type === 'note') && !ids.has(e.id));
+    write('cc2.journal', [...cur, ...add].sort((a, b) => String(b.created).localeCompare(String(a.created))));
+  }
 }

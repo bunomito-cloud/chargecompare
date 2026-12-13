@@ -22,7 +22,7 @@
 | Mobilithek/AFIR über Ladekrone (uekala.github.io/ladekrone) | Lizenzen der Datengeber, offene Lizenzen (CC0 bzw. CC-BY-4.0), Namensnennung in der App |
 | NDW Open Data (opendata.ndw.nu) | NDW Open Data, frei nutzbar mit Quellenangabe |
 | Open Charge Map | OCM-eigene Daten CC BY-SA 4.0; andere Datenanbieter je eigene Lizenz; Live-Abfrage mit dem Schlüssel des Nutzers |
-| Kilowatt Index (Tesla-Fahrertarife) | **Nutzungsrecht ungeklärt** – Anfrage beim Betreiber offen. Bei negativer Antwort den Workflow-Schritt entfernen und `app/data/tesla/` löschen. |
+| Kilowatt Index (Tesla-Fahrertarife) | Nutzungsbedingungen (kilowattindex.com/terms, Stand 05.12.2026): Zitieren einzelner Zahlen mit Nennung „Kilowatt Index“ und Link erlaubt; **automatisiertes Kopieren im großen Umfang untersagt**; andere Nutzung nur nach Kontaktaufnahme. robots.txt erlaubt /site/-Seiten, ist aber keine Nutzungserlaubnis. **Folge: automatischer Abruf seit 13.12.2026 ausgesetzt** (`KWI_FETCH: paused` in pages.yml); der zuletzt veröffentlichte Stand bleibt sichtbar und altert gekennzeichnet. Reaktivierung nur mit schriftlicher Erlaubnis des Betreibers. |
 | Wechselkurse (frankfurter.dev, EZB-Referenzkurse) | frei nutzbar |
 
 ## Infrastruktur rund um Ladestationen (ab 2.4)
@@ -48,3 +48,13 @@
 | Rechtsgrundlage Ad-hoc-Zahlung | Verordnung (EU) 2023/1804 (AFIR), Art. 5 – nur als Hinweis, keine Rechtsberatung. |
 
 Weiterhin offen: Umfang der Nutzungsrechte an den Daten des **Kilowatt Index** (Tesla-Preise) ist nicht schriftlich geklärt, siehe `ABNAHME-2.2.md`. Keine Übernahme von Google-Maps-Daten und keine Übernahme geschützter Roamingtarife (z. B. Electroverse); Roaming-/Durchschnittswerte nur über eigene Erfassung bzw. Recherche-Import mit Quelle.
+
+## Ab 2.7
+
+| Quelle | Lizenz / Bedingungen |
+|---|---|
+| Photon (photon.komoot.io), Geocoding-Rückfall | OSM-Daten (ODbL); nur wenn Nominatim nicht antwortet, einzelne Suchanfragen, keine Massenabfragen |
+| OpenStreetMap-Ladestationen als Ergänzung | ODbL; gekennzeichnet als „nur in OpenStreetMap erfasst“ |
+| Tesla-Abrechnungsregel und Gebührenhinweise | Tesla-Supportseiten (tesla.com/de_de/support/charging/supercharging, …/supercharger/fees) als Quelle verlinkt; keine Übernahme von Tesla-Daten; neutrales „T“ statt Markenlogo |
+| Open Charge Map zentral (vorbereitet, inaktiv) | erst nach Freigabe; nur Einträge mit offener Lizenz des Datenanbieters (OCM: CC BY-SA 4.0) |
+| Geräte-Geolocation | Browser-API; Position wird nicht gespeichert |
