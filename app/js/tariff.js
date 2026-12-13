@@ -158,6 +158,13 @@ export function payMatrix(o, st) {
     const src = o.source || 'Recherche';
     for (const m of o.methods) { if (m === 'card') set('card', 'ja', src); else for (const k of RESEARCH_MAP[m] || []) set(k, 'ja', src); }
   }
+  // 2.9: vom Betreiber gemeldete Zahlungsfähigkeiten des Ladepunkts (OCPI capabilities, NDW/BFE) – gilt für Ad-hoc-Angebote
+  if (st?.payCaps?.length && (o.kind === 'adhoc' || o.payBasis === 'afir' || o.kind === 'tesla-adhoc')) {
+    const src = 'Betreiberdaten (OCPI)';
+    if (st.payCaps.includes('CREDIT_CARD_PAYABLE') || st.payCaps.includes('DEBIT_CARD_PAYABLE')) set('ccTerm', 'ja', src);
+    if (st.payCaps.includes('CONTACTLESS_CARD_SUPPORT')) set('contactless', 'ja', src);
+    if (st.payCaps.includes('RFID_READER')) set('rfid', 'ja', src);
+  }
   // Community-Angaben (OpenStreetMap) nur bei gesicherter Zuordnung zur Ladestation desselben Betreibers und nur für Ad-hoc-Angebote
   const x = st?.osm?.how === 'op' ? st.osm.x : null;
   if (x && (o.kind === 'adhoc' || o.payBasis === 'afir')) {

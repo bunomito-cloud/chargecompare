@@ -33,22 +33,27 @@ test('Nur Ad-hoc-Angebote: persönlicher Tarif sichtbar, aber nicht bewertet', (
   assert.equal(r.best.kind, 'adhoc'); assert.ok(r.all.some(o => o.mine && o.energy === 0.52));
 });
 
-test('Partner-/Roamingtarife werden keiner Station als Preis zugeordnet', () => {
-  const other = { ...st, op: 'ENBW', id: 'x' };
+test('Partner-/Roamingtarife ohne belegte Stationszugehörigkeit werden keiner Station als Preis zugeordnet', () => {
+  const other = { ...st, op: 'Stadtwerke Irgendwo GmbH', id: 'x' };
   const r = offersFor(other, { ...base, contracts: { catalog, mine: { ewego: 'card', maingau: 'standard', shell: 'card' } } });
   const mine = r.all.filter(o => o.mine);
   assert.ok(mine.length >= 3 && mine.every(o => o.energy == null && o.kind === 'info'), 'nur Hinweise ohne Preis');
-  assert.match(mine.find(o => o.providerId === 'ewego').why, /0,62/); assert.match(mine.find(o => o.providerId === 'maingau').why, /0,52–0,82/);
+  assert.match(mine.find(o => o.providerId === 'ewego').why, /0,62/);
   assert.equal(r.best.kind, 'adhoc');
+  // 2.9: MAINGAU nennt Betreiber je Preisstufe namentlich -> EnBW = Hochpreis 0,82 (belegt)
+  const enbw = offersFor({ ...st, op: 'ENBW', id: 'y' }, { ...base, contracts: { catalog, mine: { maingau: 'standard' } } });
+  assert.equal(enbw.all.find(o => o.mine && o.kind === 'contract')?.energy, 0.82);
 });
 
 test('Leistungsstufen, Grundgebühr, Statusregeln', () => {
   const aral = { ...st, op: 'Aral pulse', groups: [{ n: 2, cur: 'dc', kw: 300, conn: ['ccs'], r: [] }], rates: [] };
   const a = offersFor(aral, { ...base, contracts: { catalog, mine: { aral: 'klassik' } } });
   assert.equal(a.best.energy, 0.62, 'HPC > 50 kW');
-  const ion = { ...st, op: 'IONITY', groups: [{ n: 4, cur: 'dc', kw: 350, conn: ['ccs'], r: [] }], rates: [] };
+  // 2.9: IONITY Passport nur „ab 0,39 €/kWh“ (standortabhängig) -> kein Ladepunktpreis, nur Hinweis mit Grundgebühr
+  const ion = { ...st, op: 'IONITY', cc: 'DE', groups: [{ n: 4, cur: 'dc', kw: 350, conn: ['ccs'], r: [] }], rates: [] };
   const i = offersFor(ion, { ...base, contracts: { catalog, mine: { ionity: 'power' } } });
-  assert.equal(i.best.energy, 0.39); assert.equal(i.best.monthly, 11.99); assert.match(i.best.why, /11,99 €\/Monat \(nicht je Ladevorgang/);
+  const io = i.all.find(o => o.providerId === 'ionity' && o.mine);
+  assert.equal(io.energy, null); assert.match(io.why, /Mindestpreis/); assert.equal(io.monthly, 11.99);
   const p = catalog.providers.find(x => x.id === 'ewego'), pl = p.plans[0];
   assert.equal(planStatus(p, pl, { status: { 'ewego/card': { ok: true, at: '2026-12-12T04:00:00Z' } } }, now).status, STATUS.OK);
   assert.equal(planStatus(p, pl, { status: { 'ewego/card': { ok: false, at: '2026-12-12T04:00:00Z' } } }, now).status, STATUS.OLD);

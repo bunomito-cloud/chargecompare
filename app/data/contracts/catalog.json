@@ -1,13 +1,14 @@
 {
- "v": 1,
+ "v": 2,
  "updated": "2026-12-13",
- "note": "Vertragstarife aus veröffentlichten Tarifangaben der Anbieter. Zuordnung zu einer Station nur über den im AFIR-/NDW-Register gemeldeten Betreiber (eigenes Netz). Partner-/Roamingpreise sind nicht je Station veröffentlicht und werden nie einer Station als Preis zugeordnet. Preise inkl. MwSt.",
+ "note": "Vertragstarife und öffentliche Ad-hoc-Angebote aus veröffentlichten Tarifangaben. Zuordnung zu einer Station nur über den gemeldeten Betreiber (eigenes Netz/Verbund, namentlich genannte Betreiber), Land und Leistungsstufe. Partner-/Roamingpreise ohne belegte Stationszugehörigkeit werden nie einer Station zugeordnet. Obergrenzen („bis zu“) werden als solche gekennzeichnet; Mindestpreise („ab“) nie verwendet. Preise inkl. MwSt.",
  "providers": [
   {
    "id": "tesla",
    "name": "Tesla",
-   "note": "Tesla-Fahrertarif wird automatisch über die Supercharger-Daten berücksichtigt (Zahlungsprofil „Tesla-Konto“).",
-   "plans": []
+   "note": "Tesla-Fahrertarif – automatisch über das Tesla-Zahlungsprofil berücksichtigt (keine Auswahl nötig).",
+   "plans": [],
+   "auto": true
   },
   {
    "id": "ewego",
@@ -41,15 +42,27 @@
       "title": "EWE Go Ladetarif",
       "url": "https://www.ewe-go.de/ladetarif",
       "checked": "2026-12-13",
-      "how": "Tarifseite laut Sekundärquellen (motor.com.de Stand 04.10.2026, electrive, ecomento); AC und DC gleich; Blockiergebühr nur an Partnerstationen"
+      "how": "Tarifseite laut Sekundärquellen (motor.com.de Stand 04.10.2026, electrive, ecomento); AC und DC gleich; Blockiergebühr nur an Partnerstationen",
+      "quality": "official"
      },
      "verify": {
       "url": "https://www.ewe-go.de/ladetarif",
-      "expect": [
-       "0,52",
-       "0,62"
+      "checks": [
+       {
+        "label": "EWE Go-Ladestation",
+        "value": "0,52 € / kWh"
+       },
+       {
+        "label": "Partner-Ladestation",
+        "value": "0,62 € / kWh"
+       },
+       {
+        "label": "Blockiergebühr",
+        "value": "0,10 €/Min"
+       }
       ]
-     }
+     },
+     "type": "free"
     }
    ]
   },
@@ -81,26 +94,33 @@
       "title": "EnBW mobility+ Ladetarife / Pressemitteilung Sommeraktion 2026",
       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
       "checked": "2026-12-13",
-      "how": "regulärer Preis 0,56 €/kWh laut EnBW-Pressemitteilung (Aktion 0,51 €/kWh bis 30.09.2026 beendet)"
+      "how": "regulärer Preis 0,56 €/kWh laut EnBW-Pressemitteilung (Aktion 0,51 €/kWh bis 30.09.2026 beendet)",
+      "quality": "secondary"
      },
      "verify": {
       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
-      "expect": [
-       "0,56"
+      "checks": [
+       {
+        "label": "Ladetarif S",
+        "value": "0,56"
+       }
       ]
-     }
+     },
+     "type": "free"
     },
     {
      "id": "m",
      "name": "Ladetarif M (mit Grundgebühr)",
      "unknown": "Preis an EnBW-Stationen nicht eindeutig veröffentlicht gefunden",
-     "rules": []
+     "rules": [],
+     "type": "sub"
     },
     {
      "id": "l",
      "name": "Ladetarif L (mit Grundgebühr)",
      "unknown": "widersprüchliche Angaben (0,35 bzw. 0,39 €/kWh) – nicht zugeordnet",
-     "rules": []
+     "rules": [],
+     "type": "sub"
     }
    ]
   },
@@ -111,56 +131,105 @@
    "plans": [
     {
      "id": "motion",
-     "name": "Passport Motion",
+     "name": "Passport Motion (Abo)",
+     "type": "sub",
      "monthly": 5.99,
-     "rules": [
-      {
-       "scope": "own",
-       "op": "^IONITY",
-       "cur": "dc",
-       "energy": 0.49,
-       "label": "IONITY Passport Motion – IONITY-Station"
-      }
-     ],
-     "source": {
-      "title": "IONITY Passport",
-      "url": "https://ionity.eu/passport",
-      "checked": "2026-12-13",
-      "how": "0,49 €/kWh + 5,99 €/Monat laut ecomento/electrive; Preisanpassung 07/2026 betraf v. a. Direktpreise – vor dem Laden in der App prüfen"
-     },
-     "verify": {
-      "url": "https://ionity.eu/passport",
-      "expect": [
-       "0,49",
-       "5,99"
-      ]
-     }
+     "unknown": "standortabhängige Preise – IONITY nennt nur „ab 0,39 €/kWh“ (Mindestpreis, kein verbindlicher Ladepunktpreis)",
+     "rules": []
     },
     {
      "id": "power",
-     "name": "Passport Power",
+     "name": "Passport Power (Abo)",
+     "type": "sub",
      "monthly": 11.99,
+     "unknown": "standortabhängige Preise – IONITY nennt nur „ab 0,39 €/kWh“ (Mindestpreis, kein verbindlicher Ladepunktpreis)",
+     "rules": []
+    },
+    {
+     "id": "direct",
+     "name": "IONITY ohne Registrierung (Ad-hoc, Obergrenze je Land)",
+     "type": "adhoc",
+     "afir": true,
      "rules": [
       {
-       "scope": "own",
        "op": "^IONITY",
+       "cc": "AT",
        "cur": "dc",
-       "energy": 0.39,
-       "label": "IONITY Passport Power – IONITY-Station"
+       "energy": 0.75,
+       "currency": "EUR",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (AT) – bis 0,75 EUR/kWh"
+      },
+      {
+       "op": "^IONITY",
+       "cc": "IT",
+       "cur": "dc",
+       "energy": 0.91,
+       "currency": "EUR",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (IT) – bis 0,91 EUR/kWh"
+      },
+      {
+       "op": "^IONITY",
+       "cc": "CH",
+       "cur": "dc",
+       "energy": 0.86,
+       "currency": "CHF",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (CH) – bis 0,86 CHF/kWh"
+      },
+      {
+       "op": "^IONITY",
+       "cc": "CZ",
+       "cur": "dc",
+       "energy": 22.68,
+       "currency": "CZK",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (CZ) – bis 22,68 CZK/kWh"
+      },
+      {
+       "op": "^IONITY",
+       "cc": "FR",
+       "cur": "dc",
+       "energy": 0.62,
+       "currency": "EUR",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (FR) – bis 0,62 EUR/kWh"
+      },
+      {
+       "op": "^IONITY",
+       "cc": "BE",
+       "cur": "dc",
+       "energy": 0.78,
+       "currency": "EUR",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (BE) – bis 0,78 EUR/kWh"
+      },
+      {
+       "op": "^IONITY",
+       "cc": "SI",
+       "cur": "dc",
+       "energy": 0.78,
+       "currency": "EUR",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (SI) – bis 0,78 EUR/kWh"
+      },
+      {
+       "op": "^IONITY",
+       "cc": "HR",
+       "cur": "dc",
+       "energy": 0.81,
+       "currency": "EUR",
+       "upTo": true,
+       "label": "IONITY Ad-hoc (HR) – bis 0,81 EUR/kWh"
       }
      ],
      "source": {
-      "title": "IONITY Passport",
-      "url": "https://ionity.eu/passport",
+      "title": "IONITY – neue Preise ab 01.07.2026 je Land („bis zu“)",
+      "url": "https://www.ionity.eu/stories/why-are-charging-prices-changing-across-europe",
       "checked": "2026-12-13",
-      "how": "0,39 €/kWh + 11,99 €/Monat laut insideevs/electrive"
-     },
-     "verify": {
-      "url": "https://ionity.eu/passport",
-      "expect": [
-       "0,39",
-       "11,99"
-      ]
+      "quality": "secondary",
+      "how": "Länder-Obergrenzen laut IONITY-Preisankündigung (Suchauszug); tatsächlicher Preis standortabhängig, an der Säule bzw. in der App angezeigt"
      }
     }
    ]
@@ -202,15 +271,310 @@
       "title": "Aral pulse senkt Ladepreise im Klassik-Tarif (ecomento, 01.07.2026)",
       "url": "https://ecomento.de/2026/07/01/aral-pulse-senkt-ladepreise-im-klassik-tarif/",
       "checked": "2026-12-13",
-      "how": "AC 0,47 / DC ≤ 50 kW 0,52 / HPC 0,62 €/kWh laut ecomento, elektroauto-news; Standzeitgebühren je Standort möglich (nicht gemeldet)"
+      "how": "HPC 0,62 €/kWh auf aral.de bestätigt; AC 0,47 / DC ≤ 50 kW 0,52 €/kWh laut Presse (ecomento, 01.07.2026)",
+      "quality": "secondary"
      },
-     "verify": null
+     "verify": {
+      "url": "https://www.aral.de/de/global/retail/pulse.html",
+      "checks": [
+       {
+        "label": "Aral pulse Klassik",
+        "value": "0,62 €/kWh"
+       }
+      ],
+      "rules": [
+       2
+      ]
+     },
+     "type": "free"
     },
     {
      "id": "extra",
      "name": "Extra (2,99 €/Monat)",
      "unknown": "widersprüchliche Angaben zu den kWh-Preisen – nicht zugeordnet",
-     "rules": []
+     "rules": [],
+     "type": "sub"
+    }
+   ]
+  },
+  {
+   "id": "ladeverbund",
+   "name": "LadeVerbundPlus",
+   "web": "https://ladeverbundplus.de/laden/",
+   "networks": {
+    "lvp": [
+     "^N-ERGIE\\b",
+     "^infra f(ü|ue)rth",
+     "^Stadtwerke Bamberg",
+     "^Stadtwerke Neumarkt",
+     "^Erlanger Stadtwerke",
+     "^Stadtwerke Forchheim",
+     "^Gemeindewerke Wendelstein",
+     "^Stadtwerke Bayreuth",
+     "^StWL\\b",
+     "^Regioladen\\+",
+     "Stadtwerke Roth\\b",
+     "^Stadtwerke Wei(ß|ss)enburg",
+     "^Stadtwerke Bad Windsheim",
+     "^Gemeindewerke Feucht\\b",
+     "^Stadtwerke Ebermannstadt",
+     "^Stadtwerke Feuchtwangen",
+     "^Stadtwerke Lichtenfels",
+     "Gemeinde Gochsheim",
+     "^Licht- und Kraftwerke Helmbrechts",
+     "^Stadtwerke Windsbach",
+     "^Stadtwerke Heilsbronn",
+     "Energieversorgung M(ü|ue)nchberg",
+     "^Gemeindewerke Cadolzburg",
+     "^Stadtwerke Scheinfeld",
+     "^Stadtwerke Uffenheim",
+     "^(Stadtwerke|Stadt) Burgbernheim",
+     "^Stadtwerke (Ansbach|Schwabach|Zirndorf|R(ö|oe)thenbach|Dinkelsb(ü|ue)hl|Crailsheim|Wertheim|Deggendorf|Lemgo|Ha(ß|ss)furt)\\b",
+     "^Mainova\\b",
+     "^Gemeinde Heroldsbach",
+     "^Gemeindewerke Schwarzenbruck"
+    ]
+   },
+   "note": "Verbundzugehörigkeit je Station über die offizielle Partnerübersicht (Stand August 2026) und den im Register gemeldeten Betreiber; nicht eindeutig zuordenbare Partner werden nicht übernommen.",
+   "plans": [
+    {
+     "id": "standard",
+     "name": "LadeVerbundPlus-Tarif (App, ohne Grundgebühr)",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "net": "lvp",
+       "cur": "any",
+       "maxKw": 50,
+       "energy": 0.55,
+       "label": "LadeVerbundPlus-Tarif – Normalladen (AC bzw. DC bis 50 kW)",
+       "idle": {
+        "from": 240,
+        "v": 0.1,
+        "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
+       }
+      },
+      {
+       "scope": "own",
+       "net": "lvp",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.68,
+       "label": "LadeVerbundPlus-Tarif – Schnellladen (DC über 50 kW)",
+       "idle": {
+        "from": 60,
+        "v": 0.1
+       }
+      }
+     ],
+     "unknownStation": "außerhalb des LadeVerbundPlus mit diesem Tarif nicht nutzbar (Roaming nur im Partner-Tarif)",
+     "source": {
+      "title": "LadeVerbundPlus – Tarife und Preise ab 01.09.2026",
+      "url": "https://ladeverbundplus.de/laden/",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "offizielle Tarifseite (Normalladen = AC und DC bis 50 kW, Schnellladen = DC über 50 kW; Preise inkl. MwSt)"
+     },
+     "verify": {
+      "url": "https://ladeverbundplus.de/laden/",
+      "validity": "ab dem 1. September 2026",
+      "checks": [
+       {
+        "label": "LadeVerbundPlus-Tarif AC an LadeVerbundPlus Ladesäulen",
+        "value": "55 ct/kWh"
+       },
+       {
+        "label": "LadeVerbundPlus-Tarif DC an LadeVerbundPlus Ladesäulen",
+        "value": "68 ct/kWh"
+       }
+      ]
+     }
+    },
+    {
+     "id": "partner",
+     "name": "Partner-Tarif (Stromkund*in eines teilnehmenden Stadt-/Gemeindewerks)",
+     "type": "customer",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "net": "lvp",
+       "cur": "any",
+       "maxKw": 50,
+       "energy": 0.44,
+       "label": "LadeVerbundPlus Partner-Tarif – Normalladen",
+       "idle": {
+        "from": 240,
+        "v": 0.1,
+        "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
+       }
+      },
+      {
+       "scope": "own",
+       "net": "lvp",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.52,
+       "label": "LadeVerbundPlus Partner-Tarif – Schnellladen",
+       "idle": {
+        "from": 60,
+        "v": 0.1
+       }
+      },
+      {
+       "scope": "partner",
+       "energy": 0.65,
+       "energyDc": 0.75,
+       "label": "Partner-Tarif außerhalb des LadeVerbundPlus (Roaming)"
+      }
+     ],
+     "unknownStation": "Roaming außerhalb des Verbunds (DE, AT, CH, CZ, FR, BE, NL, DK): Zugehörigkeit der einzelnen Station zum Roamingnetz nicht veröffentlicht",
+     "eligibility": "Nicht für Kund*innen von Stadt Burgbernheim, Stadtwerke Lichtenfels, Gemeinde Heroldsbach, Stadtwerke Heilsbronn, Mainova (betreiben Ladepunkte, bieten aber keinen Fahrstrom an)",
+     "source": {
+      "title": "LadeVerbundPlus – Tarife und Preise ab 01.09.2026",
+      "url": "https://ladeverbundplus.de/laden/",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "offizielle Tarifseite (Normalladen = AC und DC bis 50 kW, Schnellladen = DC über 50 kW; Preise inkl. MwSt)"
+     },
+     "verify": {
+      "url": "https://ladeverbundplus.de/laden/",
+      "validity": "ab dem 1. September 2026",
+      "checks": [
+       {
+        "label": "Partner-Tarif AC an LadeVerbundPlus Ladesäulen",
+        "value": "44 ct/kWh"
+       },
+       {
+        "label": "Partner-Tarif DC an LadeVerbundPlus Ladesäulen",
+        "value": "52 ct/kWh"
+       },
+       {
+        "label": "Partner-Tarif AC an Ladesäulen außerhalb",
+        "value": "65 ct/kWh"
+       },
+       {
+        "label": "Partner-Tarif DC an Ladesäulen außerhalb",
+        "value": "75 ct/kWh"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "nergie",
+   "name": "N-ERGIE",
+   "web": "https://produkte.n-ergie.de/ladeverbundplus/",
+   "networks": {
+    "lvp": [
+     "^N-ERGIE\\b",
+     "^infra f(ü|ue)rth",
+     "^Stadtwerke Bamberg",
+     "^Stadtwerke Neumarkt",
+     "^Erlanger Stadtwerke",
+     "^Stadtwerke Forchheim",
+     "^Gemeindewerke Wendelstein",
+     "^Stadtwerke Bayreuth",
+     "^StWL\\b",
+     "^Regioladen\\+",
+     "Stadtwerke Roth\\b",
+     "^Stadtwerke Wei(ß|ss)enburg",
+     "^Stadtwerke Bad Windsheim",
+     "^Gemeindewerke Feucht\\b",
+     "^Stadtwerke Ebermannstadt",
+     "^Stadtwerke Feuchtwangen",
+     "^Stadtwerke Lichtenfels",
+     "Gemeinde Gochsheim",
+     "^Licht- und Kraftwerke Helmbrechts",
+     "^Stadtwerke Windsbach",
+     "^Stadtwerke Heilsbronn",
+     "Energieversorgung M(ü|ue)nchberg",
+     "^Gemeindewerke Cadolzburg",
+     "^Stadtwerke Scheinfeld",
+     "^Stadtwerke Uffenheim",
+     "^(Stadtwerke|Stadt) Burgbernheim",
+     "^Stadtwerke (Ansbach|Schwabach|Zirndorf|R(ö|oe)thenbach|Dinkelsb(ü|ue)hl|Crailsheim|Wertheim|Deggendorf|Lemgo|Ha(ß|ss)furt)\\b",
+     "^Mainova\\b",
+     "^Gemeinde Heroldsbach",
+     "^Gemeindewerke Schwarzenbruck"
+    ]
+   },
+   "plans": [
+    {
+     "id": "strom",
+     "name": "N-ERGIE-Stromkundentarif im LadeVerbundPlus",
+     "type": "customer",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^N-ERGIE\\b",
+       "cur": "any",
+       "maxKw": 50,
+       "energy": 0.42,
+       "label": "N-ERGIE-Stromkundentarif – Normalladen an N-ERGIE-Ladepunkten",
+       "idle": {
+        "from": 240,
+        "v": 0.1,
+        "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
+       }
+      },
+      {
+       "scope": "own",
+       "net": "lvp",
+       "cur": "any",
+       "maxKw": 50,
+       "energy": 0.44,
+       "label": "N-ERGIE-Stromkundentarif – Normalladen an anderen LadeVerbundPlus-Ladepunkten",
+       "idle": {
+        "from": 240,
+        "v": 0.1,
+        "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
+       }
+      },
+      {
+       "scope": "own",
+       "net": "lvp",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.52,
+       "label": "N-ERGIE-Stromkundentarif – Schnellladen im LadeVerbundPlus",
+       "idle": {
+        "from": 60,
+        "v": 0.1
+       }
+      },
+      {
+       "scope": "partner",
+       "energy": 0.65,
+       "energyDc": 0.75,
+       "label": "Roaming außerhalb des LadeVerbundPlus"
+      }
+     ],
+     "unknownStation": "Roaming außerhalb des Verbunds: Zugehörigkeit der einzelnen Station nicht veröffentlicht",
+     "source": {
+      "title": "N-ERGIE – Regionales Ladeangebot / LadeVerbundPlus (Preise ab 01.09.2026)",
+      "url": "https://produkte.n-ergie.de/ladeverbundplus/",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "N-ERGIE-Stromkund*innen 42 ct/kWh (AC an N-ERGIE-Ladepunkten), 52 ct/kWh (DC); übrige Verbund-Ladepunkte zum Partner-Tarif 44/52 ct laut LadeVerbundPlus; weitere Preisreihen der N-ERGIE-Produktseite ohne eindeutige Zuordnung nicht übernommen"
+     },
+     "verify": {
+      "url": "https://produkte.n-ergie.de/ladeverbundplus/",
+      "checks": [
+       {
+        "label": "N-ERGIE Stromkund",
+        "value": "42 ct/kWh"
+       },
+       {
+        "label": "N-ERGIE Stromkund",
+        "value": "52 ct/kWh"
+       }
+      ]
+     }
     }
    ]
   },
@@ -220,42 +584,316 @@
    "plans": [
     {
      "id": "standard",
-     "name": "Autostrom (ohne Grundgebühr)",
+     "name": "Autostrom Normalpreis (App, ohne Grundgebühr)",
+     "type": "free",
      "monthly": 0,
      "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^Berliner Stadtwerke",
+        "^JET\\b",
+        "^Kaufland",
+        "^Lidl",
+        "^MAINGAU",
+        "^TankE",
+        "^Vattenfall",
+        "^N-ERGIE\\b",
+        "^infra f(ü|ue)rth",
+        "^Stadtwerke Bamberg",
+        "^Stadtwerke Neumarkt",
+        "^Erlanger Stadtwerke",
+        "^Stadtwerke Forchheim",
+        "^Gemeindewerke Wendelstein",
+        "^Stadtwerke Bayreuth",
+        "^StWL\\b",
+        "^Regioladen\\+",
+        "Stadtwerke Roth\\b",
+        "^Stadtwerke Wei(ß|ss)enburg",
+        "^Stadtwerke Bad Windsheim",
+        "^Gemeindewerke Feucht\\b",
+        "^Stadtwerke Ebermannstadt",
+        "^Stadtwerke Feuchtwangen",
+        "^Stadtwerke Lichtenfels",
+        "Gemeinde Gochsheim",
+        "^Licht- und Kraftwerke Helmbrechts",
+        "^Stadtwerke Windsbach",
+        "^Stadtwerke Heilsbronn",
+        "Energieversorgung M(ü|ue)nchberg",
+        "^Gemeindewerke Cadolzburg",
+        "^Stadtwerke Scheinfeld",
+        "^Stadtwerke Uffenheim",
+        "^(Stadtwerke|Stadt) Burgbernheim",
+        "^Stadtwerke (Ansbach|Schwabach|Zirndorf|R(ö|oe)thenbach|Dinkelsb(ü|ue)hl|Crailsheim|Wertheim|Deggendorf|Lemgo|Ha(ß|ss)furt)\\b",
+        "^Mainova\\b",
+        "^Gemeinde Heroldsbach",
+        "^Gemeindewerke Schwarzenbruck"
+       ],
+       "cur": "ac",
+       "energy": 0.52,
+       "label": "MAINGAU Niedrigpreis AC (Betreiber laut Preisübersicht)",
+       "idle": {
+        "from": 180,
+        "v": 0.1,
+        "cap": 24
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Berliner Stadtwerke",
+        "^JET\\b",
+        "^Kaufland",
+        "^Lidl",
+        "^MAINGAU",
+        "^TankE",
+        "^Vattenfall",
+        "^N-ERGIE\\b",
+        "^infra f(ü|ue)rth",
+        "^Stadtwerke Bamberg",
+        "^Stadtwerke Neumarkt",
+        "^Erlanger Stadtwerke",
+        "^Stadtwerke Forchheim",
+        "^Gemeindewerke Wendelstein",
+        "^Stadtwerke Bayreuth",
+        "^StWL\\b",
+        "^Regioladen\\+",
+        "Stadtwerke Roth\\b",
+        "^Stadtwerke Wei(ß|ss)enburg",
+        "^Stadtwerke Bad Windsheim",
+        "^Gemeindewerke Feucht\\b",
+        "^Stadtwerke Ebermannstadt",
+        "^Stadtwerke Feuchtwangen",
+        "^Stadtwerke Lichtenfels",
+        "Gemeinde Gochsheim",
+        "^Licht- und Kraftwerke Helmbrechts",
+        "^Stadtwerke Windsbach",
+        "^Stadtwerke Heilsbronn",
+        "Energieversorgung M(ü|ue)nchberg",
+        "^Gemeindewerke Cadolzburg",
+        "^Stadtwerke Scheinfeld",
+        "^Stadtwerke Uffenheim",
+        "^(Stadtwerke|Stadt) Burgbernheim",
+        "^Stadtwerke (Ansbach|Schwabach|Zirndorf|R(ö|oe)thenbach|Dinkelsb(ü|ue)hl|Crailsheim|Wertheim|Deggendorf|Lemgo|Ha(ß|ss)furt)\\b",
+        "^Mainova\\b",
+        "^Gemeinde Heroldsbach",
+        "^Gemeindewerke Schwarzenbruck"
+       ],
+       "cur": "dc",
+       "energy": 0.62,
+       "label": "MAINGAU Niedrigpreis DC (Betreiber laut Preisübersicht)",
+       "idle": {
+        "from": 45,
+        "v": 0.1,
+        "cap": 24
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Allego",
+        "^E\\.ON",
+        "^EnBW( mobility\\+| Energie Baden-Württemberg AG)?$",
+        "^EWE Go\\b",
+        "^Fastned",
+        "^LichtBlick",
+        "^Vaylens"
+       ],
+       "cur": "any",
+       "energy": 0.82,
+       "label": "MAINGAU Hochpreis (Betreiber laut Preisübersicht)",
+       "idle": {
+        "from": 180,
+        "v": 0.1,
+        "cap": 24
+       }
+      },
       {
        "scope": "partner",
        "energyLo": 0.52,
        "energyHi": 0.82,
-       "label": "MAINGAU Autostrom – Preisstufe je Ladepunkt (0,52–0,82 €/kWh)",
+       "label": "MAINGAU – nicht namentlich genannte Betreiber (Standardpreis 0,72 oder andere Stufe)"
+      }
+     ],
+     "unknownStation": "Preisstufe für nicht namentlich genannte Betreiber nicht veröffentlicht",
+     "source": {
+      "title": "MAINGAU Autostrom – Preisübersicht",
+      "url": "https://www.maingau-energie.de/e-mobilitaet/autostrom",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "Preisstufen mit namentlich genannten Betreibern; „und weitere“ – nicht genannte Betreiber werden keiner Stufe zugeordnet"
+     },
+     "verify": {
+      "url": "https://www.maingau-energie.de/e-mobilitaet/autostrom",
+      "checks": [
+       {
+        "label": "Normalpreis",
+        "value": "0,52 €/kWh"
+       },
+       {
+        "label": "Hochpreis",
+        "value": "0,82 €/kWh"
+       },
+       {
+        "label": "Standardpreis",
+        "value": "0,72 €/kWh"
+       }
+      ]
+     }
+    },
+    {
+     "id": "vorteil",
+     "name": "Autostrom Vorteilspreis (MAINGAU-Energiekund*innen)",
+     "type": "customer",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^Berliner Stadtwerke",
+        "^JET\\b",
+        "^Kaufland",
+        "^Lidl",
+        "^MAINGAU",
+        "^TankE",
+        "^Vattenfall",
+        "^N-ERGIE\\b",
+        "^infra f(ü|ue)rth",
+        "^Stadtwerke Bamberg",
+        "^Stadtwerke Neumarkt",
+        "^Erlanger Stadtwerke",
+        "^Stadtwerke Forchheim",
+        "^Gemeindewerke Wendelstein",
+        "^Stadtwerke Bayreuth",
+        "^StWL\\b",
+        "^Regioladen\\+",
+        "Stadtwerke Roth\\b",
+        "^Stadtwerke Wei(ß|ss)enburg",
+        "^Stadtwerke Bad Windsheim",
+        "^Gemeindewerke Feucht\\b",
+        "^Stadtwerke Ebermannstadt",
+        "^Stadtwerke Feuchtwangen",
+        "^Stadtwerke Lichtenfels",
+        "Gemeinde Gochsheim",
+        "^Licht- und Kraftwerke Helmbrechts",
+        "^Stadtwerke Windsbach",
+        "^Stadtwerke Heilsbronn",
+        "Energieversorgung M(ü|ue)nchberg",
+        "^Gemeindewerke Cadolzburg",
+        "^Stadtwerke Scheinfeld",
+        "^Stadtwerke Uffenheim",
+        "^(Stadtwerke|Stadt) Burgbernheim",
+        "^Stadtwerke (Ansbach|Schwabach|Zirndorf|R(ö|oe)thenbach|Dinkelsb(ü|ue)hl|Crailsheim|Wertheim|Deggendorf|Lemgo|Ha(ß|ss)furt)\\b",
+        "^Mainova\\b",
+        "^Gemeinde Heroldsbach",
+        "^Gemeindewerke Schwarzenbruck"
+       ],
+       "cur": "ac",
+       "energy": 0.42,
+       "label": "MAINGAU Niedrigpreis AC (Betreiber laut Preisübersicht)",
        "idle": {
         "from": 180,
         "v": 0.1,
-        "cap": 12
+        "cap": 24
        }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Berliner Stadtwerke",
+        "^JET\\b",
+        "^Kaufland",
+        "^Lidl",
+        "^MAINGAU",
+        "^TankE",
+        "^Vattenfall",
+        "^N-ERGIE\\b",
+        "^infra f(ü|ue)rth",
+        "^Stadtwerke Bamberg",
+        "^Stadtwerke Neumarkt",
+        "^Erlanger Stadtwerke",
+        "^Stadtwerke Forchheim",
+        "^Gemeindewerke Wendelstein",
+        "^Stadtwerke Bayreuth",
+        "^StWL\\b",
+        "^Regioladen\\+",
+        "Stadtwerke Roth\\b",
+        "^Stadtwerke Wei(ß|ss)enburg",
+        "^Stadtwerke Bad Windsheim",
+        "^Gemeindewerke Feucht\\b",
+        "^Stadtwerke Ebermannstadt",
+        "^Stadtwerke Feuchtwangen",
+        "^Stadtwerke Lichtenfels",
+        "Gemeinde Gochsheim",
+        "^Licht- und Kraftwerke Helmbrechts",
+        "^Stadtwerke Windsbach",
+        "^Stadtwerke Heilsbronn",
+        "Energieversorgung M(ü|ue)nchberg",
+        "^Gemeindewerke Cadolzburg",
+        "^Stadtwerke Scheinfeld",
+        "^Stadtwerke Uffenheim",
+        "^(Stadtwerke|Stadt) Burgbernheim",
+        "^Stadtwerke (Ansbach|Schwabach|Zirndorf|R(ö|oe)thenbach|Dinkelsb(ü|ue)hl|Crailsheim|Wertheim|Deggendorf|Lemgo|Ha(ß|ss)furt)\\b",
+        "^Mainova\\b",
+        "^Gemeinde Heroldsbach",
+        "^Gemeindewerke Schwarzenbruck"
+       ],
+       "cur": "dc",
+       "energy": 0.52,
+       "label": "MAINGAU Niedrigpreis DC (Betreiber laut Preisübersicht)",
+       "idle": {
+        "from": 45,
+        "v": 0.1,
+        "cap": 24
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Allego",
+        "^E\\.ON",
+        "^EnBW( mobility\\+| Energie Baden-Württemberg AG)?$",
+        "^EWE Go\\b",
+        "^Fastned",
+        "^LichtBlick",
+        "^Vaylens"
+       ],
+       "cur": "any",
+       "energy": 0.82,
+       "label": "MAINGAU Hochpreis (Betreiber laut Preisübersicht)",
+       "idle": {
+        "from": 180,
+        "v": 0.1,
+        "cap": 24
+       }
+      },
+      {
+       "scope": "partner",
+       "energyLo": 0.42,
+       "energyHi": 0.82,
+       "label": "MAINGAU – nicht namentlich genannte Betreiber (Standardpreis 0,62 oder andere Stufe)"
       }
      ],
-     "unknownStation": "Preisstufe hängt vom Betreiber des Ladepunkts ab und ist nur in der MAINGAU-App je Ladepunkt sichtbar",
+     "unknownStation": "Preisstufe für nicht namentlich genannte Betreiber nicht veröffentlicht",
      "source": {
-      "title": "Maingau staffelt Autostrom-Preise neu (electrive, 29.06.2026)",
-      "url": "https://www.electrive.net/2026/06/29/maingau-energie-staffelt-autostrom-preise-fuer-ac-laden-neu/",
+      "title": "MAINGAU Autostrom – Preisübersicht",
+      "url": "https://www.maingau-energie.de/e-mobilitaet/autostrom",
       "checked": "2026-12-13",
-      "how": "Niedrigpreis AC 0,52 / DC 0,62, Hochpreis bis 0,82 €/kWh laut electrive/ecomento; Zuordnung je Betreiber nicht veröffentlicht"
+      "quality": "official",
+      "how": "Preisstufen mit namentlich genannten Betreibern; „und weitere“ – nicht genannte Betreiber werden keiner Stufe zugeordnet"
+     },
+     "verify": {
+      "url": "https://www.maingau-energie.de/e-mobilitaet/autostrom",
+      "checks": [
+       {
+        "label": "Vorteilspreis",
+        "value": "0,42 €/kWh"
+       }
+      ]
      }
     }
-   ]
-  },
-  {
-   "id": "ladeverbund",
-   "name": "Ladeverbund Plus",
-   "plans": [
-    {
-     "id": "standard",
-     "name": "Ladeverbund+ Ladekarte",
-     "unknown": "keine veröffentlichte Preisliste gefunden – Preise je Partner-Stadtwerk",
-     "rules": []
-    }
-   ]
+   ],
+   "web": "https://www.maingau-energie.de/e-mobilitaet/autostrom"
   },
   {
    "id": "shell",
@@ -270,7 +908,8 @@
        "scope": "partner",
        "label": "Shell Recharge – Preis je Ladepunkt"
       }
-     ]
+     ],
+     "type": "free"
     }
    ]
   },
@@ -287,7 +926,8 @@
        "scope": "partner",
        "label": "Electroverse – Preis je Ladepunkt"
       }
-     ]
+     ],
+     "type": "free"
     }
    ]
   },
@@ -304,7 +944,8 @@
        "scope": "partner",
        "label": "Plugsurfing – Preis je Ladepunkt"
       }
-     ]
+     ],
+     "type": "free"
     }
    ]
   },
@@ -321,7 +962,8 @@
        "scope": "partner",
        "label": "Chargemap – Preis je Ladepunkt"
       }
-     ]
+     ],
+     "type": "free"
     }
    ]
   },
@@ -338,7 +980,312 @@
        "scope": "partner",
        "label": "ChargePoint – Preis je Ladepunkt"
       }
-     ]
+     ],
+     "type": "free"
+    }
+   ]
+  },
+  {
+   "id": "cez",
+   "name": "ČEZ futurego (CZ)",
+   "web": "https://futurego.cz/en/public-charging/pricelist",
+   "plans": [
+    {
+     "id": "adhoc",
+     "name": "ČEZ ohne Registrierung (Ad-hoc)",
+     "type": "adhoc",
+     "afir": true,
+     "rules": [
+      {
+       "scope": null,
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "ac",
+       "energy": 11.9,
+       "currency": "CZK",
+       "label": "ČEZ Ad-hoc – AC"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 16.9,
+       "currency": "CZK",
+       "label": "ČEZ Ad-hoc – DC"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 22.9,
+       "currency": "CZK",
+       "label": "ČEZ Ad-hoc – HPC"
+      }
+     ],
+     "source": {
+      "title": "ČEZ futurego – Ceník dobíjení",
+      "url": "https://www.cez.cz/nextcez/cs/dopravni-sluzby-cez/elektromobilita/dobijeni/cenik-dobijeni",
+      "checked": "2026-12-13",
+      "quality": "secondary",
+      "how": "Standard (AC 9,90 / DC 12,40 / HPC 12,40 Kč) auf cez.cz bestätigt; Ad-hoc und Basic laut autohled.cz/fdrive.cz; Belegungsgebühr 2 Kč/min"
+     }
+    },
+    {
+     "id": "basic",
+     "name": "ČEZ Basic (kostenlose Registrierung)",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "ac",
+       "energy": 9.9,
+       "currency": "CZK",
+       "label": "ČEZ Basic – AC",
+       "to": "2026-12-31",
+       "idle": {
+        "from": 480,
+        "v": 2,
+        "note": "2 Kč/min; HPC ab 46. Minute bzw. 10 min nach Ladeende"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 12.9,
+       "currency": "CZK",
+       "label": "ČEZ Basic – DC",
+       "to": "2026-12-31",
+       "idle": {
+        "from": 480,
+        "v": 2,
+        "note": "2 Kč/min; HPC ab 46. Minute bzw. 10 min nach Ladeende"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 15.9,
+       "currency": "CZK",
+       "label": "ČEZ Basic – HPC",
+       "to": "2026-12-31",
+       "idle": {
+        "from": 480,
+        "v": 2,
+        "note": "2 Kč/min; HPC ab 46. Minute bzw. 10 min nach Ladeende"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "ac",
+       "energy": 11.0,
+       "currency": "CZK",
+       "label": "ČEZ Basic ab 2027 – AC",
+       "from": "2027-01-01"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 14.0,
+       "currency": "CZK",
+       "label": "ČEZ Basic ab 2027 – DC",
+       "from": "2027-01-01"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 17.0,
+       "currency": "CZK",
+       "label": "ČEZ Basic ab 2027 – HPC",
+       "from": "2027-01-01"
+      }
+     ],
+     "source": {
+      "title": "ČEZ futurego – Ceník dobíjení",
+      "url": "https://www.cez.cz/nextcez/cs/dopravni-sluzby-cez/elektromobilita/dobijeni/cenik-dobijeni",
+      "checked": "2026-12-13",
+      "quality": "secondary",
+      "how": "Standard (AC 9,90 / DC 12,40 / HPC 12,40 Kč) auf cez.cz bestätigt; Ad-hoc und Basic laut autohled.cz/fdrive.cz; Belegungsgebühr 2 Kč/min"
+     }
+    },
+    {
+     "id": "standard",
+     "name": "ČEZ Standard (100 Kč/Monat)",
+     "type": "sub",
+     "monthly": 0,
+     "monthlyText": "100 Kč/Monat",
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "ac",
+       "energy": 9.9,
+       "currency": "CZK",
+       "label": "ČEZ Standard – AC",
+       "idle": {
+        "from": 90,
+        "v": 2
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 12.4,
+       "currency": "CZK",
+       "label": "ČEZ Standard – DC",
+       "idle": {
+        "from": 90,
+        "v": 2
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 12.4,
+       "currency": "CZK",
+       "label": "ČEZ Standard – HPC",
+       "idle": {
+        "from": 90,
+        "v": 2
+       }
+      }
+     ],
+     "source": {
+      "title": "ČEZ futurego – Ceník dobíjení",
+      "url": "https://www.cez.cz/nextcez/cs/dopravni-sluzby-cez/elektromobilita/dobijeni/cenik-dobijeni",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "Standard (AC 9,90 / DC 12,40 / HPC 12,40 Kč) auf cez.cz bestätigt; Ad-hoc und Basic laut autohled.cz/fdrive.cz; Belegungsgebühr 2 Kč/min"
+     }
+    },
+    {
+     "id": "premium",
+     "name": "ČEZ Premium (300 Kč/Monat)",
+     "type": "sub",
+     "monthly": 0,
+     "monthlyText": "300 Kč/Monat",
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "ac",
+       "energy": 9.9,
+       "currency": "CZK",
+       "label": "ČEZ Premium – AC",
+       "idle": {
+        "from": 45,
+        "v": 2
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 11.4,
+       "currency": "CZK",
+       "label": "ČEZ Premium – DC",
+       "idle": {
+        "from": 45,
+        "v": 2
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^(Č|C)EZ\\b",
+        "futurego"
+       ],
+       "cc": "CZ",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 11.4,
+       "currency": "CZK",
+       "label": "ČEZ Premium – HPC",
+       "idle": {
+        "from": 45,
+        "v": 2
+       }
+      }
+     ],
+     "source": {
+      "title": "ČEZ futurego – Ceník dobíjení",
+      "url": "https://www.cez.cz/nextcez/cs/dopravni-sluzby-cez/elektromobilita/dobijeni/cenik-dobijeni",
+      "checked": "2026-12-13",
+      "quality": "secondary",
+      "how": "Standard (AC 9,90 / DC 12,40 / HPC 12,40 Kč) auf cez.cz bestätigt; Ad-hoc und Basic laut autohled.cz/fdrive.cz; Belegungsgebühr 2 Kč/min"
+     }
     }
    ]
   }

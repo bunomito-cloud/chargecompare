@@ -21,6 +21,7 @@ const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATU
 let S = loadSettings();
 let shipped = [];
 let catalog = null; // 2.8: Tarifkatalog Ladekarten/Verträge
+let fxAuto = {}; // 2.9: EZB-Referenzkurse (automatisch, täglich); eigene Kurse in den Einstellungen haben Vorrang
 let mode = 'place';
 let last = null; // letztes Ergebnis
 const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
@@ -150,7 +151,7 @@ $('#search').addEventListener('submit', async e => {
 });
 
 function ctx(when) {
-  return { date: when, now: new Date(), filters: { current: S.car.current, minKw: S.car.current === 'ac' ? 0 : S.car.minKw, ccsOnly: true }, research: [...shipped.filter(s => !loadResearch().some(r => r.id === s.id)), ...loadResearch()], profile: S.profile, fxRates: S.fx,
+  return { date: when, now: new Date(), filters: { current: S.car.current, minKw: S.car.current === 'ac' ? 0 : S.car.minKw, ccsOnly: true }, research: [...shipped.filter(s => !loadResearch().some(r => r.id === s.id)), ...loadResearch()], profile: S.profile, fxRates: { ...fxAuto, ...S.fx, ...(Object.keys(S.fx || {}).length ? { _src: 'EZB bzw. eigener Kurs' } : {}) },
     contracts: catalog ? { catalog, mine: S.contracts } : null, tariffMode: S.tariffMode };
 }
 
@@ -752,7 +753,7 @@ function popupHtml(c, res, o, price, old) {
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}
   <div class="cfpop"><b>Infrastruktur ≤ ${S.comfortM} m:</b> ${cfDetails(c, res, { max: 8, compact: true })}</div>
-  <small>Preisquelle: ${esc(o?.source || '–')}${pdate} · Statusquelle: ${esc(a.src === 'NDW' ? 'NDW Open Data (OCPI)' : a.src === 'OCM' ? 'Open Charge Map (Community)' : 'keine – Quelle liefert keinen Status')}${a.at ? ' · Statusstand ' + new Date(a.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : ''}</small></div>`;
+  <small>Preisquelle: ${esc(o?.source || '–')}${pdate} · Statusquelle: ${esc(a.src === 'NDW' ? 'NDW Open Data (OCPI)' : a.src === 'OCM' ? 'Open Charge Map (Community)' : a.src ? a.src + ' (OCPI)' : 'keine – Quelle liefert keinen Status')}${a.at ? ' · Statusstand ' + new Date(a.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : ''}</small></div>`;
 }
 
 function select(id, fromList) {
@@ -880,6 +881,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); 
   else if (l?.place) $('#place').value = l.place;
   try { shipped = (await (await fetch('data/research/tariffs.json', { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
   catalog = await loadCatalog();
+  try { const f = await (await fetch('data/fx.json', { cache: 'no-cache' })).json(); fxAuto = { ...f.rates, _src: f.source || 'EZB-Referenzkurs', _date: f.date }; } catch { fxAuto = {}; }
   renderResearch();
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
   storageInfo().catch(() => { }); // dauerhaften Speicher anfragen (ohne Rückfrage an den Nutzer)
