@@ -1,4 +1,4 @@
-# ChargeCompare 2.5 – Ladeassistent fürs iPhone
+# ChargeCompare 2.6 – Ladeassistent fürs iPhone
 
 Schlanke Web-App (PWA, ohne Konto, ohne Server-Backend) für ein Tesla Model 3 SR (LFP).
 Sie liefert **3–5 begründete Ladeempfehlungen** statt einer Stationsliste: günstigste, bequemste, strategisch vor dem Ziel,
@@ -17,6 +17,14 @@ oder sagt „kein Ladestopp nötig“.
 | Infrastruktur am Ladeort (Toiletten, Cafés/Bäckereien, Restaurants/Imbisse, Einkauf, Grünflächen, Wetterschutz) | OpenStreetMap über Geofabrik-Länderauszüge DE/AT/IT/NL (ODbL), aufbereitet von `pipeline/build_poi.py` | – | wöchentlich (GitHub Action, Zwischenstand im Actions-Cache) |
 | Standortname, Ladeposition, Ladepunktabgleich (ab 2.5) | OpenStreetMap-Ladestationen, benannte Flächen und Betriebe mit Adresse (gleiche Geofabrik-Aufbereitung, `pipeline/osm_sites.py`); Zusammenführung und Abgleich in `app/js/sites.js` | – | wöchentlich |
 
+**Ab 2.6** zeigt jede Empfehlung zusätzlich Tarifart (Ad-hoc ohne Registrierung, Direkttarif, App/Mitgliedschaft, Roaming,
+Tesla-Fahrer/Nicht-Tesla, Aktion, Durchschnittswert), Zeitfenster („Keine Zeitfenster ausgewiesen“, wenn die Quelle keine nennt),
+Zahlungswege je Tarif (nur belegte; Ad-hoc wird nie mit einem Kartenterminal gleichgesetzt), Voraussetzungen und Gebühren sowie
+eine Nutzbarkeitsstufe (Zahlung belegt · Ad-hoc gesetzlich · Nutzbarkeit ungeklärt · nicht im Profil). „Günstigste Option“ ist nur,
+was zum Zahlungsprofil passt und dessen Zahlungsweg belegt ist; eine günstigere ungeklärte Option erscheint gekennzeichnet daneben.
+Infrastruktur wird nach „direkt am Ladestandort“ und „in der Umgebung“ getrennt, mit nächstgelegener und nächstgelegener geöffneter
+Einrichtung, Feiertagen/Ortszeit und Fußweg (Route oder gekennzeichnete Schätzung). Details: `ABNAHME-2.6.md`.
+
 Qualitätsstufen: **BESTÄTIGT** (amtliche Betreibermeldung bzw. selbst abgelesen, ≤ 30 Tage), **HINWEIS** (Sekundärquelle,
 „bis zu“-Angabe, unklare MwSt oder dynamischer Supercharger-Preis; wird konservativ gerechnet), **VERALTET** und **UNBEKANNT**
 (werden angezeigt, aber nie als aktuelles Angebot gewertet).
@@ -28,6 +36,8 @@ app/                 statische PWA (index.html, styles.css, js/, vendor/leaflet,
   js/core.js         Logik: Zeitfenster, Status, Kosten, Energiemodell, Empfehlungen, Ladeplan
   js/data.js         Geocoding, Routing, Stationsquellen, Angebote/Zahlungswege je Station
   js/poi.js          Infrastruktur: Kacheln laden/zwischenspeichern, Öffnungszeiten, Entfernungen, Komfortbewertung
+  js/oh.js           Öffnungszeiten: Ortszeit Europe/Berlin, Feiertage DE/AT/IT/NL, nächste Öffnung (ab 2.6)
+  js/tariff.js       Tarifart, Zeitfenster, Zahlungsmatrix, Voraussetzungen, Nutzbarkeitsstufe (ab 2.6)
   js/sites.js        Standorte: Meldungen zusammenführen, Dubletten, OSM-/Adressabgleich, Standortname, Navigationsziel
   js/store.js        Speicherung (localStorage), Recherche-Prompt und validierter Import
   data/research/     mitgelieferte Recherche (altert automatisch)
