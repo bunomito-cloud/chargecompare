@@ -29,16 +29,16 @@
   ],
   "S3": [
    "OK Nürnberg Hauptbahnhof: 61 Stationen · 17 mit belegtem Standortnamen · Positionen {\"confirmed\":15,\"address\":9,\"unconfirmed\":16,\"near\":3,\"moved\":3,\"osm\":15} · Zusammenführungen 12 · ungeprüfte Dubletten 0",
-   "OK Fürth Seeackerstraße: 10 Stationen · 4 mit belegtem Standortnamen · Positionen {\"confirmed\":2,\"address\":1,\"unconfirmed\":4,\"moved\":1,\"osm\":2} · Zusammenführungen 4 · ungeprüfte Dubletten 0",
-   "OK München Hauptbahnhof: 40 Stationen · 9 mit belegtem Standortnamen · Positionen {\"confirmed\":4,\"unconfirmed\":23,\"address\":5,\"near\":1,\"moved\":1,\"osm\":6} · Zusammenführungen 11 · ungeprüfte Dubletten 0",
-   "OK Bamberg: 27 Stationen · 6 mit belegtem Standortnamen · Positionen {\"confirmed\":11,\"unconfirmed\":7,\"doubt\":1,\"osm\":8} · Zusammenführungen 5 · ungeprüfte Dubletten 0",
+   "OK Fürth Seeackerstraße: 15 Stationen · 3 mit belegtem Standortnamen · Positionen {\"confirmed\":6,\"address\":1,\"unconfirmed\":4,\"moved\":1,\"osm\":3} · Zusammenführungen 4 · ungeprüfte Dubletten 0",
+   "OK München Hauptbahnhof: 39 Stationen · 9 mit belegtem Standortnamen · Positionen {\"confirmed\":4,\"unconfirmed\":23,\"address\":5,\"near\":1,\"moved\":1,\"osm\":5} · Zusammenführungen 11 · ungeprüfte Dubletten 0",
+   "OK Bamberg: 26 Stationen · 7 mit belegtem Standortnamen · Positionen {\"confirmed\":11,\"unconfirmed\":5,\"doubt\":1,\"address\":1,\"osm\":8} · Zusammenführungen 5 · ungeprüfte Dubletten 0",
    "OK Innsbruck: 32 Stationen · 2 mit belegtem Standortnamen · Positionen {\"confirmed\":2,\"unconfirmed\":4,\"osm\":26} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
    "OK Bozen: 20 Stationen · 1 mit belegtem Standortnamen · Positionen {\"unconfirmed\":3,\"moved\":2,\"confirmed\":8,\"osm\":7} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
    "OK Mestre: 17 Stationen · 4 mit belegtem Standortnamen · Positionen {\"confirmed\":3,\"unconfirmed\":4,\"address\":1,\"moved\":1,\"osm\":8} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
    "OK 1012 AB Amsterdam: 214 Stationen · 2 mit belegtem Standortnamen · Positionen {\"unconfirmed\":10,\"moved\":1,\"osm\":203} · Zusammenführungen 0 · ungeprüfte Dubletten 0"
   ],
   "S4": [
-   "OK 18 Stationen trotz Ausfall; ✗ OpenStreetMap-Standortabgleich: Teile nicht ladbar – Abgleich ausgesetzt"
+   "OK 18 Stationen trotz Ausfall; ✗ OpenStreetMap-Standortabgleich: nicht ladbar – Abgleich ausgesetzt"
   ],
   "Konsole": [
    "OK keine JS-Fehler (0) "
@@ -102,31 +102,32 @@
   },
   {
    "q": "Fürth Seeackerstraße",
-   "n": 10,
+   "n": 15,
    "named": [
     "Fürth-Ronhof Supercharger – Tesla, Inc. [csname]",
     "E-Center – Eviny [addr/Supermarkt]",
-    "REWE – ENBW [addr/Supermarkt]",
     "Ikea – IKEA [area/Parkplatz]"
    ],
    "lv": {
-    "confirmed": 2,
+    "confirmed": 6,
     "address": 1,
     "unconfirmed": 4,
     "moved": 1,
-    "osm": 2
+    "osm": 3
    },
    "merged": [
+    "infra fürth service gmbh Hansastraße ggü. 5, 90766 Fürth: 2 Meldungen, 2 Punkte",
     "infra fürth service gmbh Karl-Bröger-Straße 32, 90765 Fürth: 2 Meldungen, 2 Punkte",
-    "Ladebusiness Hans-Vogel-Straße 113, 90765 Fürth: 2 Meldungen, 2 Punkte",
-    "ChargePoint 90 Flugplatzstraße, 90768 Fürth: 2 Meldungen, 4 Punkte"
+    "Ladebusiness Hans-Vogel-Straße 113, 90765 Fürth: 2 Meldungen, 2 Punkte"
    ],
-   "conflicts": [],
+   "conflicts": [
+    "infra fürth service gmbh: Hauptquelle 4 (Filter 2), OSM 8"
+   ],
    "osmSrc": "✓ OpenStreetMap-Standortabgleich: 414 von 915 Stationen einer OSM-Ladestation zugeordnet, 170 mit belegtem Standortnamen, 81 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   },
   {
    "q": "München Hauptbahnhof",
-   "n": 40,
+   "n": 39,
    "named": [
     "McDonald's – EWE Go [area/Parkplatz]",
     "Aldi Süd – Wirelane [addr/Supermarkt]",
@@ -139,7 +140,7 @@
     "address": 5,
     "near": 1,
     "moved": 1,
-    "osm": 6
+    "osm": 5
    },
    "merged": [
     "Fraunhofer ESK Hansastraße 27, 80686 München: 13 Meldungen, 1 Punkte",
@@ -149,11 +150,11 @@
    "conflicts": [
     "Audi Zentrum München Albrechtstraße – MOON POWER: Hauptquelle 9 (Filter 8), OSM 6"
    ],
-   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 109 von 895 Stationen einer OSM-Ladestation zugeordnet, 127 mit belegtem Standortnamen, 119 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 109 von 896 Stationen einer OSM-Ladestation zugeordnet, 126 mit belegtem Standortnamen, 120 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   },
   {
    "q": "Bamberg",
-   "n": 27,
+   "n": 26,
    "named": [
     "OBI – ENBW [addr/Baumarkt]",
     "McDonald's – EWE Go [addr/Schnellrestaurant]",
@@ -162,8 +163,9 @@
    ],
    "lv": {
     "confirmed": 11,
-    "unconfirmed": 7,
+    "unconfirmed": 5,
     "doubt": 1,
+    "address": 1,
     "osm": 8
    },
    "merged": [
@@ -176,7 +178,7 @@
     "IONITY: Hauptquelle 13 (Filter 13), OSM 28",
     "Comfortcharge: Hauptquelle 3 (Filter 1), OSM 2"
    ],
-   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 38 von 103 Stationen einer OSM-Ladestation zugeordnet, 14 mit belegtem Standortnamen, 21 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 38 von 102 Stationen einer OSM-Ladestation zugeordnet, 15 mit belegtem Standortnamen, 21 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   },
   {
    "q": "Innsbruck",

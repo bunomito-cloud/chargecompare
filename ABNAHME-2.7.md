@@ -77,3 +77,17 @@ Siehe `SICHERHEIT.md` Abschnitt 6: keine Zugangsdaten/E-Mail-Adressen in 94 Stä
 | Datenaufbereitung (poi.yml) | erster Lauf mit Italien-Teilregionen: Niederlande-Download auf dem Runner „Network is unreachable“ (4 Versuche) → kein neuer Stand übernommen (Prüfung wirkt); behoben durch IPv4-Rückfall per curl und `fail-fast: false`; zweiter Lauf läuft eigenständig, Veröffentlichung erfolgt automatisch nach bestandener Vollständigkeitsprüfung |
 
 Synthetische Testtarife sind im Testcode als solche gekennzeichnet und werden nie veröffentlicht. Getrennt: automatisierte Tests · iPhone-Emulation (Playwright, Chromium mit iPhone-13-Profil) · **kein Test auf einem echten Gerät** durch mich.
+
+## 2.7.1 – Korrektur nach iPhone-Praxistest (13.12.2026)
+
+Befund Praxistest: alle 2.7-Funktionen bestätigt; Shell Recharge Sigmundstraße 104 fehlte auf dem Gerät.
+
+Gezielte Prüfung:
+- **Datenbestand:** nicht ursächlich – die vier OSM-Objekte (`brand=Shell Recharge`) sind im alten (12.12.) und im neuen Bestand (Format 3, 13.12. 14:54 UTC) enthalten.
+- **Cache:** nicht ursächlich – Kacheln werden je Datenstand (`?g=`) neu geladen.
+- **Filter:** nicht ursächlich – Station bleibt bei DC/AC/alle als „Filter nicht bestätigt“ sichtbar.
+- **Produktive Datenintegration: Fehler nachgewiesen.** Konnte beim Laden auch nur *eine* OSM-Kachel des Suchgebiets nicht geladen werden (z. B. kurzer Mobilfunkaussetzer), wurden der OSM-Abgleich **und alle ergänzten Stationen im gesamten Suchgebiet** abgeschaltet („alles oder nichts“). Live reproduziert: Störung einer 20 km entfernten Kachel → Shell verschwindet.
+
+Korrektur (allgemein, alle Stationen): fehlgeschlagene Kacheln werden einmal erneut geladen; Ergänzung je erfolgreich geladener Kachel; OSM-Abgleich nur für Stationen ausgesetzt, deren Nachbarkacheln fehlen; Quellenanzeige nennt die Zahl nicht ladbarer Teilgebiete. Version 2.7.1 (Service-Worker-Cache erneuert).
+
+Tests: Unit 55/55; acceptance27 (neu: Prüfung mit gestörter Kachel) und acceptance25 lokal und live bestanden.
