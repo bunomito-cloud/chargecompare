@@ -125,3 +125,8 @@ form.jact input{max-width:9em}
 .pmdot .tt{position:absolute;left:7px;top:-9px;margin:0}
 #gpsBtn,#gpsFrom{margin:.2em 0 .4em}
 .gpsctl{width:34px;height:34px;border:2px solid #0003;border-radius:6px;background:#fff;color:#1a73e8;font:700 20px/1 -apple-system,sans-serif;cursor:pointer;padding:0}
+/* 2.7.3: Marker ohne Preis – graues Ladesymbol, gleiche Grundform wie Preismarker, ausreichend große Tippfläche */
+.pm.nop{min-width:26px;min-height:22px;padding:1px 5px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.pm.nop .bolt{font-size:14px;line-height:1;filter:grayscale(1) brightness(2.2)}
+.pm.unk.sup{background:#9aa3a9;border:2px dashed #fff;outline:1px solid #5b6670}
+.leaflet-marker-icon .pm{cursor:pointer}
