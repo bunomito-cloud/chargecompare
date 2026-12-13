@@ -1,11 +1,11 @@
 {
  "R": [
-  "OK OSRM nicht erreichbar: 144 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich] 144 Stationen · 105 mit aktuellem Preis · 5 Empfehlungen · berechnet 17:03",
+  "OK OSRM nicht erreichbar: 144 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK IRVE (transport.data.gouv.fr, Frankreich); OK ich-tanke-strom.ch (BFE, Schweiz); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich] 144 Stationen · 105 mit aktuellem Preis · 5 Empfehlungen · berechnet 19:37",
   "OK Nominatim nicht erreichbar: Rückfall auf Photon, Suche ausgeführt (294 Stationen)",
   "OK Ortssuche (Nominatim und Photon) nicht erreichbar: verständliche Meldung „nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)“",
-  "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich), 86 Stationen aus übrigen Quellen",
-  "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (299; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich)",
-  "OK Wien wieder normal: 297 Stationen, 4 Empfehlungen",
+  "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK IRVE (transport.data.gouv.fr, Frankreich); OK ich-tanke-strom.ch (BFE, Schweiz); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich), 50 Stationen aus übrigen Quellen",
+  "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (95; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK IRVE (transport.data.gouv.fr, Frankreich); OK ich-tanke-strom.ch (BFE, Schweiz); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich)",
+  "OK Wien wieder normal: 98 Stationen, 3 Empfehlungen",
   "OK internationale Suche Madrid: 405 Stationen",
   "OK offline: App startet aus dem Cache, Einstellungen vorhanden",
   "OK offline: Suche meldet Fehler statt alter Daten („Keine Internetverbindung“)",

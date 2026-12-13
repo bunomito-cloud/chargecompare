@@ -1,10 +1,10 @@
 {
  "tag": "live",
- "at": "2026-12-13T15:52:12.509Z",
+ "at": "2026-12-13T18:27:12.338Z",
  "R": [
-  "OK Version 2.8",
+  "OK Version ab 2.8",
   "OK Ohne Ladekarte: EWE Go Ansbach 0.85 €/kWh (adhoc, AFIR)",
-  "OK „Meine Ladekarten & Tarife“: 12 Anbieter wählbar",
+  "OK „Meine Ladekarten & Tarife“: 13 Anbieter wählbar, Tesla automatisch über Zahlungsprofil",
   "OK Mit EWE-Go-Ladekarte: 0.52 €/kWh (persönlicher Tarif), Gesamtkosten 20.81 €",
   "OK Karte: Mit deinem Tarif",
   "OK Kartenmarker zeigt persönlichen Preis (0.52)",

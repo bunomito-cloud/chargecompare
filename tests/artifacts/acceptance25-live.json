@@ -29,13 +29,13 @@
   ],
   "S3": [
    "OK Nürnberg Hauptbahnhof: 61 Stationen · 17 mit belegtem Standortnamen · Positionen {\"confirmed\":15,\"address\":9,\"unconfirmed\":16,\"near\":3,\"moved\":3,\"osm\":15} · Zusammenführungen 12 · ungeprüfte Dubletten 0",
-   "OK Fürth Seeackerstraße: 15 Stationen · 3 mit belegtem Standortnamen · Positionen {\"confirmed\":6,\"address\":1,\"unconfirmed\":4,\"moved\":1,\"osm\":3} · Zusammenführungen 4 · ungeprüfte Dubletten 0",
+   "OK Fürth Seeackerstraße: 10 Stationen · 4 mit belegtem Standortnamen · Positionen {\"confirmed\":2,\"address\":1,\"unconfirmed\":4,\"moved\":1,\"osm\":2} · Zusammenführungen 4 · ungeprüfte Dubletten 0",
    "OK München Hauptbahnhof: 39 Stationen · 9 mit belegtem Standortnamen · Positionen {\"confirmed\":4,\"unconfirmed\":23,\"address\":5,\"near\":1,\"moved\":1,\"osm\":5} · Zusammenführungen 11 · ungeprüfte Dubletten 0",
    "OK Bamberg: 26 Stationen · 7 mit belegtem Standortnamen · Positionen {\"confirmed\":11,\"unconfirmed\":5,\"doubt\":1,\"address\":1,\"osm\":8} · Zusammenführungen 5 · ungeprüfte Dubletten 0",
-   "OK Innsbruck: 32 Stationen · 2 mit belegtem Standortnamen · Positionen {\"confirmed\":2,\"unconfirmed\":4,\"osm\":26} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
-   "OK Bozen: 20 Stationen · 1 mit belegtem Standortnamen · Positionen {\"unconfirmed\":3,\"moved\":2,\"confirmed\":8,\"osm\":7} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
-   "OK Mestre: 17 Stationen · 4 mit belegtem Standortnamen · Positionen {\"confirmed\":3,\"unconfirmed\":4,\"address\":1,\"moved\":1,\"osm\":8} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
-   "OK 1012 AB Amsterdam: 214 Stationen · 2 mit belegtem Standortnamen · Positionen {\"unconfirmed\":10,\"moved\":1,\"osm\":203} · Zusammenführungen 0 · ungeprüfte Dubletten 0"
+   "OK Innsbruck: 30 Stationen · 1 mit belegtem Standortnamen · Positionen {\"confirmed\":2,\"unconfirmed\":4,\"osm\":24} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
+   "OK Bozen: 16 Stationen · 1 mit belegtem Standortnamen · Positionen {\"unconfirmed\":3,\"moved\":2,\"confirmed\":8,\"osm\":3} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
+   "OK Mestre: 9 Stationen · 1 mit belegtem Standortnamen · Positionen {\"confirmed\":3,\"unconfirmed\":4,\"address\":1,\"moved\":1} · Zusammenführungen 0 · ungeprüfte Dubletten 0",
+   "OK 1012 AB Amsterdam: 213 Stationen · 2 mit belegtem Standortnamen · Positionen {\"unconfirmed\":9,\"moved\":1,\"osm\":203} · Zusammenführungen 0 · ungeprüfte Dubletten 0"
   ],
   "S4": [
    "OK 18 Stationen trotz Ausfall; ✗ OpenStreetMap-Standortabgleich: nicht ladbar – Abgleich ausgesetzt"
@@ -102,28 +102,27 @@
   },
   {
    "q": "Fürth Seeackerstraße",
-   "n": 15,
+   "n": 10,
    "named": [
     "Fürth-Ronhof Supercharger – Tesla, Inc. [csname]",
     "E-Center – Eviny [addr/Supermarkt]",
+    "REWE – ENBW [addr/Supermarkt]",
     "Ikea – IKEA [area/Parkplatz]"
    ],
    "lv": {
-    "confirmed": 6,
+    "confirmed": 2,
     "address": 1,
     "unconfirmed": 4,
     "moved": 1,
-    "osm": 3
+    "osm": 2
    },
    "merged": [
-    "infra fürth service gmbh Hansastraße ggü. 5, 90766 Fürth: 2 Meldungen, 2 Punkte",
     "infra fürth service gmbh Karl-Bröger-Straße 32, 90765 Fürth: 2 Meldungen, 2 Punkte",
-    "Ladebusiness Hans-Vogel-Straße 113, 90765 Fürth: 2 Meldungen, 2 Punkte"
+    "Ladebusiness Hans-Vogel-Straße 113, 90765 Fürth: 2 Meldungen, 2 Punkte",
+    "ChargePoint 90 Flugplatzstraße, 90768 Fürth: 2 Meldungen, 4 Punkte"
    ],
-   "conflicts": [
-    "infra fürth service gmbh: Hauptquelle 4 (Filter 2), OSM 8"
-   ],
-   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 414 von 915 Stationen einer OSM-Ladestation zugeordnet, 170 mit belegtem Standortnamen, 81 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
+   "conflicts": [],
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 414 von 916 Stationen einer OSM-Ladestation zugeordnet, 171 mit belegtem Standortnamen, 81 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   },
   {
    "q": "München Hauptbahnhof",
@@ -182,26 +181,25 @@
   },
   {
    "q": "Innsbruck",
-   "n": 32,
+   "n": 30,
    "named": [
-    "Holiday Inn Innsbruck – Tesla (including non-tesla) [addr/Hotel]",
-    "Gasthof Hotel DAS Walzl – e-laden Tirol [area/Parkplatz]"
+    "Holiday Inn Innsbruck – Tesla (including non-tesla) [addr/Hotel]"
    ],
    "lv": {
     "confirmed": 2,
     "unconfirmed": 4,
-    "osm": 26
+    "osm": 24
    },
    "merged": [],
    "conflicts": [
     "Holiday Inn Innsbruck – Tesla (including non-tesla): Hauptquelle 6 (Filter 6), OSM 4",
     "Fastcharger DEZ Shopping Mall: Hauptquelle 3 (Filter 1), OSM 4"
    ],
-   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 4 von 18 Stationen einer OSM-Ladestation zugeordnet, 4 mit belegtem Standortnamen, 85 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 4 von 18 Stationen einer OSM-Ladestation zugeordnet, 4 mit belegtem Standortnamen, 69 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   },
   {
    "q": "Bozen",
-   "n": 20,
+   "n": 16,
    "named": [
     "Twenty Shopping Center – Tesla (including non-tesla) [area/Einkaufszentrum]"
    ],
@@ -209,7 +207,7 @@
     "unconfirmed": 3,
     "moved": 2,
     "confirmed": 8,
-    "osm": 7
+    "osm": 3
    },
    "merged": [],
    "conflicts": [
@@ -217,40 +215,36 @@
     "Alperia (IT): Hauptquelle 5 (Filter 1), OSM 4",
     "Alperia (IT): Hauptquelle 2 (Filter 1), OSM 1"
    ],
-   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 10 von 13 Stationen einer OSM-Ladestation zugeordnet, 1 mit belegtem Standortnamen, 58 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 10 von 13 Stationen einer OSM-Ladestation zugeordnet, 1 mit belegtem Standortnamen, 38 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   },
   {
    "q": "Mestre",
-   "n": 17,
+   "n": 9,
    "named": [
-    "Motorclass Venezia – VIRTA [addr/Autohaus]",
-    "Porta Rossa – Enel X [area/Parkplatz]",
-    "Porta Gialla – Enel X [area/Parkplatz]",
-    "Area di servizio Bazzera Nord – Enel X [area/Raststätte]"
+    "Motorclass Venezia – VIRTA [addr/Autohaus]"
    ],
    "lv": {
     "confirmed": 3,
     "unconfirmed": 4,
     "address": 1,
-    "moved": 1,
-    "osm": 8
+    "moved": 1
    },
    "merged": [],
    "conflicts": [
     "Enel X: Hauptquelle 3 (Filter 1), OSM 2",
     "Enel X: Hauptquelle 9 (Filter 1), OSM 4"
    ],
-   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 5 von 10 Stationen einer OSM-Ladestation zugeordnet, 2 mit belegtem Standortnamen, 59 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 5 von 10 Stationen einer OSM-Ladestation zugeordnet, 2 mit belegtem Standortnamen, 7 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   },
   {
    "q": "1012 AB Amsterdam",
-   "n": 214,
+   "n": 213,
    "named": [
     "Kinkerstraat – Vattenfall InCharge [area/Einkaufsgelände]",
     "De Ruijterkade – Equans [area/Parkplatz]"
    ],
    "lv": {
-    "unconfirmed": 10,
+    "unconfirmed": 9,
     "moved": 1,
     "osm": 203
    },
@@ -258,7 +252,7 @@
    "conflicts": [
     "Shell Recharge: Hauptquelle 4 (Filter 2), OSM 2"
    ],
-   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 14 von 92 Stationen einer OSM-Ladestation zugeordnet, 17 mit belegtem Standortnamen, 602 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
+   "osmSrc": "✓ OpenStreetMap-Standortabgleich: 14 von 91 Stationen einer OSM-Ladestation zugeordnet, 17 mit belegtem Standortnamen, 602 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   }
  ],
  "fails": []
