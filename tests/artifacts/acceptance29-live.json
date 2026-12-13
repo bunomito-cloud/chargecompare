@@ -1,11 +1,14 @@
 {
  "tag": "live",
- "at": "2026-12-13T18:42:18.016Z",
+ "at": "2026-12-13T19:36:00.596Z",
  "R": [
   "OK Version 2.9.x",
   "OK Tesla: „Tesla✓ Tesla-Fahrertarif – automatisch über das Tesla-Zahlungsprofil berücksichtigt (keine Auswahl nötig).“",
   "OK OCM-Schlüssel standardmäßig maskiert",
-  "OK Tarifbezeichnung vollständig lesbar: „N-ERGIE-Stromkundentarif im LadeVerbundPlus · Sondertarif für Energiekund*innen (Nachweis/Code beim Anbieter) · Roaming “",
+  "OK Tarifbezeichnung vollständig lesbar: „N-ERGIE-Stromkundentarif (42 ct an N-ERGIE-Ladepunkten) · Sondertarif für Energiekund*innen (Nachweis/Code beim Anbieter“",
+  "OK Auswahlhilfe LadeVerbundPlus/N-ERGIE sichtbar",
+  "OK Hinweis bei Doppelauswahl: „N-ERGIE und LadeVerbundPlus sind beide ausgewählt. Das ist unschädlich: Der N-ERGIE-Stromk…“",
+  "OK Abbrechen übernimmt die Doppelauswahl nicht",
   "OK N-ERGIE-eigene AC-Station Mainstr. 20: 0.42 €/kWh (N-ERGIE-Stromkundentarif – Normalladen an N-ERGIE-Ladepunkten)",
   "OK Blockiergebühr Normalladen ab 240 min, nachts an AC ausgenommen",
   "OK Andere LadeVerbundPlus-Station (infra fürth): 0.44 €/kWh",
@@ -14,6 +17,8 @@
   "OK „Mit deinem Tarif“: keine Ersparniszeile (Tarif nicht günstiger)",
   "OK Nach Neustart: Ladekartenprofil und OCM-Schlüssel erhalten",
   "OK Export ohne Schlüssel; keine persönlichen Vergleichswerte im öffentlichen Code",
+  "OK Ljubljana: Petrol-Stationen mit Ad-hoc-Preis [{\"p\":0.51,\"src\":\"petrol\",\"min\":{\"v\":0.08,\"from\":60}},{\"p\":0.51,\"src\":\"petrol\",\"min\":{\"v\":0.08,\"from\":60}},{\"p\":0.73,\"src\":\"petrol\",\"min\":{\"v\":0.15,\"from\":40}}]",
+  "OK Mestre: Enel/Ewiva mit Enel-App-Preis (Obergrenze) [{\"p\":0.79,\"up\":true},{\"p\":0.79,\"up\":true},{\"p\":0.79,\"up\":true}]",
   "OK keine JS-Fehler "
  ],
  "fails": []

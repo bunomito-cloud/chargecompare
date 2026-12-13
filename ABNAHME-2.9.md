@@ -73,3 +73,18 @@ Hinweis: In Basel und Straßburg sinkt der Anteil, weil die neuen amtlichen Verz
 | acceptance29 live | erster Lauf: Einstellungen direkt nach dem Start ohne Anbieterliste (Katalog noch nicht geladen) → behoben in **2.9.1**; danach ALLE OK |
 
 Getrennt: automatisierte Tests · iPhone-Emulation · kein Test auf echtem Gerät durch mich.
+
+## Nachtrag 2.9.2 (13.12.2026, eigenständig im Overnight-Auftrag)
+
+**Umgesetzt**
+- *LadeVerbundPlus ↔ N-ERGIE verständlicher* (iPhone-Rückmeldung): Auswahlhilfe unter beiden Anbietern (ohne Stromvertrag → LadeVerbundPlus-Tarif 55/68 ct; Kund*in eines anderen teilnehmenden Stadtwerks → Partner-Tarif 44/52 ct; N-ERGIE-Kund*in → „N-ERGIE“, enthält die Partner-Preise bereits); klarere Tarifnamen; Hinweis bei Doppelauswahl („unschädlich, ‚N-ERGIE‘ genügt“). Berechnung unverändert (0,42 €/kWh live bestätigt).
+- *Slowenien – Petrol* (offizielle Preisliste petrol.si, gültig ab 01.11.2025): Ad-hoc für alle ohne Ladekarte 0,41 / 0,51 / 0,73 €/kWh (bis 22 / 22–50 / über 50 kW) inkl. Zeitpreis ab 180/60/40 min (0,04/0,08/0,15 €/min, AC nur 7–20 Uhr); registriert 0,37 / 0,47 / 0,66 €/kWh. Nur SI (kroatische Petrol-Preise nicht belegt).
+- *Italien – Enel On Your Way* (offizielle PDF-Preisliste, Stand 01.12.2026): wählbar als kostenlose App-Registrierung; Enel/Ewiva als Obergrenze 0,73 / 0,79 / 0,82 €/kWh (die Liste nennt zusätzlich 0,57/0,63/0,61 ohne eindeutige Zuordnung), 28 weitere Betreiber zum Tabellenpreis; nicht genannte Betreiber nur als Hinweis.
+- Zeitpreise aus Tarifregeln fließen in die Gesamtkosten ein; Tarifprüfung liest jetzt auch PDF-Preislisten (pdftotext) und Preise mit Dezimalpunkt.
+- Geprüft und *nicht* übernommen (keine verbindlichen Festpreise): HEP ELEN (keine aktuelle Preisliste), Neogy/Alperia (nur Preisspannen bzw. Kundentarif aus Sekundärquellen), AT (E-Control nur nach Registrierung).
+
+**Automatische Tarifprüfung im Veröffentlichungslauf:** petrol/adhoc, petrol/reg, enelx/ppu, ewego, aral, ladeverbund ×2, nergie, maingau ×2 bestätigt; EnBW nicht prüfbar (Preise per JavaScript).
+
+**Preisabdeckung live 2.9.2** (DC ≥ 50 kW, 10 km): ohne Ladekarten unverändert bis auf **Ljubljana 1/6 → 4/6 (16,7 % → 66,7 %)**. Mit gewähltem Enel-App-Tarif: **Mestre 1/19 → 14/19 (73,7 %)**, **Udine 2/19 → 10/19 (52,6 %)**, Bozen 1/27 → 2/27 (Alperia nicht in der Enel-Tabelle; Neogy-Einträge ohne Länderangabe in OCM).
+
+**Tests 2.9.2:** Unit 69/69 (neu: Petrol-Stufen inkl. Zeitpreis, Enel-Zuordnung/Obergrenze/Land, Auswahlhilfe); acceptance29 lokal und **live ALLE OK** (inkl. Auswahlhilfe, Doppelauswahl-Hinweis, Abbrechen ohne Übernahme, Petrol Ljubljana, Enel Mestre); acceptance28 lokal und live ALLE OK; CI-Lauf erfolgreich.
