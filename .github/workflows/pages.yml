@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -65,6 +65,9 @@ jobs:
         # Einmal pro Kalenderwoche (Tageslauf oder Push); stündliche Läufe nutzen nur den Cache.
         # Ausfallsicherung: schlägt Download/Aufbau fehl, bleibt der letzte Stand aus dem Cache veröffentlicht.
         if: steps.poicache.outputs.cache-hit != 'true' && github.event.schedule != '47 * * * *'
+        # Eigenes Zeitlimit: dauert der Aufbau zu lange, wird mit dem letzten Stand veröffentlicht.
+        timeout-minutes: 240
+        continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
           if python pipeline/build_poi.py --out /tmp/poi --work /tmp/osm; then
