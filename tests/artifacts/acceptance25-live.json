@@ -38,10 +38,10 @@
    "OK 1012 AB Amsterdam: 214 Stationen · 2 mit belegtem Standortnamen · Positionen {\"unconfirmed\":10,\"moved\":1,\"osm\":203} · Zusammenführungen 0 · ungeprüfte Dubletten 0"
   ],
   "S4": [
-   "OK 16 Stationen trotz Ausfall; ✗ OpenStreetMap-Standortabgleich: Teile nicht ladbar – Abgleich ausgesetzt"
+   "OK 18 Stationen trotz Ausfall; ✗ OpenStreetMap-Standortabgleich: Teile nicht ladbar – Abgleich ausgesetzt"
   ],
   "Konsole": [
-   "FEHLER keine JS-Fehler (2) [error] Access to fetch at 'https://nominatim.openstreetmap.org/search?q=N%C3%BCrnberg+Hauptbahnhof&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. | [error] Access to fetch at 'https://nominatim.openstreetmap.org/search?q=Erlangen&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+   "OK keine JS-Fehler (0) "
   ]
  },
  "ref": {
@@ -259,7 +259,5 @@
    "osmSrc": "✓ OpenStreetMap-Standortabgleich: 14 von 92 Stationen einer OSM-Ladestation zugeordnet, 17 mit belegtem Standortnamen, 602 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
   }
  ],
- "fails": [
-  "Konsole: keine JS-Fehler (2) [error] Access to fetch at 'https://nominatim.openstreetmap.org/search?q=N%C3%BCrnberg+Hauptbahnhof&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. | [error] Access to fetch at 'https://nominatim.openstreetmap.org/search?q=Erlangen&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
- ]
+ "fails": []
 }

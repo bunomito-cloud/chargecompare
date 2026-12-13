@@ -42,13 +42,13 @@
    "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Ad-hoc gesetzlich)"
   ],
   "S5": [
-   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 16:05 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 16:47 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 16:35 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 16:58 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 16:08 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
+   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 16:19 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 17:01 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 16:49 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 17:12 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 16:22 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
   ],
   "S6": [
    "OK nach Neustart: OCM-Schlüssel erhalten, Profil erhalten (Google Pay true, PayPal false)"
   ],
   "Konsole": [
-   "FEHLER keine JS-Fehler (1) Access to fetch at 'https://nominatim.openstreetmap.org/search?q=F%C3%BCrth+Seeackerstra%C3%9Fe&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+   "OK keine JS-Fehler (0) "
   ]
  },
  "info": {
@@ -113,7 +113,5 @@
   "walk": "Fußwege werden berechnet …",
   "tesla_Innsbruck": 1
  },
- "fails": [
-  "Konsole: keine JS-Fehler (1) Access to fetch at 'https://nominatim.openstreetmap.org/search?q=F%C3%BCrth+Seeackerstra%C3%9Fe&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
- ]
+ "fails": []
 }

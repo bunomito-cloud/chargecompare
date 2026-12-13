@@ -26,8 +26,11 @@ async function search(q, block) {
 
 let s = await search('90402 Nürnberg', '**/router.project-osrm.org/**');
 check(s.ran && s.n > 0 && s.exact === 0 && s.recs > 0, `OSRM nicht erreichbar: ${s.n} Stationen, Mehrwege als Schätzung (0 exakt), ${s.recs} Empfehlungen [${s.sources.join("; ")}] ${s.status.slice(0, 80)}`);
+// 2.7: Nominatim allein gestört -> Rückfall Photon; beide gestört -> verständliche Meldung
 s = await search('80331 München', '**/nominatim.openstreetmap.org/**');
-check(!s.ran && /nicht erreichbar|antwortet nicht/.test(s.status), `Ortssuche nicht erreichbar: verständliche Meldung „${s.status.slice(0, 100)}“`);
+check(s.ran && s.n > 0, `Nominatim nicht erreichbar: Rückfall auf Photon, Suche ausgeführt (${s.n} Stationen)`);
+s = await search('86150 Augsburg', /nominatim\.openstreetmap\.org|photon\.komoot\.io/);
+check(!s.ran && /nicht erreichbar|antwortet nicht/.test(s.status), `Ortssuche (Nominatim und Photon) nicht erreichbar: verständliche Meldung „${s.status.slice(0, 100)}“`);
 s = await search('97070 Würzburg', '**/uekala.github.io/**');
 check(s.ran && s.sources.some(x => /FEHLER .*AFIR/.test(x)), `AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (${s.sources.join('; ')}), ${s.n} Stationen aus übrigen Quellen`);
 s = await search('1010 Wien', '**/api.openchargemap.io/**');
