@@ -1,45 +1,50 @@
 {
  "R": {
   "S1 echt NL": [
-   "OK Amsterdam: 101 Stationen, 93 mit Live-Belegung, Verteilung {\"down\":8,\"part\":26,\"free\":52,\"unk\":4,\"full\":11}",
-   "OK keine defekte Station empfohlen (part, free, free, full, free)",
+   "FEHLER Amsterdam: 101 Stationen, 0 mit Live-Belegung, Verteilung {\"down\":8,\"unk\":93}",
+   "OK keine defekte Station empfohlen (unk, unk, unk, unk)",
    "OK Empfehlungskarte zeigt Betriebsstatus und Belegung",
    "OK Statusstand (NDW-Veröffentlichung) 2026-12-12T20:55:00+00:00",
    "OK 8 gestörte Stationen standardmäßig ausgeblendet (Karte+Liste)",
-   "OK jeder Marker trägt ein Statussymbol (93 Marker, 11 einzeln sichtbar, Rest in Clustern)",
+   "OK jeder Marker trägt ein Statussymbol (93 Marker, 9 einzeln sichtbar, Rest in Clustern)",
    "OK Marker-Status = Listen-/Ergebnisstatus (0 Abweichungen)",
-   "OK Popup: ChargePoint | 400 Vijfhuizerweg, 2141 CV Vijfhuizen | Preis: 0,60 €/kWh · Ad-hoc-Preis (ohne Vertrag) · BESTÄTIGT | Leistung: 300 kW DC · 4 Ladepunkte | Position: nicht unabhängig bestätigt | Zahlung: Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredi",
+   "OK Popup: ChargePoint | 400 Vijfhuizerweg, 2141 CV Vijfhuizen | Preis: 0,60 €/kWh · Ad-hoc ohne Registrierung · BESTÄTIGT | Zeitfenster: Keine Zeitfenster ausgewiesen | Leistung: 300 kW DC · 4 Ladepunkte | Position: nicht unabhängig bestätigt | Zahlung: Ad-hoc gesetzlic",
    "OK Schalter „gestörte zeigen“: sichtbar, aber weiterhin nicht empfohlen",
-   "OK Kartenausschnitt Amsterdam-Süd: 6 Stationen, 5 live, {\"part\":2,\"free\":3,\"down\":1}"
+   "FEHLER Kartenausschnitt Amsterdam-Süd: 6 Stationen, 0 live, {\"unk\":5,\"down\":1}"
   ],
   "S2 echt DE": [
    "OK Nürnberg: 110 Stationen, Verteilung {\"unk\":110} – keine erfundene Belegung",
    "OK Hinweis „keine aktuellen Belegungsdaten“ im Ergebnis"
   ],
   "T1 defekt": [
-   "OK TECHNISCHER TESTFALL: bisherige Top-Empfehlung als gestört gemeldet → nicht mehr empfohlen (neu: ndw:00275df6-12b6-44d6-bcee-1b5f9d0e035f)",
+   "OK TECHNISCHER TESTFALL: bisherige Top-Empfehlung als gestört gemeldet → nicht mehr empfohlen (neu: ndw:93f8cf13-aab9-4ec3-ba08-a865778561ec)",
    "OK gestörte Station ohne Schalter nicht auf der Karte"
   ],
   "T2 voll": [
-   "OK TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „Momentaufnahme vollständig belegt – Alternative: NXT Charging Solutions (4,8 km entfernt, frei, ≈ 32,47 €).“"
+   "FEHLER TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „“"
   ],
   "T3 teilweise defekt": [
-   "OK TECHNISCHER TESTFALL: teilweise gestört – 15 von 16 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 12.12., 21:55)"
+   "FEHLER TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 12.12., 21:55)"
   ],
   "T4 veraltet": [
    "OK TECHNISCHER TESTFALL: Status 3 h alt → keine Belegung als live ({\"down\":8,\"unk\":93})"
   ],
   "T5 Quellenausfall": [
-   "OK TECHNISCHER TESTFALL: NDW nicht erreichbar → 16 Stationen (andere Quellen), keine als defekt markiert; Quellen: FEHLER NDW Open Data (NL); OK Mobilithek AFIR (via Ladekrone); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); FEHLER OpenStreetMap-Standortabgleich",
+   "OK TECHNISCHER TESTFALL: NDW nicht erreichbar → 16 Stationen (andere Quellen), keine als defekt markiert; Quellen: FEHLER NDW Open Data (NL); OK Mobilithek AFIR (via Ladekrone); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich",
    "OK Hinweis im Ergebnis"
   ],
   "S4 Route": [
-   "OK Amsterdam→Maastricht: 3 Empfehlungen, Status free, part, free",
-   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 23:36) kann sich die Belegung deutlich ändern; keine Reservierung."
+   "OK Amsterdam→Maastricht: 3 Empfehlungen, Status unk, unk, unk",
+   "OK Hinweis bei späteren Stopps: (keine Live-Belegung an den Stopps)"
   ],
   "Konsole": [
    "OK keine JS-Fehler (0)"
   ]
  },
- "fails": []
+ "fails": [
+  "S1 echt NL: Amsterdam: 101 Stationen, 0 mit Live-Belegung, Verteilung {\"down\":8,\"unk\":93}",
+  "S1 echt NL: Kartenausschnitt Amsterdam-Süd: 6 Stationen, 0 live, {\"unk\":5,\"down\":1}",
+  "T2 voll: TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „“",
+  "T3 teilweise defekt: TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 12.12., 21:55)"
+ ]
 }
