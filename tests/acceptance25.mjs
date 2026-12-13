@@ -84,7 +84,7 @@ for (const [q, cur, rad] of T) {
   const badName = named.filter(c => !['addr', 'area', 'csname'].includes(c.siteSrc));
   const titleOk = named.every(c => (c.title || '').startsWith(c.site + ' – '));
   check('S3', n > 0 && !dupe.length && !badName.length && titleOk, `${q}: ${n} Stationen · ${named.length} mit belegtem Standortnamen · Positionen ${JSON.stringify(lv)} · Zusammenführungen ${s.cands.filter(c => c.ids.length > 1).length} · ungeprüfte Dubletten ${dupe.length}`);
-  quer.push({ q, n, named: named.slice(0, 4).map(c => `${c.title} [${c.siteSrc}${c.kind ? '/' + c.kind : ''}]`), lv, merged: s.cands.filter(c => c.ids.length > 1).slice(0, 3).map(c => `${c.op} ${c.addr}: ${c.ids.length} Meldungen, ${c.points} Punkte`), conflicts: s.cands.filter(c => c.osm?.cap != null && c.osm.how === 'op' && c.osm.cap !== c.total).slice(0, 3).map(c => `${c.title}: Hauptquelle ${c.points}, OSM ${c.osm.cap}`), osmSrc: s.sources.find(x => /Standortabgleich/.test(x)) });
+  quer.push({ q, n, named: named.slice(0, 4).map(c => `${c.title} [${c.siteSrc}${c.kind ? '/' + c.kind : ''}]`), lv, merged: s.cands.filter(c => c.ids.length > 1).slice(0, 3).map(c => `${c.op} ${c.addr}: ${c.ids.length} Meldungen, ${c.points} Punkte`), conflicts: s.cands.filter(c => c.osm?.cap != null && c.osm.how === 'op' && c.osm.cap !== c.total).slice(0, 3).map(c => `${c.title}: Hauptquelle ${c.total} (Filter ${c.points}), OSM ${c.osm.cap}`), osmSrc: s.sources.find(x => /Standortabgleich/.test(x)) });
 }
 
 // ---- S4 Ausfall: OSM-Abgleich nicht erreichbar -> Stationen bleiben, Kennzeichnung „nicht verfügbar“ ----

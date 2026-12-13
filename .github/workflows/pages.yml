@@ -7,6 +7,7 @@ name: App + Daten bereitstellen
 on:
   push:
     branches: [main]
+    paths-ignore: ['tests/**', '*.md', 'feasibility/**']  # reine Test-/Doku-Änderungen lösen keine Neuveröffentlichung aus
   schedule:
     - cron: "17 4 * * *"
     - cron: "47 * * * *"
