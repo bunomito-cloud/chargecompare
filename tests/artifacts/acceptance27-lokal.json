@@ -1,7 +1,7 @@
 {
  "tag": "lokal",
  "base": "http://127.0.0.1:8765/",
- "at": "2026-12-13T15:07:25.654Z",
+ "at": "2026-12-13T15:23:06.358Z",
  "R": {
   "S0": [
    "OK Version 2.7.x"
@@ -34,6 +34,9 @@
    "OK GPS-Suche: Aktueller Standort (±25 m), 28 Stationen",
    "OK Position nicht gespeichert (letzte Suche enthält keine Koordinaten)",
    "OK Koordinaten auf ≈ 10 m gerundet (49.4485, 11.0628)",
+   "OK Standort-Schaltfläche: Karte von 9497 m Abstand auf Standort zentriert (Rest 0 m), Zoom 12 → 12 unverändert, Ausschnitt nachgeladen, Filter DC erhalten",
+   "OK Nach manuellem Verschieben keine automatische Zentrierung (Abstand 8067 m)",
+   "OK Antippen des blauen Standortpunkts zentriert die Karte (Rest 13 m)",
    "OK Verweigerte Freigabe: „Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. i…“",
    "OK Manuelle Suche nach verweigerter Freigabe unverändert"
   ],

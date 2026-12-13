@@ -69,6 +69,7 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 ## Neu in 2.7
 
 - **📍 Aktueller Standort**: unter „Ort oder PLZ“ bzw. „Start = aktueller Standort“ bei Strecken. Safari bzw. die Home-Bildschirm-App fragt einmal nach der Freigabe. Abgelehnt? Die manuelle Suche funktioniert unverändert. Unter „Filter & Fahrzeug“ optional: beim Start bestimmen, bei geöffneter App mitführen (die Karte springt dabei nicht).
+- **Karte zentrieren**: blauen Standortpunkt antippen oder die Schaltfläche ◎ oben links auf der Karte – Zoom und Filter bleiben, Stationen im neuen Ausschnitt werden nachgeladen. Beim Verschieben springt die Karte nicht zurück.
 - **Weitere Stationen**: Ladestationen, die nur in OpenStreetMap stehen (z. B. Shell Recharge Sigmundstraße 104, Nürnberg), erscheinen als grau gestrichelter Punkt – Preis und Zahlung unbekannt. Die Übersicht erklärt, wie viele Stationen der Filter ausblendet und wie viele ohne Preis sind.
 - **Tesla Supercharger** tragen ein kleines „T“ zusätzlich zur Preisfarbe. Schnellfilter „Nur Tesla Supercharger“ und „Physisches Kartenterminal bestätigt“ unter „Filter & Fahrzeug“.
 - **Gebühren**: Die Karte nennt Kosten aus Energie, Start- und Zeitgebühr. Mögliche Blockier-/Überlastungsgebühren stehen als Hinweis daneben (bei Tesla ab 80 % geplantem Ladeende als Warnung) und sind nicht eingerechnet. Maßgeblich bleibt die Anzeige in Tesla-App bzw. Fahrzeug.

@@ -7,7 +7,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.7.1';
+export const VERSION = '2.7.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -925,11 +925,29 @@ renderJournal();
 // ---------- Standort (2.7) ----------
 let gpsPos = null, stopFollow = null;
 const gpsLayer = L.layerGroup().addTo(map);
+map.createPane('gpsPane').style.zIndex = 650; // Standortpunkt über den Stationsmarkern (antippbar)
 function showGps(p) {
   gpsLayer.clearLayers();
   L.circle([p.lat, p.lon], { radius: Math.max(p.acc, 5), color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: 0.12, interactive: false }).addTo(gpsLayer);
-  L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1 }).bindTooltip(`Aktueller Standort (±${p.acc} m)`).addTo(gpsLayer);
+  L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1, pane: 'gpsPane' }).bindTooltip(`Aktueller Standort (±${p.acc} m) – antippen zum Zentrieren`)
+    .on('click', () => centerOnGps()).addTo(gpsLayer);
 }
+// 2.7.1: Karte einmalig auf den Standort zentrieren – Zoom und Filter bleiben, Stationen im neuen Ausschnitt werden
+// über das normale Kartenausschnitt-Nachladen ergänzt; keine dauerhafte Zentrierung beim Verschieben.
+async function centerOnGps() {
+  userAct = Date.now(); // Antippen = Nutzergeste -> Ausschnitt wird nachgeladen
+  if (!gpsPos) {
+    try { say('Standort wird bestimmt …'); gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos); }
+    catch (e) { say(errText(e), true); return; }
+  }
+  if (!last) return gpsSearch(); // noch kein Ergebnis: Suche am Standort
+  map.setView([gpsPos.lat, gpsPos.lon], map.getZoom());
+  say(`Karte auf aktuellen Standort zentriert (±${gpsPos.acc} m).`);
+}
+const GpsCtl = L.Control.extend({ options: { position: 'topleft' }, onAdd() {
+  const b = L.DomUtil.create('button', 'gpsctl'); b.type = 'button'; b.title = 'Auf aktuellen Standort zentrieren'; b.setAttribute('aria-label', b.title); b.textContent = '◎';
+  L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', () => centerOnGps()); return b; } });
+new GpsCtl().addTo(map);
 async function gpsSearch() {
   try {
     say('Standort wird bestimmt …');

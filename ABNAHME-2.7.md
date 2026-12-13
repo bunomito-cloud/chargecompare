@@ -91,3 +91,8 @@ Gezielte Prüfung:
 Korrektur (allgemein, alle Stationen): fehlgeschlagene Kacheln werden einmal erneut geladen; Ergänzung je erfolgreich geladener Kachel; OSM-Abgleich nur für Stationen ausgesetzt, deren Nachbarkacheln fehlen; Quellenanzeige nennt die Zahl nicht ladbarer Teilgebiete. Version 2.7.1 (Service-Worker-Cache erneuert).
 
 Tests: Unit 55/55; acceptance27 (neu: Prüfung mit gestörter Kachel) und acceptance25 lokal und live bestanden.
+
+## 2.7.2 – Karte auf Standort zentrieren (13.12.2026)
+
+Antippen des blauen Standortpunkts oder der Kartenschaltfläche ◎ zentriert die Karte einmalig auf den aktuellen Standort (ohne Standort: wird bestimmt; ohne vorheriges Ergebnis: Suche am Standort). Zoom und Filter bleiben; Stationen im neuen Ausschnitt werden über das bestehende Kartenausschnitt-Nachladen ergänzt (Schalter „Karte automatisch nachladen“ gilt weiterhin). Keine dauerhafte Zentrierung. Der Standortpunkt liegt in einer Ebene über den Stationsmarkern, damit er antippbar bleibt.
+Test (acceptance27 S5, iPhone-Emulation): Zentrierung aus 9,5 km Abstand (Rest 0 m), Zoom unverändert, Ausschnitt nachgeladen, DC-Filter erhalten; nach manuellem Verschieben kein Zurückspringen; Antippen des Punkts zentriert (Rest 13 m).
