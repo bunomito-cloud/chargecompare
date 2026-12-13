@@ -1,5 +1,5 @@
 {
- "when": "2026-12-13T13:56:43.732Z",
+ "when": "2026-12-13T14:00:57.757Z",
  "base": "http://127.0.0.1:8765/",
  "R": {
   "version-cache": [
@@ -10,7 +10,7 @@
   "zur-karte-legende": [
    "OK Button verborgen, solange die Karte sichtbar ist",
    "OK Button unten rechts sichtbar (271,610 107×40 bei 390×664)",
-   "FEHLER am Seitenende kein Bedienelement verdeckt [\"Prompt für aktuelle Suche erze\"]",
+   "OK am Seitenende kein Bedienelement verdeckt []",
    "OK Karte nach Tippen oben im Bild (top 64 px)",
    "OK keine Neuberechnung (Läufe 1 → 1)",
    "OK Ausschnitt/Zoom unverändert (49.54443,11.02839 z13)",
@@ -29,7 +29,5 @@
    "OK keine Skriptfehler ()"
   ]
  },
- "fails": [
-  "zur-karte-legende: am Seitenende kein Bedienelement verdeckt [\"Prompt für aktuelle Suche erze\"]"
- ]
+ "fails": []
 }

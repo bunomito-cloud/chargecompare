@@ -6,7 +6,7 @@
   ]
  },
  "fuerth-02uhr": {
-  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:51",
+  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -30,7 +30,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:51:20)",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 15:00:59)",
     "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 414 von 918 Stationen einer OSM-Ladestation zugeordnet, 171 mit belegtem Standortnamen, 80 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -158,7 +158,7 @@
   ]
  },
  "fuerth-06uhr": {
-  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:51",
+  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -182,7 +182,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:51:26)",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 15:01:05)",
     "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 414 von 918 Stationen einer OSM-Ladestation zugeordnet, 171 mit belegtem Standortnamen, 80 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -310,7 +310,7 @@
   ]
  },
  "fuerth-12uhr": {
-  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:51",
+  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -334,7 +334,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:51:31)",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 15:01:09)",
     "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 414 von 918 Stationen einer OSM-Ladestation zugeordnet, 171 mit belegtem Standortnamen, 80 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -462,7 +462,7 @@
   ]
  },
  "fuerth-21uhr": {
-  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:51",
+  "status": "153 Stationen · 103 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -486,7 +486,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:51:36)",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 15:01:14)",
     "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 414 von 918 Stationen einer OSM-Ladestation zugeordnet, 171 mit belegtem Standortnamen, 80 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -614,7 +614,7 @@
   ]
  },
  "ort-Erlangen": {
-  "status": "104 Stationen · 65 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:51",
+  "status": "104 Stationen · 65 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Erlangen · DE",
@@ -638,7 +638,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 15 Stationen (Live-Abfrage 14:51:41)",
+    "OK Open Charge Map: 15 Stationen (Live-Abfrage 15:01:19)",
     "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 414 von 919 Stationen einer OSM-Ladestation zugeordnet, 171 mit belegtem Standortnamen, 81 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -795,7 +795,7 @@
   }
  },
  "ort-Bamberg": {
-  "status": "46 Stationen · 30 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:51",
+  "status": "46 Stationen · 30 mit aktuellem Preis · 3 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Bamberg · DE",
@@ -818,7 +818,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 458 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 7 Stationen (Live-Abfrage 14:51:44)",
+    "OK Open Charge Map: 7 Stationen (Live-Abfrage 15:01:24)",
     "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 86 von 264 Stationen einer OSM-Ladestation zugeordnet, 46 mit belegtem Standortnamen, 44 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -904,7 +904,7 @@
   }
  },
  "ort-Schweinfurt": {
-  "status": "48 Stationen · 33 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:51",
+  "status": "48 Stationen · 33 mit aktuellem Preis · 3 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Schweinfurt · DE",
@@ -927,7 +927,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 501 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 10 Stationen (Live-Abfrage 14:51:48)",
+    "OK Open Charge Map: 10 Stationen (Live-Abfrage 15:01:28)",
     "OK Kilowatt Index (Tesla-Preise): 4 Supercharger mit Fahrertarif (4 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 103 von 288 Stationen einer OSM-Ladestation zugeordnet, 45 mit belegtem Standortnamen, 30 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -1025,7 +1025,7 @@
   }
  },
  "ort-München": {
-  "status": "294 Stationen · 189 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:51",
+  "status": "294 Stationen · 189 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "München · DE",
@@ -1049,7 +1049,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 2837 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 50 Stationen (Live-Abfrage 14:51:53)",
+    "OK Open Charge Map: 50 Stationen (Live-Abfrage 15:01:33)",
     "OK Kilowatt Index (Tesla-Preise): 14 Supercharger mit Fahrertarif (14 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 279 von 1565 Stationen einer OSM-Ladestation zugeordnet, 242 mit belegtem Standortnamen, 282 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -1320,7 +1320,7 @@
   }
  },
  "ort-Weiden": {
-  "status": "23 Stationen · 17 mit aktuellem Preis · 4 Empfehlungen · berechnet 14:51",
+  "status": "23 Stationen · 17 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Weiden in der Oberpfalz · 92637 · DE",
@@ -1343,7 +1343,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 267 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 6 Stationen (Live-Abfrage 14:51:59)",
+    "OK Open Charge Map: 6 Stationen (Live-Abfrage 15:01:39)",
     "OK Kilowatt Index (Tesla-Preise): 2 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 42 von 173 Stationen einer OSM-Ladestation zugeordnet, 28 mit belegtem Standortnamen, 17 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -1458,7 +1458,7 @@
   }
  },
  "ort-Innsbruck": {
-  "status": "13 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 14:52",
+  "status": "13 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Innsbruck · AT",
@@ -1478,7 +1478,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 171 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 16 Stationen (Live-Abfrage 14:52:02)",
+    "OK Open Charge Map: 16 Stationen (Live-Abfrage 15:01:43)",
     "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 8 von 59 Stationen einer OSM-Ladestation zugeordnet, 8 mit belegtem Standortnamen, 9 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -1578,7 +1578,7 @@
   }
  },
  "ort-Bozen": {
-  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 14:52",
+  "status": "21 Stationen · 1 mit aktuellem Preis · 1 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Bozen · 39100 · IT",
@@ -1599,7 +1599,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 0 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 21 Stationen (Live-Abfrage 14:52:05)",
+    "OK Open Charge Map: 21 Stationen (Live-Abfrage 15:01:48)",
     "OK Kilowatt Index (Tesla-Preise): 1 Supercharger mit Fahrertarif (1 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 0 von 21 Stationen einer OSM-Ladestation zugeordnet, 0 mit belegtem Standortnamen, 0 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -1662,7 +1662,7 @@
   }
  },
  "ac-90431": {
-  "status": "280 Stationen · 224 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:52",
+  "status": "280 Stationen · 224 mit aktuellem Preis · 3 Empfehlungen · berechnet 15:01",
   "summary": {
    "mode": "place",
    "where": "Nürnberg · 90431 · DE",
@@ -1686,7 +1686,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 959 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 90 Stationen (Live-Abfrage 14:52:12)",
+    "OK Open Charge Map: 90 Stationen (Live-Abfrage 15:01:55)",
     "OK Kilowatt Index (Tesla-Preise): 3 Supercharger mit Fahrertarif (3 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 263 von 652 Stationen einer OSM-Ladestation zugeordnet, 109 mit belegtem Standortnamen, 40 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -1747,9 +1747,9 @@
   "checks": [
    "OK Suchübersicht: „· 5 km · AC (Fahrzeug max. 11 kW)“",
    "OK Urteil nennt AC",
-   "FEHLER alle 280 Ergebnisse AC",
+   "OK alle 280 Ergebnisse AC (4 ergänzte mit unbekannter Stromart gekennzeichnet)",
    "OK Kosten mit AC-Ladeleistung (max. 11 kW) gerechnet",
-   "FEHLER nach Wechsel automatisch neu berechnet: „· 5 km · DC ≥ 50 kW“, 51 DC-Stationen"
+   "OK nach Wechsel automatisch neu berechnet: „· 5 km · DC ≥ 50 kW“, 51 DC-Stationen"
   ],
   "switch": {
    "summary": "· 5 km · DC ≥ 50 kW",
@@ -1761,7 +1761,7 @@
   }
  },
  "strecke-Nbg-Muc": {
-  "status": "381 Stationen · 257 mit aktuellem Preis · 3 Empfehlungen · berechnet 14:52",
+  "status": "381 Stationen · 257 mit aktuellem Preis · 3 Empfehlungen · berechnet 15:02",
   "summary": {
    "mode": "route",
    "where": "Nürnberg · DE → München · DE",
@@ -2049,7 +2049,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 4602 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 55 Stationen (Live-Abfrage 14:52:25)",
+    "OK Open Charge Map: 55 Stationen (Live-Abfrage 15:02:09)",
     "OK Kilowatt Index (Tesla-Preise): 23 Supercharger mit Fahrertarif (23 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 616 von 2433 Stationen einer OSM-Ladestation zugeordnet, 422 mit belegtem Standortnamen, 306 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -2119,7 +2119,7 @@
   ]
  },
  "strecke-Nbg-Venedig": {
-  "status": "602 Stationen · 295 mit aktuellem Preis · 5 Empfehlungen · berechnet 14:52",
+  "status": "602 Stationen · 295 mit aktuellem Preis · 5 Empfehlungen · berechnet 15:02",
   "summary": {
    "mode": "route",
    "where": "Nürnberg · DE → Gries am Brenner · 6156 · AT → Venedig · 30121-30176 · IT",
@@ -2446,7 +2446,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 4835 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 255 Stationen (Live-Abfrage 14:52:43)",
+    "OK Open Charge Map: 255 Stationen (Live-Abfrage 15:02:25)",
     "OK Kilowatt Index (Tesla-Preise): 47 Supercharger mit Fahrertarif (41 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 685 von 2721 Stationen einer OSM-Ladestation zugeordnet, 441 mit belegtem Standortnamen, 368 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -2576,7 +2576,7 @@
   }
  },
  "zahlung-nur-tesla": {
-  "status": "153 Stationen · 107 mit aktuellem Preis · 2 Empfehlungen · berechnet 14:52",
+  "status": "153 Stationen · 107 mit aktuellem Preis · 2 Empfehlungen · berechnet 15:02",
   "summary": {
    "mode": "place",
    "where": "Nürnberg · DE",
@@ -2603,7 +2603,7 @@
    "sources": [
     "OK Mobilithek AFIR (via Ladekrone): 1564 Stationen, Stand 13.12.2026, 02:29:38",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 26 Stationen (Live-Abfrage 14:52:48)",
+    "OK Open Charge Map: 26 Stationen (Live-Abfrage 15:02:29)",
     "OK Kilowatt Index (Tesla-Preise): 6 Supercharger mit Fahrertarif (6 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 469 von 1081 Stationen einer OSM-Ladestation zugeordnet, 202 mit belegtem Standortnamen, 91 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -2649,7 +2649,7 @@
   ]
  },
  "ausfall-afir": {
-  "status": "195 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 14:52",
+  "status": "195 Stationen · 2 mit aktuellem Preis · 2 Empfehlungen · berechnet 15:02",
   "summary": {
    "mode": "place",
    "where": "Fürth · DE",
@@ -2674,7 +2674,7 @@
    "sources": [
     "FEHLER Mobilithek AFIR (via Ladekrone): uekala.github.io nicht erreichbar (Netzwerkfehler)",
     "OK NDW Open Data (NL): 0 DC-Stationen, Stand 12.12.2026, 21:55:50",
-    "OK Open Charge Map: 23 Stationen (Live-Abfrage 14:52:50)",
+    "OK Open Charge Map: 23 Stationen (Live-Abfrage 15:02:32)",
     "OK Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (2 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen",
     "OK OpenStreetMap-Standortabgleich: 11 von 25 Stationen einer OSM-Ladestation zugeordnet, 10 mit belegtem Standortnamen, 503 nur in OSM erfasst (ergänzt), Stand 13.12.2026"
    ],
@@ -2727,8 +2727,5 @@
   ]
  },
  "_console": [],
- "_fails": [
-  "ac-90431: alle 280 Ergebnisse AC",
-  "ac-90431: nach Wechsel automatisch neu berechnet: „· 5 km · DC ≥ 50 kW“, 51 DC-Stationen"
- ]
+ "_fails": []
 }
