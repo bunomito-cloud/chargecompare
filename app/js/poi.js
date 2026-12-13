@@ -54,22 +54,40 @@ export function distToPoly(pt, flat) {
 
 // ---------- Zusammenfassung je Station ----------
 // recs: Datensätze der Kacheln rund um die Station. Liefert Einträge im Umkreis (Luftlinie) mit Öffnungszustand.
+export const ONSITE_M = 75; // „direkt am Ladestandort“: ≤ 75 m Luftlinie vom Ladeplatz oder gleiche Adresse wie die Ladestation
+const addrKey = a => { const m = String(a || '').split(',')[0].toLowerCase().replace(/ß/g, 'ss').replace(/strasse/g, 'str').replace(/str\./g, 'str').replace(/\s+/g, ' ').trim().match(/^(.*?)\s*(\d+\s*[a-z]?)$/); return m ? m[1].replace(/[^a-z0-9äöü]/g, '') + '|' + m[2].replace(/\s/g, '') : ''; };
 export function comfortOf(st, recs, radiusM, date, cc = st.cc || 'DE') {
-  const seen = new Set(), items = [];
+  const seen = new Set(), items = [], p0 = st.nav || st, stAddr = addrKey(st.addr);
   for (const r of recs) {
     const x = r[6] || {};
     const key = x.id || `${r[0]}${r[2]},${r[3]}`; if (seen.has(key)) continue; seen.add(key);
-    const d = Array.isArray(x.p) ? distToPoly(st, x.p) : haversine(st, { lat: r[2], lon: r[3] }) * 1000;
+    const d = Array.isArray(x.p) ? distToPoly(p0, x.p) : haversine(p0, { lat: r[2], lon: r[3] }) * 1000;
     if (d > radiusM) continue;
-    items.push({ kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date, { cc }) });
+    const sameAddr = !!stAddr && !!x.ad && addrKey(x.ad) === stAddr;
+    items.push({ key, kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, onsite: d <= ONSITE_M || sameAddr, sameAddr,
+      state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date, { cc }) });
   }
   items.sort((a, b) => a.d - b.d);
   const has = {};
   for (const i of items) (has[i.kat] ||= []).push(i);
+  // je Kategorie: nächstgelegene Einrichtung und – falls verschieden – nächstgelegene laut Öffnungszeiten geöffnete
+  const best = {};
+  for (const [k, list] of Object.entries(has)) {
+    if (k === 'g' || k === 'd') { best[k] = { near: list[0] }; continue; }
+    const open = list.find(i => i.state?.known && i.state.open);
+    best[k] = { near: list[0], open: open && open !== list[0] ? open : null, nearIsOpen: !!(list[0].state?.known && list[0].state.open) };
+  }
   // Toiletten in Gastronomie/Tankstellen (toilets=yes) zählen mit – gekennzeichnet als „für Gäste“ bzw. laut Angabe
   const wcIn = items.filter(i => i.kat !== 't' && i.x.wc === 'yes');
   const covered = items.find(i => i.kat === 'd' && ((i.raw.startsWith('cs:') && i.d <= 40) || ((i.raw === 'multi-storey' || i.raw === 'underground') && i.d === 0 && i.x.p)));
-  return { items, has, wcIn, covered, radiusM };
+  return { items, has, best, onsite: items.filter(i => i.onsite), wcIn, covered, radiusM, when: date };
+}
+// Alter der Öffnungszeiten-Prüfung (OSM check_date)
+export function checkAge(cd, now = new Date()) {
+  if (!cd) return null;
+  const t = new Date(cd.length === 7 ? cd + '-01' : cd); if (isNaN(t)) return null;
+  const y = (now - t) / (365.25 * 864e5);
+  return { date: cd, years: y, old: y > 2 };
 }
 export const toiletAny = cf => !!(cf.has.t?.length || cf.wcIn.length);
 export const foodAny = cf => !!(cf.has.c?.length || cf.has.r?.length);
