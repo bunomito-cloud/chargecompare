@@ -7,33 +7,16 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Offizielle Preisseiten als Text
+      - name: Tarifseiten Wortlaut
         run: |
           set +e
           txt() { echo "=== $1"; curl -s -m 40 -L -A "Mozilla/5.0 ChargeCompare-Tarifpruefung" "$1" | python3 -c "
           import sys,re,html
-          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=html.unescape(re.sub(r'<[^>]+>','\n',s))
-          l=[x.strip() for x in s.splitlines() if x.strip()]
-          print('\n'.join(l)[:${2:-5000}])"; }
-          txt https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng 7000
-          txt https://www.cez.cz/nextcez/cs/dopravni-sluzby-cez/elektromobilita/dobijeni/cenik-dobijeni 7000
-          txt https://www.ionity.eu/stories/why-are-charging-prices-changing-across-europe 7000
-          txt https://ionity.eu/passport 6000
-          txt https://www.enbw.com/elektromobilitaet/produkte/ladetarife 4000
-      - name: Schweiz – Abdeckung Zürich/Basel
-        run: |
-          B=https://api.emobility-prod.prometheon.bfe.admin.ch/ocpi
-          for o in 0 1000 2000 3000; do curl -s -m 60 "$B/locations?limit=1000&offset=$o" -o /tmp/l$o.json; done
-          python3 - <<'P'
-          import json,glob,collections
-          L=[x for f in glob.glob('/tmp/l*.json') for x in json.load(open(f))['data']]
-          print('locations', len(L))
-          ops=collections.Counter((x.get('operator') or {}).get('name') for x in L); print(ops.most_common(20))
-          tz=sum(1 for x in L if any(c.get('tariff_ids') for e in x.get('evses',[]) for c in e.get('connectors',[])))
-          print('mit tariff_ids', tz)
-          def near(la,lo,r=0.12): return [x for x in L if abs(float(x['coordinates']['latitude'])-la)<r and abs(float(x['coordinates']['longitude'])-lo)<r*1.5]
-          for n,(la,lo) in {'Zürich':(47.37,8.54),'Basel':(47.56,7.59)}.items():
-            z=near(la,lo); print(n, len(z), 'DC', sum(1 for x in z if any(c.get('power_type')=='DC' for e in x.get('evses',[]) for c in e.get('connectors',[]))))
-          P
+          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'\s+',' ',s)
+          for m in re.finditer(r'.{0,160}(\d+[,.]\d+\s*(€|Euro|ct|Cent)).{0,120}', s): print('…'+m.group(0))" | head -40; }
+          txt https://www.ewe-go.de/ladetarif
+          txt https://www.aral.de/de/global/retail/pulse/tarife.html
+          txt https://www.aral.de/de/global/retail/pulse.html
+          txt https://www.maingau-energie.de/e-mobilitaet/autostrom
