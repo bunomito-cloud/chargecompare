@@ -104,6 +104,7 @@ jobs:
           if [ "${{ github.event.schedule }}" = "47 * * * *" ]; then
             curl -sf https://bunomito-cloud.github.io/chargecompare/data/contracts/status.json -o app/data/contracts/status.json || echo '{"plans":{}}' > app/data/contracts/status.json
           else
+            command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
             python pipeline/check_tariffs.py || echo '{"plans":{}}' > app/data/contracts/status.json
           fi
       - name: Kompatibilität Programm ↔ Infrastruktur-Datenformat prüfen

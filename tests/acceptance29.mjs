@@ -38,6 +38,16 @@ let s0 = await setPlan('nergie', 'strom');
 check(/Tesla-Fahrertarif – automatisch über das Tesla-Zahlungsprofil berücksichtigt/.test(s0.tesla) && !/kein Vertrag/.test(s0.tesla), `Tesla: „${s0.tesla.replace(/\s+/g, ' ').slice(0, 110)}“`);
 check(s0.ocmType === 'password', 'OCM-Schlüssel standardmäßig maskiert');
 check(/Sondertarif für Energiekund/.test(s0.sel) && s0.sel.length > 40, `Tarifbezeichnung vollständig lesbar: „${s0.sel.slice(0, 120)}“`);
+// 2.9.2: Auswahlhilfe LadeVerbundPlus ↔ N-ERGIE und Hinweis bei Doppelauswahl (Dialog ohne Speichern schließen)
+await page.click('#btnSettings');
+const hint0 = await page.evaluate(() => [...document.querySelectorAll('#sContracts .seltxt.hint')].map(e => e.innerText).join(' | '));
+const ov0 = await page.evaluate(() => !document.querySelector('#sContractsOverlap').hidden);
+await page.selectOption('[data-contract=ladeverbund]', 'partner');
+const ov1 = await page.evaluate(() => { const e = document.querySelector('#sContractsOverlap'); return { vis: !e.hidden && e.offsetHeight > 0, txt: e.innerText }; });
+await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+check(/Partner-Tarif/.test(hint0) && /Nur für N-ERGIE-Stromkund/.test(hint0), 'Auswahlhilfe LadeVerbundPlus/N-ERGIE sichtbar');
+check(!ov0 && ov1.vis && /genügt die Auswahl „N-ERGIE“/.test(ov1.txt), `Hinweis bei Doppelauswahl: „${ov1.txt.slice(0, 90)}…“`);
+check(await page.evaluate(() => !window.CC.settings().contracts.ladeverbund), 'Abbrechen übernimmt die Doppelauswahl nicht');
 
 await search('Mainstraße 20, 90451 Nürnberg', 'ac', 1);
 let a = await at('^N-ERGIE', 'Mainstr. 20');
@@ -61,6 +71,15 @@ await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction
 check(await page.evaluate(() => window.CC.settings().contracts.ladeverbund === 'standard' && !window.CC.settings().contracts.nergie && window.CC.settings().ocmKey === 'proxy-injected'), 'Nach Neustart: Ladekartenprofil und OCM-Schlüssel erhalten');
 const ex = await page.evaluate(() => import('./js/store.js').then(m => m.exportAll()));
 check(!/proxy-injected/.test(ex) && !/0,29|Supercharger Fürth/.test(await (await fetch(BASE + 'js/store.js')).text()), 'Export ohne Schlüssel; keine persönlichen Vergleichswerte im öffentlichen Code');
+// 2.9.2: Petrol Ad-hoc (SI) ohne Ladekarte, Enel On Your Way (IT) mit Auswahl
+await search('Ljubljana', 'dc', 10);
+const lj = await page.evaluate(() => { const s = window.CC.state(); return (s.base || s.cands).filter(c => /^PETROL/i.test(c.st.op)).map(c => ({ p: c.offer?.energy, src: c.offer?.providerId, min: c.offer?.minute })); });
+check(lj.length && lj.every(x => x.src === 'petrol' && [0.51, 0.73].includes(x.p) && x.min?.v > 0), `Ljubljana: Petrol-Stationen mit Ad-hoc-Preis ${JSON.stringify(lj.slice(0, 3))}`);
+await setPlan('enelx', 'ppu');
+await search('Mestre', 'dc', 10);
+const me = await page.evaluate(() => { const s = window.CC.state(); return (s.base || s.cands).filter(c => /^(Enel|Ewiva)/i.test(c.st.op)).map(c => ({ p: c.offers.find(o => o.providerId === 'enelx')?.energy, up: c.offers.find(o => o.providerId === 'enelx')?.upTo })); });
+check(me.length && me.every(x => [0.79, 0.82].includes(x.p) && x.up), `Mestre: Enel/Ewiva mit Enel-App-Preis (Obergrenze) ${JSON.stringify(me.slice(0, 3))}`);
+await setPlan('enelx', '');
 check(errs.length === 0, `keine JS-Fehler ${errs.slice(0, 2).join(' | ')}`);
 fs.writeFileSync(`${OUT}acceptance29-${tag}.json`, JSON.stringify({ tag, at: new Date().toISOString(), R, fails }, null, 1));
 R.forEach(l => console.log('  ' + l)); console.log(fails.length ? `FEHLER: ${fails.length}` : 'ALLE OK');

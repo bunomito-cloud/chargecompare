@@ -8,7 +8,7 @@ Für jeden Tarif mit `verify` im Katalog wird die Seite einmal abgerufen und gep
 - nicht abrufbar -> kein Eintrag (App bleibt bei HINWEIS mit Prüfdatum des Katalogs)
 Keine Massenabrufe, keine App-Schnittstellen, keine Anmeldung.
 """
-import argparse, html, json, re, sys, urllib.request
+import argparse, html, json, re, shutil, subprocess, sys, urllib.request
 from datetime import datetime, timezone
 
 UA = 'ChargeCompare-Tarifpruefung (+https://github.com/bunomito-cloud/chargecompare)'
@@ -17,7 +17,12 @@ UA = 'ChargeCompare-Tarifpruefung (+https://github.com/bunomito-cloud/chargecomp
 def page_text(url):
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'de-DE,de'})
     with urllib.request.urlopen(req, timeout=30) as r:
-        raw = r.read(3_000_000).decode('utf-8', 'replace')
+        data = r.read(8_000_000)
+    if data[:5] == b'%PDF-':
+        # 2.9.2: offizielle Preislisten als PDF (z. B. Enel) – Text mit pdftotext; ohne Werkzeug kein Urteil
+        if not shutil.which('pdftotext'): raise RuntimeError('pdftotext fehlt')
+        return subprocess.run(['pdftotext', '-layout', '-', '-'], input=data, capture_output=True, timeout=60, check=True).stdout.decode('utf-8', 'replace')
+    raw = data.decode('utf-8', 'replace')
     raw = re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>', ' ', raw)
     return html.unescape(re.sub(r'<[^>]+>', ' ', raw))
 
@@ -70,7 +75,7 @@ def main():
                         miss.append(f"Gültigkeitshinweis „{v['validity']}“")
                 else:
                     miss = check(text, v['expect'])
-                found = sorted(set(re.findall(r'(?<![\d,.])\d,\d{2}(?=\s*(?:€|Euro|EUR|ct))', re.sub(r'\s+', ' ', text))))
+                found = sorted(set(re.findall(r'(?<![\d,.])\d[,.]\d{2}(?=\s*(?:€|Euro|EUR|ct))', re.sub(r'\s+', ' ', text))))
                 if miss and not found:
                     # Seite enthält gar keine Preise (z. B. per JavaScript nachgeladen) -> kein Urteil, Katalogstand bleibt HINWEIS
                     print(f'{key}: keine Preise im Seiten-HTML (vermutlich nachgeladen) – nicht prüfbar')

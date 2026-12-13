@@ -8,7 +8,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.9.1';
+export const VERSION = '2.9.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -849,10 +849,13 @@ $('#btnSettings').onclick = async () => {
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
   $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => p.auto
     ? `<div class="contract"><b>${esc(p.name)}</b><span class="small">${S.profile.tesla ? '✓ ' : ''}${esc(p.note || '')}${S.profile.tesla ? '' : ' (Tesla-Konto im Zahlungsprofil ist derzeit nicht ausgewählt)'}</span></div>`
-    : `<label class="contract">${esc(p.name)}<select data-contract="${esc(p.id)}"><option value="">kein Vertrag</option>${p.plans.filter(pl => pl.type !== 'adhoc').map(pl => `<option value="${esc(pl.id)}" ${S.contracts[p.id] === pl.id ? 'selected' : ''}>${esc(pl.name)}</option>`).join('')}</select><span class="small seltxt" data-seltxt="${esc(p.id)}"></span></label>`).join('') : '<p class="small">Tarifkatalog nicht ladbar.</p>';
+    : `<label class="contract">${esc(p.name)}<select data-contract="${esc(p.id)}"><option value="">kein Vertrag</option>${p.plans.filter(pl => pl.type !== 'adhoc').map(pl => `<option value="${esc(pl.id)}" ${S.contracts[p.id] === pl.id ? 'selected' : ''}>${esc(pl.name)}</option>`).join('')}</select>${p.hint ? `<span class="small seltxt hint">${esc(p.hint)}</span>` : ''}<span class="small seltxt" data-seltxt="${esc(p.id)}"></span></label>`).join('') + '<p class="small warn" id="sContractsOverlap" hidden></p>' : '<p class="small">Tarifkatalog nicht ladbar.</p>';
   const selTxt = sel => { const p = catalog?.providers.find(x => x.id === sel.dataset.contract), pl = p?.plans.find(x => x.id === sel.value), t = document.querySelector(`[data-seltxt="${sel.dataset.contract}"]`);
     if (t) t.textContent = pl ? `${pl.name} · ${planTypeText(pl)}${pl.eligibility ? ' · ' + pl.eligibility : ''}${pl.unknown || pl.unknownStation ? ' · ' + (pl.unknown || pl.unknownStation) : ''}` : ''; };
-  document.querySelectorAll('[data-contract]').forEach(sel => { selTxt(sel); sel.onchange = () => selTxt(sel); });
+  const overlap = () => { const el = $('#sContractsOverlap'); if (!el) return; const val = id => document.querySelector(`[data-contract="${id}"]`)?.value;
+    const t = (catalog?.providers || []).filter(p => p.overlap && val(p.id) && val(p.overlap.with)).map(p => p.overlap.text).join(' '); el.textContent = t; el.hidden = !t; };
+  document.querySelectorAll('[data-contract]').forEach(sel => { selTxt(sel); sel.onchange = () => { selTxt(sel); overlap(); }; });
+  overlap();
   $('#sOcm').type = 'password'; $('#sOcmShow').textContent = 'Anzeigen';
   $('#sPay').innerHTML = PAYS.map(([k, l]) => `<label><input type="checkbox" data-pay="${k}" ${S.profile[k] ? 'checked' : ''}>${l}</label>`).join('');
   storageInfo().then(i => { $('#sStore').innerHTML = !i.writable ? '<b>Speichern nicht möglich</b> – vermutlich privater Safari-Modus. Schlüssel und Einstellungen gelten nur bis zum Schließen des Tabs.'

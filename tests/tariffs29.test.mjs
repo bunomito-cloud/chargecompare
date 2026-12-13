@@ -77,3 +77,34 @@ test('Schweiz (echter BFE-Tarif): CHF brutto -> EUR, Zeitpreis erst ab 240 min t
   const w = offersFor(withCard, { ...base, filters: { current: 'dc', minKw: 50, ccsOnly: true }, contracts: { catalog, mine: {} } });
   assert.equal(w.best.use, 'belegt'); assert.equal(payMatrix(w.best, withCard).rows.find(x => x.k === 'ccTerm').s, 'ja');
 });
+
+// 2.9.2: offizielle Preislisten Petrol (SI) und Enel On Your Way (IT); Zeitpreis ab Minute X fließt in die Kosten ein
+test('Petrol SI: Ad-hoc für alle 0,41/0,51/0,73 inkl. Zeitpreis; registriert 0,37/0,66; Kroatien nicht übernommen', () => {
+  const dc = { filters: { current: 'dc', minKw: 50, ccsOnly: true } };
+  const ad = best(stn('PETROL', [['dc', 150]], 'SI'), {}, dc).all.find(o => o.providerId === 'petrol');
+  assert.equal(ad.energy, 0.73); assert.equal(ad.kind, 'adhoc'); assert.deepEqual(ad.minute, { v: 0.15, from: 40 });
+  assert.equal(best(stn('PETROL', [['ac', 22]], 'SI'), {}).all.find(o => o.providerId === 'petrol').energy, 0.41);
+  assert.equal(best(stn('PETROL', [['dc', 50]], 'SI'), {}, dc).all.find(o => o.providerId === 'petrol').energy, 0.51);
+  assert.equal(mineOf(best(stn('PETROL', [['dc', 150]], 'SI'), { petrol: 'reg' }, dc)).energy, 0.66);
+  assert.equal(best(stn('PETROL', [['dc', 150]], 'HR'), {}, dc).all.find(o => o.providerId === 'petrol'), undefined);
+  // Zeitpreis ab 40 min erhöht die Gesamtkosten einer langen Ladung
+  const c = costOf(ad, { energyKWh: 40, kw: 50, current: 'dc', car: { ...CAR_DEFAULTS, tempC: 20 } }); assert.ok(c.minutes > 40 && c.timeFee > 0 && Math.abs(c.timeFee - (c.minutes - 40) * 0.15) < 1e-9, JSON.stringify(c));
+});
+
+test('Enel On Your Way (IT): Enel/Ewiva als Obergrenze, Fremdbetreiber laut Tabelle, nur mit Auswahl, unbekannter Betreiber nur Hinweis', () => {
+  const dc = { filters: { current: 'dc', minKw: 50, ccsOnly: true } };
+  const e = mineOf(best(stn('Enel X', [['dc', 75]], 'IT'), { enelx: 'ppu' }, dc)); assert.equal(e.energy, 0.79); assert.equal(e.upTo, true);
+  assert.equal(mineOf(best(stn('Be Charge (Italy)', [['dc', 150]], 'IT'), { enelx: 'ppu' }, dc)).energy, 0.84);
+  assert.equal(mineOf(best(stn('HeraRicarica Pubblica', [['ac', 22]], 'IT'), { enelx: 'ppu' })).energy, 0.75);
+  assert.equal(mineOf(best(stn('Neogy', [['dc', 150]], 'IT'), { enelx: 'ppu' }, dc)).energy, 1.0);
+  assert.equal(best(stn('Enel X', [['dc', 75]], 'IT'), {}, dc).all.find(o => o.providerId === 'enelx'), undefined, 'ohne Auswahl kein Enel-Angebot (App-Konto nötig)');
+  assert.equal(mineOf(best(stn('Enel X', [['dc', 75]], 'DE'), { enelx: 'ppu' }, dc)), undefined, 'nur Italien');
+  const info = best(stn('Alperia (IT)', [['dc', 150]], 'IT'), { enelx: 'ppu' }, dc).all.find(o => o.providerId === 'enelx');
+  assert.equal(info.kind, 'info'); assert.equal(info.energy, null);
+});
+
+test('Katalog: LadeVerbundPlus/N-ERGIE mit Auswahlhilfe und Hinweis bei Doppelauswahl', () => {
+  const P = Object.fromEntries(catalog.providers.map(p => [p.id, p]));
+  assert.match(P.ladeverbund.hint, /Partner-Tarif/); assert.match(P.ladeverbund.hint, /N-ERGIE/);
+  assert.match(P.nergie.hint, /42 ct/); assert.equal(P.nergie.overlap.with, 'ladeverbund');
+});
