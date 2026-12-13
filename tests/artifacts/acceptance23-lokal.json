@@ -1,57 +1,57 @@
 {
- "when": "2026-12-12T22:05:49.240Z",
+ "when": "2026-12-13T13:50:36.613Z",
  "base": "http://127.0.0.1:8765/",
  "R": {
   "gesten": [
    "OK Auswahl aus der Liste zentriert die Karte, löst aber kein Nachladen aus (Läufe 1 → 1)",
-   "OK echte Ziehgeste: Karte verschoben (49.481 → 49.457), Ausschnitt nach 2.0 s nachgeladen (1 Stationen)",
-   "FEHLER Tipp auf Marker (Popup) löst kein Nachladen aus"
+   "OK echte Ziehgeste: Karte verschoben (49.544 → 49.520), Ausschnitt nach 2.1 s nachgeladen (3 Stationen)",
+   "OK Tipp auf Marker (Popup) löst kein Nachladen aus"
   ],
   "Nbg-Bamberg": [
-   "OK Startsuche Nürnberg: 111 Stationen, 107 mit Preis"
+   "OK Startsuche Nürnberg: 153 Stationen, 107 mit Preis"
   ],
   "Nbg-Bamberg · Erlangen": [
-   "OK Ausschnitt nachgeladen in 1.4 s: 15 Stationen, 14 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Ausschnitt nachgeladen in 1.6 s: 28 Stationen, 14 mit Preis; Startpunkt bleibt Nürnberg · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.5999, 11.0001, Zoom 12)",
+   "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
+   "OK Liste synchron (28 Einträge, „Alle 28 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (28 Marker, 0 Abweichungen)",
+   "OK unbekannte Preise ehrlich: 14 ohne Preis, nie 0",
+   "OK Tesla: Rangpreis nur Fahrertarif (0/0 mit Fahrertarif)",
+   "FEHLER Filter DC eingehalten"
+  ],
+  "Nbg-Bamberg · Forchheim": [
+   "OK Ausschnitt nachgeladen in 1.2 s: 15 Stationen, 11 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Karte nicht zurückgesetzt (Mitte 49.7199, 11.0601, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (15 Einträge, „Alle 15 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
    "OK je Station ein Marker, Markerpreis = Rangpreis (15 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 1 ohne Preis, nie 0",
-   "OK Tesla: Rangpreis nur Fahrertarif (0/0 mit Fahrertarif)",
-   "OK Filter DC eingehalten"
-  ],
-  "Nbg-Bamberg · Forchheim": [
-   "OK Ausschnitt nachgeladen in 1.4 s: 11 Stationen, 11 mit Preis; Startpunkt bleibt Nürnberg · DE",
-   "OK Karte nicht zurückgesetzt (Mitte 49.7199, 11.0601, Zoom 12)",
-   "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (11 Einträge, „Alle 11 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (11 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 0 ohne Preis, nie 0",
+   "OK unbekannte Preise ehrlich: 4 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (1/1 mit Fahrertarif)",
-   "OK Filter DC eingehalten"
+   "FEHLER Filter DC eingehalten"
   ],
   "Nbg-Bamberg · Bamberg": [
-   "OK Ausschnitt nachgeladen in 1.4 s: 17 Stationen, 16 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Ausschnitt nachgeladen in 1.5 s: 25 Stationen, 16 mit Preis; Startpunkt bleibt Nürnberg · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.8901, 10.8899, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (17 Einträge, „Alle 17 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (17 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 1 ohne Preis, nie 0",
+   "OK Liste synchron (25 Einträge, „Alle 25 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (25 Marker, 0 Abweichungen)",
+   "OK unbekannte Preise ehrlich: 9 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (0/0 mit Fahrertarif)",
-   "OK Filter DC eingehalten",
-   "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 17/17 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 113 km)"
+   "FEHLER Filter DC eingehalten",
+   "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 25/25 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 113 km)"
   ],
   "Nbg-Bamberg · Cache": [
-   "OK Rückkehr nach Forchheim ohne neue Stations-/OCM-Abrufe in 0.5 s (Netz: {\"Kartenkacheln\":{\"n\":2,\"kb\":1}})"
+   "OK Rückkehr nach Forchheim ohne neue Stations-/OCM-Abrufe in 0.5 s (Netz: {\"Kartenkacheln\":{\"n\":4,\"kb\":2}})"
   ],
   "Nbg-Bamberg · schnelle Folge": [
    "OK 3 Bewegungen in 0,3 s → 1 Berechnung, passend zum letzten Ausschnitt (Zoom 13)"
   ],
   "Nbg-Bamberg · Filter AC": [
-   "OK AC-Filter im Ausschnitt: 32 AC-Stationen, Karte bleibt (49.89, 10.89)"
+   "OK AC-Filter im Ausschnitt: 41 AC-Stationen, Karte bleibt (49.89, 10.89)"
   ],
   "Nbg-Bamberg · großer Ausschnitt": [
-   "OK Zoom 9 (≈ 93 km Diagonale) in 2.1 s: 199 Stationen als 30 Kartensymbole (20 Sammelmarker)"
+   "OK Zoom 9 (≈ 93 km Diagonale) in 2.3 s: 285 Stationen als 34 Kartensymbole (21 Sammelmarker)"
   ],
   "Nbg-Bamberg · Grenze": [
    "OK Zoom 7: „Kartenausschnitt zu groß zum Nachladen (≈ 373 km Diagonale) …“ – keine Datenabrufe, vorhandene Marker bleiben gruppiert"
@@ -60,48 +60,48 @@
    "OK Automatik aus: Verschieben lädt nichts nach, Einstellung gespeichert"
   ],
   "Ffm-Wuerzburg": [
-   "OK Startsuche Frankfurt am Main: 146 Stationen, 135 mit Preis",
-   "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 33/33 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 222 km)"
+   "OK Startsuche Frankfurt am Main: 213 Stationen, 135 mit Preis",
+   "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 43/43 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 222 km)"
   ],
   "Ffm-Wuerzburg · Hanau": [
-   "OK Ausschnitt nachgeladen in 1.4 s: 17 Stationen, 15 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
+   "OK Ausschnitt nachgeladen in 1.3 s: 20 Stationen, 15 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
    "OK Karte nicht zurückgesetzt (Mitte 50.1299, 8.9199, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (17 Einträge, „Alle 17 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (17 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 2 ohne Preis, nie 0",
+   "OK Liste synchron (20 Einträge, „Alle 20 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (20 Marker, 0 Abweichungen)",
+   "OK unbekannte Preise ehrlich: 5 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (2/2 mit Fahrertarif)",
-   "OK Filter DC eingehalten"
+   "FEHLER Filter DC eingehalten"
   ],
   "Ffm-Wuerzburg · Aschaffenburg": [
-   "OK Ausschnitt nachgeladen in 1.3 s: 12 Stationen, 11 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
+   "OK Ausschnitt nachgeladen in 1.4 s: 19 Stationen, 11 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.9701, 9.1499, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (12 Einträge, „Alle 12 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (12 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 1 ohne Preis, nie 0",
+   "OK Liste synchron (19 Einträge, „Alle 19 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (19 Marker, 0 Abweichungen)",
+   "OK unbekannte Preise ehrlich: 8 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (0/0 mit Fahrertarif)",
-   "OK Filter DC eingehalten"
+   "FEHLER Filter DC eingehalten"
   ],
   "Ffm-Wuerzburg · Spessart A3": [
-   "OK Ausschnitt nachgeladen in 1.3 s: 5 Stationen, 5 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
+   "OK Ausschnitt nachgeladen in 1.3 s: 8 Stationen, 5 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.8502, 9.6, Zoom 11)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (5 Einträge, „Alle 5 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (5 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 0 ohne Preis, nie 0",
+   "OK Liste synchron (8 Einträge, „Alle 8 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (8 Marker, 0 Abweichungen)",
+   "OK unbekannte Preise ehrlich: 3 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (0/0 mit Fahrertarif)",
-   "OK Filter DC eingehalten"
+   "FEHLER Filter DC eingehalten"
   ],
   "Ffm-Wuerzburg · Würzburg": [
-   "OK Ausschnitt nachgeladen in 1.5 s: 33 Stationen, 32 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
+   "OK Ausschnitt nachgeladen in 1.4 s: 43 Stationen, 32 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.79, 9.9299, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (33 Einträge, „Alle 33 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (33 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 1 ohne Preis, nie 0",
+   "OK Liste synchron (43 Einträge, „Alle 43 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (43 Marker, 0 Abweichungen)",
+   "OK unbekannte Preise ehrlich: 11 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (1/1 mit Fahrertarif)",
-   "OK Filter DC eingehalten"
+   "FEHLER Filter DC eingehalten"
   ],
   "Innsbruck-Bozen": [
    "OK Startsuche Innsbruck: 13 Stationen, 2 mit Preis"
@@ -117,7 +117,7 @@
    "OK Filter DC eingehalten"
   ],
   "Innsbruck-Bozen · Sterzing": [
-   "OK Ausschnitt nachgeladen in 1.0 s: 5 Stationen, 0 mit Preis; Startpunkt bleibt Innsbruck · AT",
+   "OK Ausschnitt nachgeladen in 0.9 s: 5 Stationen, 0 mit Preis; Startpunkt bleibt Innsbruck · AT",
    "OK Karte nicht zurückgesetzt (Mitte 46.9, 11.4299, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (5 Einträge, „Alle 5 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -148,10 +148,10 @@
    "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 13/13 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 221 km)"
   ],
   "Innsbruck-Bozen · Tesla": [
-   "OK Supercharger im Ausschnitt Bozen mit Fahrertarif: [{\"n\":\"Supercharger Tesla Bolzano\",\"e\":0.28,\"k\":\"tesla\",\"s\":\"BESTÄTIGT\"}]"
+   "OK Supercharger im Ausschnitt Bozen mit Fahrertarif: [{\"n\":\"Supercharger Tesla Bolzano\",\"e\":0.47,\"k\":\"tesla\",\"s\":\"HINWEIS\"}]"
   ],
   "strecke-unverändert": [
-   "OK Strecke Nürnberg–München (276 Stationen): Verschieben ändert nichts"
+   "OK Strecke Nürnberg–München (381 Stationen): Verschieben ändert nichts"
   ],
   "neue-suche": [
    "OK neue Ortssuche: Startpunkt Bamberg · DE, wieder Umkreissuche"
@@ -164,8 +164,8 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Erlangen",
-   "ms": 1363,
-   "stationen": 15,
+   "ms": 1583,
+   "stationen": 28,
    "mitPreis": 14,
    "netz": {
     "Kartenkacheln": {
@@ -189,13 +189,17 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Forchheim",
-   "ms": 1380,
-   "stationen": 11,
+   "ms": 1178,
+   "stationen": 15,
    "mitPreis": 11,
    "netz": {
     "Kartenkacheln": {
      "n": 4,
      "kb": 116
+    },
+    "127.0.0.1:8765": {
+     "n": 3,
+     "kb": 50
     },
     "uekala.github.io": {
      "n": 2,
@@ -208,18 +212,14 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 2
-    },
-    "127.0.0.1:8765": {
-     "n": 1,
-     "kb": 23
     }
    }
   },
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Bamberg",
-   "ms": 1387,
-   "stationen": 17,
+   "ms": 1485,
+   "stationen": 25,
    "mitPreis": 16,
    "netz": {
     "Kartenkacheln": {
@@ -243,23 +243,27 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "zurück Forchheim (Cache)",
-   "ms": 492,
+   "ms": 522,
    "netz": {
     "Kartenkacheln": {
-     "n": 2,
-     "kb": 1
+     "n": 4,
+     "kb": 2
     }
    }
   },
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Zoom 9 Nürnberg–Bamberg gesamt",
-   "ms": 2130,
-   "stationen": 199,
+   "ms": 2251,
+   "stationen": 285,
    "netz": {
     "Kartenkacheln": {
      "n": 9,
      "kb": 434
+    },
+    "127.0.0.1:8765": {
+     "n": 12,
+     "kb": 100
     },
     "uekala.github.io": {
      "n": 7,
@@ -272,18 +276,14 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 4
-    },
-    "127.0.0.1:8765": {
-     "n": 5,
-     "kb": 46
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Hanau",
-   "ms": 1428,
-   "stationen": 17,
+   "ms": 1279,
+   "stationen": 20,
    "mitPreis": 15,
    "netz": {
     "Kartenkacheln": {
@@ -307,13 +307,17 @@
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Aschaffenburg",
-   "ms": 1306,
-   "stationen": 12,
+   "ms": 1409,
+   "stationen": 19,
    "mitPreis": 11,
    "netz": {
     "Kartenkacheln": {
      "n": 4,
      "kb": 125
+    },
+    "127.0.0.1:8765": {
+     "n": 4,
+     "kb": 123
     },
     "uekala.github.io": {
      "n": 2,
@@ -326,23 +330,23 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 2
-    },
-    "127.0.0.1:8765": {
-     "n": 2,
-     "kb": 70
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Spessart A3",
-   "ms": 1313,
-   "stationen": 5,
+   "ms": 1342,
+   "stationen": 8,
    "mitPreis": 5,
    "netz": {
     "Kartenkacheln": {
      "n": 6,
      "kb": 165
+    },
+    "127.0.0.1:8765": {
+     "n": 5,
+     "kb": 39
     },
     "uekala.github.io": {
      "n": 2,
@@ -355,23 +359,23 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 1
-    },
-    "127.0.0.1:8765": {
-     "n": 3,
-     "kb": 18
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Würzburg",
-   "ms": 1506,
-   "stationen": 33,
+   "ms": 1402,
+   "stationen": 43,
    "mitPreis": 32,
    "netz": {
     "Kartenkacheln": {
      "n": 4,
      "kb": 120
+    },
+    "127.0.0.1:8765": {
+     "n": 5,
+     "kb": 215
     },
     "uekala.github.io": {
      "n": 1,
@@ -384,17 +388,13 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 3
-    },
-    "127.0.0.1:8765": {
-     "n": 4,
-     "kb": 158
     }
    }
   },
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Brenner",
-   "ms": 1172,
+   "ms": 1155,
    "stationen": 3,
    "mitPreis": 1,
    "netz": {
@@ -409,17 +409,13 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 1
-    },
-    "127.0.0.1:8765": {
-     "n": 2,
-     "kb": 9
     }
    }
   },
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Sterzing",
-   "ms": 983,
+   "ms": 925,
    "stationen": 5,
    "mitPreis": 0,
    "netz": {
@@ -436,7 +432,7 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Brixen",
-   "ms": 1005,
+   "ms": 967,
    "stationen": 6,
    "mitPreis": 0,
    "netz": {
@@ -453,7 +449,7 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Bozen",
-   "ms": 1387,
+   "ms": 1403,
    "stationen": 13,
    "mitPreis": 1,
    "netz": {
@@ -468,15 +464,17 @@
     "router.project-osrm.org": {
      "n": 1,
      "kb": 1
-    },
-    "127.0.0.1:8765": {
-     "n": 1,
-     "kb": 50
     }
    }
   }
  ],
  "fails": [
-  "gesten: Tipp auf Marker (Popup) löst kein Nachladen aus"
+  "Nbg-Bamberg · Erlangen: Filter DC eingehalten",
+  "Nbg-Bamberg · Forchheim: Filter DC eingehalten",
+  "Nbg-Bamberg · Bamberg: Filter DC eingehalten",
+  "Ffm-Wuerzburg · Hanau: Filter DC eingehalten",
+  "Ffm-Wuerzburg · Aschaffenburg: Filter DC eingehalten",
+  "Ffm-Wuerzburg · Spessart A3: Filter DC eingehalten",
+  "Ffm-Wuerzburg · Würzburg: Filter DC eingehalten"
  ]
 }
