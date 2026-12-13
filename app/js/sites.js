@@ -158,7 +158,7 @@ export function attachOSM(stations, csTiles, okAll, failedKeys = new Set()) {
 }
 
 function posInfo(st, osm, am, ok) {
-  const base = st.src === 'afir' ? 'Betreibermeldung (AFIR)' : st.src === 'ndw' ? 'Betreibermeldung (NDW)' : st.src === 'ocm' ? 'Community-Angabe (Open Charge Map)' : st.src === 'kwi' ? 'Kilowatt Index' : 'Quelle';
+  const base = st.src === 'afir' ? 'Betreibermeldung (AFIR)' : st.src === 'ndw' ? 'Betreibermeldung (NDW)' : st.src === 'ch' ? 'Betreibermeldung (BFE)' : st.src === 'fr' ? 'Betreibermeldung (IRVE)' : st.src === 'ocm' ? 'Community-Angabe (Open Charge Map)' : st.src === 'kwi' ? 'Kilowatt Index' : 'Quelle';
   if (osm?.how === 'op') {
     if (osm.d <= 25) return { level: 'confirmed', text: `Ladeposition durch OpenStreetMap bestätigt (Abweichung ${Math.round(osm.d)} m)` };
     return { level: 'moved', text: `${base} liegt ${Math.round(osm.d)} m neben der in OpenStreetMap erfassten Ladestation desselben Betreibers – Navigation führt zur OSM-Ladeposition` };
