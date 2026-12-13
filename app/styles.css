@@ -124,3 +124,4 @@ form.jact input{max-width:9em}
 .tt{display:inline-block;font:800 9px/12px -apple-system,sans-serif;font-style:normal;width:12px;height:12px;border-radius:3px;background:#fff;color:#c00;text-align:center;margin-left:3px;vertical-align:1px;box-shadow:0 0 0 1px #0004}
 .pmdot .tt{position:absolute;left:7px;top:-9px;margin:0}
 #gpsBtn,#gpsFrom{margin:.2em 0 .4em}
+.gpsctl{width:34px;height:34px;border:2px solid #0003;border-radius:6px;background:#fff;color:#1a73e8;font:700 20px/1 -apple-system,sans-serif;cursor:pointer;padding:0}
