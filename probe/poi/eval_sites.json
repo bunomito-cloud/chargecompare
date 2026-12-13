@@ -1,46 +1,318 @@
 {
- "afir_eintraege": 88969,
+ "afir_eintraege": 88915,
  "stats": {
-  "sites": 53308,
-  "merged": 15312,
-  "addr_none": 37927,
-  "named_any": 12662,
-  "addr_ok": 10264,
-  "matched": 15891,
-  "matched_op": 13411,
+  "sites": 53273,
+  "merged": 15299,
+  "addr_none": 37899,
+  "named_any": 12654,
+  "addr_ok": 10258,
+  "matched": 15883,
+  "matched_op": 13405,
   "site_name": 2558,
-  "cap": 13282,
-  "matched_near": 2480,
+  "cap": 13275,
+  "matched_near": 2478,
   "addr_ambiguous": 690,
-  "addr_unparsed": 4427
+  "addr_unparsed": 4426
  },
  "abstand": {
-  "10–30 m": 3560,
+  "10–30 m": 3557,
   "≤10 m": 10493,
-  "30–80 m": 1838
+  "30–80 m": 1833
  },
  "kapazitaet_vs_afir_evse": {
-  "gleich": 9661,
-  "OSM kleiner": 3116,
+  "gleich": 9656,
+  "OSM kleiner": 3114,
   "OSM größer": 505
  },
  "refs": [
   {
    "adresse_osm": null,
-   "op": "Ladenetz",
-   "addr": "Hochfeldstr. 1, 83684 Tegernsee",
+   "op": "Allgäuer Überlandwerk GmbH",
+   "addr": "Am Bauernmarkt  1, 87541 Bad Hindelang",
    "afir": [
-    47.7113,
-    11.75674
+    47.50487,
+    10.37041
    ],
-   "eintraege": 4,
+   "eintraege": 2,
    "evse": 4,
    "osm": {
-    "dist_m": 2,
+    "dist_m": 9,
+    "wie": "op",
+    "pos": [
+     47.504898,
+     10.370304
+    ],
+    "name": "",
+    "op": "Allgäuer Kraftwerke GmbH",
+    "kapazitaet": 2,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     9,
+     "Allgäuer Kraftwerke GmbH",
+     "",
+     2
+    ],
+    [
+     52,
+     "Allgäuer Überland GmbH",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "ENBW",
+   "addr": "Baumeister-Bufler-Straße 1, 88171 Weiler-Simmerberg",
+   "afir": [
+    47.5859,
+    9.92354
+   ],
+   "eintraege": 2,
+   "evse": 4,
+   "osm": {
+    "dist_m": 39,
+    "wie": "op",
+    "pos": [
+     47.585815,
+     9.92405
+    ],
+    "name": "Penny Weiler-Simmerberg",
+    "op": "",
+    "kapazitaet": 2,
+    "standort": "Penny-Markt Parkplatz",
+    "art": "Parkplatz"
+   },
+   "osm_kandidaten_150m": [
+    [
+     39,
+     "",
+     "Penny-Markt Parkplatz",
+     2
+    ],
+    [
+     43,
+     "",
+     "Penny-Markt Parkplatz",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "STADTWERK MOBILITY PLUS GmbH & Co. KG",
+   "addr": "Messestr. 132, 88046 Friedrichshafen",
+   "afir": [
+    47.67447,
+    9.50621
+   ],
+   "eintraege": 6,
+   "evse": 6,
+   "osm": {
+    "dist_m": 6,
+    "wie": "op",
+    "pos": [
+     47.67442,
+     9.506241
+    ],
+    "name": "",
+    "op": "Stadtwerk am See",
+    "kapazitaet": 6,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     96,
+     "Messe Friedrichshafen",
+     "Messe Parkplatz West 1",
+     8
+    ],
+    [
+     6,
+     "Stadtwerk am See",
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "PENNY",
+    "Supermarkt"
+   ],
+   "op": "ENBW",
+   "addr": "Riedstraße 24, 83126 Flintsbach am Inn",
+   "afir": [
+    47.7309,
+    12.11228
+   ],
+   "eintraege": 2,
+   "evse": 4,
+   "osm": {
+    "dist_m": 4,
+    "wie": "op",
+    "pos": [
+     47.730932,
+     12.112262
+    ],
+    "name": "",
+    "op": "EnBW Energie Baden-Württemberg AG",
+    "kapazitaet": 2,
+    "standort": "Penny und Fristo",
+    "art": "Parkplatz"
+   },
+   "osm_kandidaten_150m": [
+    [
+     4,
+     "EnBW Energie Baden-Württemberg AG",
+     "Penny und Fristo",
+     2
+    ],
+    [
+     4,
+     "EnBW Energie Baden-Württemberg AG",
+     "Penny und Fristo",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Aldi Süd",
+    "Supermarkt"
+   ],
+   "op": "ALDI SE & Co. KG Mahlberg",
+   "addr": "Colmarer Straße 5, 79395 Neuenburg",
+   "afir": [
+    47.81742,
+    7.55642
+   ],
+   "eintraege": 2,
+   "evse": 5,
+   "osm": {
+    "dist_m": 3,
+    "wie": "op",
+    "pos": [
+     47.817445,
+     7.556402
+    ],
+    "name": "",
+    "op": "ALDI Süd",
+    "kapazitaet": 2,
+    "standort": "ALDI Süd",
+    "art": "Parkplatz"
+   },
+   "osm_kandidaten_150m": [
+    [
+     3,
+     "ALDI Süd",
+     "ALDI Süd",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Penny",
+    "Supermarkt"
+   ],
+   "op": "Pfalzwerke AG",
+   "addr": "Franz-Xaver-Steber-Straße 1-7, 83278 Traunstein",
+   "afir": [
+    47.85424,
+    12.6309
+   ],
+   "eintraege": 3,
+   "evse": 6,
+   "osm": {
+    "dist_m": 10,
+    "wie": "op",
+    "pos": [
+     47.854299,
+     12.630791
+    ],
+    "name": "",
+    "op": "Pfalzwerke",
+    "kapazitaet": 4,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     95,
+     "Stadtwerke Traunstein",
+     "",
+     2
+    ],
+    [
+     118,
+     "Pfalzwerke",
+     "",
+     6
+    ],
+    [
+     10,
+     "Pfalzwerke",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Aldi Süd",
+    "Supermarkt"
+   ],
+   "op": "ALDI SE & Co. KG Ebersberg",
+   "addr": "Gewerbepark Kaserne 6, 83278 Traunstein",
+   "afir": [
+    47.88011,
+    12.63553
+   ],
+   "eintraege": 2,
+   "evse": 2,
+   "osm": {
+    "dist_m": 18,
+    "wie": "op",
+    "pos": [
+     47.880274,
+     12.635507
+    ],
+    "name": "",
+    "op": "Aldi",
+    "kapazitaet": null,
+    "standort": "Aldi Süd",
+    "art": "Parkplatz"
+   },
+   "osm_kandidaten_150m": [
+    [
+     18,
+     "Aldi",
+     "Aldi Süd",
+     null
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "ALDI SE & Co. KG Kleinaitingen",
+   "addr": "Innovapark 35, 87600 Kaufbeuren",
+   "afir": [
+    47.89529,
+    10.64004
+   ],
+   "eintraege": 3,
+   "evse": 6,
+   "osm": {
+    "dist_m": 15,
     "wie": "near",
     "pos": [
-     47.711289,
-     11.756762
+     47.895177,
+     10.64016
     ],
     "name": "",
     "op": "",
@@ -50,7 +322,7 @@
    },
    "osm_kandidaten_150m": [
     [
-     2,
+     15,
      "",
      "",
      null
@@ -59,441 +331,286 @@
   },
   {
    "adresse_osm": null,
-   "op": "Präg Strom & Gas GmbH & Co. KG",
-   "addr": "Kurt-Blaschke-Str.  7, 87439 Kempten",
+   "op": "ENBW",
+   "addr": "Bregstraße 30, 78166 Donaueschingen",
    "afir": [
-    47.74428,
-    10.30287
+    47.93494,
+    8.49738
+   ],
+   "eintraege": 2,
+   "evse": 5,
+   "osm": {
+    "dist_m": 55,
+    "wie": "op",
+    "pos": [
+     47.934842,
+     8.496657
+    ],
+    "name": "",
+    "op": "EnBW Energie Baden-Württemberg AG",
+    "kapazitaet": 2,
+    "standort": "Dotterbind",
+    "art": "Einkaufsgelände"
+   },
+   "osm_kandidaten_150m": [
+    [
+     107,
+     "EnBW Energie Baden-Württemberg AG",
+     "Dotterbind",
+     4
+    ],
+    [
+     62,
+     "EnBW Energie Baden-Württemberg AG",
+     "Dotterbind",
+     3
+    ],
+    [
+     55,
+     "EnBW Energie Baden-Württemberg AG",
+     "Dotterbind",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Chiemgau Arkaden",
+    "Einkaufszentrum"
+   ],
+   "op": "ENBW",
+   "addr": "Waginger Straße 5, 83301 Traunreut",
+   "afir": [
+    47.96071,
+    12.61087
+   ],
+   "eintraege": 2,
+   "evse": 5,
+   "osm": {
+    "dist_m": 15,
+    "wie": "near",
+    "pos": [
+     47.960813,
+     12.610734
+    ],
+    "name": "",
+    "op": "",
+    "kapazitaet": null,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     15,
+     "",
+     "",
+     null
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Parkhaus Zentralklinikum",
+    "Parkplatz"
+   ],
+   "op": "ib company GmbH",
+   "addr": "Albert-Schweitzer-Straße 4, 78052 Villingen-Schwenningen",
+   "afir": [
+    48.06399,
+    8.4999
+   ],
+   "eintraege": 3,
+   "evse": 6,
+   "osm": {
+    "dist_m": 17,
+    "wie": "near",
+    "pos": [
+     48.06385,
+     8.500003
+    ],
+    "name": "",
+    "op": "",
+    "kapazitaet": null,
+    "standort": "Parkhaus Zentralklinikum",
+    "art": "Parkplatz"
+   },
+   "osm_kandidaten_150m": [
+    [
+     55,
+     "Stadtwerke Villingen-Schwenningen",
+     "",
+     2
+    ],
+    [
+     17,
+     "",
+     "Parkhaus Zentralklinikum",
+     null
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "McDonald's",
+    "Schnellrestaurant"
+   ],
+   "op": "EWE Go GmbH",
+   "addr": "Stäblistraße 16, 81477 München",
+   "afir": [
+    48.08831,
+    11.50509
    ],
    "eintraege": 2,
    "evse": 4,
    "osm": {
-    "dist_m": 20,
+    "dist_m": 4,
     "wie": "op",
     "pos": [
-     47.744184,
-     10.302641
+     48.088328,
+     11.505042
     ],
-    "name": "Präg Ladestation Eisstadion",
-    "op": "Adolf Präg GmbH & Co. KG",
+    "name": "",
+    "op": "EWE Go GmbH",
+    "kapazitaet": 2,
+    "standort": "McDonald's Parkplatz",
+    "art": "Parkplatz"
+   },
+   "osm_kandidaten_150m": [
+    [
+     4,
+     "EWE Go GmbH",
+     "McDonald's Parkplatz",
+     2
+    ],
+    [
+     9,
+     "EWE Go GmbH",
+     "McDonald's Parkplatz",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "Bosch",
+   "addr": "Dessauer Straße 13-15, 80992 München",
+   "afir": [
+    48.1812,
+    11.53326
+   ],
+   "eintraege": 4,
+   "evse": 4,
+   "osm": {
+    "dist_m": 23,
+    "wie": "near",
+    "pos": [
+     48.181403,
+     11.533272
+    ],
+    "name": "",
+    "op": "",
     "kapazitaet": 4,
     "standort": "",
     "art": ""
    },
    "osm_kandidaten_150m": [
     [
-     20,
-     "Adolf Präg GmbH & Co. KG",
+     84,
+     "Lidl",
+     "",
+     3
+    ],
+    [
+     23,
+     "",
      "",
      4
     ]
    ]
   },
   {
-   "adresse_osm": [
-    "Parkhaus Therme",
-    "Parkplatz"
-   ],
-   "op": "STADTWERK MOBILITY PLUS GmbH & Co. KG",
-   "addr": "Bahnhofstr. 26, 88662 Überlingen",
-   "afir": [
-    47.76932,
-    9.14957
-   ],
-   "eintraege": 6,
-   "evse": 12,
-   "osm": {
-    "dist_m": 5,
-    "wie": "op",
-    "pos": [
-     47.76935,
-     9.149628
-    ],
-    "name": "",
-    "op": "Stadtwerk am See",
-    "kapazitaet": 12,
-    "standort": "Parkhaus Therme",
-    "art": "Parkplatz"
-   },
-   "osm_kandidaten_150m": [
-    [
-     5,
-     "Stadtwerk am See",
-     "Parkhaus Therme",
-     12
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "EDEKA Hiller",
-    "Supermarkt"
-   ],
+   "adresse_osm": null,
    "op": "ENBW",
-   "addr": "Kurt-Hahn-Straße 2, 88662 Überlingen",
+   "addr": "A81, Raststätte Neckarburg West, 78661 Dietingen",
    "afir": [
-    47.77591,
-    9.15008
+    48.20573,
+    8.62076
    ],
    "eintraege": 2,
-   "evse": 4,
+   "evse": 5,
    "osm": {
-    "dist_m": 74,
+    "dist_m": 18,
     "wie": "op",
     "pos": [
-     47.775974,
-     9.149095
+     48.205884,
+     8.620826
     ],
-    "name": "",
+    "name": "EnBW Raststätte T&R Neckarburg West, Dietingen, A81",
     "op": "EnBW Energie Baden-Württemberg AG",
-    "kapazitaet": 2,
-    "standort": "EDEKA Schmidt",
-    "art": "Parkplatz"
+    "kapazitaet": 4,
+    "standort": "Rasthof Neckarburg-West",
+    "art": "Raststätte"
    },
    "osm_kandidaten_150m": [
     [
-     30,
-     "Stadtwerk am See",
-     "",
+     18,
+     "EnBW Energie Baden-Württemberg AG",
+     "Rasthof Neckarburg-West",
      4
     ],
     [
-     74,
-     "EnBW Energie Baden-Württemberg AG",
-     "EDEKA Schmidt",
-     2
-    ],
-    [
-     75,
-     "EnBW Energie Baden-Württemberg AG",
-     "EDEKA Schmidt",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "OBI",
-    "Baumarkt"
-   ],
-   "op": "Pfalzwerke AG",
-   "addr": "Tullastraße 62, 79108 Freiburg im Breisgau",
-   "afir": [
-    48.0252,
-    7.84748
-   ],
-   "eintraege": 4,
-   "evse": 8,
-   "osm": {
-    "dist_m": 6,
-    "wie": "op",
-    "pos": [
-     48.025249,
-     7.847461
-    ],
-    "name": "OBI Markt Freiburg Nord",
-    "op": "pfalzwerke.de",
-    "kapazitaet": 6,
-    "standort": "Parkplatz OBI",
-    "art": "Parkplatz"
-   },
-   "osm_kandidaten_150m": [
-    [
-     6,
-     "pfalzwerke.de",
-     "Parkplatz OBI",
+     36,
+     "Ionity",
+     "Rasthof Neckarburg-West",
      6
     ]
    ]
   },
   {
    "adresse_osm": null,
-   "op": "Ladenetz",
-   "addr": "Am Priel 6, 85560 Ebersberg",
-   "afir": [
-    48.08415,
-    11.96538
-   ],
-   "eintraege": 2,
-   "evse": 2,
-   "osm": {
-    "dist_m": 1,
-    "wie": "near",
-    "pos": [
-     48.084149,
-     11.965392
-    ],
-    "name": "EC-ÖKOSTROM",
-    "op": "",
-    "kapazitaet": 2,
-    "standort": "mobilecity",
-    "art": "Parkplatz"
-   },
-   "osm_kandidaten_150m": [
-    [
-     1,
-     "",
-     "mobilecity",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Aldi Süd",
-    "Supermarkt"
-   ],
-   "op": "ALDI SE & Co. KG Ebersberg",
-   "addr": "Georg-Wimmer-Ring 33, 85604 Zorneding",
-   "afir": [
-    48.09414,
-    11.82327
-   ],
-   "eintraege": 2,
-   "evse": 2,
-   "osm": {
-    "dist_m": 8,
-    "wie": "op",
-    "pos": [
-     48.094157,
-     11.823169
-    ],
-    "name": "",
-    "op": "Aldi",
-    "kapazitaet": 2,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     73,
-     "Energie Südbayern",
-     "",
-     2
-    ],
-    [
-     8,
-     "Aldi",
-     "",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Aldi Süd",
-    "Supermarkt"
-   ],
-   "op": "ALDI SE & Co. KG Ebersberg",
-   "addr": "Klausenstraße 37, 84489 Burghausen",
-   "afir": [
-    48.17419,
-    12.82423
-   ],
-   "eintraege": 2,
-   "evse": 2,
-   "osm": {
-    "dist_m": 52,
-    "wie": "op",
-    "pos": [
-     48.174376,
-     12.82488
-    ],
-    "name": "",
-    "op": "Aldi",
-    "kapazitaet": null,
-    "standort": "Parkplatz Aldi",
-    "art": "Parkplatz"
-   },
-   "osm_kandidaten_150m": [
-    [
-     111,
-     "EnBW Energie Baden-Württemberg AG",
-     "",
-     2
-    ],
-    [
-     52,
-     "Aldi",
-     "Parkplatz Aldi",
-     null
-    ]
-   ]
-  },
-  {
-   "adresse_osm": null,
-   "op": "E.ON Drive",
-   "addr": "Weihenstephaner Straße 4, 85716 Unterschleißheim",
-   "afir": [
-    48.28669,
-    11.58672
-   ],
-   "eintraege": 2,
-   "evse": 10,
-   "osm": {
-    "dist_m": 11,
-    "wie": "op",
-    "pos": [
-     48.286593,
-     11.586705
-    ],
-    "name": "Baader Bank Ladesäule",
-    "op": "E.ON",
-    "kapazitaet": 1,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     11,
-     "E.ON",
-     "",
-     1
-    ]
-   ]
-  },
-  {
-   "adresse_osm": null,
-   "op": "MOON POWER GmbH",
-   "addr": "Heisenbergstraße 4, 85386 Eching",
-   "afir": [
-    48.30482,
-    11.63018
-   ],
-   "eintraege": 2,
-   "evse": 7,
-   "osm": {
-    "dist_m": 7,
-    "wie": "op",
-    "pos": [
-     48.304876,
-     11.630149
-    ],
-    "name": "",
-    "op": "Moon Power GmbH",
-    "kapazitaet": null,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     7,
-     "Moon Power GmbH",
-     "",
-     null
-    ],
-    [
-     36,
-     "",
-     "",
-     null
-    ],
-    [
-     15,
-     "",
-     "",
-     null
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "PENNY Mietersheim",
-    "Supermarkt"
-   ],
    "op": "ENBW",
-   "addr": "Im Götzmann 3, 77933 Lahr/Schwarzwald",
+   "addr": "Blaubeurer Straße 20-26, 89077 Ulm",
    "afir": [
-    48.33276,
-    7.84625
+    48.4028,
+    9.97424
    ],
-   "eintraege": 3,
-   "evse": 6,
+   "eintraege": 4,
+   "evse": 8,
    "osm": {
-    "dist_m": 24,
+    "dist_m": 9,
     "wie": "op",
     "pos": [
-     48.332776,
-     7.84658
+     48.402728,
+     9.974281
     ],
     "name": "",
-    "op": "",
-    "kapazitaet": 4,
-    "standort": "Fachmarktzentrum Mietersheim",
-    "art": "Einkaufsgelände"
-   },
-   "osm_kandidaten_150m": [
-    [
-     24,
-     "",
-     "Fachmarktzentrum Mietersheim",
-     4
-    ],
-    [
-     138,
-     "",
-     "Fachmarktzentrum Mietersheim",
-     8
-    ]
-   ]
-  },
-  {
-   "adresse_osm": null,
-   "op": "Ladenetz",
-   "addr": "Bayerstraße 45, 86199 Augsburg",
-   "afir": [
-    48.34345,
-    10.88418
-   ],
-   "eintraege": 10,
-   "evse": 10,
-   "osm": {
-    "dist_m": 3,
-    "wie": "op",
-    "pos": [
-     48.343438,
-     10.884221
-    ],
-    "name": "",
-    "op": "erdgas Schwaben",
+    "op": "EnBW Energie Baden-Württemberg AG",
     "kapazitaet": 2,
     "standort": "",
     "art": ""
    },
    "osm_kandidaten_150m": [
     [
-     3,
-     "erdgas Schwaben",
+     16,
+     "EnBW Energie Baden-Württemberg AG",
      "",
      2
     ],
     [
      9,
-     "erdgas Schwaben",
+     "EnBW Energie Baden-Württemberg AG",
+     "",
+     2
+    ],
+    [
+     11,
+     "EnBW Energie Baden-Württemberg AG",
      "",
      2
     ],
     [
      13,
-     "erdgas Schwaben",
-     "",
-     2
-    ],
-    [
-     19,
-     "erdgas Schwaben",
-     "",
-     2
-    ],
-    [
-     10,
-     "erdgas Schwaben",
-     "",
-     2
-    ],
-    [
-     15,
-     "erdgas Schwaben",
+     "EnBW Energie Baden-Württemberg AG",
      "",
      2
     ]
@@ -502,259 +619,162 @@
   {
    "adresse_osm": null,
    "op": "ENBW",
-   "addr": "Karl-von-Drais-Straße 3, 72793 Pfullingen",
+   "addr": "Lerchenbergstr. 16, 89160 Dornstadt",
    "afir": [
-    48.4812,
-    9.23043
+    48.46334,
+    9.94787
    ],
    "eintraege": 2,
-   "evse": 5,
+   "evse": 4,
    "osm": {
-    "dist_m": 5,
+    "dist_m": 9,
     "wie": "op",
     "pos": [
-     48.481159,
-     9.230448
+     48.463281,
+     9.94778
     ],
     "name": "",
-    "op": "EnBW Energie Baden-Württemberg AG",
-    "kapazitaet": 4,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     113,
-     "Citywatt",
-     "",
-     2
-    ],
-    [
-     108,
-     "Citywatt",
-     "",
-     2
-    ],
-    [
-     104,
-     "Citywatt",
-     "",
-     2
-    ],
-    [
-     92,
-     "Citywatt",
-     "",
-     2
-    ],
-    [
-     93,
-     "Citywatt",
-     "",
-     2
-    ],
-    [
-     5,
-     "EnBW Energie Baden-Württemberg AG",
-     "",
-     4
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Shell",
-    "Tankstelle"
-   ],
-   "op": "ENBW",
-   "addr": "Am Echazufer 60, 72764 Reutlingen",
-   "afir": [
-    48.48443,
-    9.22252
-   ],
-   "eintraege": 2,
-   "evse": 5,
-   "osm": {
-    "dist_m": 4,
-    "wie": "op",
-    "pos": [
-     48.484397,
-     9.222515
-    ],
-    "name": "",
-    "op": "EnBW Energie Baden-Württemberg AG",
+    "op": "EnBW AG",
     "kapazitaet": 2,
-    "standort": "Shell",
-    "art": "Tankstelle"
-   },
-   "osm_kandidaten_150m": [
-    [
-     4,
-     "EnBW Energie Baden-Württemberg AG",
-     "Shell",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Aldi Süd",
-    "Supermarkt"
-   ],
-   "op": "ALDI SE & Co. KG Geisenfeld",
-   "addr": "Wittstraße 16, 84036 Landshut",
-   "afir": [
-    48.52882,
-    12.14204
-   ],
-   "eintraege": 2,
-   "evse": 2,
-   "osm": {
-    "dist_m": 41,
-    "wie": "op",
-    "pos": [
-     48.529043,
-     12.14248
-    ],
-    "name": "",
-    "op": "Aldi",
-    "kapazitaet": 2,
-    "standort": "Aldi Süd",
+    "standort": "WERDICH/DM",
     "art": "Parkplatz"
    },
    "osm_kandidaten_150m": [
     [
-     41,
-     "Aldi",
-     "Aldi Süd",
+     9,
+     "EnBW AG",
+     "WERDICH/DM",
+     2
+    ],
+    [
+     24,
+     "Allego",
+     "",
      2
     ]
    ]
   },
   {
    "adresse_osm": null,
-   "op": "Ladenetz",
-   "addr": "Im Gänsacker 0, 73252 Lenningen",
+   "op": "ALDI SE & Co. KG Geisenfeld",
+   "addr": "Ziegelfeldstraße 2, 84036 Kumhausen",
    "afir": [
-    48.56561,
-    9.45664
+    48.49863,
+    12.15981
    ],
-   "eintraege": 6,
-   "evse": 6,
+   "eintraege": 2,
+   "evse": 2,
    "osm": {
     "dist_m": 29,
     "wie": "op",
     "pos": [
-     48.565834,
-     9.456436
+     48.498793,
+     12.16011
     ],
-    "name": "Lenningen Leuze Park",
-    "op": "ENERGIE TO GO",
-    "kapazitaet": 6,
+    "name": "",
+    "op": "Aldi",
+    "kapazitaet": null,
     "standort": "",
     "art": ""
    },
    "osm_kandidaten_150m": [
     [
      29,
-     "ENERGIE TO GO",
+     "Aldi",
      "",
-     6
+     null
     ]
    ]
   },
   {
-   "adresse_osm": null,
-   "op": "deer GmbH",
-   "addr": "Hauptstraße 90, 77830 Bühlertal",
+   "adresse_osm": [
+    "REWE",
+    "Supermarkt"
+   ],
+   "op": "ENBW",
+   "addr": "Klosterberg 2, 85298 Scheyern",
    "afir": [
-    48.68729,
-    8.1856
+    48.50025,
+    11.45197
    ],
    "eintraege": 2,
-   "evse": 4,
+   "evse": 5,
    "osm": {
-    "dist_m": 3,
+    "dist_m": 14,
     "wie": "op",
     "pos": [
-     48.687269,
-     8.185615
+     48.500376,
+     11.451966
     ],
     "name": "",
-    "op": "deer GmbH",
-    "kapazitaet": 2,
-    "standort": "Bühlot-Bad",
+    "op": "EnBW Energie Baden-Württemberg AG",
+    "kapazitaet": null,
+    "standort": "REWE",
     "art": "Parkplatz"
    },
    "osm_kandidaten_150m": [
     [
-     143,
+     14,
      "EnBW Energie Baden-Württemberg AG",
-     "",
-     2
+     "REWE",
+     null
     ],
     [
-     3,
-     "deer GmbH",
-     "Bühlot-Bad",
-     2
-    ],
-    [
-     19,
-     "deer GmbH",
-     "Bühlot-Bad",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": null,
-   "op": "ENBW",
-   "addr": "Eislinger Straße 60, 73084 Salach",
-   "afir": [
-    48.69272,
-    9.7313
-   ],
-   "eintraege": 2,
-   "evse": 4,
-   "osm": {
-    "dist_m": 10,
-    "wie": "op",
-    "pos": [
-     48.692686,
-     9.731431
-    ],
-    "name": "",
-    "op": "EnBW Energie Baden-Württemberg AG",
-    "kapazitaet": 4,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     10,
+     14,
      "EnBW Energie Baden-Württemberg AG",
-     "",
-     4
+     "REWE",
+     null
     ]
    ]
   },
   {
    "adresse_osm": null,
    "op": "Ladenetz",
-   "addr": "Badstraße 12, 73630 Remshalden",
+   "addr": "Obere Stadt 19, 84130 Dingolfing",
    "afir": [
-    48.80602,
-    9.44029
+    48.62709,
+    12.49551
    ],
-   "eintraege": 4,
-   "evse": 4,
+   "eintraege": 2,
+   "evse": 2,
    "osm": {
-    "dist_m": 3,
-    "wie": "op",
+    "dist_m": 16,
+    "wie": "near",
     "pos": [
-     48.806005,
-     9.440325
+     48.626948,
+     12.495446
+    ],
+    "name": "",
+    "op": "",
+    "kapazitaet": null,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     16,
+     "",
+     "",
+     null
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "Citywatt GmbH",
+   "addr": "Am Zugsberg 1, 94113 Tiefenbach",
+   "afir": [
+    48.63338,
+    13.41448
+   ],
+   "eintraege": 2,
+   "evse": 18,
+   "osm": {
+    "dist_m": 25,
+    "wie": "near",
+    "pos": [
+     48.633572,
+     13.414307
     ],
     "name": "",
     "op": "",
@@ -764,10 +784,54 @@
    },
    "osm_kandidaten_150m": [
     [
-     3,
+     55,
      "",
      "",
      4
+    ],
+    [
+     46,
+     "",
+     "",
+     4
+    ],
+    [
+     25,
+     "",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "Ladenetz",
+   "addr": "In den Raisen 34, 73660 Urbach",
+   "afir": [
+    48.81185,
+    9.58186
+   ],
+   "eintraege": 2,
+   "evse": 2,
+   "osm": {
+    "dist_m": 17,
+    "wie": "op",
+    "pos": [
+     48.811927,
+     9.581667
+    ],
+    "name": "Ladestation In den Raisen 34 Urbach",
+    "op": "Alb-Elektrizitätswerk Geislingen-Steige eG",
+    "kapazitaet": 2,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     17,
+     "Alb-Elektrizitätswerk Geislingen-Steige eG",
+     "",
+     2
     ]
    ]
   },
@@ -805,472 +869,226 @@
   },
   {
    "adresse_osm": null,
-   "op": "Stadtwerke Deggendorf GmbH",
-   "addr": "Wiesenstr 5, 94469 Deggendorf",
+   "op": "Wirelane GmbH",
+   "addr": "Erlebnispark-Tripsdrill-Straße 1, 74321 Cleebronn",
    "afir": [
-    48.83216,
-    12.95699
+    49.03486,
+    9.05226
    ],
-   "eintraege": 2,
-   "evse": 2,
+   "eintraege": 5,
+   "evse": 10,
    "osm": {
-    "dist_m": 31,
-    "wie": "op",
+    "dist_m": 9,
+    "wie": "near",
     "pos": [
-     48.832287,
-     12.957366
+     49.034934,
+     9.052305
     ],
     "name": "",
-    "op": "Stadtparken Deggendorf GmbH",
-    "kapazitaet": 2,
-    "standort": "Parkhaus Stadthalle",
+    "op": "",
+    "kapazitaet": null,
+    "standort": "Parkplatz Erlebnispark Tripsdrill",
     "art": "Parkplatz"
    },
    "osm_kandidaten_150m": [
     [
-     31,
-     "Stadtparken Deggendorf GmbH",
-     "Parkhaus Stadthalle",
-     2
-    ],
-    [
-     80,
-     "Mer",
+     9,
      "",
-     1
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Aldi Süd",
-    "Supermarkt"
-   ],
-   "op": "ALDI SE & Co. KG Rastatt",
-   "addr": "Steinäckerstraße 4, 71292 Friolzheim",
-   "afir": [
-    48.83676,
-    8.84431
-   ],
-   "eintraege": 2,
-   "evse": 2,
-   "osm": {
-    "dist_m": 1,
-    "wie": "op",
-    "pos": [
-     48.836747,
-     8.844314
-    ],
-    "name": "",
-    "op": "Aldi",
-    "kapazitaet": 2,
-    "standort": "Aldi Süd",
-    "art": "Parkplatz"
-   },
-   "osm_kandidaten_150m": [
-    [
-     1,
-     "Aldi",
-     "Aldi Süd",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": null,
-   "op": "Stadtwerke Rastatt Service GmbH",
-   "addr": "Carl-Schurz-Straße  1, 76437 Rastatt",
-   "afir": [
-    48.86306,
-    8.19965
-   ],
-   "eintraege": 3,
-   "evse": 6,
-   "osm": {
-    "dist_m": 30,
-    "wie": "op",
-    "pos": [
-     48.86301,
-     8.199245
-    ],
-    "name": "",
-    "op": "Stadtwerke Rastatt",
-    "kapazitaet": 6,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     30,
-     "Stadtwerke Rastatt",
-     "",
-     6
-    ]
-   ]
-  },
-  {
-   "adresse_osm": null,
-   "op": "Bosch",
-   "addr": "Asperger Straße 24, 74321 Bietigheim-Bissingen",
-   "afir": [
-    48.94318,
-    9.13757
-   ],
-   "eintraege": 2,
-   "evse": 4,
-   "osm": {
-    "dist_m": 10,
-    "wie": "op",
-    "pos": [
-     48.943197,
-     9.137431
-    ],
-    "name": "",
-    "op": "Robert Bosch GmbH",
-    "kapazitaet": 2,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     10,
-     "Robert Bosch GmbH",
-     "",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Jugendstilhotel Trifels",
-    "Hotel"
-   ],
-   "op": "Pfalzwerke AG",
-   "addr": "Kurhausstraße 25, 76855 Annweiler am Trifels",
-   "afir": [
-    49.1909,
-    7.97296
-   ],
-   "eintraege": 2,
-   "evse": 4,
-   "osm": {
-    "dist_m": 12,
-    "wie": "op",
-    "pos": [
-     49.191008,
-     7.972914
-    ],
-    "name": "",
-    "op": "Pfalzwerke",
-    "kapazitaet": 4,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     12,
-     "Pfalzwerke",
-     "",
-     4
+     "Parkplatz Erlebnispark Tripsdrill",
+     null
     ]
    ]
   },
   {
    "adresse_osm": null,
    "op": "ENBW",
-   "addr": "A6, Raststätte Hohenlohe Nord, 74632 Neuenstein",
+   "addr": "Eppinger Straße 20, 74211 Leingarten",
    "afir": [
-    49.20712,
-    9.63893
+    49.1461,
+    9.12049
    ],
    "eintraege": 2,
    "evse": 5,
    "osm": {
-    "dist_m": 3,
+    "dist_m": 48,
     "wie": "op",
     "pos": [
-     49.207093,
-     9.638941
+     49.146507,
+     9.120696
     ],
     "name": "",
-    "op": "EnBW Energie Baden-Württemberg AG",
-    "kapazitaet": 2,
-    "standort": "Raststätte Hohenlohe Nord",
-    "art": "Raststätte"
-   },
-   "osm_kandidaten_150m": [
-    [
-     3,
-     "EnBW Energie Baden-Württemberg AG",
-     "Raststätte Hohenlohe Nord",
-     2
-    ],
-    [
-     10,
-     "EnBW Energie Baden-Württemberg AG",
-     "Raststätte Hohenlohe Nord",
-     2
-    ],
-    [
-     30,
-     "",
-     "Raststätte Hohenlohe Nord",
-     2
-    ],
-    [
-     34,
-     "",
-     "Raststätte Hohenlohe Nord",
-     2
-    ],
-    [
-     21,
-     "Ionity GmbH",
-     "Raststätte Hohenlohe Nord",
-     4
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Aldi Süd",
-    "Supermarkt"
-   ],
-   "op": "ALDI SE & Co. KG Murr",
-   "addr": "Eisenbahnstraße 24, 74821 Mosbach",
-   "afir": [
-    49.35166,
-    9.14085
-   ],
-   "eintraege": 2,
-   "evse": 2,
-   "osm": {
-    "dist_m": 15,
-    "wie": "op",
-    "pos": [
-     49.351557,
-     9.140714
-    ],
-    "name": "",
-    "op": "Aldi",
+    "op": "EnBW",
     "kapazitaet": null,
     "standort": "",
     "art": ""
    },
    "osm_kandidaten_150m": [
     [
-     15,
-     "Aldi",
+     134,
+     "ZEAG",
+     "",
+     22
+    ],
+    [
+     52,
+     "EnBW",
+     "",
+     null
+    ],
+    [
+     107,
+     "Lidl",
+     "",
+     null
+    ],
+    [
+     48,
+     "EnBW",
      "",
      null
     ]
    ]
   },
   {
-   "adresse_osm": [
-    "Aldi Süd",
-    "Supermarkt"
-   ],
-   "op": "ALDI SE & Co. KG Adelsdorf",
-   "addr": "Wolkersdorfer Hauptstraße 61, 91126 Schwabach-Wolkersdorf",
+   "adresse_osm": null,
+   "op": "Ladesäule Autohaus Nittenau",
+   "addr": "Böhmerwaldstraße 2, 93149 Nittenau",
    "afir": [
-    49.36591,
-    11.03063
+    49.20984,
+    12.28708
    ],
    "eintraege": 2,
-   "evse": 2,
-   "osm": {
-    "dist_m": 57,
-    "wie": "op",
-    "pos": [
-     49.365483,
-     11.0302
-    ],
-    "name": "",
-    "op": "Aldi",
-    "kapazitaet": 2,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     57,
-     "Aldi",
-     "",
-     2
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Nahkauf",
-    "Supermarkt"
-   ],
-   "op": "ENBW",
-   "addr": "Gassenäckerstraße 2, 68775 Ketsch",
-   "afir": [
-    49.36941,
-    8.53166
-   ],
-   "eintraege": 2,
-   "evse": 5,
-   "osm": {
-    "dist_m": 45,
-    "wie": "op",
-    "pos": [
-     49.369187,
-     8.532179
-    ],
-    "name": "",
-    "op": "EnBW Energie Baden-Württemberg AG",
-    "kapazitaet": null,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     133,
-     "deer GmbH",
-     "",
-     2
-    ],
-    [
-     45,
-     "EnBW Energie Baden-Württemberg AG",
-     "",
-     null
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "ZentRo",
-    "Einkaufszentrum"
-   ],
-   "op": "ENBW",
-   "addr": "Bahnhofstraße 15, 91541 Rothenburg ob der Tauber",
-   "afir": [
-    49.37786,
-    10.19113
-   ],
-   "eintraege": 2,
-   "evse": 4,
-   "osm": {
-    "dist_m": 8,
-    "wie": "op",
-    "pos": [
-     49.377792,
-     10.191167
-    ],
-    "name": "",
-    "op": "EnBW Energie Baden-Württemberg AG",
-    "kapazitaet": 4,
-    "standort": "ZentRo-Parkplatz",
-    "art": "Parkplatz"
-   },
-   "osm_kandidaten_150m": [
-    [
-     8,
-     "EnBW Energie Baden-Württemberg AG",
-     "ZentRo-Parkplatz",
-     4
-    ]
-   ]
-  },
-  {
-   "adresse_osm": [
-    "Esso",
-    "Tankstelle"
-   ],
-   "op": "Minera Kraftstoffe - Mineraloelwerk Rempel GmbH",
-   "addr": "Odenwaldring  1, 68723 Schwetzingen",
-   "afir": [
-    49.38005,
-    8.58543
-   ],
-   "eintraege": 3,
    "evse": 6,
    "osm": {
     "dist_m": 2,
-    "wie": "op",
+    "wie": "near",
     "pos": [
-     49.380034,
-     8.585414
+     49.209824,
+     12.28708
     ],
     "name": "",
-    "op": "Mineraloelwerk Rempel GmbH",
-    "kapazitaet": 6,
+    "op": "",
+    "kapazitaet": 2,
     "standort": "",
     "art": ""
    },
    "osm_kandidaten_150m": [
     [
      2,
-     "Mineraloelwerk Rempel GmbH",
      "",
-     6
+     "",
+     2
     ]
    ]
   },
   {
-   "adresse_osm": null,
-   "op": "N-ERGIE Aktiengesellschaft",
-   "addr": "Glogauer Str.  140, 90473 Nürnberg",
-   "afir": [
-    49.39788,
-    11.14214
+   "adresse_osm": [
+    "HORNBACH",
+    "Baumarkt"
    ],
-   "eintraege": 16,
-   "evse": 32,
+   "op": "Pfalzwerke AG",
+   "addr": "Hornbachstraße 13, 76879 Bornheim",
+   "afir": [
+    49.21403,
+    8.17119
+   ],
+   "eintraege": 2,
+   "evse": 5,
    "osm": {
     "dist_m": 2,
-    "wie": "op",
+    "wie": "near",
     "pos": [
-     49.397891,
-     11.14211
+     49.214014,
+     8.171204
     ],
     "name": "",
-    "op": "N-ERGIE",
+    "op": "",
+    "kapazitaet": 4,
+    "standort": "Hornbachzentrum Bornheim",
+    "art": "Einkaufsgelände"
+   },
+   "osm_kandidaten_150m": [
+    [
+     2,
+     "",
+     "Hornbachzentrum Bornheim",
+     4
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "ALDI Süd",
+    "Supermarkt"
+   ],
+   "op": "ALDI SE & Co. KG Murr",
+   "addr": "Im Schiff 9, 68789 Sankt Leon-Rot",
+   "afir": [
+    49.26796,
+    8.61372
+   ],
+   "eintraege": 2,
+   "evse": 2,
+   "osm": {
+    "dist_m": 13,
+    "wie": "op",
+    "pos": [
+     49.267936,
+     8.613898
+    ],
+    "name": "",
+    "op": "Aldi",
     "kapazitaet": 2,
-    "standort": "P+R Parkplatz Langwasser Süd",
+    "standort": "Im Schiff",
+    "art": "Einkaufsgelände"
+   },
+   "osm_kandidaten_150m": [
+    [
+     72,
+     "Lidl",
+     "Im Schiff",
+     2
+    ],
+    [
+     13,
+     "Aldi",
+     "Im Schiff",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Wasgau",
+    "Supermarkt"
+   ],
+   "op": "ENBW",
+   "addr": "Am Schwarzweiher 9-11, 67459 Böhl-Iggelheim",
+   "afir": [
+    49.3739,
+    8.30606
+   ],
+   "eintraege": 2,
+   "evse": 4,
+   "osm": {
+    "dist_m": 59,
+    "wie": "op",
+    "pos": [
+     49.374404,
+     8.306314
+    ],
+    "name": "",
+    "op": "EnBW Energie Baden-Württemberg AG",
+    "kapazitaet": 4,
+    "standort": "Wasgau / Lidl",
     "art": "Parkplatz"
    },
    "osm_kandidaten_150m": [
     [
-     45,
-     "N-ERGIE",
-     "",
-     2
-    ],
-    [
-     58,
-     "N-ERGIE",
-     "P+R Parkplatz Langwasser Süd",
-     2
-    ],
-    [
-     53,
-     "N-ERGIE",
-     "P+R Parkplatz Langwasser Süd",
-     2
-    ],
-    [
-     48,
-     "N-ERGIE",
-     "P+R Parkplatz Langwasser Süd",
-     2
-    ],
-    [
-     43,
-     "N-ERGIE",
-     "P+R Parkplatz Langwasser Süd",
-     2
-    ],
-    [
-     38,
-     "N-ERGIE",
-     "P+R Parkplatz Langwasser Süd",
-     2
+     59,
+     "EnBW Energie Baden-Württemberg AG",
+     "Wasgau / Lidl",
+     4
     ]
    ]
   },
@@ -1304,76 +1122,41 @@
    "osm_kandidaten_150m": []
   },
   {
-   "adresse_osm": null,
-   "op": "N-ERGIE Aktiengesellschaft",
-   "addr": "Südliche Fürther Str.  14, 90429 Nürnberg",
+   "adresse_osm": [
+    "Aldi Süd",
+    "Supermarkt"
+   ],
+   "op": "ALDI SE & Co. KG Adelsdorf",
+   "addr": "Magazinstraße 61, 90763 Fürth",
    "afir": [
-    49.44853,
-    11.06269
+    49.45414,
+    11.00138
    ],
    "eintraege": 2,
-   "evse": 4,
+   "evse": 2,
    "osm": {
-    "dist_m": 5,
+    "dist_m": 4,
     "wie": "op",
     "pos": [
-     49.448535,
-     11.062619
+     49.454172,
+     11.001366
     ],
-    "name": "",
-    "op": "N-ERGIE",
+    "name": "Aldi Süd",
+    "op": "Aldi",
     "kapazitaet": 2,
     "standort": "",
     "art": ""
    },
    "osm_kandidaten_150m": [
     [
-     5,
-     "N-ERGIE",
+     138,
+     "infra fürth",
      "",
      2
     ],
     [
-     57,
-     "N-ERGIE",
-     "",
-     3
-    ]
-   ]
-  },
-  {
-   "adresse_osm": null,
-   "op": "N-ERGIE Aktiengesellschaft",
-   "addr": "Muggenhoferstraße 54, 90429 Nürnberg",
-   "afir": [
-    49.45866,
-    11.04007
-   ],
-   "eintraege": 2,
-   "evse": 4,
-   "osm": {
-    "dist_m": 6,
-    "wie": "op",
-    "pos": [
-     49.458615,
-     11.040027
-    ],
-    "name": "",
-    "op": "N-ERGIE",
-    "kapazitaet": 2,
-    "standort": "",
-    "art": ""
-   },
-   "osm_kandidaten_150m": [
-    [
-     6,
-     "N-ERGIE",
-     "",
-     2
-    ],
-    [
-     6,
-     "N-ERGIE",
+     4,
+     "Aldi",
      "",
      2
     ]
@@ -1419,61 +1202,140 @@
   },
   {
    "adresse_osm": null,
-   "op": "N-ERGIE Aktiengesellschaft",
-   "addr": "Kilianstraße  90, 90425 Nürnberg",
+   "op": "infra fürth service gmbh",
+   "addr": "Hansastraße ggü. 5, 90766 Fürth",
    "afir": [
-    49.47358,
-    11.07252
+    49.48524,
+    10.95655
    ],
    "eintraege": 2,
    "evse": 4,
    "osm": {
-    "dist_m": 34,
+    "dist_m": 2,
     "wie": "op",
     "pos": [
-     49.473483,
-     11.072069
+     49.485228,
+     10.956529
     ],
     "name": "",
-    "op": "N-ERGIE",
+    "op": "infra fürth",
     "kapazitaet": 2,
-    "standort": "Kundenparkplatz Tevi",
-    "art": "Parkplatz"
+    "standort": "",
+    "art": ""
    },
    "osm_kandidaten_150m": [
     [
-     38,
-     "Compleo",
-     "Kundenparkplatz Tevi",
+     15,
+     "infra fürth",
+     "",
      2
     ],
     [
-     34,
-     "N-ERGIE",
-     "Kundenparkplatz Tevi",
+     2,
+     "infra fürth",
+     "",
+     2
+    ],
+    [
+     58,
+     "infra fürth",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "REWE",
+    "Supermarkt"
+   ],
+   "op": "ENBW",
+   "addr": "Rudeltplatz 2, 91056 Erlangen",
+   "afir": [
+    49.5949,
+    10.9489
+   ],
+   "eintraege": 4,
+   "evse": 8,
+   "osm": {
+    "dist_m": 5,
+    "wie": "op",
+    "pos": [
+     49.594871,
+     10.948849
+    ],
+    "name": "",
+    "op": "EnBW Energie Baden-Württemberg AG",
+    "kapazitaet": 8,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     5,
+     "EnBW Energie Baden-Württemberg AG",
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "WVV",
+   "addr": "Weißenburgstraße 39, 97082 Würzburg",
+   "afir": [
+    49.79743,
+    9.90688
+   ],
+   "eintraege": 2,
+   "evse": 4,
+   "osm": {
+    "dist_m": 1,
+    "wie": "op",
+    "pos": [
+     49.797424,
+     9.906866
+    ],
+    "name": "AC Ladestation der WVV, Zellerau",
+    "op": "Würzburger Versorgungs- und Verkehrs-GmbH",
+    "kapazitaet": 2,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     1,
+     "Würzburger Versorgungs- und Verkehrs-GmbH",
+     "",
+     2
+    ],
+    [
+     8,
+     "Würzburger Versorgungs- und Verkehrs-GmbH",
+     "",
      2
     ]
    ]
   },
   {
    "adresse_osm": [
-    "ALDI Süd",
+    "Aldi Süd",
     "Supermarkt"
    ],
-   "op": "ALDI SE & Co. KG Kirchheim",
-   "addr": "Wormser Straße 99, 67227 Frankenthal",
+   "op": "ALDI SE & Co. KG Adelsdorf",
+   "addr": "Otto-Hahn-Straße 1a, 95447 Bayreuth",
    "afir": [
-    49.54492,
-    8.35238
+    49.93122,
+    11.56465
    ],
    "eintraege": 2,
    "evse": 2,
    "osm": {
-    "dist_m": 9,
+    "dist_m": 26,
     "wie": "op",
     "pos": [
-     49.544937,
-     8.352251
+     49.931245,
+     11.564293
     ],
     "name": "",
     "op": "Aldi",
@@ -1483,198 +1345,311 @@
    },
    "osm_kandidaten_150m": [
     [
-     112,
-     "EWE Go",
-     "",
-     2
-    ],
-    [
-     9,
+     26,
      "Aldi",
      "",
      2
     ],
     [
-     110,
-     "Allego",
-     "A.T.U",
+     126,
+     "EDEKA",
+     "",
+     2
+    ],
+    [
+     144,
+     "EWE Go",
+     "",
      2
     ]
    ]
   },
   {
    "adresse_osm": null,
-   "op": "N-ERGIE Aktiengesellschaft",
-   "addr": "Tennenloher Straße  3, 91054 Buckenhof",
+   "op": "Ladenetz",
+   "addr": "Gundbachstraße 29, 65428 Rüsselsheim",
    "afir": [
-    49.59249,
-    11.05057
+    49.96629,
+    8.44978
+   ],
+   "eintraege": 2,
+   "evse": 2,
+   "osm": {
+    "dist_m": 1,
+    "wie": "op",
+    "pos": [
+     49.966291,
+     8.449772
+    ],
+    "name": "",
+    "op": "Stadtwerke Rüsselsheim",
+    "kapazitaet": 2,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     133,
+     "Stadtwerke Rüsselsheim",
+     "",
+     2
+    ],
+    [
+     1,
+     "Stadtwerke Rüsselsheim",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Esso",
+    "Tankstelle"
+   ],
+   "op": "ENBW",
+   "addr": "Gewerbepark 2, 96149 Breitengüßbach",
+   "afir": [
+    49.97346,
+    10.87508
    ],
    "eintraege": 2,
    "evse": 4,
    "osm": {
+    "dist_m": 17,
+    "wie": "op",
+    "pos": [
+     49.973308,
+     10.8751
+    ],
+    "name": "HPC Breitengüßbach",
+    "op": "EnBW Energie Baden-Württemberg AG",
+    "kapazitaet": 4,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     17,
+     "EnBW Energie Baden-Württemberg AG",
+     "",
+     4
+    ],
+    [
+     91,
+     "Aldi",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "adresse_osm": [
+    "Bauhaus",
+    "Baumarkt"
+   ],
+   "op": "ENBW",
+   "addr": "Max-Hufschmidt-Straße 9, 55130 Mainz",
+   "afir": [
+    49.97359,
+    8.28841
+   ],
+   "eintraege": 4,
+   "evse": 8,
+   "osm": {
     "dist_m": 2,
     "wie": "op",
     "pos": [
-     49.592503,
-     11.050561
+     49.973589,
+     8.288443
     ],
     "name": "",
-    "op": "N-ERGIE",
+    "op": "EnBW Energie Baden-Württemberg AG",
     "kapazitaet": 4,
-    "standort": "Gemeinde Buckenhof",
+    "standort": "Bauhaus",
     "art": "Parkplatz"
    },
    "osm_kandidaten_150m": [
     [
-     2,
-     "N-ERGIE",
-     "Gemeinde Buckenhof",
+     9,
+     "EnBW Energie Baden-Württemberg AG",
+     "Bauhaus",
      4
+    ],
+    [
+     2,
+     "EnBW Energie Baden-Württemberg AG",
+     "Bauhaus",
+     4
+    ]
+   ]
+  },
+  {
+   "adresse_osm": null,
+   "op": "Ladenetz",
+   "addr": "Alleestraße 1, 97539 Wonfurt",
+   "afir": [
+    50.00857,
+    10.46827
+   ],
+   "eintraege": 2,
+   "evse": 2,
+   "osm": {
+    "dist_m": 6,
+    "wie": "near",
+    "pos": [
+     50.008522,
+     10.468239
+    ],
+    "name": "",
+    "op": "",
+    "kapazitaet": null,
+    "standort": "",
+    "art": ""
+   },
+   "osm_kandidaten_150m": [
+    [
+     6,
+     "",
+     "",
+     null
     ]
    ]
   }
  ],
  "adress_stichprobe": [
   {
-   "op": "Wirelane GmbH",
-   "addr": "Mittenwalder Straße 59, 82467 Garmisch-Partenkirchen",
-   "name": "Dorint Sporthotel Garmisch-Partenkirchen",
+   "op": "EWE Go GmbH",
+   "addr": "Ehlersstraße 34, 88046 Friedrichshafen",
+   "name": "McDonald's",
+   "art": "Schnellrestaurant",
+   "dist_m": 29
+  },
+  {
+   "op": "Regionalwerk Bodensee GmbH & Co. KG",
+   "addr": "Dr.-Klein-Straße 9, 88069 Tettnang",
+   "name": "Autofabrik Bodensee",
+   "art": "Autohaus",
+   "dist_m": 34
+  },
+  {
+   "op": "ABT Sportsline Servicecenter",
+   "addr": "Johann-Abt-Straße 2, 87437 Kempten (Allgäu)",
+   "name": "Abt Sportsline",
+   "art": "Autohaus",
+   "dist_m": 45
+  },
+  {
+   "op": "STADTWERK MOBILITY PLUS GmbH & Co. KG",
+   "addr": "Christophstraße 3, 88662 Überlingen",
+   "name": "Parkhaus West",
+   "art": "Parkplatz",
+   "dist_m": 154
+  },
+  {
+   "op": "STADTWERK MOBILITY PLUS GmbH & Co. KG",
+   "addr": "Christophstraße 3, 88662 Überlingen",
+   "name": "Parkhaus West",
+   "art": "Parkplatz",
+   "dist_m": 47
+  },
+  {
+   "op": "ENBW",
+   "addr": "Traunsteiner Straße 6, 83395 Freilassing",
+   "name": "Globus",
+   "art": "Einkaufszentrum",
+   "dist_m": 118
+  },
+  {
+   "op": "Ladestation",
+   "addr": "Rugetsweiler Str. 1, 88326 Aulendorf",
+   "name": "Autohaus Moser",
+   "art": "Autohaus",
+   "dist_m": 22
+  },
+  {
+   "op": "ENBW",
+   "addr": "Basler Straße 98, 79115 Freiburg im Breisgau",
+   "name": "Bauhaus",
+   "art": "Baumarkt",
+   "dist_m": 41
+  },
+  {
+   "op": "reev GmbH",
+   "addr": "Baierbrunner Straße 38, 81379 München",
+   "name": "Rioca Munich - Posto 3",
    "art": "Hotel",
-   "dist_m": 8
+   "dist_m": 7
   },
   {
-   "op": "ChargePoint",
-   "addr": "9 Frauenbergstraße, 87645 Schwangau",
-   "name": "Helmerhof",
-   "art": "Hotel",
-   "dist_m": 33
+   "op": "reev GmbH",
+   "addr": "Am Mittelfeld 2, 86922 Eresing",
+   "name": "Autohaus Nadler",
+   "art": "Autohaus",
+   "dist_m": 32
   },
   {
-   "op": "Citywatt GmbH",
-   "addr": "Lindauer Straße 100, 88046 Friedrichshafen",
-   "name": "Dehner",
-   "art": "Geschäft",
-   "dist_m": 53
-  },
-  {
-   "op": "e-con",
-   "addr": "Füssener Straße 11, 87471 Durach",
-   "name": "Feneberg",
+   "op": "Lidl",
+   "addr": "Nußbacher Straße 2, 78098 Triberg",
+   "name": "Lidl",
    "art": "Supermarkt",
-   "dist_m": 31
+   "dist_m": 2
   },
   {
-   "op": "EWE Go GmbH",
-   "addr": "Argonnenstraße 13, 88250 Weingarten",
-   "name": "McDonald's",
-   "art": "Schnellrestaurant",
-   "dist_m": 37
-  },
-  {
-   "op": "Aral pulse",
-   "addr": "Waldseer Straße 64, 88250 Weingarten",
-   "name": "Aral",
-   "art": "Tankstelle",
-   "dist_m": 33
-  },
-  {
-   "op": "EWE Go GmbH",
-   "addr": "Klepperstraße 30, 83026 Rosenheim",
-   "name": "McDonald's",
-   "art": "Schnellrestaurant",
-   "dist_m": 31
-  },
-  {
-   "op": "Ladesäule1",
-   "addr": "Ravensburger Str. 54, 88368 Bergatreute",
-   "name": "Anton Schmidinger oHG",
-   "art": "Tankstelle",
+   "op": "Mer Germany",
+   "addr": "7 Maria-von-Linden Straße, 82110 Germering",
+   "name": "Autohaus Karl Moser",
+   "art": "Autohaus",
    "dist_m": 56
   },
   {
-   "op": "Aral pulse",
-   "addr": "Miesbacher Straße 33, 83607 Holzkirchen",
-   "name": "Aral",
+   "op": "Wirelane GmbH",
+   "addr": "Landshuter Allee 174, 80637 München",
+   "name": "Meininger Hotel München Olympiapark",
+   "art": "Hotel",
+   "dist_m": 6
+  },
+  {
+   "op": "Spirii",
+   "addr": "Am Schachenfeld 1, 83527 Haag",
+   "name": "Total",
    "art": "Tankstelle",
+   "dist_m": 28
+  },
+  {
+   "op": "IONITY",
+   "addr": "Gewerbering 2, 82140 Olching",
+   "name": "MY HOTEL Olching",
+   "art": "Hotel",
    "dist_m": 42
   },
   {
-   "op": "ALDI SE & Co. KG Mahlberg",
-   "addr": "Tullastraße 51, 79108 Freiburg im Breisgau",
-   "name": "Aldi Süd",
+   "op": "Lidl",
+   "addr": "Osterfeldstraße 39, 85737 Ismaning",
+   "name": "Lidl",
    "art": "Supermarkt",
    "dist_m": 31
   },
   {
-   "op": "ALDI SE & Co. KG Mahlberg",
-   "addr": "Am Gansacker 38, 79224 Umkirch",
-   "name": "Aldi Süd",
-   "art": "Supermarkt",
-   "dist_m": 14
+   "op": "Tesla, Inc.",
+   "addr": "Morsestraße 1, 85716 Unterschleißheim",
+   "name": "UEZ Unterschleissheimer Einkaufs Zentrum",
+   "art": "Einkaufszentrum",
+   "dist_m": 108
   },
   {
-   "op": "naturenergie holding AG",
-   "addr": "Gutenbergstraße 9, 78056 Villingen-Schwenningen",
-   "name": "Südstern-Bölle Schwenningen",
-   "art": "Autohaus",
-   "dist_m": 10
-  },
-  {
-   "op": "ALDI SE & Co. KG Ebersberg",
-   "addr": "Münchener Straße 34, 85560 Ebersberg",
-   "name": "Aldi Süd",
-   "art": "Supermarkt",
-   "dist_m": 4
-  },
-  {
-   "op": "Aral pulse",
-   "addr": "Riedlinger Straße 201, 88400 Biberach an der Riß",
-   "name": "Rewe",
-   "art": "Supermarkt",
-   "dist_m": 74
-  },
-  {
-   "op": "TotalEnergies",
-   "addr": "3 Lehmfeldweg, 79261 Gutach im Breisgau",
-   "name": "Penny",
-   "art": "Supermarkt",
-   "dist_m": 35
-  },
-  {
-   "op": "ALDI SE & Co. KG Geisenfeld",
-   "addr": "Carl-von-Linde-Straße 36, 85716 Unterschleißheim",
-   "name": "Aldi Süd",
-   "art": "Supermarkt",
+   "op": "Citywatt GmbH",
+   "addr": "Im Götzmann 10, 77933 Lahr/Schwarzwald",
+   "name": "Dehner",
+   "art": "Geschäft",
    "dist_m": 38
   },
   {
-   "op": "LEW Natur GmbH",
-   "addr": "Alter Postweg 99, 86159 Augsburg",
-   "name": "Bauhaus",
-   "art": "Baumarkt",
-   "dist_m": 86
-  },
-  {
-   "op": "ALDI SE & Co. KG Kleinaitingen",
-   "addr": "Edisonstraße 4, 86199 Augsburg",
-   "name": "Aldi Süd",
+   "op": "Kaufland",
+   "addr": "Meraner Straße 6, 86165 Augsburg",
+   "name": "Kaufland",
    "art": "Supermarkt",
-   "dist_m": 65
-  },
-  {
-   "op": "Wirelane GmbH",
-   "addr": "Gewerbering 5, 84149 Velden",
-   "name": "Höhenberger Biokiste",
-   "art": "Supermarkt",
-   "dist_m": 30
-  },
-  {
-   "op": "Audi Service",
-   "addr": "Magirus-Deutz-Straße 11, 89077 Ulm",
-   "name": "Autohaus Kreisser",
-   "art": "Autohaus",
-   "dist_m": 28
+   "dist_m": 139
   },
   {
    "op": "MENNEKES Digital Services GmbH",
@@ -1684,74 +1659,67 @@
    "dist_m": 54
   },
   {
-   "op": "ALDI SE & Co. KG Rastatt",
-   "addr": "Hindenburgstraße 8, 72250 Freudenstadt",
-   "name": "Aldi Süd",
-   "art": "Supermarkt",
-   "dist_m": 27
-  },
-  {
-   "op": "Citywatt GmbH",
-   "addr": "Marktstraße 160, 72793 Pfullingen",
-   "name": "Dehner",
-   "art": "Geschäft",
-   "dist_m": 46
-  },
-  {
-   "op": "ecowerk e-charge GmbH",
-   "addr": "Reutlinger Straße 7, 72072 Tübingen",
-   "name": "Metropol garni",
+   "op": "reev GmbH",
+   "addr": "Halbgütle 30, 77770 Durbach",
+   "name": "Hotel-Restaurant Rebstock",
    "art": "Hotel",
-   "dist_m": 36
+   "dist_m": 21
+  },
+  {
+   "op": "ENBW",
+   "addr": "Klosterberg 2, 85298 Scheyern",
+   "name": "REWE",
+   "art": "Supermarkt",
+   "dist_m": 64
   },
   {
    "op": "reev GmbH",
-   "addr": "Ortenauer Str. 50, 77767 Appenweier",
-   "name": "Hotel Hanauer Hof",
+   "addr": "Bellensteinstraße 9, 77704 Oberkirch",
+   "name": "Renchtalblick",
    "art": "Hotel",
-   "dist_m": 19
-  },
-  {
-   "op": "Citywatt GmbH",
-   "addr": "Kohlbruck 6a, 94036 Passau",
-   "name": "Gebrauchtwagen Zentrum AutoCenter Wimmer",
-   "art": "Autohaus",
-   "dist_m": 12
-  },
-  {
-   "op": "Wirelane GmbH",
-   "addr": "Leibnizstraße 20, 71032 Böblingen",
-   "name": "Goldberg P+R-Parkhaus",
-   "art": "Parkplatz",
-   "dist_m": 16
+   "dist_m": 17
   },
   {
    "op": "Lidl",
-   "addr": "Fridolin-Stiegler-Straße 13, 77815 Bühl",
+   "addr": "Hammermatt 2, 77704 Oberkirch",
    "name": "Lidl",
    "art": "Supermarkt",
-   "dist_m": 42
+   "dist_m": 25
   },
   {
-   "op": "ChargePoint",
-   "addr": "Struthstraße 17, 89551 Königsbronn",
-   "name": "Widmann´s Alb.leben",
-   "art": "Hotel",
-   "dist_m": 7
-  },
-  {
-   "op": "ALDI SE & Co. KG Rastatt",
-   "addr": "Schwarzwaldstraße 20, 76593 Gernsbach",
+   "op": "ALDI SE & Co. KG Geisenfeld",
+   "addr": "Hopfenstraße 60, 85283 Wolnzach",
    "name": "Aldi Süd",
    "art": "Supermarkt",
-   "dist_m": 74
+   "dist_m": 3
   },
   {
-   "op": "Shell Recharge",
-   "addr": "Pascalstraße 8, 85057 Ingolstadt",
+   "op": "Fastned",
+   "addr": "Am Bühlfeld 3, 89537 Giengen an der Brenz",
    "name": "Shell",
    "art": "Tankstelle",
-   "dist_m": 35
+   "dist_m": 78
+  },
+  {
+   "op": "GBS12",
+   "addr": "Gottlieb-Binder-Straße 12, 71088 Holzgerlingen",
+   "name": "Autohaus Maurer",
+   "art": "Autohaus",
+   "dist_m": 54
+  },
+  {
+   "op": "EWE Go GmbH",
+   "addr": "Margarete-Steiff-Straße 3, 72631 Aichtal",
+   "name": "McDonald's",
+   "art": "Schnellrestaurant",
+   "dist_m": 27
+  },
+  {
+   "op": "Kaufland",
+   "addr": "Gewerbepark 48, 93333 Neustadt an der Donau",
+   "name": "Kaufland",
+   "art": "Supermarkt",
+   "dist_m": 50
   },
   {
    "op": "Pfalzwerke AG",
@@ -1762,199 +1730,213 @@
   },
   {
    "op": "reev GmbH",
-   "addr": "Gewerbedorf 2, 94551 Hunding",
-   "name": "Edeka Buchbauer",
+   "addr": "Carl-Zeiss-Str. 49, 73431 Aalen",
+   "name": "Autohaus Bruno Widmann GmbH & Co. KG",
+   "art": "Autohaus",
+   "dist_m": 98
+  },
+  {
+   "op": "Auto König",
+   "addr": "Augsburger Straße 48, 86720 Nördlingen",
+   "name": "Auto König GmbH & Co.KG",
+   "art": "Autohaus",
+   "dist_m": 5
+  },
+  {
+   "op": "Kaufland",
+   "addr": "Raiffeisenstraße 4, 86720 Nördlingen",
+   "name": "Kaufland",
    "art": "Supermarkt",
-   "dist_m": 27
-  },
-  {
-   "op": "Eviny",
-   "addr": "Leibnizstraße 10, 70806 Kornwestheim",
-   "name": "Globus Baumarkt",
-   "art": "Baumarkt",
-   "dist_m": 31
-  },
-  {
-   "op": "EWE Go GmbH",
-   "addr": "Adolf-Seebacher-Straße 2, 75177 Pforzheim",
-   "name": "McDonald's",
-   "art": "Schnellrestaurant",
-   "dist_m": 24
+   "dist_m": 158
   },
   {
    "op": "Claus Heinemann Elektroanlagen GmbH",
-   "addr": "Landshuter Str. 111, 93053 Regensburg",
-   "name": "B&B Hotel Regensburg",
+   "addr": "Bleichstraße 17, 75173 Pforzheim",
+   "name": "Ibis Styles",
    "art": "Hotel",
-   "dist_m": 15
+   "dist_m": 6
   },
   {
-   "op": "Pfalzwerke AG",
-   "addr": "Durlacher Allee 109, 76137 Karlsruhe",
-   "name": "XXXLutz",
-   "art": "Möbelhaus",
-   "dist_m": 59
+   "op": "SWLB Mobilität GmbH",
+   "addr": "Gottlieb Daimler Straße 43, 71711 Murr",
+   "name": "Subway",
+   "art": "Schnellrestaurant",
+   "dist_m": 10
   },
   {
-   "op": "Pfalzwerke AG",
-   "addr": "Am Storrenacker 2, 76139 Karlsruhe",
-   "name": "Mömax",
-   "art": "Möbelhaus",
-   "dist_m": 88
-  },
-  {
-   "op": "Energie- und Wasserversorgung Bruchsal GmbH",
-   "addr": "Stegwiesenstr. 8, 76646 Bruchsal",
-   "name": "Autohaus Graf",
-   "art": "Autohaus",
-   "dist_m": 36
-  },
-  {
-   "op": "ChargePoint",
-   "addr": "Johannes-Kopp-Straße 12, 76829 Landau in der Pfalz",
-   "name": "EDEKA Kissel SBK",
-   "art": "Supermarkt",
-   "dist_m": 127
-  },
-  {
-   "op": "ChargePoint",
-   "addr": "Johannes-Kopp-Straße 12, 76829 Landau in der Pfalz",
-   "name": "EDEKA Kissel SBK",
-   "art": "Supermarkt",
-   "dist_m": 89
-  },
-  {
-   "op": "ENBW",
-   "addr": "Rother Straße 18, 90584 Allersberg",
-   "name": "Esso",
+   "op": "Aral pulse",
+   "addr": "Gleiwitzer Straße 8, 93073 Neutraubling",
+   "name": "Aral",
    "art": "Tankstelle",
-   "dist_m": 22
+   "dist_m": 18
   },
   {
-   "op": "Pfalzwerke AG",
-   "addr": "Staatsstraße 40, 67483 Edesheim",
-   "name": "EDEKA Kissel",
+   "op": "ALDI SE & Co. KG Regenstauf",
+   "addr": "Bärnzeller Straße 2, 94227 Zwiesel",
+   "name": "Aldi Süd",
    "art": "Supermarkt",
-   "dist_m": 49
+   "dist_m": 8
   },
   {
-   "op": "Wirelane GmbH",
-   "addr": "Heidelberger Straße 8, 68766 Hockenheim",
-   "name": "Taste Hotel",
-   "art": "Hotel",
-   "dist_m": 11
-  },
-  {
-   "op": "Pfalzwerke AG",
-   "addr": "Mainzer Straße 33, 67657 Kaiserslautern",
-   "name": "Hornbach",
-   "art": "Baumarkt",
-   "dist_m": 134
-  },
-  {
-   "op": "ALDI SE & Co. KG Bous",
-   "addr": "Eisenbahnstraße 6, 66606 St. Wendel",
-   "name": "ALDI Süd",
+   "op": "ALDI SE & Co. KG Rastatt",
+   "addr": "Borsigstraße 11, 76185 Karlsruhe",
+   "name": "Aldi Süd",
    "art": "Supermarkt",
-   "dist_m": 7
+   "dist_m": 63
   },
   {
    "op": "Pfalzwerke AG",
-   "addr": "Oderstraße 1, 67071 Ludwigshafen am Rhein",
-   "name": "HORNBACH",
+   "addr": "Maximilianstraße 11, 76744 Wörth am Rhein",
+   "name": "Globus Baumarkt",
    "art": "Baumarkt",
-   "dist_m": 110
+   "dist_m": 158
+  },
+  {
+   "op": "Service",
+   "addr": "Hauptstraße 125, 76344 Eggenstein-Leopoldshafen",
+   "name": "Graf Hardenberg",
+   "art": "Autohaus",
+   "dist_m": 18
+  },
+  {
+   "op": "Kaufland",
+   "addr": "Thomas-Howie-Straße 1, 76684 Östringen",
+   "name": "Kaufland",
+   "art": "Supermarkt",
+   "dist_m": 2
   },
   {
    "op": "Tesla, Inc.",
-   "addr": "Flomersheimer Str. 17, 67071 Ludwigshafen am Rhein",
-   "name": "KFC",
-   "art": "Schnellrestaurant",
-   "dist_m": 34
-  },
-  {
-   "op": "MVV Energie AG",
-   "addr": "Zielstraße 2-4, 68169 Mannheim",
-   "name": "Autohaus Gauch GmbH",
-   "art": "Autohaus",
-   "dist_m": 27
-  },
-  {
-   "op": "Seat/Cupra Schallershof",
-   "addr": "Schallershofer Str. 78, 91056 Erlangen",
-   "name": "Autohaus Schreiber",
-   "art": "Autohaus",
-   "dist_m": 35
+   "addr": "Londoner Bogen 10-90, 66482 Zweibrücken",
+   "name": "Zweibrücken Fashion Outlet",
+   "art": "Einkaufszentrum",
+   "dist_m": 239
   },
   {
    "op": "Pfalzwerke AG",
-   "addr": "Die Lächner 6-8, 68642 Bürstadt",
-   "name": "REWE Rodriguez",
-   "art": "Supermarkt",
-   "dist_m": 68
-  },
-  {
-   "op": "Pfalzwerke AG",
-   "addr": "Nibelungenstraße 135-137, 64653 Lorsch",
-   "name": "REWE",
-   "art": "Supermarkt",
-   "dist_m": 84
-  },
-  {
-   "op": "GGEW",
-   "addr": "Robert-Bosch-Straße 17-19, 64625 Bensheim",
-   "name": "Autohaus Wiest Bergstraße",
-   "art": "Autohaus",
-   "dist_m": 75
-  },
-  {
-   "op": "Autohaus Wiest GmbH",
-   "addr": "Robert-Bosch-Straße 17-19, 64625 Bensheim",
-   "name": "Autohaus Wiest Bergstraße",
-   "art": "Autohaus",
-   "dist_m": 89
-  },
-  {
-   "op": "Shell Recharge",
-   "addr": "Äussere Nürnberger Straße 70, 91301 Forchheim",
-   "name": "Shell",
-   "art": "Tankstelle",
-   "dist_m": 33
+   "addr": "Londoner Bogen 10-90, 66482 Zweibrücken",
+   "name": "Zweibrücken Fashion Outlet",
+   "art": "Einkaufszentrum",
+   "dist_m": 118
   },
   {
    "op": "reev GmbH",
-   "addr": "Paulinstr. 66, 54292 Trier",
-   "name": "ante porta - DAS STADTHOTEL",
+   "addr": "Bahnhofstr. 28, 69190 Walldorf",
+   "name": "Hotel Vorfelder",
    "art": "Hotel",
-   "dist_m": 21
+   "dist_m": 22
   },
   {
-   "op": "EWE Go GmbH",
-   "addr": "Auf der Saar 13, 55276 Oppenheim",
-   "name": "McDonald's",
-   "art": "Schnellrestaurant",
-   "dist_m": 31
-  },
-  {
-   "op": "TotalEnergies",
-   "addr": "Justus-Liebig-Str. 41, 95447 Bayreuth",
-   "name": "BMW & MINI Autohaus Rhein",
-   "art": "Autohaus",
-   "dist_m": 4
-  },
-  {
-   "op": "Autohaus Schneider Station",
-   "addr": "Kapellenstraße 66, 54662 Speicher",
-   "name": "Autohaus Schneider",
-   "art": "Autohaus",
-   "dist_m": 35
-  },
-  {
-   "op": "Eviny",
-   "addr": "Am Sieglrang 1, 95666 Mitterteich",
-   "name": "Edeka Legat",
+   "op": "Lidl",
+   "addr": "Franz-Kirrmeier-Straße 24, 67346 Speyer",
+   "name": "Lidl",
    "art": "Supermarkt",
+   "dist_m": 39
+  },
+  {
+   "op": "ALDI SE & Co. KG Bous",
+   "addr": "Siemensstraße 1, 66763 Dillingen",
+   "name": "ALDI Süd",
+   "art": "Supermarkt",
+   "dist_m": 3
+  },
+  {
+   "op": "Lidl",
+   "addr": "Schwetzinger Straße 23, 68782 Brühl",
+   "name": "Lidl",
+   "art": "Supermarkt",
+   "dist_m": 44
+  },
+  {
+   "op": "reev GmbH",
+   "addr": "Mercedesstr. 7, 92263 Ebermannsdorf",
+   "name": "Widmann Mercedes Benz",
+   "art": "Autohaus",
+   "dist_m": 90
+  },
+  {
+   "op": "Shell Recharge",
+   "addr": "Amberger Straße 47, 92289 Ursensollen",
+   "name": "Autohof Ursensollen",
+   "art": "Tankstelle",
+   "dist_m": 58
+  },
+  {
+   "op": "Aral pulse",
+   "addr": "Ulmenstraße 31, 90443 Nürnberg",
+   "name": "Aral",
+   "art": "Tankstelle",
+   "dist_m": 34
+  },
+  {
+   "op": "reev GmbH",
+   "addr": "Engelhardsgasse 12, 90402 Nürnberg",
+   "name": "Holiday Inn",
+   "art": "Hotel",
+   "dist_m": 34
+  },
+  {
+   "op": "Pfalzwerke AG",
+   "addr": "Zum Hutacker 6, 91056 Erlangen",
+   "name": "Hornbach",
+   "art": "Baumarkt",
+   "dist_m": 173
+  },
+  {
+   "op": "Charger 2",
+   "addr": "Dresdener Str. 15, 91058 Erlangen",
+   "name": "Autohaus Tauwald GmbH",
+   "art": "Autohaus",
+   "dist_m": 47
+  },
+  {
+   "op": "Charger 1",
+   "addr": "Dresdener Str. 15, 91058 Erlangen",
+   "name": "Autohaus Tauwald GmbH",
+   "art": "Autohaus",
+   "dist_m": 47
+  },
+  {
+   "op": "ENBW",
+   "addr": "Rudeltplatz 2, 91056 Erlangen",
+   "name": "REWE",
+   "art": "Supermarkt",
+   "dist_m": 55
+  },
+  {
+   "op": "Spirii",
+   "addr": "Juraleite 2, 91220 Schnaittach",
+   "name": "H2 Tankstelle",
+   "art": "Tankstelle",
    "dist_m": 66
+  },
+  {
+   "op": "ALDI SE & Co. KG Bingen",
+   "addr": "Saarbrücker Straße 1e, 67742 Lauterecken",
+   "name": "ALDI Süd",
+   "art": "Supermarkt",
+   "dist_m": 16
+  },
+  {
+   "op": "Pfalzwerke AG",
+   "addr": "Industriestraße 1, 64658 Fürth",
+   "name": "REWE",
+   "art": "Supermarkt",
+   "dist_m": 97
+  },
+  {
+   "op": "Treffpunkt Thierolf 50kW",
+   "addr": "Hammerweg 29, 64720 Michelstadt",
+   "name": "Treffpunkt Thierolf GmbH & Co. KG",
+   "art": "Autohaus",
+   "dist_m": 25
+  },
+  {
+   "op": "Pfalzwerke AG",
+   "addr": "Berliner Ring 100, 64625 Bensheim",
+   "name": "OBI",
+   "art": "Baumarkt",
+   "dist_m": 105
   }
  ]
 }

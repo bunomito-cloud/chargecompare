@@ -5642,7 +5642,7 @@
     <tag k="route" v="detour"/>
     <tag k="type" v="route"/>
   </relation>
-  <relation id="384309" version="12" timestamp="2026-03-21T16:09:45Z">
+  <relation id="384309" version="13" timestamp="2026-12-12T20:44:09Z">
     <member type="way" ref="4416757" role=""/>
     <member type="way" ref="317143256" role=""/>
     <member type="way" ref="317143255" role=""/>
@@ -5682,6 +5682,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
@@ -5754,7 +5755,7 @@
     <tag k="route" v="detour"/>
     <tag k="type" v="route"/>
   </relation>
-  <relation id="581942" version="180" timestamp="2026-11-20T18:36:11Z">
+  <relation id="581942" version="181" timestamp="2026-12-12T20:44:09Z">
     <member type="node" ref="3935881757" role="stop"/>
     <member type="node" ref="3932863858" role="platform"/>
     <member type="node" ref="3935881858" role="stop"/>
@@ -6009,6 +6010,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
@@ -7131,7 +7133,7 @@
     <tag k="landuse" v="residential"/>
     <tag k="type" v="multipolygon"/>
   </relation>
-  <relation id="5819054" version="49" timestamp="2026-11-15T16:52:00Z">
+  <relation id="5819054" version="50" timestamp="2026-12-12T20:44:09Z">
     <member type="node" ref="2419677949" role="stop"/>
     <member type="node" ref="4828476521" role="platform"/>
     <member type="node" ref="2419677965" role="stop"/>
@@ -7216,6 +7218,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
@@ -7798,7 +7801,7 @@
     <tag k="to" v="Bislohe Mitte"/>
     <tag k="type" v="route"/>
   </relation>
-  <relation id="5837364" version="90" timestamp="2026-11-20T18:36:11Z">
+  <relation id="5837364" version="91" timestamp="2026-12-12T20:44:09Z">
     <member type="node" ref="3935881757" role="stop"/>
     <member type="node" ref="3932863858" role="platform"/>
     <member type="node" ref="3935881858" role="stop"/>
@@ -8051,6 +8054,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
@@ -10257,7 +10261,7 @@
     <tag k="type" v="route"/>
     <tag k="via" v="Nürnberg Schmalau;Fürth Rathaus;Fürth Hauptbahnhof"/>
   </relation>
-  <relation id="19992115" version="19" timestamp="2026-11-13T19:58:14Z">
+  <relation id="19992115" version="20" timestamp="2026-12-12T20:44:09Z">
     <member type="node" ref="3930078160" role="stop"/>
     <member type="node" ref="305757740" role="platform"/>
     <member type="node" ref="90592973" role="stop"/>
@@ -10457,6 +10461,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
@@ -10548,7 +10553,7 @@
     <tag k="type" v="route"/>
     <tag k="via" v="Fürth Hauptbahnhof;Fürth Rathaus;Rudolf-Schistl-Str.;Nürnberg Schmalau"/>
   </relation>
-  <relation id="19992116" version="25" timestamp="2026-11-20T18:36:11Z">
+  <relation id="19992116" version="26" timestamp="2026-12-12T20:44:09Z">
     <member type="node" ref="3935881858" role="stop"/>
     <member type="node" ref="3935881857" role="platform"/>
     <member type="node" ref="270513877" role="stop"/>
@@ -10793,6 +10798,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
@@ -10878,7 +10884,7 @@
     <tag k="type" v="route"/>
     <tag k="via" v="Fürth Hauptbahnhof;Fürth Rathaus;Nürnberg Schmalau"/>
   </relation>
-  <relation id="19992117" version="19" timestamp="2026-11-13T19:58:14Z">
+  <relation id="19992117" version="20" timestamp="2026-12-12T20:44:09Z">
     <member type="node" ref="3930078160" role="stop"/>
     <member type="node" ref="305757740" role="platform"/>
     <member type="node" ref="90592973" role="stop"/>
@@ -11076,6 +11082,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
@@ -11635,7 +11642,7 @@
     <tag k="type" v="route"/>
     <tag k="via" v="Großgründlach;Nürnberg Schmalau;Fürth Rathaus;Fürth Hauptbahnhof"/>
   </relation>
-  <relation id="19994136" version="28" timestamp="2026-12-08T19:54:58Z">
+  <relation id="19994136" version="29" timestamp="2026-12-12T20:44:09Z">
     <member type="node" ref="3935881757" role="stop"/>
     <member type="node" ref="3932863858" role="platform"/>
     <member type="node" ref="3935881858" role="stop"/>
@@ -11904,6 +11911,7 @@
     <member type="way" ref="373764351" role=""/>
     <member type="way" ref="47117762" role=""/>
     <member type="way" ref="146486687" role=""/>
+    <member type="way" ref="1593797401" role=""/>
     <member type="way" ref="1470129286" role=""/>
     <member type="way" ref="47028414" role=""/>
     <member type="way" ref="220028487" role=""/>
