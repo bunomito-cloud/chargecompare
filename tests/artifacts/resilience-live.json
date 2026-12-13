@@ -1,7 +1,8 @@
 {
  "R": [
-  "OK OSRM nicht erreichbar: 144 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich] 144 Stationen · 105 mit aktuellem Preis · 5 Empfehlungen · berechnet 15:17",
-  "FEHLER Ortssuche nicht erreichbar: verständliche Meldung „295 Stationen · 192 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:17“",
+  "OK OSRM nicht erreichbar: 144 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich] 144 Stationen · 105 mit aktuellem Preis · 5 Empfehlungen · berechnet 15:19",
+  "OK Nominatim nicht erreichbar: Rückfall auf Photon, Suche ausgeführt (295 Stationen)",
+  "OK Ortssuche (Nominatim und Photon) nicht erreichbar: verständliche Meldung „nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)“",
   "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich), 87 Stationen aus übrigen Quellen",
   "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (301; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich)",
   "OK Wien wieder normal: 299 Stationen, 4 Empfehlungen",
@@ -10,7 +11,5 @@
   "OK offline: Suche meldet Fehler statt alter Daten („Keine Internetverbindung“)",
   "OK keine Skript- oder CSP-Fehler (0) "
  ],
- "fails": [
-  "Ortssuche nicht erreichbar: verständliche Meldung „295 Stationen · 192 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:17“"
- ]
+ "fails": []
 }
