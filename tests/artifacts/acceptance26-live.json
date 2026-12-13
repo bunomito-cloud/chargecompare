@@ -24,8 +24,8 @@
    "OK Abschnitte „Direkt am Ladestandort“ und „In der Umgebung“",
    "OK Öffnungszustand als „laut veröffentlichten Öffnungszeiten, nicht live bestätigt“ gekennzeichnet",
    "OK Entfernungsart (Luftlinie/Fußweg) ausgewiesen",
-   "OK Adressen 0/24, Websites 0/24 (nur sofern im OSM-Datenstand vorhanden)",
-   "OK Älterer Datenbestand (Schema vor 3): fehlende Felder (Adressen, Websites, Prüfdaten, Zahlungsangaben) gekennzeichnet"
+   "OK Adressen 15/24, Websites 8/24 (nur sofern im OSM-Datenstand vorhanden)",
+   "OK Datenbestand 2.6 (Schema 3): kein Hinweis auf fehlende Felder"
   ],
   "S3": [
    "OK Fußweg-Anzeige: Fußwege werden berechnet … · 37 m Luftlinie · Fußweg ca. 50 m (geschätzt)",
@@ -42,7 +42,7 @@
    "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Ad-hoc gesetzlich)"
   ],
   "S5": [
-   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 16:19 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 17:01 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 16:49 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 17:12 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 16:22 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
+   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 17:49 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 18:31 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 18:19 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 18:42 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 17:52 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
   ],
   "S6": [
    "OK nach Neustart: OCM-Schlüssel erhalten, Profil erhalten (Google Pay true, PayPal false)"
@@ -63,7 +63,7 @@
    "osmAuth": null,
    "n": 1
   },
-  "getecTdet": "Ad-hoc ohne Registrierung · Endkundenpreis laut Quelle; MwSt-Ausweis nicht gesondert gemeldet | Zeitfenster: Keine Zeitfenster ausgewiesen. Kein garantierter Festpreis – Preisänderungen durch den Betreiber sind jederzeit möglich. |  | Abrechnung bei Tarifwechsel: Wie ein laufender Ladevorgang bei Tarifwechsel abgerechnet wird (Startpreis oder anteilig), ist für diesen Tarif nicht veröffentlicht. · Nebenkosten: Nebenkosten laut Quelle vollständig gemeldet |  | Nutzbarkeit: Ad-hoc gesetzlich Ad-hoc mit Kredit-/Debitkarte gesetzlich vorgeschrieben – Form nicht gemeldet |  | ?\tgirocard am Kartenterminal\tnicht belegt | ?\tKredit-/Debitkarte am Kartenterminal\tnicht belegt | ?\tkontaktlos am Gerät (NFC)\tnicht belegt | ?\tQR-Code + Bezahlung im Browser\tnicht belegt | ?\tKreditkarte online (Browser/App)\tnicht belegt | ?\tApple Pay\tnicht belegt | ?\tGoogle Pay\tnicht belegt | ?\tPayPal\tnicht belegt | ?\tBetreiber-App ohne Registrierung\tnicht belegt | ?\tBetreiber-App mit Konto\tnicht belegt | ?\tLadekarte (RFID)\tnicht belegt |  | Ad-hoc-Zahlung mit einem gängigen Zahlungsmittel ist nach EU-Verordnung AFIR Art. 5 vorgeschrieben (in der Praxis Kredit-/Debitkarte Visa/Mastercard). Ob per Kartenleser am Gerät oder per QR-Code/Browser, meldet die Quelle nicht. |  | OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – Ergänzung mit der nächsten wöchentlichen Datenaufbereitung. |  | Zahlungswege werden nur je Ladepunkt/Tarif ausgewiesen, wenn eine Quelle sie belegt; allgemeine Betreiberangaben gelten nicht automatisch für jede Säule. |  | Konto/App/Karte: kein Konto, keine App, keine Registrierung | Gebühren: keine Start-, Zeit- oder Blockiergebühr gemeldet (nicht ausgeschlossen) | Kartenreservierung: Höhe einer möglichen Vorautorisierung auf der Karte nicht gemeldet",
+  "getecTdet": "Ad-hoc ohne Registrierung · Endkundenpreis laut Quelle; MwSt-Ausweis nicht gesondert gemeldet | Zeitfenster: Keine Zeitfenster ausgewiesen. Kein garantierter Festpreis – Preisänderungen durch den Betreiber sind jederzeit möglich. |  | Abrechnung bei Tarifwechsel: Wie ein laufender Ladevorgang bei Tarifwechsel abgerechnet wird (Startpreis oder anteilig), ist für diesen Tarif nicht veröffentlicht. · Nebenkosten: Nebenkosten laut Quelle vollständig gemeldet |  | Nutzbarkeit: Ad-hoc gesetzlich Ad-hoc mit Kredit-/Debitkarte gesetzlich vorgeschrieben – Form nicht gemeldet |  | ?\tgirocard am Kartenterminal\tnicht belegt | ?\tKredit-/Debitkarte am Kartenterminal\tnicht belegt | ?\tkontaktlos am Gerät (NFC)\tnicht belegt | ?\tQR-Code + Bezahlung im Browser\tnicht belegt | ?\tKreditkarte online (Browser/App)\tnicht belegt | ?\tApple Pay\tnicht belegt | ?\tGoogle Pay\tnicht belegt | ?\tPayPal\tnicht belegt | ?\tBetreiber-App ohne Registrierung\tnicht belegt | ?\tBetreiber-App mit Konto\tnicht belegt | ?\tLadekarte (RFID)\tnicht belegt |  | Ad-hoc-Zahlung mit einem gängigen Zahlungsmittel ist nach EU-Verordnung AFIR Art. 5 vorgeschrieben (in der Praxis Kredit-/Debitkarte Visa/Mastercard). Ob per Kartenleser am Gerät oder per QR-Code/Browser, meldet die Quelle nicht. |  | Zahlungswege werden nur je Ladepunkt/Tarif ausgewiesen, wenn eine Quelle sie belegt; allgemeine Betreiberangaben gelten nicht automatisch für jede Säule. |  | Konto/App/Karte: kein Konto, keine App, keine Registrierung | Gebühren: keine Start-, Zeit- oder Blockiergebühr gemeldet (nicht ausgeschlossen) | Kartenreservierung: Höhe einer möglichen Vorautorisierung auf der Karte nicht gemeldet",
   "bakeries": [
    {
     "key": "c49.43153,11.04452",
@@ -86,7 +86,7 @@
     "onsite": false,
     "sameAddr": false,
     "oh": "Mo-Sa 07:00-20:00; PH,Su off",
-    "ad": "",
+    "ad": "Geisseestraße 42, 90439 Nürnberg",
     "web": "",
     "st": "geschlossen · öffnet morgen 07:00",
     "known": true,
@@ -100,15 +100,15 @@
     "onsite": false,
     "sameAddr": false,
     "oh": "Mo-Fr 06:30-18:30; Sa 07:00-14:00; Su 07:00-17:00",
-    "ad": "",
+    "ad": "Schweinauer Hauptstraße 112, 90441 Nürnberg",
     "web": "",
     "st": "geöffnet bis 17:00",
     "known": true,
     "open": true
    }
   ],
-  "withAddr": 0,
-  "withWeb": 0,
+  "withAddr": 15,
+  "withWeb": 8,
   "cfN": 24,
   "walk": "Fußwege werden berechnet …",
   "tesla_Innsbruck": 1

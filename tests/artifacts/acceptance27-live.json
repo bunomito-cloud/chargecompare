@@ -1,10 +1,10 @@
 {
  "tag": "live",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
- "at": "2026-12-13T15:40:08.495Z",
+ "at": "2026-12-13T15:53:42.860Z",
  "R": {
   "S0": [
-   "OK Version 2.7.x"
+   "OK Version ab 2.7"
   ],
   "S1": [
    "OK Shell Recharge Sigmundstr. 104 als auswählbare Station ([{\"id\":\"osm:49.45294_11.01422\",\"src\":\"osm\",\"sup\":true,\"unsure\":true,\"marker\":true}]) – nur in OpenStreetMap erfasst, in AFIR und OCM nicht gemeldet",
