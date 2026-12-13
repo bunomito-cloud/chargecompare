@@ -1,6 +1,6 @@
 import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
-import { CATS, WALK_FACTOR, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
+import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
@@ -287,9 +287,13 @@ function comfortRec(res) {
 }
 function cfShort(cf) {
   const p = [];
-  const wc = cf.has.t?.[0] || cf.wcIn[0]; if (wc) p.push(`Toilette ${wc.d} m${wc.kat === 't' ? '' : ' (im Betrieb)'}`);
-  const fo = [...(cf.has.c || []), ...(cf.has.r || []), ...(cf.has.s || [])].sort((a, b) => (b.state?.open === true) - (a.state?.open === true) || a.d - b.d)[0];
-  if (fo) p.push(`${fo.name || fo.art} ${fo.d} m${fo.state?.known ? (fo.state.open ? ' (geöffnet)' : ' (geschlossen)') : ' (Öffnungszeiten unbekannt)'}`);
+  const on = cf.onsite.filter(i => i.kat !== 'g' && i.kat !== 'd' && i.name).slice(0, 2);
+  if (on.length) p.push(`am Standort: ${on.map(i => `${i.name}${i.state?.known ? (i.state.open ? ' (geöffnet)' : ' (geschlossen)') : ' (Öffnungszeiten unbekannt)'}`).join(', ')}`);
+  const wc = [cf.has.t?.[0], cf.wcIn[0]].filter(Boolean).sort((a, b) => a.d - b.d)[0]; if (wc) p.push(`Toilette ${wc.d} m${wc.kat === 't' ? '' : ' (im Betrieb)'}`);
+  const fo = [...(cf.has.c || []), ...(cf.has.r || []), ...(cf.has.s || [])].sort((a, b) => a.d - b.d);
+  const open = fo.find(i => i.state?.known && i.state.open);
+  if (open && !on.includes(open)) p.push(`nächste geöffnete Einkehr/Einkauf: ${open.name || open.art} ${open.d} m`);
+  else if (!open && fo.length) p.push(fo.some(i => !i.state?.known) ? 'Öffnung der Einrichtungen teils unbekannt' : 'laut Öffnungszeiten nichts geöffnet');
   if (cf.covered) p.push('Ladeplatz überdacht');
   return p.join(' · ');
 }
@@ -410,11 +414,54 @@ function cfFact(c, res) {
   if (cf.nodata) return 'keine Daten für dieses Gebiet – unbekannt';
   return cfIcons(c, res) + ' ' + esc(cfShort(cf) || (cf.items.length ? cf.items.length + ' Einträge' : 'keine Einträge – kann unvollständig sein'));
 }
-function cfItem(i) {
+const walkMemo = new Map(); // Fußwege (Route) je Station|Einrichtung
+function walkText(c, i) {
+  if (i.d === 0) return 'auf der Fläche des Ladeplatzes';
+  const w = walkMemo.get(c.st.id + '|' + i.key);
+  const route = w?.m != null ? `Fußweg ${Math.round(w.m / 10) * 10} m (Route, OSM)` : `Fußweg ca. ${Math.round(i.d * WALK_FACTOR / 10) * 10} m (geschätzt)`;
+  return `${i.d} m Luftlinie · ${route}`;
+}
+// Fußwege auf Abruf (Aufklappen der Infrastruktur): eine Tabellenabfrage je Station beim FOSSGIS-Fußgängerrouting (OSM),
+// nur für die angezeigten Einrichtungen (am Standort + nächstgelegene/geöffnete je Kategorie). Ausfall -> Schätzung bleibt, gekennzeichnet.
+const FOOT = 'https://routing.openstreetmap.de/routed-foot';
+const walkBusy = new Map();
+function walkTargets(cf) {
+  const t = [...cf.onsite];
+  for (const b of Object.values(cf.best)) { if (b.near) t.push(b.near); if (b.open) t.push(b.open); }
+  return [...new Set(t)].filter(i => i.d > 0).slice(0, 12);
+}
+async function walkRoutes(c) {
+  const cf = cfOf(c, last); if (!cf || cf.nodata) return;
+  const todo = walkTargets(cf).filter(i => !walkMemo.has(c.st.id + '|' + i.key)); if (!todo.length) return;
+  if (walkBusy.has(c.st.id)) return walkBusy.get(c.st.id);
+  const p0 = c.st.nav || c.st, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+  const url = `${FOOT}/table/v1/driving/${[p0, ...todo].map(p => `${(+p.lon).toFixed(6)},${(+p.lat).toFixed(6)}`).join(';')}?sources=0&annotations=distance`;
+  const job = fetch(url, { signal: ctl.signal }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => {
+    const row = j.distances?.[0]; if (!row) throw new Error('keine Daten');
+    todo.forEach((i, k) => walkMemo.set(c.st.id + '|' + i.key, { m: row[k + 1] }));
+    app.walkLoads = (app.walkLoads || 0) + 1; walkErr.delete(c.st.id);
+  }).catch(e => { walkErr.set(c.st.id, String(e.message || e)); }).finally(() => { clearTimeout(tm); walkBusy.delete(c.st.id); });
+  walkBusy.set(c.st.id, job); return job;
+}
+const walkErr = new Map();
+document.addEventListener('toggle', async e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('cfd')) return;
+  const id = d.closest('[data-id]')?.dataset.id, c = last && (last.base || last.cands).find(x => x.st.id === id); if (!c) return;
+  const stEl = d.querySelector('.walkst'); if (stEl) stEl.textContent = 'Fußwege werden berechnet …';
+  await walkRoutes(c);
+  if (!d.isConnected) return;
+  const sum = d.querySelector('summary').outerHTML; d.innerHTML = sum + cfDetails(c, last);
+  const st2 = d.querySelector('.walkst'); if (st2) st2.textContent = walkErr.has(c.st.id) ? `Fußwegrouting nicht erreichbar (${walkErr.get(c.st.id)}) – Fußwege geschätzt (Luftlinie × ${WALK_FACTOR}).` : 'Fußwege: Route über Fußwege laut OpenStreetMap (FOSSGIS-Routing), ohne Gewähr für Zugänge und Öffnungszeiten von Durchgängen.';
+}, true);
+function cfItem(i, c) {
   const st = i.kat === 'g' || i.kat === 'd' ? '' : i.state.known ? `<span class="${i.state.open ? 'o' : 'x'}">${esc(i.state.text)}</span>` : `<span class="u">${esc(i.state.text)}</span>`;
+  const age = checkAge(i.x.cd);
+  const ohSrc = i.kat === 'g' || i.kat === 'd' ? '' : i.oh ? `<span class="small"> · laut OSM-Öffnungszeiten${age ? (age.old ? `, Angabe von ${esc(age.date)} – evtl. veraltet` : `, geprüft ${esc(age.date)}`) : ''}, nicht live bestätigt</span>` : '';
   const extra = i.kat === 't' || i.x.wc === 'yes' ? ` · ${esc(toiletText(i))}` : '';
-  const walk = i.d === 0 ? 'direkt am Ladeort' : `${i.d} m Luftlinie · ca. ${Math.round(i.d * WALK_FACTOR / 10) * 10} m Fußweg (geschätzt)`;
-  return `<li>${CATS[i.kat].sym} <b>${esc(i.name || 'ohne Namen')}</b> <span class="small">${esc(i.art)}</span><br><span class="small">${walk}</span>${st ? ' · ' + st : ''}${extra}</li>`;
+  const acc = i.x.a && i.kat !== 't' ? ` · ${esc({ customers: 'nur für Kunden', private: 'privat', permissive: 'geduldet' }[i.x.a] || i.x.a)}` : '';
+  const addr = i.x.ad ? `<br><span class="small">${esc(i.x.ad)}${i.sameAddr ? ' (gleiche Adresse wie die Ladestation)' : ''}</span>` : '';
+  const web = i.x.web ? ` · <a href="${safeUrl(i.x.web)}" target="_blank" rel="noopener">Website</a>` : '';
+  return `<li>${CATS[i.kat].sym} <b>${esc(i.name || 'ohne Namen')}</b> <span class="small">${esc(i.art)}</span>${web}${addr}<br><span class="small">${walkText(c, i)}</span>${st ? ' · ' + st : ''}${ohSrc}${extra}${acc}</li>`;
 }
 function cfDetails(c, res, { max = 40, compact = false } = {}) {
   const cf = cfOf(c, res);
@@ -422,10 +469,26 @@ function cfDetails(c, res, { max = 40, compact = false } = {}) {
   if (cf.nodata) return '<span class="small">Für dieses Gebiet liegen keine Infrastrukturdaten vor (aufbereitet: Deutschland, Österreich, Italien, Niederlande) – unbekannt.</span>';
   if (!cf.items.length) return `<span class="small">Keine Einträge in OpenStreetMap im Umkreis von ${S.comfortM} m – kann unvollständig sein.</span>`;
   const w = whenFor(c, res);
-  let items = cf.items;
-  if (compact) { const per = {}; items = items.filter(i => (per[i.kat] = (per[i.kat] || 0) + 1) <= 2); }
+  const head = `<span class="small">Öffnungszustand laut veröffentlichten Öffnungszeiten (OpenStreetMap) zur Ankunft ≈ ${w.toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Ortszeit – nicht live bestätigt${cf.covered ? ' · <b>Ladeplatz laut OSM überdacht</b>' : ''}</span>`;
+  if (compact) {
+    let items = cf.items; const per = {}; items = items.filter(i => i.onsite || (per[i.kat] = (per[i.kat] || 0) + 1) <= 1);
+    return `${head}<ul class="cfl">${items.slice(0, max).map(i => cfItem(i, c)).join('')}</ul>`;
+  }
+  const on = cf.onsite, shown = new Set(on);
+  const bestRows = [];
+  for (const k of ['t', 'c', 'r', 's', 'g', 'd']) {
+    const b = cf.best[k]; if (!b) continue;
+    if (!shown.has(b.near)) { bestRows.push(cfItem(b.near, c).replace('<li>', `<li><span class="small">nächstgelegen:</span> `)); shown.add(b.near); }
+    if (b.open && !shown.has(b.open)) { bestRows.push(cfItem(b.open, c).replace('<li>', `<li><span class="small">nächstgelegen geöffnet:</span> `)); shown.add(b.open); }
+    else if (k !== 'g' && k !== 'd' && !b.nearIsOpen && !b.open) bestRows.push(`<li class="small">${CATS[k].sym} ${CATS[k].name}: keine laut Öffnungszeiten geöffnete Einrichtung im Umkreis${cf.has[k].some(i => !i.state?.known) ? ' (Öffnungszeiten teils unbekannt)' : ''}</li>`);
+  }
+  const rest = cf.items.filter(i => !shown.has(i));
   const wcIn = cf.wcIn.length && !cf.has.t?.length ? '<li class="small">Keine öffentliche Toilette eingetragen; Toilette im Betrieb (siehe Einträge mit Toilettenhinweis).</li>' : '';
-  return `<span class="small">Öffnungszeiten zur Ankunft ≈ ${w.toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}${cf.covered ? ' · <b>Ladeplatz laut OSM überdacht</b>' : ''}</span><ul class="cfl">${items.slice(0, max).map(cfItem).join('')}${wcIn}</ul>${items.length > max ? `<span class="small">… und ${items.length - max} weitere</span>` : ''}`;
+  return `${head}
+    <h4 class="cfh">Direkt am Ladestandort (≤ ${ONSITE_M} m oder gleiche Adresse)</h4>${on.length ? `<ul class="cfl">${on.map(i => cfItem(i, c)).join('')}</ul>` : '<p class="small">Keine Einrichtung in OSM direkt am Ladestandort erfasst.</p>'}
+    <h4 class="cfh">In der Umgebung (≤ ${S.comfortM} m)</h4><ul class="cfl">${bestRows.join('')}${wcIn}</ul>
+    ${rest.length ? `<details class="cfmore"><summary class="small">Weitere ${rest.length} Einträge</summary><ul class="cfl">${rest.slice(0, max).map(i => cfItem(i, c)).join('')}</ul>${rest.length > max ? `<span class="small">… und ${rest.length - max} weitere</span>` : ''}</details>` : ''}
+    <span class="small walkst" data-walk="${esc(c.st.id)}"></span>`;
 }
 function statusSummary(res) {
   const n = k => res.cands.filter(c => avKind(c) === k).length, live = res.cands.filter(c => c.avail?.live).length, down = n('down');
