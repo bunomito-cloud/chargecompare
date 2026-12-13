@@ -11,7 +11,7 @@ const R = {}, fails = [], info = {};
 const check = (id, ok, msg) => { (R[id] ||= []).push((ok ? 'OK ' : 'FEHLER ') + msg); if (!ok) fails.push(`${id}: ${msg}`); };
 const errs = [];
 page.on('pageerror', e => errs.push(e.message));
-page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|routing\.openstreetmap|blocked by CORS policy/.test(m.text())) errs.push(m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|routing\.openstreetmap|blocked by CORS policy|nominatim\.openstreetmap\.org nicht erreichbar/.test(m.text())) errs.push(m.text()); });
 
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
@@ -31,6 +31,7 @@ async function search(q, o = {}) {
   await page.waitForFunction(n => (window.CC.runs > n || document.querySelector('#status').classList.contains('err')) && !document.querySelector('#go').disabled, r0, { timeout: 120000 });
   const st = await page.evaluate(() => document.querySelector('#status').classList.contains('err') ? document.querySelector('#status').textContent : '');
   if (st) console.log('Suche', q, 'Fehler:', st);
+  if (st && /nicht erreichbar|antwortet nicht/.test(st) && !o._retry) { await page.waitForTimeout(3000); return search(q, { ...o, _retry: true }); }
   await page.waitForTimeout(500);
 }
 const state = () => page.evaluate(() => { const s = window.CC.state(); return { n: s.cands.length, recs: s.recs.map(r => ({ key: r.key, op: r.c.st.op, id: r.c.st.id, sc: window.CC.isSC(r.c.st), price: r.c.offer?.energy })), verdict: document.querySelector('#verdict').innerText }; });

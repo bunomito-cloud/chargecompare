@@ -39,7 +39,10 @@ export async function geocode(q) {
   if (geoCache.has(key)) return geoCache.get(key);
   let res;
   try { res = await nominatim(q); }
-  catch (e) { try { res = await photon(q); } catch { throw e; } }
+  catch (e) {
+    try { res = await photon(q); }
+    catch { await new Promise(r => setTimeout(r, 1500)); res = await nominatim(q).catch(() => { throw e; }); } // ein zweiter Versuch, dann verständlicher Fehler
+  }
   if (res.length) geoCache.set(key, res);
   return res;
 }

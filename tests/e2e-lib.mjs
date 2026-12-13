@@ -41,12 +41,14 @@ export async function summary(page) {
   });
 }
 
-export async function searchPlace(page, q, opts = {}) {
+export async function searchPlace(page, q, opts = {}, retry = 1) {
   await page.click('.seg button[data-mode=place]');
   await page.fill('#place', q);
   for (const [k, v] of Object.entries(opts)) await page.fill(k, String(v));
   await page.click('#go');
-  await page.waitForFunction(() => /Empfehlungen · berechnet|nicht gefunden|Fehler|HTTP/.test(document.querySelector('#status').textContent), null, { timeout: 120000 });
+  await page.waitForFunction(() => /Empfehlungen · berechnet|nicht gefunden|Fehler|HTTP|nicht erreichbar|antwortet nicht/.test(document.querySelector('#status').textContent), null, { timeout: 120000 });
+  // Netzwerkstörung der Testumgebung beim Geocoding: einmal wiederholen (App meldet den Fehler korrekt)
+  if (retry && /nominatim.*(nicht erreichbar|antwortet nicht)/.test(await page.textContent('#status'))) { await page.waitForTimeout(3000); return searchPlace(page, q, opts, retry - 1); }
 }
 
 export async function searchRoute(page, from, to, vias = [], opts = {}) {

@@ -113,7 +113,7 @@ for (const q of ['Erlangen', 'Bamberg', 'Schweinfurt', 'München', 'Weiden in de
   const s = await st();
   check(id, /AC/.test(sum) && !/DC/.test(sum), `Suchübersicht: „${sum.trim()}“`);
   check(id, /AC/.test(verdict) && !/DC ≥/.test(verdict), 'Urteil nennt AC');
-  check(id, s.cands.every(c => c.groups.every(g => g.cur === 'ac')), `alle ${s.cands.length} Ergebnisse AC`);
+  check(id, s.cands.every(c => c.groups.every(g => g.cur === 'ac') || (c.unsure && c.st.supplement)), `alle ${s.cands.length} Ergebnisse AC (${s.cands.filter(c => c.unsure).length} ergänzte mit unbekannter Stromart gekennzeichnet)`);
   check(id, s.cands.every(c => c.cur === 'ac'), 'Kosten mit AC-Ladeleistung (max. 11 kW) gerechnet');
   await shot(id);
   // Filterwechsel AC -> DC ohne erneutes Tippen auf „berechnen“
@@ -121,7 +121,7 @@ for (const q of ['Erlangen', 'Bamberg', 'Schweinfurt', 'München', 'Weiden in de
   await run(() => page.locator('#current').selectOption('dc'));
   const sum2 = await page.textContent('#optSummary'); const s2 = await st();
   R[id].switch = { summary: sum2, stations: s2.cands.length, cur: [...new Set(s2.cands.map(c => c.cur))] };
-  check(id, /DC ≥ 50 kW/.test(sum2) && s2.cands.every(c => c.groups.some(g => g.cur === 'dc')), `nach Wechsel automatisch neu berechnet: „${sum2.trim()}“, ${s2.cands.length} DC-Stationen`);
+  check(id, /DC ≥ 50 kW/.test(sum2) && s2.cands.every(c => c.groups.some(g => g.cur === 'dc') || (c.unsure && c.st.supplement)), `nach Wechsel automatisch neu berechnet: „${sum2.trim()}“, ${s2.cands.length} DC-Stationen`);
 }
 
 // 5) Strecken

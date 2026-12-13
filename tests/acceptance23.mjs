@@ -37,7 +37,7 @@ const state = () => page.evaluate(() => {
     list: document.querySelectorAll('#all li').length, listTitle: document.querySelector('#allSum').textContent,
     status: document.querySelector('#status').textContent,
     markers: window.CC.markerInfo(),
-    offers: r.cands.map(c => ({ id: c.st.id, price: c.offer ? (c.offer.energyHi ?? c.offer.energy) : null, kind: c.offer?.kind, status: c.offer?.status, tesla: !!c.st.isTesla, kinds: c.offers.map(o => o.kind), cur: c.cur, groups: c.groups.map(g => g.cur), dist: c.dist, roadKm: c.roadKm })),
+    offers: r.cands.map(c => ({ id: c.st.id, price: c.offer ? (c.offer.energyHi ?? c.offer.energy) : null, kind: c.offer?.kind, status: c.offer?.status, tesla: !!c.st.isTesla, kinds: c.offers.map(o => o.kind), cur: c.cur, groups: c.groups.map(g => g.cur), dist: c.dist, roadKm: c.roadKm, unsure: !!c.unsure, sup: !!c.st.supplement })),
     zeroPrice: r.cands.some(c => c.offer && !(c.offer.energy > 0)),
   };
 });
@@ -73,7 +73,8 @@ async function leg(id, from, steps, extra) {
     check(sid, !s.zeroPrice && s.offers.filter(o => o.price == null).every(o => !mk.get(o.id)), `unbekannte Preise ehrlich: ${s.offers.filter(o => o.price == null).length} ohne Preis, nie 0`);
     const tes = s.offers.filter(o => o.tesla);
     check(sid, tes.every(o => o.kind == null || o.kind === 'tesla'), `Tesla: Rangpreis nur Fahrertarif (${tes.filter(o => o.kind === 'tesla').length}/${tes.length} mit Fahrertarif)`);
-    check(sid, s.offers.every(o => S_current === 'dc' ? o.cur === 'dc' : true), `Filter DC eingehalten`);
+    // 2.7: ergänzte Stationen mit unbekannter Stromart/Leistung bleiben sichtbar und sind als „Filter unbestätigt“ gekennzeichnet
+    check(sid, s.offers.every(o => S_current === 'dc' ? o.cur === 'dc' || (o.unsure && o.sup) : true), `Filter DC eingehalten (${s.offers.filter(o => o.unsure).length} ergänzte mit unbekannter Leistung gekennzeichnet)`);
     await page.locator('#map').screenshot({ path: `${OUT}23-${tag}-${id}-${name.replace(/\W+/g, '_')}.png` });
   }
   if (extra) await extra(id);
