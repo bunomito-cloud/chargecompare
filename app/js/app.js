@@ -2,9 +2,10 @@ import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, 
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
+import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE } from './tariff.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.5';
+export const VERSION = '2.6';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -139,7 +140,7 @@ function candidate(st, c, detourKm, extra = {}) {
   const cur = o.groups.some(g => g.cur === 'dc') && S.car.current !== 'ac' ? 'dc' : 'ac';
   const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
   const cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
-  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, avail: stationStatus(st, cur), ...extra };
+  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), ...extra };
 }
 
 async function runPlace(p, when) {
@@ -504,15 +505,42 @@ function navLinks(c, res) {
   return `<a class="nav" href="${apple}" target="_blank" rel="noopener">Apple Karten</a><a class="nav" href="${google}" target="_blank" rel="noopener">Google Maps${res.mode === 'route' ? ' (Route über Lader)' : ''}</a>`;
 }
 
-function offerLine(o) {
+// ---------- Tarif, Zeitfenster, Zahlung (2.6) ----------
+const USE_CLS = { belegt: 'ok', gesetzlich: 'ok', unklar: 'warn', nein: 'bad' };
+const USE_TAG = { belegt: 'Zahlung belegt', gesetzlich: 'Ad-hoc gesetzlich', unklar: 'Nutzbarkeit ungeklärt', nein: 'nicht im Profil' };
+const useBadge = o => o.use ? `<span class="use ${USE_CLS[o.use]}">${USE_TAG[o.use]}</span>` : '';
+function payShort(o, st) {
+  if (o.use === 'nein') return 'Zahlungsweg passt nicht zu deinem Zahlungsprofil';
+  const pm = payMatrix(o, st), yes = pm.rows.filter(r => r.s === 'ja').map(r => r.label);
+  if (o.payBasis === 'afir') return `Ad-hoc ohne Registrierung, Kredit-/Debitkarte gesetzlich vorgeschrieben – Kartenterminal oder QR/Browser nicht gemeldet${yes.length ? ` · laut OSM: ${yes.slice(0, 3).join(', ')}` : ''}`;
+  if (o.use === 'unklar') return `${o.useText || 'Zahlungsweg ungeklärt'}${o.payText && o.payText !== 'Zahlungsweg unbekannt – vor Ort prüfen' ? ' · ' + o.payText : ''}`;
+  return o.payText || (yes.length ? yes.join(', ') : 'unbekannt');
+}
+const PMS = { ja: ['✓', 'ok'], nein: ['✕', 'bad'], '?': ['?', 'unk'] };
+function tariffDetails(o, c, k, res, when) {
+  const w = windowInfo(o, when), pm = payMatrix(o, c.st), rq = requirements(o, c.st), sp = spread(c.offers);
+  const chg = res.mode === 'route' && c.eta && k ? changeDuring(o, c.eta, k.minutes) : null;
+  return `<div class="tdet">
+    <p><b>${esc(kindLabel(o))}</b> · ${esc(w.vat)}<br><b>Zeitfenster:</b> ${esc(w.text)}${chg ? '<br><b>⚠ ' + esc(chg.text) + '</b>' : ''}</p>
+    ${sp ? `<p class="small">${esc(sp.text)} Durchschnittswerte werden nie als Ladepunktpreis verwendet.</p>` : ''}
+    <p><b>Nutzbarkeit:</b> ${useBadge(o)} ${esc(o.useText || '')}</p>
+    <table class="pm"><tbody>${pm.rows.filter(r => r.k !== 'tesla' || c.st.isTesla).map(r => `<tr class="${PMS[r.s][1]}"><td>${PMS[r.s][0]}</td><td>${esc(r.label)}</td><td class="small">${r.s === '?' ? 'nicht belegt' : esc(r.src)}</td></tr>`).join('')}</tbody></table>
+    ${pm.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
+    <p class="small">Zahlungswege werden nur je Ladepunkt/Tarif ausgewiesen, wenn eine Quelle sie belegt; allgemeine Betreiberangaben gelten nicht automatisch für jede Säule.</p>
+    <ul class="rq">${rq.map(([a, b, t]) => `<li><b>${esc(a)}:</b> ${t === 'url' ? `<a href="${safeUrl(b)}" target="_blank" rel="noopener">${esc(b.replace(/^https?:\/\//, '').slice(0, 60))}</a>` : esc(b)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+function offerLine(o, when) {
   const val = o.energy == null ? (o.freeText ? `„${esc(o.freeText)}“` : 'kein Preis') : `${eur(o.energy)}${o.energyHi ? '–' + eur(o.energyHi) : ''} €/kWh${o.currency && o.currency !== 'EUR' ? ` (${eur(o.energyOrig)} ${esc(o.currency)})` : ''}`;
   const fees = [o.idleNote ? esc(o.idleNote) : '', o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
   const kw = o.source === 'Kilowatt Index';
   const when = o.updated ? `${kw ? 'letzte Preisänderung' : 'Tarif gemeldet'} ${new Date(o.updated).toLocaleDateString('de-DE')}` : '';
   const fetched = o.fetched ? `${kw ? 'geprüft' : 'abgerufen'} ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
   const next = o.next ? ` · ab ${o.next.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}: ${o.next.energy == null ? 'kein Preis' : eur(o.next.energy) + ' €/kWh'}` : '';
-  return `<li>${badge(o.status)} <b>${esc(o.label)}</b>: ${val}${fees ? ' ' + fees : ''}${next}<br>
-    <span class="src">Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
+  const tw = windowInfo(o, when || new Date());
+  return `<li>${badge(o.status)} ${useBadge(o)} <b>${esc(o.label)}</b>${o.label !== kindLabel(o) ? ` <span class="small">(${esc(kindLabel(o))})</span>` : ''}: ${val}${fees ? ' ' + fees : ''}${next}<br>
+    <span class="src">Zeitfenster: ${esc(tw.short)} · ${esc(tw.vat)}<br>Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
     ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${safeUrl(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
 }
 
@@ -545,8 +573,8 @@ function card(r, i, res) {
     <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
     <p class="why">${esc(r.why)}</p>
     <div class="facts">
-      <div><span>Tarif</span>${esc(o.label)}</div>
-      <div><span>Zahlung</span>${esc(o.payText)}</div>
+      <div><span>Tarif · Zeitfenster</span>${esc(kindLabel(o))} · ${esc(windowInfo(o, c.eta || res.when || new Date()).short)}</div>
+      <div class="pay ${USE_CLS[o.use] || ''}"><span>Zahlung · Voraussetzungen</span>${useBadge(o)} ${esc(payShort(o, c.st))}</div>
       <div><span>Leistung · Ladepunkte</span>${esc(kw)} · ${esc(pointsInfo(c.st, c.points).text)}</div>
       ${c.st.siteName ? `<div><span>Standort (OpenStreetMap)</span>${esc(siteLine(c.st))}</div>` : ''}
       <div class="pos ${esc(c.st.pos?.level || 'unconfirmed')}"><span>Navigationsziel</span>${esc(c.st.pos?.text || 'Position laut Quelle, nicht unabhängig bestätigt')}</div>
@@ -560,9 +588,10 @@ function card(r, i, res) {
       ${soc}
       <div class="cf"><span>Infrastruktur ≤ ${S.comfortM} m (OpenStreetMap)</span>${cfFact(c, res)}</div>
     </div>
+    <details class="tdd"><summary class="small">Tarif, Zahlungswege &amp; Voraussetzungen</summary>${tariffDetails(o, c, k, res, c.eta || res.when || new Date())}</details>
     <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
     <details class="xck"><summary class="small">Datenabgleich der Quellen</summary>${xcheckHtml(c)}</details>
-    <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(offerLine).join('')}${histFor(c)}</ul></details>
+    <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(x => offerLine(x, c.eta || res.when)).join('')}${histFor(c)}</ul></details>
     <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button></div>
   </article>`;
 }
@@ -636,11 +665,11 @@ function popupHtml(c, res, o, price, old) {
   const a = c.avail || {};
   const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
   return `<div class="pop"><b>${esc(stTitle(c.st))}</b><br>${esc(c.st.addr)}
-  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(o.label) + ' · ' + esc(o.status) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
+  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + esc(o.status) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
   <br><b>Leistung:</b> ${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}
   <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
-  <br><b>Zahlung:</b> ${esc(o?.payText || c.offers[0]?.payText || 'unbekannt')}
+  <br><b>Zahlung:</b> ${o ? useBadge(o) + esc(payShort(o, c.st)) : esc(c.offers[0]?.payText || 'unbekannt')}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}
   <div class="cfpop"><b>Infrastruktur ≤ ${S.comfortM} m:</b> ${cfDetails(c, res, { max: 8, compact: true })}</div>
@@ -675,7 +704,7 @@ function openPrice(id) {
   priceSt = c.st;
   $('#pTitle').textContent = `Preis erfassen: ${stTitle(c.st)}`;
   $('#pSub').textContent = `${c.st.addr} · gespeichert mit lokaler Uhrzeit, 30 Tage als BESTÄTIGT gültig.`;
-  $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card';
+  $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card'; // Standard „Karte (Form unklar)“ – Terminal nur, wenn selbst gesehen
   $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR';
   $('#dlgPrice').showModal();
 }
@@ -731,7 +760,7 @@ function renderResearch() {
 $('#researchList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { removeResearch(b.dataset.del); renderResearch(); rerun(); } });
 
 // ---------- Einstellungen ----------
-const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
+const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['paypal', 'PayPal'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
 $('#btnSettings').onclick = () => {
   $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');

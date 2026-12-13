@@ -80,3 +80,27 @@ test('Zusammenfassung: Umkreis, Kategorien, Toilette im Betrieb, Dach', () => {
   const small = comfortOf(st, recs, 100, at('2026-12-12T10:00'));
   assert.ok(small.items.every(i => i.d <= 100));
 });
+
+import { checkAge, ONSITE_M } from '../app/js/poi.js';
+test('2.6: direkt am Standort vs. Umgebung, nächstgelegen vs. nächstgelegen geöffnet, Filialen getrennt', () => {
+  // Generisches Szenario (keine Sonderlösung): gleichnamige Bäckereien an verschiedenen Adressen bleiben getrennte Einträge
+  const st = { lat: 49.4317, lon: 11.0443, addr: 'Musterstraße 5, 90441 Nürnberg', cc: 'DE' };
+  const recs = [
+    ['s', 'bakery', 49.43153, 11.04452, 'Bäckerei A', '', { id: 'n1', ad: 'Musterstraße 5, 90441 Nürnberg' }],
+    ['s', 'bakery', 49.43545, 11.04269, 'Bäckerei A', 'Mo-Sa 07:00-20:00; PH,Su off', { id: 'n2', ad: 'Andere Straße 1, 90441 Nürnberg' }],
+    ['s', 'bakery', 49.42778, 11.04275, 'Bäckerei B', 'Mo-Fr 06:30-18:30; Sa 07:00-14:00; Su 07:00-17:00', { id: 'n3', ad: 'Hauptstraße 112, 90441 Nürnberg', web: 'https://example.org/filialen', cd: '2021-03-01' }],
+    ['s', 'supermarket', 49.4318, 11.0446, 'Markt', 'Mo-Sa 07:00-20:00; Su,PH off', { id: 'n4', ad: 'Musterstraße 5, 90441 Nürnberg' }],
+  ];
+  const cf = comfortOf(st, recs, 500, new Date('2026-12-13T10:00:00+01:00')); // Sonntag
+  const byId = Object.fromEntries(cf.items.map(i => [i.key, i]));
+  assert.equal(cf.items.length, 4);
+  assert.ok(byId.n1.onsite && byId.n1.sameAddr); assert.ok(byId.n4.onsite);
+  assert.ok(!byId.n2.onsite && !byId.n3.onsite);
+  assert.equal(byId.n1.state.known, false, 'ohne Öffnungszeiten: unbekannt, nicht geschlossen');
+  assert.equal(byId.n2.state.open, false); assert.equal(byId.n3.state.open, true);
+  assert.equal(cf.best.s.near.key, 'n4'); assert.equal(cf.best.s.open.key, 'n3');
+  assert.ok(ONSITE_M <= 100);
+  assert.equal(checkAge('2021-03-01', new Date('2026-12-13')).old, true);
+  assert.equal(checkAge('2026-01', new Date('2026-12-13')).old, false);
+  assert.equal(checkAge('', new Date()), null);
+});

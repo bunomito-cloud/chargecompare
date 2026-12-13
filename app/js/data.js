@@ -1,6 +1,7 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
 import { groupSites, ocmDuplicate, attachOSM } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
+import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE } from './core.js';
 
 export const SRC = {
@@ -167,7 +168,7 @@ function kwiOffer(x, which, date, now, fxRates) {
     energy: conv, energyOrig: v, currency: x.cur || 'EUR', minute: null, session: 0, status, why,
     source: 'Kilowatt Index', sourceUrl: x.u, updated: x.lm || null, fetched: x.checked || x._gen,
     methods: tesla ? ['tesla'] : ['app'], payText: tesla ? PAY.tesla : 'Tesla-App (Fremdfahrzeug)', payStatus: tesla ? STATUS.OK : STATUS.HINT,
-    next, ahead, model: x.model, idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
+    next, ahead, model: x.model, kwiRows: rows, priceAt: t => fx(kwiPrice(rows, x.tz, t), x.cur, rates), idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
   };
 }
 
@@ -277,10 +278,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
 // ---------- Angebote je Station ----------
 const PAY = {
   tesla: 'Tesla-Konto (automatisch am Supercharger)',
-  adhoc: 'Ad-hoc ohne Vertrag: Kartenterminal oder QR-Code/Web (Kredit-/Debitkarte, Apple Pay) – genaue Art je Säule nicht gemeldet',
+  adhoc: 'Ad-hoc ohne Registrierung mit Kredit-/Debitkarte (gesetzlich vorgeschrieben); Kartenterminal oder QR-Code/Browser – Form je Ladepunkt nicht gemeldet',
   unknown: 'Zahlungsweg unbekannt – vor Ort prüfen',
 };
-const METHOD_LABEL = { card: 'Kredit-/Debitkarte am Terminal', applepay: 'Apple Pay (kontaktlos)', girocard: 'Girocard', qr: 'QR-Code/Web-Checkout', app: 'Betreiber-App', rfid: 'Ladekarte', contract: 'Konto/Abo', tesla: 'Tesla-Konto' };
+const METHOD_LABEL = { card: 'Kredit-/Debitkarte (Form nicht belegt)', 'terminal-cc': 'Kredit-/Debitkarte am Terminal', 'terminal-giro': 'girocard am Terminal', contactless: 'kontaktlos am Gerät', 'online-cc': 'Kreditkarte online', googlepay: 'Google Pay', paypal: 'PayPal', 'app-noreg': 'App ohne Registrierung', applepay: 'Apple Pay (kontaktlos)', girocard: 'Girocard', qr: 'QR-Code/Web-Checkout', app: 'Betreiber-App', rfid: 'Ladekarte', contract: 'Konto/Abo', tesla: 'Tesla-Konto' };
 
 export function payCompatible(methods, profile) {
   if (!methods || !methods.length) return null;
@@ -317,8 +318,8 @@ function machineOffers(st, groups, date, now) {
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
       status: q.status, why: q.why, source: st.src === 'afir' ? SRC.afir.name : SRC.ndw.name, sourceUrl: st.src === 'afir' ? SRC.afir.info : SRC.ndw.info,
-      updated: rate.u, fetched: st.gen, currency: 'EUR', methods: ['card', 'qr', 'applepay'], payText: PAY.adhoc, payStatus: STATUS.HINT,
-      next: nc, ahead: ah && ah.energy < p.energy ? ah : null, alt: rate.alt || null,
+      updated: rate.u, fetched: st.gen, currency: 'EUR', methods: null, payBasis: 'afir', payText: PAY.adhoc, payStatus: STATUS.HINT,
+      next: nc, ahead: ah && ah.energy < p.energy ? ah : null, alt: rate.alt || null, rate, priceAt: t => evalRate(rate, t)?.energy ?? null,
     });
   }
   return out;
@@ -339,11 +340,12 @@ function researchOffer(e, now, fxRates, date) {
   const conv = fx(e.energy, e.currency, fxRates);
   const status = conv == null ? STATUS.UNK : q.status;
   return {
-    kind: e.kind || 'adhoc', label: e.kind === 'tesla' ? 'Tesla-Fahrertarif' : e.kind === 'contract' ? 'Vertrags-/App-Tarif' : 'Ad-hoc-Preis (ohne Vertrag)',
+    kind: e.kind || 'adhoc', label: e.label || (e.kind && e.kind !== 'adhoc' ? KIND_LABEL[e.kind] || e.kind : 'Ad-hoc-Preis (ohne Vertrag)'),
+    own: e.origin === 'user' || /^user-/.test(e.id || ''), requires: e.requires || null, membership: e.membership || null, preauth: e.preauth ?? null, payUrl: e.payUrl || null, vatIncl: e.vatIncl, window: e.window || null, validUntil: e.validUntil || null,
     energy: conv, energyOrig: e.energy, currency: e.currency || 'EUR', minute: e.minute ? { v: fx(e.minute.v, e.currency, fxRates), from: e.minute.from || 0, cap: e.minute.cap ?? null } : null,
     session: fx(e.session || 0, e.currency, fxRates) || 0, status, why: conv == null ? `Kein Wechselkurs für ${e.currency} hinterlegt` : q.why,
     source: e.source?.title || (e.origin === 'user' ? 'Eigene Erfassung' : 'Recherche'), sourceUrl: e.source?.url || null, updated: e.sourceDate || null, fetched: e.checked,
-    methods: e.payment || (e.kind === 'tesla' ? ['tesla'] : null), payText: e.paymentText || (e.payment ? e.payment.map(m => METHOD_LABEL[m] || m).join(', ') : (e.kind === 'tesla' ? PAY.tesla : PAY.unknown)),
+    methods: e.payment || (e.kind === 'tesla' ? ['tesla'] : null), payText: e.paymentText || (e.payment ? e.payment.map(m => METHOD_LABEL[m] || m).join(', ') : (e.kind === 'tesla' ? PAY.tesla : e.kind === 'average' ? 'Durchschnittswert – kein Zahlungsweg zuordenbar' : PAY.unknown)),
     payStatus: e.payment ? q.status : STATUS.UNK, researchId: e.id, upTo: !!e.upTo, note: e.note || null, scope: e.stationId ? 'Standort' : `Betreiber ${e.operator}${e.country && e.country !== '*' ? ' in ' + e.country : ''}${e.current && e.current !== '*' ? ' (' + e.current.toUpperCase() + ')' : ''}`,
   };
 }
@@ -366,11 +368,11 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates }
     for (const o of all) if (o.kind === 'tesla-adhoc') o.label = 'Preis für Fremdfahrzeuge (nur Vergleich, gilt nicht für Tesla-Fahrer)';
     if (!all.some(o => o.kind === 'tesla' && o.energy != null)) all.push({ kind: 'tesla-unknown', label: 'Tesla-Fahrertarif', energy: null, status: STATUS.UNK, why: 'Für diesen Supercharger liegt kein belegter Fahrertarif vor. Der Preis für Fremdfahrzeuge wird bewusst nicht verwendet.', source: '–', payText: PAY.tesla, payStatus: STATUS.OK, methods: ['tesla'] });
   }
-  for (const o of all) { o.payOk = o.methods ? payCompatible(o.methods, profile) : null; }
-  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
+  for (const o of all) { const u = usability(o, st, profile); o.use = u.level; o.useText = u.text; o.payOk = u.level === 'nein' ? false : u.level === 'unklar' ? null : true; }
+  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && o.kind !== 'average' && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
   const prio = o => (o.source === 'Eigene Erfassung' ? 0 : o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name) ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
-  pool.sort((a, b) => prio(a) - prio(b) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
+  pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
   const best = pool[0] || null;
   const kw = Math.max(0, ...groups.map(g => g.kw || 0));
   let points = groups.reduce((s, g) => s + (g.n || 0), 0);

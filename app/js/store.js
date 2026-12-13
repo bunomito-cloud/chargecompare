@@ -5,7 +5,7 @@ const K = { settings: 'cc2.settings', research: 'cc2.research', last: 'cc2.last'
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
-export const PROFILE_DEFAULTS = { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, apps: true, rfid: false };
+export const PROFILE_DEFAULTS = { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, googlepay: false, paypal: false, apps: true, rfid: false };
 export const HISTORIC = [
   { id: 'hist-fuerth-sc', label: 'Supercharger Fürth (Tesla-Fahrertarif)', energy: 0.29, currency: 'EUR', note: 'Historischer Vergleichswert aus dem Profil – kein aktuelles Angebot.' },
   { id: 'hist-ladeverbund-ac', label: 'Ladeverbund (AC)', energy: 0.42, currency: 'EUR', note: 'Historischer Vergleichswert aus dem Profil – kein aktuelles Angebot.' },
@@ -44,7 +44,7 @@ export function localISO(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${sg}${p(off / 60)}:${p(off % 60)}`;
 }
 
-const METHODS = ['card', 'applepay', 'girocard', 'qr', 'app', 'rfid', 'contract', 'tesla'];
+const METHODS = ['card', 'applepay', 'girocard', 'qr', 'app', 'rfid', 'contract', 'tesla', 'terminal-cc', 'terminal-giro', 'contactless', 'online-cc', 'googlepay', 'paypal', 'app-noreg'];
 const CURRENCIES = /^[A-Z]{3}$/;
 
 // Validiert einen Recherche-Eintrag. Liefert {ok, entry|error}
@@ -59,7 +59,10 @@ export function validateEntry(raw, origin) {
   if (e.country && e.country !== '*' && !/^[A-Z]{2}$/.test(e.country)) return err('country muss ISO-2 sein');
   if (!e.stationId && (!e.country || e.country === '*')) return err('Betreibertarif braucht ein Land (Geltungsbereich)');
   if (e.payment && (!Array.isArray(e.payment) || e.payment.some(m => !METHODS.includes(m)))) return err(`payment nur aus ${METHODS.join(', ')}`);
-  if (e.kind && !['adhoc', 'tesla', 'contract'].includes(e.kind)) return err('kind muss adhoc, tesla oder contract sein');
+  const KINDS = ['adhoc', 'tesla', 'contract', 'operator', 'app', 'roaming', 'promo', 'average'];
+  if (e.kind && !KINDS.includes(e.kind)) return err(`kind muss einer von ${KINDS.join(', ')} sein`);
+  if (e.preauth != null && !(typeof e.preauth === 'number' && e.preauth >= 0 && e.preauth < 1000)) return err('preauth muss ein Betrag in EUR sein');
+  if (e.payUrl && !/^https:\/\//.test(e.payUrl)) return err('payUrl muss mit https:// beginnen');
   if (e.current && !['dc', 'ac', '*'].includes(e.current)) return err('current muss dc, ac oder * sein');
   if (e.minute && typeof e.minute.v !== 'number') return err('minute.v fehlt');
   const checked = e.checked ? new Date(e.checked) : null;
@@ -121,10 +124,10 @@ ${ops}
 
 Regeln:
 1. Nur Preise mit Quelle (URL). Bevorzugt offizielle Betreiberseite oder amtliche Plattform (AFIR, E-Control, PUN). Keine Schätzungen.
-2. Gesucht ist der Ad-hoc-Preis OHNE Vertrag/Registrierung (Karte/QR). App-/Abotarife nur zusätzlich mit kind "contract".
+2. Gesucht ist der Ad-hoc-Preis OHNE Vertrag/Registrierung (Karte/QR). Weitere Tarife nur zusätzlich mit kind: "operator" (Direkttarif mit Betreiberkonto), "app" (App/Mitgliedschaft), "roaming" (Karte/App eines Fremdanbieters), "promo" (Aktion, mit validUntil), "average" (Durchschnittswert – wird nie als Ladepunktpreis verwendet). Voraussetzungen in "requires", Kartenreservierung in "preauth" (EUR), offizielle Bezahlseite in "payUrl", Zeitfenster in "window" {"from":"HH:MM","to":"HH:MM"}.
 3. Geltungsbereich eindeutig: gilt der Preis landesweit für alle Säulen des Betreibers (dann country setzen) oder nur für einen Standort? Unklar => weglassen.
 4. "bis zu"-Angaben mit "upTo": true kennzeichnen. Nur offizielle, eindeutige Angaben mit "confidence": "bestaetigt", sonst "hinweis".
-5. Zahlungsweg angeben (payment aus: card, applepay, girocard, qr, app, rfid, contract, tesla).
+5. Zahlungsweg nur angeben, wenn belegt (payment aus: terminal-cc = Kredit-/Debitkarte am Terminal, terminal-giro = girocard am Terminal, contactless, qr = QR-Code + Browser, online-cc, applepay, googlepay, paypal, app-noreg, app, rfid, tesla; card = Karte, Form unbelegt). Ad-hoc ist NICHT automatisch Kartenterminal.
 6. Originalwährung beibehalten (currency).
 
 Antworte NUR mit einem JSON-Array in diesem Format:
