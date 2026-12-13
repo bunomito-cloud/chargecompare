@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Tesla-Fahrertarife übernehmen (letzter veröffentlichter Stand)
@@ -63,6 +63,16 @@ jobs:
             poi-v3-
             poi-v2-
             poi-v1-
+      - name: Open Charge Map zentral – letzten Stand übernehmen (nur wenn freigegeben und vorhanden)
+        if: vars.OCM_CENTRAL == 'on'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/ocm-prev
+          key: ocm-v1-latest
+          restore-keys: ocm-v1-
+      - name: Open Charge Map zentral – Kacheln bereitstellen (ohne Gesamtdatei)
+        if: vars.OCM_CENTRAL == 'on'
+        run: if [ -f /tmp/ocm-prev/meta.json ]; then mkdir -p app/data/ocm && cp -r /tmp/ocm-prev/meta.json /tmp/ocm-prev/tiles app/data/ocm/; fi
       - name: Kompatibilität Programm ↔ Infrastruktur-Datenformat prüfen
         run: python pipeline/check_poi.py app/data/poi
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)

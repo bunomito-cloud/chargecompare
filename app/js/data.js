@@ -252,6 +252,16 @@ async function ocmBox(b, key, current) {
   return list;
 }
 
+// Zentraler OCM-Bestand (2.7 vorbereitet, nur nach Freigabe vorhanden): ./data/ocm – ohne Datei = nicht aktiv
+let ocmCentral;
+async function ocmCentralTiles(tiles) {
+  if (ocmCentral === undefined) ocmCentral = await getJSON('./data/ocm/meta.json', { cache: 'no-cache' }).catch(() => null);
+  if (!ocmCentral) return null;
+  const have = new Set(ocmCentral.tiles);
+  const res = await Promise.all(tiles.filter(t => have.has(t)).map(t => getJSON(`./data/ocm/tiles/${t}.json?g=${encodeURIComponent(ocmCentral.generated)}`).catch(() => null)));
+  return { meta: ocmCentral, stations: res.filter(Boolean).flat().map(normOCM).filter(s => s.lat && s.lon) };
+}
+
 // Stationen für Umkreis, Kartenausschnitt (bounds {s,w,n,e}) oder Route laden. Liefert {stations, sources:[{name, ok, info}]}
 export async function loadStations({ center, radiusKm, bounds, profile, corridorKm, ocmKey, current }) {
   const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);
@@ -262,7 +272,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const [de, nl, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
-    (profile
+    (!ocmKey ? ocmCentralTiles(tiles).then(r => { if (!r) throw new Error('Kein OCM-Schlüssel (Einstellungen)'); sources.push({ name: SRC.ocm.name + ' (zentraler Tagesstand)', ok: true, info: `${r.stations.length} Stationen, Stand ${new Date(r.meta.generated).toLocaleString('de-DE')}`, url: SRC.ocm.info }); return r.stations.filter(st => current !== 'dc' || st.groups.some(g => (g.kw || 0) >= 40)); }) : profile
       ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
       : bounds ? ocmBox(bounds, ocmKey, current)
       : ocm({ latitude: center.lat, longitude: center.lon, distance: String(radiusKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
@@ -271,7 +281,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   ]);
   if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
   if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
-  if ((oc.length || ocmKey) && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
+  if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
   const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw'))]);
   // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
