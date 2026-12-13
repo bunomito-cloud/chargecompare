@@ -176,7 +176,7 @@ export function parseFreeText(text) {
 
 // ---------- Kosten ----------
 export const CAR_DEFAULTS = {
-  name: 'Tesla Model 3 SR (LFP, 2021)', capacityKWh: 57.5, dcMaxKw: 170, acMaxKw: 11,
+  name: 'Standardprofil (änderbar)', capacityKWh: 57.5, dcMaxKw: 170, acMaxKw: 11,
   consumption: 16, socPct: null, reservePct: 20, comfortPct: 15, tempC: null, energyKWh: 40,
   lossPct: 0, precondKWh: 1.5, minKw: 50, current: 'dc', radiusKm: 15,
 };
