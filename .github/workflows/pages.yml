@@ -63,6 +63,8 @@ jobs:
             poi-v3-
             poi-v2-
             poi-v1-
+      - name: Kompatibilität Programm ↔ Infrastruktur-Datenformat prüfen
+        run: python pipeline/check_poi.py app/data/poi
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)
         run: |
           npx --yes esbuild@0.28.2 app/js/*.js --minify --outdir=app/js --allow-overwrite --format=esm --target=es2020 --legal-comments=none "--banner:js=/* ChargeCompare – alle Rechte vorbehalten, siehe LICENSE im Repository */"
