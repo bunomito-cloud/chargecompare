@@ -31,7 +31,29 @@ async function getJSON(url, opts = {}, ms = 25000) {
 const EU = 'de,at,ch,it,nl,be,lu,fr,es,pt,hr,si,cz,pl,dk,hu,sk';
 const BIG = ['state', 'province', 'region', 'country', 'state_district', 'continent'];
 const CITY = ['city', 'town', 'village'];
+// Ergebnisse je Sitzung merken (keine Wiederholungsanfragen); Rückfall auf Photon (komoot, OSM-Daten), wenn Nominatim
+// nicht antwortet oder die Anfrage abweist (z. B. Ratenbegrenzung) – gleiche Datengrundlage, keine weiteren Daten.
+const geoCache = new Map();
 export async function geocode(q) {
+  const key = q.trim().toLowerCase();
+  if (geoCache.has(key)) return geoCache.get(key);
+  let res;
+  try { res = await nominatim(q); }
+  catch (e) { try { res = await photon(q); } catch { throw e; } }
+  if (res.length) geoCache.set(key, res);
+  return res;
+}
+const PH_BIG = ['state', 'country', 'county', 'district'];
+async function photon(q) {
+  const u = new URL('https://photon.komoot.io/api/');
+  u.search = new URLSearchParams({ q: q.trim(), limit: '6', lang: 'de' });
+  const j = await getJSON(u, {}, 15000);
+  const f = (j?.features || []).filter(x => x.geometry?.type === 'Point');
+  f.sort((a, b) => PH_BIG.includes(a.properties.type) - PH_BIG.includes(b.properties.type));
+  return f.map(x => { const p = x.properties, [lon, lat] = x.geometry.coordinates;
+    return { lat, lon, label: [p.name, p.street && `${p.street} ${p.housenumber || ''}`.trim(), p.postcode, p.city, p.country].filter(Boolean).join(', '), type: p.type, short: [p.city || p.name, p.postcode, p.countrycode].filter(Boolean).join(' · '), cc: p.countrycode, via: 'photon' }; });
+}
+async function nominatim(q) {
   const u = new URL('https://nominatim.openstreetmap.org/search');
   const plz = /^\s*\d{4,5}\s*$/.test(q);
   u.search = new URLSearchParams({ q: q.trim(), format: 'jsonv2', limit: '6', addressdetails: '1', 'accept-language': 'de', ...(plz ? { countrycodes: EU } : {}) });
