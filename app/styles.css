@@ -137,3 +137,4 @@ form.jact input{max-width:9em}
 .contracts .contract{display:block;margin:.45em 0}
 .contracts select{width:100%;max-width:100%;font-size:15px;white-space:normal}
 .contracts .seltxt{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:2px}
+.contracts .seltxt.hint{color:var(--muted,#57606a)}.contracts p.warn{background:light-dark(#fff1d6,#3d2e0a);color:light-dark(#6b4a00,#f3d28a);border-radius:6px;padding:6px 8px;margin:.4em 0}

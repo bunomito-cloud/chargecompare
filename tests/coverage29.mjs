@@ -22,8 +22,9 @@ for (const q of PLACES) {
       for (const x of priced) by[x.offer.source] = (by[x.offer.source] || 0) + 1;
       const noPrice = c.filter(x => !x.offer), why = {};
       for (const x of noPrice) { const k = x.offers.some(o => o.energy != null) ? 'nur veralteter/nicht nutzbarer Preis' : x.st.src === 'ocm' ? 'OCM ohne Preis' : x.st.src === 'osm' ? 'nur OSM' : `${x.st.src} ohne Preis`; why[k] = (why[k] || 0) + 1; }
-      return { where: s.where?.short, stations: c.length, priced: priced.length, pct: c.length ? Math.round(priced.length / c.length * 1000) / 10 : 0, bySource: by, gaps: why }; }, r0);
-    if (r) { out.rows.push({ q, ...r }); console.log(`${q}: ${r.priced}/${r.stations} mit Preis (${r.pct} %) ${JSON.stringify(r.bySource)} Lücken ${JSON.stringify(r.gaps)}`); break; }
+      const ops = {}; for (const x of noPrice) { const o = (x.st.op || '?') + '|' + (x.st.cc || ''); ops[o] = (ops[o] || 0) + 1; }
+      return { topUnpriced: Object.entries(ops).sort((a, b) => b[1] - a[1]).slice(0, 8), where: s.where?.short, stations: c.length, priced: priced.length, pct: c.length ? Math.round(priced.length / c.length * 1000) / 10 : 0, bySource: by, gaps: why }; }, r0);
+    if (r) { out.rows.push({ q, ...r }); console.log(`${q}: ${r.priced}/${r.stations} mit Preis (${r.pct} %) ${JSON.stringify(r.bySource)} Lücken ${JSON.stringify(r.gaps)}${process.env.OPS ? ' ' + JSON.stringify(r.topUnpriced) : ''}`); break; }
     if (attempt) { out.rows.push({ q, error: await page.textContent('#status') }); console.log(`${q}: Suche fehlgeschlagen`); }
   }
 }

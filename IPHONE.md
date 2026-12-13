@@ -83,6 +83,12 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 - Partner-/Roamingpreise (z. B. EWE-Go-Partnerstationen, MAINGAU, Shell Recharge, Plugsurfing) werden je Ladepunkt nicht veröffentlicht – dort steht „Preis an dieser Station nicht belegt“, bitte in der Anbieter-App prüfen.
 - Filter unter „Filter & Fahrzeug“ › Tarife: alle Tarife, nur Stationen mit meinen Ladekarten, nur Ad-hoc-Angebote.
 
+## Neu in 2.9.2
+
+- **LadeVerbundPlus oder N-ERGIE?** In „Meine Ladekarten & Tarife“ steht jetzt direkt unter beiden Auswahlfeldern, welcher Tarif passt: ohne Stromvertrag → LadeVerbundPlus-Tarif; Stromkund*in eines anderen teilnehmenden Stadtwerks → Partner-Tarif; N-ERGIE-Stromkund*in → „N-ERGIE“ (enthält die Partner-Preise bereits). Sind beide gewählt, erscheint ein Hinweis, dass „N-ERGIE“ allein genügt.
+- **Slowenien:** Petrol-Ladestationen mit offiziellem Ad-hoc-Preis ohne Ladekarte (0,41 / 0,51 / 0,73 €/kWh je Leistung) inklusive Zeitpreis nach 180/60/40 Minuten; mit Petrol-Registrierung 0,37 / 0,47 / 0,66 €/kWh.
+- **Italien:** wählbar „Enel X Way / Enel On Your Way“ (Pay per Use in der App, ohne Abo) mit den Preisen der offiziellen Enel-Preisliste vom 01.12.2026 – an Enel/Ewiva als Obergrenze, an rund 28 weiteren Betreibern (z. B. Be Charge/Plenitude, Atlante, Hera, Ionity, Neogy, Free To X) zum Tabellenpreis.
+
 ## Neu in 2.9
 
 - **Schweiz und Frankreich** mit Preisen aus den amtlichen Verzeichnissen; Schweizer Preise in CHF werden mit dem EZB-Referenzkurs umgerechnet (Original und Kurs stehen beim Preis; die Kartenabrechnung kann abweichen).

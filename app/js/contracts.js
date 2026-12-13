@@ -68,10 +68,10 @@ function offerFromRule(r, provider, plan, catalog, now, rates, mine) {
   const fxNote = cur !== 'EUR' ? ` · Originalpreis ${String(r.energy).replace('.', ',')} ${cur}/kWh, umgerechnet mit ${rates?._src || 'EZB-Referenzkurs'}${rates?._date ? ' vom ' + new Date(rates._date).toLocaleDateString('de-DE') : ''} (Kartenabrechnung kann abweichen)` : '';
   return {
     provider: provider.name, providerId: provider.id, plan: plan.name, planType: planTypeText(plan), monthly: plan.monthly || 0, mine, currency: cur, energyOrig: cur !== 'EUR' ? r.energy : undefined,
-    session: 0, minute: null, source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
+    session: 0, minute: r.minute ? { v: fxConv(r.minute.v, cur, rates), from: r.minute.from || 0 } : null, source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
     vatIncl: true, kind: mine ? 'contract' : 'adhoc', own: true, label: r.label, energy: e, energyHi: r.upTo ? e : null, upTo: !!r.upTo,
     status: q.status === STATUS.OK && r.upTo ? STATUS.HINT : q.status,
-    why: q.why + (r.upTo ? ' · Obergrenze laut Anbieter (standortabhängig, tatsächlicher Preis ≤ Angabe)' : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (r.note ? ' · ' + r.note : '') + fxNote,
+    why: q.why + (r.upTo ? ' · Obergrenze laut Anbieter (standortabhängig, tatsächlicher Preis ≤ Angabe)' : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (r.note ? ' · ' + r.note : '') + (r.minute?.note ? ' · ' + r.minute.note : '') + fxNote,
     idle: r.idle ? { v: fxConv(r.idle.v, cur, rates), from: r.idle.from, cap: r.idle.cap != null ? fxConv(r.idle.cap, cur, rates) : null, note: r.idle.note || null } : null,
     methods: mine ? ['contract'] : null, payText: mine ? `${provider.name}: deine Ladekarte/App (${plan.name})` : (plan.payText || 'Ad-hoc laut Anbieter (Zahlungsform je Ladepunkt nicht belegt)'),
     requires: mine ? `${provider.name} – ${plan.name} (${planTypeText(plan)}; laut deinem Profil vorhanden)` : null,

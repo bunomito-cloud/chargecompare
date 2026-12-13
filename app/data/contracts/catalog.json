@@ -339,7 +339,7 @@
    "plans": [
     {
      "id": "standard",
-     "name": "LadeVerbundPlus-Tarif (App, ohne Grundgebühr)",
+     "name": "LadeVerbundPlus-Tarif (ohne Stromvertrag, App ohne Grundgebühr)",
      "type": "free",
      "monthly": 0,
      "rules": [
@@ -462,7 +462,8 @@
       ]
      }
     }
-   ]
+   ],
+   "hint": "Welcher Tarif? Ohne Stromvertrag bei einem Verbundpartner: „LadeVerbundPlus-Tarif“ (55/68 ct). Stromkund*in eines teilnehmenden Stadt- oder Gemeindewerks (z. B. infra fürth, Stadtwerke Schwabach): „Partner-Tarif“ (44/52 ct). N-ERGIE-Stromkund*innen wählen stattdessen unten „N-ERGIE“ – dort ist der Partner-Tarif bereits enthalten."
   },
   {
    "id": "nergie",
@@ -505,7 +506,7 @@
    "plans": [
     {
      "id": "strom",
-     "name": "N-ERGIE-Stromkundentarif im LadeVerbundPlus",
+     "name": "N-ERGIE-Stromkundentarif (42 ct an N-ERGIE-Ladepunkten)",
      "type": "customer",
      "monthly": 0,
      "rules": [
@@ -576,7 +577,12 @@
       ]
      }
     }
-   ]
+   ],
+   "hint": "Nur für N-ERGIE-Stromkund*innen: 42 ct an N-ERGIE-Ladepunkten (bis 50 kW), 44 ct an den übrigen LadeVerbundPlus-Ladepunkten, 52 ct beim Schnellladen. Eine zusätzliche Auswahl beim LadeVerbundPlus ist dafür nicht nötig.",
+   "overlap": {
+    "with": "ladeverbund",
+    "text": "N-ERGIE und LadeVerbundPlus sind beide ausgewählt. Das ist unschädlich: Der N-ERGIE-Stromkundentarif enthält bereits die Partner-Preise im gesamten Verbund, die App zeigt je Ladepunkt automatisch den günstigeren deiner Tarife. Für N-ERGIE-Stromkund*innen genügt die Auswahl „N-ERGIE“."
+   }
   },
   {
    "id": "maingau",
@@ -1285,6 +1291,1162 @@
       "checked": "2026-12-13",
       "quality": "secondary",
       "how": "Standard (AC 9,90 / DC 12,40 / HPC 12,40 Kč) auf cez.cz bestätigt; Ad-hoc und Basic laut autohled.cz/fdrive.cz; Belegungsgebühr 2 Kč/min"
+     }
+    }
+   ]
+  },
+  {
+   "id": "petrol",
+   "name": "Petrol (SI)",
+   "web": "https://www.petrol.si/mobilnost",
+   "plans": [
+    {
+     "id": "adhoc",
+     "name": "Petrol ohne Registrierung (Ad-hoc, Terminal/Web-App)",
+     "type": "adhoc",
+     "afir": true,
+     "payText": "Ad-hoc laut Petrol: Bezahlterminal oder Web-Anwendung am Ladepunkt",
+     "rules": [
+      {
+       "scope": null,
+       "op": "^PETROL\\b",
+       "cc": "SI",
+       "cur": "ac",
+       "energy": 0.41,
+       "label": "Petrol Ad-hoc – bis 22 kW",
+       "minute": {
+        "from": 180,
+        "v": 0.04,
+        "note": "Zeitpreis nur 7–20 Uhr"
+       },
+       "maxKw": 22
+      },
+      {
+       "scope": null,
+       "op": "^PETROL\\b",
+       "cc": "SI",
+       "cur": "any",
+       "energy": 0.51,
+       "label": "Petrol Ad-hoc – 22–50 kW",
+       "minute": {
+        "from": 60,
+        "v": 0.08
+       },
+       "minKw": 22.01,
+       "maxKw": 50
+      },
+      {
+       "scope": null,
+       "op": "^PETROL\\b",
+       "cc": "SI",
+       "cur": "dc",
+       "energy": 0.73,
+       "label": "Petrol Ad-hoc – über 50 kW",
+       "minute": {
+        "from": 40,
+        "v": 0.15
+       },
+       "minKw": 50.01
+      }
+     ],
+     "source": {
+      "title": "Petrol – Price list for charging at our charging infrastructure (Slovenia, gültig ab 01.11.2025)",
+      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "offizielle Preisliste: bis 22 kW / 22,01–50 kW / über 50 kW; Zeitpreis (secondary tariff) ab 180/60/40 min, AC nur 7–20 Uhr; Preise inkl. MwSt"
+     },
+     "verify": {
+      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
+      "validity": "from November 1, 2025",
+      "checks": [
+       {
+        "label": "Anonymous users",
+        "value": "0.41 €/kWh"
+       },
+       {
+        "label": "Anonymous users",
+        "value": "0.73 €/kWh"
+       }
+      ]
+     }
+    },
+    {
+     "id": "reg",
+     "name": "Petrol registriert / Petrol-Zahlungskarte",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^PETROL\\b",
+       "cc": "SI",
+       "cur": "ac",
+       "energy": 0.37,
+       "label": "Petrol registriert – bis 22 kW",
+       "minute": {
+        "from": 180,
+        "v": 0.04,
+        "note": "Zeitpreis nur 7–20 Uhr"
+       },
+       "maxKw": 22
+      },
+      {
+       "scope": "own",
+       "op": "^PETROL\\b",
+       "cc": "SI",
+       "cur": "any",
+       "energy": 0.47,
+       "label": "Petrol registriert – 22–50 kW",
+       "minute": {
+        "from": 60,
+        "v": 0.08
+       },
+       "minKw": 22.01,
+       "maxKw": 50
+      },
+      {
+       "scope": "own",
+       "op": "^PETROL\\b",
+       "cc": "SI",
+       "cur": "dc",
+       "energy": 0.66,
+       "label": "Petrol registriert – über 50 kW",
+       "minute": {
+        "from": 40,
+        "v": 0.15
+       },
+       "minKw": 50.01
+      }
+     ],
+     "source": {
+      "title": "Petrol – Price list for charging at our charging infrastructure (Slovenia, gültig ab 01.11.2025)",
+      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "offizielle Preisliste: bis 22 kW / 22,01–50 kW / über 50 kW; Zeitpreis (secondary tariff) ab 180/60/40 min, AC nur 7–20 Uhr; Preise inkl. MwSt"
+     },
+     "unknownStation": "außerhalb des Petrol-Netzes in Slowenien keine belegten Preise (Ausland/Roaming nicht übernommen)",
+     "verify": {
+      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
+      "validity": "from November 1, 2025",
+      "checks": [
+       {
+        "label": "Registered users",
+        "value": "0.37 €/kWh"
+       },
+       {
+        "label": "Registered users",
+        "value": "0.66 €/kWh"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "enelx",
+   "name": "Enel X Way / Enel On Your Way (IT)",
+   "web": "https://www.enel.it/it-it/mobilita-elettrica",
+   "note": "Betreiberzuordnung über den im Register gemeldeten Betreiber und die Betreibertabelle der Enel-Preisliste; nicht genannte Betreiber erscheinen nur als Hinweis.",
+   "plans": [
+    {
+     "id": "ppu",
+     "name": "Pay per Use in der App „Enel On Your Way“ (ohne Abo)",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^Enel\\b",
+        "^Ewiva\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Enel/Ewiva – AC bis 43 kW",
+       "upTo": true
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Enel\\b",
+        "^Ewiva\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an Enel/Ewiva – DC bis 99 kW",
+       "upTo": true
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Enel\\b",
+        "^Ewiva\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.82,
+       "label": "Enel On Your Way an Enel/Ewiva – HPC ab 100 kW",
+       "upTo": true
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^A2A\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an A2A – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^A2A\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an A2A – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^A2A\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an A2A – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^ACEA\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an ACEA – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^ACEA\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an ACEA – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^ACEA\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an ACEA – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Magis\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.78,
+       "label": "Enel On Your Way an Magis – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Magis\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.85,
+       "label": "Enel On Your Way an Magis – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Magis\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.85,
+       "label": "Enel On Your Way an Magis – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Allego\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Allego – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Allego\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Allego – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Allego\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.85,
+       "label": "Enel On Your Way an Allego – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Atlante\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Atlante – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Atlante\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.82,
+       "label": "Enel On Your Way an Atlante – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Atlante\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.88,
+       "label": "Enel On Your Way an Atlante – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Charge ?Point\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an ChargePoint – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Charge ?Point\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.8,
+       "label": "Enel On Your Way an ChargePoint – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Charge ?Point\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an ChargePoint – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Duferco\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.8,
+       "label": "Enel On Your Way an Duferco – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Duferco\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Duferco – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Duferco\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Duferco – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Volvo\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.87,
+       "label": "Enel On Your Way an Volvo – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Volvo\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.89,
+       "label": "Enel On Your Way an Volvo – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Volvo\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.89,
+       "label": "Enel On Your Way an Volvo – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E\\.ON\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an E.ON – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E\\.ON\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an E.ON – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E\\.ON\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an E.ON – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electra\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Electra – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electra\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Electra – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electra\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Electra – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fortech\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Fortech – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fortech\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an Fortech – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fortech\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.85,
+       "label": "Enel On Your Way an Fortech – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electrip\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Electrip – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electrip\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an Electrip – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electrip\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Electrip – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E-?MOBITALY\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.78,
+       "label": "Enel On Your Way an EMOBITALY – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E-?MOBITALY\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an EMOBITALY – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E-?MOBITALY\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an EMOBITALY – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Free ?(2|To) ?X\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Free2X – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Free ?(2|To) ?X\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an Free2X – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Free ?(2|To) ?X\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Free2X – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Go Electric Stations\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.82,
+       "label": "Enel On Your Way an Go Electric Stations – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Go Electric Stations\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.89,
+       "label": "Enel On Your Way an Go Electric Stations – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Go Electric Stations\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.98,
+       "label": "Enel On Your Way an Go Electric Stations – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Hera ?Ricarica\\b",
+        "^Hera\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.75,
+       "label": "Enel On Your Way an Hera – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Hera ?Ricarica\\b",
+        "^Hera\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an Hera – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Hera ?Ricarica\\b",
+        "^Hera\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Hera – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^IONITY\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Ionity – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^IONITY\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.85,
+       "label": "Enel On Your Way an Ionity – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^IONITY\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.85,
+       "label": "Enel On Your Way an Ionity – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^I ?Planet\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Iplanet – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^I ?Planet\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Iplanet – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^I ?Planet\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Iplanet – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Neogy – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 1.0,
+       "label": "Enel On Your Way an Neogy – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 1.0,
+       "label": "Enel On Your Way an Neogy – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^On ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an On Charge – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^On ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.85,
+       "label": "Enel On Your Way an On Charge – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^On ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.98,
+       "label": "Enel On Your Way an On Charge – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Plenitude\\b",
+        "^Be ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Plenitude/Be Charge – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Plenitude\\b",
+        "^Be ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.82,
+       "label": "Enel On Your Way an Plenitude/Be Charge – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Plenitude\\b",
+        "^Be ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.84,
+       "label": "Enel On Your Way an Plenitude/Be Charge – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Powy\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Powy – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Powy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.93,
+       "label": "Enel On Your Way an Powy – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Powy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 1.0,
+       "label": "Enel On Your Way an Powy – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Repower\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Repower – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Repower\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an Repower – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Repower\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Repower – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^R-ev\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an R-ev – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^R-ev\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an R-ev – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^R-ev\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.89,
+       "label": "Enel On Your Way an R-ev – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Route ?220\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Route220 – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Route ?220\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.8,
+       "label": "Enel On Your Way an Route220 – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Route ?220\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.85,
+       "label": "Enel On Your Way an Route220 – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Virta\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 1.36,
+       "label": "Enel On Your Way an Virta – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Virta\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 1.37,
+       "label": "Enel On Your Way an Virta – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Virta\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 1.38,
+       "label": "Enel On Your Way an Virta – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Uattzy\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.73,
+       "label": "Enel On Your Way an Uattzy – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Uattzy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.79,
+       "label": "Enel On Your Way an Uattzy – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Uattzy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Uattzy – HPC ab 100 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Viafast\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 43,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Viafast – AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Viafast\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 99,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Viafast – DC bis 99 kW"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Viafast\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 100,
+       "energy": 0.83,
+       "label": "Enel On Your Way an Viafast – HPC ab 100 kW"
+      }
+     ],
+     "source": {
+      "title": "Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)",
+      "url": "https://www.enel.it/content/dam/asset/documenti/enel-x-way/tariffe-abbonamenti/enelx-piani-di-ricarica.pdf",
+      "checked": "2026-12-13",
+      "quality": "official",
+      "how": "offizielle Preisliste (PDF): Pay Per Use Basic an Enel- und Ewiva-Stationen AC 0,73 / DC bis 99 kW 0,79 / HPC über 100 kW 0,82 €/kWh als Obergrenze (die Liste nennt zusätzlich 0,57/0,63/0,61 €/kWh ohne eindeutige Zuordnung); Preise anderer Betreiber in Italien laut Betreibertabelle; Strafgebühr (penalità) bei Nicht-Freigabe je Station"
+     },
+     "unknownStation": "Betreiber dieser Station nicht in der Enel-Betreibertabelle für Italien – Preis nicht belegt",
+     "verify": {
+      "url": "https://www.enel.it/content/dam/asset/documenti/enel-x-way/tariffe-abbonamenti/enelx-piani-di-ricarica.pdf",
+      "validity": "1 dicembre 2026",
+      "checks": [
+       {
+        "label": "Pay Per Use Basic",
+        "value": "0,73 €/kWh"
+       },
+       {
+        "label": "Ionity",
+        "value": "0,85 €/kWh"
+       }
+      ]
      }
     }
    ]
