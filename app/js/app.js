@@ -384,13 +384,16 @@ function renderVerdict(res) {
   }
   v.innerHTML += statusSummary(res) + comfortSummary(res);
 }
+// Älterer OSM-Datenbestand (vor 2.6) ohne Adressen, Websites, Prüfdaten und Zahlungs-Tags – transparent kennzeichnen
+const cfLegacy = () => !!cfMeta && !(cfMeta.schema >= 3);
+const CF_LEGACY = 'Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt.';
 function comfortSummary(res) {
   const req = [S.comfortReq.t && 'Toilette', S.comfortReq.f && 'Gastronomie', S.comfortReq.s && 'Einkauf'].filter(Boolean);
   const stand = cfMeta ? `OSM-Stand ${new Date(Object.values(cfMeta.sources || {})[0]?.osm_timestamp || cfMeta.generated).toLocaleDateString('de-DE')}${cfMeta.offline ? ', Gerätespeicher (offline)' : ''}` : '';
   const err = cfErr ? ` · Infrastrukturdaten teilweise nicht ladbar (${esc(cfErr.message || cfErr)}) – dort unbekannt` : '';
   const filt = req.length ? ` · Filter „nur mit ${req.join(' + ')}“ (≤ ${S.comfortM} m): ${res.base.length - res.cands.length} von ${res.base.length} Stationen ausgeblendet${res.cfHidden ? `, ${res.cfHidden} davon mangels geladener Daten` : ''}${res.cfCapped ? ' (sehr großes Gebiet – Daten nur für die günstigsten Stationen geladen)' : ''}` : '';
   const cr = res.comfort ? ` · Komfortstopp: ${esc(stTitle(res.comfort.c.st))} (${res.comfort.extra < 0.005 ? 'ohne Mehrkosten' : '+' + eur(res.comfort.extra) + ' €'})` : '';
-  return ` <br><span class="small">Infrastruktur im Umkreis ${S.comfortM} m${stand ? ' (' + stand + ')' : ''}${cr}${filt}${err}. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.</span>`;
+  return ` <br><span class="small">Infrastruktur im Umkreis ${S.comfortM} m${stand ? ' (' + stand + ')' : ''}${cr}${filt}${err}. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“.${cfLegacy() ? ' ' + CF_LEGACY : ''}</span>`;
 }
 // Symbole für Liste/Karte; '' wenn noch nicht geladen
 function cfIcons(c, res) {
@@ -490,7 +493,7 @@ function cfDetails(c, res, { max = 40, compact = false } = {}) {
     <h4 class="cfh">Direkt am Ladestandort (≤ ${ONSITE_M} m oder gleiche Adresse)</h4>${on.length ? `<ul class="cfl">${on.map(i => cfItem(i, c)).join('')}</ul>` : '<p class="small">Keine Einrichtung in OSM direkt am Ladestandort erfasst.</p>'}
     <h4 class="cfh">In der Umgebung (≤ ${S.comfortM} m)</h4><ul class="cfl">${bestRows.join('')}${wcIn}</ul>
     ${rest.length ? `<details class="cfmore"><summary class="small">Weitere ${rest.length} Einträge</summary><ul class="cfl">${rest.slice(0, max).map(i => cfItem(i, c)).join('')}</ul>${rest.length > max ? `<span class="small">… und ${rest.length - max} weitere</span>` : ''}</details>` : ''}
-    <span class="small walkst" data-walk="${esc(c.st.id)}"></span>`;
+    <span class="small walkst" data-walk="${esc(c.st.id)}"></span>${cfLegacy() ? `<p class="small cflegacy">${CF_LEGACY}</p>` : ''}`;
 }
 function statusSummary(res) {
   const n = k => res.cands.filter(c => avKind(c) === k).length, live = res.cands.filter(c => c.avail?.live).length, down = n('down');
@@ -527,6 +530,7 @@ function tariffDetails(o, c, k, res, when) {
     <p><b>Nutzbarkeit:</b> ${useBadge(o)} ${esc(o.useText || '')}</p>
     <table class="pm"><tbody>${pm.rows.filter(r => r.k !== 'tesla' || c.st.isTesla).map(r => `<tr class="${PMS[r.s][1]}"><td>${PMS[r.s][0]}</td><td>${esc(r.label)}</td><td class="small">${r.s === '?' ? 'nicht belegt' : esc(r.src)}</td></tr>`).join('')}</tbody></table>
     ${pm.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
+    ${cfLegacy() ? '<p class="small">OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – Ergänzung mit der nächsten wöchentlichen Datenaufbereitung.</p>' : ''}
     <p class="small">Zahlungswege werden nur je Ladepunkt/Tarif ausgewiesen, wenn eine Quelle sie belegt; allgemeine Betreiberangaben gelten nicht automatisch für jede Säule.</p>
     <ul class="rq">${rq.map(([a, b, t]) => `<li><b>${esc(a)}:</b> ${t === 'url' ? `<a href="${safeUrl(b)}" target="_blank" rel="noopener">${esc(b.replace(/^https?:\/\//, '').slice(0, 60))}</a>` : esc(b)}</li>`).join('')}</ul>
   </div>`;
@@ -695,7 +699,7 @@ document.addEventListener('click', e => {
 function renderSources(res) {
   $('#srcList').innerHTML = res.sources.map(s => `<li>${s.ok ? '✓' : '✗'} <b>${esc(s.name)}</b>: ${esc(s.info)}${s.url ? ` · <a href="${safeUrl(s.url)}" target="_blank" rel="noopener">Info</a>` : ''}</li>`).join('') +
     `<li>Recherche-/Eigene Preise: ${ctx(new Date()).research.length} Einträge (siehe „Preise recherchieren“)</li>` +
-    `<li>${cfErr && !cfMeta ? '✗' : '✓'} <b>Infrastruktur (OpenStreetMap via Geofabrik, ODbL)</b>: ${cfMeta ? Object.entries(cfMeta.sources || {}).map(([k, v]) => ({ germany: 'DE', austria: 'AT', italy: 'IT', netherlands: 'NL' }[k] || k) + ' Stand ' + (v.osm_timestamp ? new Date(v.osm_timestamp).toLocaleDateString('de-DE') : '?')).join(', ') + ' · aufbereitet ' + new Date(cfMeta.generated).toLocaleDateString('de-DE') + ' · wöchentlich aktualisiert' + (cfMeta.offline ? ' · aus Gerätespeicher' : '') : cfErr ? 'nicht erreichbar – ' + esc(cfErr.message || cfErr) : 'noch nicht geladen'} · außerhalb von DE/AT/IT/NL keine Daten</li>`;
+    `<li>${cfErr && !cfMeta ? '✗' : '✓'} <b>Infrastruktur (OpenStreetMap via Geofabrik, ODbL)</b>: ${cfMeta ? Object.entries(cfMeta.sources || {}).map(([k, v]) => ({ germany: 'DE', austria: 'AT', italy: 'IT', netherlands: 'NL' }[k] || k) + ' Stand ' + (v.osm_timestamp ? new Date(v.osm_timestamp).toLocaleDateString('de-DE') : '?')).join(', ') + ' · aufbereitet ' + new Date(cfMeta.generated).toLocaleDateString('de-DE') + ' · wöchentlich aktualisiert' + (cfMeta.offline ? ' · aus Gerätespeicher' : '') + (cfLegacy() ? ' · ' + CF_LEGACY : '') : cfErr ? 'nicht erreichbar – ' + esc(cfErr.message || cfErr) : 'noch nicht geladen'} · außerhalb von DE/AT/IT/NL keine Daten</li>`;
 }
 
 // ---------- Preis erfassen ----------

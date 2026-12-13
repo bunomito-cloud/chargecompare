@@ -87,6 +87,9 @@ if (st) {
     check('S2', /Luftlinie|Fußweg/.test(k.cf), 'Entfernungsart (Luftlinie/Fußweg) ausgewiesen');
     info.withAddr = cf.items.filter(i => i.ad).length; info.withWeb = cf.items.filter(i => i.web).length; info.cfN = cf.items.length;
     check('S2', true, `Adressen ${info.withAddr}/${info.cfN}, Websites ${info.withWeb}/${info.cfN} (nur sofern im OSM-Datenstand vorhanden)`);
+    const schema = await page.evaluate(async () => (await (await fetch('data/poi/meta.json', { cache: 'no-cache' })).json()).schema || 0);
+    const leg = /noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt/.test(k.cf);
+    check('S2', schema >= 3 ? !leg : leg, schema >= 3 ? 'Datenbestand 2.6 (Schema 3): kein Hinweis auf fehlende Felder' : `Älterer Datenbestand (Schema ${schema || 'vor 3'}): fehlende Felder (Adressen, Websites, Prüfdaten, Zahlungsangaben) gekennzeichnet`);
   }
 }
 

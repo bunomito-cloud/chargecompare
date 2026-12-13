@@ -1,0 +1,67 @@
+name: Infrastrukturdaten aufbereiten (OSM)
+# Eigenständige Datenaufbereitung, getrennt von der App-Veröffentlichung (pages.yml):
+# Die Geofabrik-Länderauszüge (DE ~4,9 GB) laden jeweils lange; jedes Land läuft daher parallel in einem eigenen Job,
+# danach werden die Ergebnisse vereint und im Actions-Cache abgelegt. pages.yml übernimmt immer den letzten vollständigen
+# Stand aus dem Cache – schlägt die Aufbereitung fehl, bleibt der bisherige Stand veröffentlicht.
+on:
+  schedule:
+    - cron: "23 1 * * 0"   # wöchentlich, sonntags nachts
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pipeline/build_poi.py', 'pipeline/osm_sites.py', '.github/workflows/poi.yml']
+permissions:
+  contents: read
+  actions: write   # Cache speichern und anschließende Veröffentlichung anstoßen
+concurrency:
+  group: poi
+  cancel-in-progress: true
+jobs:
+  country:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: true
+      matrix:
+        country: [germany, austria, italy, netherlands]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: ${{ matrix.country }} – Geofabrik-Auszug laden und aufbereiten
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          python pipeline/build_poi.py --countries ${{ matrix.country }} --out /tmp/poi-${{ matrix.country }} --work /tmp/osm
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: poi-${{ matrix.country }}
+          path: /tmp/poi-${{ matrix.country }}
+          retention-days: 2
+  merge:
+    needs: country
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: poi-*
+          path: /tmp/parts
+      - name: Länder zusammenführen
+        run: python pipeline/build_poi.py --merge /tmp/parts/poi-germany,/tmp/parts/poi-austria,/tmp/parts/poi-italy,/tmp/parts/poi-netherlands --out app/data/poi
+      - name: Woche
+        id: wk
+        run: echo "w=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Neuen Stand im Cache ablegen
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: app/data/poi
+          key: poi-v3-${{ steps.wk.outputs.w }}-${{ github.run_id }}
+      - name: App mit neuem Stand veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
