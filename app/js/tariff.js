@@ -72,12 +72,51 @@ export function windowInfo(o, date) {
 }
 
 // Preiswechsel während des Ladevorgangs (Route/Ankunft)
-export function changeDuring(o, start, minutes) {
+// ---------- Abrechnungsregeln bei Tarifwechsel (2.7) ----------
+// Nur belegte Regeln hinterlegen. Tesla: Tarif zum Anschlusszeitpunkt (Tesla-Support „Supercharging“).
+// Die Regel gilt ausdrücklich nur für Tesla-Direkttarife, nicht für Roaming oder andere Betreiber.
+export const TESLA_SUPPORT = 'https://www.tesla.com/de_de/support/charging/supercharging';
+export const TESLA_FEES = 'https://www.tesla.com/de_DE/support/charging/supercharger/fees';
+export function billingRule(o) {
+  if (o.kind === 'tesla' || o.kind === 'tesla-adhoc') return { rule: 'start', text: 'Tesla: Es gilt der Tarif zum Anschlusszeitpunkt; ein Preiswechsel während des Ladens ändert ihn nicht.', url: TESLA_SUPPORT };
+  return { rule: 'unknown', text: 'Wie ein laufender Ladevorgang bei Tarifwechsel abgerechnet wird (Startpreis oder anteilig), ist für diesen Tarif nicht veröffentlicht.' };
+}
+// Tarifwechsel innerhalb der geschätzten Ladedauer. kWh optional: dann Spanne der Energiekosten bei unbekannter Regel.
+export function changeDuring(o, start, minutes, kWh = null) {
   if (!o.priceAt || !isTimed(o) || !(minutes > 0)) return null;
   const seg = segments(o.priceAt, start, { hours: minutes / 60, step: 15 });
   if (seg.length < 2) return null;
-  const n = seg[1];
-  return { at: n.from, energy: n.energy, text: `Tarifwechsel während des Ladens um ${hhmm(n.from)} auf ${num(n.energy)}; wie der Betreiber einen laufenden Ladevorgang abrechnet (Startpreis oder anteilig), ist nicht veröffentlicht – gerechnet mit dem Preis bei Ankunft.` };
+  const n = seg[1], br = billingRule(o), p0 = seg[0].energy;
+  if (br.rule === 'start') return { at: n.from, energy: n.energy, noEffect: true, rule: br,
+    text: `Tarifwechsel um ${hhmm(n.from)} auf ${num(n.energy)} – ohne Wirkung auf diesen Ladevorgang: ${br.text} Gerechnet mit ${num(p0)} (Preis bei Anschluss).` };
+  const vals = seg.map(x => x.energy).filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals);
+  const range = kWh ? ` Energiekosten je nach Abrechnung zwischen ${eurS(kWh * lo)} € und ${eurS(kWh * hi)} € (gerechnet: ${eurS(kWh * p0)} €).` : '';
+  return { at: n.from, energy: n.energy, noEffect: false, rule: br, lo, hi,
+    text: `Tarifwechsel während des Ladens um ${hhmm(n.from)} auf ${num(n.energy)}. ${br.text} Gerechnet mit dem Preis bei Ankunft – keine exakte Prognose.${range}` };
+}
+
+// ---------- Gebühren: sicher vs. bedingt (2.7) ----------
+// Sicher: Energie, Start-/Grundgebühr, Zeitpreis innerhalb der geschätzten Ladedauer (in den Gesamtkosten).
+// Bedingt: Blockier-/Überlastungsgebühren – hängen von Auslastung, Ladeende und Verhalten ab; nie in die Gesamtkosten.
+export const TESLA_SOC_DEFAULT = 80;
+export function feeRisks(o, { endPct = null } = {}) {
+  const out = [];
+  if (o.kind === 'tesla' || o.kind === 'tesla-adhoc') {
+    const amt = o.idleNote ? ` ${o.idleNote.replace(/^Blockiergebühr /, 'Höhe laut Kilowatt Index: ')}.` : ' Höhe standortabhängig.';
+    if (endPct != null && endPct >= TESLA_SOC_DEFAULT)
+      out.push({ level: 'warn', text: `Geplantes Ladeende ≈ ${Math.round(endPct)} %: Ab ${TESLA_SOC_DEFAULT} % (Schwelle standortabhängig) kann an einem ausgelasteten Supercharger eine Überlastungsgebühr je Minute anfallen – nach Erreichen der Schwelle bleiben 5 Minuten Karenz.${amt}` });
+    out.push({ level: 'info', text: `Nach Ladeende: An einem ausgelasteten Supercharger fällt nach 5 Minuten Karenz eine Gebühr je Minute an, solange das Fahrzeug angeschlossen bleibt.${amt} Bedingtes Risiko – nicht in den Gesamtkosten; maßgeblich ist die Anzeige in Tesla-App bzw. Fahrzeug vor dem Ladestart.`, url: TESLA_FEES });
+  }
+  if (o.idle) out.push({ level: 'info', text: `Blockiergebühr laut Quelle ${eurS(o.idle.v)} €/min${o.idle.from ? ` ab ${o.idle.from} min` : ''} – fällt nur bei Überschreitung bzw. Standzeit nach dem Laden an; nicht in den Gesamtkosten.` });
+  if (o.minute?.from) out.push({ level: 'info', text: `Zeitpreis ${eurS(o.minute.v)} €/min erst ab ${o.minute.from} min${o.minute.cap != null ? `, höchstens ${eurS(o.minute.cap)} €` : ''} – in den Gesamtkosten nur, soweit die geschätzte Ladedauer darüber liegt.` });
+  return out;
+}
+// Sind die Nebenkosten (Start/Zeit) von der Quelle gemeldet oder unbekannt? Unbekannt ≠ 0.
+const FEE_REPORTED = new Set(['Mobilithek AFIR (via Ladekrone)', 'NDW Open Data (NL)', 'Kilowatt Index', 'Eigene Erfassung']);
+export function feeStatus(o) {
+  if (FEE_REPORTED.has(o.source)) return { known: true, text: 'Nebenkosten laut Quelle vollständig gemeldet' };
+  if (o.session || o.minute) return { known: true, text: 'Nebenkosten laut Quelle' };
+  return { known: false, text: 'Start-/Zeitgebühren von der Quelle nicht gemeldet – in den Gesamtkosten nicht enthalten (nicht 0)' };
 }
 
 // ---------- Zahlungswege ----------
