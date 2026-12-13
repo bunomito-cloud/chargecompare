@@ -16,7 +16,7 @@ page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
 await open(page);
-check('S0', (await page.evaluate(() => window.CC.version)) === '2.7', 'Version 2.7');
+check('S0', /^2\.7/.test(await page.evaluate(() => window.CC.version)), 'Version 2.7.x');
 
 async function setOpts({ current = 'dc', radius = 3, soc = '', sc = false, term = false } = {}) {
   await page.locator('details.opts').evaluate(d => d.open = true);
@@ -52,6 +52,12 @@ if (cov.shell[0]) {
   check('S1', /Nur in OpenStreetMap erfasst/.test(pop) && /Filter nicht bestätigt/.test(pop) && /UNBEKANNT/.test(pop), `Popup kennzeichnet Erfassungslücke, unbestätigten Filter und unbekannten Preis (${pop.replace(/\s+/g, ' ').slice(0, 200)})`);
 }
 await page.screenshot({ path: `${OUT}27-${tag}-sigmundstr.png` });
+// 2.7.1: Einzelausfall einer OSM-Kachel im Suchgebiet (Mobilfunk) darf die Ergänzung nicht insgesamt abschalten
+await page.route(/data\/poi\/cs\/197_45\.json/, r => r.abort());
+await search('Nürnberg', { current: 'dc', radius: 15 });
+const part = await page.evaluate(() => { const s = window.CC.state(); return { shell: s.cands.filter(c => /shell/i.test(c.st.op) && Math.abs(c.st.lat - 49.4529) < 0.002 && Math.abs(c.st.lon - 11.0142) < 0.003).length, osm: s.sources.find(x => /OpenStreetMap-Standort/.test(x.name)) }; });
+await page.unroute(/data\/poi\/cs\/197_45\.json/);
+check('S1', part.shell === 1 && part.osm?.ok && /nicht ladbar – dort Abgleich und Ergänzung ausgesetzt/.test(part.osm.info), `Eine OSM-Kachel gestört (20 km entfernt): Shell bleibt sichtbar; Quelle: ${part.osm?.info}`);
 
 // ---- S2 GETEC: Preis, Kartenterminal nicht belegt (AFIR-Pflicht kein Nachweis) ----
 await search('Kurt-Triest-Straße 5, 90441 Nürnberg', { current: 'ac', radius: 1 });

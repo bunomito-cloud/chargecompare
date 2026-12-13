@@ -112,11 +112,14 @@ export function addrMatch(st, addrs) {
   return { why: 'ok', name: r[2], kind: r[3], lat: r[0], lon: r[1], d: haversine(st, { lat: r[0], lon: r[1] }) * 1000 };
 }
 
-export function attachOSM(stations, csTiles, ok) {
+export function attachOSM(stations, csTiles, okAll, failedKeys = new Set()) {
   const stats = { checked: 0, matched: 0, named: 0, byAddr: 0, moved: 0 };
   for (const st of stations) {
-    st.pos = posInfo(st, null, null, ok); if (!ok) continue;
     const y = Math.floor(st.lat / SDEG), x = Math.floor(st.lon / SDEG), near = [], addrs = [];
+    // 2.7.1: nur aussetzen, wenn eine der 3×3 Nachbarkacheln dieser Station nicht geladen werden konnte
+    let ok = okAll;
+    if (ok && failedKeys.size) for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1; b++) if (failedKeys.has(`${y + a}_${x + b}`)) { ok = false; break; }
+    st.pos = posInfo(st, null, null, ok); if (!ok) continue;
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
       const t = tileParts(csTiles.get(`${y + a}_${x + b}`));
       for (const r of t.c) if (Math.abs(r[0] - st.lat) < 0.0015 && Math.abs(r[1] - st.lon) < 0.0025) near.push(csObj(r));
