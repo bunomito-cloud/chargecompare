@@ -353,16 +353,17 @@ export function stationStatus(st, cur = 'dc', now = new Date()) {
   const s = st.status;
   const unk = (betrieb = 'unbekannt – Quelle liefert keinen Betriebsstatus', extra = {}) => ({ kind: 'unk', betrieb, belegung: 'unbekannt', src: s?.src || null, ...extra });
   if (!s) return unk();
-  if (s.src === 'ndw') {
+  if (s.src === 'ndw' || s.src === 'ch') {
+    const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : 'NDW';
     const rows = cur === 'any' ? ['dc', 'ac'] : [cur];
     let a = 0, c = 0, o = 0, u = 0;
     for (const k of rows) if (s[k]) { a += s[k][0]; c += s[k][1]; o += s[k][2]; u += s[k][3]; }
     const total = a + c + o + u;
     const age = (now - new Date(s.at)) / 6e4;
-    const base = { src: 'NDW', at: s.at, ageMin: Math.round(age), total, free: a, busy: c, down: o, unknown: u };
+    const base = { src: SL, at: s.at, ageMin: Math.round(age), total, free: a, busy: c, down: o, unknown: u };
     if (!total || !(age >= -5)) return unk('unbekannt', base);
     if (age > STATUS_MAX_MIN) return unk(`unbekannt – letzte Meldung (${hhmm(s.at)}) ist veraltet`, base);
-    const stand = `NDW, Stand ${hhmm(s.at)}`;
+    const stand = `${SL}, Stand ${hhmm(s.at)}`;
     if (o === total) return { kind: 'down', ...base, betrieb: `außer Betrieb – alle ${total} kompatiblen Ladepunkte gestört (${stand})`, belegung: '–' };
     const betrieb = o ? `teilweise gestört – ${o} von ${total} Ladepunkten außer Betrieb, ${total - o} funktionsfähig (${stand})` : u === total ? `unbekannt (${stand})` : `in Betrieb (${stand})`;
     if (age > LIVE_MAX_MIN) return unk(betrieb, { ...base, belegung: `unbekannt – Momentaufnahme älter als ${LIVE_MAX_MIN} min` });

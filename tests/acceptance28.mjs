@@ -11,7 +11,7 @@ const errs = []; page.on('pageerror', e => errs.push(e.message));
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
 await open(page);
-check(/^2\.8/.test(await page.evaluate(() => window.CC.version)), 'Version 2.8');
+check(/^2\.(8|9)/.test(await page.evaluate(() => window.CC.version)), 'Version ab 2.8');
 async function search(q, o = {}) {
   await page.waitForTimeout(1200);
   await page.locator('details.opts').evaluate(d => d.open = true);
@@ -32,7 +32,8 @@ check(a && a.price === 0.85 && a.kind === 'adhoc', `Ohne Ladekarte: EWE Go Ansba
 // Einstellungen: EWE Go Ladekarte wählen
 await page.click('#btnSettings');
 const prov = await page.evaluate(() => [...document.querySelectorAll('[data-contract]')].map(s => s.dataset.contract));
-check(['tesla', 'ewego', 'enbw', 'ionity', 'aral', 'maingau', 'ladeverbund', 'shell', 'electroverse', 'plugsurfing', 'chargemap', 'chargepoint'].every(p => prov.includes(p)), `„Meine Ladekarten & Tarife“: ${prov.length} Anbieter wählbar`);
+const teslaRow = await page.evaluate(() => document.querySelector('#sContracts .contract')?.innerText || '');
+check(['ewego', 'enbw', 'ionity', 'aral', 'maingau', 'ladeverbund', 'shell', 'electroverse', 'plugsurfing', 'chargemap', 'chargepoint'].every(p => prov.includes(p)) && /Tesla-Fahrertarif – automatisch/.test(teslaRow), `„Meine Ladekarten & Tarife“: ${prov.length} Anbieter wählbar, Tesla automatisch über Zahlungsprofil`);
 await page.selectOption('[data-contract=ewego]', 'card'); await page.click('#saveSet');
 await page.waitForFunction(() => !document.querySelector('#go').disabled && window.CC.settings().contracts?.ewego === 'card', null, { timeout: 120000 });
 await search('Nürnberger Straße 42a, 91522 Ansbach');

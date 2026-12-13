@@ -58,3 +58,14 @@ Weiterhin offen: Umfang der Nutzungsrechte an den Daten des **Kilowatt Index** (
 | Tesla-Abrechnungsregel und Gebührenhinweise | Tesla-Supportseiten (tesla.com/de_de/support/charging/supercharging, …/supercharger/fees) als Quelle verlinkt; keine Übernahme von Tesla-Daten; neutrales „T“ statt Markenlogo |
 | Open Charge Map zentral (vorbereitet, inaktiv) | erst nach Freigabe; nur Einträge mit offener Lizenz des Datenanbieters (OCM: CC BY-SA 4.0) |
 | Geräte-Geolocation | Browser-API; Position wird nicht gespeichert |
+
+## Ab 2.9
+
+| Quelle | Lizenz / Bedingungen |
+|---|---|
+| ich-tanke-strom.ch (Bundesamt für Energie BFE), OCPI-Schnittstelle | offene Nutzung mit Quellenangabe; kommerzielle Nutzung nur mit Erlaubnis (ChargeCompare ist nicht kommerziell); ca. 8 Anfragen je Lauf |
+| Base nationale consolidée IRVE (transport.data.gouv.fr) | Licence Ouverte 2.0 (Etalab), Quellenangabe |
+| EZB-Referenzkurse (ecb.europa.eu) | frei nutzbar mit Quellenangabe; Kartenabrechnung kann abweichen |
+| Tarifseiten LadeVerbundPlus, N-ERGIE, EWE Go, MAINGAU, EnBW, Aral, ČEZ, IONITY | je Tarif eine Seite täglich automatisch geprüft (Tarifbezeichnung + Preis gemeinsam); keine App-Schnittstellen, keine Anmeldung |
+| E-Control Ladestellenverzeichnis (AT) | kostenlose API nur nach Registrierung und Annahme der Nutzungsbedingungen – nicht angebunden (Entscheidung des Eigentümers) |
+| Belgien (transportdata.be, Eco-Movement DATEX II) | Zugriff geschützt („unauthorized“) – nicht angebunden |
