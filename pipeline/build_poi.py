@@ -219,13 +219,18 @@ Die Lizenz der App selbst (siehe LICENSE im Repository) gilt nicht für diese Da
 """
 
 
+SCHEMA = 3  # 2.6: Adressen (ad), Websites (web), Prüfdaten (cd), Zahlungs-/Anmeldeangaben an Ladestationen
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--countries', default='germany,austria,italy,netherlands')
     ap.add_argument('--work', default='/tmp/osm')
     ap.add_argument('--out', default='app/data/poi')
     ap.add_argument('--pbf', help='lokale Datei statt Download (Tests); Format land=pfad[,land=pfad]')
+    ap.add_argument('--merge', help='Länderausgaben zusammenführen statt bauen: verzeichnis[,verzeichnis …]')
     a = ap.parse_args()
+    if a.merge: return merge(a.merge.split(','), a.out)
     os.makedirs(a.work, exist_ok=True)
     local = dict(x.split('=', 1) for x in a.pbf.split(',')) if a.pbf else {}
     tiles, stats, sources, cstiles = defaultdict(list), defaultdict(int), {}, defaultdict(list)
@@ -240,25 +245,47 @@ def main():
         if c not in local: os.remove(pbf)
         sources[c] = {'url': GEOFABRIK.format(c=c), 'osm_timestamp': ts, 'bytes': size, 'seconds': round(time.time() - t0)}
         print(f'{c}: {size / 1e6:.0f} MB, Stand {ts}, {stats["cc_" + c]} Objekte, {time.time() - t0:.0f} s', flush=True)
-    os.makedirs(os.path.join(a.out, 't'), exist_ok=True)
-    os.makedirs(os.path.join(a.out, 'cs'), exist_ok=True)
+    write_out(a.out, tiles, cstiles, stats, sources)
+
+
+def merge(dirs, out):
+    """Getrennt (parallel) gebaute Länderausgaben zu einem Datenbestand vereinen – Ergebnis wie ein Gesamtlauf."""
+    tiles, stats, sources, cstiles = defaultdict(list), defaultdict(int), {}, defaultdict(list)
+    for d in dirs:
+        with open(os.path.join(d, 'meta.json'), encoding='utf-8') as f: m = json.load(f)
+        if m.get('schema') != SCHEMA: raise RuntimeError(f'{d}: Schema {m.get("schema")} statt {SCHEMA}')
+        sources.update(m['sources'])
+        for k, v in m['stats'].items():
+            if k != 'cs_bytes': stats[k] += v
+        for k in m['tiles']:
+            with open(os.path.join(d, 't', k + '.json'), encoding='utf-8') as f: tiles[k] += json.load(f)
+        for k in m.get('cs_tiles', []):
+            with open(os.path.join(d, 'cs', k + '.json'), encoding='utf-8') as f: b = json.load(f)
+            cstiles[k] += b.get('c', []); cstiles['a:' + k] += b.get('a', [])
+    if not sources: raise RuntimeError('keine Länderausgaben')
+    write_out(out, tiles, cstiles, stats, sources)
+
+
+def write_out(out, tiles, cstiles, stats, sources):
+    os.makedirs(os.path.join(out, 't'), exist_ok=True)
+    os.makedirs(os.path.join(out, 'cs'), exist_ok=True)
     cskeys = sorted({k.split(':', 1)[-1] for k in cstiles}); csbytes = 0
     for k in cskeys:
         body = json.dumps({'c': cstiles.get(k, []), 'a': cstiles.get('a:' + k, [])}, ensure_ascii=False, separators=(',', ':'))
         csbytes += len(body.encode())
-        with open(os.path.join(a.out, 'cs', k + '.json'), 'w', encoding='utf-8') as f: f.write(body)
+        with open(os.path.join(out, 'cs', k + '.json'), 'w', encoding='utf-8') as f: f.write(body)
     stats['cs_bytes'] = csbytes
     total = 0
     for k, recs in tiles.items():
         recs.sort(key=lambda r: (r[0], r[2], r[3]))
         s = json.dumps(recs, ensure_ascii=False, separators=(',', ':'))
         total += len(s.encode())
-        with open(os.path.join(a.out, 't', k + '.json'), 'w', encoding='utf-8') as f: f.write(s)
-    meta = {'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'deg': DEG, 'license': 'ODbL-1.0',
+        with open(os.path.join(out, 't', k + '.json'), 'w', encoding='utf-8') as f: f.write(s)
+    meta = {'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'schema': SCHEMA, 'deg': DEG, 'license': 'ODbL-1.0',
             'attribution': '© OpenStreetMap-Mitwirkende (ODbL) · Auszüge: Geofabrik', 'sources': sources,
             'tiles': sorted(tiles), 'cs_deg': 0.25, 'cs_tiles': cskeys, 'stats': dict(stats), 'bytes': total}
-    with open(os.path.join(a.out, 'meta.json'), 'w', encoding='utf-8') as f: json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
-    with open(os.path.join(a.out, 'LICENSE.txt'), 'w', encoding='utf-8') as f: f.write(LICENSE)
+    with open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8') as f: json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(out, 'LICENSE.txt'), 'w', encoding='utf-8') as f: f.write(LICENSE)
     print(f'{len(tiles)} Kacheln, {total / 1e6:.1f} MB gesamt', flush=True)
     print(json.dumps(dict(stats), sort_keys=True))
 
