@@ -102,6 +102,15 @@
   <ul id="researchList" class="rlist"></ul>
 </details>
 
+<details id="journal" class="panel">
+  <summary>Ladeprotokoll (freiwillig, nur auf diesem Gerät)</summary>
+  <p class="small">Prognose einer Empfehlung mit „Prognose speichern“ festhalten und nach dem Laden die tatsächlich abgerechneten kWh und den Betrag eintragen. Gespeichert wird nur lokal auf diesem Gerät – keine Übertragung. Spätere Preisänderungen verändern gespeicherte Prognosen nicht.</p>
+  <div id="jAgg" class="small"></div>
+  <ul id="jList" class="rlist"></ul>
+  <form id="jObs" class="row"><input id="jObsPlace" placeholder="Ort/Station (Beobachtung ohne Ladevorgang)" maxlength="80"><input id="jObsNote" placeholder="z. B. Säule defekt, Zugang gesperrt" maxlength="300"><button type="submit">Beobachtung speichern</button></form>
+  <p><button type="button" id="jClear">Gesamtes Ladeprotokoll löschen</button></p>
+</details>
+
 <details id="sources" class="panel">
   <summary>Quellen &amp; Datenstand</summary>
   <ul id="srcList"></ul>
@@ -131,6 +140,7 @@
     </fieldset>
     <fieldset><legend>Historische Vergleichswerte (nie im Ranking)</legend><ul id="sHist" class="small"></ul></fieldset>
     <fieldset><legend>Sicherung</legend>
+      <label class="chk"><input type="checkbox" id="exJournal" checked> Ladeprotokoll einschließen (persönliche Verlaufsdaten – gekennzeichnet)</label>
       <button type="button" id="exportBtn">Daten exportieren (kopieren)</button>
       <textarea id="backup" rows="3" placeholder="Sicherung hier einfügen …"></textarea>
       <button type="button" id="restoreBtn">Sicherung einspielen</button>

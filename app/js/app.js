@@ -2,10 +2,11 @@ import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, 
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
+import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus } from './tariff.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.6';
+export const VERSION = '2.7';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -594,8 +595,10 @@ function histFor(c) {
   return '';
 }
 
+const snapData = new Map(); // Karten-Inhalte für „Prognose speichern“ (Momentaufnahme genau der angezeigten Werte)
 function card(r, i, res) {
   const c = r.c, o = c.offer, k = r.cost || c.cost, E = r.E ? Math.round(r.E) : S.car.energyKWh;
+  snapData.set(c.st.id, { c, o, k, r, when: c.eta || res.when || new Date() });
   const kw = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW ${c.cur.toUpperCase()}` : c.cur.toUpperCase();
   const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourExact ? '' : ' (geschätzt)'}` : '–';
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}${c.eta ? ' · Ankunft ≈ ' + c.eta.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + (c.delayMin ? ' inkl. ≈ ' + Math.round(c.delayMin) + ' min vorheriger Ladepausen' : '') + ' (Preis zu dieser Zeit)' : ''}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
@@ -626,7 +629,7 @@ function card(r, i, res) {
     <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
     <details class="xck"><summary class="small">Datenabgleich der Quellen</summary>${xcheckHtml(c)}</details>
     <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(x => offerLine(x, c.eta || res.when)).join('')}${histFor(c)}</ul></details>
-    <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button></div>
+    <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button><button type="button" data-snap="${esc(c.st.id)}">Prognose speichern</button></div>
   </article>`;
 }
 
@@ -722,6 +725,7 @@ function select(id, fromList) {
 }
 document.addEventListener('click', e => {
   const pb = e.target.closest('[data-price]'); if (pb) { openPrice(pb.dataset.price); return; }
+  const sb = e.target.closest('[data-snap]'); if (sb) { const d = snapData.get(sb.dataset.snap); if (d) { addSnapshot(snapshot({ st: d.c.st, offer: d.o, cost: d.k, when: d.when, kindLabel: kindLabel(d.o), risks: feeRisks(d.o, { endPct: endPctOf(d.c, d.k, d.r) }), feesKnown: feeStatus(d.o).known })); renderJournal(); sb.textContent = 'Prognose gespeichert ✓'; sb.disabled = true; } return; }
   if (e.target.closest('a,button,summary,details .offers')) return;
   const it = e.target.closest('.rec,.st'); if (it) select(it.dataset.id, true);
 });
@@ -817,8 +821,8 @@ $('#dlgSettings').addEventListener('close', () => {
   else if (S.ocmKey) storageInfo().catch(() => { });
   rerun();
 });
-$('#exportBtn').onclick = async () => { const t = exportAll(); $('#backup').value = t; try { await navigator.clipboard.writeText(t); } catch { } };
-$('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = loadSettings(); fillForm(); renderResearch(); say('Sicherung eingespielt.'); } catch (e) { say(e.message, true); } };
+$('#exportBtn').onclick = async () => { const t = exportAll({ withJournal: $('#exJournal').checked }); $('#backup').value = t; try { await navigator.clipboard.writeText(t); } catch { } };
+$('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = loadSettings(); fillForm(); renderResearch(); renderJournal(); say('Sicherung eingespielt.'); } catch (e) { say(e.message, true); } };
 
 // Änderungen aus einem anderen Fenster übernehmen; nach Rückkehr aus dem Seiten-Cache neu lesen
 window.addEventListener('storage', e => { if (e.key === 'cc2.settings' || e.key === null) S = loadSettings(); });
@@ -863,3 +867,33 @@ $('#showOld').addEventListener('change', () => { if (last) renderMap(last); });
 $('#showDown').addEventListener('change', () => { if (last) { renderMap(last); renderAll(last); } });
 $('#autoMap').checked = S.autoMap !== false;
 $('#autoMap').addEventListener('change', e => { S.autoMap = e.target.checked; saveSettings(S); if (S.autoMap && last?.mode === 'place') loadViewport(); });
+
+// ---------- Ladeprotokoll (2.7, freiwillig, nur lokal) ----------
+const pctS = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
+const eurSg = v => (v >= 0 ? '+' : '−') + eur(Math.abs(v)) + ' €';
+function renderJournal() {
+  const list = loadJournal(), ag = aggregate(list);
+  $('#jAgg').innerHTML = ag.total ? `<b>Auswertung</b> (${ag.total.n} Ladevorgang${ag.total.n === 1 ? '' : 'e'} mit Ist-Werten${ag.total.limited ? `, davon ${ag.total.limited} eingeschränkt vergleichbar` : ''}): Abweichung gesamt ${eurSg(ag.total.diff)}, im Mittel ${pctS(ag.total.meanPct)}, effektiv ${eur(ag.total.effective, 3)} €/kWh${ag.total.note ? ' – ' + esc(ag.total.note) : ''}.
+    <table class="jag"><thead><tr><th>Betreiber · Tarifart</th><th>n</th><th>Abw.</th><th>Ø %</th><th>€/kWh eff.</th></tr></thead><tbody>${ag.groups.map(g => `<tr><td>${esc(g.op)} · ${esc(g.kind)}</td><td>${g.n}</td><td>${eurSg(g.diff)}</td><td>${pctS(g.meanPct)}</td><td>${eur(g.effective, 3)}</td></tr>`).join('')}</tbody></table>
+    <span>Verglichen wird jeder Ladevorgang nur mit seiner eigenen Prognose (auf die abgerechnete Energiemenge normalisiert); unterschiedliche Tarife oder Mengen werden nicht direkt verglichen. Ladeverluste werden nicht aus der SoC-Anzeige abgeleitet.</span>` : 'Noch keine Ladevorgänge mit Ist-Werten.';
+  $('#jList').innerHTML = list.map(e => {
+    const when = new Date(e.created).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+    if (e.type === 'note') return `<li><b>Beobachtung</b> ${esc(when)} · ${esc(e.station.name || '')}: ${esc(e.note)} <button type="button" data-jdel="${esc(e.id)}">Löschen</button></li>`;
+    const f = e.forecast, v = evaluate(e);
+    return `<li><b>${esc(e.station.name)}</b>${e.station.op && e.station.op !== e.station.name ? ' · ' + esc(e.station.op) : ''} · ${esc(when)}<br>
+      <span class="small">Prognose: ${esc(f.kindLabel || f.kind)} · ${esc((f.payText || "").slice(0, 80))} · ${eur(f.energy)} €/kWh (${esc(f.status)}, Quelle ${esc(f.source)}${f.priceDate ? ', Stand ' + new Date(f.priceDate).toLocaleDateString('de-DE') : ''}) · ${eur(f.kWh, 1)} kWh · ≈ ${f.minutes} min · ${f.session ? 'Start ' + eur(f.session) + ' € · ' : ''}${f.timeFee ? 'Zeit ' + eur(f.timeFee) + ' € · ' : ''}<b>≈ ${eur(f.total)} €</b>${f.feesKnown ? '' : ' · Nebenkosten nicht gemeldet'}</span>
+      ${v ? `<br><span class="small">Ist: ${eur(e.actual.kWh, 2)} kWh · <b>${eur(e.actual.amount)} €</b>${e.actual.minutes ? ' · ' + e.actual.minutes + ' min' : ''}${e.actual.socStart != null ? ` · SoC ${e.actual.socStart}→${e.actual.socEnd ?? '?'} %` : ''}${e.actual.note ? ' · „' + esc(e.actual.note) + '“' : ''}<br>
+        Prognose ursprünglich ${eur(v.original)} € · normalisiert auf ${eur(e.actual.kWh, 2)} kWh: ${eur(v.normalized)} € · Abweichung ${eurSg(v.diff)} (${pctS(v.pct)}) · effektiv ${eur(v.effective, 3)} €/kWh statt ${eur(v.forecastPerKWh, 3)} €/kWh${v.limited ? ' · <b>eingeschränkt vergleichbar</b>: ' + esc(v.why.join('; ')) : ''}</span>`
+      : `<form class="jact row" data-jact="${esc(e.id)}"><input name="kWh" inputmode="decimal" placeholder="abgerechnet kWh" required><input name="amount" inputmode="decimal" placeholder="Betrag €" required><input name="minutes" inputmode="numeric" placeholder="Dauer min (opt.)"><input name="socStart" inputmode="numeric" placeholder="SoC Start % (opt.)"><input name="socEnd" inputmode="numeric" placeholder="SoC Ende % (opt.)"><input name="note" placeholder="Bemerkung (opt.)" maxlength="300"><button type="submit">Ist-Werte speichern</button></form>`}
+      <button type="button" data-jdel="${esc(e.id)}">Löschen</button></li>`;
+  }).join('');
+}
+$('#jList').addEventListener('submit', ev => {
+  const f = ev.target.closest('[data-jact]'); if (!f) return; ev.preventDefault();
+  const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, k === 'note' ? x : String(x).replace(',', '.').trim()]));
+  try { setActual(f.dataset.jact, v); renderJournal(); } catch (e) { say(e.message, true); }
+});
+$('#jList').addEventListener('click', ev => { const b = ev.target.closest('[data-jdel]'); if (b) { removeEntry(b.dataset.jdel); renderJournal(); } });
+$('#jObs').addEventListener('submit', ev => { ev.preventDefault(); try { addObservation({ place: $('#jObsPlace').value, note: $('#jObsNote').value }); $('#jObsNote').value = ''; renderJournal(); } catch (e) { say(e.message, true); } });
+$('#jClear').onclick = () => { if (confirm('Gesamtes Ladeprotokoll auf diesem Gerät löschen?')) { clearJournal(); renderJournal(); } };
+renderJournal();
