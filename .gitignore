@@ -6,3 +6,6 @@ app/data/nl/
 dist/
 app/data/tesla/cache.partial.json
 app/data/poi/
+app/data/ch/
+app/data/fx.json
+app/data/fr/
