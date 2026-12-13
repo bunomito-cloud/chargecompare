@@ -1,0 +1,687 @@
+{
+ "label": "2.9.2-live",
+ "base": "https://bunomito-cloud.github.io/chargecompare/",
+ "version": "2.9.2",
+ "at": "2026-12-13T19:36:25.108Z",
+ "filter": "DC ≥ 50 kW, 10 km",
+ "rows": [
+  {
+   "q": "Wien",
+   "topUnpriced": [
+    [
+     "Wien Energie|",
+     11
+    ],
+    [
+     "EVN|",
+     10
+    ],
+    [
+     "SMATRICS|",
+     9
+    ],
+    [
+     "Lidl|",
+     5
+    ],
+    [
+     "SMATRICS Netz|AT",
+     3
+    ],
+    [
+     "Wien Energie GmbH|",
+     3
+    ],
+    [
+     "Turmöl|",
+     2
+    ],
+    [
+     "Electra|",
+     2
+    ]
+   ],
+   "where": "Wien · AT",
+   "stations": 59,
+   "priced": 3,
+   "pct": 5.1,
+   "bySource": {
+    "Kilowatt Index": 3
+   },
+   "gaps": {
+    "OCM ohne Preis": 4,
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "nur OSM": 51
+   }
+  },
+  {
+   "q": "Innsbruck",
+   "topUnpriced": [
+    [
+     "IKB|",
+     7
+    ],
+    [
+     "da emobil|",
+     6
+    ],
+    [
+     "SMATRICS Netz|AT",
+     3
+    ],
+    [
+     "e-laden Tirol GmbH|",
+     3
+    ],
+    [
+     "Autoland Tirol GmbH|AT",
+     2
+    ],
+    [
+     "(Business Owner at Location)|AT",
+     2
+    ],
+    [
+     "da emobil|AT",
+     2
+    ],
+    [
+     "illwerke vkw|",
+     2
+    ]
+   ],
+   "where": "Innsbruck · AT",
+   "stations": 46,
+   "priced": 2,
+   "pct": 4.3,
+   "bySource": {
+    "Kilowatt Index": 2
+   },
+   "gaps": {
+    "OCM ohne Preis": 10,
+    "nur OSM": 34
+   }
+  },
+  {
+   "q": "Bozen",
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     15
+    ],
+    [
+     "Neogy|",
+     6
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     1
+    ],
+    [
+     "Da Emobil Golf Club|IT",
+     1
+    ],
+    [
+     "84 Via Kennedy - Kennedystraße|IT",
+     1
+    ],
+    [
+     "Alperia|",
+     1
+    ],
+    [
+     "Autostrada del Brennero S.p.A.|",
+     1
+    ]
+   ],
+   "where": "Bozen · 39100 · IT",
+   "stations": 27,
+   "priced": 1,
+   "pct": 3.7,
+   "bySource": {
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 15,
+    "OCM ohne Preis": 3,
+    "nur OSM": 8
+   }
+  },
+  {
+   "q": "Udine",
+   "topUnpriced": [
+    [
+     "Be Charge (Italy)|IT",
+     2
+    ],
+    [
+     "Atlante|IT",
+     2
+    ],
+    [
+     "HeraRicarica Pubblica|IT",
+     1
+    ],
+    [
+     "Enel X|IT",
+     1
+    ],
+    [
+     "Electrip|IT",
+     1
+    ],
+    [
+     "Greenflux|IT",
+     1
+    ],
+    [
+     "BLITZpower Piazza Indipendenza|IT",
+     1
+    ],
+    [
+     "LAREU Via Baldasseria Bassa|IT",
+     1
+    ]
+   ],
+   "where": "Udine · 33100 · IT",
+   "stations": 19,
+   "priced": 2,
+   "pct": 10.5,
+   "bySource": {
+    "Kilowatt Index": 1,
+    "somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 15,
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "nur OSM": 1
+   }
+  },
+  {
+   "q": "Mestre",
+   "topUnpriced": [
+    [
+     "Enel X|IT",
+     9
+    ],
+    [
+     "Evway|IT",
+     2
+    ],
+    [
+     "ChargePoint|IT",
+     1
+    ],
+    [
+     "VIRTA|IT",
+     1
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     1
+    ],
+    [
+     "Ewiva (IT)|IT",
+     1
+    ],
+    [
+     "NEXTCHARGE|IT",
+     1
+    ],
+    [
+     "FastWay|",
+     1
+    ]
+   ],
+   "where": "Venedig · 30170 · IT",
+   "stations": 19,
+   "priced": 1,
+   "pct": 5.3,
+   "bySource": {
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 16,
+    "nur OSM": 2
+   }
+  },
+  {
+   "q": "Amsterdam",
+   "topUnpriced": [
+    [
+     "Equans|",
+     142
+    ],
+    [
+     "TotalEnergies|",
+     80
+    ],
+    [
+     "NUON|",
+     28
+    ],
+    [
+     "Allego|",
+     18
+    ],
+    [
+     "Vattenfall InCharge|",
+     14
+    ],
+    [
+     "Vattenfall|",
+     10
+    ],
+    [
+     "TotalEnergies|NL",
+     7
+    ],
+    [
+     "Gemeente Amsterdam|",
+     6
+    ]
+   ],
+   "where": "Amsterdam · NL",
+   "stations": 390,
+   "priced": 43,
+   "pct": 11,
+   "bySource": {
+    "NDW Open Data (NL)": 39,
+    "Kilowatt Index": 1,
+    "Open Charge Map": 3
+   },
+   "gaps": {
+    "ndw ohne Preis": 4,
+    "nur veralteter/nicht nutzbarer Preis": 14,
+    "nur OSM": 329
+   }
+  },
+  {
+   "q": "Zürich",
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH",
+     40
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH",
+     3
+    ],
+    [
+     "EVite (ch)|CH",
+     2
+    ],
+    [
+     "EVPass (CH)|CH",
+     1
+    ],
+    [
+     "(Business Owner at Location)|CH",
+     1
+    ]
+   ],
+   "where": "Zürich · CH",
+   "stations": 69,
+   "priced": 22,
+   "pct": 31.9,
+   "bySource": {
+    "ich-tanke-strom.ch (BFE, Schweiz)": 21,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 9,
+    "ch ohne Preis": 34,
+    "OCM ohne Preis": 4
+   }
+  },
+  {
+   "q": "Basel",
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH",
+     35
+    ],
+    [
+     "IWB|",
+     6
+    ],
+    [
+     "Power Dot France|FR",
+     4
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH",
+     2
+    ],
+    [
+     "Green To Wheel|FR",
+     2
+    ],
+    [
+     "Electra|FR",
+     2
+    ],
+    [
+     "IZIVIA|FR",
+     1
+    ],
+    [
+     "Lidl France|FR",
+     1
+    ]
+   ],
+   "where": "Basel · CH",
+   "stations": 89,
+   "priced": 28,
+   "pct": 31.5,
+   "bySource": {
+    "Kilowatt Index": 3,
+    "Mobilithek AFIR (via Ladekrone)": 15,
+    "ich-tanke-strom.ch (BFE, Schweiz)": 10
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 36,
+    "ch ohne Preis": 2,
+    "fr ohne Preis": 9,
+    "OCM ohne Preis": 4,
+    "nur OSM": 10
+   }
+  },
+  {
+   "q": "Prag",
+   "topUnpriced": [
+    [
+     "E.ON (CZ)|CZ",
+     7
+    ],
+    [
+     "PRE (cz)|CZ",
+     5
+    ],
+    [
+     "(Business Owner at Location)|CZ",
+     3
+    ],
+    [
+     "MOL 5. května (D1)|CZ",
+     2
+    ],
+    [
+     "Veolia|CZ",
+     1
+    ],
+    [
+     "MOL|CZ",
+     1
+    ],
+    [
+     "Lidl Praha, Strakonická|CZ",
+     1
+    ],
+    [
+     "Evmapa (CZ)|CZ",
+     1
+    ]
+   ],
+   "where": "Prag · CZ",
+   "stations": 35,
+   "priced": 13,
+   "pct": 37.1,
+   "bySource": {
+    "ČEZ futurego – Ceník dobíjení": 13
+   },
+   "gaps": {
+    "OCM ohne Preis": 21,
+    "nur veralteter/nicht nutzbarer Preis": 1
+   }
+  },
+  {
+   "q": "Straßburg",
+   "topUnpriced": [
+    [
+     "ENGIE Vianeo|FR",
+     32
+    ],
+    [
+     "IZIVIA|FR",
+     7
+    ],
+    [
+     "Power Dot France|FR",
+     7
+    ],
+    [
+     "Lidl France|FR",
+     5
+    ],
+    [
+     "DRIVECO Partner Network|FR",
+     3
+    ],
+    [
+     "Electra|FR",
+     2
+    ],
+    [
+     "TotalEnergies Marketing France|FR",
+     2
+    ],
+    [
+     "Plenitude On The Road|FR",
+     2
+    ]
+   ],
+   "where": "Straßburg · FR",
+   "stations": 89,
+   "priced": 13,
+   "pct": 14.6,
+   "bySource": {
+    "Mobilithek AFIR (via Ladekrone)": 10,
+    "IRVE (transport.data.gouv.fr, Frankreich)": 1,
+    "Kilowatt Index": 2
+   },
+   "gaps": {
+    "fr ohne Preis": 70,
+    "OCM ohne Preis": 4,
+    "nur OSM": 2
+   }
+  },
+  {
+   "q": "Brüssel",
+   "topUnpriced": [
+    [
+     "Allego BV|BE",
+     4
+    ],
+    [
+     "DRIVECO Partner Network|FR",
+     2
+    ],
+    [
+     "TotalEnergies (FR)|BE",
+     2
+    ],
+    [
+     "Eneco|BE",
+     1
+    ],
+    [
+     "Decathlon Luminus|BE",
+     1
+    ],
+    [
+     "DB Services Groot-Bijgaarden DC|BE",
+     1
+    ],
+    [
+     "Eranovum (ES)|BE",
+     1
+    ],
+    [
+     "Lidl|BE",
+     1
+    ]
+   ],
+   "where": "Brüssel · BE",
+   "stations": 17,
+   "priced": 4,
+   "pct": 23.5,
+   "bySource": {
+    "Kilowatt Index": 3,
+    "IONITY – neue Preise ab 01.07.2026 je Land („bis zu“)": 1
+   },
+   "gaps": {
+    "fr ohne Preis": 2,
+    "OCM ohne Preis": 8,
+    "nur veralteter/nicht nutzbarer Preis": 3
+   }
+  },
+  {
+   "q": "Ljubljana",
+   "topUnpriced": [
+    [
+     "MOL|SI",
+     1
+    ],
+    [
+     "Leskoškova cesta|SI",
+     1
+    ]
+   ],
+   "where": "Laibach · 1000 · SI",
+   "stations": 6,
+   "priced": 4,
+   "pct": 66.7,
+   "bySource": {
+    "Petrol – Price list for charging at our charging infrastructure (Slovenia, gültig ab 01.11.2025)": 3,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 2
+   }
+  },
+  {
+   "q": "Zagreb",
+   "topUnpriced": [
+    [
+     "Elen|HR",
+     3
+    ],
+    [
+     "MOL|HR",
+     3
+    ],
+    [
+     "PlugSurfing|HR",
+     2
+    ],
+    [
+     "Hrvatski Telekom|HR",
+     1
+    ],
+    [
+     "PETROL|HR",
+     1
+    ],
+    [
+     "Ford Jankomir|HR",
+     1
+    ],
+    [
+     "Electrip Jankomir|HR",
+     1
+    ]
+   ],
+   "where": "Stadt Zagreb · HR",
+   "stations": 12,
+   "priced": 0,
+   "pct": 0,
+   "bySource": {},
+   "gaps": {
+    "OCM ohne Preis": 11,
+    "nur veralteter/nicht nutzbarer Preis": 1
+   }
+  },
+  {
+   "q": "Nürnberg",
+   "topUnpriced": [
+    [
+     "Eviny|DE",
+     1
+    ],
+    [
+     "ChargePoint|DE",
+     1
+    ],
+    [
+     "ChargeNow|DE",
+     1
+    ],
+    [
+     "(Business Owner at Location)|DE",
+     1
+    ],
+    [
+     "eeMobility / Siemens|",
+     1
+    ],
+    [
+     "infra fürth|",
+     1
+    ],
+    [
+     "Polarstern GmbH|",
+     1
+    ],
+    [
+     "IKEA|",
+     1
+    ]
+   ],
+   "where": "Nürnberg · DE",
+   "stations": 110,
+   "priced": 86,
+   "pct": 78.2,
+   "bySource": {
+    "Kilowatt Index": 2,
+    "Mobilithek AFIR (via Ladekrone)": 84
+   },
+   "gaps": {
+    "afir ohne Preis": 1,
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "OCM ohne Preis": 2,
+    "nur OSM": 20
+   }
+  },
+  {
+   "q": "Ansbach",
+   "topUnpriced": [
+    [
+     "Spirii|DE",
+     1
+    ],
+    [
+     "(Business Owner at Location)|DE",
+     1
+    ],
+    [
+     "bike-energy|",
+     1
+    ]
+   ],
+   "where": "Ansbach · 91522 · DE",
+   "stations": 19,
+   "priced": 16,
+   "pct": 84.2,
+   "bySource": {
+    "Mobilithek AFIR (via Ladekrone)": 15,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "OCM ohne Preis": 1,
+    "nur OSM": 1
+   }
+  }
+ ]
+}

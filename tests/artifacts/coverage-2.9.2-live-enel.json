@@ -1,0 +1,133 @@
+{
+ "label": "2.9.2-live-enel",
+ "base": "https://bunomito-cloud.github.io/chargecompare/",
+ "version": "2.9.2",
+ "at": "2026-12-13T19:37:49.996Z",
+ "filter": "DC ≥ 50 kW, 10 km",
+ "rows": [
+  {
+   "q": "Bozen",
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     15
+    ],
+    [
+     "Neogy|",
+     6
+    ],
+    [
+     "Da Emobil Golf Club|IT",
+     1
+    ],
+    [
+     "84 Via Kennedy - Kennedystraße|IT",
+     1
+    ],
+    [
+     "Alperia|",
+     1
+    ],
+    [
+     "Autostrada del Brennero S.p.A.|",
+     1
+    ]
+   ],
+   "where": "Bozen · 39100 · IT",
+   "stations": 27,
+   "priced": 2,
+   "pct": 7.4,
+   "bySource": {
+    "Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)": 1,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 15,
+    "OCM ohne Preis": 2,
+    "nur OSM": 8
+   }
+  },
+  {
+   "q": "Udine",
+   "topUnpriced": [
+    [
+     "Greenflux|IT",
+     1
+    ],
+    [
+     "BLITZpower Piazza Indipendenza|IT",
+     1
+    ],
+    [
+     "LAREU Via Baldasseria Bassa|IT",
+     1
+    ],
+    [
+     "GasGas MAN Nord Diesel|IT",
+     1
+    ],
+    [
+     "Sarni AdS Zugliano Ovest|IT",
+     1
+    ],
+    [
+     "ON GROUP Strada Statale 54 del Friuli|IT",
+     1
+    ],
+    [
+     "NEXTCHARGE|IT",
+     1
+    ],
+    [
+     "PlugSurfing|IT",
+     1
+    ]
+   ],
+   "where": "Udine · 33100 · IT",
+   "stations": 19,
+   "priced": 10,
+   "pct": 52.6,
+   "bySource": {
+    "Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)": 9,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 8,
+    "nur OSM": 1
+   }
+  },
+  {
+   "q": "Mestre",
+   "topUnpriced": [
+    [
+     "Evway|IT",
+     2
+    ],
+    [
+     "NEXTCHARGE|IT",
+     1
+    ],
+    [
+     "FastWay|",
+     1
+    ],
+    [
+     "IPlanet|",
+     1
+    ]
+   ],
+   "where": "Venedig · 30170 · IT",
+   "stations": 19,
+   "priced": 14,
+   "pct": 73.7,
+   "bySource": {
+    "Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)": 13,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 3,
+    "nur OSM": 2
+   }
+  }
+ ]
+}

@@ -6,7 +6,7 @@ const PLACES = (process.env.PLACES || 'Wien;Innsbruck;Bozen;Udine;Mestre;Amsterd
 const label = process.env.LABEL || 'messung';
 const { ctx, page } = await launch('/tmp/claude-0/s/469257935097/scratchpad/prof-cov-' + Date.now());
 await open(page);
-await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; S.contracts = {}; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
+await page.evaluate((mine) => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; S.contracts = mine; localStorage.setItem('cc2.settings', JSON.stringify(S)); }, JSON.parse(process.env.MINE || '{}'));
 await open(page);
 const out = { label, base: BASE, version: await page.evaluate(() => window.CC.version), at: new Date().toISOString(), filter: 'DC ≥ 50 kW, 10 km', rows: [] };
 for (const q of PLACES) {
