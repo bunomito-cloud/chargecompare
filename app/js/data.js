@@ -113,7 +113,10 @@ async function tileSource(key, base, tiles, onErr, current = 'dc') {
   return { meta, partial: failed.length > 0, stations: res.filter(r => r && !r.failed).flatMap(r => r.stations.map(s => ({ ...s, _gen: r.generated, _stAt: r.status_at || null }))) };
 }
 
-// ---------- Tesla-Supercharger-Preise (Kilowatt Index, täglich per GitHub Action) ----------
+// ---------- Tesla-Supercharger-Preise (Kilowatt Index) ----------
+// Automatischer Abruf seit 13.12.2026 ausgesetzt (Nutzungsbedingungen: kein automatisiertes Kopieren im großen Umfang).
+// Der zuletzt veröffentlichte Stand bleibt; mit zunehmendem Alter wird er als HINWEIS (> 3 Tage) bzw. VERALTET (> 10 Tage) gekennzeichnet.
+export const KWI_PAUSED = 'automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen';
 let kwiHit = null;
 async function teslaSites(tiles) {
   if (!kwiHit || Date.now() - kwiHit.t > 18e5) {
@@ -271,7 +274,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
       for (const st of all) if (st.isTesla && !st.kwi) { const d = haversine(st, { lat: x.la, lon: x.lo }); if (d < bd) { bd = d; best = st; } }
       if (best) { best.kwi = x; attached++; } else all.push(kwiStation(x));
     }
-    sources.push({ name: SRC.kwi.name, ok: true, info: `${ts.sites.length} Supercharger mit Fahrertarif (${attached} zugeordnet), Stand ${new Date(ts.meta.generated).toLocaleString('de-DE')}`, generated: ts.meta.generated, url: SRC.kwi.info });
+    sources.push({ name: SRC.kwi.name, ok: true, info: `${ts.sites.length} Supercharger mit Fahrertarif (${attached} zugeordnet), Stand ${new Date(ts.meta.generated).toLocaleString('de-DE')}${KWI_PAUSED ? ' · ' + KWI_PAUSED : ''}`, generated: ts.meta.generated, url: SRC.kwi.info });
   }
   const cs = await csP;
   const os = attachOSM(all, cs.tiles, cs.ok);
