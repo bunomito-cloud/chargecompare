@@ -236,7 +236,7 @@ def main():
     tiles, stats, sources, cstiles = defaultdict(list), defaultdict(int), {}, defaultdict(list)
     for c in a.countries.split(','):
         t0 = time.time()
-        pbf = local.get(c) or os.path.join(a.work, c + '.osm.pbf')
+        pbf = local.get(c) or os.path.join(a.work, c.replace('/', '-') + '.osm.pbf')
         if c not in local:
             print(f'{c}: Download …', flush=True); download(c, pbf)
         size = os.path.getsize(pbf)
