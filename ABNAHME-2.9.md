@@ -69,6 +69,7 @@ Hinweis: In Basel und Straßburg sinkt der Anteil, weil die neuen amtlichen Verz
 | Unit 66/66 (neu tariffs29: N-ERGIE 0,42/0,44/0,52, 50-kW-DC nach AC-Modell, LVP 0,55/0,68 und 0,44/0,52, Blockiergebühren, MAINGAU-Stufen, ČEZ in CZK mit EZB-Kurs inkl. Wechsel 2027, ohne Kurs kein Europreis, IONITY-Obergrenze, echter BFE-Tarif CHF→EUR mit Freiminuten, OCPI-Zahlungsfähigkeit) | bestanden (auch in CI) |
 | acceptance29 lokal (echte AFIR-Stationen: N-ERGIE Mainstr. 20 → 0,42; infra fürth Sacker Hauptstr. 42 → 0,44; N-ERGIE DC Norikerstr. → 0,52; LVP-Standard DC 0,68 erkannt, günstigeres Ad-hoc 0,62 bewertet; Tesla-Anzeige; Schlüssel maskiert; Datenerhalt) | ALLE OK |
 | acceptance26/27/28 lokal (gezielt) | bestanden |
-| Live-Regression einmalig | siehe Abschlussbericht |
+| **Live-Regression einmalig** (13.12.2026, Version 2.9): 28, 27, 26, 25, 24, 23, 23s, 22, 21, Grundabnahme, resilience, storage | **12/12 bestanden** |
+| acceptance29 live | erster Lauf: Einstellungen direkt nach dem Start ohne Anbieterliste (Katalog noch nicht geladen) → behoben in **2.9.1**; danach ALLE OK |
 
 Getrennt: automatisierte Tests · iPhone-Emulation · kein Test auf echtem Gerät durch mich.

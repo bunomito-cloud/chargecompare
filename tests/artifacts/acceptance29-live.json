@@ -1,0 +1,20 @@
+{
+ "tag": "live",
+ "at": "2026-12-13T18:42:18.016Z",
+ "R": [
+  "OK Version 2.9.x",
+  "OK Tesla: „Tesla✓ Tesla-Fahrertarif – automatisch über das Tesla-Zahlungsprofil berücksichtigt (keine Auswahl nötig).“",
+  "OK OCM-Schlüssel standardmäßig maskiert",
+  "OK Tarifbezeichnung vollständig lesbar: „N-ERGIE-Stromkundentarif im LadeVerbundPlus · Sondertarif für Energiekund*innen (Nachweis/Code beim Anbieter) · Roaming “",
+  "OK N-ERGIE-eigene AC-Station Mainstr. 20: 0.42 €/kWh (N-ERGIE-Stromkundentarif – Normalladen an N-ERGIE-Ladepunkten)",
+  "OK Blockiergebühr Normalladen ab 240 min, nachts an AC ausgenommen",
+  "OK Andere LadeVerbundPlus-Station (infra fürth): 0.44 €/kWh",
+  "OK Schnellladen im Verbund (N-ERGIE DC 150 kW): 0.52 €/kWh, Blockiergebühr ab 60 min",
+  "OK LadeVerbundPlus-Standardtarif DC 0,68 €/kWh erkannt; bewertet wird der günstigere nutzbare Tarif: 0.62 €/kWh (Ad-hoc 0.62)",
+  "OK „Mit deinem Tarif“: keine Ersparniszeile (Tarif nicht günstiger)",
+  "OK Nach Neustart: Ladekartenprofil und OCM-Schlüssel erhalten",
+  "OK Export ohne Schlüssel; keine persönlichen Vergleichswerte im öffentlichen Code",
+  "OK keine JS-Fehler "
+ ],
+ "fails": []
+}
