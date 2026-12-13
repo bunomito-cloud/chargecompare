@@ -37,3 +37,14 @@
 |---|---|
 | OpenStreetMap über Geofabrik-Länderauszüge (wie oben) – Ladestationen (`amenity=charging_station`), benannte Flächen (Parkplätze, Märkte, Hotels, Tankstellen …) und benannte Betriebe mit Adresse | © OpenStreetMap-Mitwirkende, **ODbL 1.0**. Abgeleitete Datenbank `data/poi/cs/` (nur in der Veröffentlichung), gleicher Lizenzhinweis `data/poi/LICENSE.txt`, gleiche wöchentliche Aufbereitung (`pipeline/osm_sites.py`). Namensnennung in der App unter „Quellen & Datenstand“ („OpenStreetMap-Standortabgleich“). |
 
+
+## Fußwege, Öffnungszeiten, Tarif- und Zahlungsangaben (ab 2.6)
+
+| Quelle | Lizenz / Bedingungen |
+|---|---|
+| FOSSGIS-Routingdienst `routing.openstreetmap.de` (Profil Fußgänger, OSRM) | Kostenloser Dienst des FOSSGIS e. V. auf Basis von OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL). Nutzung nur auf Abruf: eine Tabellenabfrage je Station, wenn der Nutzer „Infrastruktur im Umkreis“ aufklappt; Ergebnis im Gerät zwischengespeichert, kein Massenabruf. CORS freigegeben (geprüft 13.12.2026, `access-control-allow-origin: *`). Bei Ausfall: gekennzeichnete Schätzung (Luftlinie × 1,3). |
+| OpenStreetMap-Tags `opening_hours`, `check_date`, `addr:*`, `website`, `payment:*`, `authentication:*`, `fee`, `charge`, `parking:fee`, `maxstay` (Geofabrik-Auszüge, wie oben) | © OpenStreetMap-Mitwirkende, **ODbL 1.0**; Community-Angaben, in der App als solche mit Prüfdatum gekennzeichnet. Zahlungsangaben nur für die eindeutig zugeordnete OSM-Ladestation desselben Betreibers. |
+| Feiertage DE/AT/IT/NL | gesetzliche Regelungen, im Code berechnet (keine Fremddaten). Regionale deutsche Feiertage werden als „Öffnung ungewiss“ gekennzeichnet, weil das Bundesland nicht sicher bestimmt wird. |
+| Rechtsgrundlage Ad-hoc-Zahlung | Verordnung (EU) 2023/1804 (AFIR), Art. 5 – nur als Hinweis, keine Rechtsberatung. |
+
+Weiterhin offen: Umfang der Nutzungsrechte an den Daten des **Kilowatt Index** (Tesla-Preise) ist nicht schriftlich geklärt, siehe `ABNAHME-2.2.md`. Keine Übernahme von Google-Maps-Daten und keine Übernahme geschützter Roamingtarife (z. B. Electroverse); Roaming-/Durchschnittswerte nur über eigene Erfassung bzw. Recherche-Import mit Quelle.
