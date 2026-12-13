@@ -66,6 +66,15 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 - **Preis erfassen:** Zahlungsweg genau wählen (z. B. „Kreditkarte online“, „girocard am Terminal“) – „Karte (Form unklar)“, wenn du die Art nicht gesehen hast.
 - **Infrastruktur:** getrennt nach „Direkt am Ladestandort“ (≤ 75 m oder gleiche Adresse) und „In der Umgebung“, je Art die nächstgelegene und die nächstgelegene geöffnete Einrichtung. Öffnungszustand zur Ankunftszeit laut veröffentlichten Öffnungszeiten (inkl. Feiertage), nicht live bestätigt. Fußweg als Route, wenn erreichbar, sonst als „geschätzt“ gekennzeichnet.
 
+## Neu in 2.7
+
+- **📍 Aktueller Standort**: unter „Ort oder PLZ“ bzw. „Start = aktueller Standort“ bei Strecken. Safari bzw. die Home-Bildschirm-App fragt einmal nach der Freigabe. Abgelehnt? Die manuelle Suche funktioniert unverändert. Unter „Filter & Fahrzeug“ optional: beim Start bestimmen, bei geöffneter App mitführen (die Karte springt dabei nicht).
+- **Weitere Stationen**: Ladestationen, die nur in OpenStreetMap stehen (z. B. Shell Recharge Sigmundstraße 104, Nürnberg), erscheinen als grau gestrichelter Punkt – Preis und Zahlung unbekannt. Die Übersicht erklärt, wie viele Stationen der Filter ausblendet und wie viele ohne Preis sind.
+- **Tesla Supercharger** tragen ein kleines „T“ zusätzlich zur Preisfarbe. Schnellfilter „Nur Tesla Supercharger“ und „Physisches Kartenterminal bestätigt“ unter „Filter & Fahrzeug“.
+- **Gebühren**: Die Karte nennt Kosten aus Energie, Start- und Zeitgebühr. Mögliche Blockier-/Überlastungsgebühren stehen als Hinweis daneben (bei Tesla ab 80 % geplantem Ladeende als Warnung) und sind nicht eingerechnet. Maßgeblich bleibt die Anzeige in Tesla-App bzw. Fahrzeug.
+- **Ladeprotokoll** (freiwillig): bei einer Empfehlung „Prognose speichern“, nach dem Laden unter „Ladeprotokoll“ kWh und Betrag laut Abrechnung eintragen. Die App zeigt die Abweichung. Daten bleiben auf dem iPhone; Export unter Einstellungen › Sicherung (abwählbar).
+- **Tesla-Preise**: Der automatische Abruf ist ausgesetzt (Nutzungsbedingungen des Anbieters). Die zuletzt geladenen Preise bleiben sichtbar und werden mit zunehmendem Alter als HINWEIS bzw. VERALTET gekennzeichnet – vor dem Laden in der Tesla-App prüfen.
+
 ## Version und Updates
 - Neben dem Titel steht die geladene Version (z. B. **v2.2**).
 - Die App sucht bei jedem Öffnen nach Updates. Ist ein Update bereit, steht neben dem Titel „Update bereit – tippen“. Ein Tipp lädt die neue Version. Einstellungen, Schlüssel und gespeicherte Preise bleiben erhalten.
