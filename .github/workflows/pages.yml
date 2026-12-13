@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)

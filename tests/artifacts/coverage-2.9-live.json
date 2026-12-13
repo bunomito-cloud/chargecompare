@@ -1,0 +1,241 @@
+{
+ "label": "2.9-live",
+ "base": "https://bunomito-cloud.github.io/chargecompare/",
+ "version": "2.9",
+ "at": "2026-12-13T18:21:55.714Z",
+ "filter": "DC ≥ 50 kW, 10 km",
+ "rows": [
+  {
+   "q": "Wien",
+   "where": "Wien · AT",
+   "stations": 59,
+   "priced": 3,
+   "pct": 5.1,
+   "bySource": {
+    "Kilowatt Index": 3
+   },
+   "gaps": {
+    "OCM ohne Preis": 4,
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "nur OSM": 51
+   }
+  },
+  {
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "stations": 46,
+   "priced": 2,
+   "pct": 4.3,
+   "bySource": {
+    "Kilowatt Index": 2
+   },
+   "gaps": {
+    "OCM ohne Preis": 10,
+    "nur OSM": 34
+   }
+  },
+  {
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "stations": 27,
+   "priced": 1,
+   "pct": 3.7,
+   "bySource": {
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 15,
+    "OCM ohne Preis": 3,
+    "nur OSM": 8
+   }
+  },
+  {
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "stations": 19,
+   "priced": 2,
+   "pct": 10.5,
+   "bySource": {
+    "Kilowatt Index": 1,
+    "somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 15,
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "nur OSM": 1
+   }
+  },
+  {
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "stations": 19,
+   "priced": 1,
+   "pct": 5.3,
+   "bySource": {
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 16,
+    "nur OSM": 2
+   }
+  },
+  {
+   "q": "Amsterdam",
+   "where": "Amsterdam · NL",
+   "stations": 390,
+   "priced": 43,
+   "pct": 11,
+   "bySource": {
+    "NDW Open Data (NL)": 39,
+    "Kilowatt Index": 1,
+    "Open Charge Map": 3
+   },
+   "gaps": {
+    "ndw ohne Preis": 4,
+    "nur veralteter/nicht nutzbarer Preis": 14,
+    "nur OSM": 329
+   }
+  },
+  {
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "stations": 69,
+   "priced": 22,
+   "pct": 31.9,
+   "bySource": {
+    "ich-tanke-strom.ch (BFE, Schweiz)": 21,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 9,
+    "ch ohne Preis": 34,
+    "OCM ohne Preis": 4
+   }
+  },
+  {
+   "q": "Basel",
+   "where": "Basel · CH",
+   "stations": 89,
+   "priced": 28,
+   "pct": 31.5,
+   "bySource": {
+    "Kilowatt Index": 3,
+    "Mobilithek AFIR (via Ladekrone)": 15,
+    "ich-tanke-strom.ch (BFE, Schweiz)": 10
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 36,
+    "ch ohne Preis": 2,
+    "fr ohne Preis": 9,
+    "OCM ohne Preis": 4,
+    "nur OSM": 10
+   }
+  },
+  {
+   "q": "Prag",
+   "where": "Prag · CZ",
+   "stations": 35,
+   "priced": 13,
+   "pct": 37.1,
+   "bySource": {
+    "ČEZ futurego – Ceník dobíjení": 13
+   },
+   "gaps": {
+    "OCM ohne Preis": 21,
+    "nur veralteter/nicht nutzbarer Preis": 1
+   }
+  },
+  {
+   "q": "Straßburg",
+   "where": "Straßburg · FR",
+   "stations": 89,
+   "priced": 13,
+   "pct": 14.6,
+   "bySource": {
+    "Mobilithek AFIR (via Ladekrone)": 10,
+    "IRVE (transport.data.gouv.fr, Frankreich)": 1,
+    "Kilowatt Index": 2
+   },
+   "gaps": {
+    "fr ohne Preis": 70,
+    "OCM ohne Preis": 4,
+    "nur OSM": 2
+   }
+  },
+  {
+   "q": "Brüssel",
+   "where": "Brüssel · BE",
+   "stations": 17,
+   "priced": 4,
+   "pct": 23.5,
+   "bySource": {
+    "Kilowatt Index": 3,
+    "IONITY – neue Preise ab 01.07.2026 je Land („bis zu“)": 1
+   },
+   "gaps": {
+    "fr ohne Preis": 2,
+    "OCM ohne Preis": 8,
+    "nur veralteter/nicht nutzbarer Preis": 3
+   }
+  },
+  {
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "stations": 6,
+   "priced": 1,
+   "pct": 16.7,
+   "bySource": {
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "OCM ohne Preis": 4,
+    "nur veralteter/nicht nutzbarer Preis": 1
+   }
+  },
+  {
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "stations": 12,
+   "priced": 0,
+   "pct": 0,
+   "bySource": {},
+   "gaps": {
+    "OCM ohne Preis": 11,
+    "nur veralteter/nicht nutzbarer Preis": 1
+   }
+  },
+  {
+   "q": "Nürnberg",
+   "where": "Nürnberg · DE",
+   "stations": 110,
+   "priced": 86,
+   "pct": 78.2,
+   "bySource": {
+    "Kilowatt Index": 2,
+    "Mobilithek AFIR (via Ladekrone)": 84
+   },
+   "gaps": {
+    "afir ohne Preis": 1,
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "OCM ohne Preis": 2,
+    "nur OSM": 20
+   }
+  },
+  {
+   "q": "Ansbach",
+   "where": "Ansbach · 91522 · DE",
+   "stations": 19,
+   "priced": 16,
+   "pct": 84.2,
+   "bySource": {
+    "Mobilithek AFIR (via Ladekrone)": 15,
+    "Kilowatt Index": 1
+   },
+   "gaps": {
+    "nur veralteter/nicht nutzbarer Preis": 1,
+    "OCM ohne Preis": 1,
+    "nur OSM": 1
+   }
+  }
+ ]
+}
