@@ -59,9 +59,21 @@ Keine Sonderlösung im Code: alle Prüfungen laufen über die allgemeine Logik.
 | acceptance26 (lokal, echte Daten, iPhone-Emulation): GETEC-Tarif/Zahlung/Popup, Filialen, Abschnitte, Fußweg inkl. erzwungenem Ausfall, Empfehlungen in Nürnberg/München/Innsbruck/Amsterdam, Route Nürnberg–München, Datenerhalt nach Neustart, keine JS-Fehler | ALLE OK |
 | Regression lokal: acceptance, 21, 22, 23, 24, 25, resilience, storage | ALLE OK |
 | acceptance23s lokal | 4 Prüfungen zur NL-Live-Belegung scheitern, weil die lokalen NDW-Daten > 90 min alt sind → Live-Prüfung |
-| Live nach Veröffentlichung | siehe Abschlussbericht |
+| acceptance26 lokal mit älterem Datenbestand (2.5, ohne Schema 3) | ALLE OK – fehlende Felder gekennzeichnet |
+| **Live-Regression** (https://bunomito-cloud.github.io/chargecompare/, 13.12.2026 11:40–11:48 UTC, einmalig): acceptance26, 25, 24, 23, 23s, 22, 21, acceptance, resilience, storage | **10/10 bestanden, 0 Fehler** (23s inkl. NL-Live-Belegung jetzt bestanden) |
 
 Getrennt ausgewiesen: automatisierte Tests und iPhone-Emulation (Playwright, WebKit-Profil iPhone) – **kein** Test auf echtem Gerät durch mich.
+
+## Veröffentlichung und Datenaufbereitung (getrennt, 13.12.2026)
+
+- Ursache der langen Läufe: Download der Geofabrik-Auszüge (im gemeinsamen Lauf DE 4,9 GB in 58 min, AT 13,5 min, IT nach 66 min unvollständig); die Verarbeitung selbst ist kurz.
+- `pages.yml` (Veröffentlichung) lädt nichts mehr von Geofabrik, übernimmt nur den letzten vollständigen Stand aus dem Actions-Cache (`poi-v3-*`, Rückfall `poi-v2-*`/`poi-v1-*`); Dauer ≈ 1 min. Zeitlimit 150 min (unverändert).
+- `poi.yml` (Datenaufbereitung, eigenständig): je Land ein paralleler Job, danach `build_poi.py --merge` (lokal geprüft: byte-gleich zu einem Gesamtlauf), Cache `poi-v3-<Woche>-<Lauf>`, anschließend Veröffentlichung des aktuellen main-Stands anstoßen. Wöchentlich sonntags; schlägt ein Land fehl, wird nichts gespeichert – der bisherige Stand bleibt.
+- 2.6 live seit 13.12.2026 11:39 UTC mit Infrastruktur-Datenbestand **poi-v2 vom 12.12.2026** (OSM-Stand 12.12.). Die App kennzeichnet: Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben „im aktuellen Datenbestand noch nicht enthalten“.
+
+**Ausstehender Datenbestand (Stand Abschluss 13.12.2026 ~13:15 UTC):** Erster getrennter Lauf 49104880251 – Deutschland (7 min), Österreich (11 min), Niederlande (19 min) fertig; Italien lädt noch (Geofabrik-Download langsam), Zeitlimit des Länderjobs 150 min (≈ 14:08 UTC). Gelingt er, erscheint der neue Bestand automatisch (Kennzeichnung entfällt, da `schema: 3`). Scheitert er, bleibt poi-v2 aktiv und der nächste Sonntagslauf versucht es erneut.
+
+**Keine Beeinträchtigung von 2.7:** Der Datenlauf schreibt ausschließlich einen neuen Cache-Eintrag `poi-v3-…` und stößt danach eine Veröffentlichung des dann aktuellen main-Stands an (gleiche Warteschlange `pages`, laufende Veröffentlichungen werden nicht abgebrochen). Er ändert weder Code noch Repository. Regeln für 2.7: Entwicklung auf eigenem Branch, main erst nach Test; ändert 2.7 das Datenformat, neuer Cache-Präfix (`poi-v4-`); eine Änderung an `pipeline/build_poi.py`, `pipeline/osm_sites.py` oder `poi.yml` auf main bricht einen laufenden Datenlauf automatisch ab (`cancel-in-progress`).
 
 ## Offene Grenzen
 
@@ -69,4 +81,7 @@ Getrennt ausgewiesen: automatisierte Tests und iPhone-Emulation (Playwright, Web
 - Kartenreservierungen, Roamingpreise und Abrechnung bei Tarifwechsel während des Ladens werden von keiner freien Quelle geliefert.
 - Öffnungszeiten nur laut OSM, nicht live; regionale Feiertage in DE ohne sicheres Bundesland → „ungewiss“.
 - Fußwegrouting ist ein kostenloser Dienst ohne Verfügbarkeitszusage (Rückfall Schätzung).
+- Infrastruktur-Datenbestand mit den 2.6-Feldern ausstehend (siehe oben); bis dahin gekennzeichnet.
+- Geofabrik-Downloadgeschwindigkeit schwankt stark (DE heute 7 bzw. 58 min) – ohne Zusage.
+- Fußwegrouting in den automatisierten Tests aus der Arbeitsumgebung blockiert → dort Rückfall „geschätzt“ geprüft; der Dienst selbst antwortet aus GitHub Actions mit HTTP 200 und CORS.
 - Kilowatt Index: Nutzungsrechte weiterhin nicht schriftlich geklärt. Mobilithek-Direktzugang und zentraler OCM-Zugang nicht aktiviert (ohne Freigabe).
