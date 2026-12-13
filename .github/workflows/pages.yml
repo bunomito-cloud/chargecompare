@@ -37,6 +37,15 @@ jobs:
         run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
+      - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
+        run: |
+          LIVE=https://bunomito-cloud.github.io/chargecompare/data/ch
+          python pipeline/build_ch.py --out app/data/ch || {
+            echo "::warning::BFE-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
+            mkdir -p app/data/ch && curl -sf $LIVE/meta.json -o app/data/ch/meta.json && python3 -c "import json,os,urllib.request as u;m=json.load(open('app/data/ch/meta.json'));[os.makedirs(f'app/data/ch/{d}',exist_ok=True) or open(f'app/data/ch/{d}/{t}.json','wb').write(u.urlopen(f'$LIVE/{d}/{t}.json').read()) for d in ('tiles','dc') for t in m['tiles']]" || true
+          }
+      - name: Wechselkurse (EZB-Referenzkurse)
+        run: python pipeline/build_fx.py --out app/data/fx.json || curl -sf https://bunomito-cloud.github.io/chargecompare/data/fx.json -o app/data/fx.json || echo "::warning::keine Wechselkurse – Fremdwährungspreise werden nicht umgerechnet"
       - name: Tesla-Fahrertarife übernehmen (letzter veröffentlichter Stand)
         if: github.event.schedule == '47 * * * *' || env.KWI_FETCH != 'on'
         run: |

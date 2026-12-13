@@ -8,6 +8,7 @@ import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextCh
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
   ndw: { name: 'NDW Open Data (NL)', url: './data/nl', info: 'https://opendata.ndw.nu/' },
+  ch: { name: 'ich-tanke-strom.ch (BFE, Schweiz)', url: './data/ch', info: 'https://github.com/SFOE/ichtankestrom_Documentation' },
   ocm: { name: 'Open Charge Map', url: 'https://api.openchargemap.io/v3/poi', info: 'https://openchargemap.org' },
   osmcs: { name: 'OpenStreetMap-Standortabgleich', info: 'https://www.openstreetmap.org/copyright' },
   kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: './data/tesla/sites.json', info: 'https://kilowattindex.com/about/' },
@@ -128,7 +129,7 @@ async function tileSource(key, base, tiles, onErr, current = 'dc') {
   const want = tiles.filter(t => have.has(t));
   const res = await Promise.all(want.map(async t => {
     const k = base + t;
-    const dir = key === 'ndw' && current === 'dc' ? 'dc' : 'tiles';
+    const dir = (key === 'ndw' || key === 'ch') && current === 'dc' ? 'dc' : 'tiles';
     const k2 = k + dir;
     if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json?g=${encodeURIComponent(meta.generated || '')}`)
       .catch(e => { tileCache.delete(k2); return { failed: true, error: e }; })); // fehlgeschlagene Kachel nicht merken – nächster Abruf versucht neu
@@ -207,7 +208,7 @@ const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs
 
 export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: 'ndw', at: s._stAt, dc: s.st.dc, ac: s.st.ac, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' ? 'ch' : 'ndw', at: s._stAt, dc: s.st.dc, ac: s.st.ac, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -273,9 +274,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
   // OSM-Ladestationen für den Standortabgleich (gleiche 0,25°-Kacheln); Ausfall = Abgleich nicht verfügbar, Stationen bleiben
   const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.tiles.size > 0, partial: r.failed > 0, failedKeys: r.failedKeys || new Set(), failed: r.failed, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e, failedKeys: new Set() }));
-  const [de, nl, oc, ts] = await Promise.all([
+  const [de, nl, ch, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
+    tileSource('ch', SRC.ch.url, tiles, err(SRC.ch.name), current),
     (!ocmKey ? ocmCentralTiles(tiles).then(r => { if (!r) throw new Error('Kein OCM-Schlüssel (Einstellungen)'); sources.push({ name: SRC.ocm.name + ' (zentraler Tagesstand)', ok: true, info: `${r.stations.length} Stationen, Stand ${new Date(r.meta.generated).toLocaleString('de-DE')}`, url: SRC.ocm.info }); return r.stations.filter(st => current !== 'dc' || st.groups.some(g => (g.kw || 0) >= 40)); }) : profile
       ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
       : bounds ? ocmBox(bounds, ocmKey, current)
@@ -284,10 +286,11 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
   ]);
   if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
+  if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${ch.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)`, generated: ch.meta.generated, url: SRC.ch.info });
   if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
-  const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw'))]);
+  const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch'))]);
   // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
   const grid = new Map();
   const gk = (la, lo) => `${Math.round(la * 200)}_${Math.round(lo * 200)}`;
@@ -297,10 +300,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   // 2.7: OCM-Stationen in DE/NL nicht mehr pauschal verwerfen – nur echte Doppelungen. Wo AFIR/NDW Daten liefern,
   // gilt eine strengere Doppelprüfung (≤ 40 m jeder Betreiber, ≤ 150 m gleicher/unbekannter Betreiber); übrige OCM-Stationen
   // bleiben als „nicht in AFIR/NDW gemeldet“ gekennzeichnete Ergänzung sichtbar.
-  const primary = new Set([...(de.meta ? ['DE'] : []), ...(nl.meta ? ['NL'] : [])]);
+  const primary = new Set([...(de.meta ? ['DE'] : []), ...(nl.meta ? ['NL'] : []), ...(ch.meta ? ['CH'] : [])]);
   const nearWide = s => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const m of grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`) || []) { const d = haversine(s, m) * 1000; if (d <= 40 || (d <= 150 && (!s.op || !m.op || s.op === s.name || sameOperator(s.op, m.op)))) return true; } return false; };
   const ocmOnly = oc.filter(s => !/private/i.test(s.usage || '') && (primary.has(s.cc) ? !nearWide(s) : !near(s)));
-  for (const s of ocmOnly) if (primary.has(s.cc)) { s.supplement = true; s.gap = s.cc === 'NL' ? 'NDW' : 'AFIR'; }
+  for (const s of ocmOnly) if (primary.has(s.cc)) { s.supplement = true; s.gap = s.cc === 'NL' ? 'NDW' : s.cc === 'CH' ? 'BFE' : 'AFIR'; }
   const all = [...machine, ...ocmOnly];
   if (ts) {
     // Tesla-Preise an vorhandene Tesla-Stationen (≤ 400 m) anhängen, sonst als eigene Supercharger-Station
@@ -315,7 +318,13 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const cs = await csP;
   const os = attachOSM(all, cs.tiles, cs.ok, cs.failedKeys);
   // 2.7: OSM-Ladestationen ohne Gegenstück in den Primärquellen als gekennzeichnete Ergänzung (nur bei vollständigem OSM-Abgleich)
-  const sup = cs.ok ? osmSupplements(all, cs.tiles, tiles.filter(t => cs.tiles.has(t))) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
+  let sup = cs.ok ? osmSupplements(all, cs.tiles, tiles.filter(t => cs.tiles.has(t))) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
+  // 2.9: Stromart unbekannt + DC-Suche: nur dort ergänzen, wo ein vollständiges amtliches Register (AFIR/NDW/BFE) das Gebiet abdeckt.
+  // Sonst sind es meist AC-Säulen, die nur deshalb „fehlen“, weil Open Charge Map bei DC-Suche nur Schnelllader liefert.
+  if (current === 'dc') {
+    const reg = new Set([...de.stations, ...nl.stations, ...ch.stations].map(x => `${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`));
+    sup = sup.filter(x => x.groups[0]?.cur !== 'unk' || reg.has(`${Math.floor(x.lat / 0.25)}_${Math.floor(x.lon / 0.25)}`));
+  }
   all.push(...sup);
   sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, ${sup.length} nur in OSM erfasst (ergänzt), Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}${cs.failed ? ` · ${cs.failed} Teilgebiet${cs.failed === 1 ? '' : 'e'} nicht ladbar – dort Abgleich und Ergänzung ausgesetzt` : ''}`, url: SRC.osmcs.info }
     : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
@@ -350,6 +359,7 @@ export function unsureGroups(st, f) {
   return st.groups.filter(g => !groupMatches(g, f) && (g.cur === 'unk' || (g.kw == null && (!f.current || f.current === 'any' || g.cur === f.current))));
 }
 
+export function fxText(cur, rates) { const r = rates?.[cur]; return r ? `1 EUR = ${String(r).replace('.', ',')} ${cur} (${rates._src || 'EZB-Referenzkurs'}${rates._date ? ', ' + new Date(rates._date).toLocaleDateString('de-DE') : ''}; Kartenabrechnung kann abweichen)` : `kein Kurs für ${cur}`; }
 function fx(amount, currency, rates) {
   if (amount == null) return null;
   if (!currency || currency === 'EUR') return amount;
@@ -357,21 +367,26 @@ function fx(amount, currency, rates) {
   return r ? amount / r : null; // rates: 1 EUR = r Fremdwährung
 }
 
-function machineOffers(st, groups, date, now) {
+const MSRC = { afir: 'afir', ndw: 'ndw', ch: 'ch' };
+const EU_AFIR = c => c !== 'CH'; // AFIR-Pflicht zur Ad-hoc-Kartenzahlung gilt in der EU, nicht in der Schweiz
+function machineOffers(st, groups, date, now, fxRates = {}) {
   const out = [];
   const idx = new Set(groups.flatMap(g => g.r));
   for (const i of idx) {
     const rate = st.rates[i]; if (!rate) continue;
-    const p = evalRate(rate, date); if (!p) continue;
+    const p0 = evalRate(rate, date); if (!p0) continue;
+    const cur = rate.cur || 'EUR', cv = v => v == null ? null : fx(v, cur, fxRates);
+    const p = cur === 'EUR' ? p0 : { ...p0, energy: cv(p0.energy), session: cv(p0.session) || 0, minute: p0.minute && { ...p0.minute, v: cv(p0.minute.v), cap: p0.minute.cap != null ? cv(p0.minute.cap) : null }, idle: p0.idle && { ...p0.idle, v: cv(p0.idle.v) } };
+    if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
     const q = machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;
     const nc = nextChange(rate, date), ah = cheapestAhead(rate, date);
     out.push({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
-      status: q.status, why: q.why, source: st.src === 'afir' ? SRC.afir.name : SRC.ndw.name, sourceUrl: st.src === 'afir' ? SRC.afir.info : SRC.ndw.info,
-      updated: rate.u, fetched: st.gen, currency: 'EUR', methods: null, payBasis: 'afir', payText: PAY.adhoc, payStatus: STATUS.HINT,
-      next: nc, ahead: ah && ah.energy < p.energy ? ah : null, alt: rate.alt || null, rate, priceAt: t => evalRate(rate, t)?.energy ?? null,
+      status: q.status, why: q.why + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : ''), source: SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: SRC[MSRC[st.src] || 'ndw'].info,
+      updated: rate.u, fetched: st.gen, currency: cur, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
+      next: nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc, ahead: (a2 => a2 && a2.energy != null && a2.energy < p.energy ? a2 : null)(ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah), alt: rate.alt || null, rate, priceAt: t => cv(evalRate(rate, t)?.energy ?? null),
     });
   }
   return out;
@@ -407,7 +422,7 @@ const hm = d => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digi
 export function offersFor(st, { date, now, filters, research, profile, fxRates, contracts = null, tariffMode = 'all' }) {
   let groups = matchingGroups(st, filters), unsure = false;
   if (!groups.length) { const u = unsureGroups(st, filters); if (u.length) { groups = u; unsure = true; } }
-  const all = machineOffers(st, groups, date, now);
+  const all = machineOffers(st, groups, date, now, fxRates);
   for (const e of research) if (researchMatches(e, st, groups)) { const o = researchOffer(e, now, fxRates, date); if (o) all.push(o); }
   if (st.src === 'ocm' && st.usageCost) {
     const p = parseFreeText(st.usageCost);
@@ -416,7 +431,7 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
     else all.push({ kind: 'info', label: 'Preistext (OCM)', energy: null, status: p?.obsolete ? STATUS.OLD : STATUS.UNK, why: p?.obsolete ? 'Angabe in Kuna (vor 2023) – veraltet' : 'Nicht als €/kWh auswertbar', source: SRC.ocm.name, sourceUrl: st.ocmUrl, freeText: st.usageCost, payText: PAY.unknown, payStatus: STATUS.UNK });
   }
   // 2.8: persönliche Vertragstarife (nur eigenes Netz des Anbieters belegt zuordenbar)
-  if (contracts?.catalog) all.push(...contractOffers(st, groups, contracts.catalog, contracts.mine, now));
+  if (contracts?.catalog) all.push(...contractOffers(st, groups, contracts.catalog, contracts.mine, now, fxRates));
   // Tesla: nur der Tesla-Fahrertarif zählt. Fremdfahrzeugpreise sind nie Ersatz oder Obergrenze.
   if (st.isTesla) {
     if (st.kwi) { for (const w of ['T', 'N']) { const o = kwiOffer(st.kwi, w, date, now, fxRates); if (o) all.push(o); } }

@@ -27,6 +27,27 @@ def check(text, expect):
     return [e for e in expect if not re.search(r'(?<![\d,.])' + re.escape(e) + r'(?!\d)', norm)]
 
 
+def value_re(v):
+    # "0,52 € / kWh" ~ "0,52 €/kWh" ~ "0,52 € pro kWh": Leerzeichen und Schreibweise der Einheit tolerant
+    num = re.escape(re.match(r'[\d,.]+', v).group(0))
+    rest = re.sub(r'^[\d,.]+\s*', '', v)
+    unit = r'\s*' + r'\s*'.join(re.escape(x) for x in re.split(r'\s+', rest.replace('/', ' / ')) if x) if rest else ''
+    return r'(?<![\d,.])' + num + r'(?!\d)' + unit
+
+
+def check_pairs(text, checks, window=220):
+    """Tarifbezeichnung und Preis müssen gemeinsam stehen: Preis höchstens `window` Zeichen nach der Bezeichnung."""
+    norm = re.sub(r'\s+', ' ', text)
+    miss = []
+    for c in checks:
+        ok = False
+        for m in re.finditer(re.escape(c['label']), norm, re.I):
+            if re.search(value_re(c['value']), norm[m.end():m.end() + window], re.I):
+                ok = True; break
+        if not ok: miss.append(f"{c['label']} → {c['value']}")
+    return miss
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--catalog', default='app/data/contracts/catalog.json')
@@ -43,13 +64,19 @@ def main():
             try:
                 if v['url'] not in cache: cache[v['url']] = page_text(v['url'])
                 text = cache[v['url']]
-                miss = check(text, v['expect'])
+                if v.get('checks'):
+                    miss = check_pairs(text, v['checks'])
+                    if v.get('validity') and not re.search(re.escape(v['validity']), re.sub(r'\s+', ' ', text), re.I):
+                        miss.append(f"Gültigkeitshinweis „{v['validity']}“")
+                else:
+                    miss = check(text, v['expect'])
                 found = sorted(set(re.findall(r'(?<![\d,.])\d,\d{2}(?=\s*(?:€|Euro|EUR|ct))', re.sub(r'\s+', ' ', text))))
                 if miss and not found:
                     # Seite enthält gar keine Preise (z. B. per JavaScript nachgeladen) -> kein Urteil, Katalogstand bleibt HINWEIS
                     print(f'{key}: keine Preise im Seiten-HTML (vermutlich nachgeladen) – nicht prüfbar')
                     continue
                 plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': v['url']}
+                if v.get('rules') is not None: plans[key]['rules'] = v['rules']  # Bestätigung gilt nur für diese Regeln
                 print(f'{key}: {"bestätigt" if not miss else "ABWEICHUNG, fehlt " + ", ".join(miss)} · Seite nennt: {", ".join(found[:12])}')
             except Exception as e:  # nicht abrufbar -> kein Urteil
                 print(f'{key}: nicht abrufbar ({type(e).__name__})')
