@@ -77,6 +77,18 @@ def site_candidate(t, geom_type):
     return None
 
 
+DC_SOCKETS = ('socket:type2_combo', 'socket:chademo', 'socket:tesla_supercharger_ccs')
+
+
+def power_kw(v):
+    """OSM-Leistungsangabe (z. B. '300 kW', '22', '11000 W') -> kW; unplausible Werte -> None"""
+    m = re.match(r'^\s*([0-9]+(?:[.,][0-9]+)?)\s*(kw|w|kva)?\s*$', str(v).split(';')[0].lower())
+    if not m: return None
+    x = float(m.group(1).replace(',', '.'))
+    if m.group(2) == 'w': x /= 1000
+    return round(x) if 1 <= x <= 1000 else None
+
+
 def cs_record(t, lon, lat):
     op = t.get('operator') or ''
     brand = t.get('brand') or t.get('network') or ''
@@ -85,18 +97,24 @@ def cs_record(t, lon, lat):
     cap = None
     try: cap = int(str(t.get('capacity', '')).split(';')[0])
     except ValueError: pass
-    sockets = 0; dc = False
+    sockets = 0; dc = False; kw = 0; akw = 0
     for k, v in t.items():
         if k.startswith('socket:') and k.count(':') == 1:
             try: sockets += int(v)
             except ValueError: pass
-            if k in ('socket:type2_combo', 'socket:chademo', 'socket:tesla_supercharger_ccs'): dc = True
+            if k in DC_SOCKETS: dc = True
+        elif k.startswith('socket:') and k.endswith(':output') and k.count(':') == 2:
+            p = power_kw(v)
+            if p and k.rsplit(':', 1)[0] in DC_SOCKETS: kw = max(kw, p)
+            elif p: akw = max(akw, p)
     x = {}
     if brand and norm(brand) != norm(op): x['b'] = brand[:40]
     if t.get('access'): x['a'] = t['access'][:20]
     if t.get('covered'): x['c'] = t['covered'][:10]
     if sockets: x['s'] = sockets
     if dc: x['dc'] = 1
+    if kw: x['kw'] = kw
+    if akw: x['akw'] = akw
     # Zahlung/Freischaltung laut OSM (Community-Angabe je Ladestation, nur ausdrückliche yes/no-Werte)
     pay = {k[8:]: v for k, v in t.items() if k.startswith('payment:') and k[8:] in PAY_KEYS and v in ('yes', 'no')}
     if pay: x['pay'] = pay

@@ -2,7 +2,7 @@ import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, 
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
-import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE } from './tariff.js';
+import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus } from './tariff.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
 export const VERSION = '2.6';
@@ -66,7 +66,7 @@ function fillForm() {
 }
 // Eine Beschreibung des Filters für Übersicht, Urteil und Liste (immer aus demselben Zustand)
 export function filterText(car) {
-  return car.current === 'ac' ? `AC (Fahrzeug max. ${car.acMaxKw || 11} kW)` : car.current === 'dc' ? `DC ≥ ${car.minKw || 0} kW` : 'AC + DC';
+  return car.current === 'ac' ? `AC (Fahrzeug max. ${car.acMaxKw || 11} kW)` : car.current === 'dc' ? `DC ≥ ${car.minKw || 0} kW` : car.minKw ? `AC + DC, jeweils ≥ ${car.minKw} kW` : 'AC + DC';
 }
 function summarize() {
   const cur = $('#current').value, mk = $('#minKw').value;
@@ -135,17 +135,20 @@ function ctx(when) {
   return { date: when, now: new Date(), filters: { current: S.car.current, minKw: S.car.current === 'ac' ? 0 : S.car.minKw, ccsOnly: true }, research: [...shipped.filter(s => !loadResearch().some(r => r.id === s.id)), ...loadResearch()], profile: S.profile, fxRates: S.fx };
 }
 
+// Zähler je Suche: durch Filter ausgeblendete Stationen (für die verständliche Unterscheidung „ausgefiltert“ vs. „Preis unbekannt“)
+const FO = { n: 0, ac: 0, slow: 0 };
+const resetFO = () => { FO.n = 0; FO.ac = 0; FO.slow = 0; };
 function candidate(st, c, detourKm, extra = {}) {
   const o = offersFor(st, c);
-  if (!o.groups.length) return null;
+  if (!o.groups.length) { FO.n++; if (st.groups.some(g => g.cur === 'ac')) FO.ac++; else FO.slow++; return null; }
   const cur = o.groups.some(g => g.cur === 'dc') && S.car.current !== 'ac' ? 'dc' : 'ac';
   const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
   const cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
-  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), ...extra };
+  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
 async function runPlace(p, when) {
-  vpSeq++; clearTimeout(vpTimer); userAct = 0;
+  resetFO(); vpSeq++; clearTimeout(vpTimer); userAct = 0;
   say(`Ladestationen um ${p.short} werden geladen …`);
   const c = ctx(when);
   const { stations, sources } = await loadStations({ center: p, radiusKm: S.car.radiusKm, ocmKey: S.ocmKey, current: S.car.current });
@@ -170,7 +173,7 @@ async function loadViewport() {
   say('Kartenausschnitt wird geladen …');
   try {
     const { stations, sources } = await loadStations({ bounds: box, ocmKey: S.ocmKey, current: S.car.current });
-    const c = ctx(last.when), ok = `${origin.lat},${origin.lon}|`;
+    resetFO(); const c = ctx(last.when), ok = `${origin.lat},${origin.lon}|`;
     let cands = stations.filter(st => st.operational !== false && b.contains([st.lat, st.lon])).map(st => {
       const d = haversine(origin, st), rk = roadCache.get(ok + st.id);
       return candidate(st, c, rk != null ? 2 * rk : 2 * d * 1.3, { dist: d, roadKm: rk, detourExact: rk != null });
@@ -189,7 +192,7 @@ async function loadViewport() {
 app.loadViewport = loadViewport;
 
 async function runRoute(pts, when) {
-  vpSeq++; clearTimeout(vpTimer); userAct = 0;
+  resetFO(); vpSeq++; clearTimeout(vpTimer); userAct = 0;
   say('Route wird berechnet …');
   const r = await route(pts);
   const prof = routeProfile(r.coords);
@@ -302,6 +305,7 @@ function cfShort(cf) {
 
 function finish(res, { fromComfort = false } = {}) {
   res.base ||= res.cands;
+  res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
   if (reqActive()) {
     res.cands = res.base.filter(c => { const p = cfPass(c, res); if (p === null) res.cfHidden++; return p === true; });
@@ -382,11 +386,26 @@ function renderVerdict(res) {
     else v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
-  v.innerHTML += statusSummary(res) + comfortSummary(res);
+  v.innerHTML += coverageSummary(res) + statusSummary(res) + comfortSummary(res);
 }
 // Älterer OSM-Datenbestand (vor 2.6) ohne Adressen, Websites, Prüfdaten und Zahlungs-Tags – transparent kennzeichnen
 const cfLegacy = () => !!cfMeta && !(cfMeta.schema >= 3);
 const CF_LEGACY = 'Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt.';
+// 2.7: Abdeckung verständlich unterscheiden – ausgefiltert, Preis unbekannt, nur ergänzend erfasst, Filter unbestätigt
+function coverageSummary(res) {
+  const b = res.base || res.cands, noPrice = b.filter(c => !c.offer).length, sup = b.filter(c => c.st.supplement).length, uns = b.filter(c => c.unsure).length;
+  const parts = [];
+  if (res.filteredOut) parts.push(`${res.filteredOut} weitere Station${res.filteredOut === 1 ? '' : 'en'} durch den Filter „${filterText(S.car)}“ ausgeblendet${res.filteredAc ? ` (davon ${res.filteredAc} nur AC)` : ''}`);
+  if (noPrice) parts.push(`${noPrice} ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar)`);
+  if (sup) parts.push(`${sup} nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet)`);
+  if (uns) parts.push(`${uns} mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt`);
+  return parts.length ? ` <br><span class="small">Abdeckung: ${parts.join(' · ')}.</span>` : '';
+}
+function gapText(st) {
+  if (!st.supplement) return '';
+  if (st.src === 'osm') return `Nur in OpenStreetMap erfasst (${st.nObj || 1} OSM-Objekt${st.nObj > 1 ? 'e' : ''}) – in AFIR/NDW und Open Charge Map nicht gemeldet. Preis, Zahlung und Betriebsstatus unbekannt${st.groups[0]?.cur === 'unk' ? ', Stromart und Leistung nicht erfasst' : st.groups[0]?.kw ? '' : ', Leistung nicht erfasst'}.`;
+  return `Nur in Open Charge Map (Community) erfasst – im ${st.gap || 'AFIR'}-Register nicht gemeldet; Angaben ungeprüft.`;
+}
 function comfortSummary(res) {
   const req = [S.comfortReq.t && 'Toilette', S.comfortReq.f && 'Gastronomie', S.comfortReq.s && 'Einkauf'].filter(Boolean);
   const stand = cfMeta ? `OSM-Stand ${new Date(Object.values(cfMeta.sources || {})[0]?.osm_timestamp || cfMeta.generated).toLocaleDateString('de-DE')}${cfMeta.offline ? ', Gerätespeicher (offline)' : ''}` : '';
@@ -521,11 +540,20 @@ function payShort(o, st) {
   return o.payText || (yes.length ? yes.join(', ') : 'unbekannt');
 }
 const PMS = { ja: ['✓', 'ok'], nein: ['✕', 'bad'], '?': ['?', 'unk'] };
-function tariffDetails(o, c, k, res, when) {
+// geplanter Akkustand nach dem Laden (für Gebührenhinweise); null, wenn kein Akkustand angegeben
+function endPctOf(c, k, r = null) {
+  if (r?.dep != null) return r.dep;
+  if (!k || S.car.socPct == null || S.car.socPct === '' || !S.car.capacityKWh) return null;
+  const startPct = c.socArrive ?? +S.car.socPct;
+  return Math.min(100, startPct + (k.bought - (k.lossKWh || 0) - (k.preKWh || 0)) / S.car.capacityKWh * 100);
+}
+function tariffDetails(o, c, k, res, when, r = null) {
   const w = windowInfo(o, when), pm = payMatrix(o, c.st), rq = requirements(o, c.st), sp = spread(c.offers);
-  const chg = res.mode === 'route' && c.eta && k ? changeDuring(o, c.eta, k.minutes) : null;
+  const chg = k ? changeDuring(o, c.eta || when, k.minutes, k.bought) : null, risks = feeRisks(o, { endPct: endPctOf(c, k, r) }), fs = feeStatus(o);
   return `<div class="tdet">
-    <p><b>${esc(kindLabel(o))}</b> · ${esc(w.vat)}<br><b>Zeitfenster:</b> ${esc(w.text)}${chg ? '<br><b>⚠ ' + esc(chg.text) + '</b>' : ''}</p>
+    <p><b>${esc(kindLabel(o))}</b> · ${esc(w.vat)}<br><b>Zeitfenster:</b> ${esc(w.text)}${chg ? (chg.noEffect ? '<br>ℹ ' + esc(chg.text) : '<br><b>⚠ ' + esc(chg.text) + '</b>') : ''}</p>
+    <p class="small"><b>Abrechnung bei Tarifwechsel:</b> ${esc(billingRule(o).text)} · <b>Nebenkosten:</b> ${esc(fs.text)}</p>
+    ${risks.length ? `<ul class="risk">${risks.map(x => `<li class="${x.level}">${x.level === 'warn' ? '⚠ ' : ''}${esc(x.text)}${x.url ? ` <a href="${safeUrl(x.url)}" target="_blank" rel="noopener">Quelle</a>` : ''}</li>`).join('')}</ul>` : ''}
     ${sp ? `<p class="small">${esc(sp.text)} Durchschnittswerte werden nie als Ladepunktpreis verwendet.</p>` : ''}
     <p><b>Nutzbarkeit:</b> ${useBadge(o)} ${esc(o.useText || '')}</p>
     <table class="pm"><tbody>${pm.rows.filter(r => r.k !== 'tesla' || c.st.isTesla).map(r => `<tr class="${PMS[r.s][1]}"><td>${PMS[r.s][0]}</td><td>${esc(r.label)}</td><td class="small">${r.s === '?' ? 'nicht belegt' : esc(r.src)}</td></tr>`).join('')}</tbody></table>
@@ -585,15 +613,16 @@ function card(r, i, res) {
       <div class="pos ${esc(c.st.pos?.level || 'unconfirmed')}"><span>Navigationsziel</span>${esc(c.st.pos?.text || 'Position laut Quelle, nicht unabhängig bestätigt')}</div>
       <div><span>Lage</span>${esc(pos)}</div>
       <div><span>Mehrweg (hin+zurück)</span>${detour} = ${eur(k.detourKWh, 1)} kWh</div>
-      <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min</div>
-      <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}</div>
+      <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min bei Ø ≈ ${Math.round(k.bought / k.minutes * 60)} kW (${c.cur === 'dc' ? `65 % von min(Station, Fahrzeug ${S.car.dcMaxKw} kW)` : `min(Station, Fahrzeug ${S.car.acMaxKw} kW)`}, keine Ladekurve)</div>
+      <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}${feeStatus(o).known ? '' : ' · <b>Start-/Zeitgebühren nicht gemeldet (nicht 0)</b>'}</div>
+      ${feeRisks(o, { endPct: endPctOf(c, k, r) }).filter(x => x.level === 'warn').map(x => `<div class="pay warn"><span>Gebührenhinweis</span>⚠ ${esc(x.text)}</div>`).join('')}
       <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
       <div><span>Zugang</span>${esc(c.st.access || 'unbekannt')}</div>
       ${statusFacts(c, res)}
       ${soc}
       <div class="cf"><span>Infrastruktur ≤ ${S.comfortM} m (OpenStreetMap)</span>${cfFact(c, res)}</div>
     </div>
-    <details class="tdd"><summary class="small">Tarif, Zahlungswege &amp; Voraussetzungen</summary>${tariffDetails(o, c, k, res, c.eta || res.when || new Date())}</details>
+    <details class="tdd"><summary class="small">Tarif, Zahlungswege &amp; Voraussetzungen</summary>${tariffDetails(o, c, k, res, c.eta || res.when || new Date(), r)}</details>
     <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
     <details class="xck"><summary class="small">Datenabgleich der Quellen</summary>${xcheckHtml(c)}</details>
     <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(x => offerLine(x, c.eta || res.when)).join('')}${histFor(c)}</ul></details>
@@ -602,7 +631,7 @@ function card(r, i, res) {
 }
 
 const XCK = { ok: '✓', warn: '⚠', unk: '?' };
-const POSL = { confirmed: 'durch OpenStreetMap bestätigt', moved: 'korrigiert auf OSM-Ladeposition', address: 'Adresse bestätigt, genaue Ladeposition nicht', doubt: 'Koordinate möglicherweise ungenau', near: 'nicht gesichert', unconfirmed: 'nicht unabhängig bestätigt' };
+const POSL = { osm: 'nur in OpenStreetMap erfasst', confirmed: 'durch OpenStreetMap bestätigt', moved: 'korrigiert auf OSM-Ladeposition', address: 'Adresse bestätigt, genaue Ladeposition nicht', doubt: 'Koordinate möglicherweise ungenau', near: 'nicht gesichert', unconfirmed: 'nicht unabhängig bestätigt' };
 function xcheckHtml(c) {
   return `<ul class="xck">${crossCheck(c.st, c.points).map(([k, v, l]) => `<li class="${l}"><b>${XCK[l]} ${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>`;
 }
@@ -618,7 +647,7 @@ function stLine(c, res) {
   const st = o ? o.status : best ? best.status : STATUS.UNK;
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;
   return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(stTitle(c.st))}</span><span>${price} ${badge(st)}</span></div>
-    <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)} · ${Math.round(c.st.maxKw || 0)} kW · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
+    <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)}${c.st.supplement ? ` <span class="gapb">${c.st.src === 'osm' ? 'nur OSM' : 'nur OCM'}</span>` : ''} · ${c.unsure ? 'Leistung unbekannt' : c.st.maxKw ? Math.round(c.st.maxKw) + ' kW' : 'Leistung unbekannt'} · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
 }
 
 function renderAll(res) {
@@ -652,7 +681,7 @@ function renderMap(res, { noFit = false } = {}) {
     const cls = n ? 'pmrec' : o ? tierOf(price) + (o.status === STATUS.HINT ? ' hint' : '') : old ? 'old' : 'unk';
     const txt = n ? `${n} · ${o ? eur(price) : '?'}` : o ? eur(price) : old ? 'alt ' + eur(old.energy) : '';
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
-    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${sb}</div>` : `<div class="pmdot">${sb}</div>`, iconSize: null });
+    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${sb}</div>` : `<div class="pmdot${c.st.supplement ? ' sup' : ''}">${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: 360 });
     m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
@@ -672,7 +701,8 @@ function popupHtml(c, res, o, price, old) {
   return `<div class="pop"><b>${esc(stTitle(c.st))}</b><br>${esc(c.st.addr)}
   <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + esc(o.status) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
-  <br><b>Leistung:</b> ${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}
+  ${c.st.supplement ? `<br><span class="small gap">⚠ ${esc(gapText(c.st))}</span>` : ''}
+  <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}
   <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
   <br><b>Zahlung:</b> ${o ? useBadge(o) + esc(payShort(o, c.st)) : esc(c.offers[0]?.payText || 'unbekannt')}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
