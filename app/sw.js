@@ -1,5 +1,5 @@
 // Netzwerk zuerst, Cache nur als Offline-Rückfall für die App-Hülle (keine Preisdaten aus dem Cache als „aktuell“).
-const C = 'cc2-shell-v2.7'; // bei jeder Version erhöhen (2.6: Tarif/Zahlung, Öffnungszeiten)
+const C = 'cc2-shell-v2.7.1'; // bei jeder Version erhöhen (2.6: Tarif/Zahlung, Öffnungszeiten)
 const OPT = { cache: 'no-cache' }; // immer beim Server nachfragen (ETag), nie veraltete App-Dateien aus dem HTTP-Cache
 const SHELL = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/core.js', 'js/data.js', 'js/store.js', 'js/poi.js', 'js/sites.js', 'js/oh.js', 'js/tariff.js', 'js/journal.js', 'js/geo.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/leaflet.markercluster.js', 'vendor/MarkerCluster.css', 'data/tesla/sites.json', 'manifest.webmanifest', 'data/research/tariffs.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, OPT)))).then(() => self.skipWaiting())));

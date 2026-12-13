@@ -162,13 +162,15 @@ export async function loadTiles(keys, onProgress, dir = 't') {
     })().catch(e => { mem.delete(mk); poiStats.failed++; throw e; });
     mem.set(mk, p); return p;
   };
-  const list = [...new Set(keys)], out = new Map(); let failed = 0;
+  const list = [...new Set(keys)], out = new Map(); let miss = [];
   for (let i = 0; i < list.length; i += 6) {
-    await Promise.all(list.slice(i, i + 6).map(k => one(k).then(v => out.set(k, v)).catch(() => { failed++; })));
+    await Promise.all(list.slice(i, i + 6).map(k => one(k).then(v => out.set(k, v)).catch(() => { miss.push(k); })));
     done = Math.min(list.length, i + 6); onProgress?.(done, list.length);
   }
+  // 2.7.1: Einzelausfälle (Mobilfunk) einmal nach kurzer Pause erneut laden
+  if (miss.length) { await new Promise(r => setTimeout(r, 800)); const again = miss; miss = []; await Promise.all(again.map(k => one(k).then(v => out.set(k, v)).catch(() => { miss.push(k); }))); }
   if (cache && !meta.offline) pruneOld(cache, g);
-  return { tiles: out, failed, meta };
+  return { tiles: out, failed: miss.length, failedKeys: new Set(miss), meta };
 }
 let pruned = '';
 async function pruneOld(cache, g) {

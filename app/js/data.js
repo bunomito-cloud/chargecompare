@@ -271,7 +271,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const sources = [];
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
   // OSM-Ladestationen für den Standortabgleich (gleiche 0,25°-Kacheln); Ausfall = Abgleich nicht verfügbar, Stationen bleiben
-  const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.failed === 0, partial: r.failed > 0, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e }));
+  const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.tiles.size > 0, partial: r.failed > 0, failedKeys: r.failedKeys || new Set(), failed: r.failed, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e, failedKeys: new Set() }));
   const [de, nl, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
@@ -312,12 +312,12 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     sources.push({ name: SRC.kwi.name, ok: true, info: `${ts.sites.length} Supercharger mit Fahrertarif (${attached} zugeordnet), Stand ${new Date(ts.meta.generated).toLocaleString('de-DE')}${KWI_PAUSED ? ' · ' + KWI_PAUSED : ''}`, generated: ts.meta.generated, url: SRC.kwi.info });
   }
   const cs = await csP;
-  const os = attachOSM(all, cs.tiles, cs.ok);
+  const os = attachOSM(all, cs.tiles, cs.ok, cs.failedKeys);
   // 2.7: OSM-Ladestationen ohne Gegenstück in den Primärquellen als gekennzeichnete Ergänzung (nur bei vollständigem OSM-Abgleich)
-  const sup = cs.ok ? osmSupplements(all, cs.tiles, tiles) : [];
+  const sup = cs.ok ? osmSupplements(all, cs.tiles, tiles.filter(t => cs.tiles.has(t))) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
   all.push(...sup);
-  sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, ${sup.length} nur in OSM erfasst (ergänzt), Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}`, url: SRC.osmcs.info }
-    : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'Teile nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
+  sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, ${sup.length} nur in OSM erfasst (ergänzt), Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}${cs.failed ? ` · ${cs.failed} Teilgebiet${cs.failed === 1 ? '' : 'e'} nicht ladbar – dort Abgleich und Ergänzung ausgesetzt` : ''}`, url: SRC.osmcs.info }
+    : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
 }
 
