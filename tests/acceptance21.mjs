@@ -57,7 +57,7 @@ async function shot(name) {
 const teslaInfo = () => page.evaluate(() => window.CC.state().cands.filter(c => c.st.isTesla).map(c => ({ name: c.st.name || c.st.op, addr: c.st.addr, src: c.st.src, driver: c.offers.filter(o => o.kind === 'tesla').map(o => ({ e: o.energy, s: o.status, src: o.source })), foreign: c.offers.filter(o => o.kind === 'tesla-adhoc').map(o => o.energy), unknown: c.offers.some(o => o.kind === 'tesla-unknown'), best: c.offer ? { kind: c.offer.kind, e: c.offer.energy } : null })));
 const mapInfo = () => page.evaluate(() => {
   const q = s => document.querySelectorAll('#map ' + s).length;
-  return { cheap: q('.pm.cheap'), mid: q('.pm.mid'), dear: q('.pm.dear'), rec: q('.pm.pmrec'), old: q('.pm.old'), unkDots: q('.pmdot'), clusters: q('.pmc') };
+  return { cheap: q('.pm.cheap'), mid: q('.pm.mid'), dear: q('.pm.dear'), rec: q('.pm.pmrec'), old: q('.pm.old'), unkDots: q('.pm.unk.nop'), clusters: q('.pmc') };
 });
 
 // 1) Migration: Reserve 15 -> 20, Schlüssel bleibt

@@ -78,14 +78,14 @@
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <div id="map" aria-label="Karte"></div>
 <label class="chk automap"><input type="checkbox" id="autoMap" checked> Karte folgt: beim Verschieben und Zoomen Stationen im Ausschnitt nachladen</label>
-<details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pmdot"></span>unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
+<details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pm unk nop"><span class="bolt">⚡</span></span>Preis unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
 <ul>
   <li><span class="pm pmrec">1 · 0,39</span><span><b>Schwarz</b> (goldener Rand): besondere Empfehlung dieser Suche (günstigste, bequemste, strategische Option, Fremdanbieter ohne App, Ersatzlader) – Rang · Preis €/kWh; unabhängig vom Betreiber</span></li>
-  <li><span><span class="pm cheap">0,45<i class="tt">T</i></span> <span class="pmdot"><i class="tt">T</i></span></span><span>T = eindeutig identifizierter Tesla Supercharger (zusätzlich zur Preisfarbe, keine Bevorzugung; keine Kennzeichnung für Tesla Destination Charger)</span></li>
+  <li><span><span class="pm cheap">0,45<i class="tt">T</i></span> <span class="pm unk nop"><span class="bolt">⚡</span><i class="tt">T</i></span></span><span>T = eindeutig identifizierter Tesla Supercharger (zusätzlich zur Preisfarbe, keine Bevorzugung; keine Kennzeichnung für Tesla Destination Charger)</span></li>
   <li><span><span class="pm cheap">0,35</span> <span class="pm mid">0,49</span> <span class="pm dear">0,69</span></span><span>Preis €/kWh: <b>grün</b> günstig · <b>braun</b> mittel · <b>rot</b> teuer – relativ zu den aktuellen Preisen dieser Suche (Drittel) <span id="lgTiers"></span>; grau = Preis unbekannt</span></li>
   <li><span class="pm cheap hint">0,44</span><span>gestrichelt: Preis mit HINWEIS (Sekundärquelle/Obergrenze)</span></li>
-  <li><span class="pmdot"></span><span>kein aktueller Preis (UNBEKANNT)</span></li>
-  <li><span class="pmdot sup"></span><span>gestrichelt grau: nur in OpenStreetMap bzw. Open Charge Map erfasst, nicht im amtlichen Register (AFIR/NDW) gemeldet – Preis, Zahlung, Status unbekannt</span></li>
+  <li><span class="pm unk nop"><span class="bolt">⚡</span></span><span>graues Ladesymbol: Ladestation ohne aktuellen Preis (UNBEKANNT) – antippen für Details; der Betriebsstatus steht getrennt daneben (✓ ● ✕ ?)</span></li>
+  <li><span class="pm unk nop sup"><span class="bolt">⚡</span></span><span>gestrichelt grau: nur in OpenStreetMap bzw. Open Charge Map erfasst, nicht im amtlichen Register (AFIR/NDW) gemeldet – Preis, Zahlung, Status unbekannt</span></li>
   <li><span class="pm old">alt 0,49</span><span>veralteter Preis – nur mit Schalter, nie im Vergleich</span></li>
   <li><span><span class="pmc cheap"><b>5</b><br>ab 0,44</span> <span class="pmc unk"><b>3</b></span></span><span>mehrere Stationen; Rand = Stufe des günstigsten Preises, grau = ohne Preis</span></li>
   <li><span><span class="sb free">✓</span> <span class="sb part"></span> <span class="sb full">●</span></span><span>Belegung (Momentaufnahme, NL): frei · teilweise belegt · vollständig belegt</span></li>

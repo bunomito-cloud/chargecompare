@@ -41,7 +41,7 @@ await search('Sigmundstraße 104, 90431 Nürnberg', { current: 'dc', radius: 2 }
 const cov = await page.evaluate(() => { const s = window.CC.state();
   const shell = s.cands.filter(c => /shell/i.test(c.st.op) && Math.abs(c.st.lat - 49.4529) < 0.002 && Math.abs(c.st.lon - 11.0142) < 0.003);
   const allego = s.cands.filter(c => /allego/i.test(c.st.op) && /Sigmundstr\. 174/.test(c.st.addr));
-  return { shell: shell.map(c => ({ id: c.st.id, src: c.st.src, sup: c.st.supplement, unsure: c.unsure, marker: !!document.querySelector(`.leaflet-marker-icon .pmdot.sup`) })), allego: allego.map(c => ({ id: c.st.id, kw: c.st.maxKw, price: c.offer?.energy })), cov: (document.querySelector('#verdict').innerText.match(/Abdeckung:[^\n]*/) || [''])[0] }; });
+  return { shell: shell.map(c => ({ id: c.st.id, src: c.st.src, sup: c.st.supplement, unsure: c.unsure, marker: !!document.querySelector(`.leaflet-marker-icon .pm.unk.nop.sup`) })), allego: allego.map(c => ({ id: c.st.id, kw: c.st.maxKw, price: c.offer?.energy })), cov: (document.querySelector('#verdict').innerText.match(/Abdeckung:[^\n]*/) || [''])[0] }; });
 check('S1', cov.shell.length === 1, `Shell Recharge Sigmundstr. 104 als auswählbare Station (${JSON.stringify(cov.shell)}) – nur in OpenStreetMap erfasst, in AFIR und OCM nicht gemeldet`);
 check('S1', cov.allego.length === 1 && cov.allego[0].kw >= 50, `Allego/ATU Sigmundstr. 174 mit DC-Filter sichtbar (${JSON.stringify(cov.allego)})`);
 check('S1', /ausgeblendet/.test(cov.cov) && /nur ergänzend erfasst/.test(cov.cov) && /ohne aktuellen Preis/.test(cov.cov), `Abdeckung erklärt: ${cov.cov}`);
@@ -51,6 +51,24 @@ if (cov.shell[0]) {
   const pop = await page.evaluate(() => document.querySelector('.leaflet-popup-content')?.innerText || '');
   check('S1', /Nur in OpenStreetMap erfasst/.test(pop) && /Filter nicht bestätigt/.test(pop) && /UNBEKANNT/.test(pop), `Popup kennzeichnet Erfassungslücke, unbestätigten Filter und unbekannten Preis (${pop.replace(/\s+/g, ' ').slice(0, 200)})`);
 }
+// 2.7.3: Preis unbekannt = graues Ladesymbol; jeder Marker (Preis, unbekannt, ergänzt, Tesla) öffnet per Antippen die Details
+await page.evaluate(() => window.CC.map().setView([49.4529, 11.0142], 16)); await page.waitForTimeout(1500);
+const mk = await page.evaluate(() => { const s = window.CC.state(), out = { bolt: 0, qOnly: 0 };
+  for (const [id] of window.CC.markerInfo().map(m => [m.id])) { const c = s.cands.find(x => x.st.id === id); if (!c || c.offer) continue; }
+  document.querySelectorAll('#map .leaflet-marker-icon .pm.unk.nop').forEach(e => { if (e.querySelector('.bolt')) out.bolt++; });
+  return out; });
+check('S1', mk.bolt > 0, `Stationen ohne Preis mit grauem Ladesymbol ⚡ (${mk.bolt} sichtbar), Betriebsstatus separat`);
+const shellEl = page.locator('#map .leaflet-marker-icon .pm.unk.nop.sup').first();
+await page.evaluate(() => window.CC.map().closePopup()); await shellEl.click(); await page.waitForTimeout(800);
+const popShell = await page.evaluate(() => document.querySelector('.leaflet-popup-content')?.innerText || '');
+check('S1', /Shell Recharge/.test(popShell) && /Nur in OpenStreetMap erfasst/.test(popShell), `Shell-Marker antippbar, Details öffnen sich („${popShell.split('\n')[0]}“)`);
+const box = await shellEl.boundingBox();
+check('S1', box && box.width >= 24 && box.height >= 20, `Tippfläche des Markers ohne Preis ${box && Math.round(box.width)}×${box && Math.round(box.height)} px`);
+await page.keyboard.press('Escape');
+const allClick = await page.evaluate(async () => { const els = [...document.querySelectorAll('#map .leaflet-marker-icon')].filter(e => e.querySelector('.pm')).slice(0, 12); let ok = 0;
+  for (const e of els) { window.CC.map().closePopup(); e.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise(r => setTimeout(r, 250)); if (document.querySelector('.leaflet-popup-content')?.innerText.length > 20) ok++; }
+  return { n: els.length, ok }; });
+check('S1', allClick.n > 0 && allClick.ok === allClick.n, `Alle geprüften Stationsmarker öffnen Details (${allClick.ok}/${allClick.n})`);
 await page.screenshot({ path: `${OUT}27-${tag}-sigmundstr.png` });
 // 2.7.1: Einzelausfall einer OSM-Kachel im Suchgebiet (Mobilfunk) darf die Ergänzung nicht insgesamt abschalten
 await page.route(/data\/poi\/cs\/197_45\.json/, r => r.abort());

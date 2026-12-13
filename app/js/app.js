@@ -7,7 +7,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.7.2';
+export const VERSION = '2.7.3';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -32,7 +32,7 @@ tiles.on('loading', () => { app.tilesReady = false; }); tiles.on('load', () => {
 const layer = L.layerGroup().addTo(map);
 const cfLayer = L.layerGroup().addTo(map); // Infrastruktur der geöffneten Station, einzeln (2.4)
 // Cluster gegen Überlagerung; Cluster-Symbol zeigt Anzahl und günstigsten aktuellen Preis
-const cluster = L.markerClusterGroup({ maxClusterRadius: 38, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
+const cluster = L.markerClusterGroup({ removeOutsideVisibleBounds: false, /* 2.7.3: Marker beim Verschieben (z. B. autoPan eines Detailfensters) nicht entfernen – sonst schließt sich das Fenster */ maxClusterRadius: 38, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
   iconCreateFunction: cl => { const ps = cl.getAllChildMarkers().map(m => m.options.price).filter(v => v != null); const min = ps.length ? Math.min(...ps) : null;
     return L.divIcon({ className: '', html: `<div class="pmc ${min == null ? 'unk' : tierOf(min)}"><b>${cl.getChildCount()}</b>${min != null ? '<br>ab ' + eur(min) : ''}</div>`, iconSize: null }); } }).addTo(map);
 let tiers = [0, 0];
@@ -42,6 +42,8 @@ let userAct = 0;
 ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(ev => $('#map').addEventListener(ev, () => { userAct = Date.now(); }, { passive: true, capture: true }));
 map.on('popupopen', () => quiet(800, true)); // Mitführen der Karte beim Öffnen eines Popups ist keine neue Suche
 map.on('movestart', () => clearTimeout(vpTimer));
+// 2.7.3: Verschieben durch das Öffnen eines Detailfensters (autoPan) ist keine Nutzergeste – sonst lädt der Ausschnitt neu und schließt das Fenster
+map.on('autopanstart', () => { userAct = 0; clearTimeout(vpTimer); });
 map.on('moveend', () => {
   if (Date.now() < quietUntil) { if (quietOnce) { quietUntil = 0; quietOnce = false; } return; }
   if (Date.now() - userAct > 4000 || S.autoMap === false || !last || last.mode !== 'place') return;
@@ -708,7 +710,9 @@ function renderMap(res, { noFit = false } = {}) {
     const txt = n ? `${n} · ${o ? eur(price) : '?'}` : o ? eur(price) : old ? 'alt ' + eur(old.energy) : '';
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
     const tt = isSC(c.st) ? '<i class="tt" title="Tesla Supercharger">T</i>' : '';
-    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${tt}${sb}</div>` : `<div class="pmdot${c.st.supplement ? ' sup' : ''}">${tt}${sb}</div>`, iconSize: null });
+    // 2.7.3: einheitlicher Marker für alle Stationen; Preis unbekannt = graues Ladesymbol ⚡ (antippbar), Betriebsstatus bleibt eigenes Zeichen
+    const body = txt ? esc(txt) : '<span class="bolt" aria-label="Preis unbekannt">⚡</span>';
+    const icon = L.divIcon({ className: '', html: `<div class="pm ${txt ? cls : 'unk nop'}${!txt && c.st.supplement ? ' sup' : ''}${ak === 'down' ? ' isdown' : ''}" title="${txt ? '' : 'Preis unbekannt – antippen für Details'}">${body}${tt}${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: 360 });
     m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });

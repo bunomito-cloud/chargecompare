@@ -1,10 +1,10 @@
 {
- "when": "2026-12-13T14:00:57.757Z",
+ "when": "2026-12-13T15:29:44.608Z",
  "base": "http://127.0.0.1:8765/",
  "R": {
   "version-cache": [
    "OK Service Worker nur über HTTPS – Prüfung im Live-Lauf",
-   "OK Versionsanzeige „v2.7“",
+   "OK Versionsanzeige „v2.7.3“",
    "OK Einstellungen/Schlüssel/Recherche erhalten: {\"res\":25,\"comf\":12,\"key\":true,\"research\":1}"
   ],
   "zur-karte-legende": [
@@ -13,11 +13,11 @@
    "OK am Seitenende kein Bedienelement verdeckt []",
    "OK Karte nach Tippen oben im Bild (top 64 px)",
    "OK keine Neuberechnung (Läufe 1 → 1)",
-   "OK Ausschnitt/Zoom unverändert (49.54443,11.02839 z13)",
+   "OK Ausschnitt/Zoom unverändert (49.54431,11.02839 z13)",
    "OK Auswahl erhalten (true)",
    "OK Button wieder verborgen",
    "OK kompakte Legendenzeile (günstig/mittel/teuer/unbekannt/Tipp) ohne Aufklappen sichtbar",
-   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"sel\",\"pmc\",\"cheap\",\"mid\",\"pmdot\",\"sup\",\"hint\"]",
+   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"sel\",\"pmc\",\"cheap\",\"mid\",\"unk\",\"nop\",\"sup\",\"hint\"]",
    "OK Legende unterscheidet unbekannt / veraltet / Hinweis und nennt die Preisgrenzen"
   ],
   "ladepausen": [

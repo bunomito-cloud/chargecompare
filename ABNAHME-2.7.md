@@ -96,3 +96,10 @@ Tests: Unit 55/55; acceptance27 (neu: Prüfung mit gestörter Kachel) und accept
 
 Antippen des blauen Standortpunkts oder der Kartenschaltfläche ◎ zentriert die Karte einmalig auf den aktuellen Standort (ohne Standort: wird bestimmt; ohne vorheriges Ergebnis: Suche am Standort). Zoom und Filter bleiben; Stationen im neuen Ausschnitt werden über das bestehende Kartenausschnitt-Nachladen ergänzt (Schalter „Karte automatisch nachladen“ gilt weiterhin). Keine dauerhafte Zentrierung. Der Standortpunkt liegt in einer Ebene über den Stationsmarkern, damit er antippbar bleibt.
 Test (acceptance27 S5, iPhone-Emulation): Zentrierung aus 9,5 km Abstand (Rest 0 m), Zoom unverändert, Ausschnitt nachgeladen, DC-Filter erhalten; nach manuellem Verschieben kein Zurückspringen; Antippen des Punkts zentriert (Rest 13 m).
+
+## 2.7.3 – Marker ohne Preis, Anklickbarkeit (13.12.2026)
+
+- Stationen ohne bekannten Preis: graues Ladesymbol ⚡ in derselben Markerform wie Preismarker (Tippfläche ≥ 26×22 px) statt kleinem grauen Punkt; gilt einheitlich für alle Betreiber/Länder; ergänzt erfasste Stationen zusätzlich gestrichelt. Betriebsstatus bleibt eigenes Zeichen am Marker (✓ ● ✕ ?). Preisfarben, Tesla-„T“, Zoom und Filter unverändert; Legende angepasst.
+- **Fehler behoben:** Marker nahe dem Kartenrand öffneten beim Antippen kein Detailfenster bzw. schlossen es sofort. Ursache: Beim automatischen Verschieben der Karte für das Fenster entfernte die Gruppierung (MarkerCluster, `removeOutsideVisibleBounds`) den Marker kurz aus der Karte – dabei schließt Leaflet das zugehörige Fenster; zusätzlich wurde das Verschieben als Nutzergeste gewertet und konnte ein Nachladen auslösen. Korrektur: Marker bleiben beim Verschieben erhalten; automatisches Verschieben für ein Fenster löst kein Nachladen aus. Betrifft alle gruppierten Stationsmarker (alle außer Empfehlungen).
+- Standortzentrierung (blauer Punkt, Schaltfläche ◎) aus 2.7.2 unverändert.
+Test (gezielt): acceptance27 lokal und live (u. a. Shell-Marker antippbar, 8/8 geprüfte Marker öffnen Details, graues Ladesymbol, Tippfläche), acceptance21/22/23 lokal (Markerklassen, Legende, Karte); Unit 55/55.

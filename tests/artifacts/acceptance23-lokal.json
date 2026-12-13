@@ -1,17 +1,17 @@
 {
- "when": "2026-12-13T14:00:42.749Z",
+ "when": "2026-12-13T15:35:23.382Z",
  "base": "http://127.0.0.1:8765/",
  "R": {
   "gesten": [
    "OK Auswahl aus der Liste zentriert die Karte, löst aber kein Nachladen aus (Läufe 1 → 1)",
-   "OK echte Ziehgeste: Karte verschoben (49.544 → 49.520), Ausschnitt nach 1.7 s nachgeladen (3 Stationen)",
+   "OK echte Ziehgeste: Karte verschoben (49.544 → 49.520), Ausschnitt nach 1.9 s nachgeladen (3 Stationen)",
    "OK Tipp auf Marker (Popup) löst kein Nachladen aus"
   ],
   "Nbg-Bamberg": [
    "OK Startsuche Nürnberg: 153 Stationen, 107 mit Preis"
   ],
   "Nbg-Bamberg · Erlangen": [
-   "OK Ausschnitt nachgeladen in 1.3 s: 28 Stationen, 14 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Ausschnitt nachgeladen in 1.4 s: 28 Stationen, 14 mit Preis; Startpunkt bleibt Nürnberg · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.5999, 11.0001, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (28 Einträge, „Alle 28 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -21,25 +21,25 @@
    "OK Filter DC eingehalten (12 ergänzte mit unbekannter Leistung gekennzeichnet)"
   ],
   "Nbg-Bamberg · Forchheim": [
-   "OK Ausschnitt nachgeladen in 1.4 s: 15 Stationen, 11 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Ausschnitt nachgeladen in 1.1 s: 16 Stationen, 11 mit Preis; Startpunkt bleibt Nürnberg · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.7199, 11.0601, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (15 Einträge, „Alle 15 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (15 Marker, 0 Abweichungen)",
-   "OK unbekannte Preise ehrlich: 4 ohne Preis, nie 0",
+   "OK Liste synchron (16 Einträge, „Alle 16 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (16 Marker, 0 Abweichungen)",
+   "OK unbekannte Preise ehrlich: 5 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (1/1 mit Fahrertarif)",
    "OK Filter DC eingehalten (4 ergänzte mit unbekannter Leistung gekennzeichnet)"
   ],
   "Nbg-Bamberg · Bamberg": [
-   "OK Ausschnitt nachgeladen in 1.2 s: 25 Stationen, 16 mit Preis; Startpunkt bleibt Nürnberg · DE",
+   "OK Ausschnitt nachgeladen in 1.1 s: 24 Stationen, 15 mit Preis; Startpunkt bleibt Nürnberg · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.8901, 10.8899, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
-   "OK Liste synchron (25 Einträge, „Alle 25 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
-   "OK je Station ein Marker, Markerpreis = Rangpreis (25 Marker, 0 Abweichungen)",
+   "OK Liste synchron (24 Einträge, „Alle 24 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
+   "OK je Station ein Marker, Markerpreis = Rangpreis (24 Marker, 0 Abweichungen)",
    "OK unbekannte Preise ehrlich: 9 ohne Preis, nie 0",
    "OK Tesla: Rangpreis nur Fahrertarif (0/0 mit Fahrertarif)",
    "OK Filter DC eingehalten (7 ergänzte mit unbekannter Leistung gekennzeichnet)",
-   "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 25/25 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 113 km)"
+   "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 24/24 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 113 km)"
   ],
   "Nbg-Bamberg · Cache": [
    "OK Rückkehr nach Forchheim ohne neue Stations-/OCM-Abrufe in 0.5 s (Netz: {\"Kartenkacheln\":{\"n\":4,\"kb\":2}})"
@@ -51,7 +51,7 @@
    "OK AC-Filter im Ausschnitt: 41 AC-Stationen, Karte bleibt (49.89, 10.89)"
   ],
   "Nbg-Bamberg · großer Ausschnitt": [
-   "OK Zoom 9 (≈ 93 km Diagonale) in 2.3 s: 285 Stationen als 34 Kartensymbole (21 Sammelmarker)"
+   "OK Zoom 9 (≈ 93 km Diagonale) in 2.3 s: 286 Stationen als 34 Kartensymbole (21 Sammelmarker)"
   ],
   "Nbg-Bamberg · Grenze": [
    "OK Zoom 7: „Kartenausschnitt zu groß zum Nachladen (≈ 373 km Diagonale) …“ – keine Datenabrufe, vorhandene Marker bleiben gruppiert"
@@ -60,7 +60,7 @@
    "OK Automatik aus: Verschieben lädt nichts nach, Einstellung gespeichert"
   ],
   "Ffm-Wuerzburg": [
-   "OK Startsuche Frankfurt am Main: 213 Stationen, 135 mit Preis",
+   "OK Startsuche Frankfurt am Main: 214 Stationen, 135 mit Preis",
    "OK Entfernungen ab Startpunkt (Abweichung 0.000 km; 43/43 Stationen liegen näher an der Kartenmitte, werden aber ab Start gerechnet; kleinster Mehrweg 222 km)"
   ],
   "Ffm-Wuerzburg · Hanau": [
@@ -94,7 +94,7 @@
    "OK Filter DC eingehalten (3 ergänzte mit unbekannter Leistung gekennzeichnet)"
   ],
   "Ffm-Wuerzburg · Würzburg": [
-   "OK Ausschnitt nachgeladen in 1.6 s: 43 Stationen, 32 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
+   "OK Ausschnitt nachgeladen in 1.3 s: 43 Stationen, 32 mit Preis; Startpunkt bleibt Frankfurt am Main · DE",
    "OK Karte nicht zurückgesetzt (Mitte 49.79, 9.9299, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (43 Einträge, „Alle 43 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -107,7 +107,7 @@
    "OK Startsuche Innsbruck: 13 Stationen, 2 mit Preis"
   ],
   "Innsbruck-Bozen · Brenner": [
-   "OK Ausschnitt nachgeladen in 1.4 s: 3 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
+   "OK Ausschnitt nachgeladen in 1.1 s: 3 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
    "OK Karte nicht zurückgesetzt (Mitte 47.0002, 11.4999, Zoom 11)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (3 Einträge, „Alle 3 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -137,7 +137,7 @@
    "OK Filter DC eingehalten (0 ergänzte mit unbekannter Leistung gekennzeichnet)"
   ],
   "Innsbruck-Bozen · Bozen": [
-   "OK Ausschnitt nachgeladen in 1.2 s: 13 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
+   "OK Ausschnitt nachgeladen in 1.5 s: 13 Stationen, 1 mit Preis; Startpunkt bleibt Innsbruck · AT",
    "OK Karte nicht zurückgesetzt (Mitte 46.4999, 11.3499, Zoom 12)",
    "OK alle Ergebnisse liegen im sichtbaren Ausschnitt",
    "OK Liste synchron (13 Einträge, „Alle 13 Stationen (nach Gesamtkosten)“), Empfehlungen aus dem Ausschnitt",
@@ -164,7 +164,7 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Erlangen",
-   "ms": 1315,
+   "ms": 1445,
    "stationen": 28,
    "mitPreis": 14,
    "netz": {
@@ -189,8 +189,8 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Forchheim",
-   "ms": 1437,
-   "stationen": 15,
+   "ms": 1139,
+   "stationen": 16,
    "mitPreis": 11,
    "netz": {
     "Kartenkacheln": {
@@ -218,9 +218,9 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Bamberg",
-   "ms": 1160,
-   "stationen": 25,
-   "mitPreis": 16,
+   "ms": 1115,
+   "stationen": 24,
+   "mitPreis": 15,
    "netz": {
     "Kartenkacheln": {
      "n": 4,
@@ -243,7 +243,7 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "zurück Forchheim (Cache)",
-   "ms": 523,
+   "ms": 509,
    "netz": {
     "Kartenkacheln": {
      "n": 4,
@@ -254,8 +254,8 @@
   {
    "strecke": "Nbg-Bamberg",
    "schritt": "Zoom 9 Nürnberg–Bamberg gesamt",
-   "ms": 2324,
-   "stationen": 285,
+   "ms": 2286,
+   "stationen": 286,
    "netz": {
     "Kartenkacheln": {
      "n": 9,
@@ -263,7 +263,7 @@
     },
     "127.0.0.1:8765": {
      "n": 12,
-     "kb": 100
+     "kb": 99
     },
     "uekala.github.io": {
      "n": 7,
@@ -282,7 +282,7 @@
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Hanau",
-   "ms": 1495,
+   "ms": 1488,
    "stationen": 20,
    "mitPreis": 15,
    "netz": {
@@ -300,14 +300,14 @@
     },
     "127.0.0.1:8765": {
      "n": 3,
-     "kb": 104
+     "kb": 103
     }
    }
   },
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Aschaffenburg",
-   "ms": 1151,
+   "ms": 1178,
    "stationen": 19,
    "mitPreis": 11,
    "netz": {
@@ -336,7 +336,7 @@
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Spessart A3",
-   "ms": 1138,
+   "ms": 1145,
    "stationen": 8,
    "mitPreis": 5,
    "netz": {
@@ -365,7 +365,7 @@
   {
    "strecke": "Ffm-Wuerzburg",
    "schritt": "Würzburg",
-   "ms": 1570,
+   "ms": 1294,
    "stationen": 43,
    "mitPreis": 32,
    "netz": {
@@ -394,7 +394,7 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Brenner",
-   "ms": 1390,
+   "ms": 1145,
    "stationen": 3,
    "mitPreis": 1,
    "netz": {
@@ -415,7 +415,7 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Sterzing",
-   "ms": 923,
+   "ms": 879,
    "stationen": 5,
    "mitPreis": 0,
    "netz": {
@@ -432,7 +432,7 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Brixen",
-   "ms": 980,
+   "ms": 999,
    "stationen": 6,
    "mitPreis": 0,
    "netz": {
@@ -449,7 +449,7 @@
   {
    "strecke": "Innsbruck-Bozen",
    "schritt": "Bozen",
-   "ms": 1195,
+   "ms": 1497,
    "stationen": 13,
    "mitPreis": 1,
    "netz": {
