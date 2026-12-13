@@ -22,7 +22,8 @@ let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
 const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
-  cardOf: id => { const c = last?.cands.find(x => x.st.id === id); return c && c.offer && c.cost ? card({ c, label: 'Prüfansicht', why: '' }, 0, last) : ''; } }; // Prüfhilfe: Karte einer beliebigen Station
+  cardOf: id => { const c = last?.cands.find(x => x.st.id === id); return c && c.offer && c.cost ? card({ c, label: 'Prüfansicht', why: '' }, 0, last) : ''; },
+  isSC: st => isSC(st), term: id => { const c = last?.cands.find(x => x.st.id === id); return c ? termOf(c) : null; }, gps: () => gpsPos }; // Prüfhilfe: Karte einer beliebigen Station
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
