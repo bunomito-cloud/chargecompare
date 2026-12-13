@@ -224,3 +224,17 @@ export function spread(offers) {
   if (hi.energy - lo.energy < 0.005) return null;
   return { lo, hi, diff: hi.energy - lo.energy, text: `Belegte Tarife reichen von ${num(lo.energy)} (${kindLabel(lo)}) bis ${num(hi.energy)} (${kindLabel(hi)}) – Unterschied ${eurS(hi.energy - lo.energy)} €/kWh.` };
 }
+
+// ---------- Physisches Kartenterminal (2.7) ----------
+// Nur positiv belegte Terminals zählen (eigene Erfassung, Recherche mit Quelle, OSM bei gesicherter Zuordnung).
+// AFIR-Pflicht allein ist kein Nachweis; „unbekannt“ ist nicht „nicht vorhanden“.
+export function terminalInfo(o, st) {
+  if (!o) return { confirmed: false, cls: 'unknown', kinds: [], text: 'Zahlungsweg unbekannt' };
+  const pm = payMatrix(o, st), row = k => pm.rows.find(r => r.k === k);
+  const kinds = [['giroTerm', 'girocard'], ['ccTerm', 'Kreditkarte'], ['contactless', 'kontaktlos']].filter(([k]) => row(k)?.s === 'ja');
+  if (kinds.length) return { confirmed: true, cls: 'term', kinds: kinds.map(x => x[1]), src: row(kinds[0][0]).src, text: `Kartenterminal bestätigt: ${kinds.map(x => x[1]).join(', ')} (laut ${row(kinds[0][0]).src})` };
+  const browser = ['qr', 'onlineCc'].some(k => row(k)?.s === 'ja'), noTerm = ['giroTerm', 'ccTerm', 'contactless'].every(k => row(k)?.s === 'nein');
+  if (browser && noTerm) return { confirmed: false, cls: 'browser', kinds: [], text: 'nur Browser-/QR-Zahlung belegt – kein Kartenterminal' };
+  if (browser) return { confirmed: false, cls: 'browser', kinds: [], text: 'Browser-/QR-Zahlung belegt; Kartenterminal nicht belegt' };
+  return { confirmed: false, cls: 'unknown', kinds: [], text: o.payBasis === 'afir' ? 'Kartenterminal nicht belegt (AFIR-Pflicht ist kein Nachweis eines Terminals)' : 'Kartenterminal nicht belegt (unbekannt – nicht „nicht vorhanden“)' };
+}

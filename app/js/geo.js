@@ -1,0 +1,34 @@
+// 2.7: Standortbestimmung (Browser-Geolocation) – nur auf Anforderung bzw. bei aktivierter Startoption,
+// keine Hintergrundüberwachung, keine Speicherung der Position. Für externe Abfragen wird auf 4 Nachkommastellen
+// (≈ 10 m) gerundet.
+export const GPS_LABEL = 'Aktueller Standort';
+const round4 = v => Math.round(v * 1e4) / 1e4;
+
+export function geoAvailable() { return typeof navigator !== 'undefined' && !!navigator.geolocation; }
+
+export function errText(e) {
+  if (!geoAvailable()) return 'Standortbestimmung wird von diesem Browser nicht unterstützt – bitte Ort manuell eingeben.';
+  if (e?.code === 1) return 'Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. in iOS-Einstellungen › Datenschutz › Ortungsdienste › Safari bzw. für die Web-App erlauben.';
+  if (e?.code === 3) return 'Standort konnte nicht rechtzeitig bestimmt werden – bitte erneut versuchen oder Ort eingeben.';
+  return 'Standort nicht verfügbar – bitte Ort eingeben.';
+}
+
+const toPos = p => ({ lat: round4(p.coords.latitude), lon: round4(p.coords.longitude), acc: Math.round(p.coords.accuracy || 0), at: p.timestamp || Date.now() });
+
+export function locate({ timeout = 15000, maxAge = 60000 } = {}) {
+  return new Promise((res, rej) => {
+    if (!geoAvailable()) return rej({ code: 0 });
+    navigator.geolocation.getCurrentPosition(p => res(toPos(p)), rej, { enableHighAccuracy: true, timeout, maximumAge: maxAge });
+  });
+}
+
+// Mitführen nur bei geöffneter App (watchPosition endet beim Schließen/Pausieren); Rückgabe: Stopp-Funktion
+export function follow(onPos, onErr) {
+  if (!geoAvailable()) { onErr?.({ code: 0 }); return () => { }; }
+  const id = navigator.geolocation.watchPosition(p => onPos(toPos(p)), e => onErr?.(e), { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+  return () => navigator.geolocation.clearWatch(id);
+}
+
+export function asPlace(pos) {
+  return { lat: pos.lat, lon: pos.lon, short: `${GPS_LABEL} (±${pos.acc} m)`, name: GPS_LABEL, gps: true, acc: pos.acc };
+}

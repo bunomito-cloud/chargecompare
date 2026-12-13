@@ -3,7 +3,8 @@ import { geocode, route, roadDistances, detours, loadStations, offersFor } from 
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
-import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus } from './tariff.js';
+import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
+import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
 export const VERSION = '2.7';
@@ -61,6 +62,7 @@ function fillForm() {
   $('#current').value = c.current; $('#minKw').value = c.minKw; $('#soc').value = c.socPct ?? '';
   $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || '';
   $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s;
+  $('#fSc').checked = !!S.filt.sc; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
   const d = new Date(); d.setSeconds(0, 0);
   $('#when').value = localISO(d).slice(0, 16);
   summarize();
@@ -73,13 +75,15 @@ function summarize() {
   const cur = $('#current').value, mk = $('#minKw').value;
   $('#minKw').disabled = cur === 'ac';
   const req = [['#cfT', '🚻'], ['#cfF', '🍽'], ['#cfS', '🛒']].filter(([id]) => $(id).checked).map(([, y]) => y).join('');
-  $('#optSummary').textContent = `· ${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}${req ? ' · nur mit ' + req : ''}`;
+  const xf = [$('#fSc').checked && 'nur Supercharger', $('#fTerm').checked && 'nur Kartenterminal'].filter(Boolean).join(' · ');
+  $('#optSummary').textContent = `· ${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}${req ? ' · nur mit ' + req : ''}${xf ? ' · ' + xf : ''}`;
 }
 function readForm() {
   const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
   Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp') });
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
   S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked };
+  S.filt = { sc: $('#fSc').checked, term: $('#fTerm').checked }; S.gps = { onStart: $('#gpsStart').checked, follow: $('#gpsFollow').checked };
   saveSettings(S);
 }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -98,12 +102,18 @@ $('#addVia').onclick = () => addVia();
 document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventListener('change', summarize); i.addEventListener('input', summarize); });
 // Komfort-Filter/Umkreis: keine neue Stationssuche – nur Infrastruktur nachladen (falls nötig) und neu bewerten
 ['#cfRadius', '#cfT', '#cfF', '#cfS'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); cfMemo.clear(); if (last) { finish(last); } }));
+['#fSc', '#fTerm'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last) finish(last); }));
+['#gpsStart', '#gpsFollow'].forEach(id => $(id).addEventListener('change', () => { readForm(); setFollow(S.gps.follow); }));
 // Filterwechsel: Einstellungen sofort übernehmen und vorhandenes Ergebnis neu berechnen, damit Karte/Liste/Übersicht übereinstimmen
 ['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
 
 const say = (t, err = false) => { const s = $('#status'); s.textContent = t; s.classList.toggle('err', err); };
 
 async function place(q) {
+  if (q === GPS_LABEL || q.startsWith(GPS_LABEL + ' (')) { // kein Geocoding: Position bleibt auf dem Gerät
+    if (!gpsPos) { say('Standort wird bestimmt …'); gpsPos = await locate().catch(e => { throw new Error(errText(e)); }); showGps(gpsPos); }
+    return asPlace(gpsPos);
+  }
   const r = await geocode(q);
   if (!r.length) throw new Error(`„${q}“ nicht gefunden`);
   return r[0];
@@ -311,6 +321,9 @@ function finish(res, { fromComfort = false } = {}) {
   if (reqActive()) {
     res.cands = res.base.filter(c => { const p = cfPass(c, res); if (p === null) res.cfHidden++; return p === true; });
   } else res.cands = res.base;
+  // 2.7: Schnellfilter „nur Tesla Supercharger“ / „nur bestätigtes Kartenterminal“ (ohne neue Abfrage)
+  res.xHidden = 0;
+  if (S.filt.sc || S.filt.term) { const n0 = res.cands.length; res.cands = res.cands.filter(c => (!S.filt.sc || isSC(c.st)) && (!S.filt.term || termOf(c).confirmed)); res.xHidden = n0 - res.cands.length; }
   res.plan = null;
   if (res.trip && res.mode === 'route' && !res.trip.noStop) {
     res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice });
@@ -392,6 +405,13 @@ function renderVerdict(res) {
 // Älterer OSM-Datenbestand (vor 2.6) ohne Adressen, Websites, Prüfdaten und Zahlungs-Tags – transparent kennzeichnen
 const cfLegacy = () => !!cfMeta && !(cfMeta.schema >= 3);
 const CF_LEGACY = 'Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt.';
+// Eindeutig identifizierter Supercharger: Kilowatt-Index-Standort oder Tesla-Betreiber mit DC-Ladepunkten (Destination Charger sind AC)
+const isSC = st => !!st.isTesla && (!!st.kwi || st.src === 'kwi' || st.groups.some(g => g.cur === 'dc' && (g.kw || 0) >= 50));
+// Kartenterminal: über alle Angebote der Station (positiver Nachweis genügt bei einem Angebot)
+function termOf(c) {
+  const list = c.offers.length ? c.offers : [null];
+  return list.map(o => terminalInfo(o, c.st)).sort((a, b) => b.confirmed - a.confirmed || (b.cls === 'browser') - (a.cls === 'browser'))[0];
+}
 // 2.7: Abdeckung verständlich unterscheiden – ausgefiltert, Preis unbekannt, nur ergänzend erfasst, Filter unbestätigt
 function coverageSummary(res) {
   const b = res.base || res.cands, noPrice = b.filter(c => !c.offer).length, sup = b.filter(c => c.st.supplement).length, uns = b.filter(c => c.unsure).length;
@@ -400,6 +420,7 @@ function coverageSummary(res) {
   if (noPrice) parts.push(`${noPrice} ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar)`);
   if (sup) parts.push(`${sup} nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet)`);
   if (uns) parts.push(`${uns} mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt`);
+  if (res.xHidden) parts.push(`${res.xHidden} durch Schnellfilter ${[S.filt.sc && '„nur Tesla Supercharger“', S.filt.term && '„nur bestätigtes Kartenterminal“'].filter(Boolean).join(' und ')} ausgeblendet${S.filt.term ? ' (unbekannte Zahlungsform zählt nicht als „kein Terminal“, wird aber nicht als bestätigt gezeigt)' : ''}`);
   return parts.length ? ` <br><span class="small">Abdeckung: ${parts.join(' · ')}.</span>` : '';
 }
 function gapText(st) {
@@ -611,6 +632,7 @@ function card(r, i, res) {
     <div class="facts">
       <div><span>Tarif · Zeitfenster</span>${esc(kindLabel(o))} · ${esc(windowInfo(o, c.eta || res.when || new Date()).short)}</div>
       <div class="pay ${USE_CLS[o.use] || ''}"><span>Zahlung · Voraussetzungen</span>${useBadge(o)} ${esc(payShort(o, c.st))}</div>
+      <div><span>Kartenterminal</span>${esc(termOf(c).text)}</div>
       <div><span>Leistung · Ladepunkte</span>${esc(kw)} · ${esc(pointsInfo(c.st, c.points).text)}</div>
       ${c.st.siteName ? `<div><span>Standort (OpenStreetMap)</span>${esc(siteLine(c.st))}</div>` : ''}
       <div class="pos ${esc(c.st.pos?.level || 'unconfirmed')}"><span>Navigationsziel</span>${esc(c.st.pos?.text || 'Position laut Quelle, nicht unabhängig bestätigt')}</div>
@@ -684,7 +706,8 @@ function renderMap(res, { noFit = false } = {}) {
     const cls = n ? 'pmrec' : o ? tierOf(price) + (o.status === STATUS.HINT ? ' hint' : '') : old ? 'old' : 'unk';
     const txt = n ? `${n} · ${o ? eur(price) : '?'}` : o ? eur(price) : old ? 'alt ' + eur(old.energy) : '';
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
-    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${sb}</div>` : `<div class="pmdot${c.st.supplement ? ' sup' : ''}">${sb}</div>`, iconSize: null });
+    const tt = isSC(c.st) ? '<i class="tt" title="Tesla Supercharger">T</i>' : '';
+    const icon = L.divIcon({ className: '', html: txt ? `<div class="pm ${cls}${ak === 'down' ? ' isdown' : ''}">${esc(txt)}${tt}${sb}</div>` : `<div class="pmdot${c.st.supplement ? ' sup' : ''}">${tt}${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: 360 });
     m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
@@ -897,3 +920,32 @@ $('#jList').addEventListener('click', ev => { const b = ev.target.closest('[data
 $('#jObs').addEventListener('submit', ev => { ev.preventDefault(); try { addObservation({ place: $('#jObsPlace').value, note: $('#jObsNote').value }); $('#jObsNote').value = ''; renderJournal(); } catch (e) { say(e.message, true); } });
 $('#jClear').onclick = () => { if (confirm('Gesamtes Ladeprotokoll auf diesem Gerät löschen?')) { clearJournal(); renderJournal(); } };
 renderJournal();
+
+// ---------- Standort (2.7) ----------
+let gpsPos = null, stopFollow = null;
+const gpsLayer = L.layerGroup().addTo(map);
+function showGps(p) {
+  gpsLayer.clearLayers();
+  L.circle([p.lat, p.lon], { radius: Math.max(p.acc, 5), color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: 0.12, interactive: false }).addTo(gpsLayer);
+  L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1 }).bindTooltip(`Aktueller Standort (±${p.acc} m)`).addTo(gpsLayer);
+}
+async function gpsSearch() {
+  try {
+    say('Standort wird bestimmt …');
+    gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos);
+    setMode('place'); $('#place').value = GPS_LABEL; $('#search').requestSubmit();
+  } catch (e) { say(errText(e), true); }
+}
+$('#gpsBtn').onclick = gpsSearch;
+$('#gpsFrom').onclick = async () => {
+  try { say('Standort wird bestimmt …'); gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos); $('#from').value = GPS_LABEL; say(`Start: aktueller Standort (±${gpsPos.acc} m) – Ziel eingeben und berechnen.`); }
+  catch (e) { say(errText(e), true); }
+};
+// Mitführen: nur Punkt aktualisieren – Karte springt nicht, keine neue Suche, keine Speicherung
+function setFollow(on) {
+  if (stopFollow) { stopFollow(); stopFollow = null; }
+  if (on) stopFollow = follow(p => { gpsPos = p; showGps(p); }, e => { say(errText(e), true); $('#gpsFollow').checked = false; S.gps.follow = false; saveSettings(S); });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopFollow) { stopFollow(); stopFollow = null; } } else if (S.gps.follow) setFollow(true); });
+if (S.gps.follow) setFollow(true);
+if (S.gps.onStart) gpsSearch();

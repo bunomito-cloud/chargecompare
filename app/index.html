@@ -29,9 +29,11 @@
   </div>
   <div class="mode-place">
     <label>Ort oder PLZ<input id="place" name="place" placeholder="z. B. Bamberg oder 96047" enterkeyhint="search"></label>
+    <button type="button" id="gpsBtn" class="link">📍 Aktueller Standort</button>
   </div>
   <div class="mode-route" hidden>
     <label>Start<input id="from" placeholder="z. B. Nürnberg"></label>
+    <button type="button" id="gpsFrom" class="link">📍 Start = aktueller Standort</button>
     <div id="vias"></div>
     <button type="button" id="addVia" class="link">+ Zwischenziel</button>
     <label>Ziel<input id="to" placeholder="z. B. Venedig"></label>
@@ -60,6 +62,15 @@
       <label class="chk"><input type="checkbox" id="cfF"> 🍽 Gastronomie</label>
       <label class="chk"><input type="checkbox" id="cfS"> 🛒 Einkauf</label>
     </div>
+    <div class="cfreq" role="group" aria-label="Weitere Filter"><span class="small">Nur:</span>
+      <label class="chk"><input type="checkbox" id="fSc"> <i class="tt">T</i> Tesla Supercharger</label>
+      <label class="chk"><input type="checkbox" id="fTerm"> 💳 Physisches Kartenterminal bestätigt</label>
+    </div>
+    <div class="cfreq" role="group" aria-label="Standort"><span class="small">Standort:</span>
+      <label class="chk"><input type="checkbox" id="gpsStart"> beim App-Start bestimmen</label>
+      <label class="chk"><input type="checkbox" id="gpsFollow"> bei geöffneter App mitführen</label>
+      <span class="small">Die Position wird nicht gespeichert. Für Stationssuche und Straßenentfernungen gehen die auf ≈ 10 m gerundeten Koordinaten wie bei jeder Ortssuche an Open Charge Map und OSRM; keine Hintergrundortung.</span>
+    </div>
   </details>
   <button id="go" class="primary" type="submit">Empfehlung berechnen</button>
 </form>
@@ -69,8 +80,9 @@
 <label class="chk automap"><input type="checkbox" id="autoMap" checked> Karte folgt: beim Verschieben und Zoomen Stationen im Ausschnitt nachladen</label>
 <details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pmdot"></span>unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
 <ul>
-  <li><span class="pm pmrec">1 · 0,39</span><span>Empfehlung: Rang · Preis €/kWh</span></li>
-  <li><span><span class="pm cheap">0,35</span> <span class="pm mid">0,49</span> <span class="pm dear">0,69</span></span><span>Preis €/kWh, Farbe = Drittel der aktuellen Preise <span id="lgTiers"></span></span></li>
+  <li><span class="pm pmrec">1 · 0,39</span><span><b>Schwarz</b> (goldener Rand): besondere Empfehlung dieser Suche (günstigste, bequemste, strategische Option, Fremdanbieter ohne App, Ersatzlader) – Rang · Preis €/kWh; unabhängig vom Betreiber</span></li>
+  <li><span><span class="pm cheap">0,45<i class="tt">T</i></span> <span class="pmdot"><i class="tt">T</i></span></span><span>T = eindeutig identifizierter Tesla Supercharger (zusätzlich zur Preisfarbe, keine Bevorzugung; keine Kennzeichnung für Tesla Destination Charger)</span></li>
+  <li><span><span class="pm cheap">0,35</span> <span class="pm mid">0,49</span> <span class="pm dear">0,69</span></span><span>Preis €/kWh: <b>grün</b> günstig · <b>braun</b> mittel · <b>rot</b> teuer – relativ zu den aktuellen Preisen dieser Suche (Drittel) <span id="lgTiers"></span>; grau = Preis unbekannt</span></li>
   <li><span class="pm cheap hint">0,44</span><span>gestrichelt: Preis mit HINWEIS (Sekundärquelle/Obergrenze)</span></li>
   <li><span class="pmdot"></span><span>kein aktueller Preis (UNBEKANNT)</span></li>
   <li><span class="pmdot sup"></span><span>gestrichelt grau: nur in OpenStreetMap bzw. Open Charge Map erfasst, nicht im amtlichen Register (AFIR/NDW) gemeldet – Preis, Zahlung, Status unbekannt</span></li>
