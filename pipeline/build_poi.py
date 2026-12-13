@@ -142,6 +142,8 @@ def download(c, dst):
             return
         except Exception as e:
             print(f'  Download {c} Versuch {attempt + 1} fehlgeschlagen: {e}', file=sys.stderr)
+            # Rückfall: curl über IPv4 (Runner melden gelegentlich „Network is unreachable“ auf IPv6-Routen)
+            if subprocess.run(['curl', '-4', '-fsSL', '--retry', '2', '-A', UA, '-o', dst, url]).returncode == 0: return
             time.sleep(30 * (attempt + 1))
     raise RuntimeError(f'Download {c} fehlgeschlagen')
 

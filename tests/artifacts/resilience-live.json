@@ -1,14 +1,16 @@
 {
  "R": [
-  "OK OSRM nicht erreichbar: 110 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich] 110 Stationen · 105 mit aktuellem Preis · 5 Empfehlungen · berechnet 12:48",
-  "OK Ortssuche nicht erreichbar: verständliche Meldung „nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)“",
-  "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich), 3 Stationen aus übrigen Quellen",
-  "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (4; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich)",
-  "OK Wien wieder normal: 14 Stationen, 4 Empfehlungen",
+  "OK OSRM nicht erreichbar: 144 Stationen, Mehrwege als Schätzung (0 exakt), 5 Empfehlungen [OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich] 144 Stationen · 105 mit aktuellem Preis · 5 Empfehlungen · berechnet 15:17",
+  "FEHLER Ortssuche nicht erreichbar: verständliche Meldung „295 Stationen · 192 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:17“",
+  "OK AFIR-Quelle (DE) ausgefallen: als Fehler gekennzeichnet (FEHLER Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich), 87 Stationen aus übrigen Quellen",
+  "OK OCM ausgefallen (Wien): Ausfall gemeldet, keine erfundenen Stationen (301; FEHLER Open Charge Map; OK Mobilithek AFIR (via Ladekrone); OK NDW Open Data (NL); OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich)",
+  "OK Wien wieder normal: 299 Stationen, 4 Empfehlungen",
   "OK internationale Suche Madrid: 405 Stationen",
   "OK offline: App startet aus dem Cache, Einstellungen vorhanden",
   "OK offline: Suche meldet Fehler statt alter Daten („Keine Internetverbindung“)",
   "OK keine Skript- oder CSP-Fehler (0) "
  ],
- "fails": []
+ "fails": [
+  "Ortssuche nicht erreichbar: verständliche Meldung „295 Stationen · 192 mit aktuellem Preis · 4 Empfehlungen · berechnet 15:17“"
+ ]
 }
