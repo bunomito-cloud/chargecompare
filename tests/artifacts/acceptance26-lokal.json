@@ -24,7 +24,7 @@
    "OK Abschnitte „Direkt am Ladestandort“ und „In der Umgebung“",
    "OK Öffnungszustand als „laut veröffentlichten Öffnungszeiten, nicht live bestätigt“ gekennzeichnet",
    "OK Entfernungsart (Luftlinie/Fußweg) ausgewiesen",
-   "OK Adressen 0/24, Websites 0/24 (nur sofern im OSM-Datenstand vorhanden)"
+   "OK Adressen 15/24, Websites 8/24 (nur sofern im OSM-Datenstand vorhanden)"
   ],
   "S3": [
    "OK Fußweg-Anzeige: Fußwege werden berechnet … · 37 m Luftlinie · Fußweg ca. 50 m (geschätzt)",
@@ -41,7 +41,7 @@
    "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Ad-hoc gesetzlich)"
   ],
   "S5": [
-   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 09:52 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 10:34 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 10:22 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 10:45 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 09:55 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
+   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 11:10 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 11:52 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 11:40 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 12:03 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 11:13 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
   ],
   "S6": [
    "OK nach Neustart: OCM-Schlüssel erhalten, Profil erhalten (Google Pay true, PayPal false)"
@@ -85,7 +85,7 @@
     "onsite": false,
     "sameAddr": false,
     "oh": "Mo-Sa 07:00-20:00; PH,Su off",
-    "ad": "",
+    "ad": "Geisseestraße 42, 90439 Nürnberg",
     "web": "",
     "st": "geschlossen · öffnet morgen 07:00",
     "known": true,
@@ -99,15 +99,15 @@
     "onsite": false,
     "sameAddr": false,
     "oh": "Mo-Fr 06:30-18:30; Sa 07:00-14:00; Su 07:00-17:00",
-    "ad": "",
+    "ad": "Schweinauer Hauptstraße 112, 90441 Nürnberg",
     "web": "",
     "st": "geöffnet bis 17:00",
     "known": true,
     "open": true
    }
   ],
-  "withAddr": 0,
-  "withWeb": 0,
+  "withAddr": 15,
+  "withWeb": 8,
   "cfN": 24,
   "walk": "Fußwege werden berechnet …",
   "tesla_Innsbruck": 1
