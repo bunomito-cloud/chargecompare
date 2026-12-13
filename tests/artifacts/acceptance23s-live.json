@@ -1,19 +1,19 @@
 {
  "R": {
   "S1 echt NL": [
-   "OK Amsterdam: 101 Stationen, 94 mit Live-Belegung, Verteilung {\"down\":7,\"part\":42,\"free\":34,\"unk\":4,\"full\":14}",
-   "OK keine defekte Station empfohlen (free, part, free, free)",
+   "OK Amsterdam: 477 Stationen, 94 mit Live-Belegung, Verteilung {\"down\":7,\"free\":36,\"part\":40,\"full\":14,\"unk\":380}",
+   "OK keine defekte Station empfohlen (free, part, free, part)",
    "OK Empfehlungskarte zeigt Betriebsstatus und Belegung",
-   "OK Statusstand (NDW-Veröffentlichung) 2026-12-13T11:38:00+00:00",
+   "OK Statusstand (NDW-Veröffentlichung) 2026-12-13T14:06:00+00:00",
    "OK 7 gestörte Stationen standardmäßig ausgeblendet (Karte+Liste)",
-   "OK jeder Marker trägt ein Statussymbol (94 Marker, 7 einzeln sichtbar, Rest in Clustern)",
+   "OK jeder Marker trägt ein Statussymbol (470 Marker, 7 einzeln sichtbar, Rest in Clustern)",
    "OK Marker-Status = Listen-/Ergebnisstatus (0 Abweichungen)",
    "OK Popup: ChargePoint | 400 Vijfhuizerweg, 2141 CV Vijfhuizen | Preis: 0,60 €/kWh · Ad-hoc ohne Registrierung · BESTÄTIGT | Zeitfenster: Keine Zeitfenster ausgewiesen | Leistung: 300 kW DC · 4 Ladepunkte | Position: nicht unabhängig bestätigt | Zahlung: Ad-hoc gesetzlic",
    "OK Schalter „gestörte zeigen“: sichtbar, aber weiterhin nicht empfohlen",
-   "OK Kartenausschnitt Amsterdam-Süd: 6 Stationen, 5 live, {\"part\":5,\"down\":1}"
+   "OK Kartenausschnitt Amsterdam-Süd: 56 Stationen, 5 live, {\"part\":4,\"free\":1,\"down\":1,\"unk\":50}"
   ],
   "S2 echt DE": [
-   "OK Nürnberg: 110 Stationen, Verteilung {\"unk\":110} – keine erfundene Belegung",
+   "OK Nürnberg: 144 Stationen, Verteilung {\"unk\":144} – keine erfundene Belegung",
    "OK Hinweis „keine aktuellen Belegungsdaten“ im Ergebnis"
   ],
   "T1 defekt": [
@@ -21,21 +21,21 @@
    "OK gestörte Station ohne Schalter nicht auf der Karte"
   ],
   "T2 voll": [
-   "OK TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „Momentaufnahme vollständig belegt – Alternative: Shell Recharge (2,8 km entfernt, frei, ≈ 23,84 €). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 437 m · nächste geöffnete Einkehr/Einkauf: Etos 427 m. keine Mehrkosten – zugleich die günstigste Option.“"
+   "OK TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „Momentaufnahme vollständig belegt – Alternative: Shell Recharge (2,8 km entfernt, teilweise belegt, ≈ 23,84 €). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 437 m · nächste geöffnete Einkehr/Einkauf: Etos 427 m. keine Mehrkosten – zugleich die günstigste Option.“"
   ],
   "T3 teilweise defekt": [
-   "OK TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 13.12., 12:38)"
+   "OK TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 13.12., 15:06)"
   ],
   "T4 veraltet": [
-   "OK TECHNISCHER TESTFALL: Status 3 h alt → keine Belegung als live ({\"down\":7,\"unk\":94})"
+   "OK TECHNISCHER TESTFALL: Status 3 h alt → keine Belegung als live ({\"down\":7,\"unk\":470})"
   ],
   "T5 Quellenausfall": [
-   "OK TECHNISCHER TESTFALL: NDW nicht erreichbar → 16 Stationen (andere Quellen), keine als defekt markiert; Quellen: FEHLER NDW Open Data (NL); OK Mobilithek AFIR (via Ladekrone); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich",
+   "OK TECHNISCHER TESTFALL: NDW nicht erreichbar → 411 Stationen (andere Quellen), keine als defekt markiert; Quellen: FEHLER NDW Open Data (NL); OK Mobilithek AFIR (via Ladekrone); OK Open Charge Map; OK Kilowatt Index (Tesla-Preise); OK OpenStreetMap-Standortabgleich",
    "OK Hinweis im Ergebnis"
   ],
   "S4 Route": [
-   "OK Amsterdam→Maastricht: 3 Empfehlungen, Status part, part, free",
-   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 13:13) kann sich die Belegung deutlich ändern; keine Reservierung."
+   "OK Amsterdam→Maastricht: 3 Empfehlungen, Status part, part, part",
+   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 15:43) kann sich die Belegung deutlich ändern; keine Reservierung."
   ],
   "Konsole": [
    "OK keine JS-Fehler (0)"

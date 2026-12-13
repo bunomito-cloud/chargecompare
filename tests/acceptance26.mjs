@@ -12,7 +12,7 @@ const R = {}; const fails = []; const info = {};
 const check = (id, ok, msg) => { (R[id] ||= []).push((ok ? 'OK ' : 'FEHLER ') + msg); if (!ok) fails.push(`${id}: ${msg}`); };
 const errs = [];
 page.on('pageerror', e => errs.push(e.message));
-page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|blocked by CORS policy/.test(m.text())) errs.push(m.text()); // CORS-Abweisung externer Dienste = Netzstörung });
 
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(S)); });

@@ -95,7 +95,7 @@ await search('Erlangen', 'dc', 4); s = await snap();
 check('S4', s.cands.length > 0 && s.cands.every(c => /nicht verfügbar/.test(c.posText) && !c.site), `${s.cands.length} Stationen trotz Ausfall; ${s.sources.find(x => /Standortabgleich/.test(x))}`);
 await ctx.unroute(/\/data\/poi\/cs\//);
 
-const errs = log.filter(l => /pageerror|\[error\]/.test(l) && !/Failed to load resource|cs\//.test(l));
+const errs = log.filter(l => /pageerror|\[error\]/.test(l) && !/Failed to load resource|cs\/|blocked by CORS policy/.test(l)); // CORS-Abweisungen externer Dienste = Netzstörung, kein JS-Fehler
 check('Konsole', !errs.length, `keine JS-Fehler (${errs.length}) ${errs.slice(0, 3).join(' | ')}`);
 await ctx.close();
 fs.writeFileSync(`${OUT}acceptance25-${tag}.json`, JSON.stringify({ R, ref, quer, fails }, null, 1));

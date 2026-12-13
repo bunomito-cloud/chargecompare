@@ -1,7 +1,7 @@
 {
  "R": {
   "S0": [
-   "OK Version 2.6"
+   "OK Version ab 2.6"
   ],
   "S1": [
    "OK GETEC-Standort gefunden – Preis 0.32 €/kWh (Mobilithek AFIR (via Ladekrone)), Tarifart adhoc, Stufe gesetzlich, OSM-Zahlungsangaben null/null",
@@ -42,13 +42,13 @@
    "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Ad-hoc gesetzlich)"
   ],
   "S5": [
-   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 13:35 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 14:17 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 14:05 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 14:28 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 13:38 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
+   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 16:05 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 16:47 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 16:35 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 16:58 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 16:08 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
   ],
   "S6": [
    "OK nach Neustart: OCM-Schlüssel erhalten, Profil erhalten (Google Pay true, PayPal false)"
   ],
   "Konsole": [
-   "OK keine JS-Fehler (0) "
+   "FEHLER keine JS-Fehler (1) Access to fetch at 'https://nominatim.openstreetmap.org/search?q=F%C3%BCrth+Seeackerstra%C3%9Fe&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
   ]
  },
  "info": {
@@ -63,7 +63,7 @@
    "osmAuth": null,
    "n": 1
   },
-  "getecTdet": "Ad-hoc ohne Registrierung · Endkundenpreis laut Quelle; MwSt-Ausweis nicht gesondert gemeldet | Zeitfenster: Keine Zeitfenster ausgewiesen. Kein garantierter Festpreis – Preisänderungen durch den Betreiber sind jederzeit möglich. |  | Nutzbarkeit: Ad-hoc gesetzlich Ad-hoc mit Kredit-/Debitkarte gesetzlich vorgeschrieben – Form nicht gemeldet |  | ?\tgirocard am Kartenterminal\tnicht belegt | ?\tKredit-/Debitkarte am Kartenterminal\tnicht belegt | ?\tkontaktlos am Gerät (NFC)\tnicht belegt | ?\tQR-Code + Bezahlung im Browser\tnicht belegt | ?\tKreditkarte online (Browser/App)\tnicht belegt | ?\tApple Pay\tnicht belegt | ?\tGoogle Pay\tnicht belegt | ?\tPayPal\tnicht belegt | ?\tBetreiber-App ohne Registrierung\tnicht belegt | ?\tBetreiber-App mit Konto\tnicht belegt | ?\tLadekarte (RFID)\tnicht belegt |  | Ad-hoc-Zahlung mit einem gängigen Zahlungsmittel ist nach EU-Verordnung AFIR Art. 5 vorgeschrieben (in der Praxis Kredit-/Debitkarte Visa/Mastercard). Ob per Kartenleser am Gerät oder per QR-Code/Browser, meldet die Quelle nicht. |  | OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – Ergänzung mit der nächsten wöchentlichen Datenaufbereitung. |  | Zahlungswege werden nur je Ladepunkt/Tarif ausgewiesen, wenn eine Quelle sie belegt; allgemeine Betreiberangaben gelten nicht automatisch für jede Säule. |  | Konto/App/Karte: kein Konto, keine App, keine Registrierung | Gebühren: keine Start-, Zeit- oder Blockiergebühr gemeldet (nicht ausgeschlossen) | Kartenreservierung: Höhe einer möglichen Vorautorisierung auf der Karte nicht gemeldet",
+  "getecTdet": "Ad-hoc ohne Registrierung · Endkundenpreis laut Quelle; MwSt-Ausweis nicht gesondert gemeldet | Zeitfenster: Keine Zeitfenster ausgewiesen. Kein garantierter Festpreis – Preisänderungen durch den Betreiber sind jederzeit möglich. |  | Abrechnung bei Tarifwechsel: Wie ein laufender Ladevorgang bei Tarifwechsel abgerechnet wird (Startpreis oder anteilig), ist für diesen Tarif nicht veröffentlicht. · Nebenkosten: Nebenkosten laut Quelle vollständig gemeldet |  | Nutzbarkeit: Ad-hoc gesetzlich Ad-hoc mit Kredit-/Debitkarte gesetzlich vorgeschrieben – Form nicht gemeldet |  | ?\tgirocard am Kartenterminal\tnicht belegt | ?\tKredit-/Debitkarte am Kartenterminal\tnicht belegt | ?\tkontaktlos am Gerät (NFC)\tnicht belegt | ?\tQR-Code + Bezahlung im Browser\tnicht belegt | ?\tKreditkarte online (Browser/App)\tnicht belegt | ?\tApple Pay\tnicht belegt | ?\tGoogle Pay\tnicht belegt | ?\tPayPal\tnicht belegt | ?\tBetreiber-App ohne Registrierung\tnicht belegt | ?\tBetreiber-App mit Konto\tnicht belegt | ?\tLadekarte (RFID)\tnicht belegt |  | Ad-hoc-Zahlung mit einem gängigen Zahlungsmittel ist nach EU-Verordnung AFIR Art. 5 vorgeschrieben (in der Praxis Kredit-/Debitkarte Visa/Mastercard). Ob per Kartenleser am Gerät oder per QR-Code/Browser, meldet die Quelle nicht. |  | OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – Ergänzung mit der nächsten wöchentlichen Datenaufbereitung. |  | Zahlungswege werden nur je Ladepunkt/Tarif ausgewiesen, wenn eine Quelle sie belegt; allgemeine Betreiberangaben gelten nicht automatisch für jede Säule. |  | Konto/App/Karte: kein Konto, keine App, keine Registrierung | Gebühren: keine Start-, Zeit- oder Blockiergebühr gemeldet (nicht ausgeschlossen) | Kartenreservierung: Höhe einer möglichen Vorautorisierung auf der Karte nicht gemeldet",
   "bakeries": [
    {
     "key": "c49.43153,11.04452",
@@ -113,5 +113,7 @@
   "walk": "Fußwege werden berechnet …",
   "tesla_Innsbruck": 1
  },
- "fails": []
+ "fails": [
+  "Konsole: keine JS-Fehler (1) Access to fetch at 'https://nominatim.openstreetmap.org/search?q=F%C3%BCrth+Seeackerstra%C3%9Fe&format=jsonv2&limit=6&addressdetails=1&accept-language=de' from origin 'https://bunomito-cloud.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+ ]
 }

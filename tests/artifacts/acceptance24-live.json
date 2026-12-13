@@ -1,15 +1,15 @@
 {
  "R": {
   "I1 Fürth": [
-   "OK 116 Stationen, 5 Empfehlungen, Infrastruktur für alle Empfehlungen geladen",
+   "OK 155 Stationen, 5 Empfehlungen, Infrastruktur für alle Empfehlungen geladen",
    "OK Karte zeigt Infrastruktur-Zeile: „Infrastruktur ≤ 500 m (OpenStreetMap) 🚻☕🍽🛒☂“",
    "OK alle Einträge ≤ 500 m (max 497 m)",
-   "OK Symbole in der Stationsliste: 108",
-   "OK Quelle & Datenstand: ✓ Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 13.12.2026, 02:29:38 · Info✓ NDW Open Data (NL): 0 DC-Stationen, Stand 13.12.2026, 12:39:02 · Info✓ Open Charge Map: 22 Stationen (Live-Abfrage 12:41:23) · Info✓ Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 13.12.2026, 12:39:04 · Info✓ OpenStreetMap-Standortabgleich: 414 von 914 Stationen einer OSM-Ladestation zugeordnet, 169 mit belegtem Standortnamen, Stand 13.12.2026 · InfoRecherche-/Eigene Preise: 7 Einträge (siehe „Preise recherchieren“)✓ Infrastruktur (OpenStreetMap via Geofabrik, ODbL): DE Stand 11.12.2026, AT Stand 11.12.2026, IT Stand 11.12.2026, NL Stand 11.12.2026 · aufbereitet 13.12.2026 · wöchentlich aktualisiert · Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt. · außerhalb von DE/AT/IT/NL keine Daten",
+   "OK Symbole in der Stationsliste: 144",
+   "OK Quelle & Datenstand: ✓ Mobilithek AFIR (via Ladekrone): 1350 Stationen, Stand 13.12.2026, 02:29:38 · Info✓ NDW Open Data (NL): 0 DC-Stationen, Stand 13.12.2026, 15:06:59 · Info✓ Open Charge Map: 22 Stationen (Live-Abfrage 15:10:32) · Info✓ Kilowatt Index (Tesla-Preise): 5 Supercharger mit Fahrertarif (5 zugeordnet), Stand 12.12.2026, 14:11:12 · automatische Aktualisierung ausgesetzt (Nutzungsbedingungen des Anbieters) – Preise altern, bitte in Tesla-App/Fahrzeug prüfen · Info✓ OpenStreetMap-Standortabgleich: 414 von 919 Stationen einer OSM-Ladestation zugeordnet, 172 mit belegtem Standortnamen, 79 nur in OSM erfasst (ergänzt), Stand 13.12.2026 · InfoRecherche-/Eigene Preise: 7 Einträge (siehe „Preise recherchieren“)✓ Infrastruktur (OpenStreetMap via Geofabrik, ODbL): DE Stand 11.12.2026, AT Stand 11.12.2026, IT Stand 11.12.2026, NL Stand 11.12.2026 · aufbereitet 13.12.2026 (vor 1 Tagen) · wöchentlich aktualisiert · Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt. · außerhalb von DE/AT/IT/NL keine Daten",
    "OK Günstigste Option: Tesla, Inc. – 14 Einträge [c,s,d,t,r] · Öffnungszeiten bekannt 9, unbekannt 4 · c Rösner 123 m geschlossen · öffnet morgen 08:00 | s Autohof Tennenlohe 133 m durchgehend geöffnet | s Norma 139 m geschlossen · öffnet morgen 07:00 | s Schnäppchenmarkt 148 m Öffnungszeiten unbekannt",
    "OK Bequemste Option: ALDI SE & Co. KG Adelsdorf – 59 Einträge [s,g,c,r,d,t] · Öffnungszeiten bekannt 39, unbekannt 6 · s Aldi Süd 49 m geschlossen · öffnet morgen 08:00 | g (ohne Namen) 122 m  | s Edeka Dorok 139 m geschlossen · öffnet morgen 07:00 | c Der Kalchreuther Bäcker 154 m geschlossen · öffnet morgen 07:00",
    "OK Später günstiger: Tesla, Inc. – 11 Einträge [s,c,r] · Öffnungszeiten bekannt 9, unbekannt 2 · s TEDi 71 m geschlossen · öffnet morgen 09:00 | s dm 110 m geschlossen · öffnet morgen 08:00 | s Netto Marken-Discount 130 m geschlossen · öffnet morgen 07:00 | c Der Beck 135 m geschlossen · öffnet morgen 07:00",
-   "OK Popup:  ≤ 500 m: Öffnungszustand laut veröffentlichten Öffnungszeiten (OpenStreetMap) zur Ankunft ≈ So., 13.12., 12:46 Ortszeit – nicht live bestätigt | 🛒 TEDi Sonderpostenmarkt | 71 m Luftlinie · Fußweg ca. 90 m (geschätzt) · geschlossen · öffnet morgen 09:00 · lau"
+   "OK Popup:  ≤ 500 m: Öffnungszustand laut veröffentlichten Öffnungszeiten (OpenStreetMap) zur Ankunft ≈ So., 13.12., 15:15 Ortszeit – nicht live bestätigt | 🛒 TEDi Sonderpostenmarkt | 71 m Luftlinie · Fußweg ca. 90 m (geschätzt) · geschlossen · öffnet morgen 09:00 · lau"
   ],
   "I2 Umkreis": [
    "OK 100 m: Empfehlung 1 0 Einträge, max 98 m",
@@ -19,13 +19,13 @@
    "OK keine erneute Stationsabfrage beim Umstellen (0 Anfragen)"
   ],
   "I3 Filter": [
-   "OK nur mit Toilette: 74 von 116 Stationen, alle Empfehlungen erfüllen es (4)",
-   "OK Hinweis: Filter „nur mit Toilette“ (≤ 500 m): 42 von 116 Stationen ausgeblendet. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“. Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt.",
-   "OK nur mit Gastronomie: 111 von 116 Stationen, alle Empfehlungen erfüllen es (5)",
-   "OK Hinweis: Filter „nur mit Gastronomie“ (≤ 500 m): 5 von 116 Stationen ausgeblendet. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“. Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt.",
-   "OK nur mit Einkauf: 99 von 116 Stationen, alle Empfehlungen erfüllen es (5)",
-   "OK Hinweis: Filter „nur mit Einkauf“ (≤ 500 m): 17 von 116 Stationen ausgeblendet. Daten aus OpenStreetMap – fehlender Eintrag heißt nicht „nicht vorhanden“. Adressen, Websites, Prüfdaten und OSM-Zahlungsangaben sind im aktuellen Infrastruktur-Datenbestand noch nicht enthalten – sie werden mit der nächsten wöchentlichen Datenaufbereitung ergänzt.",
-   "OK Filter aus: wieder alle 116 Stationen",
+   "OK nur mit Toilette: 103 von 155 Stationen, alle Empfehlungen erfüllen es (4)",
+   "OK Hinweis: Filter „DC ≥ 50 kW“ ausgeblendet (davon 568 nur AC) ",
+   "OK nur mit Gastronomie: 150 von 155 Stationen, alle Empfehlungen erfüllen es (5)",
+   "OK Hinweis: Filter „DC ≥ 50 kW“ ausgeblendet (davon 568 nur AC) ",
+   "OK nur mit Einkauf: 132 von 155 Stationen, alle Empfehlungen erfüllen es (5)",
+   "OK Hinweis: Filter „DC ≥ 50 kW“ ausgeblendet (davon 568 nur AC) ",
+   "OK Filter aus: wieder alle 155 Stationen",
    "OK Umkreis gespeichert (500 m)"
   ],
   "I4 Komfort": [
@@ -49,7 +49,7 @@
    "OK Madrid (nicht aufbereitet): 3 Empfehlungen, Infrastruktur als „keine Daten für dieses Gebiet“ gekennzeichnet"
   ],
   "I8 Route": [
-   "OK Nürnberg→München, nur mit Toilette: 165 von 276 Stationen, 3 Empfehlungen, alle mit Toilette · Strategischer Ladestopp / Alternative zu Stopp 1 (±60 km) / Ersatzlader für Stopp 1"
+   "OK Nürnberg→München, nur mit Toilette: 231 von 380 Stationen, 3 Empfehlungen, alle mit Toilette · Strategischer Ladestopp / Alternative zu Stopp 1 (±60 km) / Ersatzlader für Stopp 1"
   ],
   "Konsole": [
    "OK keine JS-Fehler (0)"
