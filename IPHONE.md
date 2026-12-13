@@ -57,6 +57,15 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 - **Einstellen:** „Filter & Fahrzeug“ → „Umkreis Infrastruktur“ (100/250/500/1000 m) und „Nur Stationen mit: Toilette / Gastronomie / Einkauf“. Wird gespeichert.
 - Daten: OpenStreetMap (Deutschland, Österreich, Italien, Niederlande), wöchentlich aktualisiert, im Gerät zwischengespeichert. Außerhalb dieser Länder: „keine Daten für dieses Gebiet“.
 
+## Tarif, Zahlung und Infrastruktur (ab 2.6)
+
+- **Jede Empfehlung zeigt kompakt:** Preis · Tarifart · Zeitfenster („Keine Zeitfenster ausgewiesen“, wenn die Quelle keine nennt) · Zahlung und Voraussetzungen mit Stufe · Leistung/Ladezeit · Betrieb/Belegung · Infrastruktur.
+- **Stufen:** *Zahlung belegt* (Quelle nennt einen Zahlungsweg, der zu deinem Profil passt) · *Ad-hoc gesetzlich* (Kartenzahlung ohne Registrierung ist nach EU-Recht vorgeschrieben; ob am Terminal oder per QR-Code/Browser, meldet die Quelle nicht) · *Nutzbarkeit ungeklärt* (wird angezeigt, aber nicht als sicher empfohlen) · *nicht im Profil*.
+- **„Tarif, Zahlungswege & Voraussetzungen“ aufklappen:** Zeitfenster der nächsten 24 h und nächster Preiswechsel, MwSt-Ausweis, Tabelle der Zahlungswege (✓ belegt · ✕ ausgeschlossen · ? nicht belegt, jeweils mit Quelle), Konto/App, Gebühren, Kartenreservierung, Link zur Betreiber-/Zahlungsseite, falls bekannt.
+- **Zahlungsprofil:** Einstellungen → Zahlungsmittel; neu: Google Pay und PayPal (standardmäßig aus).
+- **Preis erfassen:** Zahlungsweg genau wählen (z. B. „Kreditkarte online“, „girocard am Terminal“) – „Karte (Form unklar)“, wenn du die Art nicht gesehen hast.
+- **Infrastruktur:** getrennt nach „Direkt am Ladestandort“ (≤ 75 m oder gleiche Adresse) und „In der Umgebung“, je Art die nächstgelegene und die nächstgelegene geöffnete Einrichtung. Öffnungszustand zur Ankunftszeit laut veröffentlichten Öffnungszeiten (inkl. Feiertage), nicht live bestätigt. Fußweg als Route, wenn erreichbar, sonst als „geschätzt“ gekennzeichnet.
+
 ## Version und Updates
 - Neben dem Titel steht die geladene Version (z. B. **v2.2**).
 - Die App sucht bei jedem Öffnen nach Updates. Ist ein Update bereit, steht neben dem Titel „Update bereit – tippen“. Ein Tipp lädt die neue Version. Einstellungen, Schlüssel und gespeicherte Preise bleiben erhalten.
@@ -73,10 +82,3 @@ Hinweis: iOS kann den Speicher von Web-Apps löschen, die lange (Wochen) nicht g
 
 ## Kurzer Geräte-Check nach der Installation
 Bamberg suchen → Karte mit Preisen, Empfehlungen sichtbar? „Apple Karten“ öffnet die Navigation? App schließen, neu öffnen → letzter Ort und Einstellungen noch da?
-
-## Standortname, Ladepunkte und Navigationsziel (ab 2.5)
-
-- Titel „Standort – Betreiber“ (z. B. „E-Center Schätz – GETEC mobility solutions“), wenn der Standort belegt ist (gleiche Adresse oder OSM-Ladestation des Betreibers auf der Fläche); sonst nur der Betreiber.
-- „Navigationsziel“ in jeder Empfehlung: bestätigt / korrigiert auf OSM-Ladeposition / Adresse bestätigt / möglicherweise ungenau / nicht unabhängig bestätigt. Apple Karten und Google Maps erhalten genau diese Koordinate.
-- „Datenabgleich der Quellen“ (aufklappbar): Standort, Betreiber, Position, Ladepunkte mit ✓ / ⚠ / ?. Nichts muss aktiviert oder gepflegt werden.
-

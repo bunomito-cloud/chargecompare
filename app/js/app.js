@@ -1,10 +1,11 @@
 import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
-import { CATS, WALK_FACTOR, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
+import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
+import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE } from './tariff.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.5';
+export const VERSION = '2.6';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -18,7 +19,8 @@ let S = loadSettings();
 let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0 };
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
+  cardOf: id => { const c = last?.cands.find(x => x.st.id === id); return c && c.offer && c.cost ? card({ c, label: 'Prüfansicht', why: '' }, 0, last) : ''; } }; // Prüfhilfe: Karte einer beliebigen Station
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -139,7 +141,7 @@ function candidate(st, c, detourKm, extra = {}) {
   const cur = o.groups.some(g => g.cur === 'dc') && S.car.current !== 'ac' ? 'dc' : 'ac';
   const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
   const cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
-  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, avail: stationStatus(st, cur), ...extra };
+  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), ...extra };
 }
 
 async function runPlace(p, when) {
@@ -287,9 +289,13 @@ function comfortRec(res) {
 }
 function cfShort(cf) {
   const p = [];
-  const wc = cf.has.t?.[0] || cf.wcIn[0]; if (wc) p.push(`Toilette ${wc.d} m${wc.kat === 't' ? '' : ' (im Betrieb)'}`);
-  const fo = [...(cf.has.c || []), ...(cf.has.r || []), ...(cf.has.s || [])].sort((a, b) => (b.state?.open === true) - (a.state?.open === true) || a.d - b.d)[0];
-  if (fo) p.push(`${fo.name || fo.art} ${fo.d} m${fo.state?.known ? (fo.state.open ? ' (geöffnet)' : ' (geschlossen)') : ' (Öffnungszeiten unbekannt)'}`);
+  const on = cf.onsite.filter(i => i.kat !== 'g' && i.kat !== 'd' && i.name).slice(0, 2);
+  if (on.length) p.push(`am Standort: ${on.map(i => `${i.name}${i.state?.known ? (i.state.open ? ' (geöffnet)' : ' (geschlossen)') : ' (Öffnungszeiten unbekannt)'}`).join(', ')}`);
+  const wc = [cf.has.t?.[0], cf.wcIn[0]].filter(Boolean).sort((a, b) => a.d - b.d)[0]; if (wc) p.push(`Toilette ${wc.d} m${wc.kat === 't' ? '' : ' (im Betrieb)'}`);
+  const fo = [...(cf.has.c || []), ...(cf.has.r || []), ...(cf.has.s || [])].sort((a, b) => a.d - b.d);
+  const open = fo.find(i => i.state?.known && i.state.open);
+  if (open && !on.includes(open)) p.push(`nächste geöffnete Einkehr/Einkauf: ${open.name || open.art} ${open.d} m`);
+  else if (!open && fo.length) p.push(fo.some(i => !i.state?.known) ? 'Öffnung der Einrichtungen teils unbekannt' : 'laut Öffnungszeiten nichts geöffnet');
   if (cf.covered) p.push('Ladeplatz überdacht');
   return p.join(' · ');
 }
@@ -410,11 +416,54 @@ function cfFact(c, res) {
   if (cf.nodata) return 'keine Daten für dieses Gebiet – unbekannt';
   return cfIcons(c, res) + ' ' + esc(cfShort(cf) || (cf.items.length ? cf.items.length + ' Einträge' : 'keine Einträge – kann unvollständig sein'));
 }
-function cfItem(i) {
+const walkMemo = new Map(); // Fußwege (Route) je Station|Einrichtung
+function walkText(c, i) {
+  if (i.d === 0) return 'auf der Fläche des Ladeplatzes';
+  const w = walkMemo.get(c.st.id + '|' + i.key);
+  const route = w?.m != null ? `Fußweg ${Math.round(w.m / 10) * 10} m (Route, OSM)` : `Fußweg ca. ${Math.round(i.d * WALK_FACTOR / 10) * 10} m (geschätzt)`;
+  return `${i.d} m Luftlinie · ${route}`;
+}
+// Fußwege auf Abruf (Aufklappen der Infrastruktur): eine Tabellenabfrage je Station beim FOSSGIS-Fußgängerrouting (OSM),
+// nur für die angezeigten Einrichtungen (am Standort + nächstgelegene/geöffnete je Kategorie). Ausfall -> Schätzung bleibt, gekennzeichnet.
+const FOOT = 'https://routing.openstreetmap.de/routed-foot';
+const walkBusy = new Map();
+function walkTargets(cf) {
+  const t = [...cf.onsite];
+  for (const b of Object.values(cf.best)) { if (b.near) t.push(b.near); if (b.open) t.push(b.open); }
+  return [...new Set(t)].filter(i => i.d > 0).slice(0, 12);
+}
+async function walkRoutes(c) {
+  const cf = cfOf(c, last); if (!cf || cf.nodata) return;
+  const todo = walkTargets(cf).filter(i => !walkMemo.has(c.st.id + '|' + i.key)); if (!todo.length) return;
+  if (walkBusy.has(c.st.id)) return walkBusy.get(c.st.id);
+  const p0 = c.st.nav || c.st, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+  const url = `${FOOT}/table/v1/driving/${[p0, ...todo].map(p => `${(+p.lon).toFixed(6)},${(+p.lat).toFixed(6)}`).join(';')}?sources=0&annotations=distance`;
+  const job = fetch(url, { signal: ctl.signal }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => {
+    const row = j.distances?.[0]; if (!row) throw new Error('keine Daten');
+    todo.forEach((i, k) => walkMemo.set(c.st.id + '|' + i.key, { m: row[k + 1] }));
+    app.walkLoads = (app.walkLoads || 0) + 1; walkErr.delete(c.st.id);
+  }).catch(e => { walkErr.set(c.st.id, String(e.message || e)); }).finally(() => { clearTimeout(tm); walkBusy.delete(c.st.id); });
+  walkBusy.set(c.st.id, job); return job;
+}
+const walkErr = new Map();
+document.addEventListener('toggle', async e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('cfd')) return;
+  const id = d.closest('[data-id]')?.dataset.id, c = last && (last.base || last.cands).find(x => x.st.id === id); if (!c) return;
+  const stEl = d.querySelector('.walkst'); if (stEl) stEl.textContent = 'Fußwege werden berechnet …';
+  await walkRoutes(c);
+  if (!d.isConnected) return;
+  const sum = d.querySelector('summary').outerHTML; d.innerHTML = sum + cfDetails(c, last);
+  const st2 = d.querySelector('.walkst'); if (st2) st2.textContent = walkErr.has(c.st.id) ? `Fußwegrouting nicht erreichbar (${walkErr.get(c.st.id)}) – Fußwege geschätzt (Luftlinie × ${WALK_FACTOR}).` : 'Fußwege: Route über Fußwege laut OpenStreetMap (FOSSGIS-Routing), ohne Gewähr für Zugänge und Öffnungszeiten von Durchgängen.';
+}, true);
+function cfItem(i, c) {
   const st = i.kat === 'g' || i.kat === 'd' ? '' : i.state.known ? `<span class="${i.state.open ? 'o' : 'x'}">${esc(i.state.text)}</span>` : `<span class="u">${esc(i.state.text)}</span>`;
+  const age = checkAge(i.x.cd);
+  const ohSrc = i.kat === 'g' || i.kat === 'd' ? '' : i.oh ? `<span class="small"> · laut OSM-Öffnungszeiten${age ? (age.old ? `, Angabe von ${esc(age.date)} – evtl. veraltet` : `, geprüft ${esc(age.date)}`) : ''}, nicht live bestätigt</span>` : '';
   const extra = i.kat === 't' || i.x.wc === 'yes' ? ` · ${esc(toiletText(i))}` : '';
-  const walk = i.d === 0 ? 'direkt am Ladeort' : `${i.d} m Luftlinie · ca. ${Math.round(i.d * WALK_FACTOR / 10) * 10} m Fußweg (geschätzt)`;
-  return `<li>${CATS[i.kat].sym} <b>${esc(i.name || 'ohne Namen')}</b> <span class="small">${esc(i.art)}</span><br><span class="small">${walk}</span>${st ? ' · ' + st : ''}${extra}</li>`;
+  const acc = i.x.a && i.kat !== 't' ? ` · ${esc({ customers: 'nur für Kunden', private: 'privat', permissive: 'geduldet' }[i.x.a] || i.x.a)}` : '';
+  const addr = i.x.ad ? `<br><span class="small">${esc(i.x.ad)}${i.sameAddr ? ' (gleiche Adresse wie die Ladestation)' : ''}</span>` : '';
+  const web = i.x.web ? ` · <a href="${safeUrl(i.x.web)}" target="_blank" rel="noopener">Website</a>` : '';
+  return `<li>${CATS[i.kat].sym} <b>${esc(i.name || 'ohne Namen')}</b> <span class="small">${esc(i.art)}</span>${web}${addr}<br><span class="small">${walkText(c, i)}</span>${st ? ' · ' + st : ''}${ohSrc}${extra}${acc}</li>`;
 }
 function cfDetails(c, res, { max = 40, compact = false } = {}) {
   const cf = cfOf(c, res);
@@ -422,10 +471,26 @@ function cfDetails(c, res, { max = 40, compact = false } = {}) {
   if (cf.nodata) return '<span class="small">Für dieses Gebiet liegen keine Infrastrukturdaten vor (aufbereitet: Deutschland, Österreich, Italien, Niederlande) – unbekannt.</span>';
   if (!cf.items.length) return `<span class="small">Keine Einträge in OpenStreetMap im Umkreis von ${S.comfortM} m – kann unvollständig sein.</span>`;
   const w = whenFor(c, res);
-  let items = cf.items;
-  if (compact) { const per = {}; items = items.filter(i => (per[i.kat] = (per[i.kat] || 0) + 1) <= 2); }
+  const head = `<span class="small">Öffnungszustand laut veröffentlichten Öffnungszeiten (OpenStreetMap) zur Ankunft ≈ ${w.toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Ortszeit – nicht live bestätigt${cf.covered ? ' · <b>Ladeplatz laut OSM überdacht</b>' : ''}</span>`;
+  if (compact) {
+    let items = cf.items; const per = {}; items = items.filter(i => i.onsite || (per[i.kat] = (per[i.kat] || 0) + 1) <= 1);
+    return `${head}<ul class="cfl">${items.slice(0, max).map(i => cfItem(i, c)).join('')}</ul>`;
+  }
+  const on = cf.onsite, shown = new Set(on);
+  const bestRows = [];
+  for (const k of ['t', 'c', 'r', 's', 'g', 'd']) {
+    const b = cf.best[k]; if (!b) continue;
+    if (!shown.has(b.near)) { bestRows.push(cfItem(b.near, c).replace('<li>', `<li><span class="small">nächstgelegen:</span> `)); shown.add(b.near); }
+    if (b.open && !shown.has(b.open)) { bestRows.push(cfItem(b.open, c).replace('<li>', `<li><span class="small">nächstgelegen geöffnet:</span> `)); shown.add(b.open); }
+    else if (k !== 'g' && k !== 'd' && !b.nearIsOpen && !b.open) bestRows.push(`<li class="small">${CATS[k].sym} ${CATS[k].name}: keine laut Öffnungszeiten geöffnete Einrichtung im Umkreis${cf.has[k].some(i => !i.state?.known) ? ' (Öffnungszeiten teils unbekannt)' : ''}</li>`);
+  }
+  const rest = cf.items.filter(i => !shown.has(i));
   const wcIn = cf.wcIn.length && !cf.has.t?.length ? '<li class="small">Keine öffentliche Toilette eingetragen; Toilette im Betrieb (siehe Einträge mit Toilettenhinweis).</li>' : '';
-  return `<span class="small">Öffnungszeiten zur Ankunft ≈ ${w.toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}${cf.covered ? ' · <b>Ladeplatz laut OSM überdacht</b>' : ''}</span><ul class="cfl">${items.slice(0, max).map(cfItem).join('')}${wcIn}</ul>${items.length > max ? `<span class="small">… und ${items.length - max} weitere</span>` : ''}`;
+  return `${head}
+    <h4 class="cfh">Direkt am Ladestandort (≤ ${ONSITE_M} m oder gleiche Adresse)</h4>${on.length ? `<ul class="cfl">${on.map(i => cfItem(i, c)).join('')}</ul>` : '<p class="small">Keine Einrichtung in OSM direkt am Ladestandort erfasst.</p>'}
+    <h4 class="cfh">In der Umgebung (≤ ${S.comfortM} m)</h4><ul class="cfl">${bestRows.join('')}${wcIn}</ul>
+    ${rest.length ? `<details class="cfmore"><summary class="small">Weitere ${rest.length} Einträge</summary><ul class="cfl">${rest.slice(0, max).map(i => cfItem(i, c)).join('')}</ul>${rest.length > max ? `<span class="small">… und ${rest.length - max} weitere</span>` : ''}</details>` : ''}
+    <span class="small walkst" data-walk="${esc(c.st.id)}"></span>`;
 }
 function statusSummary(res) {
   const n = k => res.cands.filter(c => avKind(c) === k).length, live = res.cands.filter(c => c.avail?.live).length, down = n('down');
@@ -441,15 +506,42 @@ function navLinks(c, res) {
   return `<a class="nav" href="${apple}" target="_blank" rel="noopener">Apple Karten</a><a class="nav" href="${google}" target="_blank" rel="noopener">Google Maps${res.mode === 'route' ? ' (Route über Lader)' : ''}</a>`;
 }
 
-function offerLine(o) {
+// ---------- Tarif, Zeitfenster, Zahlung (2.6) ----------
+const USE_CLS = { belegt: 'ok', gesetzlich: 'ok', unklar: 'warn', nein: 'bad' };
+const USE_TAG = { belegt: 'Zahlung belegt', gesetzlich: 'Ad-hoc gesetzlich', unklar: 'Nutzbarkeit ungeklärt', nein: 'nicht im Profil' };
+const useBadge = o => o.use ? `<span class="use ${USE_CLS[o.use]}">${USE_TAG[o.use]}</span>` : '';
+function payShort(o, st) {
+  if (o.use === 'nein') return 'Zahlungsweg passt nicht zu deinem Zahlungsprofil';
+  const pm = payMatrix(o, st), yes = pm.rows.filter(r => r.s === 'ja').map(r => r.label);
+  if (o.payBasis === 'afir') return `Ad-hoc ohne Registrierung, Kredit-/Debitkarte gesetzlich vorgeschrieben – Kartenterminal oder QR/Browser nicht gemeldet${yes.length ? ` · laut OSM: ${yes.slice(0, 3).join(', ')}` : ''}`;
+  if (o.use === 'unklar') return `${o.useText || 'Zahlungsweg ungeklärt'}${o.payText && o.payText !== 'Zahlungsweg unbekannt – vor Ort prüfen' ? ' · ' + o.payText : ''}`;
+  return o.payText || (yes.length ? yes.join(', ') : 'unbekannt');
+}
+const PMS = { ja: ['✓', 'ok'], nein: ['✕', 'bad'], '?': ['?', 'unk'] };
+function tariffDetails(o, c, k, res, when) {
+  const w = windowInfo(o, when), pm = payMatrix(o, c.st), rq = requirements(o, c.st), sp = spread(c.offers);
+  const chg = res.mode === 'route' && c.eta && k ? changeDuring(o, c.eta, k.minutes) : null;
+  return `<div class="tdet">
+    <p><b>${esc(kindLabel(o))}</b> · ${esc(w.vat)}<br><b>Zeitfenster:</b> ${esc(w.text)}${chg ? '<br><b>⚠ ' + esc(chg.text) + '</b>' : ''}</p>
+    ${sp ? `<p class="small">${esc(sp.text)} Durchschnittswerte werden nie als Ladepunktpreis verwendet.</p>` : ''}
+    <p><b>Nutzbarkeit:</b> ${useBadge(o)} ${esc(o.useText || '')}</p>
+    <table class="pm"><tbody>${pm.rows.filter(r => r.k !== 'tesla' || c.st.isTesla).map(r => `<tr class="${PMS[r.s][1]}"><td>${PMS[r.s][0]}</td><td>${esc(r.label)}</td><td class="small">${r.s === '?' ? 'nicht belegt' : esc(r.src)}</td></tr>`).join('')}</tbody></table>
+    ${pm.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
+    <p class="small">Zahlungswege werden nur je Ladepunkt/Tarif ausgewiesen, wenn eine Quelle sie belegt; allgemeine Betreiberangaben gelten nicht automatisch für jede Säule.</p>
+    <ul class="rq">${rq.map(([a, b, t]) => `<li><b>${esc(a)}:</b> ${t === 'url' ? `<a href="${safeUrl(b)}" target="_blank" rel="noopener">${esc(b.replace(/^https?:\/\//, '').slice(0, 60))}</a>` : esc(b)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+function offerLine(o, at) {
   const val = o.energy == null ? (o.freeText ? `„${esc(o.freeText)}“` : 'kein Preis') : `${eur(o.energy)}${o.energyHi ? '–' + eur(o.energyHi) : ''} €/kWh${o.currency && o.currency !== 'EUR' ? ` (${eur(o.energyOrig)} ${esc(o.currency)})` : ''}`;
   const fees = [o.idleNote ? esc(o.idleNote) : '', o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
   const kw = o.source === 'Kilowatt Index';
   const when = o.updated ? `${kw ? 'letzte Preisänderung' : 'Tarif gemeldet'} ${new Date(o.updated).toLocaleDateString('de-DE')}` : '';
   const fetched = o.fetched ? `${kw ? 'geprüft' : 'abgerufen'} ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
   const next = o.next ? ` · ab ${o.next.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}: ${o.next.energy == null ? 'kein Preis' : eur(o.next.energy) + ' €/kWh'}` : '';
-  return `<li>${badge(o.status)} <b>${esc(o.label)}</b>: ${val}${fees ? ' ' + fees : ''}${next}<br>
-    <span class="src">Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
+  const tw = windowInfo(o, at || new Date());
+  return `<li>${badge(o.status)} ${useBadge(o)} <b>${esc(o.label)}</b>${o.label !== kindLabel(o) ? ` <span class="small">(${esc(kindLabel(o))})</span>` : ''}: ${val}${fees ? ' ' + fees : ''}${next}<br>
+    <span class="src">Zeitfenster: ${esc(tw.short)} · ${esc(tw.vat)}<br>Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
     ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${safeUrl(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
 }
 
@@ -482,8 +574,8 @@ function card(r, i, res) {
     <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
     <p class="why">${esc(r.why)}</p>
     <div class="facts">
-      <div><span>Tarif</span>${esc(o.label)}</div>
-      <div><span>Zahlung</span>${esc(o.payText)}</div>
+      <div><span>Tarif · Zeitfenster</span>${esc(kindLabel(o))} · ${esc(windowInfo(o, c.eta || res.when || new Date()).short)}</div>
+      <div class="pay ${USE_CLS[o.use] || ''}"><span>Zahlung · Voraussetzungen</span>${useBadge(o)} ${esc(payShort(o, c.st))}</div>
       <div><span>Leistung · Ladepunkte</span>${esc(kw)} · ${esc(pointsInfo(c.st, c.points).text)}</div>
       ${c.st.siteName ? `<div><span>Standort (OpenStreetMap)</span>${esc(siteLine(c.st))}</div>` : ''}
       <div class="pos ${esc(c.st.pos?.level || 'unconfirmed')}"><span>Navigationsziel</span>${esc(c.st.pos?.text || 'Position laut Quelle, nicht unabhängig bestätigt')}</div>
@@ -497,9 +589,10 @@ function card(r, i, res) {
       ${soc}
       <div class="cf"><span>Infrastruktur ≤ ${S.comfortM} m (OpenStreetMap)</span>${cfFact(c, res)}</div>
     </div>
+    <details class="tdd"><summary class="small">Tarif, Zahlungswege &amp; Voraussetzungen</summary>${tariffDetails(o, c, k, res, c.eta || res.when || new Date())}</details>
     <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
     <details class="xck"><summary class="small">Datenabgleich der Quellen</summary>${xcheckHtml(c)}</details>
-    <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(offerLine).join('')}${histFor(c)}</ul></details>
+    <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(x => offerLine(x, c.eta || res.when)).join('')}${histFor(c)}</ul></details>
     <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button></div>
   </article>`;
 }
@@ -573,11 +666,11 @@ function popupHtml(c, res, o, price, old) {
   const a = c.avail || {};
   const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
   return `<div class="pop"><b>${esc(stTitle(c.st))}</b><br>${esc(c.st.addr)}
-  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(o.label) + ' · ' + esc(o.status) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
+  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + esc(o.status) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
   <br><b>Leistung:</b> ${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}
   <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
-  <br><b>Zahlung:</b> ${esc(o?.payText || c.offers[0]?.payText || 'unbekannt')}
+  <br><b>Zahlung:</b> ${o ? useBadge(o) + esc(payShort(o, c.st)) : esc(c.offers[0]?.payText || 'unbekannt')}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}
   <div class="cfpop"><b>Infrastruktur ≤ ${S.comfortM} m:</b> ${cfDetails(c, res, { max: 8, compact: true })}</div>
@@ -612,7 +705,7 @@ function openPrice(id) {
   priceSt = c.st;
   $('#pTitle').textContent = `Preis erfassen: ${stTitle(c.st)}`;
   $('#pSub').textContent = `${c.st.addr} · gespeichert mit lokaler Uhrzeit, 30 Tage als BESTÄTIGT gültig.`;
-  $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card';
+  $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card'; // Standard „Karte (Form unklar)“ – Terminal nur, wenn selbst gesehen
   $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR';
   $('#dlgPrice').showModal();
 }
@@ -668,7 +761,7 @@ function renderResearch() {
 $('#researchList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { removeResearch(b.dataset.del); renderResearch(); rerun(); } });
 
 // ---------- Einstellungen ----------
-const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
+const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['paypal', 'PayPal'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
 $('#btnSettings').onclick = () => {
   $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
