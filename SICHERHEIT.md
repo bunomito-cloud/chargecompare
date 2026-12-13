@@ -58,3 +58,26 @@ Schritte nach Freigabe (Variante A):
 Siehe `THIRD-PARTY-NOTICES.md`.
 - **Geklärt:** Leaflet, markercluster, OSM, NDW, Daten über Ladekrone/Mobilithek (offene Lizenzen), OCM (CC BY-SA 4.0 bzw. Lizenz des jeweiligen Datenanbieters), EZB-Kurse.
 - **Ungeklärt:** Kilowatt Index (Tesla-Fahrertarife).
+
+## 6. Sicherheits- und Datenschutzprüfung 2.7 (13.12.2026)
+
+Geprüft: alle 10 öffentlichen Branches und 94 Stände der Git-Historie, Dokumentation, Prüfprotokolle und Testartefakte, veröffentlichte Dateien (`app/`), Workflows.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Zugangsdaten (API-Schlüssel, Tokens, Passwörter, private Schlüssel, Zertifikate) in Historie, Branches, Artefakten | **keine gefunden**; Tests verwenden nur den Platzhalter `proxy-injected` |
+| E-Mail-Adressen/Kontodaten des Nutzers in Inhalten oder Commits | **keine**; Commits ausschließlich als `Claude <noreply@anthropic.com>` bzw. `github-actions[bot]` |
+| Commit-Nachrichten | enthalten einen Verweis auf die Claude-Sitzung (claude.ai-Link, nur mit Anmeldung des Kontoinhabers abrufbar) – kein Inhalt der Gespräche im Repository; Historie wird nicht umgeschrieben |
+| Persönliche Fahrzeugvorgaben als Standard | Fahrzeugname mit Erstzulassungsmonat aus den Programmstandards entfernt (jetzt „Standardprofil (änderbar)“); technische Standardwerte (57,5 kWh, 170/11 kW) bleiben als allgemeine Vorgabe. Gespeicherte persönliche Einstellungen bleiben bei Updates unverändert. Die historischen Vergleichspreise (Fürth 0,29, Ladeverbund AC 0,42 €/kWh) sind öffentliche Stationspreise, keine privaten Daten. |
+| Gesprächsinhalte/Anweisungen in Dokumenten | Abnahmeprotokolle beschreiben Anforderungen und Ergebnisse sachlich; keine Zugangsdaten, keine Kontaktdaten |
+| Lokale Nutzerdaten (Einstellungen, OCM-Schlüssel, Recherchen, letzte Suche, Ladeprotokoll) | nur `localStorage` des Geräts; keine Übertragung an GitHub oder Dritte. Export ohne API-Schlüssel; Ladeprotokoll im Export als „PERSÖNLICHE VERLAUFSDATEN“ gekennzeichnet und abwählbar; Einzel- und Gesamtlöschung möglich |
+| Standort (GPS) | nur auf Anforderung bzw. bei aktivierter Startoption; nicht gespeichert (auch nicht in der letzten Suche); für Stationssuche/Straßenentfernungen gehen auf ≈ 10 m gerundete Koordinaten an Open Charge Map und OSRM – wie bei jeder Ortssuche; keine Hintergrundortung |
+| Schreibrechte über den App-Link | keine: GitHub Pages liefert nur statische Dateien; die App hat keinen Schreibzugang zu GitHub. Private Daten anderer Nutzer sind nicht abrufbar (je Gerät/Browser getrennt). Hinweis: Alle Pages-Seiten des Kontos teilen sich den Ursprung `bunomito-cloud.github.io` und damit den Gerätespeicher – dort nur eigene, vertrauenswürdige Seiten veröffentlichen. |
+| GitHub-Berechtigungen | Repository öffentlich; Schreibrechte nur beim Eigentümer. `main` ist **nicht** branchgeschützt (siehe Empfehlung). Keine Workflows auf `pull_request` – Forks/fremde PRs lösen nichts aus. |
+| GitHub Actions | minimale Rechte je Workflow (`pages.yml`: contents read, pages/id-token write; `poi.yml`: contents read, actions write); alle Fremd-Actions per Commit-SHA fixiert; keine Secrets in Verwendung |
+| Abhängigkeiten | Browser: Leaflet + MarkerCluster lokal eingebunden (Lizenzen im Ordner `vendor/`); Pipeline: nur Python-Standardbibliothek + `osmium-tool`; Build: `esbuild` in fester Version |
+| Content-Security-Policy | `script-src 'self'`, kein Inline-Skript, `object-src 'none'`, Verbindungen nur zu den benannten Datenquellen |
+
+**Empfehlung (Handlung des Eigentümers, optional):** In den Repository-Einstellungen für `main` und `sicherung-*` eine Regel „Löschen und Force-Push verhindern“ anlegen (Settings › Rules › Rulesets). Das verhindert versehentliches Überschreiben der Historie, ohne die normale Veröffentlichung zu blockieren. Nicht automatisch gesetzt (Einstellungsänderung am Repository).
+
+**Kopierbarkeit:** Der ausgelieferte Browsercode ist minifiziert, aber wie jede Web-App vollständig einsehbar und kopierbar; das öffentliche Repository enthält zusätzlich den lesbaren Quelltext. Ein Kopierschutz besteht nicht und wird nicht behauptet.
