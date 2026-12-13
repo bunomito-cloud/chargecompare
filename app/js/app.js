@@ -2,12 +2,13 @@ import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, 
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
+import { loadCatalog, contractSaving } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
 
-export const VERSION = '2.7.3';
+export const VERSION = '2.8';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -19,6 +20,7 @@ const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATU
 
 let S = loadSettings();
 let shipped = [];
+let catalog = null; // 2.8: Tarifkatalog Ladekarten/Verträge
 let mode = 'place';
 let last = null; // letztes Ergebnis
 const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
@@ -65,7 +67,7 @@ function fillForm() {
   $('#current').value = c.current; $('#minKw').value = c.minKw; $('#soc').value = c.socPct ?? '';
   $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || '';
   $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s;
-  $('#fSc').checked = !!S.filt.sc; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
+  $('#fTarif').value = S.tariffMode || 'all'; $('#fSc').checked = !!S.filt.sc; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
   const d = new Date(); d.setSeconds(0, 0);
   $('#when').value = localISO(d).slice(0, 16);
   summarize();
@@ -78,7 +80,7 @@ function summarize() {
   const cur = $('#current').value, mk = $('#minKw').value;
   $('#minKw').disabled = cur === 'ac';
   const req = [['#cfT', '🚻'], ['#cfF', '🍽'], ['#cfS', '🛒']].filter(([id]) => $(id).checked).map(([, y]) => y).join('');
-  const xf = [$('#fSc').checked && 'nur Supercharger', $('#fTerm').checked && 'nur Kartenterminal'].filter(Boolean).join(' · ');
+  const xf = [$('#fSc').checked && 'nur Supercharger', $('#fTerm').checked && 'nur Kartenterminal', $('#fTarif').value === 'mine' && 'nur meine Ladekarten', $('#fTarif').value === 'adhoc' && 'nur Ad-hoc'].filter(Boolean).join(' · ');
   $('#optSummary').textContent = `· ${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}${$('#soc').value ? ' · ' + $('#soc').value + ' %' : ''}${req ? ' · nur mit ' + req : ''}${xf ? ' · ' + xf : ''}`;
 }
 function readForm() {
@@ -86,7 +88,7 @@ function readForm() {
   Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp') });
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
   S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked };
-  S.filt = { sc: $('#fSc').checked, term: $('#fTerm').checked }; S.gps = { onStart: $('#gpsStart').checked, follow: $('#gpsFollow').checked };
+  S.filt = { sc: $('#fSc').checked, term: $('#fTerm').checked }; S.tariffMode = $('#fTarif').value; S.gps = { onStart: $('#gpsStart').checked, follow: $('#gpsFollow').checked };
   saveSettings(S);
 }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -106,6 +108,8 @@ document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventL
 // Komfort-Filter/Umkreis: keine neue Stationssuche – nur Infrastruktur nachladen (falls nötig) und neu bewerten
 ['#cfRadius', '#cfT', '#cfF', '#cfS'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); cfMemo.clear(); if (last) { finish(last); } }));
 ['#fSc', '#fTerm'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last) finish(last); }));
+// Tarifmodus ändert die Bewertung je Station -> Ergebnis neu berechnen (gleiche Suche)
+$('#fTarif').addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); });
 ['#gpsStart', '#gpsFollow'].forEach(id => $(id).addEventListener('change', () => { readForm(); setFollow(S.gps.follow); }));
 // Filterwechsel: Einstellungen sofort übernehmen und vorhandenes Ergebnis neu berechnen, damit Karte/Liste/Übersicht übereinstimmen
 ['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
@@ -146,7 +150,8 @@ $('#search').addEventListener('submit', async e => {
 });
 
 function ctx(when) {
-  return { date: when, now: new Date(), filters: { current: S.car.current, minKw: S.car.current === 'ac' ? 0 : S.car.minKw, ccsOnly: true }, research: [...shipped.filter(s => !loadResearch().some(r => r.id === s.id)), ...loadResearch()], profile: S.profile, fxRates: S.fx };
+  return { date: when, now: new Date(), filters: { current: S.car.current, minKw: S.car.current === 'ac' ? 0 : S.car.minKw, ccsOnly: true }, research: [...shipped.filter(s => !loadResearch().some(r => r.id === s.id)), ...loadResearch()], profile: S.profile, fxRates: S.fx,
+    contracts: catalog ? { catalog, mine: S.contracts } : null, tariffMode: S.tariffMode };
 }
 
 // Zähler je Suche: durch Filter ausgeblendete Stationen (für die verständliche Unterscheidung „ausgefiltert“ vs. „Preis unbekannt“)
@@ -326,7 +331,8 @@ function finish(res, { fromComfort = false } = {}) {
   } else res.cands = res.base;
   // 2.7: Schnellfilter „nur Tesla Supercharger“ / „nur bestätigtes Kartenterminal“ (ohne neue Abfrage)
   res.xHidden = 0;
-  if (S.filt.sc || S.filt.term) { const n0 = res.cands.length; res.cands = res.cands.filter(c => (!S.filt.sc || isSC(c.st)) && (!S.filt.term || termOf(c).confirmed)); res.xHidden = n0 - res.cands.length; }
+  const mineOnly = S.tariffMode === 'mine';
+  if (S.filt.sc || S.filt.term || mineOnly) { const n0 = res.cands.length; res.cands = res.cands.filter(c => (!S.filt.sc || isSC(c.st)) && (!S.filt.term || termOf(c).confirmed) && (!mineOnly || c.offers.some(o => o.mine && o.kind === 'contract'))); res.xHidden = n0 - res.cands.length; }
   res.plan = null;
   if (res.trip && res.mode === 'route' && !res.trip.noStop) {
     res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice });
@@ -423,7 +429,7 @@ function coverageSummary(res) {
   if (noPrice) parts.push(`${noPrice} ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar)`);
   if (sup) parts.push(`${sup} nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet)`);
   if (uns) parts.push(`${uns} mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt`);
-  if (res.xHidden) parts.push(`${res.xHidden} durch Schnellfilter ${[S.filt.sc && '„nur Tesla Supercharger“', S.filt.term && '„nur bestätigtes Kartenterminal“'].filter(Boolean).join(' und ')} ausgeblendet${S.filt.term ? ' (unbekannte Zahlungsform zählt nicht als „kein Terminal“, wird aber nicht als bestätigt gezeigt)' : ''}`);
+  if (res.xHidden) parts.push(`${res.xHidden} durch Schnellfilter ${[S.filt.sc && '„nur Tesla Supercharger“', S.filt.term && '„nur bestätigtes Kartenterminal“', S.tariffMode === 'mine' && '„nur Stationen mit meinen Ladekarten“'].filter(Boolean).join(' und ')} ausgeblendet${S.filt.term ? ' (unbekannte Zahlungsform zählt nicht als „kein Terminal“, wird aber nicht als bestätigt gezeigt)' : ''}`);
   return parts.length ? ` <br><span class="small">Abdeckung: ${parts.join(' · ')}.</span>` : '';
 }
 function gapText(st) {
@@ -566,6 +572,12 @@ function payShort(o, st) {
 }
 const PMS = { ja: ['✓', 'ok'], nein: ['✕', 'bad'], '?': ['?', 'unk'] };
 // geplanter Akkustand nach dem Laden (für Gebührenhinweise); null, wenn kein Akkustand angegeben
+// 2.8: Vergleich persönlicher Tarif vs. bestes Angebot ohne Vertrag (gleiche Energiemenge)
+function savingLine(c, k) {
+  const sv = contractSaving(c.offers, k?.bought || S.car.energyKWh); if (!sv) return '';
+  const pa = sv.other.energyHi ?? sv.other.energy;
+  return `<div class="save"><span>Mit deinem Tarif</span>${esc(sv.contract.provider)} ${eur(sv.contract.energy)} €/kWh statt ${eur(pa)} €/kWh (${esc(kindLabel(sv.other))}) – bei ${eur(sv.kWh, 1)} kWh ${sv.diff >= 0 ? 'Ersparnis' : 'Mehrkosten'} ${eur(Math.abs(sv.diff))} €${sv.contract.monthly ? ` · Grundgebühr ${eur(sv.contract.monthly)} €/Monat nicht eingerechnet` : ''}</div>`;
+}
 function endPctOf(c, k, r = null) {
   if (r?.dep != null) return r.dep;
   if (!k || S.car.socPct == null || S.car.socPct === '' || !S.car.capacityKWh) return null;
@@ -633,7 +645,8 @@ function card(r, i, res) {
     <div class="price"><span class="big">${eur(o.energyHi ?? o.energy)} €/kWh</span>${badge(o.status)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
     <p class="why">${esc(r.why)}</p>
     <div class="facts">
-      <div><span>Tarif · Zeitfenster</span>${esc(kindLabel(o))} · ${esc(windowInfo(o, c.eta || res.when || new Date()).short)}</div>
+      <div><span>Tarif · Zeitfenster</span>${o.mine ? `<b>Dein Tarif: ${esc(o.provider)}</b> (${esc(o.plan)})` : esc(kindLabel(o))} · ${esc(windowInfo(o, c.eta || res.when || new Date()).short)}</div>
+      ${savingLine(c, k)}
       <div class="pay ${USE_CLS[o.use] || ''}"><span>Zahlung · Voraussetzungen</span>${useBadge(o)} ${esc(payShort(o, c.st))}</div>
       <div><span>Kartenterminal</span>${esc(termOf(c).text)}</div>
       <div><span>Leistung · Ladepunkte</span>${esc(kw)} · ${esc(pointsInfo(c.st, c.points).text)}</div>
@@ -831,6 +844,7 @@ const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Master
 $('#btnSettings').onclick = () => {
   $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
+  $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => `<label>${esc(p.name)}<select data-contract="${esc(p.id)}"><option value="">kein Vertrag</option>${p.plans.map(pl => `<option value="${esc(pl.id)}" ${S.contracts[p.id] === pl.id ? 'selected' : ''}>${esc(pl.name)}${pl.unknown || pl.unknownStation ? ' – Preis nicht je Station belegt' : ''}</option>`).join('')}</select>${p.note ? `<span class="small">${esc(p.note)}</span>` : ''}</label>`).join('') : '<p class="small">Tarifkatalog nicht ladbar.</p>';
   $('#sPay').innerHTML = PAYS.map(([k, l]) => `<label><input type="checkbox" data-pay="${k}" ${S.profile[k] ? 'checked' : ''}>${l}</label>`).join('');
   storageInfo().then(i => { $('#sStore').innerHTML = !i.writable ? '<b>Speichern nicht möglich</b> – vermutlich privater Safari-Modus. Schlüssel und Einstellungen gelten nur bis zum Schließen des Tabs.'
     : i.standalone ? `Gespeichert in dieser Home-Bildschirm-App${i.persisted ? ' (dauerhafter Speicher gewährt)' : ''}. Safari-Tabs haben einen eigenen, getrennten Speicher.`
@@ -845,6 +859,7 @@ $('#dlgSettings').addEventListener('close', () => {
   S.ocmKey = $('#sOcm').value.trim();
   S.fx = Object.fromEntries($('#sFx').value.split(/[;,\n]/).map(s => s.split('=').map(x => x.trim())).filter(([k, v]) => /^[A-Z]{3}$/i.test(k) && +v > 0).map(([k, v]) => [k.toUpperCase(), +v]));
   document.querySelectorAll('[data-pay]').forEach(i => { S.profile[i.dataset.pay] = i.checked; });
+  document.querySelectorAll('[data-contract]').forEach(i => { if (i.value) S.contracts[i.dataset.contract] = i.value; else delete S.contracts[i.dataset.contract]; });
   if (!saveSettings(S, { setKey: true })) say('Einstellungen konnten nicht dauerhaft gespeichert werden (privater Safari-Modus oder Speicher voll). Sie gelten nur bis zum Schließen.', true);
   else if (S.ocmKey) storageInfo().catch(() => { });
   rerun();
@@ -864,6 +879,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); 
   if (l?.mode === 'route') { setMode('route'); $('#from').value = l.from || ''; $('#to').value = l.to || ''; (l.vias || []).forEach(addVia); }
   else if (l?.place) $('#place').value = l.place;
   try { shipped = (await (await fetch('data/research/tariffs.json', { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
+  catalog = await loadCatalog();
   renderResearch();
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
   storageInfo().catch(() => { }); // dauerhaften Speicher anfragen (ohne Rückfrage an den Nutzer)

@@ -130,3 +130,4 @@ form.jact input{max-width:9em}
 .pm.nop .bolt{font-size:14px;line-height:1;filter:grayscale(1) brightness(2.2)}
 .pm.unk.sup{background:#9aa3a9;border:2px dashed #fff;outline:1px solid #5b6670}
 .leaflet-marker-icon .pm{cursor:pointer}
+.contracts label{display:block;margin:.25em 0}.contracts select{max-width:100%}.facts .save{color:var(--ok,#1e7a3c)}

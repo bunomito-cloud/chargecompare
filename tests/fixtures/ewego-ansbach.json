@@ -1,0 +1,53 @@
+{
+ "note": "Echter AFIR-Datensatz (Ladekrone-Kachel 197_42, Abruf 13.12.2026) – Referenzfall EWE Go Ansbach",
+ "generated": "2026-12-13T14:53:16+00:00",
+ "station": {
+  "id": "ewe:76ecd9fe-27ef-408b-a643-b1d1b25de334",
+  "s": "ewe",
+  "la": 49.30286,
+  "lo": 10.58369,
+  "g": [
+   {
+    "n": 2,
+    "c": "dc",
+    "kw": 150.0,
+    "k": [
+     "ccs"
+    ],
+    "r": [
+     0
+    ]
+   }
+  ],
+  "o": "EWE Go GmbH",
+  "a": "Nürnberger Straße 42a, 91522 Ansbach",
+  "r": [
+   {
+    "p": [
+     {
+      "t": "kwh",
+      "v": 0.85,
+      "w": {
+       "s": "2026-08-12T11:25:02+02:00",
+       "in": [
+        {
+         "d": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "u": "2026-08-27T14:59:03.005Z"
+   }
+  ],
+  "u": "2026-12-12T23:38:25.718Z"
+ }
+}

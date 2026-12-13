@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Tesla-Fahrertarife übernehmen (letzter veröffentlichter Stand)
@@ -73,6 +73,13 @@ jobs:
       - name: Open Charge Map zentral – Kacheln bereitstellen (ohne Gesamtdatei)
         if: vars.OCM_CENTRAL == 'on'
         run: if [ -f /tmp/ocm-prev/meta.json ]; then mkdir -p app/data/ocm && cp -r /tmp/ocm-prev/meta.json /tmp/ocm-prev/tiles app/data/ocm/; fi
+      - name: Vertragstarife gegen offizielle Tarifseiten prüfen (täglich/bei Änderung; stündlich letzter Stand)
+        run: |
+          if [ "${{ github.event.schedule }}" = "47 * * * *" ]; then
+            curl -sf https://bunomito-cloud.github.io/chargecompare/data/contracts/status.json -o app/data/contracts/status.json || echo '{"plans":{}}' > app/data/contracts/status.json
+          else
+            python pipeline/check_tariffs.py || echo '{"plans":{}}' > app/data/contracts/status.json
+          fi
       - name: Kompatibilität Programm ↔ Infrastruktur-Datenformat prüfen
         run: python pipeline/check_poi.py app/data/poi
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)

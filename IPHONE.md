@@ -76,6 +76,13 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 - **Ladeprotokoll** (freiwillig): bei einer Empfehlung „Prognose speichern“, nach dem Laden unter „Ladeprotokoll“ kWh und Betrag laut Abrechnung eintragen. Die App zeigt die Abweichung. Daten bleiben auf dem iPhone; Export unter Einstellungen › Sicherung (abwählbar).
 - **Tesla-Preise**: Der automatische Abruf ist ausgesetzt (Nutzungsbedingungen des Anbieters). Die zuletzt geladenen Preise bleiben sichtbar und werden mit zunehmendem Alter als HINWEIS bzw. VERALTET gekennzeichnet – vor dem Laden in der Tesla-App prüfen.
 
+## Meine Ladekarten & Tarife (ab 2.8)
+
+- Einstellungen › „Meine Ladekarten & Tarife“: je Anbieter den vorhandenen Vertrag wählen (keine Kartennummern nötig, nur auf dem iPhone gespeichert).
+- An Stationen aus dem eigenen Netz des Anbieters (z. B. EWE Go, EnBW, IONITY, Aral pulse) rechnet die App mit deinem Tarif, wenn er günstiger ist; die Karte zeigt „Dein Tarif“ und die Ersparnis gegenüber dem Ad-hoc-Preis.
+- Partner-/Roamingpreise (z. B. EWE-Go-Partnerstationen, MAINGAU, Shell Recharge, Plugsurfing) werden je Ladepunkt nicht veröffentlicht – dort steht „Preis an dieser Station nicht belegt“, bitte in der Anbieter-App prüfen.
+- Filter unter „Filter & Fahrzeug“ › Tarife: alle Tarife, nur Stationen mit meinen Ladekarten, nur Ad-hoc-Angebote.
+
 ## Version und Updates
 - Neben dem Titel steht die geladene Version (z. B. **v2.2**).
 - Die App sucht bei jedem Öffnen nach Updates. Ist ein Update bereit, steht neben dem Titel „Update bereit – tippen“. Ein Tipp lädt die neue Version. Einstellungen, Schlüssel und gespeicherte Preise bleiben erhalten.
