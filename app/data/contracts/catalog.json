@@ -1,0 +1,346 @@
+{
+ "v": 1,
+ "updated": "2026-12-13",
+ "note": "Vertragstarife aus veröffentlichten Tarifangaben der Anbieter. Zuordnung zu einer Station nur über den im AFIR-/NDW-Register gemeldeten Betreiber (eigenes Netz). Partner-/Roamingpreise sind nicht je Station veröffentlicht und werden nie einer Station als Preis zugeordnet. Preise inkl. MwSt.",
+ "providers": [
+  {
+   "id": "tesla",
+   "name": "Tesla",
+   "note": "Tesla-Fahrertarif wird automatisch über die Supercharger-Daten berücksichtigt (Zahlungsprofil „Tesla-Konto“).",
+   "plans": []
+  },
+  {
+   "id": "ewego",
+   "name": "EWE Go",
+   "web": "https://www.ewe-go.de/ladetarif",
+   "plans": [
+    {
+     "id": "card",
+     "name": "EWE Go Ladekarte/App (ohne Grundgebühr)",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^EWE Go\\b",
+       "cur": "any",
+       "energy": 0.52,
+       "label": "EWE Go Tarif – eigene Station"
+      },
+      {
+       "scope": "partner",
+       "energy": 0.62,
+       "label": "EWE Go Tarif – Partnerstationen",
+       "idle": {
+        "from": 240,
+        "v": 0.1,
+        "cap": 24
+       }
+      }
+     ],
+     "source": {
+      "title": "EWE Go Ladetarif",
+      "url": "https://www.ewe-go.de/ladetarif",
+      "checked": "2026-12-13",
+      "how": "Tarifseite laut Sekundärquellen (motor.com.de Stand 04.10.2026, electrive, ecomento); AC und DC gleich; Blockiergebühr nur an Partnerstationen"
+     },
+     "verify": {
+      "url": "https://www.ewe-go.de/ladetarif",
+      "expect": [
+       "0,52",
+       "0,62"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "enbw",
+   "name": "EnBW mobility+",
+   "web": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+   "plans": [
+    {
+     "id": "s",
+     "name": "Ladetarif S (ohne Grundgebühr)",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^EnBW( mobility\\+| Energie Baden-Württemberg AG)?$",
+       "cur": "any",
+       "energy": 0.56,
+       "label": "EnBW mobility+ Tarif S – EnBW-Station"
+      },
+      {
+       "scope": "partner",
+       "energyLo": 0.56,
+       "energyHi": 0.89,
+       "label": "EnBW mobility+ Tarif S – Fremdnetz (je Ladepunkt 0,56–0,89 €/kWh)"
+      }
+     ],
+     "source": {
+      "title": "EnBW mobility+ Ladetarife / Pressemitteilung Sommeraktion 2026",
+      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+      "checked": "2026-12-13",
+      "how": "regulärer Preis 0,56 €/kWh laut EnBW-Pressemitteilung (Aktion 0,51 €/kWh bis 30.09.2026 beendet)"
+     },
+     "verify": {
+      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+      "expect": [
+       "0,56"
+      ]
+     }
+    },
+    {
+     "id": "m",
+     "name": "Ladetarif M (mit Grundgebühr)",
+     "unknown": "Preis an EnBW-Stationen nicht eindeutig veröffentlicht gefunden",
+     "rules": []
+    },
+    {
+     "id": "l",
+     "name": "Ladetarif L (mit Grundgebühr)",
+     "unknown": "widersprüchliche Angaben (0,35 bzw. 0,39 €/kWh) – nicht zugeordnet",
+     "rules": []
+    }
+   ]
+  },
+  {
+   "id": "ionity",
+   "name": "IONITY",
+   "web": "https://ionity.eu/passport",
+   "plans": [
+    {
+     "id": "motion",
+     "name": "Passport Motion",
+     "monthly": 5.99,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^IONITY",
+       "cur": "dc",
+       "energy": 0.49,
+       "label": "IONITY Passport Motion – IONITY-Station"
+      }
+     ],
+     "source": {
+      "title": "IONITY Passport",
+      "url": "https://ionity.eu/passport",
+      "checked": "2026-12-13",
+      "how": "0,49 €/kWh + 5,99 €/Monat laut ecomento/electrive; Preisanpassung 07/2026 betraf v. a. Direktpreise – vor dem Laden in der App prüfen"
+     },
+     "verify": {
+      "url": "https://ionity.eu/passport",
+      "expect": [
+       "0,49",
+       "5,99"
+      ]
+     }
+    },
+    {
+     "id": "power",
+     "name": "Passport Power",
+     "monthly": 11.99,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^IONITY",
+       "cur": "dc",
+       "energy": 0.39,
+       "label": "IONITY Passport Power – IONITY-Station"
+      }
+     ],
+     "source": {
+      "title": "IONITY Passport",
+      "url": "https://ionity.eu/passport",
+      "checked": "2026-12-13",
+      "how": "0,39 €/kWh + 11,99 €/Monat laut insideevs/electrive"
+     },
+     "verify": {
+      "url": "https://ionity.eu/passport",
+      "expect": [
+       "0,39",
+       "11,99"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "aral",
+   "name": "Aral pulse",
+   "plans": [
+    {
+     "id": "klassik",
+     "name": "Klassik (App, ohne Grundgebühr)",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "ac",
+       "energy": 0.47,
+       "label": "Aral pulse Klassik – AC"
+      },
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "dc",
+       "maxKw": 50,
+       "energy": 0.52,
+       "label": "Aral pulse Klassik – DC bis 50 kW"
+      },
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.62,
+       "label": "Aral pulse Klassik – HPC über 50 kW"
+      }
+     ],
+     "source": {
+      "title": "Aral pulse senkt Ladepreise im Klassik-Tarif (ecomento, 01.07.2026)",
+      "url": "https://ecomento.de/2026/07/01/aral-pulse-senkt-ladepreise-im-klassik-tarif/",
+      "checked": "2026-12-13",
+      "how": "AC 0,47 / DC ≤ 50 kW 0,52 / HPC 0,62 €/kWh laut ecomento, elektroauto-news; Standzeitgebühren je Standort möglich (nicht gemeldet)"
+     },
+     "verify": null
+    },
+    {
+     "id": "extra",
+     "name": "Extra (2,99 €/Monat)",
+     "unknown": "widersprüchliche Angaben zu den kWh-Preisen – nicht zugeordnet",
+     "rules": []
+    }
+   ]
+  },
+  {
+   "id": "maingau",
+   "name": "MAINGAU Autostrom",
+   "plans": [
+    {
+     "id": "standard",
+     "name": "Autostrom (ohne Grundgebühr)",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "partner",
+       "energyLo": 0.52,
+       "energyHi": 0.82,
+       "label": "MAINGAU Autostrom – Preisstufe je Ladepunkt (0,52–0,82 €/kWh)",
+       "idle": {
+        "from": 180,
+        "v": 0.1,
+        "cap": 12
+       }
+      }
+     ],
+     "unknownStation": "Preisstufe hängt vom Betreiber des Ladepunkts ab und ist nur in der MAINGAU-App je Ladepunkt sichtbar",
+     "source": {
+      "title": "Maingau staffelt Autostrom-Preise neu (electrive, 29.06.2026)",
+      "url": "https://www.electrive.net/2026/06/29/maingau-energie-staffelt-autostrom-preise-fuer-ac-laden-neu/",
+      "checked": "2026-12-13",
+      "how": "Niedrigpreis AC 0,52 / DC 0,62, Hochpreis bis 0,82 €/kWh laut electrive/ecomento; Zuordnung je Betreiber nicht veröffentlicht"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ladeverbund",
+   "name": "Ladeverbund Plus",
+   "plans": [
+    {
+     "id": "standard",
+     "name": "Ladeverbund+ Ladekarte",
+     "unknown": "keine veröffentlichte Preisliste gefunden – Preise je Partner-Stadtwerk",
+     "rules": []
+    }
+   ]
+  },
+  {
+   "id": "shell",
+   "name": "Shell Recharge",
+   "plans": [
+    {
+     "id": "card",
+     "name": "Shell Recharge Ladekarte/App",
+     "unknownStation": "Roaming – Preis je Ladepunkt nur in der App",
+     "rules": [
+      {
+       "scope": "partner",
+       "label": "Shell Recharge – Preis je Ladepunkt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "electroverse",
+   "name": "Electroverse",
+   "plans": [
+    {
+     "id": "card",
+     "name": "Electroverse Ladekarte/App",
+     "unknownStation": "Roaming – Preis je Ladepunkt nur in der App (geschützt, keine automatisierte Übernahme)",
+     "rules": [
+      {
+       "scope": "partner",
+       "label": "Electroverse – Preis je Ladepunkt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plugsurfing",
+   "name": "Plugsurfing",
+   "plans": [
+    {
+     "id": "card",
+     "name": "Plugsurfing Ladekarte/App",
+     "unknownStation": "Roaming – Preis je Ladepunkt nur in der App",
+     "rules": [
+      {
+       "scope": "partner",
+       "label": "Plugsurfing – Preis je Ladepunkt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chargemap",
+   "name": "Chargemap",
+   "plans": [
+    {
+     "id": "card",
+     "name": "Chargemap Pass",
+     "unknownStation": "Roaming – Preis je Ladepunkt nur in der App",
+     "rules": [
+      {
+       "scope": "partner",
+       "label": "Chargemap – Preis je Ladepunkt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chargepoint",
+   "name": "ChargePoint",
+   "plans": [
+    {
+     "id": "card",
+     "name": "ChargePoint Ladekarte/App",
+     "unknownStation": "Preis je Ladepunkt vom Betreiber festgelegt, nur in der App",
+     "rules": [
+      {
+       "scope": "partner",
+       "label": "ChargePoint – Preis je Ladepunkt"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

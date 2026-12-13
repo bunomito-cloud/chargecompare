@@ -1,4 +1,5 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
+import { contractOffers } from './contracts.js';
 import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
@@ -403,7 +404,7 @@ function researchOffer(e, now, fxRates, date) {
 const hm = d => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Berlin' });
 
 // Alle Angebote einer Station + das für den Nutzer maßgebliche (best)
-export function offersFor(st, { date, now, filters, research, profile, fxRates }) {
+export function offersFor(st, { date, now, filters, research, profile, fxRates, contracts = null, tariffMode = 'all' }) {
   let groups = matchingGroups(st, filters), unsure = false;
   if (!groups.length) { const u = unsureGroups(st, filters); if (u.length) { groups = u; unsure = true; } }
   const all = machineOffers(st, groups, date, now);
@@ -414,6 +415,8 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates }
     if (p && p.energy != null) all.push({ kind: 'adhoc', label: 'Preisangabe Community (OCM)', energy: p.energy, currency: 'EUR', session: 0, minute: null, status: age <= 90 ? STATUS.HINT : STATUS.OLD, why: age <= 90 ? 'Community-Angabe, nicht amtlich' : `Community-Angabe, zuletzt bestätigt ${st.verified ? new Date(st.verified).toLocaleDateString('de-DE') : 'nie'}`, source: SRC.ocm.name, sourceUrl: st.ocmUrl, updated: st.verified, fetched: now.toISOString(), methods: null, payText: PAY.unknown, payStatus: STATUS.UNK, freeText: st.usageCost });
     else all.push({ kind: 'info', label: 'Preistext (OCM)', energy: null, status: p?.obsolete ? STATUS.OLD : STATUS.UNK, why: p?.obsolete ? 'Angabe in Kuna (vor 2023) – veraltet' : 'Nicht als €/kWh auswertbar', source: SRC.ocm.name, sourceUrl: st.ocmUrl, freeText: st.usageCost, payText: PAY.unknown, payStatus: STATUS.UNK });
   }
+  // 2.8: persönliche Vertragstarife (nur eigenes Netz des Anbieters belegt zuordenbar)
+  if (contracts?.catalog) all.push(...contractOffers(st, groups, contracts.catalog, contracts.mine, now));
   // Tesla: nur der Tesla-Fahrertarif zählt. Fremdfahrzeugpreise sind nie Ersatz oder Obergrenze.
   if (st.isTesla) {
     if (st.kwi) { for (const w of ['T', 'N']) { const o = kwiOffer(st.kwi, w, date, now, fxRates); if (o) all.push(o); } }
@@ -421,9 +424,9 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates }
     if (!all.some(o => o.kind === 'tesla' && o.energy != null)) all.push({ kind: 'tesla-unknown', label: 'Tesla-Fahrertarif', energy: null, status: STATUS.UNK, why: 'Für diesen Supercharger liegt kein belegter Fahrertarif vor. Der Preis für Fremdfahrzeuge wird bewusst nicht verwendet.', source: '–', payText: PAY.tesla, payStatus: STATUS.OK, methods: ['tesla'] });
   }
   for (const o of all) { const u = usability(o, st, profile); o.use = u.level; o.useText = u.text; o.payOk = u.level === 'nein' ? false : u.level === 'unklar' ? null : true; }
-  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && o.kind !== 'average' && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
+  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && o.kind !== 'average' && !(tariffMode === 'adhoc' && o.mine) && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
-  const prio = o => (o.source === 'Eigene Erfassung' ? 0 : o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name) ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
+  const prio = o => (o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name)) || o.mine ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
   pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
   const best = pool[0] || null;
   const kw = Math.max(0, ...groups.map(g => g.kw || 0));

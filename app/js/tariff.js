@@ -107,14 +107,16 @@ export function feeRisks(o, { endPct = null } = {}) {
       out.push({ level: 'warn', text: `Geplantes Ladeende ≈ ${Math.round(endPct)} %: Ab ${TESLA_SOC_DEFAULT} % (Schwelle standortabhängig) kann an einem ausgelasteten Supercharger eine Überlastungsgebühr je Minute anfallen – nach Erreichen der Schwelle bleiben 5 Minuten Karenz.${amt}` });
     out.push({ level: 'info', text: `Nach Ladeende: An einem ausgelasteten Supercharger fällt nach 5 Minuten Karenz eine Gebühr je Minute an, solange das Fahrzeug angeschlossen bleibt.${amt} Bedingtes Risiko – nicht in den Gesamtkosten; maßgeblich ist die Anzeige in Tesla-App bzw. Fahrzeug vor dem Ladestart.`, url: TESLA_FEES });
   }
-  if (o.idle) out.push({ level: 'info', text: `Blockiergebühr laut Quelle ${eurS(o.idle.v)} €/min${o.idle.from ? ` ab ${o.idle.from} min` : ''} – fällt nur bei Überschreitung bzw. Standzeit nach dem Laden an; nicht in den Gesamtkosten.` });
+  if (o.idle) out.push({ level: 'info', text: `Blockiergebühr laut Quelle ${eurS(o.idle.v)} €/min${o.idle.from ? ` ab ${o.idle.from} min` : ''}${o.idle.cap != null ? `, höchstens ${eurS(o.idle.cap)} €` : ''} – fällt nur bei Überschreitung bzw. Standzeit nach dem Laden an; nicht in den Gesamtkosten.` });
   if (o.minute?.from) out.push({ level: 'info', text: `Zeitpreis ${eurS(o.minute.v)} €/min erst ab ${o.minute.from} min${o.minute.cap != null ? `, höchstens ${eurS(o.minute.cap)} €` : ''} – in den Gesamtkosten nur, soweit die geschätzte Ladedauer darüber liegt.` });
   return out;
 }
 // Sind die Nebenkosten (Start/Zeit) von der Quelle gemeldet oder unbekannt? Unbekannt ≠ 0.
 const FEE_REPORTED = new Set(['Mobilithek AFIR (via Ladekrone)', 'NDW Open Data (NL)', 'Kilowatt Index', 'Eigene Erfassung']);
+// Vertragstarife aus dem Katalog: Nebenkosten laut veröffentlichtem Tarif (o.mine)
 export function feeStatus(o) {
   if (FEE_REPORTED.has(o.source)) return { known: true, text: 'Nebenkosten laut Quelle vollständig gemeldet' };
+  if (o.mine) return { known: true, text: 'Nebenkosten laut veröffentlichtem Vertragstarif' + (o.monthly ? ` (Grundgebühr ${eurS(o.monthly)} €/Monat nicht je Ladevorgang)` : '') };
   if (o.session || o.minute) return { known: true, text: 'Nebenkosten laut Quelle' };
   return { known: false, text: 'Start-/Zeitgebühren von der Quelle nicht gemeldet – in den Gesamtkosten nicht enthalten (nicht 0)' };
 }
@@ -187,6 +189,8 @@ export function payFits(o, st, profile, pm = payMatrix(o, st)) {
 export const LEVEL = { belegt: 'Zahlungsweg belegt und passend', gesetzlich: 'Ad-hoc mit Kredit-/Debitkarte gesetzlich vorgeschrieben – Form nicht gemeldet', unklar: 'Nutzbarkeit ungeklärt', nein: 'nicht im Zahlungsprofil' };
 export function usability(o, st, profile) {
   if (o.kind === 'average' || o.kind === 'info') return { level: 'unklar', text: 'Durchschnitts-/Freitextangabe – kein verbindlicher Preis dieses Ladepunkts' };
+  // 2.8: eigener Vertragstarif laut persönlichem Ladeprofil, dem Betreiber dieser Station belegt zugeordnet
+  if (o.mine && o.kind === 'contract') return { level: 'belegt', text: `Dein Tarif (${o.provider}) – dem Betreiber dieser Station laut veröffentlichtem Tarif zugeordnet`, pm: payMatrix(o, st) };
   const pm = payMatrix(o, st), fit = payFits(o, st, profile, pm);
   if (fit === false) return { level: 'nein', text: LEVEL.nein, pm };
   if (fit === null) return { level: 'unklar', text: o.payBasis === 'afir' ? 'Ad-hoc-Zahlung vorgeschrieben, aber keines deiner Zahlungsmittel (Visa/Mastercard) ist dafür gesichert' : 'Zahlungsweg/Voraussetzungen nicht belegt – nicht als sicher nutzbar ausgewiesen', pm };
@@ -205,7 +209,7 @@ export function requirements(o, st) {
   if (acc) out.push(['Konto/App/Karte', acc]);
   if (o.requires) out.push(['Voraussetzung laut Quelle', o.requires]);
   if (o.membership) out.push(['Mitgliedschaft/Abo', o.membership]);
-  const fees = [o.session ? `Start-/Grundgebühr ${eurS(o.session)} €` : '', o.minute ? `Zeitpreis ${eurS(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.idle ? `Blockiergebühr ${eurS(o.idle.v)} €/min ab ${o.idle.from} min` : '', o.idleNote || ''].filter(Boolean);
+  const fees = [o.session ? `Start-/Grundgebühr ${eurS(o.session)} €` : '', o.minute ? `Zeitpreis ${eurS(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.idle ? `Blockiergebühr ${eurS(o.idle.v)} €/min ab ${o.idle.from} min${o.idle.cap != null ? `, max. ${eurS(o.idle.cap)} €` : ''}` : '', o.monthly ? `Grundgebühr ${eurS(o.monthly)} €/Monat (nicht je Ladevorgang eingerechnet)` : '', o.idleNote || ''].filter(Boolean);
   out.push(['Gebühren', fees.length ? fees.join(' · ') : 'keine Start-, Zeit- oder Blockiergebühr gemeldet (nicht ausgeschlossen)']);
   const x = st?.osm?.how === 'op' ? st.osm.x : null;
   const park = [x?.pf ? `Parken ${x.pf === 'no' ? 'kostenlos' : x.pf === 'yes' ? 'kostenpflichtig' : x.pf}` : '', x?.ms ? `Höchstparkdauer ${x.ms}` : '', x?.chg ? `Preistext: ${x.chg}` : ''].filter(Boolean);

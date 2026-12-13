@@ -65,6 +65,7 @@
     <div class="cfreq" role="group" aria-label="Weitere Filter"><span class="small">Nur:</span>
       <label class="chk"><input type="checkbox" id="fSc"> <i class="tt">T</i> Tesla Supercharger</label>
       <label class="chk"><input type="checkbox" id="fTerm"> 💳 Physisches Kartenterminal bestätigt</label>
+      <label>Tarife<select id="fTarif"><option value="all">Alle nutzbaren Tarife vergleichen</option><option value="mine">Nur Stationen mit meinen Ladekarten</option><option value="adhoc">Nur Ad-hoc-Angebote</option></select></label>
     </div>
     <div class="cfreq" role="group" aria-label="Standort"><span class="small">Standort:</span>
       <label class="chk"><input type="checkbox" id="gpsStart"> beim App-Start bestimmen</label>
@@ -141,6 +142,10 @@
       <label>Max. AC-Ladeleistung (kW)<input id="sAc" type="number"></label>
       <label>Ladeverluste (%)<input id="sLoss" type="number" step="0.5" min="0" max="20"></label>
       <label>Vorkonditionierung bei &lt; 10 °C (kWh)<input id="sPre" type="number" step="0.1" min="0" max="5"></label>
+    </fieldset>
+    <fieldset><legend>Meine Ladekarten &amp; Tarife</legend>
+      <p class="small">Nur tatsächlich vorhandene Verträge auswählen (eine installierte App ist noch kein Vertrag). Keine Kunden- oder Kartennummern nötig – gespeichert nur auf diesem Gerät. Ein Tarif wird einer Station nur zugeordnet, wenn sie laut Register zum eigenen Netz des Anbieters gehört; Partner-/Roamingpreise sind nicht je Station veröffentlicht.</p>
+      <div id="sContracts" class="contracts"></div>
     </fieldset>
     <fieldset><legend>Zahlungsprofil</legend>
       <div class="checks" id="sPay"></div>
