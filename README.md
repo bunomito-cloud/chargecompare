@@ -14,7 +14,7 @@ oder sagt „kein Ladestopp nötig“.
 | Tesla Supercharger (Europa) | Kilowatt Index (öffentliche Stationsseiten, laut robots.txt erlaubt; Nennung + Link; **Umfang der Nutzungserlaubnis ungeklärt**, siehe `ABNAHME-2.2.md`) | **Tesla-Fahrertarif** je Stunde (Ortszeit) und Preis für Fremdfahrzeuge (nur Vergleich) | täglich, inkrementell (GitHub Action) |
 | AT/IT/HR/ES/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
 | Karte/Geocoding/Route | OpenStreetMap, Nominatim, OSRM | – | live |
-| Infrastruktur am Ladeort (Toiletten, Cafés/Bäckereien, Restaurants/Imbisse, Einkauf, Grünflächen, Wetterschutz) | OpenStreetMap über Geofabrik-Länderauszüge DE/AT/IT/NL (ODbL), aufbereitet von `pipeline/build_poi.py` | – | wöchentlich (GitHub Action, Zwischenstand im Actions-Cache) |
+| Infrastruktur am Ladeort (Toiletten, Cafés/Bäckereien, Restaurants/Imbisse, Einkauf, Grünflächen, Wetterschutz) | OpenStreetMap über Geofabrik-Länderauszüge DE/AT/IT/NL (ODbL), aufbereitet von `pipeline/build_poi.py` | – | wöchentlich (eigener Workflow `poi.yml`, Länder parallel; die App-Veröffentlichung übernimmt den letzten vollständigen Stand aus dem Actions-Cache) |
 | Standortname, Ladeposition, Ladepunktabgleich (ab 2.5) | OpenStreetMap-Ladestationen, benannte Flächen und Betriebe mit Adresse (gleiche Geofabrik-Aufbereitung, `pipeline/osm_sites.py`); Zusammenführung und Abgleich in `app/js/sites.js` | – | wöchentlich |
 
 **Ab 2.6** zeigt jede Empfehlung zusätzlich Tarifart (Ad-hoc ohne Registrierung, Direkttarif, App/Mitgliedschaft, Roaming,
@@ -42,7 +42,7 @@ app/                 statische PWA (index.html, styles.css, js/, vendor/leaflet,
   js/store.js        Speicherung (localStorage), Recherche-Prompt und validierter Import
   data/research/     mitgelieferte Recherche (altert automatisch)
 pipeline/build_nl.py NDW -> Kacheln (läuft in der GitHub Action)
-pipeline/build_poi.py Geofabrik-OSM -> Infrastruktur-Kacheln (wöchentlich in der GitHub Action)
+pipeline/build_poi.py Geofabrik-OSM -> Infrastruktur-Kacheln (Workflow poi.yml: je Land ein Job, danach --merge; getrennt von pages.yml)
 pipeline/osm_sites.py OSM-Ladestationen + Standortkontext (Teil von build_poi.py); eval_sites.py: Abgleich mit AFIR (Kennzahlen)
 tests/               Unit-Tests, echte E2E-Abnahme (Playwright, iPhone-Profil), Protokollgenerator
 .github/workflows/   Veröffentlichung auf GitHub Pages + tägliche NL-Daten
