@@ -1,4 +1,4 @@
-# ChargeCompare 2.6 – Ladeassistent fürs iPhone
+# ChargeCompare 2.7 – Ladeassistent fürs iPhone
 
 Schlanke Web-App (PWA, ohne Konto, ohne Server-Backend) für ein Tesla Model 3 SR (LFP).
 Sie liefert **3–5 begründete Ladeempfehlungen** statt einer Stationsliste: günstigste, bequemste, strategisch vor dem Ziel,
@@ -11,9 +11,10 @@ oder sagt „kein Ladestopp nötig“.
 |---|---|---|---|
 | Deutschland | Mobilithek/AFIR (über das Open-Source-Projekt Ladekrone) | Ad-hoc-Preise der Betreiber inkl. Zeitfenster und Minutengebühren | stündlich |
 | Niederlande | NDW Open Data (OCPI) | Tarife der Betreiber, Betriebsstatus und Belegung je Ladepunkt | Tarife und Status stündlich (GitHub Action) |
-| Tesla Supercharger (Europa) | Kilowatt Index (öffentliche Stationsseiten, laut robots.txt erlaubt; Nennung + Link; **Umfang der Nutzungserlaubnis ungeklärt**, siehe `ABNAHME-2.2.md`) | **Tesla-Fahrertarif** je Stunde (Ortszeit) und Preis für Fremdfahrzeuge (nur Vergleich) | täglich, inkrementell (GitHub Action) |
+| Tesla Supercharger (Europa) | Kilowatt Index (Nennung + Link) – **automatischer Abruf seit 13.12.2026 ausgesetzt**: die Nutzungsbedingungen (Stand 05.12.2026) untersagen das Kopieren mit automatisierten Werkzeugen im großen Umfang; siehe `ABNAHME-2.7.md` | **Tesla-Fahrertarif** je Stunde (Ortszeit), letzter veröffentlichter Stand (altert sichtbar: HINWEIS > 3 Tage, VERALTET > 10 Tage) | ausgesetzt bis zur Erlaubnis des Betreibers |
 | AT/IT/HR/ES/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
-| Karte/Geocoding/Route | OpenStreetMap, Nominatim, OSRM | – | live |
+| Ergänzend erfasste Stationen (ab 2.7) | OpenStreetMap-Ladestationen ohne Gegenstück in AFIR/NDW/OCM; OCM-Stationen in DE/NL, die nicht im Register stehen | – (Preis unbekannt) | wöchentlich bzw. live |
+| Karte/Geocoding/Route | OpenStreetMap, Nominatim (Rückfall Photon), OSRM | – | live |
 | Infrastruktur am Ladeort (Toiletten, Cafés/Bäckereien, Restaurants/Imbisse, Einkauf, Grünflächen, Wetterschutz) | OpenStreetMap über Geofabrik-Länderauszüge DE/AT/IT/NL (ODbL), aufbereitet von `pipeline/build_poi.py` | – | wöchentlich (eigener Workflow `poi.yml`, Länder parallel; die App-Veröffentlichung übernimmt den letzten vollständigen Stand aus dem Actions-Cache) |
 | Standortname, Ladeposition, Ladepunktabgleich (ab 2.5) | OpenStreetMap-Ladestationen, benannte Flächen und Betriebe mit Adresse (gleiche Geofabrik-Aufbereitung, `pipeline/osm_sites.py`); Zusammenführung und Abgleich in `app/js/sites.js` | – | wöchentlich |
 

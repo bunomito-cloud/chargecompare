@@ -17,7 +17,7 @@ page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
 await open(page);
-check('S0', (await page.evaluate(() => window.CC.version)) === '2.6', 'Version 2.6');
+check('S0', /^2\.[6-9]/.test(await page.evaluate(() => window.CC.version)), 'Version ab 2.6');
 
 async function search(q, current = 'dc', radius = 3) {
   await page.locator('details.opts').evaluate(d => d.open = true);

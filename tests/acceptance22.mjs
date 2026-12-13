@@ -55,7 +55,7 @@ await page.evaluate(() => {
   const vp = page.viewportSize();
   check(id, vis && box && box.x + box.width <= vp.width && box.y + box.height <= vp.height && box.x > vp.width / 2, `Button unten rechts sichtbar (${box && Math.round(box.x)},${box && Math.round(box.y)} ${box && Math.round(box.width)}×${box && Math.round(box.height)} bei ${vp.width}×${vp.height})`);
   // verdeckt nichts: am Seitenende liegt kein bedienbares Element unter dem Button
-  const covered = await page.evaluate(() => { const b = document.querySelector('#toMap').getBoundingClientRect(); return [...document.querySelectorAll('main button, main a, main summary, main input, main select, main textarea')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; }).map(e => e.textContent.trim().slice(0, 30) || e.id); });
+  const covered = await page.evaluate(() => { const b = document.querySelector('#toMap').getBoundingClientRect(); return [...document.querySelectorAll('main button, main a, main summary, main input, main select, main textarea')].filter(e => { const d = e.closest('details:not([open])'); if (d && !(e.closest('summary') && e.closest('summary').parentElement === d)) return false; /* in geschlossenem Aufklappbereich unsichtbar */ const r = e.getBoundingClientRect(); return r.width && r.height && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; }).map(e => e.textContent.trim().slice(0, 30) || e.id); });
   check(id, covered.length === 0, `am Seitenende kein Bedienelement verdeckt ${JSON.stringify(covered)}`);
   await page.screenshot({ path: OUT + `22-${tag}-button.png` });
   await page.click('#toMap'); await page.waitForTimeout(1200);

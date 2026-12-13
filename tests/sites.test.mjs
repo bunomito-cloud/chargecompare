@@ -128,3 +128,23 @@ test('Unplausible OSM-Kapazität wird nicht verwendet', () => {
   assert.equal(st.osm.cap, null); assert.equal(st.siteName, undefined, 'generischer Name');
   assert.match(pointsInfo(st, 2).notes.join(' '), /175 unplausibel/);
 });
+
+// 2.7: OSM-Ergänzung – nur eindeutig identifizierte, nicht abgedeckte Ladestationen; Säulen eines Standorts zusammengefasst
+import { osmSupplements } from '../app/js/sites.js';
+test('OSM-Ergänzung: Lücke der Primärquellen wird auswählbare Station, Abgedecktes nicht doppelt', () => {
+  const cs = new Map([['197_44', { c: [
+    [49.452917, 11.014253, '', '', null, '', '', { b: 'Shell Recharge' }], [49.452938, 11.014269, '', '', null, '', '', { b: 'Shell Recharge' }],
+    [49.452969, 11.014177, '', '', null, '', '', { b: 'Shell Recharge' }], [49.452948, 11.014162, '', '', null, '', '', { b: 'Shell Recharge' }],
+    [49.4457, 11.0078, '', 'Allego', 4, '', '', { dc: 1, kw: 150 }],          // abgedeckt durch AFIR-Station (gleiche Stelle)
+    [49.4600, 11.0300, '', '', null, '', '', {}],                              // ohne Betreiber/Marke: nicht eindeutig
+    [49.4650, 11.0350, '', 'Privat GmbH', 2, '', '', { a: 'private' }],         // privat: nicht aufnehmen
+    [49.4700, 11.0400, 'Hotel X', 'EnBW', 2, '', '', { s: 2, dc: 1, kw: 300 }], // eindeutig, nicht in Primärquellen
+  ], a: [] }]]);
+  const primary = [{ id: 'afir:1', op: 'Allego', name: 'Allego', lat: 49.4457, lon: 11.00773, groups: [] }];
+  const sup = osmSupplements(primary, cs, ['197_44']);
+  assert.equal(sup.length, 2);
+  const shell = sup.find(s => /Shell/.test(s.op));
+  assert.equal(shell.nObj, 4); assert.equal(shell.groups[0].cur, 'unk'); assert.equal(shell.supplement, true); assert.equal(shell.src, 'osm');
+  const enbw = sup.find(s => /EnBW/.test(s.op));
+  assert.equal(enbw.groups[0].cur, 'dc'); assert.equal(enbw.groups[0].kw, 300); assert.equal(enbw.name, 'Hotel X');
+});

@@ -113,3 +113,14 @@ h4.cfh{margin:.6em 0 .2em;font-size:.9em}details.cfmore{margin:.3em 0}
 .tdet p{margin:.35em 0}.tdet ul.rq{margin:.3em 0;padding-left:1.1em;font-size:.85rem}
 table.pm{border-collapse:collapse;font-size:.82rem;margin:.3em 0;width:100%}table.pm td{padding:2px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 table.pm tr.ok td:first-child{color:light-dark(#1d6b2c,#9be0a8)}table.pm tr.bad td:first-child{color:light-dark(#9b1c1c,#f19c9c)}table.pm tr.unk{color:var(--mute)}
+/* 2.7: ergänzt erfasste Stationen (nur OSM/OCM) – gestrichelter Rand */
+.pmdot.sup{background:#c3c9cd;border:2px dashed #5b6670}
+.gapb{display:inline-block;font-size:11px;padding:0 4px;border:1px dashed #5b6670;border-radius:4px;color:var(--muted,#5b6670)}
+.gap{color:var(--muted,#5b6670)}
+ul.risk{margin:.3em 0;padding-left:1.1em;font-size:13px}ul.risk li.warn{color:var(--warn,#8a5a00);font-weight:600}
+table.jag{border-collapse:collapse;margin:.4em 0;font-size:12px}table.jag td,table.jag th{padding:2px 6px;border-bottom:1px solid var(--line,#ddd);text-align:left}
+form.jact input{max-width:9em}
+/* 2.7: neutrales „T“ für eindeutig identifizierte Tesla Supercharger (kein Markenlogo) */
+.tt{display:inline-block;font:800 9px/12px -apple-system,sans-serif;font-style:normal;width:12px;height:12px;border-radius:3px;background:#fff;color:#c00;text-align:center;margin-left:3px;vertical-align:1px;box-shadow:0 0 0 1px #0004}
+.pmdot .tt{position:absolute;left:7px;top:-9px;margin:0}
+#gpsBtn,#gpsFrom{margin:.2em 0 .4em}
