@@ -15,7 +15,7 @@ export function loadSettings() {
   const s = read(K.settings, {});
   // Migration 2.1: alte Standardreserve 15 % -> neue Standardreserve 20 % (individuelle Werte bleiben)
   if ((s.v || 1) < 2) { if (s.car && s.car.reservePct === 15) s.car.reservePct = 20; s.v = 2; write(K.settings, s); }
-  return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) } };
+  return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) }, gps: { onStart: false, follow: false, ...(s.gps || {}) }, filt: { sc: false, term: false, ...(s.filt || {}) } };
 }
 // Der OCM-Schlüssel wird nur über den Einstellungsdialog geändert (setKey). Jede andere Speicherung übernimmt den
 // gespeicherten Schlüssel – ein zweites, älteres App-Fenster kann ihn so nicht mehr mit seinem alten Stand löschen.
