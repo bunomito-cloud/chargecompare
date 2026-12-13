@@ -7,39 +7,33 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - name: LVP Partner (Bild-Alt, Links)
-        run: |
-          curl -s https://ladeverbundplus.de/partneruebersicht/ | python3 -c "
-          import sys,re,html
-          s=sys.stdin.read()
-          alts=sorted(set(html.unescape(a) for a in re.findall(r'<img[^>]+alt=\"([^\"]+)\"',s)))
-          print('ALTS', alts)
-          hrefs=sorted(set(re.findall(r'href=\"(https?://[^\"]+)\"',s)))
-          print('HREFS', [h for h in hrefs if 'ladeverbundplus' not in h][:120])
-          print('TITLES', sorted(set(html.unescape(t) for t in re.findall(r'title=\"([^\"]+)\"',s)))[:150])"
-      - name: Belgien eco-movement DATEX II
+      - name: Offizielle Preisseiten als Text
         run: |
           set +e
-          curl -s -m 90 -D /tmp/h https://nap-be.eco-movement.com/datex2/v1/locations -o /tmp/be.json; grep -iE "^(content-type|content-length|access-control)" /tmp/h; ls -la /tmp/be.json
-          python3 - <<'P'
-          import json
-          try: d=json.load(open('/tmp/be.json'))
-          except Exception as e: print('kein JSON', e, open('/tmp/be.json').read(400)); raise SystemExit
-          s=json.dumps(d); print('len', len(s)); print(s[:2500])
-          import re; print('energyRate', len(re.findall('energyRate', s)), 'ratePolicy', len(re.findall('ratePolicy|energyPrice|applicableCurrency', s)))
-          P
-          curl -s -m 60 "https://roaming.road.io/files/9ef09c78-2666-418a-aa45-4f2261e2e305/locations.json?force=true" -o /tmp/road.json; python3 -c "import json;d=json.load(open('/tmp/road.json'));s=json.dumps(d);print('road', len(s), s[:800])"
-      - name: Frankreich IRVE statisch – Kopf und Beispiele
+          txt() { echo "=== $1"; curl -s -m 40 -L -A "Mozilla/5.0 ChargeCompare-Tarifpruefung" "$1" | python3 -c "
+          import sys,re,html
+          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=html.unescape(re.sub(r'<[^>]+>','\n',s))
+          l=[x.strip() for x in s.splitlines() if x.strip()]
+          print('\n'.join(l)[:${2:-5000}])"; }
+          txt https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng 7000
+          txt https://www.cez.cz/nextcez/cs/dopravni-sluzby-cez/elektromobilita/dobijeni/cenik-dobijeni 7000
+          txt https://www.ionity.eu/stories/why-are-charging-prices-changing-across-europe 7000
+          txt https://ionity.eu/passport 6000
+          txt https://www.enbw.com/elektromobilitaet/produkte/ladetarife 4000
+      - name: Schweiz – Abdeckung Zürich/Basel
         run: |
-          curl -s -L -m 120 https://proxy.transport.data.gouv.fr/resource/consolidation-transport-irve-statique -o /tmp/irve.csv; ls -la /tmp/irve.csv
+          B=https://api.emobility-prod.prometheon.bfe.admin.ch/ocpi
+          for o in 0 1000 2000 3000; do curl -s -m 60 "$B/locations?limit=1000&offset=$o" -o /tmp/l$o.json; done
           python3 - <<'P'
-          import csv,collections
-          r=csv.DictReader(open('/tmp/irve.csv',encoding='utf-8'))
-          print(r.fieldnames)
-          rows=list(r); print('rows', len(rows))
-          t=collections.Counter((x.get('tarification') or '')[:60] for x in rows); print(t.most_common(25))
-          print(collections.Counter(x.get('paiement_cb') for x in rows), collections.Counter(x.get('gratuit') for x in rows))
-          print([ (x['nom_operateur'], x['puissance_nominale'], x['tarification']) for x in rows if 'Strasbourg' in (x.get('adresse_station') or '')][:15])
+          import json,glob,collections
+          L=[x for f in glob.glob('/tmp/l*.json') for x in json.load(open(f))['data']]
+          print('locations', len(L))
+          ops=collections.Counter((x.get('operator') or {}).get('name') for x in L); print(ops.most_common(20))
+          tz=sum(1 for x in L if any(c.get('tariff_ids') for e in x.get('evses',[]) for c in e.get('connectors',[])))
+          print('mit tariff_ids', tz)
+          def near(la,lo,r=0.12): return [x for x in L if abs(float(x['coordinates']['latitude'])-la)<r and abs(float(x['coordinates']['longitude'])-lo)<r*1.5]
+          for n,(la,lo) in {'Zürich':(47.37,8.54),'Basel':(47.56,7.59)}.items():
+            z=near(la,lo); print(n, len(z), 'DC', sum(1 for x in z if any(c.get('power_type')=='DC' for e in x.get('evses',[]) for c in e.get('connectors',[]))))
           P
