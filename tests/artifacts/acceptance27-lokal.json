@@ -1,7 +1,7 @@
 {
  "tag": "lokal",
  "base": "http://127.0.0.1:8765/",
- "at": "2026-12-13T13:46:03.822Z",
+ "at": "2026-12-13T13:58:54.087Z",
  "R": {
   "S0": [
    "OK Version 2.7"
@@ -25,7 +25,7 @@
    "OK SoC 20 % + 40 kWh (≈ 90 %): Warnung Überlastungsgebühr ab 80 %"
   ],
   "S4": [
-   "OK Filter „nur Tesla Supercharger“: 2 Stationen, alle Supercharger; Empfehlungen cheap, fast",
+   "OK Filter „nur Tesla Supercharger“: 4 Stationen, alle Supercharger; Empfehlungen cheap, later",
    "OK Schwarze Empfehlungsmarker: 2 (= Anzahl Empfehlungen)",
    "OK Tesla-Stationen nur mit AC (Destination Charger): 0, davon mit T: 0"
   ],
@@ -51,16 +51,14 @@
    "OK Heidelberg: 96 Stationen, 3 Empfehlungen (1.: Tesla, Inc. 0.38 €/kWh) · Abdeckung: 170 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 169 nur AC) · 41 ohne aktuellen Preis (grau, „Preis unbek",
    "OK Cottbus: 26 Stationen, 4 Empfehlungen (1.: Tesla, Inc. 0.39 €/kWh) · Abdeckung: 39 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 39 nur AC) · 8 ohne aktuellen Preis (grau, „Preis unbekann",
    "OK Innsbruck: 12 Stationen, 2 Empfehlungen (1.: Tesla (including non-tesla) 0.44 €/kWh) · Abdeckung: 1 weitere Station durch den Filter „DC ≥ 50 kW“ ausgeblendet · 10 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtba",
-   "OK Bozen: 12 Stationen, 2 Empfehlungen (1.: Tesla (including non-tesla) 0.44 €/kWh) · Abdeckung: 1 weitere Station durch den Filter „DC ≥ 50 kW“ ausgeblendet · 10 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtba",
+   "OK Bozen: 19 Stationen, 1 Empfehlungen (1.: Tesla (including non-tesla) 0.47 €/kWh) · Abdeckung: 18 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar).",
    "OK Amsterdam: 64 Stationen, 4 Empfehlungen (1.: Vattenfall InCharge 0.4101 €/kWh) · Abdeckung: 9 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 5 nur AC) · 18 ohne aktuellen Preis (grau, „Preis unbekannt"
   ],
   "S9": [
-   "FEHLER keine JS-Fehler (Error: nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)\n    at getJSON (http://127.0.0.1:8765/js/data.js:22:13)\n    at async nominatim (http://127.0.0.1:8765/js/data.js:60:14)\n    at async geocode (http://127.0.0.1:8765/js/data.js:41:15)\n    at async place (http://127.0.0.1:8765/js/app.js:118:13)\n    at async HTMLFormElement.<anonymous> (http://127.0.0.1:8765/js/app.js:131:44) | Error: nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)\n    at getJSON (http://127.0.0.1:8765/js/data.js:22:13)\n    at async nominatim (http://127.0.0.1:8765/js/data.js:60:14)\n    at async geocode (http://127.0.0.1:8765/js/data.js:41:15)\n    at async place (http://127.0.0.1:8765/js/app.js:118:13)\n    at async HTMLFormElement.<anonymous> (http://127.0.0.1:8765/js/app.js:131:44))"
+   "OK keine JS-Fehler ()"
   ]
  },
- "fails": [
-  "S9: keine JS-Fehler (Error: nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)\n    at getJSON (http://127.0.0.1:8765/js/data.js:22:13)\n    at async nominatim (http://127.0.0.1:8765/js/data.js:60:14)\n    at async geocode (http://127.0.0.1:8765/js/data.js:41:15)\n    at async place (http://127.0.0.1:8765/js/app.js:118:13)\n    at async HTMLFormElement.<anonymous> (http://127.0.0.1:8765/js/app.js:131:44) | Error: nominatim.openstreetmap.org nicht erreichbar (Netzwerkfehler)\n    at getJSON (http://127.0.0.1:8765/js/data.js:22:13)\n    at async nominatim (http://127.0.0.1:8765/js/data.js:60:14)\n    at async geocode (http://127.0.0.1:8765/js/data.js:41:15)\n    at async place (http://127.0.0.1:8765/js/app.js:118:13)\n    at async HTMLFormElement.<anonymous> (http://127.0.0.1:8765/js/app.js:131:44))"
- ],
+ "fails": [],
  "info": {
   "terminalConfirmed": "0/11 (Nürnberg-Gebiet 1 km, AC)"
  }
