@@ -1,7 +1,7 @@
 {
  "tag": "live",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
- "at": "2026-12-13T15:26:03.045Z",
+ "at": "2026-12-13T15:40:08.495Z",
  "R": {
   "S0": [
    "OK Version 2.7.x"
@@ -11,6 +11,10 @@
    "OK Allego/ATU Sigmundstr. 174 mit DC-Filter sichtbar ([{\"id\":\"eco_movement:DELOC002827\",\"kw\":150,\"price\":0.7616}])",
    "OK Abdeckung erklärt: Abdeckung: 41 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 41 nur AC) · 1 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar) · 1 nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet) · 1 mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt.",
    "OK Popup kennzeichnet Erfassungslücke, unbestätigten Filter und unbekannten Preis (Shell Recharge Preis: kein aktueller Preis (UNBEKANNT) ⚠ Nur in OpenStreetMap erfasst (4 OSM-Objekte) – in AFIR/NDW und Open Charge Map nicht gemeldet. Preis, Zahlung und Betriebsstatus unbekannt, Str)",
+   "OK Stationen ohne Preis mit grauem Ladesymbol ⚡ (1 sichtbar), Betriebsstatus separat",
+   "OK Shell-Marker antippbar, Details öffnen sich („Shell Recharge“)",
+   "OK Tippfläche des Markers ohne Preis 31×22 px",
+   "OK Alle geprüften Stationsmarker öffnen Details (8/8)",
    "OK Eine OSM-Kachel gestört (20 km entfernt): Shell bleibt sichtbar; Quelle: 136 von 298 Stationen einer OSM-Ladestation zugeordnet, 64 mit belegtem Standortnamen, 84 nur in OSM erfasst (ergänzt), Stand 13.12.2026 · 1 Teilgebiet nicht ladbar – dort Abgleich und Ergänzung ausgesetzt"
   ],
   "S2": [
