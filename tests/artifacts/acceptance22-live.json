@@ -1,25 +1,25 @@
 {
- "when": "2026-12-13T14:13:34.537Z",
+ "when": "2026-12-13T15:58:11.184Z",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
  "R": {
   "version-cache": [
-   "OK Cache nach Update: [\"cc2-shell-v2.7\"] (alter Cache entfernt)",
+   "OK Cache nach Update: [\"cc2-shell-v2.8\"] (alter Cache entfernt)",
    "OK Service Worker wird nie aus dem HTTP-Cache geladen (updateViaCache=none)",
-   "OK Versionsanzeige „v2.7“",
+   "OK Versionsanzeige „v2.8“",
    "OK Einstellungen/Schlüssel/Recherche erhalten: {\"res\":25,\"comf\":12,\"key\":true,\"research\":1}",
-   "OK Update während der Nutzung: kein Neuladen, Hinweis „v2.7 · Update bereit – tippen“"
+   "OK Update während der Nutzung: kein Neuladen, Hinweis „v2.8 · Update bereit – tippen“"
   ],
   "zur-karte-legende": [
    "OK Button verborgen, solange die Karte sichtbar ist",
    "OK Button unten rechts sichtbar (271,610 107×40 bei 390×664)",
    "OK am Seitenende kein Bedienelement verdeckt []",
-   "OK Karte nach Tippen oben im Bild (top 68 px)",
+   "OK Karte nach Tippen oben im Bild (top 66 px)",
    "OK keine Neuberechnung (Läufe 1 → 1)",
    "OK Ausschnitt/Zoom unverändert (49.54431,11.02839 z13)",
    "OK Auswahl erhalten (true)",
    "OK Button wieder verborgen",
    "OK kompakte Legendenzeile (günstig/mittel/teuer/unbekannt/Tipp) ohne Aufklappen sichtbar",
-   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"sel\",\"pmc\",\"cheap\",\"mid\",\"pmdot\",\"sup\",\"hint\"]",
+   "OK Legende erklärt alle Markerarten auf der Karte: [\"pm\",\"pmrec\",\"cheap\",\"mid\",\"hint\",\"sel\",\"unk\",\"nop\",\"sup\",\"pmc\"]",
    "OK Legende unterscheidet unbekannt / veraltet / Hinweis und nennt die Preisgrenzen"
   ],
   "ladepausen": [

@@ -1,0 +1,18 @@
+{
+ "tag": "live",
+ "at": "2026-12-13T15:52:12.509Z",
+ "R": [
+  "OK Version 2.8",
+  "OK Ohne Ladekarte: EWE Go Ansbach 0.85 €/kWh (adhoc, AFIR)",
+  "OK „Meine Ladekarten & Tarife“: 12 Anbieter wählbar",
+  "OK Mit EWE-Go-Ladekarte: 0.52 €/kWh (persönlicher Tarif), Gesamtkosten 20.81 €",
+  "OK Karte: Mit deinem Tarif",
+  "OK Kartenmarker zeigt persönlichen Preis (0.52)",
+  "OK Filter „Nur Ad-hoc-Angebote“: 0.85 €/kWh",
+  "OK Filter „Nur Stationen mit meinen Ladekarten“: 1 Stationen, alle mit belegtem EWE-Go-Tarif",
+  "OK Export enthält Ladekartenprofil, ohne API-Schlüssel",
+  "OK Nach Neustart: Ladekartenprofil und OCM-Schlüssel erhalten",
+  "OK keine JS-Fehler "
+ ],
+ "fails": []
+}

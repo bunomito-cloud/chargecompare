@@ -1,10 +1,10 @@
 {
  "R": {
   "S1 echt NL": [
-   "OK Amsterdam: 477 Stationen, 94 mit Live-Belegung, Verteilung {\"down\":7,\"free\":36,\"part\":40,\"full\":14,\"unk\":380}",
-   "OK keine defekte Station empfohlen (free, part, free, part)",
+   "OK Amsterdam: 477 Stationen, 94 mit Live-Belegung, Verteilung {\"down\":7,\"free\":34,\"part\":40,\"full\":16,\"unk\":380}",
+   "OK keine defekte Station empfohlen (free, part, free, free)",
    "OK Empfehlungskarte zeigt Betriebsstatus und Belegung",
-   "OK Statusstand (NDW-Veröffentlichung) 2026-12-13T14:06:00+00:00",
+   "OK Statusstand (NDW-Veröffentlichung) 2026-12-13T15:50:00+00:00",
    "OK 7 gestörte Stationen standardmäßig ausgeblendet (Karte+Liste)",
    "OK jeder Marker trägt ein Statussymbol (470 Marker, 7 einzeln sichtbar, Rest in Clustern)",
    "OK Marker-Status = Listen-/Ergebnisstatus (0 Abweichungen)",
@@ -21,10 +21,10 @@
    "OK gestörte Station ohne Schalter nicht auf der Karte"
   ],
   "T2 voll": [
-   "OK TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „Momentaufnahme vollständig belegt – Alternative: Shell Recharge (2,8 km entfernt, teilweise belegt, ≈ 23,84 €). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 437 m · nächste geöffnete Einkehr/Einkauf: Etos 427 m. keine Mehrkosten – zugleich die günstigste Option.“"
+   "OK TECHNISCHER TESTFALL: voll belegte günstigste Station bleibt nach Kosten vorn, mit Alternative: „Momentaufnahme vollständig belegt – Alternative: Shell Recharge (2,8 km entfernt, frei, ≈ 23,84 €). Zugleich Komfortstopp: Im Umkreis von 500 m: Toilette 437 m · nächste geöffnete Einkehr/Einkauf: Lidl 430 m. keine Mehrkosten – zugleich die günstigste Option.“"
   ],
   "T3 teilweise defekt": [
-   "OK TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 13.12., 15:06)"
+   "OK TECHNISCHER TESTFALL: teilweise gestört – 2 von 3 Ladepunkten außer Betrieb, 1 funktionsfähig (NDW, Stand 13.12., 16:50)"
   ],
   "T4 veraltet": [
    "OK TECHNISCHER TESTFALL: Status 3 h alt → keine Belegung als live ({\"down\":7,\"unk\":470})"
@@ -34,8 +34,8 @@
    "OK Hinweis im Ergebnis"
   ],
   "S4 Route": [
-   "OK Amsterdam→Maastricht: 3 Empfehlungen, Status part, part, part",
-   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 15:43) kann sich die Belegung deutlich ändern; keine Reservierung."
+   "OK Amsterdam→Maastricht: 3 Empfehlungen, Status part, part, free",
+   "OK Hinweis bei späteren Stopps: Kein Ausblick: bis zur Ankunft (≈ 17:27) kann sich die Belegung deutlich ändern; keine Reservierung."
   ],
   "Konsole": [
    "OK keine JS-Fehler (0)"
