@@ -1,7 +1,7 @@
 {
  "tag": "live",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
- "at": "2026-12-13T15:53:42.860Z",
+ "at": "2026-12-13T18:28:47.127Z",
  "R": {
   "S0": [
    "OK Version ab 2.7"
@@ -58,9 +58,9 @@
    "OK Darmstadt: 57 Stationen, 4 Empfehlungen (1.: Tesla, Inc. 0.38 €/kWh) · Abdeckung: 132 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 130 nur AC) · 20 ohne aktuellen Preis (grau, „Preis unbek",
    "OK Heidelberg: 95 Stationen, 3 Empfehlungen (1.: Tesla, Inc. 0.38 €/kWh) · Abdeckung: 171 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 169 nur AC) · 40 ohne aktuellen Preis (grau, „Preis unbek",
    "OK Cottbus: 26 Stationen, 4 Empfehlungen (1.: Tesla, Inc. 0.39 €/kWh) · Abdeckung: 39 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 39 nur AC) · 8 ohne aktuellen Preis (grau, „Preis unbekann",
-   "OK Innsbruck: 51 Stationen, 2 Empfehlungen (1.: Tesla (including non-tesla) 0.39 €/kWh) · Abdeckung: 21 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 20 nur AC) · 49 ohne aktuellen Preis (grau, „Preis unbekan",
-   "OK Bozen: 32 Stationen, 1 Empfehlungen (1.: Tesla (including non-tesla) 0.47 €/kWh) · Abdeckung: 11 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 11 nur AC) · 31 ohne aktuellen Preis (grau, „Preis unbekan",
-   "OK Amsterdam: 393 Stationen, 4 Empfehlungen (1.: Vattenfall InCharge 0.4101 €/kWh) · Abdeckung: 255 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 251 nur AC) · 347 ohne aktuellen Preis (grau, „Preis unbe"
+   "OK Innsbruck: 46 Stationen, 2 Empfehlungen (1.: Tesla (including non-tesla) 0.36 €/kWh) · Abdeckung: 21 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 20 nur AC) · 44 ohne aktuellen Preis (grau, „Preis unbekan",
+   "OK Bozen: 27 Stationen, 1 Empfehlungen (1.: Tesla (including non-tesla) 0.47 €/kWh) · Abdeckung: 11 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 11 nur AC) · 26 ohne aktuellen Preis (grau, „Preis unbekan",
+   "OK Amsterdam: 390 Stationen, 4 Empfehlungen (1.: Tesla 0.47 €/kWh) · Abdeckung: 255 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 251 nur AC) · 347 ohne aktuellen Preis (grau, „Preis unbe"
   ],
   "S9": [
    "OK keine JS-Fehler ()"

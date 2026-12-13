@@ -8,7 +8,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.9';
+export const VERSION = '2.9.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -843,7 +843,8 @@ $('#researchList').addEventListener('click', e => { const b = e.target.closest('
 
 // ---------- Einstellungen ----------
 const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['paypal', 'PayPal'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
-$('#btnSettings').onclick = () => {
+$('#btnSettings').onclick = async () => {
+  if (!catalog) catalog = await loadCatalog(); // Einstellungen direkt nach dem Start: Tarifkatalog abwarten
   $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
   $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => p.auto

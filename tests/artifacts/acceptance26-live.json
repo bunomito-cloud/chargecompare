@@ -19,7 +19,7 @@
   "S2": [
    "OK Infrastruktur geladen (24 Einträge)",
    "OK Kalchreuther Bäcker: 2 getrennte Einträge – 28 m (am Standort): Öffnungszeiten unbekannt / 429 m: geschlossen · öffnet morgen 07:00",
-   "OK Bäcker Feihl getrennt, in der Umgebung: 453 m, Mo-Fr 06:30-18:30; Sa 07:00-14:00; Su 07:00-17:00: geöffnet bis 17:00",
+   "OK Bäcker Feihl getrennt, in der Umgebung: 453 m, Mo-Fr 06:30-18:30; Sa 07:00-14:00; Su 07:00-17:00: geschlossen · öffnet morgen 06:30",
    "OK Filiale ohne Öffnungszeiten als „unbekannt“ (nicht geschlossen)",
    "OK Abschnitte „Direkt am Ladestandort“ und „In der Umgebung“",
    "OK Öffnungszustand als „laut veröffentlichten Öffnungszeiten, nicht live bestätigt“ gekennzeichnet",
@@ -36,13 +36,13 @@
    "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Ad-hoc gesetzlich)",
    "OK München Hauptbahnhof: 3 Empfehlungen, je mit Tarifart/Zeitfenster und Nutzbarkeitsstufe – \nGünstigste Option [Ad-hoc gesetzlich] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / \nFremdanbieter ohne App/Registrierung [Ad-hoc gesetzlich] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / \nErsatzlader [Ad-hoc gesetzlich] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen",
    "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Ad-hoc gesetzlich)",
-   "OK Innsbruck: 1 Empfehlungen, je mit Tarifart/Zeitfenster und Nutzbarkeitsstufe – \nGünstigste Option [Zahlung belegt] Tesla-Fahrertarif · bis 19:00, danach 0,36 €/kWh",
+   "OK Innsbruck: 1 Empfehlungen, je mit Tarifart/Zeitfenster und Nutzbarkeitsstufe – \nGünstigste Option [Zahlung belegt] Tesla-Fahrertarif · bis 23:00, danach 0,29 €/kWh",
    "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Zahlung belegt)",
-   "OK 1012 AB Amsterdam: 3 Empfehlungen, je mit Tarifart/Zeitfenster und Nutzbarkeitsstufe – \nGünstigste Option [Ad-hoc gesetzlich] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / \nFremdanbieter ohne App/Registrierung [Ad-hoc gesetzlich] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / \nErsatzlader [Ad-hoc gesetzlich] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen",
-   "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Ad-hoc gesetzlich)"
+   "OK 1012 AB Amsterdam: 3 Empfehlungen, je mit Tarifart/Zeitfenster und Nutzbarkeitsstufe – \nGünstigste Option [Zahlung belegt] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / \nFremdanbieter ohne App/Registrierung [Zahlung belegt] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / \nErsatzlader [Zahlung belegt] Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen",
+   "OK „Günstigste Option“ nur mit belegtem/gesetzlichem Zahlungsweg (Zahlung belegt)"
   ],
   "S5": [
-   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 17:49 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 18:31 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 18:19 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 18:42 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 17:52 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
+   "OK Route: 5 Stopps mit Ankunftszeit und Tarif zur Ankunft – Lage\nkm 87 von 170 · Ankunft ≈ 20:24 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 152 von 170 · Ankunft ≈ 21:06 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 134 von 170 · Ankunft ≈ 20:54 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 169 von 170 · Ankunft ≈ 21:17 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen / Lage\nkm 91 von 170 · Ankunft ≈ 20:27 (Preis zu dieser Zeit) · Ad-hoc ohne Registrierung · Keine Zeitfenster ausgewiesen"
   ],
   "S6": [
    "OK nach Neustart: OCM-Schlüssel erhalten, Profil erhalten (Google Pay true, PayPal false)"
@@ -102,9 +102,9 @@
     "oh": "Mo-Fr 06:30-18:30; Sa 07:00-14:00; Su 07:00-17:00",
     "ad": "Schweinauer Hauptstraße 112, 90441 Nürnberg",
     "web": "",
-    "st": "geöffnet bis 17:00",
+    "st": "geschlossen · öffnet morgen 06:30",
     "known": true,
-    "open": true
+    "open": false
    }
   ],
   "withAddr": 15,
