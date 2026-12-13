@@ -9,33 +9,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Quellen prüfen
+      - name: Tarif- und Partnerseiten als Text
         run: |
           set +e
-          p() { echo "=== $1"; curl -s -m 40 -L -o /tmp/b -D /tmp/h -w "HTTP %{http_code} · %{content_type} · %{size_download} B · %{url_effective}\n" -H "Accept: application/json" "$1"; grep -iE "^(x-total-count|access-control-allow-origin|link|content-disposition):" /tmp/h | tr -d '\r'; head -c 600 /tmp/b | tr '\n' ' '; echo; }
-                    p "https://registr.dopravniinfo.cz/"
-          p "https://futurego.cz/en/public-charging/pricelist"
-          p "https://transportdata.be/api/3/action/package_search?q=charging&rows=5"
-          p "https://www.nap.si/"
-          p "https://pametnamobilnost.hr/"
-          p "https://www.piattaformaunicanazionale.it/"
-          p "https://api.e-control.at/charge/1.0/search?latitude=48.2&longitude=16.37&radius=2"
-          p "https://www.e-control.at/ladestellenverzeichnis-technische-informationen"
-          p "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
-          p "https://api.frankfurter.app/latest?from=EUR&to=CHF,CZK,HUF,PLN,DKK"
-          p "https://ladeverbundplus.de/laden/"; p "https://ladeverbundplus.de/partneruebersicht/"; p "https://produkte.n-ergie.de/ladeverbundplus/"
-      - name: Schweiz – Umfang und Tarifbeispiele
+          txt() { echo "=== $1"; curl -s -m 40 -L "$1" | python3 -c "
+          import sys,re,html
+          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=html.unescape(re.sub(r'<[^>]+>','\n',s))
+          l=[x.strip() for x in s.splitlines() if x.strip()]
+          print('\n'.join(l)[:${2:-6000}])"; }
+          txt https://ladeverbundplus.de/laden/ 9000
+          txt https://ladeverbundplus.de/partneruebersicht/ 14000
+          txt https://produkte.n-ergie.de/ladeverbundplus/ 6000
+          txt "https://www.n-ergie.de/privatkunden/produkte/elektromobilitaet/unterwegs_laden/" 6000
+          txt https://futurego.cz/en/public-charging/pricelist 5000
+      - name: Belgien – Datensätze
         run: |
-          B=https://api.emobility-prod.prometheon.bfe.admin.ch/ocpi
-          curl -s -m 60 -D /tmp/h "$B/tariffs?limit=1000" -o /tmp/t.json; grep -i x-total-count /tmp/h
-          python3 - <<'P'
-          import json,collections
-          d=json.load(open('/tmp/t.json')); t=d.get('data',d)
-          print('tariffs page', len(t))
-          cur=collections.Counter(x.get('currency') for x in t); print('currency', cur)
-          typ=collections.Counter(pc.get('type') for x in t for el in x.get('elements',[]) for pc in el.get('price_components',[])); print('components', typ)
-          vat=collections.Counter(pc.get('vat') for x in t for el in x.get('elements',[]) for pc in el.get('price_components',[])); print('vat', vat.most_common(5))
-          print(json.dumps(t[:2],ensure_ascii=False)[:1500])
-          P
-          curl -s -m 60 -D /tmp/h2 "$B/locations?limit=200" -o /tmp/l.json; grep -i x-total-count /tmp/h2
-          python3 -c "import json;d=json.load(open('/tmp/l.json'));l=d.get('data',d);print('locs',len(l));import collections;print(collections.Counter((x.get('operator') or {}).get('name') for x in l).most_common(8));print(sum(1 for x in l for e in x.get('evses',[]) for c in e.get('connectors',[]) if c.get('tariff_ids')),'connectors with tariff of',sum(1 for x in l for e in x.get('evses',[]) for c in e.get('connectors',[])));print(json.dumps(l[0],ensure_ascii=False)[:1200])"
+          curl -s "https://transportdata.be/api/3/action/package_search?q=charging&rows=20" | python3 -c "
+          import json,sys
+          for r in json.load(sys.stdin)['result']['results']:
+              print('-', r.get('title'), '|', r.get('license_title'), '|', [ (x.get('format'), (x.get('url') or '')[:120]) for x in r.get('resources',[])][:3])"
+      - name: Frankreich – IRVE Ressourcen
+        run: |
+          curl -s "https://www.data.gouv.fr/api/1/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve/" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin); print(d.get('license'))
+          for r in d['resources'][:6]: print('-', r.get('title'), r.get('format'), r.get('filesize'), r.get('last_modified'), r.get('url'))"
