@@ -105,3 +105,11 @@ label.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14
 .cfm{font-size:15px;line-height:1;background:#fff;border:1.5px solid #b07800;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;box-shadow:0 1px 2px #0005}
 .pos.confirmed{color:#1a7f37}.pos.moved,.pos.doubt{color:#9a6700}.pos.address{color:#57606a}.pos.unconfirmed,.pos.near{color:#6e7781}
 ul.xck{list-style:none;padding-left:0;margin:.3em 0}ul.xck li{margin:.2em 0;font-size:.9em}ul.xck li.warn b{color:#9a6700}ul.xck li.ok b{color:#1a7f37}ul.xck li.unk b{color:#6e7781}
+h4.cfh{margin:.6em 0 .2em;font-size:.9em}details.cfmore{margin:.3em 0}
+/* 2.6 Tarif & Zahlung */
+.use{display:inline-block;font-size:.72rem;padding:1px 6px;border-radius:8px;margin-right:4px;white-space:nowrap}
+.use.ok{background:light-dark(#e3f4e6,#16351d);color:light-dark(#1d6b2c,#9be0a8)}.use.warn{background:light-dark(#fff1d6,#3d2e0a);color:var(--amber)}.use.bad{background:light-dark(#fde3e3,#401616);color:light-dark(#9b1c1c,#f19c9c)}
+.facts .pay.warn{border-left:3px solid var(--amber);padding-left:6px}
+.tdet p{margin:.35em 0}.tdet ul.rq{margin:.3em 0;padding-left:1.1em;font-size:.85rem}
+table.pm{border-collapse:collapse;font-size:.82rem;margin:.3em 0;width:100%}table.pm td{padding:2px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.pm tr.ok td:first-child{color:light-dark(#1d6b2c,#9be0a8)}table.pm tr.bad td:first-child{color:light-dark(#9b1c1c,#f19c9c)}table.pm tr.unk{color:var(--mute)}

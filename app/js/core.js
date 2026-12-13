@@ -251,14 +251,20 @@ export function recommend(cands, { mode, routeKm, car }) {
   const usedSites = new Set();
   const take = (key, label, c, why) => { if (c && !used.has(c.st.id) && !usedSites.has(site(c))) { used.add(c.st.id); usedSites.add(site(c)); recs.push({ key, label, c, why }); } };
   const free = c => !used.has(c.st.id) && !usedSites.has(site(c));
-  const byCost = [...ranked].sort((a, b) => a.cost.total - b.cost.total);
+  // 2.6: uneingeschränkt empfohlen wird nur, was zum Zahlungsprofil passt und dessen Zahlungsweg belegt ist (useOk !== false).
+  const allByCost = [...ranked].sort((a, b) => a.cost.total - b.cost.total);
+  const safe = allByCost.filter(c => c.useOk !== false);
+  const byCost = safe.length ? safe : [];
   const cheapest = byCost[0];
-  take('cheap', 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren.`);
+  take('cheap', 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren; Zahlungsweg passt zu deinem Profil.`);
+  const unclear = allByCost[0];
+  if (unclear && unclear.useOk === false && (!cheapest || unclear.cost.total < cheapest.cost.total - 0.005))
+    take('unclear', 'Günstigster Preis – Nutzbarkeit ungeklärt', unclear, `${cheapest ? `${(cheapest.cost.total - unclear.cost.total).toFixed(2).replace('.', ',')} € günstiger als die Empfehlung, aber ` : ''}Zahlungsweg oder Voraussetzungen sind nicht ausreichend belegt (${unclear.offer.useText || 'unbekannt'}) – vor Ort bzw. beim Anbieter prüfen.`);
 
   // Bequem/schnell: deutlich weniger Zeit (Laden + Umweg) als die günstigste, Aufpreis höchstens Komfortgrenze (Standard 15 %)
   const timeOf = c => c.cost.minutes + (c.detourKm || 0) / 60 * 60 / 1.2; // Umweg mit ~72 km/h
   const lim = (car.comfortPct ?? 15) / 100;
-  const comfy = cheapest && [...ranked].filter(c => c !== cheapest && c.cost.total <= cheapest.cost.total * (1 + lim) && timeOf(c) <= timeOf(cheapest) - 5)
+  const comfy = cheapest && [...byCost].filter(c => c !== cheapest && c.cost.total <= cheapest.cost.total * (1 + lim) && timeOf(c) <= timeOf(cheapest) - 5)
     .sort((a, b) => timeOf(a) - timeOf(b)).find(free);
   if (comfy) {
     const extra = comfy.cost.total - cheapest.cost.total, pct = extra / cheapest.cost.total * 100, saved = timeOf(cheapest) - timeOf(comfy);
@@ -266,11 +272,11 @@ export function recommend(cands, { mode, routeKm, car }) {
   } else if (cheapest && recs[0]) recs[0].why += ` Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ ${Math.round(lim * 100)} % Aufpreis).`;
 
   if (mode === 'route' && routeKm) {
-    const late = ranked.filter(c => c.kmAlong >= routeKm * 0.6 && c.kmAlong <= routeKm - 5).sort((a, b) => a.cost.total - b.cost.total).find(free);
+    const late = byCost.filter(c => c.kmAlong >= routeKm * 0.6 && c.kmAlong <= routeKm - 5).sort((a, b) => a.cost.total - b.cost.total).find(free);
     take('strategic', 'Strategischer Stopp vor dem Ziel', late, late && `Bei km ${Math.round(late.kmAlong)} von ${Math.round(routeKm)}: möglichst spät laden, Ankunft mit Reserve, günstigster Lader im letzten Routenabschnitt.`);
   } else {
     const floor = cheapest ? (cheapest.offer.energyHi ?? cheapest.offer.energy) : Infinity;
-    const later = ranked.filter(c => c.ahead && c.ahead.energy < c.offer.energy - 0.03 && c.ahead.energy < floor - 0.01).sort((a, b) => a.ahead.energy - b.ahead.energy).find(free);
+    const later = byCost.filter(c => c.ahead && c.ahead.energy < c.offer.energy - 0.03 && c.ahead.energy < floor - 0.01).sort((a, b) => a.ahead.energy - b.ahead.energy).find(free);
     take('later', 'Später günstiger', later, later && `Ab ${later.ahead.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} ${later.ahead.energy.toFixed(2).replace('.', ',')} €/kWh statt ${later.offer.energy.toFixed(2).replace('.', ',')} €/kWh.`);
   }
 
@@ -284,7 +290,7 @@ export function recommend(cands, { mode, routeKm, car }) {
     const backup = pool.filter(c => haversine(c.st, main.st) <= 5).sort((a, b) => a.cost.total - b.cost.total)[0] || pool.sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
     take('backup', 'Ersatzlader', backup, backup && `Anderer Betreiber, ${haversine(backup.st, main.st).toFixed(1).replace('.', ',')} km von der Hauptempfehlung – falls dort belegt/defekt.`);
   }
-  return withFullAlt(recs.slice(0, 5), ranked);
+  return withFullAlt(recs.slice(0, 6), ranked);
 }
 
 // ---------- Ladeplan für lange Strecken (mehrere Stopps) ----------
@@ -302,6 +308,7 @@ export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxP
     let win = pool.filter(c => c.kmAlong > km + 5 && c.kmAlong + (c.detourKm || 0) / 2 <= reach && !stops.some(s => s.c.st.id === c.st.id));
     if (reprice && delay > 0) win = win.map(c => reprice(c, delay)).filter(c => c && c.offer && RANKABLE(c.offer.status) && c.payOk !== false);
     if (!win.length) return { stops, infeasible: true, atKm: km, arrivePct: null };
+    const safeWin = win.filter(c => c.useOk !== false); if (safeWin.length) win = safeWin; // belegte Zahlungswege bevorzugt
     const late = win.filter(c => c.kmAlong >= km + 0.5 * (reach - km));
     let best = null;
     for (const c of (late.length ? late : win)) {

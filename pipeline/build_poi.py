@@ -12,7 +12,7 @@ Lizenz der Ausgabe: ODbL 1.0 (abgeleitete Datenbank aus OpenStreetMap), getrennt
 Keine Live-Abfrageserver (Overpass/Nominatim) – nur die frei herunterladbaren Geofabrik-Dateien,
 ein Abruf pro Land und Lauf (wöchentlich), ohne Registrierung.
 """
-import argparse, json, math, os, subprocess, sys, time, urllib.request
+import argparse, re, json, math, os, subprocess, sys, time, urllib.request
 from osm_sites import Sites, SITE_FILTER
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -74,7 +74,31 @@ def extra(t, kat):
     if kat in ('c', 'r') and t.get('outdoor_seating'): x['o'] = t['outdoor_seating'][:10]
     if kat == 'd' and t.get('access'): x['a'] = t['access'][:20]
     if t.get('fee') and kat in ('g', 'd'): x['f'] = t['fee'][:20]
+    if kat in ('t', 'c', 'r', 's'):
+        ad = address(t)
+        if ad: x['ad'] = ad
+        web = website(t)
+        if web: x['web'] = web
+        cd = (t.get('opening_hours:check_date') or t.get('check_date:opening_hours') or t.get('check_date') or '')[:10]
+        if re.match(r'^\d{4}-\d{2}(-\d{2})?$', cd): x['cd'] = cd
+        if t.get('access') in ('customers', 'permissive', 'private') and kat != 't': x['a'] = t['access'][:20]
     return x
+
+
+def address(t):
+    st, hn = t.get('addr:street') or t.get('addr:place'), t.get('addr:housenumber')
+    if not st: return ''
+    a = f'{st} {hn}' if hn else st
+    if t.get('addr:postcode') or t.get('addr:city'): a += ', ' + ' '.join(x for x in (t.get('addr:postcode'), t.get('addr:city')) if x)
+    return a[:90]
+
+
+def website(t):
+    for k in ('website', 'contact:website', 'url'):
+        v = (t.get(k) or '').strip().split(';')[0].strip()
+        if v and not v.startswith(('http://', 'https://')) and '.' in v and ' ' not in v: v = 'https://' + v
+        if re.match(r'^https?://[^\s"<>]+$', v) and len(v) <= 160: return v
+    return ''
 
 
 def ring_of(geom):

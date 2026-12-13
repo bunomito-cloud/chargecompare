@@ -33,79 +33,9 @@ export function artName(r) {
   return r[1];
 }
 
-// ---------- Öffnungszeiten (häufige OSM-Formen; alles andere = unbekannt, Originaltext wird gezeigt) ----------
-const WD = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-const WDDE = { Mo: 'Mo', Tu: 'Di', We: 'Mi', Th: 'Do', Fr: 'Fr', Sa: 'Sa', Su: 'So' };
-function parseDays(sel) {
-  const days = new Set(); let ph = false;
-  for (const part of sel.split(',')) {
-    const p = part.trim();
-    if (p === 'PH') { ph = true; continue; }
-    const m = p.match(/^(Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(Mo|Tu|We|Th|Fr|Sa|Su))?$/);
-    if (!m) return null;
-    const a = WD.indexOf(m[1]), b = m[2] ? WD.indexOf(m[2]) : a;
-    for (let i = a; ; i = (i + 1) % 7) { days.add(i); if (i === b) break; }
-  }
-  return { days, ph };
-}
-function parseTimes(s) {
-  if (/^(off|closed)$/i.test(s)) return [];
-  const out = [];
-  for (const part of s.split(',')) {
-    const m = part.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?\+?$/);
-    if (!m) return null;
-    const a = +m[1] * 60 + +(m[2] || 0), b = +m[3] * 60 + +(m[4] || 0);
-    if (a > 24 * 60 || b > 48 * 60) return null;
-    out.push([a, b <= a ? b + 24 * 60 : b]);
-  }
-  return out;
-}
-// -> Array[7] mit Zeitspannen je Wochentag (Mo=0) oder null (nicht auswertbar)
-export function parseOH(oh) {
-  if (!oh) return null;
-  const s = oh.trim();
-  if (s === '24/7') return { week: Array.from({ length: 7 }, () => [[0, 1440]]), ph: false };
-  const week = Array.from({ length: 7 }, () => null); let ph = false;
-  // Regeln: ';' bzw. '||' trennen; ',' trennt zusätzlich, wenn danach ein neuer Wochentagsblock beginnt
-  const rules = [];
-  for (const r of s.split(/;|\|\|/)) {
-    let cur = '';
-    for (const part of r.split(',')) {
-      if (cur && /\d/.test(cur) && /^\s*(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/.test(part)) { rules.push(cur); cur = part; }
-      else cur = cur ? cur + ',' + part : part;
-    }
-    if (cur.trim()) rules.push(cur);
-  }
-  for (const raw of rules) {
-    const r = raw.trim().replace(/\s*"[^"]*"\s*$/, ''); // Kommentar am Ende ignorieren
-    if (!r) continue;
-    const m = r.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)\s*(.*)$/);
-    let days, times;
-    if (m) { days = parseDays(m[1].trim().replace(/,$/, '')); times = parseTimes(m[2].trim() || '00:00-24:00'); }
-    else { days = { days: new Set([0, 1, 2, 3, 4, 5, 6]), ph: false }; times = parseTimes(r); }
-    if (!days || !times) return null;
-    if (days.ph) ph = true;
-    for (const d of days.days) week[d] = times; // spätere Regel überschreibt frühere (OSM-Semantik)
-  }
-  if (week.every(d => d === null)) return null;
-  return { week: week.map(d => d || []), ph };
-}
-const hm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-// Zustand zu einem Zeitpunkt: {known, open, until?, from?, text}
-export function ohState(oh, date = new Date()) {
-  if (!oh) return { known: false, text: 'Öffnungszeiten unbekannt' };
-  const p = parseOH(oh);
-  if (!p) return { known: false, text: `Öffnungszeiten: ${oh}` };
-  const d = (date.getDay() + 6) % 7, min = date.getHours() * 60 + date.getMinutes();
-  const spans = [...p.week[d].map(([a, b]) => [a, b]), ...p.week[(d + 6) % 7].filter(([, b]) => b > 1440).map(([a, b]) => [a - 1440, b - 1440])];
-  const hit = spans.find(([a, b]) => min >= a && min < b);
-  const note = p.ph ? ' (an Feiertagen abweichend)' : '';
-  if (hit) return hit[1] - hit[0] >= 1440 && hit[0] <= 0 ? { known: true, open: true, text: 'durchgehend geöffnet' + note } : { known: true, open: true, until: hit[1], text: `geöffnet bis ${hm(hit[1])}${note}` };
-  const later = p.week[d].filter(([a]) => a > min).sort((x, y) => x[0] - y[0])[0];
-  if (later) return { known: true, open: false, from: later[0], text: `geschlossen · öffnet ${hm(later[0])}${note}` };
-  for (let k = 1; k <= 7; k++) { const nd = (d + k) % 7, sp = p.week[nd][0]; if (sp) return { known: true, open: false, text: `geschlossen · öffnet ${WDDE[WD[nd]]} ${hm(sp[0])}${note}` }; }
-  return { known: true, open: false, text: 'geschlossen' + note };
-}
+// ---------- Öffnungszeiten: siehe oh.js (Ortszeit, Feiertage, über Mitternacht) ----------
+import { parseOH, ohState } from './oh.js';
+export { parseOH, ohState };
 
 // ---------- Entfernungen ----------
 // Abstand Punkt–Fläche in m (0 = innerhalb); Fläche als flache Liste [lat,lon,lat,lon,…]
@@ -124,22 +54,40 @@ export function distToPoly(pt, flat) {
 
 // ---------- Zusammenfassung je Station ----------
 // recs: Datensätze der Kacheln rund um die Station. Liefert Einträge im Umkreis (Luftlinie) mit Öffnungszustand.
-export function comfortOf(st, recs, radiusM, date) {
-  const seen = new Set(), items = [];
+export const ONSITE_M = 75; // „direkt am Ladestandort“: ≤ 75 m Luftlinie vom Ladeplatz oder gleiche Adresse wie die Ladestation
+const addrKey = a => { const m = String(a || '').split(',')[0].toLowerCase().replace(/ß/g, 'ss').replace(/strasse/g, 'str').replace(/str\./g, 'str').replace(/\s+/g, ' ').trim().match(/^(.*?)\s*(\d+\s*[a-z]?)$/); return m ? m[1].replace(/[^a-z0-9äöü]/g, '') + '|' + m[2].replace(/\s/g, '') : ''; };
+export function comfortOf(st, recs, radiusM, date, cc = st.cc || 'DE') {
+  const seen = new Set(), items = [], p0 = st.nav || st, stAddr = addrKey(st.addr);
   for (const r of recs) {
     const x = r[6] || {};
     const key = x.id || `${r[0]}${r[2]},${r[3]}`; if (seen.has(key)) continue; seen.add(key);
-    const d = Array.isArray(x.p) ? distToPoly(st, x.p) : haversine(st, { lat: r[2], lon: r[3] }) * 1000;
+    const d = Array.isArray(x.p) ? distToPoly(p0, x.p) : haversine(p0, { lat: r[2], lon: r[3] }) * 1000;
     if (d > radiusM) continue;
-    items.push({ kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date) });
+    const sameAddr = !!stAddr && !!x.ad && addrKey(x.ad) === stAddr;
+    items.push({ key, kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, onsite: d <= ONSITE_M || sameAddr, sameAddr,
+      state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date, { cc }) });
   }
   items.sort((a, b) => a.d - b.d);
   const has = {};
   for (const i of items) (has[i.kat] ||= []).push(i);
+  // je Kategorie: nächstgelegene Einrichtung und – falls verschieden – nächstgelegene laut Öffnungszeiten geöffnete
+  const best = {};
+  for (const [k, list] of Object.entries(has)) {
+    if (k === 'g' || k === 'd') { best[k] = { near: list[0] }; continue; }
+    const open = list.find(i => i.state?.known && i.state.open);
+    best[k] = { near: list[0], open: open && open !== list[0] ? open : null, nearIsOpen: !!(list[0].state?.known && list[0].state.open) };
+  }
   // Toiletten in Gastronomie/Tankstellen (toilets=yes) zählen mit – gekennzeichnet als „für Gäste“ bzw. laut Angabe
   const wcIn = items.filter(i => i.kat !== 't' && i.x.wc === 'yes');
   const covered = items.find(i => i.kat === 'd' && ((i.raw.startsWith('cs:') && i.d <= 40) || ((i.raw === 'multi-storey' || i.raw === 'underground') && i.d === 0 && i.x.p)));
-  return { items, has, wcIn, covered, radiusM };
+  return { items, has, best, onsite: items.filter(i => i.onsite), wcIn, covered, radiusM, when: date };
+}
+// Alter der Öffnungszeiten-Prüfung (OSM check_date)
+export function checkAge(cd, now = new Date()) {
+  if (!cd) return null;
+  const t = new Date(cd.length === 7 ? cd + '-01' : cd); if (isNaN(t)) return null;
+  const y = (now - t) / (365.25 * 864e5);
+  return { date: cd, years: y, old: y > 2 };
 }
 export const toiletAny = cf => !!(cf.has.t?.length || cf.wcIn.length);
 export const foodAny = cf => !!(cf.has.c?.length || cf.has.r?.length);
