@@ -42,9 +42,15 @@ def main():
             key = f"{p['id']}/{pl['id']}"
             try:
                 if v['url'] not in cache: cache[v['url']] = page_text(v['url'])
-                miss = check(cache[v['url']], v['expect'])
+                text = cache[v['url']]
+                miss = check(text, v['expect'])
+                found = sorted(set(re.findall(r'(?<![\d,.])\d,\d{2}(?=\s*(?:€|Euro|EUR|ct))', re.sub(r'\s+', ' ', text))))
+                if miss and not found:
+                    # Seite enthält gar keine Preise (z. B. per JavaScript nachgeladen) -> kein Urteil, Katalogstand bleibt HINWEIS
+                    print(f'{key}: keine Preise im Seiten-HTML (vermutlich nachgeladen) – nicht prüfbar')
+                    continue
                 plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': v['url']}
-                print(f'{key}: {"bestätigt" if not miss else "ABWEICHUNG, fehlt " + ", ".join(miss)}')
+                print(f'{key}: {"bestätigt" if not miss else "ABWEICHUNG, fehlt " + ", ".join(miss)} · Seite nennt: {", ".join(found[:12])}')
             except Exception as e:  # nicht abrufbar -> kein Urteil
                 print(f'{key}: nicht abrufbar ({type(e).__name__})')
     json.dump({'checked': now, 'plans': plans}, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
