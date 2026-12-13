@@ -19,7 +19,8 @@ let S = loadSettings();
 let shipped = [];
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0 };
+const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
+  cardOf: id => { const c = last?.cands.find(x => x.st.id === id); return c && c.offer && c.cost ? card({ c, label: 'Prüfansicht', why: '' }, 0, last) : ''; } }; // Prüfhilfe: Karte einer beliebigen Station
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -531,14 +532,14 @@ function tariffDetails(o, c, k, res, when) {
   </div>`;
 }
 
-function offerLine(o, when) {
+function offerLine(o, at) {
   const val = o.energy == null ? (o.freeText ? `„${esc(o.freeText)}“` : 'kein Preis') : `${eur(o.energy)}${o.energyHi ? '–' + eur(o.energyHi) : ''} €/kWh${o.currency && o.currency !== 'EUR' ? ` (${eur(o.energyOrig)} ${esc(o.currency)})` : ''}`;
   const fees = [o.idleNote ? esc(o.idleNote) : '', o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
   const kw = o.source === 'Kilowatt Index';
   const when = o.updated ? `${kw ? 'letzte Preisänderung' : 'Tarif gemeldet'} ${new Date(o.updated).toLocaleDateString('de-DE')}` : '';
   const fetched = o.fetched ? `${kw ? 'geprüft' : 'abgerufen'} ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
   const next = o.next ? ` · ab ${o.next.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}: ${o.next.energy == null ? 'kein Preis' : eur(o.next.energy) + ' €/kWh'}` : '';
-  const tw = windowInfo(o, when || new Date());
+  const tw = windowInfo(o, at || new Date());
   return `<li>${badge(o.status)} ${useBadge(o)} <b>${esc(o.label)}</b>${o.label !== kindLabel(o) ? ` <span class="small">(${esc(kindLabel(o))})</span>` : ''}: ${val}${fees ? ' ' + fees : ''}${next}<br>
     <span class="src">Zeitfenster: ${esc(tw.short)} · ${esc(tw.vat)}<br>Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
     ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${safeUrl(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;

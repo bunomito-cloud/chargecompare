@@ -8,7 +8,7 @@
    "OK Ladepunkte 4 (4×ac22), als mögliche Doppelmeldung gekennzeichnet (2 identische Meldungen)",
    "OK Position: Position laut Betreibermeldung (AFIR). Die Adresse gehört laut OpenStreetMap zu „E-Center Schätz“ (Supermarkt); die genaue Lage der Ladepunkte auf dem Gelände ist nicht unabhängig bestätigt.",
    "OK smopi (Kurt-Triest-Str. 1, anderer Betreiber) erhält keinen Namen aus der Nähe (nicht im AC-Ergebnis)",
-   "OK Popup: E-Center Schätz – GETEC mobility solutions | Kurt-Triest-Straße 5, 90441 Nürnberg | Preis: 0,32 €/kWh · Ad-hoc-Preis (ohne Vertrag) · BESTÄTIGT | Betreiber: GETEC mobility solutions GmbH | Leistung: 22 kW AC · 4 Ladepunkte (ggf. doppelt gemeldet)",
+   "OK Popup: E-Center Schätz – GETEC mobility solutions | Kurt-Triest-Straße 5, 90441 Nürnberg | Preis: 0,32 €/kWh · Ad-hoc ohne Registrierung · BESTÄTIGT | Zeitfenster: Keine Zeitfenster ausgewiesen | Betreiber: GETEC mobility solutions GmbH",
    "OK ✓ OpenStreetMap-Standortabgleich: 195 von 464 Stationen einer OSM-Ladestation zugeordnet, 72 mit belegtem Standortnamen, Stand 12.12.2026"
   ],
   "S2": [
@@ -93,9 +93,9 @@
     "ENBW Leyherstr. 123, 90431 Nürnberg: 4 Meldungen, 8 Punkte"
    ],
    "conflicts": [
-    "Shell – ENBW: Hauptquelle 4, OSM 4",
-    "OBI – ENBW: Hauptquelle 8, OSM 8",
-    "ALDI SE & Co. KG Adelsdorf: Hauptquelle 2, OSM 2"
+    "Shell – ENBW: Hauptquelle 5 (Filter 4), OSM 4",
+    "OBI – ENBW: Hauptquelle 9 (Filter 8), OSM 8",
+    "ALDI SE & Co. KG Adelsdorf: Hauptquelle 3 (Filter 2), OSM 2"
    ],
    "osmSrc": "✓ OpenStreetMap-Standortabgleich: 195 von 464 Stationen einer OSM-Ladestation zugeordnet, 72 mit belegtem Standortnamen, Stand 12.12.2026"
   },
@@ -143,7 +143,7 @@
     "Comfortcharge GmbH Spiridon-Louis-Ring 9, 80809 München: 2 Meldungen, 4 Punkte"
    ],
    "conflicts": [
-    "Audi Zentrum München Albrechtstraße – MOON POWER: Hauptquelle 8, OSM 6"
+    "Audi Zentrum München Albrechtstraße – MOON POWER: Hauptquelle 9 (Filter 8), OSM 6"
    ],
    "osmSrc": "✓ OpenStreetMap-Standortabgleich: 109 von 894 Stationen einer OSM-Ladestation zugeordnet, 127 mit belegtem Standortnamen, Stand 12.12.2026"
   },
@@ -167,8 +167,8 @@
     "Pfalzwerke AG Laubanger 5-9, 96052 Bamberg: 2 Meldungen, 2 Punkte"
    ],
    "conflicts": [
-    "McDonald's – EWE Go: Hauptquelle 2, OSM 4",
-    "IONITY: Hauptquelle 13, OSM 28"
+    "McDonald's – EWE Go: Hauptquelle 2 (Filter 2), OSM 4",
+    "IONITY: Hauptquelle 13 (Filter 13), OSM 28"
    ],
    "osmSrc": "✓ OpenStreetMap-Standortabgleich: 37 von 102 Stationen einer OSM-Ladestation zugeordnet, 14 mit belegtem Standortnamen, Stand 12.12.2026"
   },
