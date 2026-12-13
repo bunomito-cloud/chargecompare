@@ -12,6 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Fußwegrouting FOSSGIS (routing.openstreetmap.de) – Erreichbarkeit, CORS, Antwortformat
+        run: |
+          U='https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.04428,49.43173;11.04275,49.42778?overview=false&steps=false'
+          curl -s -D /tmp/h -A "ChargeCompare-probe" -H "Origin: https://bunomito-cloud.github.io" "$U" -o /tmp/r.json || true
+          mkdir -p probe/foot; cp /tmp/r.json probe/foot/route.json; grep -i "access-control\|content-type\|HTTP/" /tmp/h > probe/foot/headers.txt || true
+          echo "::notice title=Fusswegrouting::$(head -c 300 /tmp/r.json) | $(tr '\n' ' ' < probe/foot/headers.txt)"
+          curl -s -A "ChargeCompare-probe" "https://routing.openstreetmap.de/routed-foot/table/v1/driving/11.04428,49.43173;11.04275,49.42778;11.04452,49.43153?sources=0&annotations=distance" -o probe/foot/table.json || true
+          echo "::notice title=Fusswegtabelle::$(head -c 300 probe/foot/table.json)"
       - name: Rohdaten Referenzorte (Mittelfranken)
         run: |
           mkdir -p probe/ref
@@ -29,6 +37,14 @@ jobs:
           du -sh probe/poi/cs; ls probe/poi/cs | wc -l
       - name: Ergebnisse ablegen (nur Probe-Branch)
         run: |
-          rm -rf probe/poi/t
+          # nur Kacheln Raum Nürnberg/Fürth behalten (lokale Tests), Rest verwerfen
+          mkdir -p /tmp/keep && for y in 493 494 495; do for x in 108 109 110 111; do cp probe/poi/t/${y}_${x}.json /tmp/keep/ 2>/dev/null || true; done; done
+          rm -rf probe/poi/t && mv /tmp/keep probe/poi/t
+          python -c "import json,glob;n=0;p=0;a=0
+          for f in glob.glob('probe/poi/cs/*.json'):
+            for r in json.load(open(f))['c']:
+              n+=1; x=r[7] if len(r)>7 else {}; p+='pay' in x; a+='auth' in x
+          print('cs',n,'mit payment:*',p,'mit authentication:*',a)" | tee /tmp/pay.txt
+          echo "::notice title=Zahlung OSM::$(cat /tmp/pay.txt)"
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add probe && git commit -q -m "Standortdaten-Probe: Ergebnisse" && git push -q origin HEAD:sites-probe

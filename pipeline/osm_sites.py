@@ -22,6 +22,8 @@ SITE_KIND = {
 SITE_FILTER = ['wr/amenity=parking', 'wr/shop', 'wr/tourism=hotel,motel', 'wr/landuse=retail', 'wr/building=retail,supermarket,commercial,hotel',
                # Adressabgleich: Betriebe, an deren Adresse Ladepunkte typischerweise gemeldet werden
                'n/shop=supermarket,mall,department_store,doityourself,hardware,furniture,car,garden_centre', 'n/tourism=hotel,motel']
+PAY_KEYS = {'credit_cards', 'debit_cards', 'girocard', 'visa', 'mastercard', 'maestro', 'v_pay', 'american_express', 'contactless', 'apple_pay', 'google_pay', 'paypal', 'app', 'cash', 'coins', 'notes', 'membership_card', 'charging_cards', 'cards', 'sms'}
+AUTH_KEYS = {'none', 'app', 'membership_card', 'nfc', 'phone_call', 'short_message', 'money_card', 'debit_card', 'credit_card', 'contactless', 'qr_code'}
 ADDR_SHOP = {'supermarket', 'mall', 'department_store', 'doityourself', 'hardware', 'furniture', 'car', 'garden_centre'}
 ADDR_RANK = {'Einkaufszentrum': 0, 'Parkplatz': 2, 'Restaurant': 2, 'Schnellrestaurant': 2}
 
@@ -95,6 +97,18 @@ def cs_record(t, lon, lat):
     if t.get('covered'): x['c'] = t['covered'][:10]
     if sockets: x['s'] = sockets
     if dc: x['dc'] = 1
+    # Zahlung/Freischaltung laut OSM (Community-Angabe je Ladestation, nur ausdrückliche yes/no-Werte)
+    pay = {k[8:]: v for k, v in t.items() if k.startswith('payment:') and k[8:] in PAY_KEYS and v in ('yes', 'no')}
+    if pay: x['pay'] = pay
+    auth = {k[15:]: v for k, v in t.items() if k.startswith('authentication:') and k[15:] in AUTH_KEYS and v in ('yes', 'no')}
+    if auth: x['auth'] = auth
+    for k, short in (('fee', 'fee'), ('charge', 'chg'), ('opening_hours', 'oh'), ('parking:fee', 'pf'), ('maxstay', 'ms')):
+        if t.get(k): x[short] = t[k][:80]
+    for k in ('website', 'contact:website', 'url'):
+        v = (t.get(k) or '').strip().split(';')[0]
+        if re.match(r'^https?://[^\s"<>]+$', v) and len(v) <= 160: x['web'] = v; break
+    cd = (t.get('check_date') or t.get('survey:date') or '')[:10]
+    if re.match(r'^\d{4}-\d{2}(-\d{2})?$', cd): x['cd'] = cd
     return {'lat': lat, 'lon': lon, 'name': name[:60], 'op': op[:60], 'cap': cap, 'x': x}
 
 
