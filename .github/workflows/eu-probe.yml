@@ -11,11 +11,9 @@ jobs:
     steps:
       - name: Quellen prüfen
         run: |
+          set +e
           p() { echo "=== $1"; curl -s -m 40 -L -o /tmp/b -D /tmp/h -w "HTTP %{http_code} · %{content_type} · %{size_download} B · %{url_effective}\n" -H "Accept: application/json" "$1"; grep -iE "^(x-total-count|access-control-allow-origin|link|content-disposition):" /tmp/h | tr -d '\r'; head -c 600 /tmp/b | tr '\n' ' '; echo; }
-          B=https://api.emobility-prod.prometheon.bfe.admin.ch/ocpi
-          p "$B/locations?limit=2"; p "$B/tariffs?limit=3"; p "$B/status?limit=2"
-          p "https://www.data.gouv.fr/api/1/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve/"
-          p "https://registr.dopravniinfo.cz/"
+                    p "https://registr.dopravniinfo.cz/"
           p "https://futurego.cz/en/public-charging/pricelist"
           p "https://transportdata.be/api/3/action/package_search?q=charging&rows=5"
           p "https://www.nap.si/"
