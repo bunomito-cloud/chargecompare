@@ -12,6 +12,11 @@ on:
     - cron: "17 4 * * *"
     - cron: "47 * * * *"
   workflow_dispatch:
+env:
+  # Kilowatt Index: automatisierter Abruf ausgesetzt seit 13.12.2026 – die Nutzungsbedingungen (Stand 05.12.2026, „Fair use“)
+  # untersagen das Kopieren mit automatisierten Werkzeugen im großen Umfang. Bis zu einer Erlaubnis des Betreibers wird nur
+  # der zuletzt veröffentlichte Stand weitergegeben (die App kennzeichnet ihn mit zunehmendem Alter als HINWEIS/VERALTET).
+  KWI_FETCH: paused
 permissions:
   contents: read
   pages: write
@@ -32,13 +37,13 @@ jobs:
         run: node --test tests/core.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
-      - name: Tesla-Fahrertarife übernehmen (stündlicher Statuslauf)
-        if: github.event.schedule == '47 * * * *'
+      - name: Tesla-Fahrertarife übernehmen (letzter veröffentlichter Stand)
+        if: github.event.schedule == '47 * * * *' || env.KWI_FETCH != 'on'
         run: |
           LIVE=https://bunomito-cloud.github.io/chargecompare/data/tesla
           curl -sf $LIVE/sites.json -o /tmp/s.json && curl -sf $LIVE/cache.json -o /tmp/c.json && mv /tmp/s.json /tmp/c.json app/data/tesla/ || echo "Live-Stand nicht abrufbar – mitgelieferter Stand bleibt"
       - name: Tesla-Fahrertarife aktualisieren (Kilowatt Index, inkrementell)
-        if: github.event.schedule != '47 * * * *'
+        if: github.event.schedule != '47 * * * *' && env.KWI_FETCH == 'on'
         # Ausfallsicherung: schlägt der Abruf fehl, bleibt der zuletzt veröffentlichte bzw. mitgelieferte Stand erhalten
         run: |
           LIVE=https://bunomito-cloud.github.io/chargecompare/data/tesla
