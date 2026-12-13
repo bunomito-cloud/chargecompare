@@ -112,9 +112,10 @@ export function feeRisks(o, { endPct = null } = {}) {
   return out;
 }
 // Sind die Nebenkosten (Start/Zeit) von der Quelle gemeldet oder unbekannt? Unbekannt ≠ 0.
-const FEE_REPORTED = new Set(['Mobilithek AFIR (via Ladekrone)', 'NDW Open Data (NL)', 'Kilowatt Index', 'Eigene Erfassung']);
+const FEE_REPORTED = new Set(['Mobilithek AFIR (via Ladekrone)', 'NDW Open Data (NL)', 'ich-tanke-strom.ch (BFE, Schweiz)', 'Kilowatt Index', 'Eigene Erfassung']);
 // Vertragstarife aus dem Katalog: Nebenkosten laut veröffentlichtem Tarif (o.mine)
 export function feeStatus(o) {
+  if (o.feesUnknown) return { known: false, text: 'weitere Gebühren laut Freitext der Betreibermeldung – nicht eingerechnet (nicht 0)' };
   if (FEE_REPORTED.has(o.source)) return { known: true, text: 'Nebenkosten laut Quelle vollständig gemeldet' };
   if (o.mine) return { known: true, text: 'Nebenkosten laut veröffentlichtem Vertragstarif' + (o.monthly ? ` (Grundgebühr ${eurS(o.monthly)} €/Monat nicht je Ladevorgang)` : '') };
   if (o.session || o.minute) return { known: true, text: 'Nebenkosten laut Quelle' };
@@ -164,6 +165,8 @@ export function payMatrix(o, st) {
     if (st.payCaps.includes('CREDIT_CARD_PAYABLE') || st.payCaps.includes('DEBIT_CARD_PAYABLE')) set('ccTerm', 'ja', src);
     if (st.payCaps.includes('CONTACTLESS_CARD_SUPPORT')) set('contactless', 'ja', src);
     if (st.payCaps.includes('RFID_READER')) set('rfid', 'ja', src);
+    if (st.payCaps.includes('CB')) set('card', 'ja', 'IRVE-Betreibermeldung (paiement_cb)');
+    if (st.payCaps.includes('ACTE')) notes.push('Laut IRVE-Betreibermeldung: Laden ohne Abonnement/Registrierung möglich (paiement_acte).');
   }
   // Community-Angaben (OpenStreetMap) nur bei gesicherter Zuordnung zur Ladestation desselben Betreibers und nur für Ad-hoc-Angebote
   const x = st?.osm?.how === 'op' ? st.osm.x : null;

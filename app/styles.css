@@ -131,3 +131,9 @@ form.jact input{max-width:9em}
 .pm.unk.sup{background:#9aa3a9;border:2px dashed #fff;outline:1px solid #5b6670}
 .leaflet-marker-icon .pm{cursor:pointer}
 .contracts label{display:block;margin:.25em 0}.contracts select{max-width:100%}.facts .save{color:var(--ok,#1e7a3c)}
+/* 2.9: Lesbarkeit – Ersparniszeile in hellem und dunklem Modus kontrastreich; lange Tarifnamen umbrechen */
+.facts .save{color:light-dark(#14532d,#b7f5cc);background:light-dark(#e8f7ee,#12301f);border-radius:6px;padding:2px 6px}
+.facts .save span{color:light-dark(#14532d,#d6fbe3)}
+.contracts .contract{display:block;margin:.45em 0}
+.contracts select{width:100%;max-width:100%;font-size:15px;white-space:normal}
+.contracts .seltxt{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:2px}

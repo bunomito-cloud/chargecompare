@@ -151,11 +151,14 @@
       <div class="checks" id="sPay"></div>
     </fieldset>
     <fieldset><legend>Datenzugang</legend>
-      <label>Open-Charge-Map-Schlüssel (kostenlos, für AT/IT/HR/ES)<input id="sOcm" autocomplete="off"></label>
+      <label>Open-Charge-Map-Schlüssel (kostenlos, für AT/IT/HR/ES)<input id="sOcm" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button type="button" id="sOcmShow">Anzeigen</button><button type="button" id="sOcmCopy">Kopieren</button></div>
       <p class="small" id="sStore"></p>
       <label>Wechselkurse (1 EUR = …), z. B. CHF=0.93<input id="sFx" placeholder="CHF=0.93; HUF=395"></label>
     </fieldset>
-    <fieldset><legend>Historische Vergleichswerte (nie im Ranking)</legend><ul id="sHist" class="small"></ul></fieldset>
+    <fieldset><legend>Eigene historische Vergleichswerte (nur auf diesem Gerät, nie im Ranking)</legend><ul id="sHist" class="small"></ul>
+      <div class="row"><input id="sHistLabel" placeholder="Bezeichnung, z. B. Supercharger Fürth 2025" maxlength="80"><input id="sHistVal" inputmode="decimal" placeholder="€/kWh"><input id="sHistOp" placeholder="Betreiber enthält (optional)" maxlength="40"></div>
+      <button type="button" id="sHistAdd">Vergleichswert hinzufügen</button></fieldset>
     <fieldset><legend>Sicherung</legend>
       <label class="chk"><input type="checkbox" id="exJournal" checked> Ladeprotokoll einschließen (persönliche Verlaufsdaten – gekennzeichnet)</label>
       <button type="button" id="exportBtn">Daten exportieren (kopieren)</button>

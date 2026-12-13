@@ -2,13 +2,13 @@ import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, 
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
-import { loadCatalog, contractSaving } from './contracts.js';
+import { loadCatalog, contractSaving, planTypeText } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
-import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, HISTORIC, storageInfo } from './store.js';
+import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.8';
+export const VERSION = '2.9';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -628,8 +628,9 @@ const statusFacts = (c, res) => `<div class="stat"><span>Betriebsstatus</span>${
       <div class="stat"><span>Belegung</span>${avBadge(c)} ${esc(c.avail?.belegung || 'unbekannt')}${esc(snapNote(c, res))}</div>`;
 
 function histFor(c) {
-  if (c.st.isTesla && haversine(c.st, { lat: 49.494, lon: 10.994 }) < 3) return `<li>${badge(STATUS.OLD)} <b>Historisch:</b> ${eur(HISTORIC[0].energy)} €/kWh Tesla-Fahrertarif Fürth – kein aktuelles Angebot.</li>`;
-  return '';
+  // eigene historische Vergleichswerte (nur lokal), wenn der Betreibername passt – nie im Ranking
+  const h = (S.hist || []).filter(x => x.match && (c.st.op || '').toLowerCase().includes(String(x.match).toLowerCase()));
+  return h.map(x => `<li>${badge(STATUS.OLD)} <b>Historisch (eigener Vergleichswert):</b> ${esc(x.label)} ${eur(+x.energy)} €/kWh – kein aktuelles Angebot.</li>`).join('');
 }
 
 const snapData = new Map(); // Karten-Inhalte für „Prognose speichern“ (Momentaufnahme genau der angezeigten Werte)
@@ -845,12 +846,18 @@ const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Master
 $('#btnSettings').onclick = () => {
   $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
-  $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => `<label>${esc(p.name)}<select data-contract="${esc(p.id)}"><option value="">kein Vertrag</option>${p.plans.map(pl => `<option value="${esc(pl.id)}" ${S.contracts[p.id] === pl.id ? 'selected' : ''}>${esc(pl.name)}${pl.unknown || pl.unknownStation ? ' – Preis nicht je Station belegt' : ''}</option>`).join('')}</select>${p.note ? `<span class="small">${esc(p.note)}</span>` : ''}</label>`).join('') : '<p class="small">Tarifkatalog nicht ladbar.</p>';
+  $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => p.auto
+    ? `<div class="contract"><b>${esc(p.name)}</b><span class="small">${S.profile.tesla ? '✓ ' : ''}${esc(p.note || '')}${S.profile.tesla ? '' : ' (Tesla-Konto im Zahlungsprofil ist derzeit nicht ausgewählt)'}</span></div>`
+    : `<label class="contract">${esc(p.name)}<select data-contract="${esc(p.id)}"><option value="">kein Vertrag</option>${p.plans.filter(pl => pl.type !== 'adhoc').map(pl => `<option value="${esc(pl.id)}" ${S.contracts[p.id] === pl.id ? 'selected' : ''}>${esc(pl.name)}</option>`).join('')}</select><span class="small seltxt" data-seltxt="${esc(p.id)}"></span></label>`).join('') : '<p class="small">Tarifkatalog nicht ladbar.</p>';
+  const selTxt = sel => { const p = catalog?.providers.find(x => x.id === sel.dataset.contract), pl = p?.plans.find(x => x.id === sel.value), t = document.querySelector(`[data-seltxt="${sel.dataset.contract}"]`);
+    if (t) t.textContent = pl ? `${pl.name} · ${planTypeText(pl)}${pl.eligibility ? ' · ' + pl.eligibility : ''}${pl.unknown || pl.unknownStation ? ' · ' + (pl.unknown || pl.unknownStation) : ''}` : ''; };
+  document.querySelectorAll('[data-contract]').forEach(sel => { selTxt(sel); sel.onchange = () => selTxt(sel); });
+  $('#sOcm').type = 'password'; $('#sOcmShow').textContent = 'Anzeigen';
   $('#sPay').innerHTML = PAYS.map(([k, l]) => `<label><input type="checkbox" data-pay="${k}" ${S.profile[k] ? 'checked' : ''}>${l}</label>`).join('');
   storageInfo().then(i => { $('#sStore').innerHTML = !i.writable ? '<b>Speichern nicht möglich</b> – vermutlich privater Safari-Modus. Schlüssel und Einstellungen gelten nur bis zum Schließen des Tabs.'
     : i.standalone ? `Gespeichert in dieser Home-Bildschirm-App${i.persisted ? ' (dauerhafter Speicher gewährt)' : ''}. Safari-Tabs haben einen eigenen, getrennten Speicher.`
     : 'Gespeichert in Safari auf diesem Gerät. Achtung: Safari löscht Website-Daten nach 7 Tagen ohne Nutzung, im privaten Modus beim Schließen des Tabs. Die Home-Bildschirm-App ist davon nicht betroffen, hat aber einen eigenen Speicher – Schlüssel dort einmal eintragen.'; }).catch(() => { });
-  $('#sHist').innerHTML = HISTORIC.map(h => `<li>${badge(STATUS.OLD)} ${esc(h.label)}: ${eur(h.energy)} €/kWh – ${esc(h.note)}</li>`).join('');
+  renderHist();
   $('#dlgSettings').showModal();
 };
 $('#dlgSettings').addEventListener('close', () => {
@@ -990,3 +997,17 @@ function setFollow(on) {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopFollow) { stopFollow(); stopFollow = null; } } else if (S.gps.follow) setFollow(true); });
 if (S.gps.follow) setFollow(true);
 if (S.gps.onStart) gpsSearch();
+
+// ---------- 2.9: OCM-Schlüssel nur auf bewusste Aktion anzeigen/kopieren; eigene historische Vergleichswerte (lokal) ----------
+$('#sOcmShow').onclick = () => { const i = $('#sOcm'); i.type = i.type === 'password' ? 'text' : 'password'; $('#sOcmShow').textContent = i.type === 'password' ? 'Anzeigen' : 'Verbergen'; };
+$('#sOcmCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#sOcm').value); $('#sOcmCopy').textContent = 'Kopiert ✓'; setTimeout(() => { $('#sOcmCopy').textContent = 'Kopieren'; }, 1500); } catch { say('Kopieren nicht möglich', true); } };
+function renderHist() {
+  $('#sHist').innerHTML = (S.hist || []).map((h, i) => `<li>${badge(STATUS.OLD)} ${esc(h.label)}: ${eur(+h.energy)} €/kWh${h.match ? ` (Betreiber enthält „${esc(h.match)}“)` : ''} <button type="button" data-hdel="${i}">Löschen</button></li>`).join('') || '<li>Keine eigenen Vergleichswerte gespeichert.</li>';
+}
+$('#sHist').addEventListener('click', e => { const b = e.target.closest('[data-hdel]'); if (b) { S.hist.splice(+b.dataset.hdel, 1); saveSettings(S); renderHist(); } });
+$('#sHistAdd').onclick = () => {
+  const label = $('#sHistLabel').value.trim(), energy = Number($('#sHistVal').value.replace(',', '.')), match = $('#sHistOp').value.trim();
+  if (!label || !(energy > 0 && energy < 5)) { say('Bezeichnung und Preis (€/kWh) angeben', true); return; }
+  (S.hist ||= []).push({ label: label.slice(0, 80), energy, match: match.slice(0, 40) }); saveSettings(S); renderHist();
+  $('#sHistLabel').value = ''; $('#sHistVal').value = ''; $('#sHistOp').value = '';
+};

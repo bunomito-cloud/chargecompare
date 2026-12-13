@@ -6,16 +6,13 @@ const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSO
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
 export const PROFILE_DEFAULTS = { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, googlepay: false, paypal: false, apps: true, rfid: false };
-export const HISTORIC = [
-  { id: 'hist-fuerth-sc', label: 'Supercharger Fürth (Tesla-Fahrertarif)', energy: 0.29, currency: 'EUR', note: 'Historischer Vergleichswert aus dem Profil – kein aktuelles Angebot.' },
-  { id: 'hist-ladeverbund-ac', label: 'Ladeverbund (AC)', energy: 0.42, currency: 'EUR', note: 'Historischer Vergleichswert aus dem Profil – kein aktuelles Angebot.' },
-];
+// 2.9: persönliche historische Vergleichswerte nur noch lokal (Einstellungen), keine öffentlichen Standardwerte
 
 export function loadSettings() {
   const s = read(K.settings, {});
   // Migration 2.1: alte Standardreserve 15 % -> neue Standardreserve 20 % (individuelle Werte bleiben)
   if ((s.v || 1) < 2) { if (s.car && s.car.reservePct === 15) s.car.reservePct = 20; s.v = 2; write(K.settings, s); }
-  return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) }, gps: { onStart: false, follow: false, ...(s.gps || {}) }, filt: { sc: false, term: false, ...(s.filt || {}) }, contracts: { ...(s.contracts || {}) }, tariffMode: ['all', 'mine', 'adhoc'].includes(s.tariffMode) ? s.tariffMode : 'all' };
+  return { v: 2, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) }, gps: { onStart: false, follow: false, ...(s.gps || {}) }, filt: { sc: false, term: false, ...(s.filt || {}) }, hist: Array.isArray(s.hist) ? s.hist.filter(h => h && typeof h.label === 'string' && Number.isFinite(+h.energy)).slice(0, 20) : [], contracts: { ...(s.contracts || {}) }, tariffMode: ['all', 'mine', 'adhoc'].includes(s.tariffMode) ? s.tariffMode : 'all' };
 }
 // Der OCM-Schlüssel wird nur über den Einstellungsdialog geändert (setKey). Jede andere Speicherung übernimmt den
 // gespeicherten Schlüssel – ein zweites, älteres App-Fenster kann ihn so nicht mehr mit seinem alten Stand löschen.

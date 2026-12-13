@@ -1,4 +1,4 @@
-# ChargeCompare 2.8 – Ladeassistent fürs iPhone
+# ChargeCompare 2.9 – Ladeassistent fürs iPhone
 
 Schlanke Web-App (PWA, ohne Konto, ohne Server-Backend) für ein Tesla Model 3 SR (LFP).
 Sie liefert **3–5 begründete Ladeempfehlungen** statt einer Stationsliste: günstigste, bequemste, strategisch vor dem Ziel,
@@ -12,7 +12,11 @@ oder sagt „kein Ladestopp nötig“.
 | Deutschland | Mobilithek/AFIR (über das Open-Source-Projekt Ladekrone) | Ad-hoc-Preise der Betreiber inkl. Zeitfenster und Minutengebühren | stündlich |
 | Niederlande | NDW Open Data (OCPI) | Tarife der Betreiber, Betriebsstatus und Belegung je Ladepunkt | Tarife und Status stündlich (GitHub Action) |
 | Tesla Supercharger (Europa) | Kilowatt Index (Nennung + Link) – **automatischer Abruf seit 13.12.2026 ausgesetzt**: die Nutzungsbedingungen (Stand 05.12.2026) untersagen das Kopieren mit automatisierten Werkzeugen im großen Umfang; siehe `ABNAHME-2.7.md` | **Tesla-Fahrertarif** je Stunde (Ortszeit), letzter veröffentlichter Stand (altert sichtbar: HINWEIS > 3 Tage, VERALTET > 10 Tage) | ausgesetzt bis zur Erlaubnis des Betreibers |
-| AT/IT/HR/ES/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
+| Schweiz (ab 2.9) | ich-tanke-strom.ch (Bundesamt für Energie, OCPI 2.3, öffentlich ohne Anmeldung) | Ad-hoc-Tarife der Betreiber in CHF (Brutto), Status je Ladepunkt | stündlich |
+| Frankreich (ab 2.9) | nationale IRVE-Basis (transport.data.gouv.fr, Licence Ouverte) | Preis nur, wo das Freitextfeld einen eindeutigen Energiepreis nennt (HINWEIS) | täglich |
+| Öffentliche Ad-hoc-Angebote (ab 2.9) | Tarifkatalog: IONITY-Länderobergrenzen („bis zu“), ČEZ (CZ, CZK) | veröffentlichte Preise mit Quelle und Prüfdatum | täglich geprüft, sonst Ablauf nach 45/90 Tagen |
+| Wechselkurse (ab 2.9) | EZB-Referenzkurse (täglich) | Umrechnung CHF/CZK → EUR, Original immer mit angezeigt | täglich |
+| AT/IT/SI/HR/CZ/BE/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Katalog, Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
 | Ergänzend erfasste Stationen (ab 2.7) | OpenStreetMap-Ladestationen ohne Gegenstück in AFIR/NDW/OCM; OCM-Stationen in DE/NL, die nicht im Register stehen | – (Preis unbekannt) | wöchentlich bzw. live |
 | Persönliche Vertragstarife (ab 2.8) | Tarifkatalog `app/data/contracts/catalog.json` (veröffentlichte Tarife EWE Go, EnBW S, IONITY Passport, Aral pulse Klassik; übrige Anbieter als „Preis nur je Ladepunkt in der App“); Zuordnung nur zum eigenen Netz laut Betreiber im Register | Vertragspreis inkl. MwSt. | täglich gegen die offizielle Tarifseite geprüft (`pipeline/check_tariffs.py`) |
 | Karte/Geocoding/Route | OpenStreetMap, Nominatim (Rückfall Photon), OSRM | – | live |

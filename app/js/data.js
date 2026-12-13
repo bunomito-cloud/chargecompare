@@ -9,6 +9,7 @@ export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
   ndw: { name: 'NDW Open Data (NL)', url: './data/nl', info: 'https://opendata.ndw.nu/' },
   ch: { name: 'ich-tanke-strom.ch (BFE, Schweiz)', url: './data/ch', info: 'https://github.com/SFOE/ichtankestrom_Documentation' },
+  fr: { name: 'IRVE (transport.data.gouv.fr, Frankreich)', url: './data/fr', info: 'https://www.data.gouv.fr/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve' },
   ocm: { name: 'Open Charge Map', url: 'https://api.openchargemap.io/v3/poi', info: 'https://openchargemap.org' },
   osmcs: { name: 'OpenStreetMap-Standortabgleich', info: 'https://www.openstreetmap.org/copyright' },
   kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: './data/tesla/sites.json', info: 'https://kilowattindex.com/about/' },
@@ -129,7 +130,7 @@ async function tileSource(key, base, tiles, onErr, current = 'dc') {
   const want = tiles.filter(t => have.has(t));
   const res = await Promise.all(want.map(async t => {
     const k = base + t;
-    const dir = (key === 'ndw' || key === 'ch') && current === 'dc' ? 'dc' : 'tiles';
+    const dir = (key === 'ndw' || key === 'ch' || key === 'fr') && current === 'dc' ? 'dc' : 'tiles';
     const k2 = k + dir;
     if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json?g=${encodeURIComponent(meta.generated || '')}`)
       .catch(e => { tileCache.delete(k2); return { failed: true, error: e }; })); // fehlgeschlagene Kachel nicht merken – nächster Abruf versucht neu
@@ -208,7 +209,7 @@ const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs
 
 export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' ? 'ch' : 'ndw', at: s._stAt, dc: s.st.dc, ac: s.st.ac, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' ? 'ch' : 'ndw', at: s._stAt, dc: s.st.dc, ac: s.st.ac, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -274,10 +275,11 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
   // OSM-Ladestationen für den Standortabgleich (gleiche 0,25°-Kacheln); Ausfall = Abgleich nicht verfügbar, Stationen bleiben
   const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.tiles.size > 0, partial: r.failed > 0, failedKeys: r.failedKeys || new Set(), failed: r.failed, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e, failedKeys: new Set() }));
-  const [de, nl, ch, oc, ts] = await Promise.all([
+  const [de, nl, ch, frx, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
     tileSource('ch', SRC.ch.url, tiles, err(SRC.ch.name), current),
+    tileSource('fr', SRC.fr.url, tiles, err(SRC.fr.name), current),
     (!ocmKey ? ocmCentralTiles(tiles).then(r => { if (!r) throw new Error('Kein OCM-Schlüssel (Einstellungen)'); sources.push({ name: SRC.ocm.name + ' (zentraler Tagesstand)', ok: true, info: `${r.stations.length} Stationen, Stand ${new Date(r.meta.generated).toLocaleString('de-DE')}`, url: SRC.ocm.info }); return r.stations.filter(st => current !== 'dc' || st.groups.some(g => (g.kw || 0) >= 40)); }) : profile
       ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
       : bounds ? ocmBox(bounds, ocmKey, current)
@@ -286,11 +288,12 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
   ]);
   if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
+  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${frx.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
   if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${ch.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)`, generated: ch.meta.generated, url: SRC.ch.info });
   if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
-  const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch'))]);
+  const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch')), ...frx.stations.map(s => normTile(s, 'fr'))]);
   // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
   const grid = new Map();
   const gk = (la, lo) => `${Math.round(la * 200)}_${Math.round(lo * 200)}`;
@@ -300,10 +303,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   // 2.7: OCM-Stationen in DE/NL nicht mehr pauschal verwerfen – nur echte Doppelungen. Wo AFIR/NDW Daten liefern,
   // gilt eine strengere Doppelprüfung (≤ 40 m jeder Betreiber, ≤ 150 m gleicher/unbekannter Betreiber); übrige OCM-Stationen
   // bleiben als „nicht in AFIR/NDW gemeldet“ gekennzeichnete Ergänzung sichtbar.
-  const primary = new Set([...(de.meta ? ['DE'] : []), ...(nl.meta ? ['NL'] : []), ...(ch.meta ? ['CH'] : [])]);
+  const primary = new Set([...(de.meta ? ['DE'] : []), ...(nl.meta ? ['NL'] : []), ...(ch.meta ? ['CH'] : []), ...(frx.meta ? ['FR'] : [])]);
   const nearWide = s => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const m of grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`) || []) { const d = haversine(s, m) * 1000; if (d <= 40 || (d <= 150 && (!s.op || !m.op || s.op === s.name || sameOperator(s.op, m.op)))) return true; } return false; };
   const ocmOnly = oc.filter(s => !/private/i.test(s.usage || '') && (primary.has(s.cc) ? !nearWide(s) : !near(s)));
-  for (const s of ocmOnly) if (primary.has(s.cc)) { s.supplement = true; s.gap = s.cc === 'NL' ? 'NDW' : s.cc === 'CH' ? 'BFE' : 'AFIR'; }
+  for (const s of ocmOnly) if (primary.has(s.cc)) { s.supplement = true; s.gap = s.cc === 'NL' ? 'NDW' : s.cc === 'CH' ? 'BFE' : s.cc === 'FR' ? 'IRVE' : 'AFIR'; }
   const all = [...machine, ...ocmOnly];
   if (ts) {
     // Tesla-Preise an vorhandene Tesla-Stationen (≤ 400 m) anhängen, sonst als eigene Supercharger-Station
@@ -322,7 +325,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   // 2.9: Stromart unbekannt + DC-Suche: nur dort ergänzen, wo ein vollständiges amtliches Register (AFIR/NDW/BFE) das Gebiet abdeckt.
   // Sonst sind es meist AC-Säulen, die nur deshalb „fehlen“, weil Open Charge Map bei DC-Suche nur Schnelllader liefert.
   if (current === 'dc') {
-    const reg = new Set([...de.stations, ...nl.stations, ...ch.stations].map(x => `${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`));
+    const reg = new Set([...de.stations, ...nl.stations, ...ch.stations, ...frx.stations].map(x => `${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`));
     sup = sup.filter(x => x.groups[0]?.cur !== 'unk' || reg.has(`${Math.floor(x.lat / 0.25)}_${Math.floor(x.lon / 0.25)}`));
   }
   all.push(...sup);
@@ -367,7 +370,7 @@ function fx(amount, currency, rates) {
   return r ? amount / r : null; // rates: 1 EUR = r Fremdwährung
 }
 
-const MSRC = { afir: 'afir', ndw: 'ndw', ch: 'ch' };
+const MSRC = { afir: 'afir', ndw: 'ndw', ch: 'ch', fr: 'fr' };
 const EU_AFIR = c => c !== 'CH'; // AFIR-Pflicht zur Ad-hoc-Kartenzahlung gilt in der EU, nicht in der Schweiz
 function machineOffers(st, groups, date, now, fxRates = {}) {
   const out = [];
@@ -384,8 +387,8 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
     out.push({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
-      status: q.status, why: q.why + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : ''), source: SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: SRC[MSRC[st.src] || 'ndw'].info,
-      updated: rate.u, fetched: st.gen, currency: cur, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
+      status: q.status, why: q.why + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : ''), source: SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: SRC[MSRC[st.src] || 'ndw'].info,
+      updated: rate.u, fetched: st.gen, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
       next: nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc, ahead: (a2 => a2 && a2.energy != null && a2.energy < p.energy ? a2 : null)(ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah), alt: rate.alt || null, rate, priceAt: t => cv(evalRate(rate, t)?.energy ?? null),
     });
   }

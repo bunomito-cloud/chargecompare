@@ -83,6 +83,13 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 - Partner-/Roamingpreise (z. B. EWE-Go-Partnerstationen, MAINGAU, Shell Recharge, Plugsurfing) werden je Ladepunkt nicht veröffentlicht – dort steht „Preis an dieser Station nicht belegt“, bitte in der Anbieter-App prüfen.
 - Filter unter „Filter & Fahrzeug“ › Tarife: alle Tarife, nur Stationen mit meinen Ladekarten, nur Ad-hoc-Angebote.
 
+## Neu in 2.9
+
+- **Schweiz und Frankreich** mit Preisen aus den amtlichen Verzeichnissen; Schweizer Preise in CHF werden mit dem EZB-Referenzkurs umgerechnet (Original und Kurs stehen beim Preis; die Kartenabrechnung kann abweichen).
+- **Meine Ladekarten & Tarife:** neu LadeVerbundPlus (Standard- und Partner-Tarif), N-ERGIE-Stromkundentarif, MAINGAU-Preisstufen nach Betreiber, ČEZ (Tschechien). Je Tarif steht dabei, ob es eine kostenlose Registrierung, ein Abo oder ein Sondertarif für Energiekund*innen ist. Tesla wird automatisch über das Tesla-Zahlungsprofil berücksichtigt.
+- **OCM-Schlüssel** ist in den Einstellungen verdeckt; „Anzeigen“ und „Kopieren“ nur auf Antippen.
+- **Eigene historische Vergleichswerte** gibt es nur noch auf dem Gerät (Einstellungen › Vergleichswerte) – bei Bedarf dort neu eintragen.
+
 ## Version und Updates
 - Neben dem Titel steht die geladene Version (z. B. **v2.2**).
 - Die App sucht bei jedem Öffnen nach Updates. Ist ein Update bereit, steht neben dem Titel „Update bereit – tippen“. Ein Tipp lädt die neue Version. Einstellungen, Schlüssel und gespeicherte Preise bleiben erhalten.

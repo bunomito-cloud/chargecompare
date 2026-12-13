@@ -44,6 +44,23 @@ jobs:
             echo "::warning::BFE-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
             mkdir -p app/data/ch && curl -sf $LIVE/meta.json -o app/data/ch/meta.json && python3 -c "import json,os,urllib.request as u;m=json.load(open('app/data/ch/meta.json'));[os.makedirs(f'app/data/ch/{d}',exist_ok=True) or open(f'app/data/ch/{d}/{t}.json','wb').write(u.urlopen(f'$LIVE/{d}/{t}.json').read()) for d in ('tiles','dc') for t in m['tiles']]" || true
           }
+      - name: Frankreich-Daten – letzten Stand aus dem Cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: app/data/fr
+          key: fr-v1-latest
+          restore-keys: fr-v1-
+      - name: Frankreich-Daten neu aufbereiten (IRVE, täglich und bei Änderungen; stündlich nur Cache)
+        id: frbuild
+        if: github.event.schedule != '47 * * * *'
+        run: |
+          if python pipeline/build_fr.py --out /tmp/fr; then rm -rf app/data/fr && mv /tmp/fr app/data/fr && echo "built=1" >> "$GITHUB_OUTPUT"; else echo "::warning::IRVE-Abruf fehlgeschlagen – letzter Stand bleibt"; fi
+      - name: Frankreich-Daten im Cache sichern
+        if: steps.frbuild.outputs.built == '1'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: app/data/fr
+          key: fr-v1-${{ github.run_id }}
       - name: Wechselkurse (EZB-Referenzkurse)
         run: python pipeline/build_fx.py --out app/data/fx.json || curl -sf https://bunomito-cloud.github.io/chargecompare/data/fx.json -o app/data/fx.json || echo "::warning::keine Wechselkurse – Fremdwährungspreise werden nicht umgerechnet"
       - name: Tesla-Fahrertarife übernehmen (letzter veröffentlichter Stand)
