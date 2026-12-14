@@ -10,7 +10,7 @@ await open(page);
 const setProfile = (contracts) => page.evaluate(c => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; Object.assign(S.profile, { tesla: true, visa: true, mastercard: true, applepay: true, apps: false, rfid: false }); S.contracts = c; localStorage.setItem('cc2.settings', JSON.stringify(S)); }, contracts);
 await setProfile({ ewego: 'card', nergie: 'strom', maingau: 'standard', aral: 'klassik', shell: 'card' });
 await open(page);
-check(/^2\.11/.test(await page.evaluate(() => window.CC.version)), 'Version 2.11.x');
+check(/^2\.1[1-9]/.test(await page.evaluate(() => window.CC.version)), 'Version ab 2.11');
 async function search(q, { current = 'ac', radius = 10, when } = {}) {
   await page.waitForTimeout(1200);
   await page.locator('details.opts').evaluate(d => d.open = true);

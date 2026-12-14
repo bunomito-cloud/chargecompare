@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs && python pipeline/test_mobilithek.py
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
@@ -44,6 +44,14 @@ jobs:
             echo "::warning::BFE-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
             mkdir -p app/data/ch && curl -sf $LIVE/meta.json -o app/data/ch/meta.json && python3 -c "import json,os,urllib.request as u;m=json.load(open('app/data/ch/meta.json'));[os.makedirs(f'app/data/ch/{d}',exist_ok=True) or open(f'app/data/ch/{d}/{t}.json','wb').write(u.urlopen(f'$LIVE/{d}/{t}.json').read()) for d in ('tiles','dc') for t in m['tiles']]" || true
           }
+      - name: Mobilithek AFIR (eigenes Abonnement – nur aktiv, wenn Zertifikat und Abonnements hinterlegt sind)
+        env:
+          MOBILITHEK_CERT: ${{ secrets.MOBILITHEK_CERT }}
+          MOBILITHEK_KEY: ${{ secrets.MOBILITHEK_KEY }}
+          MOBILITHEK_SUBSCRIPTIONS: ${{ secrets.MOBILITHEK_SUBSCRIPTIONS }}
+        run: |
+          if [ -z "$MOBILITHEK_CERT" ]; then echo "Mobilithek-Bezug nicht eingerichtet – Ladekrone-Stand bleibt maßgeblich"; exit 0; fi
+          python pipeline/build_mobilithek.py --out app/data/mobi || echo "::warning::Mobilithek-Abruf fehlgeschlagen – Ladekrone-Stand bleibt maßgeblich"
       - name: Südtirol/Trentino-Daten bauen (Open Data Hub, CC0 – Standorte, Leistung, Belegung)
         run: |
           LIVE=https://bunomito-cloud.github.io/chargecompare/data/odh

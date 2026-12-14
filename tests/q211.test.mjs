@@ -48,10 +48,11 @@ test('Deutsche Vertragstarife an österreichischen Ladepunkten: keine Übertragu
 
 test('Wien Energie: Direct Payment (unverbindlich, nur mit QR-Code) vs. Vertragstarif; bekannte/unbekannte Leistung; Standzeitzuschläge', () => {
   const r0 = run(stn('TANKE Wien Energie', 'AT', [['ac', 11]]));
-  const d = by(r0, 'wienenergie'); assert.equal(d.energy, 0.56); assert.equal(d.payOk, null); assert.equal(priceClass(d), 'hint', 'Direct Payment am Ladepunkt nicht nachgewiesen');
+  // 2.12: Direct Payment laut offizieller FAQ an allen öffentlich zugänglichen Ladesäulen -> Zahlungsweg belegt (QR + Kreditkarte)
+  const d = by(r0, 'wienenergie'); assert.equal(d.energy, 0.56); assert.equal(d.payOk, true); assert.equal(d.preauth, 50);
   assert.equal(by(run(stn('TANKE Wien Energie', 'AT', [['ac', null]])), 'wienenergie').energy, 0.56, 'AC/DC gleicher Preis: unbekannte Leistung kostet den Preis nicht');
   const go = by(run(stn('TANKE Wien Energie', 'AT', [['ac', 11]]), { wienenergie: 'go' }), 'wienenergie', 'contract');
-  assert.equal(go.energy, 0.43); assert.deepEqual(go.minute, { v: 0.05, from: 300, cap: 25 }); assert.equal(go.status, STATUS.HINT, 'Prüfreferenz -> unverbindlich');
+  assert.equal(go.energy, 0.43); assert.deepEqual(go.minute, { v: 0.05, from: 300, cap: 25 }); assert.equal(go.status, STATUS.HINT, 'ohne automatische Bestätigung -> unverbindlich');
   const dc = by(run(stn('TANKE Wien Energie', 'AT', [['dc', 150]]), { wienenergie: 'pro' }, { filters: { current: 'dc', minKw: 50 } }), 'wienenergie', 'contract');
   assert.equal(dc.energy, 0.36); assert.equal(dc.minute.from, 180); assert.equal(dc.monthly, 29.9);
   const unk = by(run({ ...stn('TANKE Wien Energie', 'AT', [['unk', null]]), src: 'osm', supplement: true }, { wienenergie: 'go' }), 'wienenergie', 'contract');
@@ -68,7 +69,8 @@ test('EnBW: Eigennetz vs. Fremdnetz, Tarifwechsel zum 15.12.2026, Geltungsbereic
   assert.notEqual(at('2026-12-15T08:00:00+01:00').energy, 0.89, 'variable Fremdnetzpreise nie als Eigennetzpreis');
   const foreign = run(stn('Allego', 'DE', [['dc', 300]], { lat: 49.0, lon: 8.4 }), { enbw: 's' }, { date: new Date('2026-12-15T08:00:00+01:00'), filters: { current: 'dc', minKw: 50 } });
   const info = by(foreign, 'enbw'); assert.equal(info.kind, 'info'); assert.equal(info.energy, null); assert.match(info.why, /0,54–0,89/);
-  assert.equal(by(run(own, { enbw: 'l' }, { date: new Date('2026-12-14T08:00:00+01:00'), filters: { current: 'dc', minKw: 50 } }), 'enbw', 'contract'), undefined, 'Tarif L vor 15.12. nicht belegt');
+  // 2.12: Ladereport 2026 (S. 18) belegt L 0,39 bis 14.12.; ab 15.12. 0,37 rechnerisch abgeleitet
+  assert.equal(by(run(own, { enbw: 'l' }, { date: new Date('2026-12-14T08:00:00+01:00'), filters: { current: 'dc', minKw: 50 } }), 'enbw', 'contract').energy, 0.39);
   assert.equal(by(run(own, { enbw: 'l' }, { date: new Date('2026-12-15T08:00:00+01:00'), filters: { current: 'dc', minKw: 50 } }), 'enbw', 'contract').energy, 0.37);
   // Regelweise Bestätigung: Prüfangabe zum Fremdnetz bestätigt NICHT den Eigennetzpreis
   const P = catalog.providers.find(p => p.id === 'enbw'), S = P.plans.find(p => p.id === 's');
@@ -108,4 +110,17 @@ test('Belegung bei unbekannter Stromart (Open Data Hub) wird ausgewertet', async
   const t = new Date();
   const s = stationStatus({ status: { src: 'odh', at: t.toISOString(), u: [2, 1, 0, 0] } }, 'dc', t);
   assert.equal(s.live, true); assert.equal(s.kind, 'part'); assert.match(s.betrieb + s.belegung, /Open Data Hub|frei/);
+});
+
+test('2.12: EnBW direkt veröffentlicht vs. rechnerisch abgeleitet; Wien Energie Partnernetz nur Hinweis', () => {
+  const P = catalog.providers.find(p => p.id === 'enbw'), S = P.plans.find(p => p.id === 's');
+  const cat = { ...catalog, status: { 'enbw/s': { ok: true, at: now.toISOString(), rules: [0, 1, 2, 3], failedRules: [] } } };
+  const own = stn('EnBW (D)', 'DE', [['dc', 300]], { lat: 49.0, lon: 8.4, ocmOp: 86 });
+  const at = d => offersFor(own, { ...base, date: new Date(d), filters: { current: 'dc', minKw: 50 }, contracts: { catalog: cat, mine: { enbw: 's' } } }).all.find(o => o.providerId === 'enbw' && o.kind === 'contract');
+  const before = at('2026-12-14T20:00:00+01:00'), after = at('2026-12-15T08:00:00+01:00');
+  assert.equal(before.status, STATUS.OK, 'direkt im Ladereport veröffentlicht'); assert.equal(before.derived, null);
+  assert.equal(after.energy, 0.54); assert.equal(after.status, STATUS.HINT, 'abgeleitet -> nie als direkt bestätigt'); assert.match(after.why, /rechnerisch abgeleitet/);
+  const go = by(run(stn('SMATRICS', 'AT'), { wienenergie: 'go' }), 'wienenergie');
+  assert.equal(go.kind, 'info'); assert.match(go.why, /0,70/);
+  assert.equal(by(run(stn('TANKE Wien Energie', 'AT')), 'wienenergie').payText.includes('allen öffentlich zugänglichen'), true);
 });

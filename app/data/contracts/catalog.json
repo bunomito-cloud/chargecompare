@@ -109,7 +109,8 @@
        "cur": "any",
        "energy": 0.54,
        "from": "2026-12-15",
-       "label": "EnBW mobility+ Tarif S – EnBW-Ladestation (ab 15.12.2026, −2 ct)"
+       "derived": "rechnerisch abgeleitet: Preis laut EnBW-Ladereport (03.12.2026) minus 2 ct/kWh laut offizieller Pressemitteilung zum 15.12.2026",
+       "label": "EnBW mobility+ Tarif S – EnBW-Ladestation (ab 15.12.2026, −2 ct, abgeleitet)"
       },
       {
        "scope": "partner",
@@ -127,13 +128,66 @@
       }
      ],
      "source": {
-      "title": "EnBW mobility+ – Ladetarife und Pressemitteilung zur Preissenkung zum 15.12.2026",
-      "url": "https://www.enbw.com/presse/enbw-stromsteuersenkung-entlastung-strompreise.html",
+      "title": "EnBW-Ladereport 2026 (S. 18) und Pressemitteilung zur Preissenkung am 15.12.2026",
+      "url": "https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf",
       "checked": "2026-12-14",
-      "quality": "secondary",
-      "how": "Eigennetz: Tarif S 0,56 €/kWh laut früherer EnBW-Pressemitteilung; laut offizieller Pressemitteilung sinken die Preise an EnBW-Ladestationen zum 15.12.2026 um 2 ct/kWh (→ 0,54). Die variablen Preise 56/54–89 ct gelten laut offizieller Tarifseite nur an Ladepunkten anderer Betreiber. Die absoluten Eigennetzpreise stehen nicht im statischen Seitentext (nur in der App) – daher unverbindlich."
+      "quality": "official",
+      "how": "Direkt veröffentlicht (Ladereport, gültig an EnBW-Ladestationen): S 56 ct/kWh ohne Grundgebühr, M 46 ct/kWh bei 5,99 €/Monat, L 39 ct/kWh bei 11,99 €/Monat. Ab 15.12.2026 laut Pressemitteilung −2 ct/kWh an EnBW-Ladestationen → 0,54/0,44/0,37 €/kWh (rechnerisch abgeleitet, daher unverbindlich gekennzeichnet). Fremdnetz: variable Preise 56/54–89 ct, nur als Spanne."
      },
      "verify": [
+      {
+       "url": "https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf",
+       "rows": [
+        {
+         "row": "EnBW Ladetarif S",
+         "seq": [
+          "56 ct",
+          "0 €",
+          "5,99 €",
+          "46 ct",
+          "11,99 €",
+          "39 ct"
+         ],
+         "rules": [
+          0,
+          1
+         ]
+        },
+        {
+         "row": "Musterprofile",
+         "text": [
+          "Angegebene Preise gelten an EnBW"
+         ],
+         "rules": [
+          0,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://www.enbw.com/presse/enbw-stromsteuersenkung-entlastung-strompreise.html",
+       "rows": [
+        {
+         "row": "an EnBW-Ladestationen",
+         "text": [
+          "um zwei Cent pro kWh"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "Ladepunkten anderer Betreiber",
+         "text": [
+          "54 Cent pro kWh"
+         ],
+         "rules": [
+          3
+         ]
+        }
+       ]
+      },
       {
        "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
        "rows": [
@@ -148,6 +202,93 @@
          ]
         }
        ]
+      }
+     ],
+     "type": "free",
+     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)"
+    },
+    {
+     "id": "m",
+     "name": "Ladetarif M (5,99 €/Monat)",
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "enbw"
+       ],
+       "cc": "DE",
+       "cur": "any",
+       "energy": 0.46,
+       "to": "2026-12-14",
+       "label": "EnBW mobility+ Tarif M – EnBW-Ladestation (bis 14.12.2026)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "enbw"
+       ],
+       "cc": "DE",
+       "cur": "any",
+       "energy": 0.44,
+       "from": "2026-12-15",
+       "derived": "rechnerisch abgeleitet: Preis laut EnBW-Ladereport (03.12.2026) minus 2 ct/kWh laut offizieller Pressemitteilung zum 15.12.2026",
+       "label": "EnBW mobility+ Tarif M – EnBW-Ladestation (ab 15.12.2026, −2 ct, abgeleitet)"
+      },
+      {
+       "scope": "partner",
+       "energyLo": 0.56,
+       "energyHi": 0.89,
+       "to": "2026-12-14",
+       "label": "EnBW mobility+ – Ladepunkte anderer Betreiber (variabel 0,56–0,89 €/kWh)"
+      },
+      {
+       "scope": "partner",
+       "energyLo": 0.54,
+       "energyHi": 0.89,
+       "from": "2026-12-15",
+       "label": "EnBW mobility+ – Ladepunkte anderer Betreiber (variabel 0,54–0,89 €/kWh)"
+      }
+     ],
+     "type": "sub",
+     "source": {
+      "title": "EnBW-Ladereport 2026 (S. 18) und Pressemitteilung zur Preissenkung am 15.12.2026",
+      "url": "https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Direkt veröffentlicht (Ladereport, gültig an EnBW-Ladestationen): S 56 ct/kWh ohne Grundgebühr, M 46 ct/kWh bei 5,99 €/Monat, L 39 ct/kWh bei 11,99 €/Monat. Ab 15.12.2026 laut Pressemitteilung −2 ct/kWh an EnBW-Ladestationen → 0,54/0,44/0,37 €/kWh (rechnerisch abgeleitet, daher unverbindlich gekennzeichnet). Fremdnetz: variable Preise 56/54–89 ct, nur als Spanne."
+     },
+     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)",
+     "monthly": 5.99,
+     "verify": [
+      {
+       "url": "https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf",
+       "rows": [
+        {
+         "row": "EnBW Ladetarif S",
+         "seq": [
+          "56 ct",
+          "0 €",
+          "5,99 €",
+          "46 ct",
+          "11,99 €",
+          "39 ct"
+         ],
+         "rules": [
+          0,
+          1
+         ]
+        },
+        {
+         "row": "Musterprofile",
+         "text": [
+          "Angegebene Preise gelten an EnBW"
+         ],
+         "rules": [
+          0,
+          1
+         ]
+        }
+       ]
       },
       {
        "url": "https://www.enbw.com/presse/enbw-stromsteuersenkung-entlastung-strompreise.html",
@@ -157,7 +298,9 @@
          "text": [
           "um zwei Cent pro kWh"
          ],
-         "rules": []
+         "rules": [
+          1
+         ]
         },
         {
          "row": "Ladepunkten anderer Betreiber",
@@ -169,14 +312,27 @@
          ]
         }
        ]
+      },
+      {
+       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+       "rows": [
+        {
+         "row": "Preise an Ladestationen anderer Betreiber",
+         "text": [
+          "bis max. 89 ct/kWh"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        }
+       ]
       }
-     ],
-     "type": "free",
-     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)"
+     ]
     },
     {
-     "id": "m",
-     "name": "Ladetarif M (mit Grundgebühr)",
+     "id": "l",
+     "name": "Ladetarif L (11,99 €/Monat)",
      "rules": [
       {
        "scope": "own",
@@ -185,25 +341,10 @@
        ],
        "cc": "DE",
        "cur": "any",
-       "energy": 0.44,
-       "from": "2026-12-15",
-       "label": "EnBW mobility+ Tarif M – EnBW-Ladestation (ab 15.12.2026)"
-      }
-     ],
-     "type": "sub",
-     "source": {
-      "title": "Prüfreferenz Tarif M ab 15.12.2026",
-      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
-      "checked": "2026-12-14",
-      "quality": "reference",
-      "how": "0,44 €/kWh laut Prüfreferenz des Projektinhabers; im statischen Text der offiziellen Seite nicht enthalten (App) – unverbindlich; Grundgebühr nicht belegt"
-     },
-     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)"
-    },
-    {
-     "id": "l",
-     "name": "Ladetarif L (mit Grundgebühr)",
-     "rules": [
+       "energy": 0.39,
+       "to": "2026-12-14",
+       "label": "EnBW mobility+ Tarif L – EnBW-Ladestation (bis 14.12.2026)"
+      },
       {
        "scope": "own",
        "opIds": [
@@ -213,18 +354,104 @@
        "cur": "any",
        "energy": 0.37,
        "from": "2026-12-15",
-       "label": "EnBW mobility+ Tarif L – EnBW-Ladestation (ab 15.12.2026)"
+       "derived": "rechnerisch abgeleitet: Preis laut EnBW-Ladereport (03.12.2026) minus 2 ct/kWh laut offizieller Pressemitteilung zum 15.12.2026",
+       "label": "EnBW mobility+ Tarif L – EnBW-Ladestation (ab 15.12.2026, −2 ct, abgeleitet)"
+      },
+      {
+       "scope": "partner",
+       "energyLo": 0.56,
+       "energyHi": 0.89,
+       "to": "2026-12-14",
+       "label": "EnBW mobility+ – Ladepunkte anderer Betreiber (variabel 0,56–0,89 €/kWh)"
+      },
+      {
+       "scope": "partner",
+       "energyLo": 0.54,
+       "energyHi": 0.89,
+       "from": "2026-12-15",
+       "label": "EnBW mobility+ – Ladepunkte anderer Betreiber (variabel 0,54–0,89 €/kWh)"
       }
      ],
      "type": "sub",
      "source": {
-      "title": "Prüfreferenz Tarif L ab 15.12.2026",
-      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+      "title": "EnBW-Ladereport 2026 (S. 18) und Pressemitteilung zur Preissenkung am 15.12.2026",
+      "url": "https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf",
       "checked": "2026-12-14",
-      "quality": "reference",
-      "how": "0,37 €/kWh laut Prüfreferenz des Projektinhabers; im statischen Text der offiziellen Seite nicht enthalten (App) – unverbindlich; Grundgebühr nicht belegt"
+      "quality": "official",
+      "how": "Direkt veröffentlicht (Ladereport, gültig an EnBW-Ladestationen): S 56 ct/kWh ohne Grundgebühr, M 46 ct/kWh bei 5,99 €/Monat, L 39 ct/kWh bei 11,99 €/Monat. Ab 15.12.2026 laut Pressemitteilung −2 ct/kWh an EnBW-Ladestationen → 0,54/0,44/0,37 €/kWh (rechnerisch abgeleitet, daher unverbindlich gekennzeichnet). Fremdnetz: variable Preise 56/54–89 ct, nur als Spanne."
      },
-     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)"
+     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)",
+     "monthly": 11.99,
+     "verify": [
+      {
+       "url": "https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf",
+       "rows": [
+        {
+         "row": "EnBW Ladetarif S",
+         "seq": [
+          "56 ct",
+          "0 €",
+          "5,99 €",
+          "46 ct",
+          "11,99 €",
+          "39 ct"
+         ],
+         "rules": [
+          0,
+          1
+         ]
+        },
+        {
+         "row": "Musterprofile",
+         "text": [
+          "Angegebene Preise gelten an EnBW"
+         ],
+         "rules": [
+          0,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://www.enbw.com/presse/enbw-stromsteuersenkung-entlastung-strompreise.html",
+       "rows": [
+        {
+         "row": "an EnBW-Ladestationen",
+         "text": [
+          "um zwei Cent pro kWh"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "Ladepunkten anderer Betreiber",
+         "text": [
+          "54 Cent pro kWh"
+         ],
+         "rules": [
+          3
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+       "rows": [
+        {
+         "row": "Preise an Ladestationen anderer Betreiber",
+         "text": [
+          "bis max. 89 ct/kWh"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        }
+       ]
+      }
+     ]
     }
    ],
    "cc": [
@@ -5158,8 +5385,7 @@
      "id": "direct",
      "name": "Wien Energie Direct Payment (QR-Code + Kreditkarte, ohne Vertrag)",
      "type": "adhoc",
-     "payUnverified": true,
-     "payText": "Direct Payment per Smartphone und Kreditkarte (Visa, Mastercard, American Express) – nur an Ladestationen mit aufgeklebtem Direct-Payment-QR-Code; an diesem Ladepunkt nicht belegt",
+     "payText": "Direct Payment: QR-Code an der Ladesäule, Kreditkarte (Visa, Mastercard, American Express) im Browser, ohne Registrierung – laut Wien Energie an allen öffentlich zugänglichen Ladesäulen (FAQ vom 07.12.2026); 50 € Reservierung = Höchstbetrag je Ladung",
      "rules": [
       {
        "scope": null,
@@ -5170,7 +5396,7 @@
        "cur": "any",
        "energy": 0.56,
        "label": "Wien Energie Direct Payment – AC und DC",
-       "note": "Auch bei Direct Payment fällt ein Standzeitzuschlag an (Höhe für Direct Payment nicht gesondert ausgewiesen)"
+       "note": "Auch bei Direct Payment fällt ein Standzeitzuschlag an (Höhe für Direct Payment nicht gesondert ausgewiesen); höchstens 50 € je Ladung (Reservierung)"
       }
      ],
      "source": {
@@ -5203,8 +5429,28 @@
          ]
         }
        ]
+      },
+      {
+       "url": "https://www.wienenergie.at/faqs/woher-weiss-ich-welche-wien-energie-ladestationen-via-direct-payment-genutzt-werden-koennen/",
+       "rows": [
+        {
+         "row": "Kein Problem",
+         "text": [
+          "an allen öffentlich zugänglichen Ladesäulen",
+          "Direct Payment"
+         ],
+         "rules": [
+          0
+         ]
+        }
+       ]
       }
-     ]
+     ],
+     "methods": [
+      "qr",
+      "online-cc"
+     ],
+     "preauth": 50
     },
     {
      "id": "go",
@@ -5263,41 +5509,93 @@
         "note": "Standzeitzuschlag ab 3 h (Stromart unbekannt: DC-Regel angesetzt); höchstens 25 € je Ladevorgang"
        },
        "label": "Tanke kWh GO – Stromart unbekannt"
+      },
+      {
+       "scope": "partner",
+       "energy": 0.7,
+       "label": "Tanke kWh im Partnernetz (Roaming) – 0,700 €/kWh AC und DC"
       }
      ],
      "source": {
-      "title": "Wien Energie – Tanke-Tarife (offizielle Seite)",
-      "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+      "title": "Wien Energie – Preis- und Informationsblatt „Tarif - Tanke kWh“ ab 1. Oktober 2026",
+      "url": "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf",
       "checked": "2026-12-14",
-      "quality": "reference",
-      "how": "kWh-Preise und Grundgebühren laut Prüfreferenz des Projektinhabers (Preisliste ab 01.10.2026); auf der offiziellen Seite lädt der Tarifrechner die Preise per Skript – im statischen Text nicht prüfbar, daher unverbindlich. Belegt sind: Standzeitzuschläge, einmalige Kartengebühr 9,90 €, Befristung bis 30.09.2027."
+      "quality": "official",
+      "how": "Preisblatt: Wien Energie-Netz GO/SMART/PRO 0,430/0,400/0,360 €/kWh AC und DC, Grundgebühr keine/5,90/29,90 € pro Monat; Partnernetz (Roaming) 0,700 €/kWh; Standzeitzuschlag 0,050 €/min (AC City/Spot ab 5 h, Parking ab 12 h; DC ab 3 h; max. 25 € je Ladevorgang; nachts 22–8 Uhr an City/Spot frei); einmalige Ladekartengebühr 9,90 € (nicht je Ladevorgang); befristet bis 30.09.2027, Kündigung 4 Wochen zum Monatsende"
      },
      "verify": [
       {
-       "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+       "url": "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf",
+       "validity": "ab 1. Oktober 2026",
        "rows": [
         {
-         "row": "Für die oben angeführten Tarife",
-         "text": [
-          "City/Spot",
-          "ab 5 Stunden",
-          "0,05 EUR/Minute",
-          "Höchstbetrag von 25 EUR"
+         "row": "im Wien Energie-Netz",
+         "seq": [
+          "5,90 EUR",
+          "29,90 EUR",
+          "0,430 EUR",
+          "0,400 EUR",
+          "0,360 EUR",
+          "0,430 EUR",
+          "0,400 EUR",
+          "0,360 EUR",
+          "0,050 EUR"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "im Partnernetz (Roaming)",
+         "seq": [
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,050 EUR"
+         ],
+         "rules": [
+          3
+         ]
+        },
+        {
+         "row": "Ladekartengebühr",
+         "seq": [
+          "9,90 EUR"
          ],
          "rules": []
         },
         {
-         "row": "Die Grundgebühr gilt pro Monat",
+         "row": "Laufzeit",
          "text": [
-          "einmalige Gebühr von 9,90 EUR",
-          "bis zum 30.09.2027"
+          "bis zum 30.09.2027 befristet"
          ],
-         "rules": []
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "Standzeitzuschlag ist pro Ladevorgang",
+         "text": [
+          "Höchstbetrag von 25 EUR",
+          "entfällt nachts (22:00-08:00 Uhr)"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
         }
        ]
       }
      ],
-     "unknownStation": "Partner-Ladenetz (Roaming): Preis je Ladepunkt nicht veröffentlicht"
+     "unknownStation": "Partner-Ladestation (Roaming): laut Preisblatt 0,700 €/kWh – ob diese Station zum Partnernetz gehört, ist nicht stationsbezogen veröffentlicht"
     },
     {
      "id": "smart",
@@ -5356,41 +5654,93 @@
         "note": "Standzeitzuschlag ab 3 h (Stromart unbekannt: DC-Regel angesetzt); höchstens 25 € je Ladevorgang"
        },
        "label": "Tanke kWh SMART – Stromart unbekannt"
+      },
+      {
+       "scope": "partner",
+       "energy": 0.7,
+       "label": "Tanke kWh im Partnernetz (Roaming) – 0,700 €/kWh AC und DC"
       }
      ],
      "source": {
-      "title": "Wien Energie – Tanke-Tarife (offizielle Seite)",
-      "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+      "title": "Wien Energie – Preis- und Informationsblatt „Tarif - Tanke kWh“ ab 1. Oktober 2026",
+      "url": "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf",
       "checked": "2026-12-14",
-      "quality": "reference",
-      "how": "kWh-Preise und Grundgebühren laut Prüfreferenz des Projektinhabers (Preisliste ab 01.10.2026); auf der offiziellen Seite lädt der Tarifrechner die Preise per Skript – im statischen Text nicht prüfbar, daher unverbindlich. Belegt sind: Standzeitzuschläge, einmalige Kartengebühr 9,90 €, Befristung bis 30.09.2027."
+      "quality": "official",
+      "how": "Preisblatt: Wien Energie-Netz GO/SMART/PRO 0,430/0,400/0,360 €/kWh AC und DC, Grundgebühr keine/5,90/29,90 € pro Monat; Partnernetz (Roaming) 0,700 €/kWh; Standzeitzuschlag 0,050 €/min (AC City/Spot ab 5 h, Parking ab 12 h; DC ab 3 h; max. 25 € je Ladevorgang; nachts 22–8 Uhr an City/Spot frei); einmalige Ladekartengebühr 9,90 € (nicht je Ladevorgang); befristet bis 30.09.2027, Kündigung 4 Wochen zum Monatsende"
      },
      "verify": [
       {
-       "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+       "url": "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf",
+       "validity": "ab 1. Oktober 2026",
        "rows": [
         {
-         "row": "Für die oben angeführten Tarife",
-         "text": [
-          "City/Spot",
-          "ab 5 Stunden",
-          "0,05 EUR/Minute",
-          "Höchstbetrag von 25 EUR"
+         "row": "im Wien Energie-Netz",
+         "seq": [
+          "5,90 EUR",
+          "29,90 EUR",
+          "0,430 EUR",
+          "0,400 EUR",
+          "0,360 EUR",
+          "0,430 EUR",
+          "0,400 EUR",
+          "0,360 EUR",
+          "0,050 EUR"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "im Partnernetz (Roaming)",
+         "seq": [
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,050 EUR"
+         ],
+         "rules": [
+          3
+         ]
+        },
+        {
+         "row": "Ladekartengebühr",
+         "seq": [
+          "9,90 EUR"
          ],
          "rules": []
         },
         {
-         "row": "Die Grundgebühr gilt pro Monat",
+         "row": "Laufzeit",
          "text": [
-          "einmalige Gebühr von 9,90 EUR",
-          "bis zum 30.09.2027"
+          "bis zum 30.09.2027 befristet"
          ],
-         "rules": []
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "Standzeitzuschlag ist pro Ladevorgang",
+         "text": [
+          "Höchstbetrag von 25 EUR",
+          "entfällt nachts (22:00-08:00 Uhr)"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
         }
        ]
       }
      ],
-     "unknownStation": "Partner-Ladenetz (Roaming): Preis je Ladepunkt nicht veröffentlicht"
+     "unknownStation": "Partner-Ladestation (Roaming): laut Preisblatt 0,700 €/kWh – ob diese Station zum Partnernetz gehört, ist nicht stationsbezogen veröffentlicht"
     },
     {
      "id": "pro",
@@ -5449,41 +5799,93 @@
         "note": "Standzeitzuschlag ab 3 h (Stromart unbekannt: DC-Regel angesetzt); höchstens 25 € je Ladevorgang"
        },
        "label": "Tanke kWh PRO – Stromart unbekannt"
+      },
+      {
+       "scope": "partner",
+       "energy": 0.7,
+       "label": "Tanke kWh im Partnernetz (Roaming) – 0,700 €/kWh AC und DC"
       }
      ],
      "source": {
-      "title": "Wien Energie – Tanke-Tarife (offizielle Seite)",
-      "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+      "title": "Wien Energie – Preis- und Informationsblatt „Tarif - Tanke kWh“ ab 1. Oktober 2026",
+      "url": "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf",
       "checked": "2026-12-14",
-      "quality": "reference",
-      "how": "kWh-Preise und Grundgebühren laut Prüfreferenz des Projektinhabers (Preisliste ab 01.10.2026); auf der offiziellen Seite lädt der Tarifrechner die Preise per Skript – im statischen Text nicht prüfbar, daher unverbindlich. Belegt sind: Standzeitzuschläge, einmalige Kartengebühr 9,90 €, Befristung bis 30.09.2027."
+      "quality": "official",
+      "how": "Preisblatt: Wien Energie-Netz GO/SMART/PRO 0,430/0,400/0,360 €/kWh AC und DC, Grundgebühr keine/5,90/29,90 € pro Monat; Partnernetz (Roaming) 0,700 €/kWh; Standzeitzuschlag 0,050 €/min (AC City/Spot ab 5 h, Parking ab 12 h; DC ab 3 h; max. 25 € je Ladevorgang; nachts 22–8 Uhr an City/Spot frei); einmalige Ladekartengebühr 9,90 € (nicht je Ladevorgang); befristet bis 30.09.2027, Kündigung 4 Wochen zum Monatsende"
      },
      "verify": [
       {
-       "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+       "url": "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf",
+       "validity": "ab 1. Oktober 2026",
        "rows": [
         {
-         "row": "Für die oben angeführten Tarife",
-         "text": [
-          "City/Spot",
-          "ab 5 Stunden",
-          "0,05 EUR/Minute",
-          "Höchstbetrag von 25 EUR"
+         "row": "im Wien Energie-Netz",
+         "seq": [
+          "5,90 EUR",
+          "29,90 EUR",
+          "0,430 EUR",
+          "0,400 EUR",
+          "0,360 EUR",
+          "0,430 EUR",
+          "0,400 EUR",
+          "0,360 EUR",
+          "0,050 EUR"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "im Partnernetz (Roaming)",
+         "seq": [
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,700 EUR",
+          "0,050 EUR"
+         ],
+         "rules": [
+          3
+         ]
+        },
+        {
+         "row": "Ladekartengebühr",
+         "seq": [
+          "9,90 EUR"
          ],
          "rules": []
         },
         {
-         "row": "Die Grundgebühr gilt pro Monat",
+         "row": "Laufzeit",
          "text": [
-          "einmalige Gebühr von 9,90 EUR",
-          "bis zum 30.09.2027"
+          "bis zum 30.09.2027 befristet"
          ],
-         "rules": []
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "Standzeitzuschlag ist pro Ladevorgang",
+         "text": [
+          "Höchstbetrag von 25 EUR",
+          "entfällt nachts (22:00-08:00 Uhr)"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
         }
        ]
       }
      ],
-     "unknownStation": "Partner-Ladenetz (Roaming): Preis je Ladepunkt nicht veröffentlicht"
+     "unknownStation": "Partner-Ladestation (Roaming): laut Preisblatt 0,700 €/kWh – ob diese Station zum Partnernetz gehört, ist nicht stationsbezogen veröffentlicht"
     }
    ]
   }
