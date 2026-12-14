@@ -302,7 +302,9 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
   const grid = new Map();
   const gk = (la, lo) => `${Math.round(la * 200)}_${Math.round(lo * 200)}`;
-  for (const m of machine) { const k = gk(m.lat, m.lon); (grid.get(k) || grid.set(k, []).get(k)).push(m); }
+  // 2.11: Registereinträge ohne Stromart (Open Data Hub ohne Ladepunktdaten) verdrängen keine OCM-Station mit Leistungsangaben
+  const unkOnly = st => st.src === 'odh' && st.groups.every(g => g.cur === 'unk');
+  for (const m of machine) { if (unkOnly(m)) continue; const k = gk(m.lat, m.lon); (grid.get(k) || grid.set(k, []).get(k)).push(m); }
   const near = s => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`); if (l && ocmDuplicate(s, l)) return true; } return false; };
   // Ausfallsicherung: Fällt AFIR (DE) bzw. NDW (NL) aus, springen dort die OCM-Standorte ein (Preise dann nur, wo belegt)
   // 2.7: OCM-Stationen in DE/NL nicht mehr pauschal verwerfen – nur echte Doppelungen. Wo AFIR/NDW Daten liefern,
@@ -326,15 +328,15 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const cs = await csP;
   const os = attachOSM(all, cs.tiles, cs.ok, cs.failedKeys);
   // 2.7: OSM-Ladestationen ohne Gegenstück in den Primärquellen als gekennzeichnete Ergänzung (nur bei vollständigem OSM-Abgleich)
-  // 2.11: Registereinträge ohne Stromart/Leistung (z. B. Open Data Hub ohne Ladepunktdaten) verdrängen keine OSM-Station mit Steckerangaben
-  const unkOnly = st => st.src === 'odh' && st.groups.every(g => g.cur === 'unk');
+  // 2.11: Registereinträge ohne Stromart/Leistung verdrängen auch keine OSM-Station mit Steckerangaben
   let sup = cs.ok ? osmSupplements(all.filter(st => !unkOnly(st)), cs.tiles, tiles.filter(t => cs.tiles.has(t))) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
   // … und werden mit dieser OSM-Station zusammengeführt (eine Station; Belegung aus dem Register bleibt erhalten)
-  if (sup.length) {
-    const drop = new Set();
+  {
+    // OCM- oder OSM-Station mit Stromart/Leistung am selben Standort übernimmt die Registerbelegung; der leere Registereintrag entfällt
+    const drop = new Set(), rich = [...all.filter(x => x.src === 'ocm'), ...sup];
     for (const st of all) if (unkOnly(st)) {
-      const m = sup.find(x => x.groups.some(g => g.cur !== 'unk') && (haversine(x, st) * 1000 <= 60 || (haversine(x, st) * 1000 <= 200 && sameOperator(x.op || '', st.op || ''))));
-      if (m) { m.status ||= st.status; m.mergedFrom = st.id; m.op ||= st.op; drop.add(st); }
+      const m = rich.find(x => x.groups.some(g => g.cur !== 'unk') && (haversine(x, st) * 1000 <= 60 || (haversine(x, st) * 1000 <= 200 && sameOperator(x.op || '', st.op || ''))));
+      if (m) { if (st.status) m.status = st.status; m.mergedFrom = st.id; m.op ||= st.op; drop.add(st); } // Registerbelegung ist aktueller als Community-Status
     }
     if (drop.size) for (let i = all.length - 1; i >= 0; i--) if (drop.has(all[i])) all.splice(i, 1);
   }
