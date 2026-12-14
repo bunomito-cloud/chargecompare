@@ -8,7 +8,7 @@ Für jeden Tarif mit `verify` im Katalog wird die Seite einmal abgerufen und gep
 - nicht abrufbar -> kein Eintrag (App bleibt bei HINWEIS mit Prüfdatum des Katalogs)
 Keine Massenabrufe, keine App-Schnittstellen, keine Anmeldung.
 """
-import argparse, html, json, re, shutil, subprocess, sys, urllib.request
+import argparse, gzip, html, json, re, shutil, subprocess, sys, urllib.request
 from datetime import datetime, timezone
 
 UA = 'ChargeCompare-Tarifpruefung (+https://github.com/bunomito-cloud/chargecompare)'
@@ -18,6 +18,8 @@ def page_text(url):
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'de-DE,de'})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = r.read(8_000_000)
+    if data[:2] == b'\x1f\x8b':  # 2.12: Server liefert gzip ohne passende Content-Encoding (z. B. EnBW-PDF)
+        data = gzip.decompress(data)
     if data[:5] == b'%PDF-':
         # 2.9.2: offizielle Preislisten als PDF (z. B. Enel) – Text mit pdftotext; ohne Werkzeug kein Urteil
         if not shutil.which('pdftotext'): raise RuntimeError('pdftotext fehlt')
