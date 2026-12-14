@@ -1,19 +1,21 @@
 {
  "tag": "live",
- "at": "2026-12-14T06:39:14.732Z",
+ "at": "2026-12-14T13:22:03.826Z",
  "R": [
-  "OK Version 2.10.x",
+  "OK Version ab 2.10",
   "OK Udine Tesla: Wechsel auf 0,49 einheitlich 09:00 Ortszeit (Gerät UTC)",
   "OK Udine Tesla: Status HINWEIS sichtbar gekennzeichnet",
-  "OK Statuszeile mit Preisqualität: „19 Stationen · 0 bestätigte Preise · 1 unverbindlich (≈) · 1 Obergrenze (≤) · 1 veraltet · 16 ohne Preis · 2 Empfehlungen · berechnet 06:38“",
+  "OK Statuszeile mit Preisqualität: „19 Stationen · 0 bestätigte Preise · 1 unverbindlich (≈) · 1 Obergrenze (≤) · 1 veraltet · 16 ohne Preis · 2 Empfehlungen · berechnet 13:21“",
   "OK Empfehlungen ohne bestätigten Preis erhalten Hinweis ({\"sure\":false,\"note\":true,\"n\":2})",
   "OK Kartenmarker mit Kennzeichnung (Beispiele): [\"1 · ≈ 0,30T?\",\"2 · ≤ 0,91?\"]",
-  "OK Bozen: Neogy-Direktzahlung Südtirol [{\"cc\":\"IT\",\"reg\":true,\"p\":0.55,\"how\":\"Koordinaten (Quelle ohne Länderangabe)\"},{\"cc\":\"IT\",\"reg\":true,\"p\":0.55,\"how\":\"Koordinaten (Quelle ohne Länderangabe)\"},{\"cc\":\"IT\",\"reg\":true,\"p\":0.55,\"how\":\"Koordinaten (Quelle ohne Länderangabe)\"}]",
+  "FEHLER Bozen: Neogy-Direktzahlung Südtirol (lokal ohne OSM-Ergänzungsdaten – Prüfung live)",
   "OK Zagreb: ELEN/Petrol mit Preis aus offizieller Preisliste [{\"op\":\"Elen\",\"kw\":50,\"p\":0.48,\"mark\":\"\",\"src\":\"elen\"},{\"op\":\"Elen\",\"kw\":50,\"p\":0.48,\"mark\":\"\",\"src\":\"elen\"},{\"op\":\"PETROL\",\"kw\":50,\"p\":0.51,\"mark\":\"\",\"src\":\"petrol\"},{\"op\":\"Elen\",\"kw\":50,\"p\":0.6,\"mark\":\"\",\"src\":\"elen\"}]",
   "OK Wien: OMV-Stationen 1, Ad-hoc-Preise [0.69]",
   "OK Zürich: Belegungsquelle korrekt benannt (live 62, BFE true, alter NDW-Text false)",
   "OK Zürich: kein Widerspruch „Zahlung belegt“ ↔ „Zahlungsweg unbekannt“ (26 CH-Stationen mit Preis)",
   "OK keine JS-Fehler "
  ],
- "fails": []
+ "fails": [
+  "Bozen: Neogy-Direktzahlung Südtirol (lokal ohne OSM-Ergänzungsdaten – Prüfung live)"
+ ]
 }

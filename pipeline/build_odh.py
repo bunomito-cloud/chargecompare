@@ -90,11 +90,11 @@ def main() -> int:
         cap = int(md.get("capacity") or sum(g["n"] for g in groups.values()) or 0)
         if s.get("scode") in avail and cap:
             free, t = avail[s["scode"]]; free = max(0, min(free, cap))
-            cur = "dc" if any(g["c"] == "dc" for g in groups.values()) else "ac"
+            cur = "dc" if any(g["c"] == "dc" for g in groups.values()) else "ac" if any(g["c"] == "ac" for g in groups.values()) else "u"
             down = cap if state in ("FAULT", "TEMPORARYUNAVAILABLE", "UNAVAILABLE") else 0
             rec["st"] = {cur: [0 if down else free, 0 if down else cap - free, down, 0], "t": t}; n_av += 1
         elif state in ("FAULT", "TEMPORARYUNAVAILABLE"):
-            cur = "dc" if any(g["c"] == "dc" for g in groups.values()) else "ac"
+            cur = "dc" if any(g["c"] == "dc" for g in groups.values()) else "ac" if any(g["c"] == "ac" for g in groups.values()) else "u"
             rec["st"] = {cur: [0, 0, cap or 1, 0], "t": None}
         key = f"{math.floor(la / TILE)}_{math.floor(lo / TILE)}"
         tiles.setdefault(key, []).append(rec)

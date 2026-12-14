@@ -404,9 +404,9 @@ export function stationStatus(st, cur = 'dc', now = new Date()) {
   const s = st.status;
   const unk = (betrieb = 'unbekannt – Quelle liefert keinen Betriebsstatus', extra = {}) => ({ kind: 'unk', betrieb, belegung: 'unbekannt', src: s?.src || null, ...extra });
   if (!s) return unk();
-  if (s.src === 'ndw' || s.src === 'ch') {
+  if (s.src === 'ndw' || s.src === 'ch' || s.src === 'odh') {
     const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : s.src === 'odh' ? 'Open Data Hub Südtirol' : 'NDW';
-    const rows = cur === 'any' ? ['dc', 'ac'] : [cur];
+    const rows = (cur === 'any' ? ['dc', 'ac'] : [cur]).concat(s.u ? ['u'] : []); // u: Stromart der Station unbekannt
     let a = 0, c = 0, o = 0, u = 0;
     for (const k of rows) if (s[k]) { a += s[k][0]; c += s[k][1]; o += s[k][2]; u += s[k][3]; }
     const total = a + c + o + u;
