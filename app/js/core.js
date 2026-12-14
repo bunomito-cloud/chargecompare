@@ -265,14 +265,26 @@ export function socAtKm(car, km) {
 // cands: [{st, offer, cost, detourKm, kmAlong, socArrive, reachable}]
 // Nachweislich defekte/geschlossene Stationen (alle kompatiblen Ladepunkte gestört) nie empfehlen; „unbekannt“ bleibt empfehlbar.
 export const USABLE = c => c.avail?.kind !== 'down';
-// Vollständig belegte Empfehlung: nahe Alternative (≤ 5 km, nicht voll) im Begründungstext nennen.
-export function withFullAlt(recs, pool) {
+// 2.11: Aussagekraft der Belegung für die Empfehlung – nur wenn Ladebeginn (Ankunft bzw. gewählter Zeitpunkt) höchstens
+// 30 min nach jetzt liegt und die Momentaufnahme aktuell ist. Für spätere Reisen wird keine Belegung prognostiziert.
+export const OCC_HORIZON_MIN = 30;
+export function occRelevant(c, now = Date.now()) {
+  if (!c.avail?.live) return false;
+  const t = c.eta || c.when; if (!t) return true;
+  return (new Date(t).getTime() - now) / 6e4 <= OCC_HORIZON_MIN;
+}
+// Vollständig belegte Empfehlung: nahe Alternative (≤ 5 km, nicht voll) – nur mit denselben Anforderungen wie jede Empfehlung
+// (Preis aktuell, Zahlungsweg belegt, nutzbar, Leistung passend); sonst ausdrücklich als unverbindliche Möglichkeit.
+export function withFullAlt(recs, pool, now = Date.now()) {
   for (const r of recs) {
     if (r.c.avail?.kind !== 'full') continue;
-    const alt = pool.filter(c => c.cost && c.st.id !== r.c.st.id && c.avail?.kind !== 'full' && USABLE(c) && haversine(c.st, r.c.st) <= 5)
-      .sort((a, b) => (a.avail?.kind === 'unk') - (b.avail?.kind === 'unk') || a.cost.total - b.cost.total)[0];
-    r.why = (r.why || '') + ` Laut Momentaufnahme vollständig belegt – ${alt ? `Alternative: ${alt.st.op || alt.st.name} (${haversine(alt.st, r.c.st).toFixed(1).replace('.', ',')} km entfernt, ${alt.avail?.kind === 'unk' ? 'Belegung unbekannt' : alt.avail.kind === 'free' ? 'frei' : 'teilweise belegt'}, ≈ ${alt.cost.total.toFixed(2).replace('.', ',')} €).` : 'keine nicht belegte Alternative mit Preis im Umkreis von 5 km.'}`;
-    r.fullAlt = alt || null;
+    if (!occRelevant(r.c, now)) { r.why = (r.why || '') + ' Aktuell laut Momentaufnahme vollständig belegt – für den späteren Ladebeginn ohne Aussagekraft (keine Belegungsprognose).'; continue; }
+    const cand = pool.filter(c => c.cost && c.st.id !== r.c.st.id && c.avail?.kind !== 'full' && USABLE(c) && !c.unsure && haversine(c.st, r.c.st) <= 5);
+    const sure = cand.filter(c => c.useOk === true && priceClass(c.offer) !== 'old');
+    const alt = (sure.length ? sure : cand).sort((a, b) => (a.avail?.kind === 'unk') - (b.avail?.kind === 'unk') || a.cost.total - b.cost.total)[0];
+    const firm = alt && sure.includes(alt) && priceClass(alt.offer) === 'ok';
+    r.why = (r.why || '') + ` Laut aktueller Momentaufnahme vollständig belegt – ${alt ? `${firm ? 'Alternative' : 'unverbindliche Möglichkeit (Preis oder Zahlungsweg nicht gesichert)'}: ${alt.st.op || alt.st.name} (${haversine(alt.st, r.c.st).toFixed(1).replace('.', ',')} km entfernt, ${alt.avail?.kind === 'unk' ? 'Belegung unbekannt' : alt.avail.kind === 'free' ? 'frei' : 'teilweise belegt'}, ≈ ${alt.cost.total.toFixed(2).replace('.', ',')} €).` : 'keine nicht belegte Alternative mit Preis im Umkreis von 5 km.'}`;
+    r.fullAlt = alt || null; r.fullAltFirm = !!firm;
   }
   return recs;
 }
@@ -285,7 +297,8 @@ export function recommend(cands, { mode, routeKm, car }) {
   const free = c => !used.has(c.st.id) && !usedSites.has(site(c));
   // 2.6: uneingeschränkt empfohlen wird nur, was zum Zahlungsprofil passt und dessen Zahlungsweg belegt ist (useOk !== false).
   const allByCost = [...ranked].sort((a, b) => a.cost.total - b.cost.total);
-  const safe = allByCost.filter(c => c.useOk !== false);
+  // 2.11: unbekannte Stromart/Leistung (Filter nicht sicher erfüllt) nie als sichere Empfehlung
+  const safe = allByCost.filter(c => c.useOk !== false && !c.unsure);
   const byCost = safe.length ? safe : [];
   const cheapest = byCost[0];
   take('cheap', 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren; Zahlungsweg passt zu deinem Profil.`);
@@ -392,7 +405,7 @@ export function stationStatus(st, cur = 'dc', now = new Date()) {
   const unk = (betrieb = 'unbekannt – Quelle liefert keinen Betriebsstatus', extra = {}) => ({ kind: 'unk', betrieb, belegung: 'unbekannt', src: s?.src || null, ...extra });
   if (!s) return unk();
   if (s.src === 'ndw' || s.src === 'ch') {
-    const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : 'NDW';
+    const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : s.src === 'odh' ? 'Open Data Hub Südtirol' : 'NDW';
     const rows = cur === 'any' ? ['dc', 'ac'] : [cur];
     let a = 0, c = 0, o = 0, u = 0;
     for (const k of rows) if (s[k]) { a += s[k][0]; c += s[k][1]; o += s[k][2]; u += s[k][3]; }

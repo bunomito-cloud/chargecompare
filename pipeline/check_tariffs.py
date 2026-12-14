@@ -89,25 +89,29 @@ def label_re(lbl):
     return re.compile((r'\b' if re.match(r'\w', lbl) else '') + e + (r'\b' if re.search(r'\w$', lbl) else ''), re.I)
 
 
+def row_ok(t, toks, r, window=400):
+    if 'label_after' in r:  # Preis steht direkt VOR der Bezeichnung („€ 0,77 in België“)
+        for m in label_re(r['label_after']).finditer(t):
+            prev = [x for x in toks if x[2] <= m.start() and m.start() - x[2] <= 40][-len(r['prev']):]
+            if [x[0] for x in prev] == [exp_val(v) for v in r['prev']]: return True
+        return False
+    for m in label_re(r['row']).finditer(t):
+        if 'seq' in r:
+            nxt = [x[0] for x in toks if x[1] >= m.end() and x[1] - m.end() <= r.get('window', window)][:len(r['seq'])]
+            if nxt == [exp_val(v) for v in r['seq']]: return True
+        else:
+            seg = t[m.end():m.end() + r.get('window', window) * 2]
+            if all(norm_text(x).lower() in seg.lower() for x in r['text']): return True
+    return False
+
+
+def row_desc(r):
+    return f"{r['prev']} vor „{r['label_after']}“" if 'label_after' in r else f"„{r['row']}“ → {' / '.join(r.get('seq') or r.get('text'))}"
+
+
 def check_rows(text, rows, window=400):
-    t = norm_text(text); toks = tokens(t); miss = []
-    for r in rows:
-        ok = False
-        if 'label_after' in r:  # Preis steht direkt VOR der Bezeichnung („€ 0,77 in België“)
-            for m in label_re(r['label_after']).finditer(t):
-                prev = [x for x in toks if x[2] <= m.start() and m.start() - x[2] <= 40][-len(r['prev']):]
-                if [x[0] for x in prev] == [exp_val(v) for v in r['prev']]: ok = True; break
-            if not ok: miss.append(f"{r['prev']} vor „{r['label_after']}“")
-            continue
-        for m in label_re(r['row']).finditer(t):
-            if 'seq' in r:
-                nxt = [x[0] for x in toks if x[1] >= m.end() and x[1] - m.end() <= r.get('window', window)][:len(r['seq'])]
-                if nxt == [exp_val(v) for v in r['seq']]: ok = True; break
-            else:
-                seg = t[m.end():m.end() + window * 2]
-                if all(norm_text(x).lower() in seg.lower() for x in r['text']): ok = True; break
-        if not ok: miss.append(f"„{r['row']}“ → {' / '.join(r.get('seq') or r.get('text'))}")
-    return miss
+    t = norm_text(text); toks = tokens(t)
+    return [row_desc(r) for r in rows if not row_ok(t, toks, r, window)]
 
 
 def check_csv(raw, specs):
@@ -121,21 +125,21 @@ def check_csv(raw, specs):
     return miss
 
 
-def verify_one(v, cache):
-    """-> (missing list, price_found bool)"""
+def verify_items(v, cache):
+    """2.11: Ergebnis je Prüfangabe mit ihrer Regelzuordnung -> [(ok, beschreibung, regeln)], preis_gefunden.
+    Eine Angabe bestätigt nur die Regeln, die ihr ausdrücklich zugeordnet sind (sachlicher Geltungsbereich)."""
     url = v['url']
     if url not in cache: cache[url] = page_text(url)
-    text = cache[url]
-    miss = []
-    if v.get('csv'): miss += check_csv(text, v['csv'])
-    if v.get('rows'): miss += check_rows(text, v['rows'])
-    if v.get('checks'): miss += check_pairs(text, v['checks'])
-    if v.get('expect'): miss += check(text, v['expect'])
-    if v.get('text'): miss += [f"Text „{x}“" for x in v['text'] if norm_text(x).lower() not in norm_text(text).lower()]
-    if v.get('validity') and norm_text(v['validity']).lower() not in norm_text(text).lower():
-        miss.append(f"Gültigkeitshinweis „{v['validity']}“")
-    found = bool(tokens(norm_text(text))) or bool(v.get('csv'))
-    return miss, found
+    text = cache[url]; t = norm_text(text); toks = tokens(t)
+    out = []
+    for sp in v.get('csv', []): out.append((not check_csv(text, [sp]), f"CSV „{sp['name']}“ = {sp['value']}", sp.get('rules', [])))
+    for r in v.get('rows', []): out.append((row_ok(t, toks, r), row_desc(r), r.get('rules', [])))
+    for c in v.get('checks', []): out.append((not check_pairs(text, [c]), f"{c['label']} → {c['value']}", c.get('rules', [])))
+    if v.get('validity'):
+        ok = norm_text(v['validity']).lower() in t.lower()
+        allr = sorted({i for x in out for i in x[2]})
+        out.append((ok, f"Gültigkeitshinweis „{v['validity']}“", allr))
+    return out, bool(toks) or bool(v.get('csv'))
 
 
 def main():
@@ -153,15 +157,16 @@ def main():
             vs = vs if isinstance(vs, list) else [vs]
             key = f"{p['id']}/{pl['id']}"
             try:
-                miss, anyprice = [], False
+                items, anyprice = [], False
                 for v in vs:
-                    m, f = verify_one(v, cache); miss += [f"{x} ({v['url'].split('/')[2]})" for x in m]; anyprice |= f
+                    it, f = verify_items(v, cache); items += [(ok, f"{d} ({v['url'].split('/')[2]})", r) for ok, d, r in it]; anyprice |= f
+                miss = [d for ok, d, _ in items if not ok]
                 if miss and not anyprice:
                     print(f'{key}: keine Preise im Seiten-HTML (vermutlich nachgeladen) – nicht prüfbar'); continue
-                plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': vs[0]['url']}
-                rules = vs[0].get('rules')
-                if rules is not None: plans[key]['rules'] = rules
-                print(f'{key}: {"bestätigt (Zuordnung Zeile/Preisfolge)" if not miss else "ABWEICHUNG: " + "; ".join(miss)}')
+                failed = sorted({i for ok, _, r in items if not ok for i in r})
+                confirmed = sorted({i for ok, _, r in items if ok for i in r} - set(failed))
+                plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': vs[0]['url'], 'rules': confirmed, 'failedRules': failed}
+                print(f"{key}: {'alle Prüfangaben bestätigt' if not miss else 'ABWEICHUNG: ' + '; '.join(miss)} · bestätigte Regeln {confirmed} · abweichende Regeln {failed}")
             except Exception as ex:  # nicht abrufbar -> kein Urteil
                 print(f'{key}: nicht abrufbar ({type(ex).__name__})')
     json.dump({'checked': now, 'plans': plans}, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

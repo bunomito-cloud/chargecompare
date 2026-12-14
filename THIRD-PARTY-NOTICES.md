@@ -67,6 +67,8 @@ Weiterhin offen: Umfang der Nutzungsrechte an den Daten des **Kilowatt Index** (
 | Base nationale consolidée IRVE (transport.data.gouv.fr) | Licence Ouverte 2.0 (Etalab), Quellenangabe |
 | Preislisten Petrol (petrol.si) und Enel (enel.it, PDF „Tariffe di ricarica“) – ab 2.9.2 | nur Tarifangaben (Fakten) mit Quellenangabe und Prüfdatum, je Lauf ein Abruf zur Bestätigung; keine Inhalte übernommen |
 | Preislisten HEP ELEN (elen.hep.hr, PDF und CSV), Petrol HR (petrol.hr), OMV eMotion (omv.at), Free To X (freeto-x.it), Neogy (neogy.it), Fastned (fastnedcharging.com), N-ERGIE (n-ergie.de) – ab 2.10 | nur Tarifangaben (Fakten) mit Quellenangabe und Prüfdatum; je Lauf ein Abruf zur strukturierten Bestätigung |
+| Open Data Hub Südtirol (NOI Techpark), Mobility-API – ab 2.11 | Open Data (CC0) laut Open-Data-Hub-Dokumentation; anonymer Zugriff, 3 Anfragen je Lauf |
+| Wien Energie (wienenergie.at), EnBW Pressemitteilung (enbw.com) – ab 2.11 | nur Tarifangaben (Fakten) mit Quellenangabe und Prüfdatum |
 | Ländergrenzen: Natural Earth 1:50 Mio. Admin-0 (naturalearthdata.com) – ab 2.10 | gemeinfrei (Public Domain) |
 | Grenze Südtirol: OpenStreetMap-Relation 47046 über Nominatim – ab 2.10 | © OpenStreetMap-Mitwirkende, ODbL 1.0 |
 | EZB-Referenzkurse (ecb.europa.eu) | frei nutzbar mit Quellenangabe; Kartenabrechnung kann abweichen |

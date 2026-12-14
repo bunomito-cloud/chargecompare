@@ -11,7 +11,7 @@ const errs = []; page.on('pageerror', e => errs.push(e.message));
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
 await open(page);
-check(/^2\.(9|10)/.test(await page.evaluate(() => window.CC.version)), 'Version 2.9.x/2.10.x');
+check(/^2\.(9|1\d)/.test(await page.evaluate(() => window.CC.version)), 'Version ab 2.9');
 async function search(q, current = 'ac', radius = 1) {
   for (let i = 0; i < 2; i++) {
     await page.waitForTimeout(1300);

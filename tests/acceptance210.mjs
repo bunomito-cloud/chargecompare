@@ -9,7 +9,7 @@ const errs = []; page.on('pageerror', e => errs.push(e.message));
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; Object.assign(S.profile, { tesla: true, visa: true, mastercard: true, applepay: true }); S.contracts = {}; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
 await open(page);
-check(/^2\.10/.test(await page.evaluate(() => window.CC.version)), 'Version 2.10.x');
+check(/^2\.1\d/.test(await page.evaluate(() => window.CC.version)), 'Version ab 2.10');
 async function search(q, { current = 'dc', radius = 10, when = '2026-12-15T07:30' } = {}) {
   for (let i = 0; i < 2; i++) {
     await page.waitForTimeout(1200);

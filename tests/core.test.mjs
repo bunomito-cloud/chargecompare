@@ -184,7 +184,8 @@ test('TECHNISCHER TESTFALL Status: Open Charge Map (Community, nie Belegung)', (
 });
 test('TECHNISCHER TESTFALL Empfehlung: defekt nie, voll mit Alternative', () => {
   const car = { ...CAR_DEFAULTS, energyKWh: 30 };
-  const mk = (id, v, kind, lat = 52.37) => ({ st: { id, op: 'Op' + id, lat, lon: 4.9, maxKw: 150 }, cur: 'dc', payOk: true, offer: { energy: v, status: STATUS.OK, kind: 'adhoc' }, offers: [], cost: { total: v * 30, minutes: 30 }, detourKm: 2, avail: { kind } });
+  // 2.11: Belegung stammt aus einer aktuellen Momentaufnahme (live) und die Alternative muss Preis und Zahlungsweg belegen
+  const mk = (id, v, kind, lat = 52.37) => ({ st: { id, op: 'Op' + id, lat, lon: 4.9, maxKw: 150 }, cur: 'dc', payOk: true, useOk: true, offer: { energy: v, status: STATUS.OK, kind: 'adhoc', payOk: true }, offers: [], cost: { total: v * 30, minutes: 30 }, detourKm: 2, avail: { kind, live: kind !== 'unk' } });
   const recs = recommend([mk('d', 0.20, 'down'), mk('f', 0.30, 'full'), mk('x', 0.40, 'free', 52.38), mk('u', 0.45, 'unk', 52.39)], { mode: 'place', car });
   assert.ok(!recs.some(r => r.c.st.id === 'd'), 'defekte Station nie empfohlen');
   assert.equal(recs[0].c.st.id, 'f', 'wirtschaftliches Ranking bleibt');
