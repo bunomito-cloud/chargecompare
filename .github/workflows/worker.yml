@@ -1,0 +1,71 @@
+name: Privater Zugang bereitstellen (Cloudflare Workers Free)
+# Veröffentlicht die geschützte App (Anmeldung, Benutzerverwaltung) auf <name>.<subdomain>.workers.dev.
+# Läuft nur, wenn die GitHub-Secrets CLOUDFLARE_API_TOKEN und CLOUDFLARE_ACCOUNT_ID hinterlegt sind – sonst wird nichts getan.
+# Nur kostenloser Tarif: Workers Free + D1 Free, keine eigene Domain, keine Zahlungsdaten.
+# Die öffentliche GitHub-Pages-App bleibt unverändert, bis ihre Abschaltung ausdrücklich freigegeben wird.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '!app/data/**', 'worker/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CC_ADMIN_SETUP_CODE: ${{ secrets.CC_ADMIN_SETUP_CODE }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Zugangsdaten vorhanden?
+        id: gate
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare noch nicht eingerichtet (Secrets fehlen) – privater Zugang wird nicht bereitgestellt. Anleitung: ZUGANG.md"
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'yes'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'yes'
+        with: { node-version: 22 }
+      - name: Bereitstellen
+        if: steps.gate.outputs.go == 'yes'
+        working-directory: worker
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          node build.mjs
+          W="npx wrangler"
+          # Benutzerdatenbank (D1 Free) anlegen, falls noch nicht vorhanden; ID nur in der CI-Kopie der Konfiguration
+          dbid() { $W d1 list --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const d=JSON.parse(s).find(x=>x.name==="chargecompare-users");console.log(d?d.uuid:"")}catch{console.log("")}})'; }
+          ID=$(dbid)
+          if [ -z "$ID" ]; then
+            $W d1 create chargecompare-users || { echo "::error::D1-Datenbank konnte nicht angelegt werden – API-Token braucht zusätzlich die Berechtigung 'Konto → D1 → Bearbeiten' (siehe ZUGANG.md)"; exit 1; }
+            ID=$(dbid)
+          fi
+          [ -n "$ID" ] || { echo "::error::D1-Datenbank nicht gefunden"; exit 1; }
+          sed -i "s/00000000-0000-0000-0000-000000000000/$ID/" wrangler.jsonc
+          $W d1 execute chargecompare-users --remote --file schema.sql --yes   # idempotent (CREATE … IF NOT EXISTS)
+          $W deploy 2>&1 | tee deploy.log || { grep -qi "subdomain" deploy.log && echo "::error::Bitte im Cloudflare-Dashboard einmal 'Workers & Pages' öffnen und eine workers.dev-Subdomain festlegen (ZUGANG.md, Schritt 2)"; exit 1; }
+          # Geheimer Hash-Zusatz: einmalig zufällig erzeugen (nie im Repository, nie im Protokoll)
+          SECRETS=$($W secret list --format json)   # bei Fehler abbrechen – nie versehentlich einen neuen Pepper setzen (würde alle Sitzungen beenden)
+          if ! printf '%s' "$SECRETS" | grep -q '"TOKEN_PEPPER"'; then
+            openssl rand -hex 32 | tr -d '\n' | $W secret put TOKEN_PEPPER >/dev/null
+            echo "TOKEN_PEPPER neu erzeugt"
+          fi
+          # Administrator-Einrichtungs-/Wiederherstellungscode aus GitHub-Secret übernehmen (jeder Wert nur einmal einlösbar)
+          if [ -n "${CC_ADMIN_SETUP_CODE:-}" ]; then
+            if [ ${#CC_ADMIN_SETUP_CODE} -lt 20 ]; then echo "::warning::CC_ADMIN_SETUP_CODE zu kurz (mind. 20 Zeichen) – nicht übernommen";
+            else printf '%s' "$CC_ADMIN_SETUP_CODE" | $W secret put ADMIN_SETUP_CODE >/dev/null; echo "ADMIN_SETUP_CODE übernommen"; fi
+          fi
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1 || true)
+          echo "### Privater Zugang bereitgestellt" >> "$GITHUB_STEP_SUMMARY"
+          echo "App: ${URL:-(Adresse siehe Cloudflare-Dashboard)}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Erstanmeldung Administrator: ${URL}/admin/setup" >> "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,8 @@
+import { lsKey } from './config.js';
 // Persistenz (localStorage) + KI-Rechercheworkflow (Prompt erzeugen, Antwort validiert übernehmen)
 import { CAR_DEFAULTS } from './core.js';
 
-const K = { settings: 'cc2.settings', research: 'cc2.research', last: 'cc2.last', log: 'cc2.log' };
+const K = { settings: lsKey('settings'), research: lsKey('research'), last: lsKey('last'), log: lsKey('log') };
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
@@ -25,7 +26,7 @@ export function saveSettings(s, { setKey = false } = {}) {
 export async function storageInfo() {
   const standalone = !!(navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches);
   let persisted = null, writable = true;
-  try { localStorage.setItem('cc2.probe', '1'); localStorage.removeItem('cc2.probe'); } catch { writable = false; }
+  try { localStorage.setItem(lsKey('probe'), '1'); localStorage.removeItem(lsKey('probe')); } catch { writable = false; }
   try { persisted = await navigator.storage?.persist?.() ?? null; } catch { }
   return { standalone, persisted, writable };
 }
@@ -136,7 +137,7 @@ Antworte NUR mit einem JSON-Array in diesem Format:
 export function exportAll({ withKey = false, withJournal = true } = {}) {
   const st = { ...read(K.settings, {}) }; if (!withKey) delete st.ocmKey;
   const out = { app: 'ChargeCompare 2.0', exported: localISO(), settings: st, research: loadResearch() };
-  const j = read('cc2.journal', []);
+  const j = read(lsKey('journal'), []);
   if (withJournal && j.length) out.personal = { hinweis: 'PERSÖNLICHE VERLAUFSDATEN (Ladeprotokoll mit Orten, Zeiten, Beträgen) – nicht öffentlich weitergeben', journal: j };
   return JSON.stringify(out, null, 1);
 }
@@ -148,8 +149,8 @@ export function importAll(text) {
   write(K.settings, ns); saveResearch(j.research || []);
   if (Array.isArray(j.personal?.journal)) {
     // zusammenführen statt überschreiben (gleiche id = bereits vorhanden)
-    const cur = read('cc2.journal', []), ids = new Set(cur.map(e => e.id));
+    const cur = read(lsKey('journal'), []), ids = new Set(cur.map(e => e.id));
     const add = j.personal.journal.filter(e => e && typeof e.id === 'string' && (e.type === 'charge' || e.type === 'note') && !ids.has(e.id));
-    write('cc2.journal', [...cur, ...add].sort((a, b) => String(b.created).localeCompare(String(a.created))));
+    write(lsKey('journal'), [...cur, ...add].sort((a, b) => String(b.created).localeCompare(String(a.created))));
   }
 }

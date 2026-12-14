@@ -2,6 +2,7 @@
 // Daten: eigene, wöchentlich aus Geofabrik-OSM-Auszügen gebaute Kacheln (data/poi, ODbL) – keine Live-Abfrageserver,
 // keine Abfragen beim Verschieben der Karte. Geladen wird nur für Empfehlungen, geöffnete Stationen und aktive Filter;
 // Kacheln bleiben im Gerätespeicher (Cache Storage), bis ein neuer Datenstand erscheint.
+import { dataUrl } from './config.js';
 import { haversine, tilesForRadius } from './core.js';
 
 export const DEG = 0.1;
@@ -118,7 +119,7 @@ export function toiletText(i) {
 }
 
 // ---------- Laden & Gerätespeicher ----------
-const BASE = 'data/poi';
+const BASE = dataUrl('data/poi');
 const CACHE = 'cc2-poi';
 const mem = new Map(); // Kachel -> Promise<Array>
 let metaP = null;

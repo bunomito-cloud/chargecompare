@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://uekala.github.io https://api.openchargemap.io https://nominatim.openstreetmap.org https://photon.komoot.io https://router.project-osrm.org https://routing.openstreetmap.de; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="cc-data" content="">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://bunomito-cloud.github.io https://uekala.github.io https://api.openchargemap.io https://nominatim.openstreetmap.org https://photon.komoot.io https://router.project-osrm.org https://routing.openstreetmap.de; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b5d63">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -161,6 +162,14 @@
     <fieldset><legend>Eigene historische Vergleichswerte (nur auf diesem Gerät, nie im Ranking)</legend><ul id="sHist" class="small"></ul>
       <div class="row"><input id="sHistLabel" placeholder="Bezeichnung, z. B. Supercharger Fürth 2025" maxlength="80"><input id="sHistVal" inputmode="decimal" placeholder="€/kWh"><input id="sHistOp" placeholder="Betreiber enthält (optional)" maxlength="40"></div>
       <button type="button" id="sHistAdd">Vergleichswert hinzufügen</button></fieldset>
+    <fieldset id="acct" hidden><legend>Zugang</legend>
+      <p class="small" id="acctInfo"></p>
+      <button type="button" id="devCodeBtn">Weiteres Gerät anmelden (Code erzeugen)</button>
+      <p class="small" id="devCode" hidden></p>
+      <p class="small">Für die Home-Bildschirm-App: nach „Zum Home-Bildschirm“ die App öffnen und dort diesen Code eingeben (iPhone trennt Safari und Home-Bildschirm-App).</p>
+      <div class="row"><button type="button" id="logoutBtn">Abmelden</button><a id="adminLink" href="admin" hidden>Benutzerverwaltung</a></div>
+      <p class="small">Daten aus der bisherigen öffentlichen App übernehmen: dort Einstellungen → Sicherung → „Daten exportieren“, Text hier unter „Sicherung“ einfügen und „Sicherung einspielen“. Der Open-Charge-Map-Schlüssel wird nie mit exportiert.</p>
+    </fieldset>
     <fieldset><legend>Sicherung</legend>
       <label class="chk"><input type="checkbox" id="exJournal" checked> Ladeprotokoll einschließen (persönliche Verlaufsdaten – gekennzeichnet)</label>
       <button type="button" id="exportBtn">Daten exportieren (kopieren)</button>

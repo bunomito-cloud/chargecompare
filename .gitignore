@@ -11,3 +11,5 @@ app/data/fx.json
 app/data/fr/
 app/data/odh/
 app/data/mobi/
+.dev.vars
+.wrangler/

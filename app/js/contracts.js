@@ -3,13 +3,14 @@
 // Zuordnung zu einer Station ausschließlich über den im amtlichen Register/Community-Datensatz gemeldeten Betreiber
 // (eigenes Netz bzw. belegtes Verbundnetz), optional Land und Leistungsstufe. Partner-/Roamingpreise ohne belegte
 // Stationszugehörigkeit erscheinen nur als Hinweis („an dieser Station nicht belegt“) und nie im Ranking.
+import { dataUrl } from './config.js';
 import { STATUS, localParts, stationTz } from './core.js';
 const grpOf = gs => gs.length ? { kw: Math.max(0, ...gs.map(g => g.kw || 0)) || null, cur: gs.some(g => g.cur === 'dc') ? 'dc' : gs.every(g => g.cur === 'ac') ? 'ac' : null } : null;
 
 let catP = null, statusP = null;
 export function loadCatalog() {
-  catP ||= fetch('data/contracts/catalog.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-  statusP ||= fetch('data/contracts/status.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  catP ||= fetch(dataUrl('data/contracts/catalog.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  statusP ||= fetch(dataUrl('data/contracts/status.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   return Promise.all([catP, statusP]).then(([c, s]) => c && { ...c, status: s?.plans || {}, statusAt: s?.checked || null });
 }
 

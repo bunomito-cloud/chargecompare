@@ -3,8 +3,9 @@ import { priceClass } from './core.js';
 // Nur lokal (localStorage dieses Geräts), keine Übertragung. Prognosen sind unveränderliche Momentaufnahmen:
 // spätere Preisaktualisierungen ändern gespeicherte Einträge nicht.
 import { localISO } from './store.js';
+import { lsKey } from './config.js';
 
-const KEY = 'cc2.journal';
+const KEY = lsKey('journal');
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 const write = l => { try { localStorage.setItem(KEY, JSON.stringify(l)); return true; } catch { return false; } };
 const rid = () => 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
