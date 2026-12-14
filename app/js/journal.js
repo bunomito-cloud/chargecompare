@@ -1,4 +1,5 @@
 // 2.7: Freiwilliges persönliches Ladeprotokoll mit Soll-Ist-Vergleich.
+import { priceClass } from './core.js';
 // Nur lokal (localStorage dieses Geräts), keine Übertragung. Prognosen sind unveränderliche Momentaufnahmen:
 // spätere Preisaktualisierungen ändern gespeicherte Einträge nicht.
 import { localISO } from './store.js';
@@ -19,7 +20,7 @@ export function snapshot({ st, offer: o, cost: k, when, kindLabel, risks = [], f
     id: rid(), type: 'charge', created: localISO(), plannedAt: localISO(when || new Date()),
     station: { id: st.id, name: st.siteName || st.name || st.op || '', op: st.op || '', addr: st.addr || '', lat: st.lat, lon: st.lon },
     forecast: {
-      kind: o.kind, kindLabel, label: o.label, payText: o.payText || '', use: o.use || null, status: o.status, source: o.source || '', priceDate: o.updated || o.fetched || null,
+      kind: o.kind, kindLabel, label: o.label, payText: o.payText || '', use: o.use || null, status: o.status, pclass: priceClass(o), upTo: !!(o.upTo || o.energyHi != null), source: o.source || '', priceDate: o.updated || o.fetched || null,
       energy: o.energyHi ?? o.energy, currency: 'EUR', session: o.session || 0, minute: o.minute ? { v: o.minute.v, from: o.minute.from || 0, cap: o.minute.cap ?? null } : null,
       kWh: r2(k.bought), minutes: Math.round(k.minutes), energyCost: r2(k.energyCost), timeFee: r2(k.timeFee), total: r2(k.total),
       feesKnown, risks: risks.map(x => x.text),

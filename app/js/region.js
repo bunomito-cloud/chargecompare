@@ -1,0 +1,54 @@
+// 2.10: Länder- und Regionszuordnung über Koordinaten (Grenzen aus data/geo/regions.json, einmalig aufbereitet).
+// Grundsatz: Ein Land/eine Region wird nur zugewiesen, wenn der Punkt und alle Prüfpunkte im Umkreis (margin km,
+// größer als der Vereinfachungsfehler der Grenzlinie) eindeutig im selben Gebiet liegen. Grenznahe Punkte bleiben unbekannt.
+// Die Zuordnung leitet sich nie aus dem eingegebenen Suchort ab.
+let P = null;
+export function loadRegions() { P ||= fetch('data/geo/regions.json').then(r => r.ok ? r.json() : null).then(g => g && prep(g)).catch(() => null); return P; }
+
+function bboxOf(r) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]); } return [a, b, c, d]; }
+export function prep(g) {
+  const mk = rings => rings.map(r => ({ r, bb: bboxOf(r) }));
+  return { countries: Object.entries(g.countries).map(([cc, rs]) => ({ cc, rings: mk(rs) })), regions: Object.fromEntries(Object.entries(g.regions || {}).map(([k, rs]) => [k, mk(rs)])), tol: g.tol_km || 1 };
+}
+function inRing(x, y, r) {
+  let inside = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const inAny = (rings, x, y) => rings.some(({ r, bb }) => x >= bb[0] && x <= bb[2] && y >= bb[1] && y <= bb[3] && inRing(x, y, r));
+const rawCountry = (g, lat, lon) => { const hit = g.countries.filter(c => inAny(c.rings, lon, lat)); return hit.length === 1 ? hit[0].cc : hit.length ? '?' : null; };
+// Prüfpunkte im Abstand km (8 Richtungen)
+function around(lat, lon, km) {
+  const dLat = km / 111.2, dLon = km / (111.2 * Math.cos(lat * Math.PI / 180));
+  return [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [.7, -.7], [-.7, .7], [-.7, -.7]].map(([a, b]) => [lat + a * dLat, lon + b * dLon]);
+}
+// Land eindeutig? -> 'IT' | null (grenznah, außerhalb, mehrdeutig). Meer (kein Land) an Prüfpunkten ist zulässig.
+export function countryAt(g, lat, lon, margin = 2.5) {
+  if (!g) return null;
+  const c = rawCountry(g, lat, lon); if (!c || c === '?') return null;
+  for (const [a, b] of around(lat, lon, margin)) { const o = rawCountry(g, a, b); if (o && o !== c) return null; }
+  return c;
+}
+// Region: true (eindeutig innen), false (eindeutig außen), null (grenznah)
+export function inRegion(g, code, lat, lon, margin = 1) {
+  const rs = g?.regions?.[code]; if (!rs) return null;
+  const c = inAny(rs, lon, lat);
+  for (const [a, b] of around(lat, lon, margin)) if (inAny(rs, b, a) !== c) return null;
+  return c;
+}
+const REGION_CC = { 'IT-BZ': 'IT' };
+// Station ergänzen: cc (fehlend oder aus Community-Quelle widersprüchlich), regions {code: true|false|null}
+export function placeStation(g, st) {
+  if (!g || st.lat == null) return st;
+  const community = st.src === 'ocm' || st.src === 'osm' || !st.src;
+  if (!st.cc || community) {
+    const c = countryAt(g, st.lat, st.lon);
+    if (c && st.cc && c !== st.cc) { st.ccWas = st.cc; st.cc = c; st.ccHow = 'Koordinaten (Angabe der Quelle widersprach der Lage)'; }
+    else if (c && !st.cc) { st.cc = c; st.ccHow = 'Koordinaten (Quelle ohne Länderangabe)'; }
+  }
+  for (const [code, cc] of Object.entries(REGION_CC)) if (st.cc === cc || !st.cc) (st.regions ||= {})[code] = inRegion(g, code, st.lat, st.lon);
+  return st;
+}

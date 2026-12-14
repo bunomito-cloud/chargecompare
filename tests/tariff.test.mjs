@@ -80,7 +80,7 @@ test('Zeitfenster: aktuelles, weitere, nächster Wechsel und Wechsel während de
   const w = windowInfo(o, at('2026-12-14T21:00'));
   assert.equal(w.timed, true); assert.match(w.text, /Jetzt 0,59 €\/kWh bis 22:00, danach 0,39 €\/kWh/); assert.match(w.text, /22:00–06:00: 0,39/);
   const c = changeDuring(o, at('2026-12-14T21:40'), 45);
-  assert.ok(c); assert.match(c.text, /22:00 auf 0,39/); assert.match(c.text, /nicht veröffentlicht/);
+  assert.ok(c); assert.match(c.text, /22:00( Ortszeit)? auf 0,39/); assert.match(c.text, /nicht veröffentlicht/);
   assert.equal(changeDuring(o, at('2026-12-14T12:00'), 45), null);
 });
 

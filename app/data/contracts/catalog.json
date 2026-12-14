@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "note": "Vertragstarife und öffentliche Ad-hoc-Angebote aus veröffentlichten Tarifangaben. Zuordnung zu einer Station nur über den gemeldeten Betreiber (eigenes Netz/Verbund, namentlich genannte Betreiber), Land und Leistungsstufe. Partner-/Roamingpreise ohne belegte Stationszugehörigkeit werden nie einer Station zugeordnet. Obergrenzen („bis zu“) werden als solche gekennzeichnet; Mindestpreise („ab“) nie verwendet. Preise inkl. MwSt.",
  "providers": [
   {
@@ -557,25 +557,41 @@
      ],
      "unknownStation": "Roaming außerhalb des Verbunds: Zugehörigkeit der einzelnen Station nicht veröffentlicht",
      "source": {
-      "title": "N-ERGIE – Regionales Ladeangebot / LadeVerbundPlus (Preise ab 01.09.2026)",
-      "url": "https://produkte.n-ergie.de/ladeverbundplus/",
-      "checked": "2026-12-13",
+      "title": "N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)",
+      "url": "https://www.n-ergie.de/privatkunden/produkte/elektromobilitaet/unterwegs_laden/",
+      "checked": "2026-12-14",
       "quality": "official",
-      "how": "N-ERGIE-Stromkund*innen 42 ct/kWh (AC an N-ERGIE-Ladepunkten), 52 ct/kWh (DC); übrige Verbund-Ladepunkte zum Partner-Tarif 44/52 ct laut LadeVerbundPlus; weitere Preisreihen der N-ERGIE-Produktseite ohne eindeutige Zuordnung nicht übernommen"
+      "how": "Preistabelle für verifizierte N-ERGIE-Kund*innen: Ladesäulen der N-ERGIE 42/52 ct, andere Ladesäulen des LadeVerbundPlus 44/52 ct (Normalladen = AC 11/22 kW und DC 50 kW; Schnellladen = DC/HPC über 50 kW); außerhalb 65/75 ct; Blockiergebühr 10 ct/min ab 240 bzw. 60 min, AC nachts 20–8 Uhr frei; Partner-Code nötig"
      },
-     "verify": {
-      "url": "https://produkte.n-ergie.de/ladeverbundplus/",
-      "checks": [
-       {
-        "label": "N-ERGIE Stromkund",
-        "value": "42 ct/kWh"
-       },
-       {
-        "label": "N-ERGIE Stromkund",
-        "value": "52 ct/kWh"
-       }
-      ]
-     }
+     "verify": [
+      {
+       "url": "https://www.n-ergie.de/privatkunden/produkte/elektromobilitaet/unterwegs_laden/",
+       "validity": "gültig ab 1. September 2026",
+       "rows": [
+        {
+         "row": "Ladesäulen von der N-ERGIE",
+         "seq": [
+          "42 ct",
+          "52 ct"
+         ]
+        },
+        {
+         "row": "Andere Ladesäulen des LadeVerbundPlus",
+         "seq": [
+          "44 ct",
+          "52 ct"
+         ]
+        },
+        {
+         "row": "außerhalb des LadeVerbundPlus",
+         "seq": [
+          "65 ct",
+          "75 ct"
+         ]
+        }
+       ]
+      }
+     ]
     }
    ],
    "hint": "Nur für N-ERGIE-Stromkund*innen: 42 ct an N-ERGIE-Ladepunkten (bis 50 kW), 44 ct an den übrigen LadeVerbundPlus-Ladepunkten, 52 ct beim Schnellladen. Eine zusätzliche Auswahl beim LadeVerbundPlus ist dafür nicht nötig.",
@@ -1297,7 +1313,7 @@
   },
   {
    "id": "petrol",
-   "name": "Petrol (SI)",
+   "name": "Petrol (SI, HR)",
    "web": "https://www.petrol.si/mobilnost",
    "plans": [
     {
@@ -1305,12 +1321,15 @@
      "name": "Petrol ohne Registrierung (Ad-hoc, Terminal/Web-App)",
      "type": "adhoc",
      "afir": true,
-     "payText": "Ad-hoc laut Petrol: Bezahlterminal oder Web-Anwendung am Ladepunkt",
+     "payText": "Petrol Ad-hoc: E-Bezahlterminal oder Web-Anwendung (QR) – laut Preisliste „Anonimni korisnici / Terminal za e-plaćanje / Web aplikacija“",
      "rules": [
       {
        "scope": null,
        "op": "^PETROL\\b",
-       "cc": "SI",
+       "cc": [
+        "SI",
+        "HR"
+       ],
        "cur": "ac",
        "energy": 0.41,
        "label": "Petrol Ad-hoc – bis 22 kW",
@@ -1324,7 +1343,10 @@
       {
        "scope": null,
        "op": "^PETROL\\b",
-       "cc": "SI",
+       "cc": [
+        "SI",
+        "HR"
+       ],
        "cur": "any",
        "energy": 0.51,
        "label": "Petrol Ad-hoc – 22–50 kW",
@@ -1338,7 +1360,10 @@
       {
        "scope": null,
        "op": "^PETROL\\b",
-       "cc": "SI",
+       "cc": [
+        "SI",
+        "HR"
+       ],
        "cur": "dc",
        "energy": 0.73,
        "label": "Petrol Ad-hoc – über 50 kW",
@@ -1350,26 +1375,62 @@
       }
      ],
      "source": {
-      "title": "Petrol – Price list for charging at our charging infrastructure (Slovenia, gültig ab 01.11.2025)",
-      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
-      "checked": "2026-12-13",
+      "title": "Petrol – offizielle Preislisten Slowenien (gültig ab 01.11.2025) und Kroatien (Preis zum 10.09.2026)",
+      "url": "https://www.petrol.hr/mobilnost/privatni-korisnici/javne-elektricne-punionice/cjenik-punjenja",
+      "checked": "2026-12-14",
       "quality": "official",
-      "how": "offizielle Preisliste: bis 22 kW / 22,01–50 kW / über 50 kW; Zeitpreis (secondary tariff) ab 180/60/40 min, AC nur 7–20 Uhr; Preise inkl. MwSt"
+      "how": "bis 22 kW / 22,01–50 kW / über 50,01 kW; Zeitpreis nach 180/60/40 Lademinuten (0,04/0,08/0,15 €/min; bei bis 22 kW nur 7–20 Uhr); SI und HR mit identischen Preisen, beide Seiten werden getrennt geprüft; Preise inkl. MwSt"
      },
-     "verify": {
-      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
-      "validity": "from November 1, 2025",
-      "checks": [
-       {
-        "label": "Anonymous users",
-        "value": "0.41 €/kWh"
-       },
-       {
-        "label": "Anonymous users",
-        "value": "0.73 €/kWh"
-       }
-      ]
-     }
+     "verify": [
+      {
+       "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
+       "validity": "from November 1, 2025",
+       "rows": [
+        {
+         "row": "Anonymous users",
+         "seq": [
+          "0.41",
+          "0.51",
+          "0.73"
+         ]
+        },
+        {
+         "row": "Price of secondary tariff",
+         "seq": [
+          "0.04",
+          "0.08",
+          "0.15"
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://www.petrol.hr/mobilnost/privatni-korisnici/javne-elektricne-punionice/cjenik-punjenja",
+       "rows": [
+        {
+         "row": "Anonimni korisnici",
+         "seq": [
+          "0,41",
+          "0,41",
+          "0,51",
+          "0,51",
+          "0,73",
+          "0,73"
+         ]
+        },
+        {
+         "row": "Cijena dodatne tarife",
+         "seq": [
+          "0,04"
+         ]
+        }
+       ]
+      }
+     ],
+     "methods": [
+      "terminal-cc",
+      "qr"
+     ]
     },
     {
      "id": "reg",
@@ -1380,7 +1441,10 @@
       {
        "scope": "own",
        "op": "^PETROL\\b",
-       "cc": "SI",
+       "cc": [
+        "SI",
+        "HR"
+       ],
        "cur": "ac",
        "energy": 0.37,
        "label": "Petrol registriert – bis 22 kW",
@@ -1394,7 +1458,10 @@
       {
        "scope": "own",
        "op": "^PETROL\\b",
-       "cc": "SI",
+       "cc": [
+        "SI",
+        "HR"
+       ],
        "cur": "any",
        "energy": 0.47,
        "label": "Petrol registriert – 22–50 kW",
@@ -1408,7 +1475,10 @@
       {
        "scope": "own",
        "op": "^PETROL\\b",
-       "cc": "SI",
+       "cc": [
+        "SI",
+        "HR"
+       ],
        "cur": "dc",
        "energy": 0.66,
        "label": "Petrol registriert – über 50 kW",
@@ -1420,27 +1490,44 @@
       }
      ],
      "source": {
-      "title": "Petrol – Price list for charging at our charging infrastructure (Slovenia, gültig ab 01.11.2025)",
-      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
-      "checked": "2026-12-13",
+      "title": "Petrol – offizielle Preislisten Slowenien (gültig ab 01.11.2025) und Kroatien (Preis zum 10.09.2026)",
+      "url": "https://www.petrol.hr/mobilnost/privatni-korisnici/javne-elektricne-punionice/cjenik-punjenja",
+      "checked": "2026-12-14",
       "quality": "official",
-      "how": "offizielle Preisliste: bis 22 kW / 22,01–50 kW / über 50 kW; Zeitpreis (secondary tariff) ab 180/60/40 min, AC nur 7–20 Uhr; Preise inkl. MwSt"
+      "how": "bis 22 kW / 22,01–50 kW / über 50,01 kW; Zeitpreis nach 180/60/40 Lademinuten (0,04/0,08/0,15 €/min; bei bis 22 kW nur 7–20 Uhr); SI und HR mit identischen Preisen, beide Seiten werden getrennt geprüft; Preise inkl. MwSt"
      },
-     "unknownStation": "außerhalb des Petrol-Netzes in Slowenien keine belegten Preise (Ausland/Roaming nicht übernommen)",
-     "verify": {
-      "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
-      "validity": "from November 1, 2025",
-      "checks": [
-       {
-        "label": "Registered users",
-        "value": "0.37 €/kWh"
-       },
-       {
-        "label": "Registered users",
-        "value": "0.66 €/kWh"
-       }
-      ]
-     }
+     "unknownStation": "außerhalb des Petrol-Netzes in Slowenien/Kroatien keine belegten Preise (Roaming nicht übernommen)",
+     "verify": [
+      {
+       "url": "https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng",
+       "rows": [
+        {
+         "row": "Registered users",
+         "seq": [
+          "0.37",
+          "0.47",
+          "0.66"
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://www.petrol.hr/mobilnost/privatni-korisnici/javne-elektricne-punionice/cjenik-punjenja",
+       "rows": [
+        {
+         "row": "Registrirani korisnici",
+         "seq": [
+          "0,37",
+          "0,37",
+          "0,47",
+          "0,47",
+          "0,66",
+          "0,66"
+         ]
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1466,8 +1553,15 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Enel/Ewiva – AC bis 43 kW",
-       "upTo": true
+       "times": [
+        {
+         "from": "20:00",
+         "to": "07:00",
+         "energy": 0.57
+        }
+       ],
+       "label": "Enel On Your Way an Enel/Ewiva – AC (Tag 0,73 · Nacht 20–7 Uhr 0,57)",
+       "note": "Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1479,8 +1573,15 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an Enel/Ewiva – DC bis 99 kW",
-       "upTo": true
+       "times": [
+        {
+         "from": "20:00",
+         "to": "07:00",
+         "energy": 0.63
+        }
+       ],
+       "label": "Enel On Your Way an Enel/Ewiva – DC bis 99 kW (Tag 0,79 · Nacht 20–7 Uhr 0,63)",
+       "note": "Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1490,10 +1591,40 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.82,
-       "label": "Enel On Your Way an Enel/Ewiva – HPC ab 100 kW",
-       "upTo": true
+       "times": [
+        {
+         "from": "21:00",
+         "to": "07:00",
+         "energy": 0.61
+        }
+       ],
+       "label": "Enel On Your Way an Enel/Ewiva – HPC über 100 kW (0,82 · Nacht 21–7 Uhr 0,61)",
+       "note": "Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Enel\\b",
+        "^Ewiva\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.82,
+       "times": [
+        {
+         "from": "21:00",
+         "to": "07:00",
+         "energy": 0.63
+        }
+       ],
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Enel/Ewiva – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1504,7 +1635,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an A2A – AC bis 43 kW"
+       "label": "Enel On Your Way an A2A – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1515,7 +1647,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an A2A – DC bis 99 kW"
+       "label": "Enel On Your Way an A2A – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1524,9 +1657,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an A2A – HPC ab 100 kW"
+       "label": "Enel On Your Way an A2A – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1537,7 +1671,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an ACEA – AC bis 43 kW"
+       "label": "Enel On Your Way an ACEA – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1548,7 +1683,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an ACEA – DC bis 99 kW"
+       "label": "Enel On Your Way an ACEA – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1557,9 +1693,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an ACEA – HPC ab 100 kW"
+       "label": "Enel On Your Way an ACEA – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1570,7 +1707,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.78,
-       "label": "Enel On Your Way an Magis – AC bis 43 kW"
+       "label": "Enel On Your Way an Magis – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1581,7 +1719,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.85,
-       "label": "Enel On Your Way an Magis – DC bis 99 kW"
+       "label": "Enel On Your Way an Magis – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1590,9 +1729,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.85,
-       "label": "Enel On Your Way an Magis – HPC ab 100 kW"
+       "label": "Enel On Your Way an Magis – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1603,7 +1743,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Allego – AC bis 43 kW"
+       "label": "Enel On Your Way an Allego – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1614,7 +1755,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.83,
-       "label": "Enel On Your Way an Allego – DC bis 99 kW"
+       "label": "Enel On Your Way an Allego – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1623,9 +1765,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.85,
-       "label": "Enel On Your Way an Allego – HPC ab 100 kW"
+       "label": "Enel On Your Way an Allego – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1636,7 +1779,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Atlante – AC bis 43 kW"
+       "label": "Enel On Your Way an Atlante – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1647,7 +1791,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.82,
-       "label": "Enel On Your Way an Atlante – DC bis 99 kW"
+       "label": "Enel On Your Way an Atlante – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1656,9 +1801,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.88,
-       "label": "Enel On Your Way an Atlante – HPC ab 100 kW"
+       "label": "Enel On Your Way an Atlante – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1669,7 +1815,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an ChargePoint – AC bis 43 kW"
+       "label": "Enel On Your Way an ChargePoint – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1680,7 +1827,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.8,
-       "label": "Enel On Your Way an ChargePoint – DC bis 99 kW"
+       "label": "Enel On Your Way an ChargePoint – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1689,9 +1837,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an ChargePoint – HPC ab 100 kW"
+       "label": "Enel On Your Way an ChargePoint – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1702,7 +1851,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.8,
-       "label": "Enel On Your Way an Duferco – AC bis 43 kW"
+       "label": "Enel On Your Way an Duferco – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1713,7 +1863,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.83,
-       "label": "Enel On Your Way an Duferco – DC bis 99 kW"
+       "label": "Enel On Your Way an Duferco – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1722,9 +1873,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Duferco – HPC ab 100 kW"
+       "label": "Enel On Your Way an Duferco – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1735,7 +1887,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.87,
-       "label": "Enel On Your Way an Volvo – AC bis 43 kW"
+       "label": "Enel On Your Way an Volvo – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1746,7 +1899,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.89,
-       "label": "Enel On Your Way an Volvo – DC bis 99 kW"
+       "label": "Enel On Your Way an Volvo – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1755,9 +1909,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.89,
-       "label": "Enel On Your Way an Volvo – HPC ab 100 kW"
+       "label": "Enel On Your Way an Volvo – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1768,7 +1923,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an E.ON – AC bis 43 kW"
+       "label": "Enel On Your Way an E.ON – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1779,7 +1935,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an E.ON – DC bis 99 kW"
+       "label": "Enel On Your Way an E.ON – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1788,9 +1945,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an E.ON – HPC ab 100 kW"
+       "label": "Enel On Your Way an E.ON – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1801,7 +1959,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.83,
-       "label": "Enel On Your Way an Electra – AC bis 43 kW"
+       "label": "Enel On Your Way an Electra – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1812,7 +1971,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.83,
-       "label": "Enel On Your Way an Electra – DC bis 99 kW"
+       "label": "Enel On Your Way an Electra – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1821,9 +1981,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Electra – HPC ab 100 kW"
+       "label": "Enel On Your Way an Electra – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1834,7 +1995,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Fortech – AC bis 43 kW"
+       "label": "Enel On Your Way an Fortech – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1845,7 +2007,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an Fortech – DC bis 99 kW"
+       "label": "Enel On Your Way an Fortech – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1854,9 +2017,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.85,
-       "label": "Enel On Your Way an Fortech – HPC ab 100 kW"
+       "label": "Enel On Your Way an Fortech – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1867,7 +2031,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Electrip – AC bis 43 kW"
+       "label": "Enel On Your Way an Electrip – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1878,7 +2043,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an Electrip – DC bis 99 kW"
+       "label": "Enel On Your Way an Electrip – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1887,9 +2053,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Electrip – HPC ab 100 kW"
+       "label": "Enel On Your Way an Electrip – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1900,7 +2067,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.78,
-       "label": "Enel On Your Way an EMOBITALY – AC bis 43 kW"
+       "label": "Enel On Your Way an EMOBITALY – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1911,7 +2079,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an EMOBITALY – DC bis 99 kW"
+       "label": "Enel On Your Way an EMOBITALY – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1920,9 +2089,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an EMOBITALY – HPC ab 100 kW"
+       "label": "Enel On Your Way an EMOBITALY – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1933,7 +2103,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Free2X – AC bis 43 kW"
+       "label": "Enel On Your Way an Free2X – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1944,7 +2115,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an Free2X – DC bis 99 kW"
+       "label": "Enel On Your Way an Free2X – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1953,9 +2125,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Free2X – HPC ab 100 kW"
+       "label": "Enel On Your Way an Free2X – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1966,7 +2139,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.82,
-       "label": "Enel On Your Way an Go Electric Stations – AC bis 43 kW"
+       "label": "Enel On Your Way an Go Electric Stations – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1977,7 +2151,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.89,
-       "label": "Enel On Your Way an Go Electric Stations – DC bis 99 kW"
+       "label": "Enel On Your Way an Go Electric Stations – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -1986,9 +2161,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.98,
-       "label": "Enel On Your Way an Go Electric Stations – HPC ab 100 kW"
+       "label": "Enel On Your Way an Go Electric Stations – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2000,7 +2176,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.75,
-       "label": "Enel On Your Way an Hera – AC bis 43 kW"
+       "label": "Enel On Your Way an Hera – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2012,7 +2189,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an Hera – DC bis 99 kW"
+       "label": "Enel On Your Way an Hera – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2022,9 +2200,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Hera – HPC ab 100 kW"
+       "label": "Enel On Your Way an Hera – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2035,7 +2214,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Ionity – AC bis 43 kW"
+       "label": "Enel On Your Way an Ionity – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2046,7 +2226,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.85,
-       "label": "Enel On Your Way an Ionity – DC bis 99 kW"
+       "label": "Enel On Your Way an Ionity – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2055,9 +2236,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.85,
-       "label": "Enel On Your Way an Ionity – HPC ab 100 kW"
+       "label": "Enel On Your Way an Ionity – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2068,7 +2250,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Iplanet – AC bis 43 kW"
+       "label": "Enel On Your Way an Iplanet – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2079,7 +2262,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.83,
-       "label": "Enel On Your Way an Iplanet – DC bis 99 kW"
+       "label": "Enel On Your Way an Iplanet – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2088,9 +2272,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Iplanet – HPC ab 100 kW"
+       "label": "Enel On Your Way an Iplanet – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2101,7 +2286,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Neogy – AC bis 43 kW"
+       "label": "Enel On Your Way an Neogy – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2112,7 +2298,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 1.0,
-       "label": "Enel On Your Way an Neogy – DC bis 99 kW"
+       "label": "Enel On Your Way an Neogy – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2121,9 +2308,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 1.0,
-       "label": "Enel On Your Way an Neogy – HPC ab 100 kW"
+       "label": "Enel On Your Way an Neogy – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2134,7 +2322,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an On Charge – AC bis 43 kW"
+       "label": "Enel On Your Way an On Charge – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2145,7 +2334,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.85,
-       "label": "Enel On Your Way an On Charge – DC bis 99 kW"
+       "label": "Enel On Your Way an On Charge – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2154,9 +2344,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.98,
-       "label": "Enel On Your Way an On Charge – HPC ab 100 kW"
+       "label": "Enel On Your Way an On Charge – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2168,7 +2359,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Plenitude/Be Charge – AC bis 43 kW"
+       "label": "Enel On Your Way an Plenitude/Be Charge – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2180,7 +2372,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.82,
-       "label": "Enel On Your Way an Plenitude/Be Charge – DC bis 99 kW"
+       "label": "Enel On Your Way an Plenitude/Be Charge – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2190,9 +2383,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.84,
-       "label": "Enel On Your Way an Plenitude/Be Charge – HPC ab 100 kW"
+       "label": "Enel On Your Way an Plenitude/Be Charge – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2203,7 +2397,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Powy – AC bis 43 kW"
+       "label": "Enel On Your Way an Powy – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2214,7 +2409,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.93,
-       "label": "Enel On Your Way an Powy – DC bis 99 kW"
+       "label": "Enel On Your Way an Powy – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2223,9 +2419,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 1.0,
-       "label": "Enel On Your Way an Powy – HPC ab 100 kW"
+       "label": "Enel On Your Way an Powy – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2236,7 +2433,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Repower – AC bis 43 kW"
+       "label": "Enel On Your Way an Repower – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2247,7 +2445,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an Repower – DC bis 99 kW"
+       "label": "Enel On Your Way an Repower – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2256,9 +2455,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Repower – HPC ab 100 kW"
+       "label": "Enel On Your Way an Repower – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2269,7 +2469,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an R-ev – AC bis 43 kW"
+       "label": "Enel On Your Way an R-ev – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2280,7 +2481,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an R-ev – DC bis 99 kW"
+       "label": "Enel On Your Way an R-ev – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2289,9 +2491,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.89,
-       "label": "Enel On Your Way an R-ev – HPC ab 100 kW"
+       "label": "Enel On Your Way an R-ev – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2302,7 +2505,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Route220 – AC bis 43 kW"
+       "label": "Enel On Your Way an Route220 – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2313,7 +2517,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.8,
-       "label": "Enel On Your Way an Route220 – DC bis 99 kW"
+       "label": "Enel On Your Way an Route220 – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2322,9 +2527,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.85,
-       "label": "Enel On Your Way an Route220 – HPC ab 100 kW"
+       "label": "Enel On Your Way an Route220 – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2335,7 +2541,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 1.36,
-       "label": "Enel On Your Way an Virta – AC bis 43 kW"
+       "label": "Enel On Your Way an Virta – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2346,7 +2553,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 1.37,
-       "label": "Enel On Your Way an Virta – DC bis 99 kW"
+       "label": "Enel On Your Way an Virta – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2355,9 +2563,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 1.38,
-       "label": "Enel On Your Way an Virta – HPC ab 100 kW"
+       "label": "Enel On Your Way an Virta – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2368,7 +2577,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.73,
-       "label": "Enel On Your Way an Uattzy – AC bis 43 kW"
+       "label": "Enel On Your Way an Uattzy – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2379,7 +2589,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.79,
-       "label": "Enel On Your Way an Uattzy – DC bis 99 kW"
+       "label": "Enel On Your Way an Uattzy – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2388,9 +2599,10 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Uattzy – HPC ab 100 kW"
+       "label": "Enel On Your Way an Uattzy – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2401,7 +2613,8 @@
        "cur": "ac",
        "maxKw": 43,
        "energy": 0.83,
-       "label": "Enel On Your Way an Viafast – AC bis 43 kW"
+       "label": "Enel On Your Way an Viafast – AC bis 43 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2412,7 +2625,8 @@
        "cur": "dc",
        "maxKw": 99,
        "energy": 0.83,
-       "label": "Enel On Your Way an Viafast – DC bis 99 kW"
+       "label": "Enel On Your Way an Viafast – DC bis 99 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       },
       {
        "scope": "own",
@@ -2421,33 +2635,1226 @@
        ],
        "cc": "IT",
        "cur": "dc",
-       "minKw": 100,
+       "minKw": 100.01,
        "energy": 0.83,
-       "label": "Enel On Your Way an Viafast – HPC ab 100 kW"
+       "label": "Enel On Your Way an Viafast – HPC ab 100 kW",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       }
      ],
      "source": {
       "title": "Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)",
       "url": "https://www.enel.it/content/dam/asset/documenti/enel-x-way/tariffe-abbonamenti/enelx-piani-di-ricarica.pdf",
-      "checked": "2026-12-13",
+      "checked": "2026-12-14",
       "quality": "official",
-      "how": "offizielle Preisliste (PDF): Pay Per Use Basic an Enel- und Ewiva-Stationen AC 0,73 / DC bis 99 kW 0,79 / HPC über 100 kW 0,82 €/kWh als Obergrenze (die Liste nennt zusätzlich 0,57/0,63/0,61 €/kWh ohne eindeutige Zuordnung); Preise anderer Betreiber in Italien laut Betreibertabelle; Strafgebühr (penalità) bei Nicht-Freigabe je Station"
+      "how": "offizielle Preisliste (PDF, Stand 01.12.2026): S. 2 Pay Per Use Basic an Enel/Ewiva mit Tag-/Nachtpreisen (AC/DC Nacht 20:00–06:59, HPC Nacht 21:00–06:59, italienische Ortszeit); S. 3–5 Betreibertabelle ohne Nachtpreise; S. 6 Strafgebühren. Abrechnung bei Überschreiten eines Zeitfensters nicht veröffentlicht."
      },
      "unknownStation": "Betreiber dieser Station nicht in der Enel-Betreibertabelle für Italien – Preis nicht belegt",
-     "verify": {
-      "url": "https://www.enel.it/content/dam/asset/documenti/enel-x-way/tariffe-abbonamenti/enelx-piani-di-ricarica.pdf",
-      "validity": "1 dicembre 2026",
-      "checks": [
-       {
-        "label": "Pay Per Use Basic",
-        "value": "0,73 €/kWh"
+     "verify": [
+      {
+       "url": "https://www.enel.it/content/dam/asset/documenti/enel-x-way/tariffe-abbonamenti/enelx-piani-di-ricarica.pdf",
+       "validity": "dati aggiornati al 1 dicembre 2026",
+       "rows": [
+        {
+         "row": "Pay Per Use Basic",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,82",
+          "0,57",
+          "0,63",
+          "0,61"
+         ]
+        },
+        {
+         "row": "Pay Per Use Basic",
+         "text": [
+          "Notte: 21.00 – 06.59",
+          "Notte: 20.00 – 06.59",
+          "Prezzi validi sulla stazioni Enel e Ewiva"
+         ]
+        },
+        {
+         "row": "Ionity",
+         "seq": [
+          "0,73",
+          "0,85",
+          "0,85"
+         ]
+        },
+        {
+         "row": "NEOGY",
+         "seq": [
+          "0,73",
+          "1,00",
+          "1,00"
+         ]
+        },
+        {
+         "row": "Plenitude",
+         "seq": [
+          "0,73",
+          "0,82",
+          "0,84"
+         ]
+        },
+        {
+         "row": "PENALITÀ",
+         "seq": [
+          "0,10",
+          "0,20",
+          "0,30"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elen",
+   "name": "HEP ELEN (HR)",
+   "web": "https://elen.hep.hr/",
+   "motorwaySites": [
+    "Vukova Gorica",
+    "Brinje",
+    "Janj[čc]e",
+    "Zir\\b",
+    "Kozjak",
+    "Nadin",
+    "Prokljan",
+    "Ra[šs][ćc]ane",
+    "Lepa Bukva",
+    "Spa[čc]va",
+    "Babina Greda",
+    "Dragali[ćc]",
+    "Gradna",
+    "Novska",
+    "Kri[žz] (Jug|Sjever)",
+    "Rastovica",
+    "Lu[čc]ko (Jug|Sjever)",
+    "Ljube[šs][čc]ica",
+    "Cernik",
+    "Lepenica"
+   ],
+   "note": "Autobahnstandorte laut ELEN-Liste (A1–A6 Rastplätze) bzw. Name/Adresse; für Leistungsklassen ohne Preis in der jeweiligen Tabelle wird kein Preis abgeleitet.",
+   "plans": [
+    {
+     "id": "adhoc",
+     "name": "ELEN Direktzahlung (QR-Code „direktno plaćanje/direct payment“, ohne Registrierung)",
+     "type": "adhoc",
+     "methods": [
+      "qr"
+     ],
+     "payText": "QR-Code „direktno plaćanje / direct payment“ an der Ladesäule, Kartenzahlung im Browser (AD-HOC-Portal, Vorautorisierung); ein Kartenterminal ist nicht dokumentiert",
+     "rules": [
+      {
+       "scope": null,
+       "ops": [
+        "^ELEN\\b",
+        "^HEP\\b",
+        "Hrvatska elektroprivreda"
+       ],
+       "cc": "HR",
+       "cur": "ac",
+       "energy": 0.37,
+       "motorway": false,
+       "label": "ELEN Direktzahlung außerhalb der Autobahn – bis 22,1 kW",
+       "minute": {
+        "from": 180,
+        "v": 0.06,
+        "note": "Belegungsgebühr 0,06 €/min nach 180 Freiminuten (laut Preisliste; gerechnet ab Ladebeginn)"
        },
-       {
-        "label": "Ionity",
-        "value": "0,85 €/kWh"
+       "maxKw": 22.1
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^ELEN\\b",
+        "^HEP\\b",
+        "Hrvatska elektroprivreda"
+       ],
+       "cc": "HR",
+       "cur": "any",
+       "energy": 0.48,
+       "motorway": false,
+       "label": "ELEN Direktzahlung außerhalb der Autobahn – 22,2 bis 50 kW",
+       "minute": {
+        "from": 60,
+        "v": 0.06,
+        "note": "Belegungsgebühr 0,06 €/min nach 60 Freiminuten (laut Preisliste; gerechnet ab Ladebeginn)"
+       },
+       "minKw": 22.2,
+       "maxKw": 50
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^ELEN\\b",
+        "^HEP\\b",
+        "Hrvatska elektroprivreda"
+       ],
+       "cc": "HR",
+       "cur": "ac",
+       "energy": 0.44,
+       "motorway": true,
+       "label": "ELEN Direktzahlung Autobahn – bis 22,1 kW",
+       "minute": {
+        "from": 180,
+        "v": 0.14,
+        "note": "Belegungsgebühr 0,14 €/min nach 180 Freiminuten (laut Preisliste; gerechnet ab Ladebeginn)"
+       },
+       "maxKw": 22.1
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^ELEN\\b",
+        "^HEP\\b",
+        "Hrvatska elektroprivreda"
+       ],
+       "cc": "HR",
+       "cur": "any",
+       "energy": 0.6,
+       "motorway": true,
+       "label": "ELEN Direktzahlung Autobahn – 22,2 bis 50 kW",
+       "minute": {
+        "from": 60,
+        "v": 0.14,
+        "note": "Belegungsgebühr 0,14 €/min nach 60 Freiminuten (laut Preisliste; gerechnet ab Ladebeginn)"
+       },
+       "minKw": 22.2,
+       "maxKw": 50
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^ELEN\\b",
+        "^HEP\\b",
+        "Hrvatska elektroprivreda"
+       ],
+       "cc": "HR",
+       "cur": "dc",
+       "energy": 0.82,
+       "motorway": true,
+       "label": "ELEN Direktzahlung Autobahn – über 50 kW",
+       "minute": {
+        "from": 45,
+        "v": 0.14,
+        "note": "Belegungsgebühr 0,14 €/min nach 45 Freiminuten (laut Preisliste; gerechnet ab Ladebeginn)"
+       },
+       "minKw": 50.01
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^ELEN\\b",
+        "^HEP\\b",
+        "Hrvatska elektroprivreda"
+       ],
+       "cc": "HR",
+       "cur": "ac",
+       "energy": 0.44,
+       "motorway": "unsure",
+       "label": "ELEN Direktzahlung – bis 22,1 kW (Lage unklar)",
+       "minute": {
+        "from": 180,
+        "v": 0.14,
+        "note": "Belegungsgebühr 0,14 €/min nach 180 Freiminuten (laut Preisliste; gerechnet ab Ladebeginn)"
+       },
+       "maxKw": 22.1,
+       "upTo": true,
+       "upToWhy": "Lage (Autobahn/außerhalb) aus Name und Adresse nicht ableitbar – höherer Autobahnpreis als Obergrenze"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^ELEN\\b",
+        "^HEP\\b",
+        "Hrvatska elektroprivreda"
+       ],
+       "cc": "HR",
+       "cur": "any",
+       "energy": 0.6,
+       "motorway": "unsure",
+       "label": "ELEN Direktzahlung – 22,2 bis 50 kW (Lage unklar)",
+       "minute": {
+        "from": 60,
+        "v": 0.14,
+        "note": "Belegungsgebühr 0,14 €/min nach 60 Freiminuten (laut Preisliste; gerechnet ab Ladebeginn)"
+       },
+       "minKw": 22.2,
+       "maxKw": 50,
+       "upTo": true,
+       "upToWhy": "Lage (Autobahn/außerhalb) aus Name und Adresse nicht ableitbar – höherer Autobahnpreis als Obergrenze"
+      }
+     ],
+     "source": {
+      "title": "HEP ELEN – Cjenik usluge punjenja za direktno plaćanje (gültig ab 30.11.2026) und CSV-Preisverzeichnis",
+      "url": "https://elen.hep.hr/UserDocsImages/docs/elen_Cjenik_usluge_punjenja_Direktno_placanje.pdf",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "offizielle Preisliste (PDF) und maschinenlesbare CSV des Betreibers; außerhalb der Autobahn nur bis 50 kW veröffentlicht, Autobahn bis über 50 kW; Freiminuten und Belegungsgebühr laut Preisliste; Zahlung laut Nutzungsbedingungen über QR-Code/AD-HOC-Portal mit Karte"
+     },
+     "verify": [
+      {
+       "url": "https://elen.hep.hr/UserDocsImages/docs/63073332379_ZA_SVA_PRODAJNA_MJESTA_USLUGE_DIREKTNO_PLACANJE_1_20261130_0000.csv",
+       "csv": [
+        {
+         "name": "izvan autocesta.*do 22,1 kW",
+         "col": 2,
+         "value": "0,37"
+        },
+        {
+         "name": "izvan autocesta.*od 22,2 kW do 50 kW",
+         "col": 2,
+         "value": "0,48"
+        },
+        {
+         "name": "na autocestama.*do 22,1 kW",
+         "col": 2,
+         "value": "0,44"
+        },
+        {
+         "name": "na autocestama.*od 22,2 kW do 50 kW",
+         "col": 2,
+         "value": "0,6"
+        },
+        {
+         "name": "na autocestama.*iznad 50 kW",
+         "col": 2,
+         "value": "0,82"
+        }
+       ]
+      },
+      {
+       "url": "https://elen.hep.hr/UserDocsImages/docs/elen_Cjenik_usluge_punjenja_Direktno_placanje.pdf",
+       "rows": [
+        {
+         "row": "Punjenje EV izvan autocesta",
+         "seq": [
+          "0,37",
+          "0,37",
+          "0,48",
+          "0,48",
+          "0,06",
+          "0,06",
+          "0,06",
+          "0,06"
+         ],
+         "window": 1500
+        },
+        {
+         "row": "Punjenje EV na autocestama",
+         "seq": [
+          "0,44",
+          "0,44",
+          "0,60",
+          "0,60",
+          "0,82",
+          "0,82",
+          "0,14",
+          "0,14",
+          "0,14",
+          "0,14",
+          "0,14",
+          "0,14"
+         ],
+         "window": 1500
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "omv",
+   "name": "OMV eMotion (AT)",
+   "web": "https://www.omv.at/de/mobilitaet/e-mobilitaet",
+   "plans": [
+    {
+     "id": "adhoc",
+     "name": "OMV eMotion Ad-hoc (Karte am Terminal, ohne Registrierung)",
+     "type": "adhoc",
+     "methods": [
+      "terminal-cc"
+     ],
+     "payText": "Kredit- oder Bankomatkarte am Bezahlterminal (laut OMV)",
+     "rules": [
+      {
+       "scope": null,
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.69,
+       "label": "OMV eMotion Ad-hoc – DC bis 149 kW",
+       "maxKw": 149,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
        }
-      ]
-     }
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.69,
+       "label": "OMV eMotion Ad-hoc – HPC 150–400 kW",
+       "minKw": 150,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
+       }
+      }
+     ],
+     "source": {
+      "title": "OMV eMotion – Tarife (offizielle Seite)",
+      "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Tariftabelle DC bis 149 kW / HPC 150–400 kW, Ad-hoc 0,69 €/kWh per Karte am Terminal; für AC ist kein Ad-hoc-Preis veröffentlicht; Blockiergebühr 0,07 €/min nach 120 Lademinuten (DC) bzw. 480 (AC); Partnernetz-Preise nur für Premium Plus und Pro"
+     },
+     "verify": [
+      {
+       "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+       "rows": [
+        {
+         "row": "Ad-Hoc",
+         "seq": [
+          "0,69",
+          "0,69"
+         ]
+        },
+        {
+         "row": "Karte am Terminal",
+         "text": [
+          "Blockiergebühr von 0,07 €/min"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "premium",
+     "name": "eMotion Premium (App, ohne Grundgebühr)",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.56,
+       "label": "eMotion Premium – DC bis 149 kW",
+       "maxKw": 149,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.65,
+       "label": "eMotion Premium – HPC 150–400 kW",
+       "minKw": 150,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
+       }
+      }
+     ],
+     "source": {
+      "title": "OMV eMotion – Tarife (offizielle Seite)",
+      "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Tariftabelle DC bis 149 kW / HPC 150–400 kW, Ad-hoc 0,69 €/kWh per Karte am Terminal; für AC ist kein Ad-hoc-Preis veröffentlicht; Blockiergebühr 0,07 €/min nach 120 Lademinuten (DC) bzw. 480 (AC); Partnernetz-Preise nur für Premium Plus und Pro"
+     },
+     "unknownStation": "außerhalb von OMV eMotion: Preise im Partnernetz nur für Premium Plus/Pro veröffentlicht",
+     "verify": [
+      {
+       "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+       "rows": [
+        {
+         "row": "Premium",
+         "seq": [
+          "0,56",
+          "0,65"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "plus",
+     "name": "eMotion Premium Plus (App, 3,99 €/Monat)",
+     "type": "sub",
+     "monthly": 3.99,
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.52,
+       "label": "eMotion Premium Plus – DC bis 149 kW",
+       "maxKw": 149,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.59,
+       "label": "eMotion Premium Plus – HPC 150–400 kW",
+       "minKw": 150,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^SMATRICS\\b",
+        "^Wien Energie\\b",
+        "^IONITY\\b",
+        "^Salzburg AG\\b",
+        "^da ?emobil\\b",
+        "^MER\\b",
+        "^EVN\\b",
+        "^Lidl\\b",
+        "^KELAG\\b",
+        "^TIWAG\\b",
+        "^Energie Steiermark\\b",
+        "^(illwerke )?VKW\\b"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.69,
+       "label": "eMotion Premium Plus im Partnernetz – AC über 22 kW",
+       "minKw": 22.01
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^SMATRICS\\b",
+        "^Wien Energie\\b",
+        "^IONITY\\b",
+        "^Salzburg AG\\b",
+        "^da ?emobil\\b",
+        "^MER\\b",
+        "^EVN\\b",
+        "^Lidl\\b",
+        "^KELAG\\b",
+        "^TIWAG\\b",
+        "^Energie Steiermark\\b",
+        "^(illwerke )?VKW\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.79,
+       "label": "eMotion Premium Plus im Partnernetz – DC bis 149 kW",
+       "maxKw": 149
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^SMATRICS\\b",
+        "^Wien Energie\\b",
+        "^IONITY\\b",
+        "^Salzburg AG\\b",
+        "^da ?emobil\\b",
+        "^MER\\b",
+        "^EVN\\b",
+        "^Lidl\\b",
+        "^KELAG\\b",
+        "^TIWAG\\b",
+        "^Energie Steiermark\\b",
+        "^(illwerke )?VKW\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.89,
+       "label": "eMotion Premium Plus im Partnernetz – HPC 150–400 kW",
+       "minKw": 150
+      }
+     ],
+     "source": {
+      "title": "OMV eMotion – Tarife (offizielle Seite)",
+      "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Tariftabelle DC bis 149 kW / HPC 150–400 kW, Ad-hoc 0,69 €/kWh per Karte am Terminal; für AC ist kein Ad-hoc-Preis veröffentlicht; Blockiergebühr 0,07 €/min nach 120 Lademinuten (DC) bzw. 480 (AC); Partnernetz-Preise nur für Premium Plus und Pro"
+     },
+     "verify": [
+      {
+       "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+       "rows": [
+        {
+         "row": "Premium Plus",
+         "seq": [
+          "0,52",
+          "0,59"
+         ]
+        },
+        {
+         "row": "Tarife in unserem Partnernetzwerk",
+         "text": [
+          "69 Cent/kWh",
+          "79 Cent/kWh",
+          "89 Cent/kWh"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pro",
+     "name": "eMotion Pro (App, 14,99 €/Monat)",
+     "type": "sub",
+     "monthly": 14.99,
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.39,
+       "label": "eMotion Pro – DC bis 149 kW",
+       "maxKw": 149,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^OMV\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.45,
+       "label": "eMotion Pro – HPC 150–400 kW",
+       "minKw": 150,
+       "minute": {
+        "from": 120,
+        "v": 0.07,
+        "note": "Blockiergebühr nach 120 Lademinuten an DC (laut OMV; gerechnet ab Ladebeginn)"
+       }
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^SMATRICS\\b",
+        "^Wien Energie\\b",
+        "^IONITY\\b",
+        "^Salzburg AG\\b",
+        "^da ?emobil\\b",
+        "^MER\\b",
+        "^EVN\\b",
+        "^Lidl\\b",
+        "^KELAG\\b",
+        "^TIWAG\\b",
+        "^Energie Steiermark\\b",
+        "^(illwerke )?VKW\\b"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.69,
+       "label": "eMotion Pro im Partnernetz – AC über 22 kW",
+       "minKw": 22.01
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^SMATRICS\\b",
+        "^Wien Energie\\b",
+        "^IONITY\\b",
+        "^Salzburg AG\\b",
+        "^da ?emobil\\b",
+        "^MER\\b",
+        "^EVN\\b",
+        "^Lidl\\b",
+        "^KELAG\\b",
+        "^TIWAG\\b",
+        "^Energie Steiermark\\b",
+        "^(illwerke )?VKW\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.79,
+       "label": "eMotion Pro im Partnernetz – DC bis 149 kW",
+       "maxKw": 149
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^SMATRICS\\b",
+        "^Wien Energie\\b",
+        "^IONITY\\b",
+        "^Salzburg AG\\b",
+        "^da ?emobil\\b",
+        "^MER\\b",
+        "^EVN\\b",
+        "^Lidl\\b",
+        "^KELAG\\b",
+        "^TIWAG\\b",
+        "^Energie Steiermark\\b",
+        "^(illwerke )?VKW\\b"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.89,
+       "label": "eMotion Pro im Partnernetz – HPC 150–400 kW",
+       "minKw": 150
+      }
+     ],
+     "source": {
+      "title": "OMV eMotion – Tarife (offizielle Seite)",
+      "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Tariftabelle DC bis 149 kW / HPC 150–400 kW, Ad-hoc 0,69 €/kWh per Karte am Terminal; für AC ist kein Ad-hoc-Preis veröffentlicht; Blockiergebühr 0,07 €/min nach 120 Lademinuten (DC) bzw. 480 (AC); Partnernetz-Preise nur für Premium Plus und Pro"
+     },
+     "verify": [
+      {
+       "url": "https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife",
+       "rows": [
+        {
+         "row": "Pro",
+         "seq": [
+          "0,39",
+          "0,45"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "freetox",
+   "name": "Free To X (IT)",
+   "web": "https://freeto-x.it/",
+   "plans": [
+    {
+     "id": "card",
+     "name": "Free To X – Kartenzahlung am POS (ohne Registrierung)",
+     "type": "adhoc",
+     "methods": [
+      "terminal-cc",
+      "contactless",
+      "applepay",
+      "googlepay"
+     ],
+     "preauth": 60,
+     "payText": "POS-Terminal an Säule 01 jeder Station: Visa, Mastercard, Maestro (Kredit-, Debit-, Prepaid), kontaktlos, Apple Pay, Google Pay; Vorautorisierung 60 €",
+     "rules": [
+      {
+       "scope": null,
+       "ops": [
+        "^Free ?(2|To) ?X\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "energy": 0.5,
+       "label": "Free To X Kartenzahlung – AC"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Free ?(2|To) ?X\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "energy": 0.79,
+       "upTo": true,
+       "upToWhy": "DC 0,65 bzw. HPC 0,79 €/kWh – die Leistungsgrenze zwischen DC und HPC ist nicht veröffentlicht, daher Obergrenze",
+       "label": "Free To X Kartenzahlung – DC/HPC (0,65 bzw. 0,79)",
+       "note": "Stehen nach Ladeende ist untersagt; Aufschlag laut Betreiber, Höhe nicht veröffentlicht"
+      }
+     ],
+     "source": {
+      "title": "Free To X – Pagamento con carta di credito (offizielle Seite)",
+      "url": "https://freeto-x.it/metodi-di-pagamento/pagamento-con-carta-di-credito/",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Kartenpreise AC 0,50 / DC 0,65 / HPC 0,79 €/kWh inkl. MwSt; Abgrenzung DC/HPC nicht veröffentlicht; Stationen an italienischen Autobahnen und Mailand-Linate"
+     },
+     "verify": [
+      {
+       "url": "https://freeto-x.it/metodi-di-pagamento/pagamento-con-carta-di-credito/",
+       "rows": [
+        {
+         "row": "Costi di ricarica con carta",
+         "seq": [
+          "0,50",
+          "0,65",
+          "0,79"
+         ]
+        },
+        {
+         "row": "Quali metodi di pagamento",
+         "text": [
+          "Visa, Mastercard e Maestro",
+          "Apple Pay e Google Pay"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neogy",
+   "name": "Neogy (IT)",
+   "web": "https://www.neogy.it/",
+   "plans": [
+    {
+     "id": "direct",
+     "name": "Neogy Direct Payment (QR-Code, Kreditkarte, ohne Registrierung)",
+     "type": "adhoc",
+     "methods": [
+      "qr"
+     ],
+     "payText": "QR-Code an der Ladesäule, Zahlung mit Kreditkarte im Browser (Neogy Direct Payment)",
+     "rules": [
+      {
+       "scope": null,
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "energy": 0.45,
+       "label": "Neogy Direct Payment Südtirol – AC",
+       "region": "IT-BZ"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "energy": 0.55,
+       "label": "Neogy Direct Payment Südtirol – DC (Fast/Hyper)",
+       "region": "IT-BZ"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "energy": 0.67,
+       "label": "Neogy Direct Payment übriges Italien – AC",
+       "notRegion": "IT-BZ"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "energy": 0.98,
+       "label": "Neogy Direct Payment übriges Italien – DC (Fast 0,79 / Hyper 0,98)",
+       "notRegion": "IT-BZ",
+       "upTo": true,
+       "upToWhy": "Abgrenzung Fast/Hyper nicht veröffentlicht – Hyper-Preis als Obergrenze"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "energy": 0.67,
+       "label": "Neogy Direct Payment – AC (Lage zu Südtirol unklar)",
+       "regionUnsure": "IT-BZ",
+       "upTo": true,
+       "upToWhy": "Lage an der Südtiroler Provinzgrenze nicht eindeutig – höherer Preis als Obergrenze"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "energy": 0.98,
+       "label": "Neogy Direct Payment – DC (Lage zu Südtirol unklar)",
+       "regionUnsure": "IT-BZ",
+       "upTo": true,
+       "upToWhy": "Lage an der Südtiroler Provinzgrenze nicht eindeutig – höchster Preis als Obergrenze"
+      }
+     ],
+     "source": {
+      "title": "Neogy – Direct Payment (offizielle Seite)",
+      "url": "https://www.neogy.it/de/ladenetz/direct-payment.html",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Direktzahlung per QR-Code und Kreditkarte; Südtirol: AC 0,45 / DC (Fast und Hyper) 0,55 €/kWh; übriges Italien: AC 0,67 / Fast 0,79 / Hyper 0,98 €/kWh (Abgrenzung Fast/Hyper nicht veröffentlicht); Lage in Südtirol aus Koordinaten (Provinzgrenze, grenznah = unklar)"
+     },
+     "verify": [
+      {
+       "url": "https://www.neogy.it/de/ladenetz/direct-payment.html",
+       "rows": [
+        {
+         "row": "Kosten öffentliche Ladestationen in Südtirol",
+         "seq": [
+          "0,45",
+          "0,55"
+         ]
+        },
+        {
+         "row": "Kosten öffentliche Ladestationen in Italien ausgenommen Südtirol",
+         "seq": [
+          "0,67",
+          "0,79",
+          "0,98"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fastned",
+   "name": "Fastned",
+   "web": "https://www.fastnedcharging.com/",
+   "plans": [
+    {
+     "id": "card",
+     "name": "Fastned – Zahlung mit Debit-/Kreditkarte an der Säule",
+     "type": "adhoc",
+     "methods": [
+      "contactless"
+     ],
+     "payText": "Debit- oder Kreditkarte an der Säule (laut Fastned, ohne Ladekarte)",
+     "rules": [
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "NL",
+       "cur": "dc",
+       "energy": 0.77,
+       "label": "Fastned Standardpreis NL"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "BE",
+       "cur": "dc",
+       "energy": 0.77,
+       "label": "Fastned Standardpreis BE"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "DE",
+       "cur": "dc",
+       "energy": 0.69,
+       "label": "Fastned Standardpreis DE"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "FR",
+       "cur": "dc",
+       "energy": 0.61,
+       "label": "Fastned Standardpreis FR"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "energy": 0.83,
+       "label": "Fastned Standardpreis IT"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "ES",
+       "cur": "dc",
+       "energy": 0.59,
+       "label": "Fastned Standardpreis ES"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "CH",
+       "cur": "dc",
+       "energy": 0.75,
+       "label": "Fastned Standardpreis CH",
+       "currency": "CHF"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "DK",
+       "cur": "dc",
+       "energy": 3.79,
+       "label": "Fastned Standardpreis DK",
+       "currency": "DKK"
+      },
+      {
+       "scope": null,
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "GB",
+       "cur": "dc",
+       "energy": 0.79,
+       "label": "Fastned Standardpreis GB",
+       "currency": "GBP"
+      }
+     ],
+     "source": {
+      "title": "Fastned – Tarieven (offizielle Seite, Standardpreis je Land)",
+      "url": "https://www.fastnedcharging.com/nl/laden/tarieven",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "länderspezifischer Standardpreis bei Zahlung mit Debit-/Kreditkarte an der Säule; App: 10 % Rabatt außer in Deutschland; Gold-Mitgliedschaft (Abo) nicht übernommen (nicht für alle Länder vollständig gelesen); standortbezogene Abweichungen möglich"
+     },
+     "verify": [
+      {
+       "url": "https://www.fastnedcharging.com/nl/laden/tarieven",
+       "rows": [
+        {
+         "label_after": "in Nederland",
+         "prev": [
+          "€ 0,77"
+         ]
+        },
+        {
+         "label_after": "in België",
+         "prev": [
+          "€ 0,77"
+         ]
+        },
+        {
+         "label_after": "in Duitsland",
+         "prev": [
+          "€ 0,69"
+         ]
+        },
+        {
+         "label_after": "in Frankrijk",
+         "prev": [
+          "€ 0,61"
+         ]
+        },
+        {
+         "label_after": "in Italië",
+         "prev": [
+          "€ 0,83"
+         ]
+        },
+        {
+         "label_after": "in Spanje",
+         "prev": [
+          "€ 0,59"
+         ]
+        },
+        {
+         "label_after": "in Zwitserland",
+         "prev": [
+          "CHF 0,75"
+         ]
+        },
+        {
+         "label_after": "in Denemarken",
+         "prev": [
+          "DKK 3,79"
+         ]
+        },
+        {
+         "label_after": "in het Verenigd Koninkrijk",
+         "prev": [
+          "£ 0,79"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "app",
+     "name": "Fastned-App (kostenlos, 10 % Rabatt außer in Deutschland)",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "NL",
+       "cur": "dc",
+       "energy": 0.693,
+       "label": "Fastned-App (−10 %) NL"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "BE",
+       "cur": "dc",
+       "energy": 0.693,
+       "label": "Fastned-App (−10 %) BE"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "FR",
+       "cur": "dc",
+       "energy": 0.549,
+       "label": "Fastned-App (−10 %) FR"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "energy": 0.747,
+       "label": "Fastned-App (−10 %) IT"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "ES",
+       "cur": "dc",
+       "energy": 0.531,
+       "label": "Fastned-App (−10 %) ES"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "CH",
+       "cur": "dc",
+       "energy": 0.675,
+       "label": "Fastned-App (−10 %) CH",
+       "currency": "CHF"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "DK",
+       "cur": "dc",
+       "energy": 3.411,
+       "label": "Fastned-App (−10 %) DK",
+       "currency": "DKK"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "GB",
+       "cur": "dc",
+       "energy": 0.711,
+       "label": "Fastned-App (−10 %) GB",
+       "currency": "GBP"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fastned\\b"
+       ],
+       "cc": "DE",
+       "cur": "dc",
+       "energy": 0.69,
+       "label": "Fastned-App (kein Rabatt in DE) DE"
+      }
+     ],
+     "source": {
+      "title": "Fastned – Tarieven (offizielle Seite, Standardpreis je Land)",
+      "url": "https://www.fastnedcharging.com/nl/laden/tarieven",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "länderspezifischer Standardpreis bei Zahlung mit Debit-/Kreditkarte an der Säule; App: 10 % Rabatt außer in Deutschland; Gold-Mitgliedschaft (Abo) nicht übernommen (nicht für alle Länder vollständig gelesen); standortbezogene Abweichungen möglich"
+     },
+     "verify": [
+      {
+       "url": "https://www.fastnedcharging.com/nl/laden/tarieven",
+       "text": [
+        "10% korting op de standaardprijs",
+        "Deze aanbieding geldt niet in Duitsland"
+       ]
+      }
+     ]
     }
    ]
   }

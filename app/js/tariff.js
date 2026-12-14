@@ -1,6 +1,7 @@
 // 2.6 – Tariftransparenz und Zahlungssicherheit.
 // Tarifart, zeitliche Gültigkeit, konkrete Zahlungswege, Nutzungsvoraussetzungen und Nutzbarkeitsstufe je Angebot.
 // Grundsatz: nur ausweisen, was eine Quelle belegt. Ad-hoc-Laden wird nie mit physischer Bankkartenzahlung gleichgesetzt,
+import { timeAt, clock } from './core.js';
 // allgemeine Zahlungswege eines Betreibers werden nicht ungeprüft auf einzelne Ladepunkte übertragen.
 
 export const KIND_LABEL = {
@@ -18,7 +19,8 @@ export const KIND_LABEL = {
 };
 export const kindLabel = o => KIND_LABEL[o.kind] || o.kind || 'Tarif';
 
-const hhmm = d => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+const hhmm = (d, tz) => clock(d, tz); // 2.10: Ortszeit der Station
+const tzNote = (d, tz) => timeAt(d, tz) !== clock(d, tz) ? ' (Zeiten in Ortszeit der Station)' : '';
 const num = v => v == null ? 'kein Preis' : v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/kWh';
 
 // Preisverlauf der nächsten 24 h als zusammenhängende Abschnitte
@@ -40,6 +42,7 @@ const hasWin = w => !!(w && ((w.in && w.in.length) || (w.ex && w.ex.length)));
 export function isTimed(o) {
   if (o.rate) return hasWin(o.rate.w) || (o.rate.p || []).some(c => hasWin(c.w));
   if (o.kwiRows) return o.kwiRows.some(r => r && r.some(v => v !== o.kwiRows[0][0]));
+  if (o.tod) return true; // 2.10: Tag-/Nachtpreise aus dem Tarifkatalog
   return !!o.window;
 }
 
@@ -64,11 +67,11 @@ export function windowInfo(o, date) {
   const segs = segments(o.priceAt, date, { step: o.kwiRows ? 60 : 15 });
   const cur = segs[0];
   if (segs.length === 1) return { timed: true, vat, segs, text: `Zeitabhängiger Tarif; in den nächsten 24 h gleichbleibend ${num(cur.energy)}.${until}`, short: 'zeitabhängig, nächste 24 h gleich' };
-  const list = segs.slice(0, 8).map(s => `${hhmm(s.from)}–${hhmm(s.to)}: ${num(s.energy)}`).join(' · ');
+  const list = segs.slice(0, 8).map(s => `${hhmm(s.from, o.tz)}–${hhmm(s.to, o.tz)}: ${num(s.energy)}`).join(' · ');
   const nx = segs[1];
   return { timed: true, vat, segs, next: { at: nx.from, energy: nx.energy },
-    text: `Jetzt ${num(cur.energy)} bis ${hhmm(nx.from)}, danach ${num(nx.energy)}. Nächste 24 h: ${list}.${until}`,
-    short: `bis ${hhmm(nx.from)}, danach ${num(nx.energy)}` };
+    text: `Jetzt ${num(cur.energy)} bis ${hhmm(nx.from, o.tz)}, danach ${num(nx.energy)}. Nächste 24 h: ${list}.${tzNote(date, o.tz)}${until}`,
+    short: `bis ${timeAt(nx.from, o.tz)}, danach ${num(nx.energy)}` };
 }
 
 // Preiswechsel während des Ladevorgangs (Route/Ankunft)
@@ -88,11 +91,11 @@ export function changeDuring(o, start, minutes, kWh = null) {
   if (seg.length < 2) return null;
   const n = seg[1], br = billingRule(o), p0 = seg[0].energy;
   if (br.rule === 'start') return { at: n.from, energy: n.energy, noEffect: true, rule: br,
-    text: `Tarifwechsel um ${hhmm(n.from)} auf ${num(n.energy)} – ohne Wirkung auf diesen Ladevorgang: ${br.text} Gerechnet mit ${num(p0)} (Preis bei Anschluss).` };
+    text: `Tarifwechsel um ${timeAt(n.from, o.tz)} auf ${num(n.energy)} – ohne Wirkung auf diesen Ladevorgang: ${br.text} Gerechnet mit ${num(p0)} (Preis bei Anschluss).` };
   const vals = seg.map(x => x.energy).filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals);
   const range = kWh ? ` Energiekosten je nach Abrechnung zwischen ${eurS(kWh * lo)} € und ${eurS(kWh * hi)} € (gerechnet: ${eurS(kWh * p0)} €).` : '';
   return { at: n.from, energy: n.energy, noEffect: false, rule: br, lo, hi,
-    text: `Tarifwechsel während des Ladens um ${hhmm(n.from)} auf ${num(n.energy)}. ${br.text} Gerechnet mit dem Preis bei Ankunft – keine exakte Prognose.${range}` };
+    text: `Tarifwechsel während des Ladens um ${timeAt(n.from, o.tz)} auf ${num(n.energy)}. ${br.text} Gerechnet mit dem Preis bei Ankunft – keine exakte Prognose.${range}` };
 }
 
 // ---------- Gebühren: sicher vs. bedingt (2.7) ----------
@@ -162,9 +165,15 @@ export function payMatrix(o, st) {
   // 2.9: vom Betreiber gemeldete Zahlungsfähigkeiten des Ladepunkts (OCPI capabilities, NDW/BFE) – gilt für Ad-hoc-Angebote
   if (st?.payCaps?.length && (o.kind === 'adhoc' || o.payBasis === 'afir' || o.kind === 'tesla-adhoc')) {
     const src = 'Betreiberdaten (OCPI)';
-    if (st.payCaps.includes('CREDIT_CARD_PAYABLE') || st.payCaps.includes('DEBIT_CARD_PAYABLE')) set('ccTerm', 'ja', src);
-    if (st.payCaps.includes('CONTACTLESS_CARD_SUPPORT')) set('contactless', 'ja', src);
-    if (st.payCaps.includes('RFID_READER')) set('rfid', 'ja', src);
+    // 2.10: getrennt – Kartenzahlung möglich (CREDIT/DEBIT_CARD_PAYABLE) vs. technische Ausstattung (Kartenleser).
+    // Ein Terminal gilt nur als belegt, wenn Kartenzahlung UND ein Kartenleser gemeldet sind.
+    const payable = st.payCaps.includes('CREDIT_CARD_PAYABLE') || st.payCaps.includes('DEBIT_CARD_PAYABLE');
+    const reader = st.payCaps.includes('CONTACTLESS_CARD_SUPPORT') || st.payCaps.includes('CHIP_CARD_SUPPORT');
+    if (payable && st.payCaps.includes('CONTACTLESS_CARD_SUPPORT')) set('contactless', 'ja', src);
+    if (payable && st.payCaps.includes('CHIP_CARD_SUPPORT')) set('ccTerm', 'ja', src);
+    if (payable && !reader) set('card', 'ja', src);
+    if (reader && !payable) notes.push('Laut Betreiberdaten (OCPI) ist ein Kartenleser vorhanden; Kartenzahlung ist für diesen Ladepunkt aber nicht als möglich gemeldet (technische Ausstattung ≠ nutzbarer Zahlungsweg).');
+    if (st.payCaps.includes('RFID_READER')) notes.push('RFID-Leser vorhanden (technische Ausstattung) – nutzbar nur mit einer hier akzeptierten Ladekarte; daraus folgt kein Anspruch auf diesen Tarif.');
     if (st.payCaps.includes('CB')) set('card', 'ja', 'IRVE-Betreibermeldung (paiement_cb)');
     if (st.payCaps.includes('ACTE')) notes.push('Laut IRVE-Betreibermeldung: Laden ohne Abonnement/Registrierung möglich (paiement_acte).');
   }
@@ -180,6 +189,8 @@ export function payMatrix(o, st) {
     if (x.pay?.cash === 'yes' || x.pay?.coins === 'yes' || x.pay?.notes === 'yes') notes.push(`Laut ${src}: Barzahlung möglich.`);
   }
   if (card) notes.push(`Kredit-/Debitkarte laut ${card.src}${card.s === 'nein' ? ' nicht' : ''} akzeptiert – ob am Terminal, kontaktlos oder per QR/Browser, ist nicht belegt.`);
+  if (o.adhocTariff) notes.push('Der angezeigte Preis ist laut Betreiber der Tarif für Ad-hoc-Zahlung (OCPI-Tarifart AD_HOC_PAYMENT).');
+  else if (o.payBasis !== 'afir' && o.kind === 'adhoc' && st?.payCaps?.length) notes.push('Ob der angezeigte Preis auch bei Kartenzahlung gilt, meldet der Betreiber nicht ausdrücklich (keine Ad-hoc-Tarifart).');
   return { rows: [...rows.values()], notes, card, known: [...rows.values()].some(r => r.s !== '?') || !!card };
 }
 

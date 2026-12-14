@@ -11,7 +11,7 @@ const errs = []; page.on('pageerror', e => errs.push(e.message));
 await open(page);
 await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
 await open(page);
-check(/^2\.9/.test(await page.evaluate(() => window.CC.version)), 'Version 2.9.x');
+check(/^2\.(9|10)/.test(await page.evaluate(() => window.CC.version)), 'Version 2.9.x/2.10.x');
 async function search(q, current = 'ac', radius = 1) {
   for (let i = 0; i < 2; i++) {
     await page.waitForTimeout(1300);
@@ -78,7 +78,7 @@ check(lj.length && lj.every(x => x.src === 'petrol' && [0.51, 0.73].includes(x.p
 await setPlan('enelx', 'ppu');
 await search('Mestre', 'dc', 10);
 const me = await page.evaluate(() => { const s = window.CC.state(); return (s.base || s.cands).filter(c => /^(Enel|Ewiva)/i.test(c.st.op)).map(c => ({ p: c.offers.find(o => o.providerId === 'enelx')?.energy, up: c.offers.find(o => o.providerId === 'enelx')?.upTo })); });
-check(me.length && me.every(x => [0.79, 0.82].includes(x.p) && x.up), `Mestre: Enel/Ewiva mit Enel-App-Preis (Obergrenze) ${JSON.stringify(me.slice(0, 3))}`);
+check(me.length && me.every(x => [0.79, 0.82, 0.63, 0.61].includes(x.p)), `Mestre: Enel/Ewiva mit Enel-App-Preis (2.10: Tag/Nacht laut Preisliste) ${JSON.stringify(me.slice(0, 3))}`);
 await setPlan('enelx', '');
 check(errs.length === 0, `keine JS-Fehler ${errs.slice(0, 2).join(' | ')}`);
 fs.writeFileSync(`${OUT}acceptance29-${tag}.json`, JSON.stringify({ tag, at: new Date().toISOString(), R, fails }, null, 1));

@@ -57,13 +57,25 @@ export function nearestOnRoute(profile, p) {
   return best;
 }
 
-// ---------- Zeit (Ortszeit Mitteleuropa) ----------
-const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+// ---------- Zeit (2.10: Ortszeit der Station) ----------
+// Tarifzeitfenster gelten in der Ortszeit des Ladepunkts. Anzeigen erfolgen in Stations-Ortszeit; weicht die Gerätezeitzone
+// ab, wird „Ortszeit“ ergänzt. Sommer-/Winterzeit übernimmt die IANA-Zeitzone (Intl).
+export const TZ_BY_CC = { DE: 'Europe/Berlin', AT: 'Europe/Vienna', IT: 'Europe/Rome', CH: 'Europe/Zurich', NL: 'Europe/Amsterdam', BE: 'Europe/Brussels', FR: 'Europe/Paris', CZ: 'Europe/Prague', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', ES: 'Europe/Madrid', PL: 'Europe/Warsaw', DK: 'Europe/Copenhagen', LU: 'Europe/Luxembourg', HU: 'Europe/Budapest', SK: 'Europe/Bratislava', SE: 'Europe/Stockholm', NO: 'Europe/Oslo', LI: 'Europe/Vaduz', SM: 'Europe/San_Marino', MC: 'Europe/Monaco', VA: 'Europe/Vatican', AD: 'Europe/Andorra', BA: 'Europe/Sarajevo', RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', MK: 'Europe/Skopje', AL: 'Europe/Tirane', GB: 'Europe/London', IE: 'Europe/Dublin', PT: 'Europe/Lisbon', FI: 'Europe/Helsinki', GR: 'Europe/Athens', RO: 'Europe/Bucharest', BG: 'Europe/Sofia', EE: 'Europe/Tallinn', LV: 'Europe/Riga', LT: 'Europe/Vilnius' };
+export const DEFAULT_TZ = 'Europe/Berlin';
+export const stationTz = st => st?.tz || TZ_BY_CC[st?.cc] || DEFAULT_TZ;
+const fmtC = new Map();
+const fmtFor = (tz, kind) => { const k = tz + '|' + kind; if (!fmtC.has(k)) fmtC.set(k, kind === 'parts'
+  ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  : new Intl.DateTimeFormat('de-DE', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })); return fmtC.get(k); };
 const WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
-export function localParts(date) {
-  const p = Object.fromEntries(fmt.formatToParts(date).map(x => [x.type, x.value]));
-  return { wd: WD[p.weekday], hm: `${p.hour}:${p.minute}`, ymd: `${p.year}-${p.month}-${p.day}`, month: +p.month };
+export function localParts(date, tz = DEFAULT_TZ) {
+  const p = Object.fromEntries(fmtFor(tz || DEFAULT_TZ, 'parts').formatToParts(date).map(x => [x.type, x.value]));
+  return { wd: WD[p.weekday], hm: `${p.hour === '24' ? '00' : p.hour}:${p.minute}`, ymd: `${p.year}-${p.month}-${p.day}`, month: +p.month };
 }
+export function deviceTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch { return null; } }
+// „HH:MM“ in der Ortszeit tz; „ Ortszeit“, wenn die Gerätezeit zu diesem Zeitpunkt anders lautet
+export function clock(d, tz = DEFAULT_TZ) { return fmtFor(tz || DEFAULT_TZ, 'hm').format(new Date(d)); }
+export function timeAt(d, tz = DEFAULT_TZ) { const t = clock(d, tz); return t !== fmtFor('', 'hm').format(new Date(d)) ? `${t} Ortszeit` : t; }
 
 function inClock(hm, s, e) {
   if (e === '24:00') e = '23:59:59';
@@ -93,8 +105,8 @@ export function validAt(w, date, lp = localParts(date)) {
 }
 
 // Tarif (Kachelschema) zum Zeitpunkt auswerten. Konservativ: bei Überlappung der höhere kWh-Preis.
-export function evalRate(rate, date) {
-  const lp = localParts(date);
+export function evalRate(rate, date, tz = DEFAULT_TZ) {
+  const lp = localParts(date, tz);
   if (!validAt(rate.w, date, lp)) return null;
   const act = (rate.p || []).filter(c => validAt(c.w, date, lp));
   let kwh = act.filter(c => c.t === 'kwh' && !c.f);
@@ -115,22 +127,22 @@ export function evalRate(rate, date) {
 }
 
 // Wann ändert sich der Preis als Nächstes (15-min-Raster, 24 h)? -> {at, energy} | null
-export function nextChange(rate, date) {
-  const now = evalRate(rate, date);
+export function nextChange(rate, date, tz = DEFAULT_TZ) {
+  const now = evalRate(rate, date, tz);
   for (let m = 15; m <= 24 * 60; m += 15) {
     const t = new Date(date.getTime() + m * 6e4);
-    const p = evalRate(rate, t);
+    const p = evalRate(rate, t, tz);
     if ((p?.energy ?? null) !== (now?.energy ?? null)) return { at: t, energy: p?.energy ?? null };
   }
   return null;
 }
 
 // Günstigster Preis in den nächsten 24 h
-export function cheapestAhead(rate, date) {
+export function cheapestAhead(rate, date, tz = DEFAULT_TZ) {
   let best = null;
   for (let m = 0; m <= 24 * 60; m += 15) {
     const t = new Date(date.getTime() + m * 6e4);
-    const p = evalRate(rate, t);
+    const p = evalRate(rate, t, tz);
     if (p && (!best || p.energy < best.energy - 1e-9)) best = { at: t, energy: p.energy };
   }
   return best;
@@ -161,6 +173,25 @@ export function researchStatus(entry, now) {
 }
 
 export const RANKABLE = s => s === STATUS.OK || s === STATUS.HINT;
+// 2.10: Preisqualität – eine Einstufung je Angebot bzw. Station, durchgängig für Karte, Liste, Empfehlung, Kosten, Protokoll und Statistik.
+// ok = aktuell bestätigt und mit deinem Profil nutzbar · hint = unverbindlicher Preishinweis (HINWEIS oder Zahlungsweg unklar)
+// cap = Preisobergrenze („bis zu“) · old = veraltet · unk = unbekannt
+export const PCLASS = { ok: 'bestätigt', hint: 'unverbindlich', cap: 'Obergrenze', old: 'veraltet', unk: 'unbekannt' };
+export function priceClass(o) {
+  if (!o || (o.energy == null && o.energyHi == null)) return 'unk';
+  if (o.status === STATUS.OLD) return 'old';
+  if (o.status === STATUS.UNK) return 'unk';
+  if (o.upTo || o.energyHi != null) return 'cap';
+  return o.status === STATUS.OK && o.payOk === true ? 'ok' : 'hint';
+}
+export const stationClass = c => c.offer ? priceClass(c.offer) : (c.offers || []).some(o => o.energy != null && o.status === STATUS.OLD) ? 'old' : 'unk';
+// Preisanzeige mit Kennzeichnung: „≤ 0,79“ (Obergrenze), „≈ 0,30“ (unverbindlich)
+export function priceMark(o, digits = 2) {
+  const k = priceClass(o), v = o?.energyHi ?? o?.energy;
+  if (v == null) return '–';
+  const n = v.toFixed(digits).replace('.', ',');
+  return k === 'cap' ? `≤ ${n}` : k === 'hint' ? `≈ ${n}` : n;
+}
 
 // ---------- Preis aus Freitext (OCM UsageCost) ----------
 export function parseFreeText(text) {
@@ -194,14 +225,15 @@ export function tempFactor(tempC) {
 }
 
 // Kosten für gleiche nutzbare Energie E. detourKm = Mehrweg (hin+zurück), gilt als zusätzlich zu ladende Energie.
-export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false }) {
+export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false, occupancyMin = null }) {
   const cons = car.consumption * tempFactor(car.tempC) / 100;
   const detourKWh = detourKm * cons;
   const preKWh = precond ? (car.precondKWh || 0) : 0;
   const lossF = 1 / (1 - (car.lossPct || 0) / 100);
   const bought = (energyKWh + detourKWh + preKWh) * lossF;
   const p = price.energyHi ?? price.energy;              // konservativ: Obergrenze
-  const minutes = bought / avgPower(kw, current, car) * 60;
+  // occupancyMin: tatsächliche Belegungsdauer (z. B. Kontrollrechnung/Ladeprotokoll); sonst aus mittlerer Ladeleistung geschätzt
+  const minutes = occupancyMin ?? bought / avgPower(kw, current, car) * 60;
   let timeFee = 0;
   if (price.minute) {
     timeFee = Math.max(0, minutes - (price.minute.from || 0)) * price.minute.v;
@@ -277,7 +309,7 @@ export function recommend(cands, { mode, routeKm, car }) {
   } else {
     const floor = cheapest ? (cheapest.offer.energyHi ?? cheapest.offer.energy) : Infinity;
     const later = byCost.filter(c => c.ahead && c.ahead.energy < c.offer.energy - 0.03 && c.ahead.energy < floor - 0.01).sort((a, b) => a.ahead.energy - b.ahead.energy).find(free);
-    take('later', 'Später günstiger', later, later && `Ab ${later.ahead.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} ${later.ahead.energy.toFixed(2).replace('.', ',')} €/kWh statt ${later.offer.energy.toFixed(2).replace('.', ',')} €/kWh.`);
+    take('later', 'Später günstiger', later, later && `Ab ${timeAt(later.ahead.at, stationTz(later.st))} ${later.ahead.energy.toFixed(2).replace('.', ',')} €/kWh statt ${later.offer.energy.toFixed(2).replace('.', ',')} €/kWh.`);
   }
 
   const noApp = byCost.filter(c => c.offer.kind === 'adhoc' && !/tesla/i.test(c.st.op || '')).find(free);
@@ -289,6 +321,12 @@ export function recommend(cands, { mode, routeKm, car }) {
     const pool = byCost.filter(c => free(c) && (c.st.op || '') !== (main.st.op || '') && c.st.maxKw >= (car.current === 'dc' ? car.minKw : 0));
     const backup = pool.filter(c => haversine(c.st, main.st) <= 5).sort((a, b) => a.cost.total - b.cost.total)[0] || pool.sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
     take('backup', 'Ersatzlader', backup, backup && `Anderer Betreiber, ${haversine(backup.st, main.st).toFixed(1).replace('.', ',')} km von der Hauptempfehlung – falls dort belegt/defekt.`);
+  }
+  // 2.10: Preisqualität jeder Empfehlung offenlegen – unverbindliche Preise und Obergrenzen nie als gesicherte Preiszusage
+  for (const r of recs) {
+    const k = priceClass(r.c.offer); r.pclass = k;
+    if (k === 'hint') { r.label += ' – Preis unverbindlich'; r.why = `Preis nur als unverbindlicher Hinweis belegt (${r.c.offer.status === STATUS.HINT ? r.c.offer.why || 'Status HINWEIS' : 'Zahlungsweg nicht gesichert'}) – Orientierung, vor dem Laden in App/Terminal prüfen. ` + (r.why || ''); }
+    if (k === 'cap') { r.label += ' – Preisobergrenze'; r.why = 'Nur eine Preisobergrenze ist belegt („bis zu“); gerechnet wird mit der Obergrenze, der tatsächliche Preis kann niedriger sein. ' + (r.why || ''); }
   }
   return withFullAlt(recs.slice(0, 6), ranked);
 }
@@ -348,7 +386,7 @@ export function parseToll(text, fx = {}) {
 // Ergebnis: kind = free | part | full | down | unk; betrieb/belegung = Texte mit eigenem Datenstand.
 export const LIVE_MAX_MIN = 90;      // Belegung nur, wenn die Momentaufnahme höchstens 90 min alt ist
 export const STATUS_MAX_MIN = 1440;  // Störungsmeldungen (NDW) höchstens 24 h
-const hhmm = d => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+const hhmm = d => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); // Meldezeitpunkt in Gerätezeit
 export function stationStatus(st, cur = 'dc', now = new Date()) {
   const s = st.status;
   const unk = (betrieb = 'unbekannt – Quelle liefert keinen Betriebsstatus', extra = {}) => ({ kind: 'unk', betrieb, belegung: 'unbekannt', src: s?.src || null, ...extra });

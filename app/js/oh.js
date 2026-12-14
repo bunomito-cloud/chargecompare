@@ -1,15 +1,17 @@
-// Öffnungszeiten (2.6): OSM-opening_hours für die häufigen Formen, ausgewertet in Ortszeit (Europe/Berlin – gilt für DE/AT/IT/NL),
+// Öffnungszeiten (2.6): OSM-opening_hours für die häufigen Formen, ausgewertet in der Ortszeit des Landes,
 // mit gesetzlichen Feiertagen je Land, Zeiten über Mitternacht und nächster Öffnung. Alles Unbekannte bleibt unbekannt (Originaltext wird gezeigt).
 // Wichtig: Ergebnis ist immer „laut veröffentlichten Öffnungszeiten“ – eine tatsächliche, aktuelle Öffnung bestätigt keine Quelle.
 
-const TZ = 'Europe/Berlin';
+import { TZ_BY_CC, DEFAULT_TZ } from './core.js';
+// 2.10: ausgewertet in der Ortszeit des Landes (Sommer-/Winterzeit über IANA-Zeitzone)
 const WD = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const WDDE = { Mo: 'Mo', Tu: 'Di', We: 'Mi', Th: 'Do', Fr: 'Fr', Sa: 'Sa', Su: 'So' };
-const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' });
+const fmts = new Map();
+const fmtOf = tz => { if (!fmts.has(tz)) fmts.set(tz, new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })); return fmts.get(tz); };
 const WDX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 // Ortszeit-Bestandteile: Wochentag (Mo=0), Minuten seit Mitternacht, Kalenderdatum
-export function local(date) {
-  const p = Object.fromEntries(fmt.formatToParts(date).map(x => [x.type, x.value]));
+export function local(date, tz = DEFAULT_TZ) {
+  const p = Object.fromEntries(fmtOf(tz).formatToParts(date).map(x => [x.type, x.value]));
   return { wd: WDX[p.weekday], min: +p.hour * 60 + +p.minute, y: +p.year, m: +p.month, d: +p.day };
 }
 const ymd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -121,7 +123,7 @@ export function ohState(oh, date = new Date(), { cc = 'DE' } = {}) {
   if (!oh) return { known: false, text: 'Öffnungszeiten unbekannt' };
   const p = parseOH(oh);
   if (!p) return { known: false, raw: oh, text: `Öffnungszeiten nicht auswertbar: „${oh}“` };
-  const L = local(date);
+  const L = local(date, TZ_BY_CC[cc] || DEFAULT_TZ);
   const today = daySpans(p, L.y, L.m, L.d, cc), prev = daySpans(p, ...addDays(L.y, L.m, L.d, -1), cc);
   const spans = [...today.spans.map(([a, b]) => [a, b]), ...prev.spans.filter(([, b]) => b > 1440).map(([a, b]) => [a - 1440, b - 1440])];
   const hit = spans.find(([a, b]) => L.min >= a && L.min < b);

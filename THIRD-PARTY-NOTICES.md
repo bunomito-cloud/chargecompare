@@ -66,6 +66,9 @@ Weiterhin offen: Umfang der Nutzungsrechte an den Daten des **Kilowatt Index** (
 | ich-tanke-strom.ch (Bundesamt für Energie BFE), OCPI-Schnittstelle | offene Nutzung mit Quellenangabe; kommerzielle Nutzung nur mit Erlaubnis (ChargeCompare ist nicht kommerziell); ca. 8 Anfragen je Lauf |
 | Base nationale consolidée IRVE (transport.data.gouv.fr) | Licence Ouverte 2.0 (Etalab), Quellenangabe |
 | Preislisten Petrol (petrol.si) und Enel (enel.it, PDF „Tariffe di ricarica“) – ab 2.9.2 | nur Tarifangaben (Fakten) mit Quellenangabe und Prüfdatum, je Lauf ein Abruf zur Bestätigung; keine Inhalte übernommen |
+| Preislisten HEP ELEN (elen.hep.hr, PDF und CSV), Petrol HR (petrol.hr), OMV eMotion (omv.at), Free To X (freeto-x.it), Neogy (neogy.it), Fastned (fastnedcharging.com), N-ERGIE (n-ergie.de) – ab 2.10 | nur Tarifangaben (Fakten) mit Quellenangabe und Prüfdatum; je Lauf ein Abruf zur strukturierten Bestätigung |
+| Ländergrenzen: Natural Earth 1:50 Mio. Admin-0 (naturalearthdata.com) – ab 2.10 | gemeinfrei (Public Domain) |
+| Grenze Südtirol: OpenStreetMap-Relation 47046 über Nominatim – ab 2.10 | © OpenStreetMap-Mitwirkende, ODbL 1.0 |
 | EZB-Referenzkurse (ecb.europa.eu) | frei nutzbar mit Quellenangabe; Kartenabrechnung kann abweichen |
 | Tarifseiten LadeVerbundPlus, N-ERGIE, EWE Go, MAINGAU, EnBW, Aral, ČEZ, IONITY | je Tarif eine Seite täglich automatisch geprüft (Tarifbezeichnung + Preis gemeinsam); keine App-Schnittstellen, keine Anmeldung |
 | E-Control Ladestellenverzeichnis (AT) | kostenlose API nur nach Registrierung und Annahme der Nutzungsbedingungen – nicht angebunden (Entscheidung des Eigentümers) |
