@@ -299,9 +299,14 @@ export function recommend(cands, { mode, routeKm, car }) {
   const allByCost = [...ranked].sort((a, b) => a.cost.total - b.cost.total);
   // 2.11: unbekannte Stromart/Leistung (Filter nicht sicher erfüllt) nie als sichere Empfehlung
   const safe = allByCost.filter(c => c.useOk !== false && !c.unsure);
-  const byCost = safe.length ? safe : [];
+  // 2.12: Hauptempfehlung = günstigste BESTÄTIGTE nutzbare Option. Unverbindliche Preise/Obergrenzen verdrängen sie nicht,
+  // sondern erscheinen gesondert als „potenziell günstiger“. Ohne bestätigte Option: günstigste unverbindliche, gekennzeichnet.
+  const confirmed = safe.filter(c => priceClass(c.offer) === 'ok');
+  const byCost = confirmed.length ? confirmed : safe;
   const cheapest = byCost[0];
-  take('cheap', 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren; Zahlungsweg passt zu deinem Profil.`);
+  take('cheap', confirmed.length ? 'Günstigste bestätigte Option' : 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren; Zahlungsweg passt zu deinem Profil.${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}`);
+  const potential = confirmed.length ? safe.filter(c => priceClass(c.offer) !== 'ok' && c.cost.total < cheapest.cost.total - 0.005).find(free) : null;
+  if (potential) take('potential', 'Potenziell günstiger', potential, `≈ ${(cheapest.cost.total - potential.cost.total).toFixed(2).replace('.', ',')} € günstiger als die günstigste bestätigte Option – aber nur mit ${priceClass(potential.offer) === 'cap' ? 'Preisobergrenze' : 'unverbindlichem Preis'} belegt; vor dem Laden in App bzw. am Terminal prüfen.`);
   const unclear = allByCost[0];
   if (unclear && unclear.useOk === false && (!cheapest || unclear.cost.total < cheapest.cost.total - 0.005))
     take('unclear', 'Günstigster Preis – Nutzbarkeit ungeklärt', unclear, `${cheapest ? `${(cheapest.cost.total - unclear.cost.total).toFixed(2).replace('.', ',')} € günstiger als die Empfehlung, aber ` : ''}Zahlungsweg oder Voraussetzungen sind nicht ausreichend belegt (${unclear.offer.useText || 'unbekannt'}) – vor Ort bzw. beim Anbieter prüfen.`);
@@ -313,7 +318,7 @@ export function recommend(cands, { mode, routeKm, car }) {
     .sort((a, b) => timeOf(a) - timeOf(b)).find(free);
   if (comfy) {
     const extra = comfy.cost.total - cheapest.cost.total, pct = extra / cheapest.cost.total * 100, saved = timeOf(cheapest) - timeOf(comfy);
-    take('fast', 'Bequemste Option', comfy, `≈ ${Math.round(timeOf(comfy))} min Standzeit inkl. Umweg statt ${Math.round(timeOf(cheapest))} min (−${Math.round(saved)} min) für ${extra <= 0.005 ? 'keinen Aufpreis' : '+' + extra.toFixed(2).replace('.', ',') + ' € (' + pct.toFixed(1).replace('.', ',') + ' % teurer)'}; Komfortgrenze ${Math.round(lim * 100)} %.`);
+    take('fast', 'Schnellste sinnvolle Option', comfy, `≈ ${Math.round(timeOf(comfy))} min Standzeit inkl. Umweg statt ${Math.round(timeOf(cheapest))} min (−${Math.round(saved)} min) für ${extra <= 0.005 ? 'keinen Aufpreis' : '+' + extra.toFixed(2).replace('.', ',') + ' € (' + pct.toFixed(1).replace('.', ',') + ' % teurer)'}; Komfortgrenze ${Math.round(lim * 100)} %.`);
   } else if (cheapest && recs[0]) recs[0].why += ` Zugleich die schnellste sinnvolle Option (keine Alternative spart ≥ 5 min bei ≤ ${Math.round(lim * 100)} % Aufpreis).`;
 
   if (mode === 'route' && routeKm) {
@@ -360,6 +365,7 @@ export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxP
     if (reprice && delay > 0) win = win.map(c => reprice(c, delay)).filter(c => c && c.offer && RANKABLE(c.offer.status) && c.payOk !== false);
     if (!win.length) return { stops, infeasible: true, atKm: km, arrivePct: null };
     const safeWin = win.filter(c => c.useOk !== false); if (safeWin.length) win = safeWin; // belegte Zahlungswege bevorzugt
+    const confWin = win.filter(c => priceClass(c.offer) === 'ok'); if (confWin.length) win = confWin; // 2.12: bestätigte Preise bevorzugt (gleiche Regel wie Empfehlungen)
     const late = win.filter(c => c.kmAlong >= km + 0.5 * (reach - km));
     let best = null;
     for (const c of (late.length ? late : win)) {
@@ -404,8 +410,8 @@ export function stationStatus(st, cur = 'dc', now = new Date()) {
   const s = st.status;
   const unk = (betrieb = 'unbekannt – Quelle liefert keinen Betriebsstatus', extra = {}) => ({ kind: 'unk', betrieb, belegung: 'unbekannt', src: s?.src || null, ...extra });
   if (!s) return unk();
-  if (s.src === 'ndw' || s.src === 'ch' || s.src === 'odh') {
-    const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : s.src === 'odh' ? 'Open Data Hub Südtirol' : 'NDW';
+  if (s.src === 'ndw' || s.src === 'ch' || s.src === 'odh' || s.src === 'mobi') {
+    const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : s.src === 'odh' ? 'Open Data Hub Südtirol' : s.src === 'mobi' ? 'Mobilithek (AFIR, Betreibermeldung)' : 'NDW';
     const rows = (cur === 'any' ? ['dc', 'ac'] : [cur]).concat(s.u ? ['u'] : []); // u: Stromart der Station unbekannt
     let a = 0, c = 0, o = 0, u = 0;
     for (const k of rows) if (s[k]) { a += s[k][0]; c += s[k][1]; o += s[k][2]; u += s[k][3]; }

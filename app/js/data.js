@@ -11,6 +11,7 @@ export const SRC = {
   ndw: { name: 'NDW Open Data (NL)', url: './data/nl', info: 'https://opendata.ndw.nu/' },
   ch: { name: 'ich-tanke-strom.ch (BFE, Schweiz)', url: './data/ch', info: 'https://github.com/SFOE/ichtankestrom_Documentation' },
   fr: { name: 'IRVE (transport.data.gouv.fr, Frankreich)', url: './data/fr', info: 'https://www.data.gouv.fr/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve' },
+  mobi: { name: 'Mobilithek AFIR (eigenes Abonnement)', url: 'data/mobi', info: 'https://mobilithek.info/' },
   odh: { name: 'Open Data Hub Südtirol (CC0)', url: 'data/odh', info: 'https://opendatahub.com/use-cases/green-mobility/' },
   ocm: { name: 'Open Charge Map', url: 'https://api.openchargemap.io/v3/poi', info: 'https://openchargemap.org' },
   osmcs: { name: 'OpenStreetMap-Standortabgleich', info: 'https://www.openstreetmap.org/copyright' },
@@ -132,7 +133,7 @@ async function tileSource(key, base, tiles, onErr, current = 'dc') {
   const want = tiles.filter(t => have.has(t));
   const res = await Promise.all(want.map(async t => {
     const k = base + t;
-    const dir = (key === 'ndw' || key === 'ch' || key === 'fr' || key === 'odh') && current === 'dc' ? 'dc' : 'tiles';
+    const dir = (key === 'ndw' || key === 'ch' || key === 'fr' || key === 'odh' || key === 'mobi') && current === 'dc' ? 'dc' : 'tiles';
     const k2 = k + dir;
     if (!tileCache.has(k2)) tileCache.set(k2, getJSON(`${base}/${dir}/${t}.json?g=${encodeURIComponent(meta.generated || '')}`)
       .catch(e => { tileCache.delete(k2); return { failed: true, error: e }; })); // fehlgeschlagene Kachel nicht merken – nächster Abruf versucht neu
@@ -211,7 +212,7 @@ const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs
 
 export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : 'ndw', at: src === 'odh' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.o || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -277,6 +278,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
   // OSM-Ladestationen für den Standortabgleich (gleiche 0,25°-Kacheln); Ausfall = Abgleich nicht verfügbar, Stationen bleiben
   const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.tiles.size > 0, partial: r.failed > 0, failedKeys: r.failedKeys || new Set(), failed: r.failed, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e, failedKeys: new Set() }));
+  const mobiP = tileSource('mobi', SRC.mobi.url, tiles, () => { }, current).catch(() => ({ meta: null, stations: [] }));
   const odhP = tileSource('odh', SRC.odh.url, tiles, () => { }, current).catch(() => ({ meta: null, stations: [] }));
   const [de, nl, ch, frx, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
@@ -292,13 +294,19 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   ]);
   if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
   if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${frx.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
-  const odh = await odhP;
+  const odh = await odhP, mobi = await mobiP;
+  // 2.12: eigener Mobilithek-Bezug (falls eingerichtet) ersetzt für dieselben Betreiber den Ladekrone-Stand – keine Doppelungen
+  if (mobi.meta?.operators?.length) {
+    const mops = new Set(mobi.meta.operators);
+    de.stations = de.stations.filter(s => !mops.has(s.o));
+    sources.push({ name: SRC.mobi.name, ok: true, info: `${mobi.stations.length} Stationen (${mobi.meta.offers?.length || 0} Datenangebote), Stand ${new Date(mobi.meta.generated).toLocaleString('de-DE')}`, generated: mobi.meta.generated, url: SRC.mobi.info });
+  }
   if (odh.meta && !odh.partial && odh.stations.length) sources.push({ name: SRC.odh.name, ok: true, info: `${odh.stations.length} Stationen (Standorte, Leistung, Belegung; keine Preise), Stand ${new Date(odh.meta.generated).toLocaleString('de-DE')}`, generated: odh.meta.generated, url: SRC.odh.info });
   if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${ch.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)`, generated: ch.meta.generated, url: SRC.ch.info });
   if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
-  const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch')), ...frx.stations.map(s => normTile(s, 'fr')), ...odh.stations.map(s => normTile(s, 'odh'))]);
+  const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...mobi.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch')), ...frx.stations.map(s => normTile(s, 'fr')), ...odh.stations.map(s => normTile(s, 'odh'))]);
   // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
   const grid = new Map();
   const gk = (la, lo) => `${Math.round(la * 200)}_${Math.round(lo * 200)}`;

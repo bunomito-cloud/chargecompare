@@ -83,6 +83,13 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 - Partner-/Roamingpreise (z. B. EWE-Go-Partnerstationen, MAINGAU, Shell Recharge, Plugsurfing) werden je Ladepunkt nicht veröffentlicht – dort steht „Preis an dieser Station nicht belegt“, bitte in der Anbieter-App prüfen.
 - Filter unter „Filter & Fahrzeug“ › Tarife: alle Tarife, nur Stationen mit meinen Ladekarten, nur Ad-hoc-Angebote.
 
+## Neu in 2.12
+
+- **Hauptempfehlung = günstigste bestätigte Option.** Ist ein unverbindlicher Preis günstiger, erscheint er zusätzlich als „Potenziell günstiger“ – er verdrängt die bestätigte Option nicht mehr.
+- Je Preis nur noch **eine** Kennzeichnung (BESTÄTIGT, UNVERBINDLICH, OBERGRENZE, VERALTET, UNBEKANNT); der Zahlungsweg steht getrennt daneben.
+- **Wien Energie:** Tanke kWh GO/SMART/PRO laut offiziellem Preisblatt; Direct Payment an allen öffentlich zugänglichen Säulen (laut Wien Energie); Partnernetz 0,70 €/kWh als Hinweis.
+- **EnBW:** Preise laut EnBW-Ladereport (S 0,56 · M 0,46 · L 0,39 €/kWh an EnBW-Stationen); ab 15.12.2026 rechnerisch −2 ct (als „abgeleitet“ gekennzeichnet).
+
 ## Neu in 2.11
 
 - **Wien:** Wien-Energie-Ladestationen zeigen den Direct-Payment-Preis 0,56 €/kWh (≈, weil Direct Payment nur an Säulen mit QR-Code möglich ist). Tanke kWh GO, SMART und PRO sind unter „Meine Ladekarten & Tarife“ wählbar. Deutsche Tarife (z. B. MAINGAU) werden nicht mehr an österreichischen Stationen angezeigt.

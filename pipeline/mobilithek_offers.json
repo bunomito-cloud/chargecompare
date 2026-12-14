@@ -1,0 +1,895 @@
+{
+ "_info": "Mobilithek-Datenangebote AFIR-recharging-stat/-dyn (öffentlicher Katalog, Stand 14.12.2026). Bezogen werden nur abonnierte Angebote (MOBILITHEK_SUBSCRIPTIONS). recommended=true: Lizenz erlaubt freie Weiterverwendung (Open Data).",
+ "offers": [
+  {
+   "id": "993494022504546304",
+   "title": "AFIR-recharging-dyn-AH Beteiligungsgesellschaft mbH",
+   "key": "dyn_ahbeteiligungsgesellschaftmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "998567365272563712",
+   "title": "AFIR-recharging-dyn-Audi charging hub",
+   "key": "dyn_audicharginghub",
+   "type": "dyn",
+   "publisher": "Audi AG",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060218026031869952",
+   "title": "AFIR-recharging-dyn-ChargePool GmbH",
+   "key": "dyn_chargepoolgmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "972842599324557312",
+   "title": "AFIR-recharging-dyn-EDRI",
+   "key": "dyn_edri",
+   "type": "dyn",
+   "publisher": "Ampeco Ltd.",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "989311073915731968",
+   "title": "AFIR-recharging-dyn-EV Price",
+   "key": "dyn_evprice",
+   "type": "dyn",
+   "publisher": "EW Pricing GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "955166494396665856",
+   "title": "AFIR-recharging-dyn-Eco-Movement-v2 (JSON)",
+   "key": "dyn_ecomovementv2json",
+   "type": "dyn",
+   "publisher": "Eco-Movement",
+   "license": "frei (Open Data) (4.0)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "907575401287241728",
+   "title": "AFIR-recharging-dyn-EnBWmobility+",
+   "key": "dyn_enbwmobility",
+   "type": "dyn",
+   "publisher": "EnBW AG",
+   "license": "frei (Open Data) (4.0)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "974006122901856256",
+   "title": "AFIR-recharging-dyn-Eulektro",
+   "key": "dyn_eulektro",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1063140578501058560",
+   "title": "AFIR-recharging-dyn-Evry Operations GmbH",
+   "key": "dyn_evryoperationsgmbh",
+   "type": "dyn",
+   "publisher": "Evry Operations GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "997190851637440512",
+   "title": "AFIR-recharging-dyn-GP JOULE Connect GmbH",
+   "key": "dyn_gpjouleconnectgmbh",
+   "type": "dyn",
+   "publisher": "GP JOULE Connect GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1066372328291471360",
+   "title": "AFIR-recharging-dyn-Goetzinger",
+   "key": "dyn_goetzinger",
+   "type": "dyn",
+   "publisher": "Privatperson - Thomas Götzinger",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": true,
+   "recommended": true
+  },
+  {
+   "id": "984103903968534528",
+   "title": "AFIR-recharging-dyn-Grid&Co",
+   "key": "dyn_gridco",
+   "type": "dyn",
+   "publisher": "Grid & Co. GmbH",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1043947032435105792",
+   "title": "AFIR-recharging-dyn-INERGIA",
+   "key": "dyn_inergia",
+   "type": "dyn",
+   "publisher": "INERGIA GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "981170994693238784",
+   "title": "AFIR-recharging-dyn-Inselwerke-eG",
+   "key": "dyn_inselwerkeeg",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "980444960654061568",
+   "title": "AFIR-recharging-dyn-LadeGmbh",
+   "key": "dyn_ladegmbh",
+   "type": "dyn",
+   "publisher": "LADE GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "988137788909801472",
+   "title": "AFIR-recharging-dyn-Ladesonne GmbH & Co. KG",
+   "key": "dyn_ladesonnegmbhcokg",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "962731482363617280",
+   "title": "AFIR-recharging-dyn-LichtBlick eMobility",
+   "key": "dyn_lichtblickemobility",
+   "type": "dyn",
+   "publisher": "LichtBlick eMobility GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "963870983660167168",
+   "title": "AFIR-recharging-dyn-MONTA",
+   "key": "dyn_monta",
+   "type": "dyn",
+   "publisher": "Monta ApS",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "979433370303545344",
+   "title": "AFIR-recharging-dyn-Midorion",
+   "key": "dyn_midorion",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1065585922732371968",
+   "title": "AFIR-recharging-dyn-PUMP",
+   "key": "dyn_pump",
+   "type": "dyn",
+   "publisher": "800 Volt Technologies GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060250437344063488",
+   "title": "AFIR-recharging-dyn-Prox It UG",
+   "key": "dyn_proxitug",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "972966368902897664",
+   "title": "AFIR-recharging-dyn-Qwello-Deutschland-GmbH",
+   "key": "dyn_qwellodeutschlandgmbh",
+   "type": "dyn",
+   "publisher": "Qwello Deutschland GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "993498817080557568",
+   "title": "AFIR-recharging-dyn-R & M Beteiligungsgesellschaft mbH",
+   "key": "dyn_rmbeteiligungsgesellschaftmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1060234518513348608",
+   "title": "AFIR-recharging-dyn-Rehl Energy GmbH",
+   "key": "dyn_rehlenergygmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "961319990963605504",
+   "title": "AFIR-recharging-dyn-SMATRICS",
+   "key": "dyn_smatrics",
+   "type": "dyn",
+   "publisher": "SMATRICS GmbH & Co KG",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "979428785661079552",
+   "title": "AFIR-recharging-dyn-Sonnenstrom-Saarpfalz-OHG",
+   "key": "dyn_sonnenstromsaarpfalzohg",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1000746576770711552",
+   "title": "AFIR-recharging-dyn-TC-Backend",
+   "key": "dyn_tcbackend",
+   "type": "dyn",
+   "publisher": "Taubert Consulting GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": true,
+   "recommended": true
+  },
+  {
+   "id": "953843379766972416",
+   "title": "AFIR-recharging-dyn-Tesla",
+   "key": "dyn_tesla",
+   "type": "dyn",
+   "publisher": "Tesla Germany GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060237475736969216",
+   "title": "AFIR-recharging-dyn-Tiger energy project gmbh",
+   "key": "dyn_tigerenergyprojectgmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "983006934617260032",
+   "title": "AFIR-recharging-dyn-VolkswagenGroupCharging",
+   "key": "dyn_volkswagengroupcharging",
+   "type": "dyn",
+   "publisher": "Volkswagen Group Charging",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "876587237907525632",
+   "title": "AFIR-recharging-dyn-Wirelane",
+   "key": "dyn_wirelane",
+   "type": "dyn",
+   "publisher": "Wirelane GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "980862594474274816",
+   "title": "AFIR-recharging-dyn-chargecloud-json",
+   "key": "dyn_chargecloudjson",
+   "type": "dyn",
+   "publisher": "chargecloud GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "961629419076456448",
+   "title": "AFIR-recharging-dyn-eRound",
+   "key": "dyn_eround",
+   "type": "dyn",
+   "publisher": "Hamburger Energienetze GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "971513500454850560",
+   "title": "AFIR-recharging-dyn-elu-mobility",
+   "key": "dyn_elumobility",
+   "type": "dyn",
+   "publisher": "ELU Mobility",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "968541134128902144",
+   "title": "AFIR-recharging-dyn-enio",
+   "key": "dyn_enio",
+   "type": "dyn",
+   "publisher": "ENIO GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060228999438430208",
+   "title": "AFIR-recharging-dyn-esploro projects GmbH",
+   "key": "dyn_esploroprojectsgmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "980563757096464384",
+   "title": "AFIR-recharging-dyn-gls-mobility",
+   "key": "dyn_glsmobility",
+   "type": "dyn",
+   "publisher": "GLS Mobility GmbH",
+   "license": "frei (Open Data) (4.0)",
+   "approvalRequired": true,
+   "recommended": true
+  },
+  {
+   "id": "1060556049575829504",
+   "title": "AFIR-recharging-dyn-hoba green energy gmbh",
+   "key": "dyn_hobagreenenergygmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": true,
+   "recommended": false
+  },
+  {
+   "id": "1056536080202764288",
+   "title": "AFIR-recharging-dyn-m8mit-v3",
+   "key": "dyn_m8mitv3",
+   "type": "dyn",
+   "publisher": "msu solutions GmbH",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060232582687268864",
+   "title": "AFIR-recharging-dyn-smartOPS GmbH",
+   "key": "dyn_smartopsgmbh",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1060223932656689152",
+   "title": "AFIR-recharging-dyn-solar-bewegt UG",
+   "key": "dyn_solarbewegtug",
+   "type": "dyn",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": true,
+   "recommended": false
+  },
+  {
+   "id": "979364650281549824",
+   "title": "AFIR-recharging-dyn-vaylens GmbH",
+   "key": "dyn_vaylensgmbh",
+   "type": "dyn",
+   "publisher": "vaylens GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "993495185148837888",
+   "title": "AFIR-recharging-stat-AH Beteiligungsgesellschaft mbH",
+   "key": "stat_ahbeteiligungsgesellschaftmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "998571342932365312",
+   "title": "AFIR-recharging-stat-Audi charging hub",
+   "key": "stat_audicharginghub",
+   "type": "stat",
+   "publisher": "Audi AG",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060215716988231680",
+   "title": "AFIR-recharging-stat-ChargePool GmbH",
+   "key": "stat_chargepoolgmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "972837891969273856",
+   "title": "AFIR-recharging-stat-EDRI",
+   "key": "stat_edri",
+   "type": "stat",
+   "publisher": "Ampeco Ltd.",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "989311807176560640",
+   "title": "AFIR-recharging-stat-EV Price",
+   "key": "stat_evprice",
+   "type": "stat",
+   "publisher": "EW Pricing GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "954064102947180544",
+   "title": "AFIR-recharging-stat-Eco-Movement-v3 (JSON)",
+   "key": "stat_ecomovementv3json",
+   "type": "stat",
+   "publisher": "Eco-Movement",
+   "license": "frei (Open Data) (4.0)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "907574882292453376",
+   "title": "AFIR-recharging-stat-EnBWmobility+",
+   "key": "stat_enbwmobility",
+   "type": "stat",
+   "publisher": "EnBW AG",
+   "license": "frei (Open Data) (4.0)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "973938793916375040",
+   "title": "AFIR-recharging-stat-Eulektro",
+   "key": "stat_eulektro",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1063139298894585856",
+   "title": "AFIR-recharging-stat-Evry Operations GmbH",
+   "key": "stat_evryoperationsgmbh",
+   "type": "stat",
+   "publisher": "Evry Operations GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "997111469996658688",
+   "title": "AFIR-recharging-stat-GP JOULE Connect GmbH",
+   "key": "stat_gpjouleconnectgmbh",
+   "type": "stat",
+   "publisher": "GP JOULE Connect GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1066362999857385472",
+   "title": "AFIR-recharging-stat-Goetzinger",
+   "key": "stat_goetzinger",
+   "type": "stat",
+   "publisher": "Privatperson - Thomas Götzinger",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "984104561811357696",
+   "title": "AFIR-recharging-stat-Grid&Co",
+   "key": "stat_gridco",
+   "type": "stat",
+   "publisher": "Grid & Co. GmbH",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1067025444565311488",
+   "title": "AFIR-recharging-stat-Horst Jürgen Kleefeld",
+   "key": "stat_horstjürgenkleefeld",
+   "type": "stat",
+   "publisher": "Privatperson – Horst Jürgen Kleefeld",
+   "license": "frei (Open Data) (4.0)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1043944773714128896",
+   "title": "AFIR-recharging-stat-INERGIA",
+   "key": "stat_inergia",
+   "type": "stat",
+   "publisher": "INERGIA GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "981180413145477120",
+   "title": "AFIR-recharging-stat-Inselwerke-eG",
+   "key": "stat_inselwerkeeg",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "980420688527192064",
+   "title": "AFIR-recharging-stat-LadeGmbh",
+   "key": "stat_ladegmbh",
+   "type": "stat",
+   "publisher": "LADE GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "988133177339846656",
+   "title": "AFIR-recharging-stat-Ladesonne GmbH & Co. KG",
+   "key": "stat_ladesonnegmbhcokg",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "962721207430316032",
+   "title": "AFIR-recharging-stat-LichtBlick eMobility",
+   "key": "stat_lichtblickemobility",
+   "type": "stat",
+   "publisher": "LichtBlick eMobility GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "963836072152719360",
+   "title": "AFIR-recharging-stat-MONTA",
+   "key": "stat_monta",
+   "type": "stat",
+   "publisher": "Monta ApS",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "979435003058024448",
+   "title": "AFIR-recharging-stat-Midorion",
+   "key": "stat_midorion",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "969322788846231552",
+   "title": "AFIR-recharging-stat-PUMP",
+   "key": "stat_pump",
+   "type": "stat",
+   "publisher": "800 Volt Technologies GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1068683467415248896",
+   "title": "AFIR-recharging-stat-PatrickHüsing",
+   "key": "stat_patrickhüsing",
+   "type": "stat",
+   "publisher": "Patrick Hüsing",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1067050951025537024",
+   "title": "AFIR-recharging-stat-Planungsbüro Jansen GmbH",
+   "key": "stat_planungsbürojansengmbh",
+   "type": "stat",
+   "publisher": "Planungsbüro Jansen GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060239661468250112",
+   "title": "AFIR-recharging-stat-Prox It UG",
+   "key": "stat_proxitug",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "972963216296222720",
+   "title": "AFIR-recharging-stat-Qwello-Deutschland-GmbH",
+   "key": "stat_qwellodeutschlandgmbh",
+   "type": "stat",
+   "publisher": "Qwello Deutschland GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "993499364131065856",
+   "title": "AFIR-recharging-stat-R & M Beteiligungsgesellschaft mbH",
+   "key": "stat_rmbeteiligungsgesellschaftmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1060233991591325696",
+   "title": "AFIR-recharging-stat-Rehl Energy GmbH",
+   "key": "stat_rehlenergygmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "980809280034390016",
+   "title": "AFIR-recharging-stat-SMATRICS",
+   "key": "stat_smatrics",
+   "type": "stat",
+   "publisher": "SMATRICS GmbH & Co KG",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "979427073235566592",
+   "title": "AFIR-recharging-stat-Sonnenstrom-Saarpfalz-OHG",
+   "key": "stat_sonnenstromsaarpfalzohg",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "keine Lizenz angegeben",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1062540303780454400",
+   "title": "AFIR-recharging-stat-Stadtwerke Leipzig",
+   "key": "stat_stadtwerkeleipzig",
+   "type": "stat",
+   "publisher": "Stadtwerke Leipzig GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1000749522967314432",
+   "title": "AFIR-recharging-stat-TC-Backend",
+   "key": "stat_tcbackend",
+   "type": "stat",
+   "publisher": "Taubert Consulting GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": true,
+   "recommended": true
+  },
+  {
+   "id": "953828817873125376",
+   "title": "AFIR-recharging-stat-Tesla",
+   "key": "stat_tesla",
+   "type": "stat",
+   "publisher": "Tesla Germany GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060236646233841664",
+   "title": "AFIR-recharging-stat-Tiger energy project gmbh",
+   "key": "stat_tigerenergyprojectgmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "983008874583728128",
+   "title": "AFIR-recharging-stat-VolkswagenGroupCharging",
+   "key": "stat_volkswagengroupcharging",
+   "type": "stat",
+   "publisher": "Volkswagen Group Charging",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1067439984276844544",
+   "title": "AFIR-recharging-stat-WIDU Mühlenbau",
+   "key": "stat_widumühlenbau",
+   "type": "stat",
+   "publisher": "WIDU Mühlenbau",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "869246425829892096",
+   "title": "AFIR-recharging-stat-Wirelane",
+   "key": "stat_wirelane",
+   "type": "stat",
+   "publisher": "Wirelane GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "978597062404620288",
+   "title": "AFIR-recharging-stat-chargecloud-json",
+   "key": "stat_chargecloudjson",
+   "type": "stat",
+   "publisher": "chargecloud GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "961625658278940672",
+   "title": "AFIR-recharging-stat-eRound",
+   "key": "stat_eround",
+   "type": "stat",
+   "publisher": "Hamburger Energienetze GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "936298491949047808",
+   "title": "AFIR-recharging-stat-elu-mobility",
+   "key": "stat_elumobility",
+   "type": "stat",
+   "publisher": "ELU Mobility",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "963766220171735040",
+   "title": "AFIR-recharging-stat-enio",
+   "key": "stat_enio",
+   "type": "stat",
+   "publisher": "ENIO GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060228070026801152",
+   "title": "AFIR-recharging-stat-esploro projects GmbH",
+   "key": "stat_esploroprojectsgmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "980559859451379712",
+   "title": "AFIR-recharging-stat-gls-mobility",
+   "key": "stat_glsmobility",
+   "type": "stat",
+   "publisher": "GLS Mobility GmbH",
+   "license": "frei (Open Data) (4.0)",
+   "approvalRequired": true,
+   "recommended": true
+  },
+  {
+   "id": "1060225932525596672",
+   "title": "AFIR-recharging-stat-hoba green energy gmbh",
+   "key": "stat_hobagreenenergygmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1056537528692871168",
+   "title": "AFIR-recharging-stat-m8mit-v2",
+   "key": "stat_m8mitv2",
+   "type": "stat",
+   "publisher": "msu solutions GmbH",
+   "license": "frei (Open Data)",
+   "approvalRequired": false,
+   "recommended": true
+  },
+  {
+   "id": "1060231700205707264",
+   "title": "AFIR-recharging-stat-smartOPS GmbH",
+   "key": "stat_smartopsgmbh",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "1060222741423841280",
+   "title": "AFIR-recharging-stat-solar-bewegt UG",
+   "key": "stat_solarbewegtug",
+   "type": "stat",
+   "publisher": "Eulektro GmbH",
+   "license": "eingeschränkt, kostenfrei",
+   "approvalRequired": false,
+   "recommended": false
+  },
+  {
+   "id": "979363267193040896",
+   "title": "AFIR-recharging-stat-vaylens GmbH",
+   "key": "stat_vaylensgmbh",
+   "type": "stat",
+   "publisher": "vaylens GmbH",
+   "license": "frei (Open Data) (cc-zero)",
+   "approvalRequired": false,
+   "recommended": true
+  }
+ ]
+}

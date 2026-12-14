@@ -8,7 +8,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.11.2';
+export const VERSION = '2.12.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -16,6 +16,10 @@ const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? esc(u) : '#';
 const eur = (v, d = 2) => v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const BADGE = { [STATUS.OK]: 'b-ok', [STATUS.HINT]: 'b-hint', [STATUS.OLD]: 'b-old', [STATUS.UNK]: 'b-unk' };
 const badge = s => `<span class="badge ${BADGE[s] || 'b-unk'}">${esc(s)}</span>`;
+// 2.12: genau EINE Aussage zur Preisqualität je Preis (Tarifbestätigung + Aktualität + Zahlungsnachweis zusammengefasst);
+// Zahlungsweg/Nutzbarkeit wird getrennt davon ausgewiesen (useBadge), nie „BESTÄTIGT“ neben „unverbindlich“.
+const QB = { ok: ['BESTÄTIGT', STATUS.OK], hint: ['UNVERBINDLICH', STATUS.HINT], cap: ['OBERGRENZE', STATUS.HINT], old: ['VERALTET', STATUS.OLD], unk: ['UNBEKANNT', STATUS.UNK] };
+const qBadge = o => { const k = o ? priceClass(o) : 'unk'; return `<span class="badge ${BADGE[QB[k][1]] || 'b-unk'}" title="${esc(PCLASS[k])}">${QB[k][0]}</span>`; };
 const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATUS.UNK]: 'unk' };
 
 let S = loadSettings();
@@ -625,7 +629,7 @@ function offerLine(o, at) {
   const fetched = o.fetched ? `${kw ? 'geprüft' : 'abgerufen'} ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
   const next = o.next ? ` · ab ${timeAt(o.next.at, o.tz)}: ${o.next.energy == null ? 'kein Preis' : eur(o.next.energy) + ' €/kWh'}` : '';
   const tw = windowInfo(o, at || new Date());
-  return `<li>${badge(o.status)} ${useBadge(o)}${pcBadge(priceClass(o))} <b>${esc(o.label)}</b>${o.label !== kindLabel(o) ? ` <span class="small">(${esc(kindLabel(o))})</span>` : ''}: ${val}${fees ? ' ' + fees : ''}${next}<br>
+  return `<li>${qBadge(o)} ${useBadge(o)} <b>${esc(o.label)}</b>${o.label !== kindLabel(o) ? ` <span class="small">(${esc(kindLabel(o))})</span>` : ''}: ${val}${fees ? ' ' + fees : ''}${next}<br>
     <span class="src">Preis für Ladebeginn ${at ? timeAt(at, o.tz) : '–'}${at && clockDiffers(at, o.tz) ? '' : ' Uhr'} · Zeitfenster: ${esc(tw.short)} · ${esc(tw.vat)}<br>Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
     ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${safeUrl(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
 }
@@ -659,7 +663,7 @@ function card(r, i, res) {
   return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">
     <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
     <h3>${esc(stTitle(c.st))}</h3><div class="addr">${esc(c.st.addr)}</div>
-    <div class="price"><span class="big">${priceMark(o)} €/kWh</span>${badge(o.status)}${pcBadge(priceClass(o))}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
+    <div class="price"><span class="big">${priceMark(o)} €/kWh</span>${qBadge(o)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
     <p class="why">${esc(r.why)}</p>
     <div class="facts">
       <div><span>Tarif · Zeitfenster</span>${o.mine ? `<b>Dein Tarif: ${esc(o.provider)}</b> (${esc(o.plan)})` : esc(kindLabel(o))} · ${esc(windowInfo(o, c.eta || res.when || new Date()).short)}</div>
@@ -732,10 +736,10 @@ const pcBadge = k => k && k !== 'ok' ? ` <span class="pc ${k}">${PCLASS[k]}</spa
 function stLine(c, res) {
   const o = c.offer;
   const best = c.offers.find(x => x.energy != null);
-  const price = o ? `${priceMark(o)} €${pcBadge(priceClass(o))}` : best ? `${eur(best.energy)} € ${best.status === STATUS.OLD ? '(veraltet)' : ''}` : 'Preis unbekannt';
-  const st = o ? o.status : best ? best.status : STATUS.UNK;
+  const price = o ? `${priceMark(o)} €` : best ? `${eur(best.energy)} € ${best.status === STATUS.OLD ? '(veraltet)' : ''}` : 'Preis unbekannt';
+  const qb = o ? qBadge(o) : badge(best ? best.status : STATUS.UNK);
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;
-  return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(stTitle(c.st))}</span><span>${price} ${badge(st)}</span></div>
+  return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(stTitle(c.st))}</span><span>${price} ${qb}</span></div>
     <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)}${c.st.supplement ? ` <span class="gapb">${c.st.src === 'osm' ? 'nur OSM' : 'nur OCM'}</span>` : ''} · ${c.unsure ? 'Leistung unbekannt' : c.st.maxKw ? Math.round(c.st.maxKw) + ' kW' : 'Leistung unbekannt'} · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
 }
 
@@ -792,7 +796,7 @@ function popupHtml(c, res, o, price, old) {
   const a = c.avail || {};
   const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
   return `<div class="pop"><b>${esc(stTitle(c.st))}</b><br>${esc(c.st.addr)}
-  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + esc(o.status) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}${!o ? `<br><span class="small"><b>Warum kein Preis?</b> ${esc(priceGapText(c))}</span>` : ''}
+  <br><b>Preis:</b> ${o ? esc(priceMark(o)) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + qBadge(o) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}${!o ? `<br><span class="small"><b>Warum kein Preis?</b> ${esc(priceGapText(c))}</span>` : ''}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
   ${c.st.supplement ? `<br><span class="small gap">⚠ ${esc(gapText(c.st))}</span>` : ''}
   <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}

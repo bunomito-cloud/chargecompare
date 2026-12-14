@@ -60,7 +60,7 @@ def check_pairs(text, checks, window=220):
 # Eine Bestätigung verlangt die Zuordnung, nicht nur das Vorkommen einer Zahl: nach der Zeilenbezeichnung müssen die
 # nächsten Preisangaben genau der erwarteten Folge entsprechen (z. B. AC/DC/HPC bzw. Tag/Nacht), innerhalb eines Fensters.
 CUR = r'(?:€|EUR|CHF|DKK|GBP|£|Kč|CZK)'
-TOK = re.compile(r'(?:' + CUR + r'\s?(\d+[.,]\d{1,2})(?!\d))|(?:(?<![\d.,])(\d+(?:[.,]\d{1,2})?)\s?(' + CUR + r'|ct\b|Cent\b))')
+TOK = re.compile(r'(?:' + CUR + r'\s?(\d+[.,]\d{1,3})(?!\d))|(?:(?<![\d.,])(\d+(?:[.,]\d{1,3})?)\s?(' + CUR + r'|ct\b|Cent\b))')
 
 
 def norm_text(t):

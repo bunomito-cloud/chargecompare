@@ -127,8 +127,9 @@ function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = []
     provider: provider.name, providerId: provider.id, plan: plan.name, planType: planTypeText(plan), monthly: plan.monthly || 0, mine, currency: cur, energyOrig: cur !== 'EUR' ? ruleEnergyAt(r, date, tz) : undefined,
     session: 0, minute: r.minute ? { v: fxConv(r.minute.v, cur, rates), from: r.minute.from || 0, ...(r.minute.cap != null ? { cap: fxConv(r.minute.cap, cur, rates) } : {}) } : null, source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
     vatIncl: true, kind: mine ? 'contract' : 'adhoc', own: true, label: r.label, energy: e, energyHi: r.upTo ? e : null, upTo: !!r.upTo,
-    status: q.status === STATUS.OK && r.upTo ? STATUS.HINT : q.status,
-    why: q.why + (r.upTo ? ` · Obergrenze: ${r.upToWhy || 'laut Anbieter standortabhängig, tatsächlicher Preis ≤ Angabe'}` : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (plan.oneTime ? ` · einmalige Kartengebühr ${plan.oneTime.toFixed(2).replace('.', ',')} € bei Abschluss` : '') + (r.note ? ' · ' + r.note : '') + (r.minute?.note ? ' · ' + r.minute.note : '') + (r.motorway != null ? ` · Lage ${r.motorway === true ? 'an der Autobahn' : r.motorway === false ? 'außerhalb der Autobahn' : 'nicht ableitbar'} (aus Name/Adresse)` : '') + fxNote,
+    // 2.12: rechnerisch abgeleitete Werte (z. B. veröffentlichter Preis minus angekündigte Senkung) nie als direkt bestätigt
+    status: q.status === STATUS.OK && (r.upTo || r.derived) ? STATUS.HINT : q.status, derived: r.derived || null,
+    why: q.why + (r.derived ? ` · ${r.derived}` : '') + (r.upTo ? ` · Obergrenze: ${r.upToWhy || 'laut Anbieter standortabhängig, tatsächlicher Preis ≤ Angabe'}` : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (plan.oneTime ? ` · einmalige Kartengebühr ${plan.oneTime.toFixed(2).replace('.', ',')} € bei Abschluss` : '') + (r.note ? ' · ' + r.note : '') + (r.minute?.note ? ' · ' + r.minute.note : '') + (r.motorway != null ? ` · Lage ${r.motorway === true ? 'an der Autobahn' : r.motorway === false ? 'außerhalb der Autobahn' : 'nicht ableitbar'} (aus Name/Adresse)` : '') + fxNote,
     idle: r.idle ? { v: fxConv(r.idle.v, cur, rates), from: r.idle.from, cap: r.idle.cap != null ? fxConv(r.idle.cap, cur, rates) : null, note: r.idle.note || null } : null,
     methods: mine ? ['contract'] : (plan.methods || null), payText: mine ? `${provider.name}: deine Ladekarte/App (${plan.name})` : (plan.payText || 'Ad-hoc laut Anbieter (Zahlungsform je Ladepunkt nicht belegt)'),
     requires: mine ? `${provider.name} – ${plan.name} (${planTypeText(plan)}; laut deinem Profil vorhanden)` : null, preauth: plan.preauth ?? null, payUrl: plan.payUrl || null,
@@ -189,7 +190,10 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
       const f = v => v.toFixed(2).replace('.', ',');
       const range = part?.energyLo != null ? ` (${f(part.energyLo)}–${f(part.energyHi)} €/kWh je Ladepunkt)` : part?.energy != null ? ` (Partner-/Roamingpreis ${f(part.energy)}${part.energyDc != null ? ' AC / ' + f(part.energyDc) + ' DC' : ''} €/kWh, falls die Station zum Partnernetz gehört)` : '';
       out.push({ provider: provider.name, providerId: provider.id, plan: plan.name, planType: planTypeText(plan), monthly: plan.monthly || 0, mine: true, kind: 'info', own: false, label: `${provider.name} (${plan.name})`, energy: null, status: STATUS.UNK,
-        why: `${plan.unknown || plan.unknownStation || 'Ob diese Station zum Partner-/Roamingnetz gehört, ist nicht belegt'}${range} – an dieser Station nicht belegt, nicht im Vergleich`,
+        // 2.12: Roaming-Stufen: nationales/internationales Eigennetz und belegtes Partnernetz werden als Regeln bepreist;
+        // stationsbezogen nicht belegtes Roaming ist nur „grundsätzlich mögliche Nutzung“ (Hinweis, nie im Vergleich)
+        roaming: part ? 'grundsätzlich möglich' : null,
+        why: `${part ? 'Roaming grundsätzlich möglich: ' : ''}${plan.unknown || plan.unknownStation || 'Ob diese Station zum Partner-/Roamingnetz gehört, ist nicht belegt'}${range} – an dieser Station nicht belegt, nicht im Vergleich`,
         source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || null, payText: `${provider.name}: deine Ladekarte/App (${plan.name})` });
     }
   }
