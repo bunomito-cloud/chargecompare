@@ -102,3 +102,10 @@ test('Doppelungen zwischen Datenquellen (OCM/ODH/Register)', () => {
   assert.equal(ocmDuplicate({ lat: 46.4990, lon: 11.3548, op: 'Alperia (IT)', name: 'X' }, [reg]), false, '≈ 80 m, anderer Betreiber: keine stille Zusammenführung');
   assert.ok(!operatorIds({ op: 'Alperia (IT)', cc: 'IT', name: '' }, REG).includes('neogy'), 'Alperia ≠ Neogy');
 });
+
+test('Belegung bei unbekannter Stromart (Open Data Hub) wird ausgewertet', async () => {
+  const { stationStatus } = await import('../app/js/core.js');
+  const t = new Date();
+  const s = stationStatus({ status: { src: 'odh', at: t.toISOString(), u: [2, 1, 0, 0] } }, 'dc', t);
+  assert.equal(s.live, true); assert.equal(s.kind, 'part'); assert.match(s.betrieb + s.belegung, /Open Data Hub|frei/);
+});
