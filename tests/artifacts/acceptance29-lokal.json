@@ -1,8 +1,8 @@
 {
  "tag": "lokal",
- "at": "2026-12-14T06:23:53.676Z",
+ "at": "2026-12-14T13:17:43.360Z",
  "R": [
-  "FEHLER Version 2.9.x",
+  "FEHLER Version 2.9.x/2.10.x",
   "OK Tesla: „Tesla✓ Tesla-Fahrertarif – automatisch über das Tesla-Zahlungsprofil berücksichtigt (keine Auswahl nötig).“",
   "OK OCM-Schlüssel standardmäßig maskiert",
   "OK Tarifbezeichnung vollständig lesbar: „N-ERGIE-Stromkundentarif (42 ct an N-ERGIE-Ladepunkten) · Sondertarif für Energiekund*innen (Nachweis/Code beim Anbieter“",
@@ -18,11 +18,10 @@
   "OK Nach Neustart: Ladekartenprofil und OCM-Schlüssel erhalten",
   "OK Export ohne Schlüssel; keine persönlichen Vergleichswerte im öffentlichen Code",
   "OK Ljubljana: Petrol-Stationen mit Ad-hoc-Preis [{\"p\":0.51,\"src\":\"petrol\",\"min\":{\"v\":0.08,\"from\":60}},{\"p\":0.51,\"src\":\"petrol\",\"min\":{\"v\":0.08,\"from\":60}},{\"p\":0.73,\"src\":\"petrol\",\"min\":{\"v\":0.15,\"from\":40}}]",
-  "FEHLER Mestre: Enel/Ewiva mit Enel-App-Preis (Obergrenze) [{\"p\":0.79,\"up\":false},{\"p\":0.79,\"up\":false},{\"p\":0.79,\"up\":false}]",
+  "OK Mestre: Enel/Ewiva mit Enel-App-Preis (2.10: Tag/Nacht laut Preisliste) [{\"p\":0.79,\"up\":false},{\"p\":0.79,\"up\":false},{\"p\":0.79,\"up\":false}]",
   "OK keine JS-Fehler "
  ],
  "fails": [
-  "Version 2.9.x",
-  "Mestre: Enel/Ewiva mit Enel-App-Preis (Obergrenze) [{\"p\":0.79,\"up\":false},{\"p\":0.79,\"up\":false},{\"p\":0.79,\"up\":false}]"
+  "Version 2.9.x/2.10.x"
  ]
 }

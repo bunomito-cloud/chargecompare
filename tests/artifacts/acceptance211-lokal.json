@@ -1,0 +1,17 @@
+{
+ "tag": "lokal",
+ "at": "2026-12-14T13:17:12.156Z",
+ "R": [
+  "OK Version 2.11.x",
+  "OK Wien: kein MAINGAU-Preis an österreichischen Stationen (0), keine „0,52 BESTÄTIGT“ bei Wien Energie (0)",
+  "OK Wien Energie (Betreiber belegt): 61/61 Stationen mit Direct Payment 0,56 (unverbindlich) [[\"TANKE Wien Energie\",\"Franz-Josef-Kai 31, 1010 Wien\",0.56,\"HINWEIS\",\"wienenergie\"],[\"TANKE Wien Energie\",\"Kärntnerstraße 51, 1010 Wien\",0.56,\"HINWEIS\",\"wienenergie\"],[\"TANKE Wien Energie\",\"Freyung 5/Herrengasse 23, 1010 Wien\",0.56,\"HINWEIS\",\"wienenergie\"]]",
+  "OK Nur Name enthält „Wien Energie“, Betreiber unbekannt: 1 Stationen, davon mit Wien-Energie-Preis 0 (keine Übertragung allein über den Namen)",
+  "OK Wien feste Suche: „89 Stationen · 0 bestätigte Preise · 62 unverbindlich (≈) · 2 veraltet · 25 ohne Preis · 1 Empfehlungen · berechnet 14:1“ · dynamische Kartensuche: „45 Stationen im Kartenausschnitt · 0 bestätigte Preise · 32 unverbindlich (≈) · 13 ohne Preis · 1 Empfehlungen · berechn“",
+  "OK Tanke kWh GO: 61/61 Wien-Energie-Stationen mit 0,43 €/kWh",
+  "OK Bozen: Open Data Hub (lokal nicht gebaut) · 0 Stationen, 0 mit aktueller Belegung, Neogy mit Preis 0",
+  "OK Zürich (Ladebeginn in 5 h): keine Ausweichempfehlung aus aktueller Belegung (1 Empfehlungen)",
+  "OK Alternativen ohne gesicherte Zahlung nur als „unverbindliche Möglichkeit“",
+  "OK keine JS-Fehler "
+ ],
+ "fails": []
+}

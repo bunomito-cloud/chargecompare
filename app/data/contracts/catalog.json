@@ -25,7 +25,8 @@
        "op": "^EWE Go\\b",
        "cur": "any",
        "energy": 0.52,
-       "label": "EWE Go Tarif – eigene Station"
+       "label": "EWE Go Tarif – eigene Station",
+       "cc": "DE"
       },
       {
        "scope": "partner",
@@ -50,20 +51,32 @@
       "checks": [
        {
         "label": "EWE Go-Ladestation",
-        "value": "0,52 € / kWh"
+        "value": "0,52 € / kWh",
+        "rules": [
+         0
+        ]
        },
        {
         "label": "Partner-Ladestation",
-        "value": "0,62 € / kWh"
+        "value": "0,62 € / kWh",
+        "rules": [
+         1
+        ]
        },
        {
         "label": "Blockiergebühr",
-        "value": "0,10 €/Min"
+        "value": "0,10 €/Min",
+        "rules": [
+         0
+        ]
        }
       ]
      },
      "type": "free"
     }
+   ],
+   "cc": [
+    "DE"
    ]
   },
   {
@@ -78,50 +91,144 @@
      "rules": [
       {
        "scope": "own",
-       "op": "^EnBW( mobility\\+| Energie Baden-Württemberg AG)?$",
+       "opIds": [
+        "enbw"
+       ],
+       "cc": "DE",
        "cur": "any",
-       "energy": 0.89,
-       "label": "EnBW mobility+ Tarif S – EnBW-HyperNetz (variabel, max. 0,89)",
-       "upTo": true,
-       "upToWhy": "EnBW nennt für das HyperNetz variable Preise je Ladepunkt (ab 56 bzw. 59 bis maximal 89 ct/kWh) – nur die Obergrenze ist belegt"
+       "energy": 0.56,
+       "to": "2026-12-14",
+       "label": "EnBW mobility+ Tarif S – EnBW-Ladestation (bis 14.12.2026)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "enbw"
+       ],
+       "cc": "DE",
+       "cur": "any",
+       "energy": 0.54,
+       "from": "2026-12-15",
+       "label": "EnBW mobility+ Tarif S – EnBW-Ladestation (ab 15.12.2026, −2 ct)"
       },
       {
        "scope": "partner",
        "energyLo": 0.56,
        "energyHi": 0.89,
-       "label": "EnBW mobility+ Tarif S – Fremdnetz (je Ladepunkt 0,56–0,89 €/kWh)"
+       "to": "2026-12-14",
+       "label": "EnBW mobility+ – Ladepunkte anderer Betreiber (variabel 0,56–0,89 €/kWh)"
+      },
+      {
+       "scope": "partner",
+       "energyLo": 0.54,
+       "energyHi": 0.89,
+       "from": "2026-12-15",
+       "label": "EnBW mobility+ – Ladepunkte anderer Betreiber (variabel 0,54–0,89 €/kWh)"
       }
      ],
      "source": {
-      "title": "EnBW mobility+ – Ladetarife (offizielle Seite)",
-      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+      "title": "EnBW mobility+ – Ladetarife und Pressemitteilung zur Preissenkung zum 15.12.2026",
+      "url": "https://www.enbw.com/presse/enbw-stromsteuersenkung-entlastung-strompreise.html",
       "checked": "2026-12-14",
-      "how": "Die offizielle Seite nennt seit Dezember 2026 variable Preise je Ladepunkt im EnBW HyperNetz (56/59 bis maximal 89 ct/kWh, Bruttopreise); der frühere Festpreis 0,56 €/kWh gilt nicht mehr – automatische Prüfung meldete die Abweichung am 14.12.2026",
-      "quality": "official"
+      "quality": "secondary",
+      "how": "Eigennetz: Tarif S 0,56 €/kWh laut früherer EnBW-Pressemitteilung; laut offizieller Pressemitteilung sinken die Preise an EnBW-Ladestationen zum 15.12.2026 um 2 ct/kWh (→ 0,54). Die variablen Preise 56/54–89 ct gelten laut offizieller Tarifseite nur an Ladepunkten anderer Betreiber. Die absoluten Eigennetzpreise stehen nicht im statischen Seitentext (nur in der App) – daher unverbindlich."
      },
-     "verify": {
-      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
-      "text": [
-       "bis maximal 89 ct/kWh",
-       "Alle Preise verstehen sich als Bruttopreise"
-      ]
-     },
-     "type": "free"
+     "verify": [
+      {
+       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+       "rows": [
+        {
+         "row": "Preise an Ladestationen anderer Betreiber",
+         "text": [
+          "bis max. 89 ct/kWh"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://www.enbw.com/presse/enbw-stromsteuersenkung-entlastung-strompreise.html",
+       "rows": [
+        {
+         "row": "an EnBW-Ladestationen",
+         "text": [
+          "um zwei Cent pro kWh"
+         ],
+         "rules": []
+        },
+        {
+         "row": "Ladepunkten anderer Betreiber",
+         "text": [
+          "54 Cent pro kWh"
+         ],
+         "rules": [
+          3
+         ]
+        }
+       ]
+      }
+     ],
+     "type": "free",
+     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)"
     },
     {
      "id": "m",
      "name": "Ladetarif M (mit Grundgebühr)",
-     "unknown": "Preis an EnBW-Stationen nicht eindeutig veröffentlicht gefunden",
-     "rules": [],
-     "type": "sub"
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "enbw"
+       ],
+       "cc": "DE",
+       "cur": "any",
+       "energy": 0.44,
+       "from": "2026-12-15",
+       "label": "EnBW mobility+ Tarif M – EnBW-Ladestation (ab 15.12.2026)"
+      }
+     ],
+     "type": "sub",
+     "source": {
+      "title": "Prüfreferenz Tarif M ab 15.12.2026",
+      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+      "checked": "2026-12-14",
+      "quality": "reference",
+      "how": "0,44 €/kWh laut Prüfreferenz des Projektinhabers; im statischen Text der offiziellen Seite nicht enthalten (App) – unverbindlich; Grundgebühr nicht belegt"
+     },
+     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)"
     },
     {
      "id": "l",
      "name": "Ladetarif L (mit Grundgebühr)",
-     "unknown": "widersprüchliche Angaben (0,35 bzw. 0,39 €/kWh) – nicht zugeordnet",
-     "rules": [],
-     "type": "sub"
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "enbw"
+       ],
+       "cc": "DE",
+       "cur": "any",
+       "energy": 0.37,
+       "from": "2026-12-15",
+       "label": "EnBW mobility+ Tarif L – EnBW-Ladestation (ab 15.12.2026)"
+      }
+     ],
+     "type": "sub",
+     "source": {
+      "title": "Prüfreferenz Tarif L ab 15.12.2026",
+      "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
+      "checked": "2026-12-14",
+      "quality": "reference",
+      "how": "0,37 €/kWh laut Prüfreferenz des Projektinhabers; im statischen Text der offiziellen Seite nicht enthalten (App) – unverbindlich; Grundgebühr nicht belegt"
+     },
+     "unknownStation": "Ladepunkt eines anderen Betreibers: Preis variiert je Ladepunkt (siehe App)"
     }
+   ],
+   "cc": [
+    "DE"
    ]
   },
   {
@@ -248,7 +355,8 @@
        "op": "^Aral( pulse| AG)?\\b",
        "cur": "ac",
        "energy": 0.47,
-       "label": "Aral pulse Klassik – AC"
+       "label": "Aral pulse Klassik – AC",
+       "cc": "DE"
       },
       {
        "scope": "own",
@@ -256,7 +364,8 @@
        "cur": "dc",
        "maxKw": 50,
        "energy": 0.52,
-       "label": "Aral pulse Klassik – DC bis 50 kW"
+       "label": "Aral pulse Klassik – DC bis 50 kW",
+       "cc": "DE"
       },
       {
        "scope": "own",
@@ -264,7 +373,8 @@
        "cur": "dc",
        "minKw": 51,
        "energy": 0.62,
-       "label": "Aral pulse Klassik – HPC über 50 kW"
+       "label": "Aral pulse Klassik – HPC über 50 kW",
+       "cc": "DE"
       }
      ],
      "source": {
@@ -279,11 +389,11 @@
       "checks": [
        {
         "label": "Aral pulse Klassik",
-        "value": "0,62 €/kWh"
+        "value": "0,62 €/kWh",
+        "rules": [
+         2
+        ]
        }
-      ],
-      "rules": [
-       2
       ]
      },
      "type": "free"
@@ -295,6 +405,9 @@
      "rules": [],
      "type": "sub"
     }
+   ],
+   "cc": [
+    "DE"
    ]
   },
   {
@@ -354,7 +467,8 @@
         "from": 240,
         "v": 0.1,
         "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "own",
@@ -366,7 +480,8 @@
        "idle": {
         "from": 60,
         "v": 0.1
-       }
+       },
+       "cc": "DE"
       }
      ],
      "unknownStation": "außerhalb des LadeVerbundPlus mit diesem Tarif nicht nutzbar (Roaming nur im Partner-Tarif)",
@@ -383,11 +498,17 @@
       "checks": [
        {
         "label": "LadeVerbundPlus-Tarif AC an LadeVerbundPlus Ladesäulen",
-        "value": "55 ct/kWh"
+        "value": "55 ct/kWh",
+        "rules": [
+         0
+        ]
        },
        {
         "label": "LadeVerbundPlus-Tarif DC an LadeVerbundPlus Ladesäulen",
-        "value": "68 ct/kWh"
+        "value": "68 ct/kWh",
+        "rules": [
+         1
+        ]
        }
       ]
      }
@@ -409,7 +530,8 @@
         "from": 240,
         "v": 0.1,
         "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "own",
@@ -421,7 +543,8 @@
        "idle": {
         "from": 60,
         "v": 0.1
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "partner",
@@ -445,25 +568,40 @@
       "checks": [
        {
         "label": "Partner-Tarif AC an LadeVerbundPlus Ladesäulen",
-        "value": "44 ct/kWh"
+        "value": "44 ct/kWh",
+        "rules": [
+         0
+        ]
        },
        {
         "label": "Partner-Tarif DC an LadeVerbundPlus Ladesäulen",
-        "value": "52 ct/kWh"
+        "value": "52 ct/kWh",
+        "rules": [
+         1
+        ]
        },
        {
         "label": "Partner-Tarif AC an Ladesäulen außerhalb",
-        "value": "65 ct/kWh"
+        "value": "65 ct/kWh",
+        "rules": [
+         2
+        ]
        },
        {
         "label": "Partner-Tarif DC an Ladesäulen außerhalb",
-        "value": "75 ct/kWh"
+        "value": "75 ct/kWh",
+        "rules": [
+         2
+        ]
        }
       ]
      }
     }
    ],
-   "hint": "Welcher Tarif? Ohne Stromvertrag bei einem Verbundpartner: „LadeVerbundPlus-Tarif“ (55/68 ct). Stromkund*in eines teilnehmenden Stadt- oder Gemeindewerks (z. B. infra fürth, Stadtwerke Schwabach): „Partner-Tarif“ (44/52 ct). N-ERGIE-Stromkund*innen wählen stattdessen unten „N-ERGIE“ – dort ist der Partner-Tarif bereits enthalten."
+   "hint": "Welcher Tarif? Ohne Stromvertrag bei einem Verbundpartner: „LadeVerbundPlus-Tarif“ (55/68 ct). Stromkund*in eines teilnehmenden Stadt- oder Gemeindewerks (z. B. infra fürth, Stadtwerke Schwabach): „Partner-Tarif“ (44/52 ct). N-ERGIE-Stromkund*innen wählen stattdessen unten „N-ERGIE“ – dort ist der Partner-Tarif bereits enthalten.",
+   "cc": [
+    "DE"
+   ]
   },
   {
    "id": "nergie",
@@ -521,7 +659,8 @@
         "from": 240,
         "v": 0.1,
         "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "own",
@@ -534,7 +673,8 @@
         "from": 240,
         "v": 0.1,
         "note": "an AC-Ladesäulen zwischen 20:00 und 08:00 Uhr keine Blockiergebühr"
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "own",
@@ -546,7 +686,8 @@
        "idle": {
         "from": 60,
         "v": 0.1
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "partner",
@@ -573,6 +714,10 @@
          "seq": [
           "42 ct",
           "52 ct"
+         ],
+         "rules": [
+          0,
+          2
          ]
         },
         {
@@ -580,6 +725,10 @@
          "seq": [
           "44 ct",
           "52 ct"
+         ],
+         "rules": [
+          1,
+          2
          ]
         },
         {
@@ -587,6 +736,9 @@
          "seq": [
           "65 ct",
           "75 ct"
+         ],
+         "rules": [
+          3
          ]
         }
        ]
@@ -598,7 +750,10 @@
    "overlap": {
     "with": "ladeverbund",
     "text": "N-ERGIE und LadeVerbundPlus sind beide ausgewählt. Das ist unschädlich: Der N-ERGIE-Stromkundentarif enthält bereits die Partner-Preise im gesamten Verbund, die App zeigt je Ladepunkt automatisch den günstigeren deiner Tarife. Für N-ERGIE-Stromkund*innen genügt die Auswahl „N-ERGIE“."
-   }
+   },
+   "cc": [
+    "DE"
+   ]
   },
   {
    "id": "maingau",
@@ -614,11 +769,9 @@
        "scope": "own",
        "ops": [
         "^Berliner Stadtwerke",
-        "^JET\\b",
         "^Kaufland",
         "^Lidl",
         "^MAINGAU",
-        "^TankE",
         "^Vattenfall",
         "^N-ERGIE\\b",
         "^infra f(ü|ue)rth",
@@ -658,17 +811,20 @@
         "from": 180,
         "v": 0.1,
         "cap": 24
-       }
+       },
+       "cc": "DE",
+       "opIds": [
+        "tanke-de",
+        "jet-de"
+       ]
       },
       {
        "scope": "own",
        "ops": [
         "^Berliner Stadtwerke",
-        "^JET\\b",
         "^Kaufland",
         "^Lidl",
         "^MAINGAU",
-        "^TankE",
         "^Vattenfall",
         "^N-ERGIE\\b",
         "^infra f(ü|ue)rth",
@@ -708,7 +864,12 @@
         "from": 45,
         "v": 0.1,
         "cap": 24
-       }
+       },
+       "cc": "DE",
+       "opIds": [
+        "tanke-de",
+        "jet-de"
+       ]
       },
       {
        "scope": "own",
@@ -728,7 +889,8 @@
         "from": 180,
         "v": 0.1,
         "cap": 24
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "partner",
@@ -750,15 +912,22 @@
       "checks": [
        {
         "label": "Normalpreis",
-        "value": "0,52 €/kWh"
+        "value": "0,52 €/kWh",
+        "rules": [
+         0
+        ]
        },
        {
         "label": "Hochpreis",
-        "value": "0,82 €/kWh"
+        "value": "0,82 €/kWh",
+        "rules": [
+         2
+        ]
        },
        {
         "label": "Standardpreis",
-        "value": "0,72 €/kWh"
+        "value": "0,72 €/kWh",
+        "rules": []
        }
       ]
      }
@@ -773,11 +942,9 @@
        "scope": "own",
        "ops": [
         "^Berliner Stadtwerke",
-        "^JET\\b",
         "^Kaufland",
         "^Lidl",
         "^MAINGAU",
-        "^TankE",
         "^Vattenfall",
         "^N-ERGIE\\b",
         "^infra f(ü|ue)rth",
@@ -817,17 +984,20 @@
         "from": 180,
         "v": 0.1,
         "cap": 24
-       }
+       },
+       "cc": "DE",
+       "opIds": [
+        "tanke-de",
+        "jet-de"
+       ]
       },
       {
        "scope": "own",
        "ops": [
         "^Berliner Stadtwerke",
-        "^JET\\b",
         "^Kaufland",
         "^Lidl",
         "^MAINGAU",
-        "^TankE",
         "^Vattenfall",
         "^N-ERGIE\\b",
         "^infra f(ü|ue)rth",
@@ -867,7 +1037,12 @@
         "from": 45,
         "v": 0.1,
         "cap": 24
-       }
+       },
+       "cc": "DE",
+       "opIds": [
+        "tanke-de",
+        "jet-de"
+       ]
       },
       {
        "scope": "own",
@@ -887,7 +1062,8 @@
         "from": 180,
         "v": 0.1,
         "cap": 24
-       }
+       },
+       "cc": "DE"
       },
       {
        "scope": "partner",
@@ -909,13 +1085,19 @@
       "checks": [
        {
         "label": "Vorteilspreis",
-        "value": "0,42 €/kWh"
+        "value": "0,42 €/kWh",
+        "rules": [
+         0
+        ]
        }
       ]
      }
     }
    ],
-   "web": "https://www.maingau-energie.de/e-mobilitaet/autostrom"
+   "web": "https://www.maingau-energie.de/e-mobilitaet/autostrom",
+   "cc": [
+    "DE"
+   ]
   },
   {
    "id": "shell",
@@ -1392,6 +1574,11 @@
           "0.41",
           "0.51",
           "0.73"
+         ],
+         "rules": [
+          0,
+          1,
+          2
          ]
         },
         {
@@ -1400,6 +1587,11 @@
           "0.04",
           "0.08",
           "0.15"
+         ],
+         "rules": [
+          0,
+          1,
+          2
          ]
         }
        ]
@@ -1416,12 +1608,22 @@
           "0,51",
           "0,73",
           "0,73"
+         ],
+         "rules": [
+          0,
+          1,
+          2
          ]
         },
         {
          "row": "Cijena dodatne tarife",
          "seq": [
           "0,04"
+         ],
+         "rules": [
+          0,
+          1,
+          2
          ]
         }
        ]
@@ -1507,6 +1709,11 @@
           "0.37",
           "0.47",
           "0.66"
+         ],
+         "rules": [
+          0,
+          1,
+          2
          ]
         }
        ]
@@ -1523,6 +1730,11 @@
           "0,47",
           "0,66",
           "0,66"
+         ],
+         "rules": [
+          0,
+          1,
+          2
          ]
         }
        ]
@@ -3085,6 +3297,12 @@
           "0,57",
           "0,63",
           "0,61"
+         ],
+         "rules": [
+          0,
+          1,
+          2,
+          3
          ]
         },
         {
@@ -3093,30 +3311,12 @@
           "Notte: 21.00 – 06.59",
           "Notte: 20.00 – 06.59",
           "Prezzi validi sulla stazioni Enel e Ewiva"
-         ]
-        },
-        {
-         "row": "Ionity",
-         "seq": [
-          "0,73",
-          "0,85",
-          "0,85"
-         ]
-        },
-        {
-         "row": "NEOGY",
-         "seq": [
-          "0,73",
-          "1,00",
-          "1,00"
-         ]
-        },
-        {
-         "row": "Plenitude",
-         "seq": [
-          "0,73",
-          "0,82",
-          "0,84"
+         ],
+         "rules": [
+          0,
+          1,
+          2,
+          3
          ]
         },
         {
@@ -3125,6 +3325,399 @@
           "0,10",
           "0,20",
           "0,30"
+         ],
+         "rules": []
+        },
+        {
+         "row": "A2A",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          4,
+          5,
+          6,
+          88
+         ]
+        },
+        {
+         "row": "ACEA",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          7,
+          8,
+          9,
+          89
+         ]
+        },
+        {
+         "row": "Magis",
+         "seq": [
+          "0,78",
+          "0,85",
+          "0,85"
+         ],
+         "rules": [
+          10,
+          11,
+          12,
+          90
+         ]
+        },
+        {
+         "row": "Allego",
+         "seq": [
+          "0,73",
+          "0,83",
+          "0,85"
+         ],
+         "rules": [
+          13,
+          14,
+          15,
+          91
+         ]
+        },
+        {
+         "row": "Atlante",
+         "seq": [
+          "0,73",
+          "0,82",
+          "0,88"
+         ],
+         "rules": [
+          16,
+          17,
+          18,
+          92
+         ]
+        },
+        {
+         "row": "Charge Point",
+         "seq": [
+          "0,73",
+          "0,80",
+          "0,83"
+         ],
+         "rules": [
+          19,
+          20,
+          21,
+          93
+         ]
+        },
+        {
+         "row": "Duferco",
+         "seq": [
+          "0,80",
+          "0,83",
+          "0,83"
+         ],
+         "rules": [
+          22,
+          23,
+          24,
+          94
+         ]
+        },
+        {
+         "row": "VOLVO",
+         "seq": [
+          "0,87",
+          "0,89",
+          "0,89"
+         ],
+         "rules": [
+          25,
+          26,
+          27,
+          95
+         ]
+        },
+        {
+         "row": "E.ON",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          28,
+          29,
+          30,
+          96
+         ]
+        },
+        {
+         "row": "Electra",
+         "seq": [
+          "0,83",
+          "0,83",
+          "0,83"
+         ],
+         "rules": [
+          31,
+          32,
+          33,
+          97
+         ]
+        },
+        {
+         "row": "Fortech",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,85"
+         ],
+         "rules": [
+          34,
+          35,
+          36,
+          98
+         ]
+        },
+        {
+         "row": "Electrip",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          37,
+          38,
+          39,
+          99
+         ]
+        },
+        {
+         "row": "EMOBITALY",
+         "seq": [
+          "0,78",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          40,
+          41,
+          42,
+          100
+         ]
+        },
+        {
+         "row": "Free2X",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          43,
+          44,
+          45,
+          101
+         ]
+        },
+        {
+         "row": "Go Electric Stations",
+         "seq": [
+          "0,82",
+          "0,89",
+          "0,98"
+         ],
+         "rules": [
+          46,
+          47,
+          48,
+          102
+         ]
+        },
+        {
+         "row": "Hera",
+         "seq": [
+          "0,75",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          49,
+          50,
+          51,
+          103
+         ]
+        },
+        {
+         "row": "Ionity",
+         "seq": [
+          "0,73",
+          "0,85",
+          "0,85"
+         ],
+         "rules": [
+          52,
+          53,
+          54,
+          104
+         ]
+        },
+        {
+         "row": "Iplanet",
+         "seq": [
+          "0,73",
+          "0,83",
+          "0,83"
+         ],
+         "rules": [
+          55,
+          56,
+          57,
+          105
+         ]
+        },
+        {
+         "row": "NEOGY",
+         "seq": [
+          "0,73",
+          "1,00",
+          "1,00"
+         ],
+         "rules": [
+          58,
+          59,
+          60,
+          106
+         ]
+        },
+        {
+         "row": "On Charge",
+         "seq": [
+          "0,73",
+          "0,85",
+          "0,98"
+         ],
+         "rules": [
+          61,
+          62,
+          63,
+          107
+         ]
+        },
+        {
+         "row": "Plenitude",
+         "seq": [
+          "0,73",
+          "0,82",
+          "0,84"
+         ],
+         "rules": [
+          64,
+          65,
+          66,
+          108
+         ]
+        },
+        {
+         "row": "Powy",
+         "seq": [
+          "0,73",
+          "0,93",
+          "1,00"
+         ],
+         "rules": [
+          67,
+          68,
+          69,
+          109
+         ]
+        },
+        {
+         "row": "REPOWER",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          70,
+          71,
+          72,
+          110
+         ]
+        },
+        {
+         "row": "R-ev",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,89"
+         ],
+         "rules": [
+          73,
+          74,
+          75,
+          111
+         ]
+        },
+        {
+         "row": "Route220",
+         "seq": [
+          "0,73",
+          "0,80",
+          "0,85"
+         ],
+         "rules": [
+          76,
+          77,
+          78,
+          112
+         ]
+        },
+        {
+         "row": "Virta",
+         "seq": [
+          "1,36",
+          "1,37",
+          "1,38"
+         ],
+         "rules": [
+          79,
+          80,
+          81,
+          113
+         ]
+        },
+        {
+         "row": "Uattzy",
+         "seq": [
+          "0,73",
+          "0,79",
+          "0,83"
+         ],
+         "rules": [
+          82,
+          83,
+          84,
+          114
+         ]
+        },
+        {
+         "row": "Viafast",
+         "seq": [
+          "0,83",
+          "0,83",
+          "0,83"
+         ],
+         "rules": [
+          85,
+          86,
+          87,
+          115
          ]
         }
        ]
@@ -3326,61 +3919,95 @@
          "name": "izvan autocesta.*do 22,1 kW",
          "col": 2,
          "value": "0,37",
-         "unit": "kWh"
+         "unit": "kWh",
+         "rules": [
+          0
+         ]
         },
         {
          "name": "izvan autocesta.*od 22,2 kW do 50 kW",
          "col": 2,
          "value": "0,48",
-         "unit": "kWh"
+         "unit": "kWh",
+         "rules": [
+          1
+         ]
         },
         {
          "name": "na autocestama.*do 22,1 kW",
          "col": 2,
          "value": "0,44",
-         "unit": "kWh"
+         "unit": "kWh",
+         "rules": [
+          2,
+          5
+         ]
         },
         {
          "name": "na autocestama.*od 22,2 kW do 50 kW",
          "col": 2,
          "value": "0,6",
-         "unit": "kWh"
+         "unit": "kWh",
+         "rules": [
+          3,
+          6
+         ]
         },
         {
          "name": "na autocestama.*iznad 50 kW",
          "col": 2,
          "value": "0,82",
-         "unit": "kWh"
+         "unit": "kWh",
+         "rules": [
+          4
+         ]
         },
         {
          "name": "nakon 180 min.*izvan autocesta.*do 22,1 kW",
          "unit": "minuta",
          "col": 2,
-         "value": "0,06"
+         "value": "0,06",
+         "rules": [
+          0
+         ]
         },
         {
          "name": "nakon 60 min.*izvan autocesta.*od 22,2 kW do 50 kW",
          "unit": "minuta",
          "col": 2,
-         "value": "0,06"
+         "value": "0,06",
+         "rules": [
+          1
+         ]
         },
         {
          "name": "nakon 180 min.*na autocestama.*do 22,1 kW",
          "unit": "minuta",
          "col": 2,
-         "value": "0,14"
+         "value": "0,14",
+         "rules": [
+          2,
+          5
+         ]
         },
         {
          "name": "nakon 60 min.*na autocestama.*od 22,2 kW do 50 kW",
          "unit": "minuta",
          "col": 2,
-         "value": "0,14"
+         "value": "0,14",
+         "rules": [
+          3,
+          6
+         ]
         },
         {
          "name": "nakon 45 min.*na autocestama.*iznad 50 kW",
          "unit": "minuta",
          "col": 2,
-         "value": "0,14"
+         "value": "0,14",
+         "rules": [
+          4
+         ]
         }
        ]
       },
@@ -3399,7 +4026,11 @@
           "0,06",
           "0,06"
          ],
-         "window": 1500
+         "window": 1500,
+         "rules": [
+          0,
+          1
+         ]
         },
         {
          "row": "Punjenje EV na autocestama",
@@ -3417,7 +4048,14 @@
           "0,14",
           "0,14"
          ],
-         "window": 1500
+         "window": 1500,
+         "rules": [
+          2,
+          3,
+          4,
+          5,
+          6
+         ]
         }
        ]
       }
@@ -3488,12 +4126,20 @@
          "seq": [
           "0,69",
           "0,69"
+         ],
+         "rules": [
+          0,
+          1
          ]
         },
         {
          "row": "Karte am Terminal",
          "text": [
           "Blockiergebühr von 0,07 €/min"
+         ],
+         "rules": [
+          0,
+          1
          ]
         }
        ]
@@ -3556,6 +4202,10 @@
          "seq": [
           "0,56",
           "0,65"
+         ],
+         "rules": [
+          0,
+          1
          ]
         }
        ]
@@ -3603,13 +4253,10 @@
       {
        "scope": "own",
        "ops": [
-        "^SMATRICS\\b",
-        "^Wien Energie\\b",
         "^IONITY\\b",
         "^Salzburg AG\\b",
         "^da ?emobil\\b",
         "^MER\\b",
-        "^EVN\\b",
         "^Lidl\\b",
         "^KELAG\\b",
         "^TIWAG\\b",
@@ -3620,18 +4267,20 @@
        "cur": "ac",
        "energy": 0.69,
        "label": "eMotion Premium Plus im Partnernetz – AC über 22 kW",
-       "minKw": 22.01
+       "minKw": 22.01,
+       "opIds": [
+        "smatrics",
+        "wienenergie",
+        "evn-at"
+       ]
       },
       {
        "scope": "own",
        "ops": [
-        "^SMATRICS\\b",
-        "^Wien Energie\\b",
         "^IONITY\\b",
         "^Salzburg AG\\b",
         "^da ?emobil\\b",
         "^MER\\b",
-        "^EVN\\b",
         "^Lidl\\b",
         "^KELAG\\b",
         "^TIWAG\\b",
@@ -3642,18 +4291,20 @@
        "cur": "dc",
        "energy": 0.79,
        "label": "eMotion Premium Plus im Partnernetz – DC bis 149 kW",
-       "maxKw": 149
+       "maxKw": 149,
+       "opIds": [
+        "smatrics",
+        "wienenergie",
+        "evn-at"
+       ]
       },
       {
        "scope": "own",
        "ops": [
-        "^SMATRICS\\b",
-        "^Wien Energie\\b",
         "^IONITY\\b",
         "^Salzburg AG\\b",
         "^da ?emobil\\b",
         "^MER\\b",
-        "^EVN\\b",
         "^Lidl\\b",
         "^KELAG\\b",
         "^TIWAG\\b",
@@ -3664,7 +4315,12 @@
        "cur": "dc",
        "energy": 0.89,
        "label": "eMotion Premium Plus im Partnernetz – HPC 150–400 kW",
-       "minKw": 150
+       "minKw": 150,
+       "opIds": [
+        "smatrics",
+        "wienenergie",
+        "evn-at"
+       ]
       }
      ],
      "source": {
@@ -3683,6 +4339,10 @@
          "seq": [
           "0,52",
           "0,59"
+         ],
+         "rules": [
+          0,
+          1
          ]
         },
         {
@@ -3691,6 +4351,11 @@
           "69 Cent/kWh",
           "79 Cent/kWh",
           "89 Cent/kWh"
+         ],
+         "rules": [
+          2,
+          3,
+          4
          ]
         }
        ]
@@ -3738,13 +4403,10 @@
       {
        "scope": "own",
        "ops": [
-        "^SMATRICS\\b",
-        "^Wien Energie\\b",
         "^IONITY\\b",
         "^Salzburg AG\\b",
         "^da ?emobil\\b",
         "^MER\\b",
-        "^EVN\\b",
         "^Lidl\\b",
         "^KELAG\\b",
         "^TIWAG\\b",
@@ -3755,18 +4417,20 @@
        "cur": "ac",
        "energy": 0.69,
        "label": "eMotion Pro im Partnernetz – AC über 22 kW",
-       "minKw": 22.01
+       "minKw": 22.01,
+       "opIds": [
+        "smatrics",
+        "wienenergie",
+        "evn-at"
+       ]
       },
       {
        "scope": "own",
        "ops": [
-        "^SMATRICS\\b",
-        "^Wien Energie\\b",
         "^IONITY\\b",
         "^Salzburg AG\\b",
         "^da ?emobil\\b",
         "^MER\\b",
-        "^EVN\\b",
         "^Lidl\\b",
         "^KELAG\\b",
         "^TIWAG\\b",
@@ -3777,18 +4441,20 @@
        "cur": "dc",
        "energy": 0.79,
        "label": "eMotion Pro im Partnernetz – DC bis 149 kW",
-       "maxKw": 149
+       "maxKw": 149,
+       "opIds": [
+        "smatrics",
+        "wienenergie",
+        "evn-at"
+       ]
       },
       {
        "scope": "own",
        "ops": [
-        "^SMATRICS\\b",
-        "^Wien Energie\\b",
         "^IONITY\\b",
         "^Salzburg AG\\b",
         "^da ?emobil\\b",
         "^MER\\b",
-        "^EVN\\b",
         "^Lidl\\b",
         "^KELAG\\b",
         "^TIWAG\\b",
@@ -3799,7 +4465,12 @@
        "cur": "dc",
        "energy": 0.89,
        "label": "eMotion Pro im Partnernetz – HPC 150–400 kW",
-       "minKw": 150
+       "minKw": 150,
+       "opIds": [
+        "smatrics",
+        "wienenergie",
+        "evn-at"
+       ]
       }
      ],
      "source": {
@@ -3818,6 +4489,23 @@
          "seq": [
           "0,39",
           "0,45"
+         ],
+         "rules": [
+          0,
+          1
+         ]
+        },
+        {
+         "row": "Tarife in unserem Partnernetzwerk",
+         "text": [
+          "69 Cent/kWh",
+          "79 Cent/kWh",
+          "89 Cent/kWh"
+         ],
+         "rules": [
+          2,
+          3,
+          4
          ]
         }
        ]
@@ -3885,6 +4573,10 @@
           "0,50",
           "0,65",
           "0,79"
+         ],
+         "rules": [
+          0,
+          1
          ]
         },
         {
@@ -3892,6 +4584,10 @@
          "text": [
           "Visa, Mastercard e Maestro",
           "Apple Pay e Google Pay"
+         ],
+         "rules": [
+          0,
+          1
          ]
         }
        ]
@@ -4003,6 +4699,10 @@
          "seq": [
           "0,45",
           "0,55"
+         ],
+         "rules": [
+          0,
+          1
          ]
         },
         {
@@ -4011,6 +4711,12 @@
           "0,67",
           "0,79",
           "0,98"
+         ],
+         "rules": [
+          2,
+          3,
+          4,
+          5
          ]
         }
        ]
@@ -4142,54 +4848,81 @@
          "label_after": "in Nederland",
          "prev": [
           "€ 0,77"
+         ],
+         "rules": [
+          0
          ]
         },
         {
          "label_after": "in België",
          "prev": [
           "€ 0,77"
+         ],
+         "rules": [
+          1
          ]
         },
         {
          "label_after": "in Duitsland",
          "prev": [
           "€ 0,69"
+         ],
+         "rules": [
+          2
          ]
         },
         {
          "label_after": "in Frankrijk",
          "prev": [
           "€ 0,61"
+         ],
+         "rules": [
+          3
          ]
         },
         {
          "label_after": "in Italië",
          "prev": [
           "€ 0,83"
+         ],
+         "rules": [
+          4
          ]
         },
         {
          "label_after": "in Spanje",
          "prev": [
           "€ 0,59"
+         ],
+         "rules": [
+          5
          ]
         },
         {
          "label_after": "in Zwitserland",
          "prev": [
           "CHF 0,75"
+         ],
+         "rules": [
+          6
          ]
         },
         {
          "label_after": "in Denemarken",
          "prev": [
           "DKK 3,79"
+         ],
+         "rules": [
+          7
          ]
         },
         {
          "label_after": "in het Verenigd Koninkrijk",
          "prev": [
           "£ 0,79"
+         ],
+         "rules": [
+          8
          ]
         }
        ]
@@ -4306,14 +5039,583 @@
      "verify": [
       {
        "url": "https://www.fastnedcharging.com/nl/laden/tarieven",
-       "text": [
-        "10% korting op de standaardprijs",
-        "Deze aanbieding geldt niet in Duitsland"
+       "rows": [
+        {
+         "label_after": "in Nederland",
+         "prev": [
+          "€ 0,77"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "label_after": "in België",
+         "prev": [
+          "€ 0,77"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "label_after": "in Duitsland",
+         "prev": [
+          "€ 0,69"
+         ],
+         "rules": [
+          8
+         ]
+        },
+        {
+         "label_after": "in Frankrijk",
+         "prev": [
+          "€ 0,61"
+         ],
+         "rules": [
+          2
+         ]
+        },
+        {
+         "label_after": "in Italië",
+         "prev": [
+          "€ 0,83"
+         ],
+         "rules": [
+          3
+         ]
+        },
+        {
+         "label_after": "in Spanje",
+         "prev": [
+          "€ 0,59"
+         ],
+         "rules": [
+          4
+         ]
+        },
+        {
+         "label_after": "in Zwitserland",
+         "prev": [
+          "CHF 0,75"
+         ],
+         "rules": [
+          5
+         ]
+        },
+        {
+         "label_after": "in Denemarken",
+         "prev": [
+          "DKK 3,79"
+         ],
+         "rules": [
+          6
+         ]
+        },
+        {
+         "label_after": "in het Verenigd Koninkrijk",
+         "prev": [
+          "£ 0,79"
+         ],
+         "rules": [
+          7
+         ]
+        },
+        {
+         "row": "Ontvang via de Fastned-app",
+         "text": [
+          "10% korting op de standaardprijs",
+          "Deze aanbieding geldt niet in Duitsland"
+         ],
+         "rules": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+         ]
+        }
        ]
       }
      ]
     }
    ]
+  },
+  {
+   "id": "wienenergie",
+   "name": "Wien Energie (TANKE, AT)",
+   "web": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/",
+   "cc": [
+    "AT"
+   ],
+   "note": "Betreiber über die zentrale Betreiberliste (OCM-Betreiber 142 „TANKE Wien Energie“, Namensvarianten nur in Österreich). Partner-Ladenetz (Roaming) ohne Preise je Ladepunkt.",
+   "plans": [
+    {
+     "id": "direct",
+     "name": "Wien Energie Direct Payment (QR-Code + Kreditkarte, ohne Vertrag)",
+     "type": "adhoc",
+     "payUnverified": true,
+     "payText": "Direct Payment per Smartphone und Kreditkarte (Visa, Mastercard, American Express) – nur an Ladestationen mit aufgeklebtem Direct-Payment-QR-Code; an diesem Ladepunkt nicht belegt",
+     "rules": [
+      {
+       "scope": null,
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "any",
+       "energy": 0.56,
+       "label": "Wien Energie Direct Payment – AC und DC",
+       "note": "Auch bei Direct Payment fällt ein Standzeitzuschlag an (Höhe für Direct Payment nicht gesondert ausgewiesen)"
+      }
+     ],
+     "source": {
+      "title": "Wien Energie – Tanke-Tarife (offizielle Seite)",
+      "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+      "checked": "2026-12-14",
+      "quality": "official",
+      "how": "Direct Payment 0,56 €/kWh AC und DC per Smartphone und Kreditkarte (nur an Ladestationen mit Direct-Payment-QR-Code); Standzeitzuschläge City/Spot ab 5 h, Parking ab 12 h, DC ab 3 h, 0,05 €/min, max. 25 €, nachts 22–8 Uhr an City/Spot frei; einmalige Kartengebühr 9,90 €; Tarife befristet bis 30.09.2027"
+     },
+     "verify": [
+      {
+       "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+       "rows": [
+        {
+         "row": "Laden ohne Ladekarte mit Direct Payment",
+         "seq": [
+          "0,56 EUR"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "Laden ohne Ladekarte mit Direct Payment",
+         "text": [
+          "Normal- (AC) und Schnellladen (DC)"
+         ],
+         "rules": [
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "go",
+     "name": "Tanke kWh GO (ohne Grundgebühr)",
+     "type": "free",
+     "monthly": 0,
+     "oneTime": 9.9,
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.43,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 300,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag City/Spot ab 5 h (entfällt nachts 22–8 Uhr an City/Spot), Parking erst ab 12 h; höchstens 25 € je Ladevorgang – Stationstyp nicht gemeldet, frühester Beginn angesetzt"
+       },
+       "label": "Tanke kWh GO – AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.43,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 180,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag ab 3 h; höchstens 25 € je Ladevorgang"
+       },
+       "label": "Tanke kWh GO – DC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.43,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 180,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag ab 3 h (Stromart unbekannt: DC-Regel angesetzt); höchstens 25 € je Ladevorgang"
+       },
+       "label": "Tanke kWh GO – Stromart unbekannt"
+      }
+     ],
+     "source": {
+      "title": "Wien Energie – Tanke-Tarife (offizielle Seite)",
+      "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+      "checked": "2026-12-14",
+      "quality": "reference",
+      "how": "kWh-Preise und Grundgebühren laut Prüfreferenz des Projektinhabers (Preisliste ab 01.10.2026); auf der offiziellen Seite lädt der Tarifrechner die Preise per Skript – im statischen Text nicht prüfbar, daher unverbindlich. Belegt sind: Standzeitzuschläge, einmalige Kartengebühr 9,90 €, Befristung bis 30.09.2027."
+     },
+     "verify": [
+      {
+       "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+       "rows": [
+        {
+         "row": "Für die oben angeführten Tarife",
+         "text": [
+          "City/Spot",
+          "ab 5 Stunden",
+          "0,05 EUR/Minute",
+          "Höchstbetrag von 25 EUR"
+         ],
+         "rules": []
+        },
+        {
+         "row": "Die Grundgebühr gilt pro Monat",
+         "text": [
+          "einmalige Gebühr von 9,90 EUR",
+          "bis zum 30.09.2027"
+         ],
+         "rules": []
+        }
+       ]
+      }
+     ],
+     "unknownStation": "Partner-Ladenetz (Roaming): Preis je Ladepunkt nicht veröffentlicht"
+    },
+    {
+     "id": "smart",
+     "name": "Tanke kWh SMART (5,90 €/Monat)",
+     "type": "sub",
+     "monthly": 5.9,
+     "oneTime": 9.9,
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.4,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 300,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag City/Spot ab 5 h (entfällt nachts 22–8 Uhr an City/Spot), Parking erst ab 12 h; höchstens 25 € je Ladevorgang – Stationstyp nicht gemeldet, frühester Beginn angesetzt"
+       },
+       "label": "Tanke kWh SMART – AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.4,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 180,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag ab 3 h; höchstens 25 € je Ladevorgang"
+       },
+       "label": "Tanke kWh SMART – DC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.4,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 180,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag ab 3 h (Stromart unbekannt: DC-Regel angesetzt); höchstens 25 € je Ladevorgang"
+       },
+       "label": "Tanke kWh SMART – Stromart unbekannt"
+      }
+     ],
+     "source": {
+      "title": "Wien Energie – Tanke-Tarife (offizielle Seite)",
+      "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+      "checked": "2026-12-14",
+      "quality": "reference",
+      "how": "kWh-Preise und Grundgebühren laut Prüfreferenz des Projektinhabers (Preisliste ab 01.10.2026); auf der offiziellen Seite lädt der Tarifrechner die Preise per Skript – im statischen Text nicht prüfbar, daher unverbindlich. Belegt sind: Standzeitzuschläge, einmalige Kartengebühr 9,90 €, Befristung bis 30.09.2027."
+     },
+     "verify": [
+      {
+       "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+       "rows": [
+        {
+         "row": "Für die oben angeführten Tarife",
+         "text": [
+          "City/Spot",
+          "ab 5 Stunden",
+          "0,05 EUR/Minute",
+          "Höchstbetrag von 25 EUR"
+         ],
+         "rules": []
+        },
+        {
+         "row": "Die Grundgebühr gilt pro Monat",
+         "text": [
+          "einmalige Gebühr von 9,90 EUR",
+          "bis zum 30.09.2027"
+         ],
+         "rules": []
+        }
+       ]
+      }
+     ],
+     "unknownStation": "Partner-Ladenetz (Roaming): Preis je Ladepunkt nicht veröffentlicht"
+    },
+    {
+     "id": "pro",
+     "name": "Tanke kWh PRO (29,90 €/Monat)",
+     "type": "sub",
+     "monthly": 29.9,
+     "oneTime": 9.9,
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.36,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 300,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag City/Spot ab 5 h (entfällt nachts 22–8 Uhr an City/Spot), Parking erst ab 12 h; höchstens 25 € je Ladevorgang – Stationstyp nicht gemeldet, frühester Beginn angesetzt"
+       },
+       "label": "Tanke kWh PRO – AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.36,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 180,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag ab 3 h; höchstens 25 € je Ladevorgang"
+       },
+       "label": "Tanke kWh PRO – DC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.36,
+       "to": "2027-09-30",
+       "minute": {
+        "from": 180,
+        "v": 0.05,
+        "cap": 25,
+        "note": "Standzeitzuschlag ab 3 h (Stromart unbekannt: DC-Regel angesetzt); höchstens 25 € je Ladevorgang"
+       },
+       "label": "Tanke kWh PRO – Stromart unbekannt"
+      }
+     ],
+     "source": {
+      "title": "Wien Energie – Tanke-Tarife (offizielle Seite)",
+      "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+      "checked": "2026-12-14",
+      "quality": "reference",
+      "how": "kWh-Preise und Grundgebühren laut Prüfreferenz des Projektinhabers (Preisliste ab 01.10.2026); auf der offiziellen Seite lädt der Tarifrechner die Preise per Skript – im statischen Text nicht prüfbar, daher unverbindlich. Belegt sind: Standzeitzuschläge, einmalige Kartengebühr 9,90 €, Befristung bis 30.09.2027."
+     },
+     "verify": [
+      {
+       "url": "https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/",
+       "rows": [
+        {
+         "row": "Für die oben angeführten Tarife",
+         "text": [
+          "City/Spot",
+          "ab 5 Stunden",
+          "0,05 EUR/Minute",
+          "Höchstbetrag von 25 EUR"
+         ],
+         "rules": []
+        },
+        {
+         "row": "Die Grundgebühr gilt pro Monat",
+         "text": [
+          "einmalige Gebühr von 9,90 EUR",
+          "bis zum 30.09.2027"
+         ],
+         "rules": []
+        }
+       ]
+      }
+     ],
+     "unknownStation": "Partner-Ladenetz (Roaming): Preis je Ladepunkt nicht veröffentlicht"
+    }
+   ]
   }
- ]
+ ],
+ "operators": {
+  "_info": "2.11: zentrale Betreiberzuordnung. Ein Betreiber gilt nur als erkannt, wenn das Land passt (cc) UND entweder die OCM-Betreiber-ID oder ein Namensmuster passt und kein Ausschlussmuster greift. case=true: Groß-/Kleinschreibung beachten.",
+  "tanke-de": {
+   "name": "TankE GmbH (Deutschland)",
+   "cc": [
+    "DE"
+   ],
+   "match": [
+    "^TankE\\b"
+   ],
+   "case": true,
+   "not": [
+    "Wien Energie"
+   ]
+  },
+  "wienenergie": {
+   "name": "Wien Energie (TANKE)",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^(TANKE )?Wien Energie\\b",
+    "^Wien Energie GmbH\\b",
+    "^TANKE\\b"
+   ],
+   "not": [
+    "^TankE GmbH"
+   ],
+   "ocm": [
+    142
+   ]
+  },
+  "enbw": {
+   "name": "EnBW Energie Baden-Württemberg AG (eigenes Ladenetz)",
+   "cc": [
+    "DE"
+   ],
+   "match": [
+    "^EnBW( mobility\\+| Energie Baden-Württemberg AG| \\(D\\))?$",
+    "^EnBW Energie Baden-W"
+   ],
+   "ocm": [
+    86
+   ]
+  },
+  "alperia": {
+   "name": "Alperia",
+   "cc": [
+    "IT"
+   ],
+   "match": [
+    "^Alperia\\b"
+   ],
+   "ocm": [
+    164
+   ]
+  },
+  "neogy": {
+   "name": "Neogy (Alperia/Dolomiti Energia, eigene Marke und eigener Tarif)",
+   "cc": [
+    "IT",
+    "AT"
+   ],
+   "match": [
+    "^Neogy\\b"
+   ]
+  },
+  "smatrics": {
+   "name": "SMATRICS",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^SMATRICS\\b"
+   ],
+   "ocm": [
+    3253
+   ]
+  },
+  "evn-at": {
+   "name": "EVN (Niederösterreich)",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^EVN\\b"
+   ],
+   "not": [
+    "Bulgaria",
+    "Macedonia"
+   ]
+  },
+  "omv": {
+   "name": "OMV eMotion",
+   "cc": [
+    "AT",
+    "HU",
+    "RO",
+    "SK"
+   ],
+   "match": [
+    "^OMV\\b"
+   ]
+  },
+  "ionity": {
+   "name": "IONITY",
+   "cc": [
+    "*"
+   ],
+   "match": [
+    "^IONITY\\b"
+   ],
+   "ocm": [
+    3299
+   ]
+  },
+  "jet-de": {
+   "name": "JET (Deutschland)",
+   "cc": [
+    "DE"
+   ],
+   "match": [
+    "^JET\\b"
+   ],
+   "case": true,
+   "not": [
+    "Jet Charge"
+   ]
+  }
+ }
 }

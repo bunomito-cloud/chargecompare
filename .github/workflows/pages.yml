@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
@@ -43,6 +43,13 @@ jobs:
           python pipeline/build_ch.py --out app/data/ch || {
             echo "::warning::BFE-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
             mkdir -p app/data/ch && curl -sf $LIVE/meta.json -o app/data/ch/meta.json && python3 -c "import json,os,urllib.request as u;m=json.load(open('app/data/ch/meta.json'));[os.makedirs(f'app/data/ch/{d}',exist_ok=True) or open(f'app/data/ch/{d}/{t}.json','wb').write(u.urlopen(f'$LIVE/{d}/{t}.json').read()) for d in ('tiles','dc') for t in m['tiles']]" || true
+          }
+      - name: Südtirol/Trentino-Daten bauen (Open Data Hub, CC0 – Standorte, Leistung, Belegung)
+        run: |
+          LIVE=https://bunomito-cloud.github.io/chargecompare/data/odh
+          python pipeline/build_odh.py --out app/data/odh || {
+            echo "::warning::Open-Data-Hub-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
+            mkdir -p app/data/odh && curl -sf $LIVE/meta.json -o app/data/odh/meta.json && python3 -c "import json,os,urllib.request as u;m=json.load(open('app/data/odh/meta.json'));[os.makedirs(f'app/data/odh/{d}',exist_ok=True) or open(f'app/data/odh/{d}/{t}.json','wb').write(u.urlopen(f'$LIVE/{d}/{t}.json').read()) for d in ('tiles','dc') for t in m['tiles']]" || true
           }
       - name: Frankreich-Daten – letzten Stand aus dem Cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

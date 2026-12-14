@@ -8,7 +8,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.10.2';
+export const VERSION = '2.11.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -176,7 +176,7 @@ function candidate(st, c, detourKm, extra = {}) {
       cost = costOf(b, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond });
     }
   }
-  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
+  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -561,10 +561,10 @@ function cfDetails(c, res, { max = 40, compact = false } = {}) {
 function statusSummary(res) {
   const n = k => res.cands.filter(c => avKind(c) === k).length, live = res.cands.filter(c => c.avail?.live).length, down = n('down');
   // 2.10: Quelle der Belegung je Station benennen (NDW für NL, BFE ich-tanke-strom für CH) statt pauschal „NDW“
-  const SRCN = { ndw: 'NDW (Niederlande)', ch: 'BFE ich-tanke-strom (Schweiz)' };
+  const SRCN = { ndw: 'NDW (Niederlande)', ch: 'BFE ich-tanke-strom (Schweiz)', odh: 'Open Data Hub (Südtirol/Trentino)' };
   const liveSrc = [...new Set(res.cands.filter(c => c.avail?.live).map(c => SRCN[c.st.status?.src] || c.st.status?.src).filter(Boolean))];
-  const out = res.sources.filter(s => !s.ok && /NDW|ich-tanke|BFE/i.test(s.name)).map(s => s.name);
-  return ` <br><span class="small">Betriebsstatus: ${live ? `${live} Station${live === 1 ? '' : 'en'} mit aktueller Belegung (Momentaufnahme ${liveSrc.join(' und ')}: ${n('free')} frei, ${n('part')} teilweise, ${n('full')} voll belegt)` : 'für keine Station aktuelle Belegungsdaten'}${down ? ` · ${down} laut Quelle außer Betrieb – nicht empfohlen` : ''} · ${n('unk')} Status unbekannt${out.length ? ` (Statusquelle ${out.join(', ')} nicht erreichbar – bedeutet nicht „defekt“)` : ''}. Frei zugängliche Live-Belegung liefern derzeit nur die Register der Niederlande (NDW) und der Schweiz (BFE); für DE, AT, IT, FR und Tesla ist keine offene Belegung verfügbar.</span>`;
+  const out = res.sources.filter(s => !s.ok && /NDW|ich-tanke|BFE|Open Data Hub/i.test(s.name)).map(s => s.name);
+  return ` <br><span class="small">Betriebsstatus: ${live ? `${live} Station${live === 1 ? '' : 'en'} mit aktueller Belegung (Momentaufnahme ${liveSrc.join(' und ')}: ${n('free')} frei, ${n('part')} teilweise, ${n('full')} voll belegt)` : 'für keine Station aktuelle Belegungsdaten'}${down ? ` · ${down} laut Quelle außer Betrieb – nicht empfohlen` : ''} · ${n('unk')} Status unbekannt${out.length ? ` (Statusquelle ${out.join(', ')} nicht erreichbar – bedeutet nicht „defekt“)` : ''}. Frei zugängliche Live-Belegung liefern derzeit die Register der Niederlande (NDW) und der Schweiz (BFE) sowie der Open Data Hub für Teile Südtirols/Trentinos; für DE, AT, das übrige Italien, FR und Tesla ist keine offene Belegung verfügbar.</span>`;
 }
 
 function navLinks(c, res) {
@@ -713,6 +713,20 @@ function sourceGapText(res) {
 }
 
 // 2.10: Preisqualität als kurze Marke (bestätigt / unverbindlich / Obergrenze / veraltet / unbekannt)
+// 2.11: Ursache eines fehlenden Preises (je Station eine Hauptursache, ehrlich unterschieden)
+function priceGapText(c) {
+  const st = c.st, g = st.groups || [], priced = c.offers.filter(o => o.energy != null);
+  if (priced.some(o => o.status === STATUS.OLD)) return 'Die vorhandene Preisangabe ist veraltet (Quelle nicht mehr aktuell bestätigt).';
+  if (priced.some(o => o.payOk === false)) return 'Preis vorhanden, aber kein Zahlungsweg aus deinem Zahlungsprofil belegt.';
+  if (!st.op || /^(\(|unknown|unbekannt|business owner)/i.test(st.op)) return 'Betreiber nicht gemeldet – ohne Betreiber ist keine Preisliste zuordenbar.';
+  if (!st.cc) return 'Land nicht eindeutig (grenznah bzw. ohne Länderangabe) – länderspezifische Preislisten werden nicht übertragen.';
+  if (g.length && g.every(x => x.cur === 'unk')) return 'Stromart nicht gemeldet – leistungs-/stromartabhängige Preise nicht sicher zuordenbar.';
+  if (g.length && g.every(x => x.kw == null)) return 'Ladeleistung nicht gemeldet – die Preisliste unterscheidet Leistungsklassen, eine Obergrenze ist nicht belegt.';
+  const info = c.offers.find(o => o.kind === 'info');
+  if (info) return info.why || 'Dein Tarif gilt hier nicht belegt (Partner-/Roamingnetz).';
+  if (st.src === 'osm' || st.src === 'ocm') return `Für diesen Betreiber (${st.op}${st.cc ? ', ' + st.cc : ''}) liegt keine zuordenbare offizielle Preisliste vor; Community-Daten (${st.src.toUpperCase()}) enthalten keinen Preis.`;
+  return `Der Betreiber meldet im amtlichen Register keinen Tarif für diesen Ladepunkt.`;
+}
 const clockDiffers = (d, tz) => /Ortszeit/.test(timeAt(d, tz));
 const pcBadge = k => k && k !== 'ok' ? ` <span class="pc ${k}">${PCLASS[k]}</span>` : '';
 function stLine(c, res) {
@@ -778,7 +792,7 @@ function popupHtml(c, res, o, price, old) {
   const a = c.avail || {};
   const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
   return `<div class="pop"><b>${esc(stTitle(c.st))}</b><br>${esc(c.st.addr)}
-  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + esc(o.status) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}
+  <br><b>Preis:</b> ${o ? eur(price) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + esc(o.status) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}${!o ? `<br><span class="small"><b>Warum kein Preis?</b> ${esc(priceGapText(c))}</span>` : ''}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
   ${c.st.supplement ? `<br><span class="small gap">⚠ ${esc(gapText(c.st))}</span>` : ''}
   <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}

@@ -1,11 +1,11 @@
 {
  "tag": "lokal",
- "at": "2026-12-14T06:26:05.855Z",
+ "at": "2026-12-14T13:18:04.364Z",
  "R": [
-  "OK Version 2.10.x",
+  "OK Version ab 2.10",
   "OK Udine Tesla: Wechsel auf 0,49 einheitlich 09:00 Ortszeit (Gerät UTC)",
   "OK Udine Tesla: Status HINWEIS sichtbar gekennzeichnet",
-  "OK Statuszeile mit Preisqualität: „18 Stationen · 0 bestätigte Preise · 1 unverbindlich (≈) · 1 Obergrenze (≤) · 1 veraltet · 15 ohne Preis · 2 Empfehlungen · berechnet 06:25“",
+  "OK Statuszeile mit Preisqualität: „18 Stationen · 0 bestätigte Preise · 1 unverbindlich (≈) · 1 Obergrenze (≤) · 1 veraltet · 15 ohne Preis · 2 Empfehlungen · berechnet 13:17“",
   "OK Empfehlungen ohne bestätigten Preis erhalten Hinweis ({\"sure\":false,\"note\":true,\"n\":2})",
   "OK Kartenmarker mit Kennzeichnung (Beispiele): [\"1 · ≈ 0,30T?\",\"2 · ≤ 0,91?\"]",
   "OK Bozen: Neogy-Direktzahlung Südtirol (lokal ohne OSM-Ergänzungsdaten – Prüfung live)",

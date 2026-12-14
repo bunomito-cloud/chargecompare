@@ -35,8 +35,29 @@ const ruleFits = (r, groups) => groups.some(g => (r.cur === 'any' || !r.cur || g
 const reCache = new Map();
 const rx = s => { if (!reCache.has(s)) { try { reCache.set(s, new RegExp(s, 'i')); } catch { reCache.set(s, /^\b$/); } } return reCache.get(s); };
 // Betreiber passt: rule.op (ein Muster), rule.ops (Liste) oder rule.net (Netzliste des Anbieters, z. B. Verbundpartner)
+// 2.11: zentrale Betreiberzuordnung (catalog.operators): Land + (OCM-Betreiber-ID oder Namensmuster) – Ausschlüsse beachtet
+let REG = null;
+export function operatorIds(st, reg = REG) {
+  if (!reg) return [];
+  const key = `${st.op}|${st.cc}|${st.ocmOp ?? ''}`;
+  if (st._opKey === key) return st._opIds;
+  const out = [];
+  for (const [id, o] of Object.entries(reg)) {
+    if (id.startsWith('_')) continue;
+    if (!(o.cc || []).includes('*') && !(st.cc && (o.cc || []).includes(st.cc))) continue;
+    const name = `${st.op || ''}`;
+    if ((o.not || []).some(n => new RegExp(n, 'i').test(`${name} ${st.name || ''}`))) continue;
+    const byId = st.ocmOp != null && (o.ocm || []).includes(st.ocmOp);
+    const byName = (o.match || []).some(m => { try { return new RegExp(m, o.case ? '' : 'i').test(name); } catch { return false; } });
+    if (byId || byName) out.push(id);
+  }
+  st._opKey = key; st._opIds = out;
+  return out;
+}
+// Betreiber passt: rule.opIds (zentrale Liste), rule.op (ein Muster), rule.ops (Liste) oder rule.net (Netzliste des Anbieters)
 function opFits(r, st, provider) {
   const op = st.op || '';
+  if (r.opIds && r.opIds.some(id => operatorIds(st).includes(id))) return true;
   if (r.op && rx(r.op).test(op)) return true;
   if (r.ops && r.ops.some(o => rx(o).test(op))) return true;
   if (r.net && (provider.networks?.[r.net] || []).some(o => rx(o).test(op))) return true;
@@ -56,17 +77,24 @@ const validAt = (r, now) => (!r.from || now >= new Date(r.from)) && (!r.to || no
 // Gültigkeit der Tarifangabe nach Datenqualität (2.9): automatisch auf der offiziellen Seite bestätigt ≤ 10 Tage -> BESTÄTIGT;
 // Seite weicht ab -> VERALTET (nicht im Vergleich); offizielle Seite bei der Pflege gelesen ≤ 90 Tage -> HINWEIS;
 // Sekundärquellen (Presse/Vergleich) ≤ 45 Tage -> HINWEIS; danach VERALTET.
-const MAX_AGE = { official: 90, secondary: 45 };
+const MAX_AGE = { official: 90, secondary: 45, reference: 45 };
+const QTXT = { official: 'Offizielle Tarifangabe', secondary: 'Veröffentlichter Tarif laut Sekundärquelle', reference: 'Prüfreferenz (Preis in der offiziellen Quelle nicht maschinell prüfbar)' };
 export function planStatus(provider, plan, catalog, now = new Date(), ruleIdx = null) {
   const key = `${provider.id}/${plan.id}`;
   let v = catalog.status?.[key];
-  if (v?.ok && Array.isArray(v.rules) && ruleIdx != null && !v.rules.includes(ruleIdx)) v = null; // Bestätigung betrifft andere Preise dieses Tarifs
   const age = d => (now - new Date(d)) / 864e5;
+  // 2.11: Bestätigung je Regel (sachlicher Geltungsbereich): failedRules -> VERALTET, rules -> BESTÄTIGT, sonst Katalogstand
+  if (v && Array.isArray(v.failedRules) && ruleIdx != null) {
+    if (v.failedRules.includes(ruleIdx)) return { status: STATUS.OLD, why: `Offizielle Quelle bestätigt diese Preisangabe nicht mehr (Prüfung ${new Date(v.at).toLocaleDateString('de-DE')}) – Tarif vermutlich geändert, nicht im Vergleich` };
+    if (!v.rules?.includes(ruleIdx)) v = null;
+    else if (age(v.at) <= 10) return { status: STATUS.OK, why: `Preis, Geltungsbereich (Zeile/Leistungsklasse/Betreiber) und Tarif auf der offiziellen Quelle automatisch bestätigt am ${new Date(v.at).toLocaleDateString('de-DE')}` };
+  }
+  if (v?.ok && Array.isArray(v.rules) && ruleIdx != null && !v.rules.includes(ruleIdx)) v = null; // Bestätigung betrifft andere Preise dieses Tarifs
   if (v?.ok === false) return { status: STATUS.OLD, why: `Offizielle Tarifseite bestätigt die hinterlegte Angabe nicht mehr (Prüfung ${new Date(v.at).toLocaleDateString('de-DE')}${v.missing?.length ? ': ' + v.missing.join(', ') : ''}) – Tarif vermutlich geändert, nicht im Vergleich` };
   if (v?.ok && age(v.at) <= 10) return { status: STATUS.OK, why: `Tarifname, Geltungsbereich und Preis auf der offiziellen Tarifseite automatisch bestätigt am ${new Date(v.at).toLocaleDateString('de-DE')}` };
   const src = plan.source || {}, chk = src.checked, q = src.quality || 'secondary', max = MAX_AGE[q] || 45;
-  if (chk && age(chk) > max) return { status: STATUS.OLD, why: `Tarifangabe vom ${new Date(chk).toLocaleDateString('de-DE')} (${q === 'official' ? 'offizielle Seite' : 'Sekundärquelle'}) – älter als ${max} Tage und nicht automatisch bestätigt` };
-  return { status: STATUS.HINT, why: `${q === 'official' ? 'Offizielle Tarifangabe' : 'Veröffentlichter Tarif laut Sekundärquelle'}, geprüft ${chk ? new Date(chk).toLocaleDateString('de-DE') : '–'} (${src.how || 'Quelle'})` };
+  if (chk && age(chk) > max) return { status: STATUS.OLD, why: `Tarifangabe vom ${new Date(chk).toLocaleDateString('de-DE')} (${q === 'official' ? 'offizielle Seite' : q === 'reference' ? 'Prüfreferenz' : 'Sekundärquelle'}) – älter als ${max} Tage und nicht automatisch bestätigt` };
+  return { status: STATUS.HINT, why: `${QTXT[q] || QTXT.secondary}, geprüft ${chk ? new Date(chk).toLocaleDateString('de-DE') : '–'} (${src.how || 'Quelle'})` };
 }
 
 function fxConv(v, cur, rates) { if (v == null) return null; if (!cur || cur === 'EUR') return v; const r = rates?.[cur]; return r ? v / r : null; }
@@ -97,17 +125,17 @@ function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = []
   const adhocPay = !mine && plan.methods;
   return {
     provider: provider.name, providerId: provider.id, plan: plan.name, planType: planTypeText(plan), monthly: plan.monthly || 0, mine, currency: cur, energyOrig: cur !== 'EUR' ? ruleEnergyAt(r, date, tz) : undefined,
-    session: 0, minute: r.minute ? { v: fxConv(r.minute.v, cur, rates), from: r.minute.from || 0 } : null, source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
+    session: 0, minute: r.minute ? { v: fxConv(r.minute.v, cur, rates), from: r.minute.from || 0, ...(r.minute.cap != null ? { cap: fxConv(r.minute.cap, cur, rates) } : {}) } : null, source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
     vatIncl: true, kind: mine ? 'contract' : 'adhoc', own: true, label: r.label, energy: e, energyHi: r.upTo ? e : null, upTo: !!r.upTo,
     status: q.status === STATUS.OK && r.upTo ? STATUS.HINT : q.status,
-    why: q.why + (r.upTo ? ` · Obergrenze: ${r.upToWhy || 'laut Anbieter standortabhängig, tatsächlicher Preis ≤ Angabe'}` : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (r.note ? ' · ' + r.note : '') + (r.minute?.note ? ' · ' + r.minute.note : '') + (r.motorway != null ? ` · Lage ${r.motorway === true ? 'an der Autobahn' : r.motorway === false ? 'außerhalb der Autobahn' : 'nicht ableitbar'} (aus Name/Adresse)` : '') + fxNote,
+    why: q.why + (r.upTo ? ` · Obergrenze: ${r.upToWhy || 'laut Anbieter standortabhängig, tatsächlicher Preis ≤ Angabe'}` : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (plan.oneTime ? ` · einmalige Kartengebühr ${plan.oneTime.toFixed(2).replace('.', ',')} € bei Abschluss` : '') + (r.note ? ' · ' + r.note : '') + (r.minute?.note ? ' · ' + r.minute.note : '') + (r.motorway != null ? ` · Lage ${r.motorway === true ? 'an der Autobahn' : r.motorway === false ? 'außerhalb der Autobahn' : 'nicht ableitbar'} (aus Name/Adresse)` : '') + fxNote,
     idle: r.idle ? { v: fxConv(r.idle.v, cur, rates), from: r.idle.from, cap: r.idle.cap != null ? fxConv(r.idle.cap, cur, rates) : null, note: r.idle.note || null } : null,
     methods: mine ? ['contract'] : (plan.methods || null), payText: mine ? `${provider.name}: deine Ladekarte/App (${plan.name})` : (plan.payText || 'Ad-hoc laut Anbieter (Zahlungsform je Ladepunkt nicht belegt)'),
     requires: mine ? `${provider.name} – ${plan.name} (${planTypeText(plan)}; laut deinem Profil vorhanden)` : null, preauth: plan.preauth ?? null, payUrl: plan.payUrl || null,
     payBasis: null, official: plan.source?.quality === 'official', tz, tod: !!r.times, window: null, priceAt: t => fxConv(ruleEnergyAt(r, t, tz), cur, rates), grp: grpOf(groups.filter(g => ruleFits(r, [g]))) || (r.upToWhy?.startsWith('Ladeleistung unbekannt') ? grpOf(groups.filter(g => g.kw == null)) : null), payStatus: adhocPay ? STATUS.OK : undefined,
   };
 }
-const fits = (r, st, provider, groups, date) => r.energy != null && opFits(r, st, provider) && ccFits(r, st) && mwFits(r, st, provider) && validAt(r, date) && ruleFits(r, groups);
+const fits = (r, st, provider, groups, date) => r.energy != null && opFits(r, st, provider) && ccFits(r.cc ? r : { ...r, cc: provider.cc }, st) && mwFits(r, st, provider) && validAt(r, date) && ruleFits(r, groups);
 const eff = o => o.energyHi ?? o.energy;
 // 2.10: unbekannte Leistung – nur wenn die Regeln des Tarifs für diese Station ALLE Leistungsklassen lückenlos abdecken,
 // ist der höchste Preis eine belegte Obergrenze. Fehlt eine Klasse (z. B. ELEN außerhalb der Autobahn über 50 kW), kein Preis.
@@ -115,7 +143,7 @@ function unknownPowerCap(plan, st, provider, groups, date, scopeOwn) {
   const ug = groups.filter(g => g.kw == null); if (!ug.length) return null;
   const curs = [...new Set(ug.map(g => g.cur))];
   const base = (plan.rules || []).filter(r => r.energy != null && (!scopeOwn || r.scope === 'own') && (scopeOwn || r.scope !== 'partner') && opFits(r, st, provider) && ccFits(r, st) && mwFits(r, st, provider) && validAt(r, date));
-  let best = null;
+  let best = null, lo = Infinity;
   for (const cur of curs) {
     const rs = base.filter(r => cur === 'unk' ? true : (r.cur === 'any' || !r.cur || r.cur === cur));
     const cs = cur === 'unk' ? ['ac', 'dc'] : [cur];
@@ -124,16 +152,19 @@ function unknownPowerCap(plan, st, provider, groups, date, scopeOwn) {
       let reach = 0, ok = iv.length && iv[0][0] === 0;
       for (const [lo, hi] of iv) { if (lo > reach + 1) { ok = false; break; } reach = Math.max(reach, hi); } // Klassengrenzen wie „bis 50“ / „ab 51“ gelten als lückenlos
       if (!ok || reach < (c === 'ac' ? 43 : Infinity)) return null; // Lücke -> keine Obergrenze (AC in Europa höchstens 43 kW)
-      for (const [, , r] of iv) if (!best || r.energy > best.energy) best = r;
+      for (const [, , r] of iv) { if (!best || r.energy > best.energy) best = r; lo = Math.min(lo, r.energy); }
     }
   }
-  return best && { ...best, upTo: true, upToWhy: 'Ladeleistung unbekannt – höchster Preis aller Leistungsklassen dieses Tarifs als Obergrenze' };
+  if (!best) return null;
+  // gleicher Preis in allen Leistungsklassen -> Preis eindeutig, keine Obergrenze
+  return lo === best.energy ? { ...best, note: [best.note, 'Ladeleistung nicht gemeldet – Preis in allen Leistungsklassen gleich'].filter(Boolean).join(' · ') } : { ...best, upTo: true, upToWhy: 'Ladeleistung unbekannt – höchster Preis aller Leistungsklassen dieses Tarifs als Obergrenze' };
 }
 
 // Angebote für eine Station: persönliche Tarife (mine) + öffentlich veröffentlichte Ad-hoc-Angebote (für alle)
 export function contractOffers(st, groups, catalog, mine, now = new Date(), rates = {}, date = now) {
   const out = [];
   if (!catalog) return out;
+  REG = catalog.operators || null;
   // öffentliche Angebote (ohne Registrierung): gelten für alle Nutzer, nur bei belegtem Betreiber/Land/Leistung
   for (const provider of catalog.providers) for (const plan of provider.plans) {
     if (plan.type !== 'adhoc') continue;
@@ -142,7 +173,7 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
     if (!fit.length) continue;
     const o = fit.map(r => offerFromRule(r, provider, plan, catalog, now, rates, false, groups, date, st)).filter(Boolean).sort((a, b) => eff(a) - eff(b))[0];
     // Zahlungswege: vom Anbieter veröffentlicht (plan.methods) oder gesetzliche Ad-hoc-Pflicht (AFIR, EU)
-    if (o) { o.payBasis = plan.methods || plan.afir === false ? null : (st.cc && st.cc !== 'CH' ? 'afir' : null); out.push(o); }
+    if (o) { o.payBasis = plan.methods || plan.afir === false || plan.payUnverified ? null : (st.cc && st.cc !== 'CH' ? 'afir' : null); if (plan.payUnverified) { o.methods = null; o.payStatus = STATUS.UNK; } out.push(o); }
   }
   for (const { provider, plan } of activePlans(catalog, mine)) {
     if (plan.type === 'adhoc') continue;
@@ -153,7 +184,7 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
       if (best) { out.push(best); continue; }
     }
     // nicht zuordenbar: Partner/Roaming – nur Hinweis, nie Ranking
-    const part = (plan.rules || []).find(r => r.scope === 'partner');
+    const part = (plan.rules || []).find(r => r.scope === 'partner' && validAt(r, date));
     if (part || plan.unknownStation || plan.unknown) {
       const f = v => v.toFixed(2).replace('.', ',');
       const range = part?.energyLo != null ? ` (${f(part.energyLo)}–${f(part.energyHi)} €/kWh je Ladepunkt)` : part?.energy != null ? ` (Partner-/Roamingpreis ${f(part.energy)}${part.energyDc != null ? ' AC / ' + f(part.energyDc) + ' DC' : ''} €/kWh, falls die Station zum Partnernetz gehört)` : '';
