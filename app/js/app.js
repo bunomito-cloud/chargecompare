@@ -8,7 +8,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.11.1';
+export const VERSION = '2.11.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
