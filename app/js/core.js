@@ -340,13 +340,18 @@ export function recommend(cands, { mode, routeKm, car }) {
     const backup = pool.filter(c => haversine(c.st, main.st) <= 5).sort((a, b) => a.cost.total - b.cost.total)[0] || pool.sort((a, b) => haversine(a.st, main.st) - haversine(b.st, main.st))[0];
     take('backup', 'Ersatzlader', backup, backup && `Anderer Betreiber, ${haversine(backup.st, main.st).toFixed(1).replace('.', ',')} km von der Hauptempfehlung – falls dort belegt/defekt.`);
   }
-  // 2.10: Preisqualität jeder Empfehlung offenlegen – unverbindliche Preise und Obergrenzen nie als gesicherte Preiszusage
+  annotateRecs(recs);
+  return withFullAlt(recs.slice(0, 6), ranked);
+}
+// 2.10/2.12: Preisqualität jeder Empfehlung offenlegen (auch Ladestopps der Routenplanung) – unverbindliche Preise und Obergrenzen nie als gesicherte Preiszusage
+export function annotateRecs(recs) {
   for (const r of recs) {
+    if (r.pclass) continue;
     const k = priceClass(r.c.offer); r.pclass = k;
     if (k === 'hint') { r.label += ' – Preis unverbindlich'; r.why = `Preis nur als unverbindlicher Hinweis belegt (${r.c.offer.status === STATUS.HINT ? r.c.offer.why || 'Status HINWEIS' : 'Zahlungsweg nicht gesichert'}) – Orientierung, vor dem Laden in App/Terminal prüfen. ` + (r.why || ''); }
     if (k === 'cap') { r.label += ' – Preisobergrenze'; r.why = 'Nur eine Preisobergrenze ist belegt („bis zu“); gerechnet wird mit der Obergrenze, der tatsächliche Preis kann niedriger sein. ' + (r.why || ''); }
   }
-  return withFullAlt(recs.slice(0, 6), ranked);
+  return recs;
 }
 
 // ---------- Ladeplan für lange Strecken (mehrere Stopps) ----------
@@ -365,10 +370,11 @@ export function planStops(cands, car, routeKm, { maxStops = 6, minPct = 10, maxP
     if (reprice && delay > 0) win = win.map(c => reprice(c, delay)).filter(c => c && c.offer && RANKABLE(c.offer.status) && c.payOk !== false);
     if (!win.length) return { stops, infeasible: true, atKm: km, arrivePct: null };
     const safeWin = win.filter(c => c.useOk !== false); if (safeWin.length) win = safeWin; // belegte Zahlungswege bevorzugt
-    const confWin = win.filter(c => priceClass(c.offer) === 'ok'); if (confWin.length) win = confWin; // 2.12: bestätigte Preise bevorzugt (gleiche Regel wie Empfehlungen)
     const late = win.filter(c => c.kmAlong >= km + 0.5 * (reach - km));
+    // 2.12: bestätigte Preise bevorzugt – aber nur innerhalb des sinnvollen Reichweitenfensters (kein Zusatzstopp kurz nach dem letzten)
+    const span = late.length ? late : win, conf = span.filter(c => priceClass(c.offer) === 'ok');
     let best = null;
-    for (const c of (late.length ? late : win)) {
+    for (const c of (conf.length ? conf : span)) {
       const half = (c.detourKm || 0) / 2;
       const arrive = soc - (c.kmAlong - km + half) * cons;
       const want = Math.min(maxKWh, (routeKm - c.kmAlong + half) * cons + reserveKWh + 1);
