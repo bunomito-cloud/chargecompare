@@ -1,7 +1,7 @@
 {
  "tag": "live",
  "base": "https://bunomito-cloud.github.io/chargecompare/",
- "at": "2026-12-13T18:28:47.127Z",
+ "at": "2026-12-14T06:34:55.831Z",
  "R": {
   "S0": [
    "OK Version ab 2.7"
@@ -30,7 +30,7 @@
    "OK SoC 20 % + 40 kWh (≈ 90 %): Warnung Überlastungsgebühr ab 80 %"
   ],
   "S4": [
-   "OK Filter „nur Tesla Supercharger“: 4 Stationen, alle Supercharger; Empfehlungen cheap, later",
+   "OK Filter „nur Tesla Supercharger“: 4 Stationen, alle Supercharger; Empfehlungen cheap, fast",
    "OK Schwarze Empfehlungsmarker: 2 (= Anzahl Empfehlungen)",
    "OK Tesla-Stationen nur mit AC (Destination Charger): 0, davon mit T: 0"
   ],
@@ -39,13 +39,13 @@
    "OK Position nicht gespeichert (letzte Suche enthält keine Koordinaten)",
    "OK Koordinaten auf ≈ 10 m gerundet (49.4485, 11.0628)",
    "OK Standort-Schaltfläche: Karte von 9497 m Abstand auf Standort zentriert (Rest 0 m), Zoom 12 → 12 unverändert, Ausschnitt nachgeladen, Filter DC erhalten",
-   "OK Nach manuellem Verschieben keine automatische Zentrierung (Abstand 8067 m)",
+   "OK Nach manuellem Verschieben keine automatische Zentrierung (Abstand 7923 m)",
    "OK Antippen des blauen Standortpunkts zentriert die Karte (Rest 13 m)",
    "OK Verweigerte Freigabe: „Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. i…“",
    "OK Manuelle Suche nach verweigerter Freigabe unverändert"
   ],
   "S6": [
-   "OK Prognose gespeichert: Fürth-Ronhof Supercharger, 41.79 kWh, ≈ 19.22 €",
+   "OK Prognose gespeichert: Fürth-Ronhof Supercharger, 41.79 kWh, ≈ 12.12 €",
    "OK Soll-Ist: normalisierte Prognose, Abweichung €/%, Effektivpreis, Anzahl/keine Scheinsicherheit",
    "OK Störungsbeobachtung ohne Ladevorgang gespeichert",
    "OK Export: Ladeprotokoll gekennzeichnet, ohne API-Schlüssel"
@@ -55,12 +55,12 @@
    "OK Einzelnen Eintrag gelöscht"
   ],
   "S8": [
-   "OK Darmstadt: 57 Stationen, 4 Empfehlungen (1.: Tesla, Inc. 0.38 €/kWh) · Abdeckung: 132 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 130 nur AC) · 20 ohne aktuellen Preis (grau, „Preis unbek",
+   "OK Darmstadt: 57 Stationen, 3 Empfehlungen (1.: Tesla, Inc. 0.26 €/kWh) · Abdeckung: 132 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 130 nur AC) · 20 ohne aktuellen Preis (grau, „Preis unbek",
    "OK Heidelberg: 95 Stationen, 3 Empfehlungen (1.: Tesla, Inc. 0.38 €/kWh) · Abdeckung: 171 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 169 nur AC) · 40 ohne aktuellen Preis (grau, „Preis unbek",
    "OK Cottbus: 26 Stationen, 4 Empfehlungen (1.: Tesla, Inc. 0.39 €/kWh) · Abdeckung: 39 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 39 nur AC) · 8 ohne aktuellen Preis (grau, „Preis unbekann",
-   "OK Innsbruck: 46 Stationen, 2 Empfehlungen (1.: Tesla (including non-tesla) 0.36 €/kWh) · Abdeckung: 21 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 20 nur AC) · 44 ohne aktuellen Preis (grau, „Preis unbekan",
-   "OK Bozen: 27 Stationen, 1 Empfehlungen (1.: Tesla (including non-tesla) 0.47 €/kWh) · Abdeckung: 11 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 11 nur AC) · 26 ohne aktuellen Preis (grau, „Preis unbekan",
-   "OK Amsterdam: 390 Stationen, 4 Empfehlungen (1.: Tesla 0.47 €/kWh) · Abdeckung: 255 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 251 nur AC) · 347 ohne aktuellen Preis (grau, „Preis unbe"
+   "OK Innsbruck: 46 Stationen, 1 Empfehlungen (1.: Tesla (including non-tesla) 0.29 €/kWh) · Abdeckung: 21 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 20 nur AC) · 44 ohne aktuellen Preis (grau, „Preis unbekan",
+   "OK Bozen: 27 Stationen, 3 Empfehlungen (1.: Tesla (including non-tesla) 0.28 €/kWh) · Abdeckung: 11 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 11 nur AC) · 20 ohne aktuellen Preis (grau, „Preis unbekan",
+   "OK Amsterdam: 390 Stationen, 3 Empfehlungen (1.: Tesla 0.31 €/kWh) · Abdeckung: 255 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 251 nur AC) · 347 ohne aktuellen Preis (grau, „Preis unbe"
   ],
   "S9": [
    "OK keine JS-Fehler ()"

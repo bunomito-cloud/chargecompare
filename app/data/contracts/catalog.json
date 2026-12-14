@@ -2639,6 +2639,428 @@
        "energy": 0.83,
        "label": "Enel On Your Way an Viafast – HPC ab 100 kW",
        "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^A2A\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an A2A – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^ACEA\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an ACEA – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Magis\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.85,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Magis – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Allego\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.85,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Allego – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Atlante\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.88,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Atlante – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Charge ?Point\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an ChargePoint – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Duferco\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Duferco – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Volvo\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.89,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Volvo – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E\\.ON\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an E.ON – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electra\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Electra – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Fortech\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.85,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Fortech – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Electrip\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Electrip – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^E-?MOBITALY\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an EMOBITALY – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Free ?(2|To) ?X\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Free2X – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Go Electric Stations\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.98,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Go Electric Stations – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Hera ?Ricarica\\b",
+        "^Hera\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Hera – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^IONITY\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.85,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Ionity – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^I ?Planet\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Iplanet – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Neogy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 1.0,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Neogy – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^On ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.98,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an On Charge – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Plenitude\\b",
+        "^Be ?Charge\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.84,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Plenitude/Be Charge – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Powy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 1.0,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Powy – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Repower\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Repower – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^R-ev\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.89,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an R-ev – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Route ?220\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.85,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Route220 – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Virta\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 1.38,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Virta – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Uattzy\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Uattzy – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
+      },
+      {
+       "scope": "own",
+       "ops": [
+        "^Viafast\\b"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 99.01,
+       "maxKw": 100,
+       "energy": 0.83,
+       "upTo": true,
+       "upToWhy": "genau 100 kW liegt zwischen „DC fino a 99 kW“ und „HPC oltre 100 kW“ – höherer der beiden Preise",
+       "label": "Enel On Your Way an Viafast – 100 kW (Zuordnung DC/HPC nicht eindeutig)",
+       "note": "Preis laut Betreibertabelle der Enel-Preisliste (keine Nachtpreise für Fremdbetreiber veröffentlicht); Strafgebühr bei nicht freigegebenem Ladepunkt laut Enel-Preisliste S. 6 (AC 0,10 / DC 0,20 / HPC 0,30, Einheit wie veröffentlicht „€/kWh“; AC an Enel 8–23 Uhr, sonst 7–23 Uhr; DC/HPC ganztägig) – nicht in den Gesamtkosten"
       }
      ],
      "source": {

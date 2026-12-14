@@ -104,11 +104,31 @@ function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = []
     idle: r.idle ? { v: fxConv(r.idle.v, cur, rates), from: r.idle.from, cap: r.idle.cap != null ? fxConv(r.idle.cap, cur, rates) : null, note: r.idle.note || null } : null,
     methods: mine ? ['contract'] : (plan.methods || null), payText: mine ? `${provider.name}: deine Ladekarte/App (${plan.name})` : (plan.payText || 'Ad-hoc laut Anbieter (Zahlungsform je Ladepunkt nicht belegt)'),
     requires: mine ? `${provider.name} – ${plan.name} (${planTypeText(plan)}; laut deinem Profil vorhanden)` : null, preauth: plan.preauth ?? null, payUrl: plan.payUrl || null,
-    payBasis: null, official: plan.source?.quality === 'official', tz, tod: !!r.times, window: null, priceAt: t => fxConv(ruleEnergyAt(r, t, tz), cur, rates), grp: grpOf(groups.filter(g => ruleFits(r, [g]))), payStatus: adhocPay ? STATUS.OK : undefined,
+    payBasis: null, official: plan.source?.quality === 'official', tz, tod: !!r.times, window: null, priceAt: t => fxConv(ruleEnergyAt(r, t, tz), cur, rates), grp: grpOf(groups.filter(g => ruleFits(r, [g]))) || (r.upToWhy?.startsWith('Ladeleistung unbekannt') ? grpOf(groups.filter(g => g.kw == null)) : null), payStatus: adhocPay ? STATUS.OK : undefined,
   };
 }
 const fits = (r, st, provider, groups, date) => r.energy != null && opFits(r, st, provider) && ccFits(r, st) && mwFits(r, st, provider) && validAt(r, date) && ruleFits(r, groups);
 const eff = o => o.energyHi ?? o.energy;
+// 2.10: unbekannte Leistung – nur wenn die Regeln des Tarifs für diese Station ALLE Leistungsklassen lückenlos abdecken,
+// ist der höchste Preis eine belegte Obergrenze. Fehlt eine Klasse (z. B. ELEN außerhalb der Autobahn über 50 kW), kein Preis.
+function unknownPowerCap(plan, st, provider, groups, date, scopeOwn) {
+  const ug = groups.filter(g => g.kw == null); if (!ug.length) return null;
+  const curs = [...new Set(ug.map(g => g.cur))];
+  const base = (plan.rules || []).filter(r => r.energy != null && (!scopeOwn || r.scope === 'own') && (scopeOwn || r.scope !== 'partner') && opFits(r, st, provider) && ccFits(r, st) && mwFits(r, st, provider) && validAt(r, date));
+  let best = null;
+  for (const cur of curs) {
+    const rs = base.filter(r => cur === 'unk' ? true : (r.cur === 'any' || !r.cur || r.cur === cur));
+    const cs = cur === 'unk' ? ['ac', 'dc'] : [cur];
+    for (const c of cs) {
+      const iv = rs.filter(r => r.cur === 'any' || !r.cur || r.cur === c).map(r => [r.minKw ?? 0, r.maxKw ?? Infinity, r]).sort((a, b) => a[0] - b[0]);
+      let reach = 0, ok = iv.length && iv[0][0] === 0;
+      for (const [lo, hi] of iv) { if (lo > reach + 1) { ok = false; break; } reach = Math.max(reach, hi); } // Klassengrenzen wie „bis 50“ / „ab 51“ gelten als lückenlos
+      if (!ok || reach < (c === 'ac' ? 43 : Infinity)) return null; // Lücke -> keine Obergrenze (AC in Europa höchstens 43 kW)
+      for (const [, , r] of iv) if (!best || r.energy > best.energy) best = r;
+    }
+  }
+  return best && { ...best, upTo: true, upToWhy: 'Ladeleistung unbekannt – höchster Preis aller Leistungsklassen dieses Tarifs als Obergrenze' };
+}
 
 // Angebote für eine Station: persönliche Tarife (mine) + öffentlich veröffentlichte Ad-hoc-Angebote (für alle)
 export function contractOffers(st, groups, catalog, mine, now = new Date(), rates = {}, date = now) {
@@ -118,6 +138,7 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
   for (const provider of catalog.providers) for (const plan of provider.plans) {
     if (plan.type !== 'adhoc') continue;
     const fit = (plan.rules || []).filter(r => fits(r, st, provider, groups, date));
+    if (!fit.length) { const cap = unknownPowerCap(plan, st, provider, groups, date, false); if (cap) fit.push(cap); }
     if (!fit.length) continue;
     const o = fit.map(r => offerFromRule(r, provider, plan, catalog, now, rates, false, groups, date, st)).filter(Boolean).sort((a, b) => eff(a) - eff(b))[0];
     // Zahlungswege: vom Anbieter veröffentlicht (plan.methods) oder gesetzliche Ad-hoc-Pflicht (AFIR, EU)
@@ -126,6 +147,7 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
   for (const { provider, plan } of activePlans(catalog, mine)) {
     if (plan.type === 'adhoc') continue;
     const own = (plan.rules || []).filter(r => r.scope === 'own' && fits(r, st, provider, groups, date));
+    if (!own.length) { const cap = unknownPowerCap(plan, st, provider, groups, date, true); if (cap) own.push(cap); }
     if (own.length) {
       const best = own.map(r => offerFromRule(r, provider, plan, catalog, now, rates, true, groups, date, st)).filter(Boolean).sort((a, b) => eff(a) - eff(b))[0];
       if (best) { out.push(best); continue; }

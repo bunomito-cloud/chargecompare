@@ -38,7 +38,8 @@ test('Leistungsgrenzen 22 / 50 / 99 / 100 kW und unbekannte Leistung', () => {
   assert.equal(of(run(stn('ELEN', [['ac', 22]], 'HR')), 'elen').energy, 0.37);
   assert.equal(of(run(stn('ELEN', [['dc', 50]], 'HR'), {}, DC), 'elen').energy, 0.48);
   assert.equal(of(run(stn('ELEN', [['dc', 150]], 'HR'), {}, DC), 'elen'), undefined, 'außerhalb der Autobahn über 50 kW: keine Preisklasse veröffentlicht -> kein Preis');
-  assert.equal(of(run(stn('ELEN', [['ac', null]], 'HR')), 'elen'), undefined, 'unbekannte Leistung -> keine Leistungsklasse geraten');
+  const ua = of(run(stn('ELEN', [['ac', null]], 'HR')), 'elen');
+  assert.equal(ua.energy, 0.48); assert.equal(ua.upTo, true, 'AC-Leistung unbekannt: beide AC-Klassen veröffentlicht -> nur Obergrenze, keine geratene Klasse');
   const rome = { lat: 45.49, lon: 12.24, addr: 'Via Torino 1, Mestre' }, day = { date: new Date('2026-12-15T12:00:00+01:00') };
   const enel = kw => of(run(stn('Enel X', [['dc', kw]], 'IT', rome), { enelx: 'ppu' }, { ...DC, ...day }), 'enelx');
   assert.equal(enel(99).energy, 0.79); assert.equal(enel(99).upTo, false);
@@ -142,4 +143,14 @@ test('Veralteter Tesla-Preis wird nicht als aktuell gewertet; Leistung/Preis nic
   assert.equal(r.all.find(o => o.kind === 'tesla').status, STATUS.OLD); assert.equal(r.best, null);
   const mixed = run(stn('PETROL', [['ac', 22], ['dc', 150]], 'SI', { lat: 46.05, lon: 14.5 }));
   const p = of(mixed, 'petrol'); assert.equal(p.energy, 0.41); assert.deepEqual(p.grp, { kw: 22, cur: 'ac' }, 'AC-Preis gehört zum 22-kW-Ladepunkt, nicht zum 150-kW-Ladepunkt');
+});
+
+test('Unbekannte Leistung: Obergrenze nur bei lückenloser Abdeckung aller Leistungsklassen; 100 kW bei Fremdbetreibern', () => {
+  const unk = (op, cc, o = {}) => ({ ...stn(op, [['unk', null]], cc, o), src: 'osm', supplement: true });
+  const ne = run(unk('N-ERGIE Nürnberg', 'DE', { lat: 49.45, lon: 11.08, addr: 'Nürnberg' }), { nergie: 'strom' });
+  const m = ne.all.find(o => o.providerId === 'nergie' && o.kind === 'contract');
+  assert.ok(m, 'N-ERGIE: alle Klassen veröffentlicht -> Obergrenze'); assert.equal(m.energy, 0.52); assert.equal(m.upTo, true);
+  assert.equal(of(run(stn('ELEN', [['dc', null]], 'HR'), {}), 'elen'), undefined, 'ELEN außerhalb Autobahn: Klasse über 50 kW fehlt -> keine Obergrenze');
+  const at = of(run(stn('Atlante', [['dc', 100]], 'IT', { lat: 46.06, lon: 13.23, addr: 'Via Roma 1, Udine' }), { enelx: 'ppu' }, DC), 'enelx');
+  assert.equal(at.energy, 0.88); assert.equal(at.upTo, true);
 });
