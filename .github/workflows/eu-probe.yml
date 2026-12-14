@@ -7,17 +7,27 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - name: Enel-Details, Petrol-Tabelle
+      - name: Quellen 2.10
         run: |
           set +e
           sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
-          curl -s -L -m 60 -A "Mozilla/5.0" https://www.enel.it/content/dam/asset/documenti/enel-x-way/tariffe-abbonamenti/enelx-piani-di-ricarica.pdf -o /tmp/x.pdf
-          pdftotext -layout -f 1 -l 1 /tmp/x.pdf - | head -70
-          echo "=== Seite 5"; pdftotext -layout -f 5 -l 6 /tmp/x.pdf - | head -60
-          echo "=== petrol"; curl -s -L -m 40 -A "Mozilla/5.0" https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje-eng | python3 -c "
+          UA="Mozilla/5.0 (ChargeCompare-Tarifpruefung)"
+          txt() { python3 -c "
           import sys,re,html
-          s=sys.stdin.read(); i=s.find('petrolTable'); t=s[max(0,i-6000):i+3000]
-          t=re.sub(r'(?is)<(script|style)[^>]*>.*?</\\1>',' ',t); t=html.unescape(re.sub(r'<(/?)(tr|h[1-6]|p|li|th|td)[^>]*>',r'\n<\\1\\2>',t)); t=re.sub(r'<[^>]+>',' ',t); t=re.sub(r'[ \t]+',' ',t); t=re.sub(r'\n\s*\n+','\n',t)
-          print(t)" | tail -80
+          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
+          echo "##### ENEL S2+S6"; curl -sL -m 60 -A "$UA" https://www.enel.it/content/dam/asset/documenti/enel-x-way/tariffe-abbonamenti/enelx-piani-di-ricarica.pdf -o enel.pdf; pdftotext -layout -f 2 -l 2 enel.pdf - ; echo "--- S6"; pdftotext -layout -f 6 -l 6 enel.pdf -
+          echo "##### ELEN PDF"; curl -sL -m 60 -A "$UA" https://elen.hep.hr/UserDocsImages/docs/elen_Cjenik_usluge_punjenja_Direktno_placanje.pdf -o elen.pdf; file elen.pdf; pdftotext -layout elen.pdf - | head -120
+          echo "##### ELEN HOME links"; curl -sL -m 40 -A "$UA" https://elen.hep.hr/ -o elen.html; grep -oiE 'href="[^"]*(\.csv|\.pdf|cjenik|lokacij|punionic)[^"]*"' elen.html | sort -u | head -30
+          for u in $(grep -oiE 'href="[^"]*\.csv[^"]*"' elen.html | sed -E 's/href="//;s/"$//' | sort -u | head -3); do case $u in http*) ;; *) u="https://elen.hep.hr/${u#/}";; esac; echo "== CSV $u"; curl -sL -m 60 -A "$UA" "$u" -o e.csv; file e.csv; wc -l e.csv; head -5 e.csv; echo ...; awk 'NR%60==0' e.csv | head -8; done
+          echo "##### PETROL HR"; curl -sL -m 40 -A "$UA" https://www.petrol.hr/mobilnost/privatni-korisnici/javne-elektricne-punionice/cjenik-punjenja | txt | grep -iE -B2 -A40 "cjenik punjenja|nazivne snage" | head -90
+          echo "##### PETROL SI (sl)"; curl -sL -m 40 -A "$UA" https://www.petrol.si/mobilnost/zasebni-uporabniki/javne-elektricne-polnilnice/cenik-polnjenje | txt | grep -iE -A40 "Cenik storitve polnjenja|nazivne moči" | head -70
+          echo "##### OMV"; curl -sL -m 40 -A "$UA" https://www.omv.at/de/mobilitaet/e-mobilitaet/omv-emotion-tarife | txt | grep -iE -B3 -A6 "kWh|Blockier|ad.hoc|Kreditkarte|Bankomat|Roaming|Minute" | head -80
+          echo "##### FREE TO X"; curl -sL -m 40 -A "$UA" https://freeto-x.it/metodi-di-pagamento/pagamento-con-carta-di-credito/ | txt | grep -iE -B3 -A5 "kWh|€|AC|DC|HPC|minut|sosta|penal|autostrad|kW" | head -80
+          echo "##### NEOGY"; curl -sL -m 40 -A "$UA" https://www.neogy.it/de/ladenetz/direct-payment.html | txt | grep -iE -B3 -A5 "kWh|€|Südtirol|Italien|Fast|Hyper|AC|Minute|Gebühr" | head -80
+          echo "##### FASTNED"; curl -sL -m 40 -A "$UA" https://www.fastnedcharging.com/nl/laden/tarieven | txt | grep -iE -B2 -A4 "kWh|België|Belgi|Duitsland|Nederland|Zwitserland|Frankrijk|Italië|Denemarken|Oostenrijk|Gold|ad.hoc|pas|app" | head -120
+          echo "##### NERGIE"; curl -sL -m 40 -A "$UA" https://www.n-ergie.de/privatkunden/produkte/elektromobilitaet/unterwegs_laden/ | txt | grep -iE -B3 -A4 "ct|kWh|Stromkund|Ladeverbund|Partner|Roaming|AC|DC" | head -80
+          echo "##### ODH Südtirol"; curl -s -m 40 "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?limit=2&offset=0&shownull=false&distinct=true" | head -c 2500; echo; curl -s -m 60 "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?limit=-1&select=sorigin&distinct=true" | python3 -c "import sys,json,collections; d=json.load(sys.stdin)['data']; print(len(d), collections.Counter(x.get('sorigin') for x in d).most_common(15))"
+          curl -s -m 40 "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?limit=1&shownull=false" | head -c 1500; echo
+          curl -s -m 40 "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?limit=3&shownull=false" | head -c 1500; echo
