@@ -1,0 +1,665 @@
+{
+ "label": "nachher-2.10.1",
+ "base": "https://bunomito-cloud.github.io/chargecompare/",
+ "at": "2026-12-14T06:31:59.536Z",
+ "when": "2026-12-15T14:00",
+ "filter": "Ortssuche, 10 km, DC ≥ 50 kW, 50 kWh",
+ "rows": [
+  {
+   "profile": "A",
+   "q": "Nürnberg",
+   "where": "Nürnberg · DE",
+   "lat": 49.4539,
+   "lon": 11.0773,
+   "stations": 110,
+   "bestaetigt": 64,
+   "hinweis": 20,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 25,
+   "pctConfirmed": 58.2,
+   "pctAnyPrice": 76.4,
+   "bySrc": {
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 64,
+    "hinweis: Mobilithek AFIR (via Ladekrone)": 20
+   },
+   "ex": [
+    "EWE Go GmbH 0.85 HINWEIS",
+    "ALDI SE & Co. KG Adelsdorf 0.44 HINWEIS",
+    "ALDI SE & Co. KG Adelsdorf 0.47 HINWEIS"
+   ]
+  },
+  {
+   "profile": "A",
+   "q": "Fürth",
+   "where": "Fürth · DE",
+   "lat": 49.4886,
+   "lon": 10.9587,
+   "stations": 77,
+   "bestaetigt": 45,
+   "hinweis": 14,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 17,
+   "pctConfirmed": 58.4,
+   "pctAnyPrice": 76.6,
+   "bySrc": {
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 45,
+    "hinweis: Mobilithek AFIR (via Ladekrone)": 14
+   },
+   "ex": [
+    "EWE Go GmbH 0.85 HINWEIS",
+    "ALDI SE & Co. KG Adelsdorf 0.44 HINWEIS",
+    "ALDI SE & Co. KG Adelsdorf 0.47 HINWEIS"
+   ]
+  },
+  {
+   "profile": "A",
+   "q": "Ansbach",
+   "where": "Ansbach · 91522 · DE",
+   "lat": 49.3029,
+   "lon": 10.5722,
+   "stations": 19,
+   "bestaetigt": 14,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 3,
+   "pctConfirmed": 73.7,
+   "pctAnyPrice": 78.9,
+   "bySrc": {
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 14,
+    "hinweis: Mobilithek AFIR (via Ladekrone)": 1
+   },
+   "ex": [
+    "EWE Go GmbH 0.85 HINWEIS"
+   ]
+  },
+  {
+   "profile": "A",
+   "q": "Wien",
+   "where": "Wien · AT",
+   "lat": 48.2084,
+   "lon": 16.3725,
+   "stations": 59,
+   "bestaetigt": 1,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 57,
+   "pctConfirmed": 1.7,
+   "pctAnyPrice": 1.7,
+   "bySrc": {
+    "bestaetigt: OMV eMotion – Tarife (offizielle Seite)": 1
+   },
+   "ex": []
+  },
+  {
+   "profile": "A",
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "lat": 47.2654,
+   "lon": 11.3928,
+   "stations": 46,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 2,
+   "unbekannt": 44,
+   "pctConfirmed": 0,
+   "pctAnyPrice": 0,
+   "bySrc": {},
+   "ex": []
+  },
+  {
+   "profile": "A",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 27,
+   "bestaetigt": 6,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 17,
+   "unbekannt": 4,
+   "pctConfirmed": 22.2,
+   "pctAnyPrice": 22.2,
+   "bySrc": {
+    "bestaetigt: Neogy – Direct Payment (offizielle Seite)": 6
+   },
+   "ex": []
+  },
+  {
+   "profile": "A",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "lat": 46.0635,
+   "lon": 13.2358,
+   "stations": 19,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 1,
+   "veraltet": 1,
+   "unbekannt": 17,
+   "pctConfirmed": 0,
+   "pctAnyPrice": 5.3,
+   "bySrc": {
+    "obergrenze: somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)": 1
+   },
+   "ex": [
+    "Ionity 0.91 HINWEIS ≤"
+   ]
+  },
+  {
+   "profile": "A",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "lat": 45.4943,
+   "lon": 12.2418,
+   "stations": 19,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 18,
+   "pctConfirmed": 0,
+   "pctAnyPrice": 0,
+   "bySrc": {},
+   "ex": []
+  },
+  {
+   "profile": "A",
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "lat": 46.05,
+   "lon": 14.5069,
+   "stations": 6,
+   "bestaetigt": 3,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 3,
+   "pctConfirmed": 50,
+   "pctAnyPrice": 50,
+   "bySrc": {
+    "bestaetigt: Petrol – offizielle Preislisten Slowenien (gültig ab 01.11.2025) und Kroatien (Preis zum 10.09.2026)": 3
+   },
+   "ex": []
+  },
+  {
+   "profile": "A",
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "lat": 45.8131,
+   "lon": 15.9773,
+   "stations": 12,
+   "bestaetigt": 4,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 7,
+   "pctConfirmed": 33.3,
+   "pctAnyPrice": 33.3,
+   "bySrc": {
+    "bestaetigt: HEP ELEN – Cjenik usluge punjenja za direktno plaćanje (gültig ab 30.11.2026) und CSV-Preisverzeichnis": 3,
+    "bestaetigt: Petrol – offizielle Preislisten Slowenien (gültig ab 01.11.2025) und Kroatien (Preis zum 10.09.2026)": 1
+   },
+   "ex": []
+  },
+  {
+   "profile": "A",
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "lat": 47.3744,
+   "lon": 8.541,
+   "stations": 69,
+   "bestaetigt": 6,
+   "hinweis": 9,
+   "obergrenze": 11,
+   "veraltet": 3,
+   "unbekannt": 40,
+   "pctConfirmed": 8.7,
+   "pctAnyPrice": 37.7,
+   "bySrc": {
+    "hinweis: ich-tanke-strom.ch (BFE, Schweiz)": 9,
+    "bestaetigt: ich-tanke-strom.ch (BFE, Schweiz)": 5,
+    "obergrenze: ich-tanke-strom.ch (BFE, Schweiz)": 11,
+    "bestaetigt: Fastned – Tarieven (offizielle Seite, Standardpreis je Land)": 1
+   },
+   "ex": [
+    "JOYA (swisscharge) 0.72 BESTÄTIGT",
+    "JOYA (swisscharge) 0.53 BESTÄTIGT",
+    "Shell 0.95 HINWEIS"
+   ]
+  },
+  {
+   "profile": "A",
+   "q": "Basel",
+   "where": "Basel · CH",
+   "lat": 47.5581,
+   "lon": 7.5878,
+   "stations": 89,
+   "bestaetigt": 18,
+   "hinweis": 36,
+   "obergrenze": 4,
+   "veraltet": 3,
+   "unbekannt": 28,
+   "pctConfirmed": 20.2,
+   "pctAnyPrice": 65.2,
+   "bySrc": {
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 13,
+    "hinweis: Mobilithek AFIR (via Ladekrone)": 2,
+    "hinweis: ich-tanke-strom.ch (BFE, Schweiz)": 34,
+    "bestaetigt: ich-tanke-strom.ch (BFE, Schweiz)": 5,
+    "obergrenze: ich-tanke-strom.ch (BFE, Schweiz)": 4
+   },
+   "ex": [
+    "ALDI SE & Co. KG Mahlberg 0.47 HINWEIS",
+    "ALDI SE & Co. KG Mahlberg 0.47 HINWEIS",
+    "JOYA (swisscharge) 0.78 BESTÄTIGT"
+   ]
+  },
+  {
+   "profile": "A",
+   "q": "Brüssel",
+   "where": "Brüssel · BE",
+   "lat": 50.8467,
+   "lon": 4.3525,
+   "stations": 17,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 1,
+   "veraltet": 3,
+   "unbekannt": 13,
+   "pctConfirmed": 0,
+   "pctAnyPrice": 5.9,
+   "bySrc": {
+    "obergrenze: IONITY – neue Preise ab 01.07.2026 je Land („bis zu“)": 1
+   },
+   "ex": [
+    "Ionity 0.78 HINWEIS ≤"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Nürnberg",
+   "where": "Nürnberg · DE",
+   "lat": 49.4539,
+   "lon": 11.0773,
+   "stations": 110,
+   "bestaetigt": 70,
+   "hinweis": 16,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 23,
+   "pctConfirmed": 63.6,
+   "pctAnyPrice": 78.2,
+   "bySrc": {
+    "bestaetigt: Kilowatt Index": 1,
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 46,
+    "bestaetigt: EWE Go Ladetarif": 5,
+    "hinweis: Mobilithek AFIR (via Ladekrone)": 15,
+    "bestaetigt: N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)": 18,
+    "hinweis: Kilowatt Index": 1
+   },
+   "ex": [
+    "ALDI SE & Co. KG Adelsdorf 0.44 HINWEIS",
+    "ALDI SE & Co. KG Adelsdorf 0.47 HINWEIS",
+    "Fastned 0.69 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Fürth",
+   "where": "Fürth · DE",
+   "lat": 49.4886,
+   "lon": 10.9587,
+   "stations": 77,
+   "bestaetigt": 49,
+   "hinweis": 12,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 15,
+   "pctConfirmed": 63.6,
+   "pctAnyPrice": 79.2,
+   "bySrc": {
+    "bestaetigt: Kilowatt Index": 1,
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 30,
+    "bestaetigt: EWE Go Ladetarif": 3,
+    "hinweis: Mobilithek AFIR (via Ladekrone)": 11,
+    "bestaetigt: N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)": 15,
+    "hinweis: Kilowatt Index": 1
+   },
+   "ex": [
+    "ALDI SE & Co. KG Adelsdorf 0.44 HINWEIS",
+    "ALDI SE & Co. KG Adelsdorf 0.47 HINWEIS",
+    "Fastned 0.69 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Ansbach",
+   "where": "Ansbach · 91522 · DE",
+   "lat": 49.3029,
+   "lon": 10.5722,
+   "stations": 19,
+   "bestaetigt": 15,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 2,
+   "pctConfirmed": 78.9,
+   "pctAnyPrice": 84.2,
+   "bySrc": {
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 14,
+    "hinweis: Kilowatt Index": 1,
+    "bestaetigt: EWE Go Ladetarif": 1
+   },
+   "ex": [
+    "Tesla, Inc. 0.39 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Wien",
+   "where": "Wien · AT",
+   "lat": 48.2084,
+   "lon": 16.3725,
+   "stations": 59,
+   "bestaetigt": 1,
+   "hinweis": 3,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 54,
+   "pctConfirmed": 1.7,
+   "pctAnyPrice": 6.8,
+   "bySrc": {
+    "hinweis: Kilowatt Index": 3,
+    "bestaetigt: OMV eMotion – Tarife (offizielle Seite)": 1
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.41 HINWEIS",
+    "Tesla (including non-tesla) 0.40 HINWEIS",
+    "Tesla 0.44 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "lat": 47.2654,
+   "lon": 11.3928,
+   "stations": 46,
+   "bestaetigt": 0,
+   "hinweis": 2,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 44,
+   "pctConfirmed": 0,
+   "pctAnyPrice": 4.3,
+   "bySrc": {
+    "hinweis: Kilowatt Index": 2
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.44 HINWEIS",
+    "Tesla (including non-tesla) 0.44 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 27,
+   "bestaetigt": 6,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 16,
+   "unbekannt": 4,
+   "pctConfirmed": 22.2,
+   "pctAnyPrice": 25.9,
+   "bySrc": {
+    "hinweis: Kilowatt Index": 1,
+    "bestaetigt: Neogy – Direct Payment (offizielle Seite)": 6
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.47 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "lat": 46.0635,
+   "lon": 13.2358,
+   "stations": 19,
+   "bestaetigt": 0,
+   "hinweis": 1,
+   "obergrenze": 1,
+   "veraltet": 1,
+   "unbekannt": 16,
+   "pctConfirmed": 0,
+   "pctAnyPrice": 10.5,
+   "bySrc": {
+    "hinweis: Kilowatt Index": 1,
+    "obergrenze: somoselectricos.com: IONITY-Preise ab 1.7.2026 (zitiert IONITY)": 1
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.49 HINWEIS",
+    "Ionity 0.91 HINWEIS ≤"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "lat": 45.4943,
+   "lon": 12.2418,
+   "stations": 19,
+   "bestaetigt": 0,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 18,
+   "pctConfirmed": 0,
+   "pctAnyPrice": 5.3,
+   "bySrc": {
+    "hinweis: Kilowatt Index": 1
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.48 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "lat": 46.05,
+   "lon": 14.5069,
+   "stations": 6,
+   "bestaetigt": 4,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 2,
+   "pctConfirmed": 66.7,
+   "pctAnyPrice": 66.7,
+   "bySrc": {
+    "bestaetigt: Petrol – offizielle Preislisten Slowenien (gültig ab 01.11.2025) und Kroatien (Preis zum 10.09.2026)": 3,
+    "bestaetigt: Kilowatt Index": 1
+   },
+   "ex": []
+  },
+  {
+   "profile": "B",
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "lat": 45.8131,
+   "lon": 15.9773,
+   "stations": 12,
+   "bestaetigt": 4,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 7,
+   "pctConfirmed": 33.3,
+   "pctAnyPrice": 33.3,
+   "bySrc": {
+    "bestaetigt: HEP ELEN – Cjenik usluge punjenja za direktno plaćanje (gültig ab 30.11.2026) und CSV-Preisverzeichnis": 3,
+    "bestaetigt: Petrol – offizielle Preislisten Slowenien (gültig ab 01.11.2025) und Kroatien (Preis zum 10.09.2026)": 1
+   },
+   "ex": []
+  },
+  {
+   "profile": "B",
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "lat": 47.3744,
+   "lon": 8.541,
+   "stations": 69,
+   "bestaetigt": 6,
+   "hinweis": 10,
+   "obergrenze": 11,
+   "veraltet": 3,
+   "unbekannt": 39,
+   "pctConfirmed": 8.7,
+   "pctAnyPrice": 39.1,
+   "bySrc": {
+    "hinweis: ich-tanke-strom.ch (BFE, Schweiz)": 9,
+    "bestaetigt: ich-tanke-strom.ch (BFE, Schweiz)": 5,
+    "obergrenze: ich-tanke-strom.ch (BFE, Schweiz)": 11,
+    "bestaetigt: Fastned – Tarieven (offizielle Seite, Standardpreis je Land)": 1,
+    "hinweis: Kilowatt Index": 1
+   },
+   "ex": [
+    "JOYA (swisscharge) 0.72 BESTÄTIGT",
+    "JOYA (swisscharge) 0.53 BESTÄTIGT",
+    "Shell 0.95 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Basel",
+   "where": "Basel · CH",
+   "lat": 47.5581,
+   "lon": 7.5878,
+   "stations": 89,
+   "bestaetigt": 19,
+   "hinweis": 38,
+   "obergrenze": 4,
+   "veraltet": 3,
+   "unbekannt": 25,
+   "pctConfirmed": 21.3,
+   "pctAnyPrice": 68.5,
+   "bySrc": {
+    "hinweis: Kilowatt Index": 2,
+    "bestaetigt: Kilowatt Index": 1,
+    "bestaetigt: Mobilithek AFIR (via Ladekrone)": 13,
+    "hinweis: Mobilithek AFIR (via Ladekrone)": 2,
+    "hinweis: ich-tanke-strom.ch (BFE, Schweiz)": 34,
+    "bestaetigt: ich-tanke-strom.ch (BFE, Schweiz)": 5,
+    "obergrenze: ich-tanke-strom.ch (BFE, Schweiz)": 4
+   },
+   "ex": [
+    "Tesla, Inc. 0.47 HINWEIS",
+    "ALDI SE & Co. KG Mahlberg 0.47 HINWEIS",
+    "ALDI SE & Co. KG Mahlberg 0.47 HINWEIS"
+   ]
+  },
+  {
+   "profile": "B",
+   "q": "Brüssel",
+   "where": "Brüssel · BE",
+   "lat": 50.8467,
+   "lon": 4.3525,
+   "stations": 17,
+   "bestaetigt": 1,
+   "hinweis": 2,
+   "obergrenze": 1,
+   "veraltet": 3,
+   "unbekannt": 10,
+   "pctConfirmed": 5.9,
+   "pctAnyPrice": 23.5,
+   "bySrc": {
+    "bestaetigt: Kilowatt Index": 1,
+    "obergrenze: IONITY – neue Preise ab 01.07.2026 je Land („bis zu“)": 1,
+    "hinweis: Kilowatt Index": 2
+   },
+   "ex": [
+    "Ionity 0.78 HINWEIS ≤",
+    "Tesla 0.55 HINWEIS",
+    "Tesla 0.49 HINWEIS"
+   ]
+  },
+  {
+   "profile": "C",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 27,
+   "bestaetigt": 7,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 16,
+   "unbekannt": 3,
+   "pctConfirmed": 25.9,
+   "pctAnyPrice": 29.6,
+   "bySrc": {
+    "bestaetigt: Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)": 1,
+    "hinweis: Kilowatt Index": 1,
+    "bestaetigt: Neogy – Direct Payment (offizielle Seite)": 6
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.47 HINWEIS"
+   ]
+  },
+  {
+   "profile": "C",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "lat": 46.0635,
+   "lon": 13.2358,
+   "stations": 19,
+   "bestaetigt": 7,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 11,
+   "pctConfirmed": 36.8,
+   "pctAnyPrice": 42.1,
+   "bySrc": {
+    "bestaetigt: Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)": 7,
+    "hinweis: Kilowatt Index": 1
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.49 HINWEIS"
+   ]
+  },
+  {
+   "profile": "C",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "lat": 45.4943,
+   "lon": 12.2418,
+   "stations": 19,
+   "bestaetigt": 13,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 5,
+   "pctConfirmed": 68.4,
+   "pctAnyPrice": 73.7,
+   "bySrc": {
+    "bestaetigt: Enel – Tariffe di ricarica (dati aggiornati al 1 dicembre 2026)": 13,
+    "hinweis: Kilowatt Index": 1
+   },
+   "ex": [
+    "Tesla (including non-tesla) 0.48 HINWEIS"
+   ]
+  }
+ ],
+ "version": "2.10.1"
+}
