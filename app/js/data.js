@@ -3,7 +3,8 @@ import { contractOffers } from './contracts.js';
 import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
-import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE } from './core.js';
+import { loadRegions, placeStation } from './region.js';
+import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
@@ -331,6 +332,9 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   all.push(...sup);
   sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, ${sup.length} nur in OSM erfasst (ergänzt), Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}${cs.failed ? ` · ${cs.failed} Teilgebiet${cs.failed === 1 ? '' : 'e'} nicht ladbar – dort Abgleich und Ergänzung ausgesetzt` : ''}`, url: SRC.osmcs.info }
     : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
+  // 2.10: Land/Region aus Koordinaten (fehlende oder widersprüchliche Community-Länderangaben)
+  const geo = await loadRegions();
+  if (geo) for (const st of all) placeStation(geo, st);
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
 }
 
@@ -371,25 +375,35 @@ function fx(amount, currency, rates) {
 }
 
 const MSRC = { afir: 'afir', ndw: 'ndw', ch: 'ch', fr: 'fr' };
+export const grpOf = gs => gs.length ? { kw: Math.max(0, ...gs.map(g => g.kw || 0)) || null, cur: gs.some(g => g.cur === 'dc') ? 'dc' : gs.every(g => g.cur === 'ac') ? 'ac' : null } : null;
+function payTextFrom(pm) {
+  const yes = pm.rows.filter(r => r.s === 'ja'), src = [...new Set([...yes.map(r => r.src), pm.card?.s === 'ja' ? pm.card.src : null].filter(Boolean))];
+  const parts = [...yes.map(r => r.label), pm.card?.s === 'ja' ? 'Kredit-/Debitkarte (Art der Zahlung nicht gemeldet)' : null].filter(Boolean);
+  return parts.length ? `${parts.join(', ')} – laut ${src.join(', ')}` : PAY.unknown;
+}
 const EU_AFIR = c => c !== 'CH'; // AFIR-Pflicht zur Ad-hoc-Kartenzahlung gilt in der EU, nicht in der Schweiz
 function machineOffers(st, groups, date, now, fxRates = {}) {
   const out = [];
-  const idx = new Set(groups.flatMap(g => g.r));
+  const idx = new Set(groups.flatMap(g => g.r)), tz = stationTz(st);
+  // 2.10: OCPI-Tarifart. AD_HOC_PAYMENT = gilt bei Ad-hoc-Zahlung; PROFILE_* = nur mit Ladeprofil (Smart Charging) -> nicht als Ad-hoc-Preis.
+  const hasAdhocType = [...idx].some(i => st.rates[i]?.tt === 'AD_HOC_PAYMENT');
   for (const i of idx) {
     const rate = st.rates[i]; if (!rate) continue;
-    const p0 = evalRate(rate, date); if (!p0) continue;
+    if (/^PROFILE_/.test(rate.tt || '') || (hasAdhocType && rate.tt && rate.tt !== 'AD_HOC_PAYMENT')) continue;
+    const p0 = evalRate(rate, date, tz); if (!p0) continue;
+    const gs = groups.filter(g => (g.r || []).includes(i)); // 2.10: Preis gilt nur für diese Ladepunkte (Leistung/Stromart nicht mischen)
     const cur = rate.cur || 'EUR', cv = v => v == null ? null : fx(v, cur, fxRates);
     const p = cur === 'EUR' ? p0 : { ...p0, energy: cv(p0.energy), session: cv(p0.session) || 0, minute: p0.minute && { ...p0.minute, v: cv(p0.minute.v), cap: p0.minute.cap != null ? cv(p0.minute.cap) : null }, idle: p0.idle && { ...p0.idle, v: cv(p0.idle.v) } };
     if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
     const q = machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;
-    const nc = nextChange(rate, date), ah = cheapestAhead(rate, date);
+    const nc = nextChange(rate, date, tz), ah = cheapestAhead(rate, date, tz);
     out.push({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
-      status: q.status, why: q.why + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : ''), source: SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: SRC[MSRC[st.src] || 'ndw'].info,
+      status: q.status, why: q.why + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: SRC[MSRC[st.src] || 'ndw'].info,
       updated: rate.u, fetched: st.gen, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
-      next: nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc, ahead: (a2 => a2 && a2.energy != null && a2.energy < p.energy ? a2 : null)(ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah), alt: rate.alt || null, rate, priceAt: t => cv(evalRate(rate, t)?.energy ?? null),
+      next: nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc, ahead: (a2 => a2 && a2.energy != null && a2.energy < p.energy ? a2 : null)(ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah), alt: rate.alt || null, rate, tz, grp: grpOf(gs), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
     });
   }
   return out;
@@ -404,8 +418,9 @@ function researchMatches(e, st, groups) {
   return groups.some(g => (!e.current || e.current === '*' || g.cur === e.current) && (!e.minKw || (g.kw || 0) >= e.minKw) && (!e.maxKw || (g.kw || 0) <= e.maxKw));
 }
 
-function researchOffer(e, now, fxRates, date) {
-  if (e.window && !(e.window.from <= hm(date) && hm(date) < e.window.to) && !(e.window.from > e.window.to && (hm(date) >= e.window.from || hm(date) < e.window.to))) return null;
+function researchOffer(e, now, fxRates, date, tz) {
+  const hm = localParts(date, tz).hm;
+  if (e.window && !(e.window.from <= hm && hm < e.window.to) && !(e.window.from > e.window.to && (hm >= e.window.from || hm < e.window.to))) return null;
   const q = researchStatus(e, now);
   const conv = fx(e.energy, e.currency, fxRates);
   const status = conv == null ? STATUS.UNK : q.status;
@@ -419,14 +434,13 @@ function researchOffer(e, now, fxRates, date) {
     payStatus: e.payment ? q.status : STATUS.UNK, researchId: e.id, upTo: !!e.upTo, note: e.note || null, scope: e.stationId ? 'Standort' : `Betreiber ${e.operator}${e.country && e.country !== '*' ? ' in ' + e.country : ''}${e.current && e.current !== '*' ? ' (' + e.current.toUpperCase() + ')' : ''}`,
   };
 }
-const hm = d => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Berlin' });
 
 // Alle Angebote einer Station + das für den Nutzer maßgebliche (best)
 export function offersFor(st, { date, now, filters, research, profile, fxRates, contracts = null, tariffMode = 'all' }) {
   let groups = matchingGroups(st, filters), unsure = false;
   if (!groups.length) { const u = unsureGroups(st, filters); if (u.length) { groups = u; unsure = true; } }
   const all = machineOffers(st, groups, date, now, fxRates);
-  for (const e of research) if (researchMatches(e, st, groups)) { const o = researchOffer(e, now, fxRates, date); if (o) all.push(o); }
+  for (const e of research) if (researchMatches(e, st, groups)) { const o = researchOffer(e, now, fxRates, date, stationTz(st)); if (o) all.push(o); }
   if (st.src === 'ocm' && st.usageCost) {
     const p = parseFreeText(st.usageCost);
     const age = st.verified ? (now - new Date(st.verified)) / 864e5 : Infinity;
@@ -434,17 +448,23 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
     else all.push({ kind: 'info', label: 'Preistext (OCM)', energy: null, status: p?.obsolete ? STATUS.OLD : STATUS.UNK, why: p?.obsolete ? 'Angabe in Kuna (vor 2023) – veraltet' : 'Nicht als €/kWh auswertbar', source: SRC.ocm.name, sourceUrl: st.ocmUrl, freeText: st.usageCost, payText: PAY.unknown, payStatus: STATUS.UNK });
   }
   // 2.8: persönliche Vertragstarife (nur eigenes Netz des Anbieters belegt zuordenbar)
-  if (contracts?.catalog) all.push(...contractOffers(st, groups, contracts.catalog, contracts.mine, now, fxRates));
+  if (contracts?.catalog) all.push(...contractOffers(st, groups, contracts.catalog, contracts.mine, now, fxRates, date));
   // Tesla: nur der Tesla-Fahrertarif zählt. Fremdfahrzeugpreise sind nie Ersatz oder Obergrenze.
   if (st.isTesla) {
     if (st.kwi) { for (const w of ['T', 'N']) { const o = kwiOffer(st.kwi, w, date, now, fxRates); if (o) all.push(o); } }
     for (const o of all) if (o.kind === 'tesla-adhoc') o.label = 'Preis für Fremdfahrzeuge (nur Vergleich, gilt nicht für Tesla-Fahrer)';
     if (!all.some(o => o.kind === 'tesla' && o.energy != null)) all.push({ kind: 'tesla-unknown', label: 'Tesla-Fahrertarif', energy: null, status: STATUS.UNK, why: 'Für diesen Supercharger liegt kein belegter Fahrertarif vor. Der Preis für Fremdfahrzeuge wird bewusst nicht verwendet.', source: '–', payText: PAY.tesla, payStatus: STATUS.OK, methods: ['tesla'] });
   }
-  for (const o of all) { const u = usability(o, st, profile); o.use = u.level; o.useText = u.text; o.payOk = u.level === 'nein' ? false : u.level === 'unklar' ? null : true; }
+  const tz = stationTz(st);
+  for (const o of all) {
+    const u = usability(o, st, profile); o.use = u.level; o.useText = u.text; o.payOk = u.level === 'nein' ? false : u.level === 'unklar' ? null : true; o.tz ||= tz;
+    // 2.10: Zahlungsweg-Text aus denselben Daten wie die Zahlungsmatrix (kein „unbekannt“ neben „Zahlung belegt“)
+    if (o.payText === PAY.unknown && u.pm?.known) o.payText = payTextFrom(u.pm);
+  }
   const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && o.kind !== 'average' && !(tariffMode === 'adhoc' && o.mine) && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
-  const prio = o => (o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name)) || o.mine ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
+  // 2.10: offizielle Betreiberpreislisten (Katalog) gleichrangig mit Registerdaten und eigenen Verträgen -> günstigste nutzbare Zahlung gewinnt
+  const prio = o => (o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name)) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
   pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
   const best = pool[0] || null;
   const kw = Math.max(0, ...groups.map(g => g.kw || 0));

@@ -28,7 +28,7 @@ FILES = ("charging_point_locations_ocpi.json.gz", "charging_point_tariffs_ocpi.j
 TILE = 0.25
 DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
 CONN = {"IEC_62196_T2_COMBO": "ccs", "IEC_62196_T2": "type2", "CHADEMO": "chademo"}
-PAY_CAPS = {"CREDIT_CARD_PAYABLE", "DEBIT_CARD_PAYABLE", "CONTACTLESS_CARD_SUPPORT", "RFID_READER"}
+PAY_CAPS = {"CREDIT_CARD_PAYABLE", "DEBIT_CARD_PAYABLE", "CONTACTLESS_CARD_SUPPORT", "CHIP_CARD_SUPPORT", "RFID_READER"}
 
 
 SNAPSHOT: dict[str, str] = {}  # Datei -> Stand laut Server (Last-Modified, ISO UTC)
@@ -157,6 +157,8 @@ def convert_tariff(t: dict, default_vat: float = 21.0) -> dict | None:
         rate["vhi"] = round(1 + vat / 100, 4)  # Faktor für Obergrenze
     if txt:
         rate["alt"] = txt
+    if t.get("type"):
+        rate["tt"] = t["type"]  # 2.10: OCPI-Tarifart (AD_HOC_PAYMENT, REGULAR, PROFILE_*)
     return rate
 
 

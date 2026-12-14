@@ -75,25 +75,29 @@ test('Schweiz (echter BFE-Tarif): CHF brutto -> EUR, Zeitpreis erst ab 240 min t
   assert.equal(r.best.use, 'unklar', 'Zahlungsweg nicht gemeldet -> nicht als sicher nutzbar');
   const withCard = normTile({ ...raw, pc: ['CREDIT_CARD_PAYABLE', 'CONTACTLESS_CARD_SUPPORT'], _gen: '2026-12-13T08:00:00Z' }, 'ch');
   const w = offersFor(withCard, { ...base, filters: { current: 'dc', minKw: 50, ccsOnly: true }, contracts: { catalog, mine: {} } });
-  assert.equal(w.best.use, 'belegt'); assert.equal(payMatrix(w.best, withCard).rows.find(x => x.k === 'ccTerm').s, 'ja');
+  // 2.10: kontaktlos belegt; ein Chip-Terminal wird ohne CHIP_CARD_SUPPORT nicht behauptet
+  const pmw = payMatrix(w.best, withCard);
+  assert.equal(w.best.use, 'belegt'); assert.equal(pmw.rows.find(x => x.k === 'contactless').s, 'ja'); assert.equal(pmw.rows.find(x => x.k === 'ccTerm').s, '?');
+  assert.doesNotMatch(w.best.payText, /unbekannt/, 'Zahlungstext widerspricht nicht der Zahlungsmatrix');
 });
 
 // 2.9.2: offizielle Preislisten Petrol (SI) und Enel On Your Way (IT); Zeitpreis ab Minute X fließt in die Kosten ein
-test('Petrol SI: Ad-hoc für alle 0,41/0,51/0,73 inkl. Zeitpreis; registriert 0,37/0,66; Kroatien nicht übernommen', () => {
+test('Petrol SI: Ad-hoc für alle 0,41/0,51/0,73 inkl. Zeitpreis; registriert 0,37/0,66; 2.10: Kroatien laut eigener Preisliste', () => {
   const dc = { filters: { current: 'dc', minKw: 50, ccsOnly: true } };
   const ad = best(stn('PETROL', [['dc', 150]], 'SI'), {}, dc).all.find(o => o.providerId === 'petrol');
   assert.equal(ad.energy, 0.73); assert.equal(ad.kind, 'adhoc'); assert.deepEqual(ad.minute, { v: 0.15, from: 40 });
   assert.equal(best(stn('PETROL', [['ac', 22]], 'SI'), {}).all.find(o => o.providerId === 'petrol').energy, 0.41);
   assert.equal(best(stn('PETROL', [['dc', 50]], 'SI'), {}, dc).all.find(o => o.providerId === 'petrol').energy, 0.51);
   assert.equal(mineOf(best(stn('PETROL', [['dc', 150]], 'SI'), { petrol: 'reg' }, dc)).energy, 0.66);
-  assert.equal(best(stn('PETROL', [['dc', 150]], 'HR'), {}, dc).all.find(o => o.providerId === 'petrol'), undefined);
+  assert.equal(best(stn('PETROL', [['dc', 150]], 'HR'), {}, dc).all.find(o => o.providerId === 'petrol').energy, 0.73, '2.10: offizielle HR-Preisliste');
+  assert.equal(best(stn('PETROL', [['dc', 150]], 'AT'), {}, dc).all.find(o => o.providerId === 'petrol'), undefined);
   // Zeitpreis ab 40 min erhöht die Gesamtkosten einer langen Ladung
   const c = costOf(ad, { energyKWh: 40, kw: 50, current: 'dc', car: { ...CAR_DEFAULTS, tempC: 20 } }); assert.ok(c.minutes > 40 && c.timeFee > 0 && Math.abs(c.timeFee - (c.minutes - 40) * 0.15) < 1e-9, JSON.stringify(c));
 });
 
-test('Enel On Your Way (IT): Enel/Ewiva als Obergrenze, Fremdbetreiber laut Tabelle, nur mit Auswahl, unbekannter Betreiber nur Hinweis', () => {
+test('Enel On Your Way (IT): Enel/Ewiva Tagespreis (2.10: Tag/Nacht statt Obergrenze), Fremdbetreiber laut Tabelle, nur mit Auswahl, unbekannter Betreiber nur Hinweis', () => {
   const dc = { filters: { current: 'dc', minKw: 50, ccsOnly: true } };
-  const e = mineOf(best(stn('Enel X', [['dc', 75]], 'IT'), { enelx: 'ppu' }, dc)); assert.equal(e.energy, 0.79); assert.equal(e.upTo, true);
+  const e = mineOf(best(stn('Enel X', [['dc', 75]], 'IT'), { enelx: 'ppu' }, dc)); assert.equal(e.energy, 0.79); assert.equal(e.upTo, false);
   assert.equal(mineOf(best(stn('Be Charge (Italy)', [['dc', 150]], 'IT'), { enelx: 'ppu' }, dc)).energy, 0.84);
   assert.equal(mineOf(best(stn('HeraRicarica Pubblica', [['ac', 22]], 'IT'), { enelx: 'ppu' })).energy, 0.75);
   assert.equal(mineOf(best(stn('Neogy', [['dc', 150]], 'IT'), { enelx: 'ppu' }, dc)).energy, 1.0);

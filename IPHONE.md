@@ -83,6 +83,13 @@ Nichts einschalten nötig – die Infrastruktur erscheint automatisch:
 - Partner-/Roamingpreise (z. B. EWE-Go-Partnerstationen, MAINGAU, Shell Recharge, Plugsurfing) werden je Ladepunkt nicht veröffentlicht – dort steht „Preis an dieser Station nicht belegt“, bitte in der Anbieter-App prüfen.
 - Filter unter „Filter & Fahrzeug“ › Tarife: alle Tarife, nur Stationen mit meinen Ladekarten, nur Ad-hoc-Angebote.
 
+## Neu in 2.10
+
+- **Preisqualität auf einen Blick:** Zahl ohne Zeichen = bestätigter, mit deinem Zahlungsprofil nutzbarer Preis · **≈** = unverbindlicher Hinweis · **≤** = Preisobergrenze · „alt“ = veraltet · ⚡ grau = kein Preis. Gilt für Karte, Liste, Empfehlungen, Gesamtkosten und Ladeprotokoll. Gibt es nur unverbindliche Preise, steht über den Empfehlungen ein Hinweis.
+- **Zeiten in Ortszeit der Station** (Tarifwechsel, Ankunft, Öffnungszeiten); weicht die Uhr deines Geräts ab, steht „Ortszeit“ dabei.
+- **Neue offizielle Preislisten:** HEP ELEN und Petrol (Kroatien), OMV eMotion (Österreich), Free To X und Neogy (Italien, Neogy mit eigenem Südtirol-Preis), Fastned (Länderpreise), Enel mit Tag-/Nachtpreisen.
+- Länder- und Südtirol-Zuordnung aus den Koordinaten, wenn eine Quelle kein oder ein falsches Land meldet.
+
 ## Neu in 2.9.2
 
 - **LadeVerbundPlus oder N-ERGIE?** In „Meine Ladekarten & Tarife“ steht jetzt direkt unter beiden Auswahlfeldern, welcher Tarif passt: ohne Stromvertrag → LadeVerbundPlus-Tarif; Stromkund*in eines anderen teilnehmenden Stadtwerks → Partner-Tarif; N-ERGIE-Stromkund*in → „N-ERGIE“ (enthält die Partner-Preise bereits). Sind beide gewählt, erscheint ein Hinweis, dass „N-ERGIE“ allein genügt.

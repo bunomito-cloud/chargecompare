@@ -6,9 +6,9 @@ export const BASE = process.env.CC_URL || 'http://127.0.0.1:8765/';
 export const OUT = new URL('./artifacts/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 
-export async function launch(profileDir) {
+export async function launch(profileDir, { timezoneId = 'Europe/Berlin' } = {}) {
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
-  const ctx = await chromium.launchPersistentContext(profileDir, { ...devices['iPhone 13'], proxy, locale: 'de-DE', timezoneId: 'Europe/Berlin', ignoreHTTPSErrors: false });
+  const ctx = await chromium.launchPersistentContext(profileDir, { ...devices['iPhone 13'], proxy, locale: 'de-DE', timezoneId, ignoreHTTPSErrors: false });
   const page = ctx.pages()[0] || await ctx.newPage();
   const log = [];
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) log.push(`[${m.type()}] ${m.text()}`); });

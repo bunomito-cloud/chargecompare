@@ -22,6 +22,9 @@ def page_text(url):
         # 2.9.2: offizielle Preislisten als PDF (z. B. Enel) – Text mit pdftotext; ohne Werkzeug kein Urteil
         if not shutil.which('pdftotext'): raise RuntimeError('pdftotext fehlt')
         return subprocess.run(['pdftotext', '-layout', '-', '-'], input=data, capture_output=True, timeout=60, check=True).stdout.decode('utf-8', 'replace')
+    if b';' in data[:400] and b'<' not in data[:200]:  # CSV (z. B. HEP ELEN, Windows-1250)
+        try: return data.decode('utf-8')
+        except UnicodeDecodeError: return data.decode('cp1250', 'replace')
     raw = data.decode('utf-8', 'replace')
     raw = re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>', ' ', raw)
     return html.unescape(re.sub(r'<[^>]+>', ' ', raw))
@@ -53,6 +56,88 @@ def check_pairs(text, checks, window=220):
     return miss
 
 
+# ---------- 2.10: strukturierte Prüfung (Zeile + Preisfolge, Spalte, CSV) ----------
+# Eine Bestätigung verlangt die Zuordnung, nicht nur das Vorkommen einer Zahl: nach der Zeilenbezeichnung müssen die
+# nächsten Preisangaben genau der erwarteten Folge entsprechen (z. B. AC/DC/HPC bzw. Tag/Nacht), innerhalb eines Fensters.
+CUR = r'(?:€|EUR|CHF|DKK|GBP|£|Kč|CZK)'
+TOK = re.compile(r'(?:' + CUR + r'\s?(\d+[.,]\d{1,2})(?!\d))|(?:(?<![\d.,])(\d+(?:[.,]\d{1,2})?)\s?(' + CUR + r'|ct\b|Cent\b))')
+
+
+def norm_text(t):
+    t = t.replace('\u2011', '-').replace('\u2010', '-').replace('\u00ad', '').replace('\u00a0', ' ')
+    return re.sub(r'\s+', ' ', t)
+
+
+def tokens(t):
+    out = []
+    for m in TOK.finditer(t):
+        if m.group(1): v, unit = m.group(1), 'cur'
+        else: v, unit = m.group(2), m.group(3)
+        x = float(v.replace(',', '.'))
+        if unit and unit.lower() in ('ct', 'cent'): x /= 100
+        out.append((round(x, 4), m.start(), m.end()))
+    return out
+
+
+def exp_val(s):
+    x = float(re.search(r'\d+(?:[.,]\d+)?', s).group(0).replace(',', '.'))
+    return round(x / 100 if re.search(r'ct|cent', s, re.I) else x, 4)
+
+
+def label_re(lbl):
+    e = re.escape(norm_text(lbl))
+    return re.compile((r'\b' if re.match(r'\w', lbl) else '') + e + (r'\b' if re.search(r'\w$', lbl) else ''), re.I)
+
+
+def check_rows(text, rows, window=400):
+    t = norm_text(text); toks = tokens(t); miss = []
+    for r in rows:
+        ok = False
+        if 'label_after' in r:  # Preis steht direkt VOR der Bezeichnung („€ 0,77 in België“)
+            for m in label_re(r['label_after']).finditer(t):
+                prev = [x for x in toks if x[2] <= m.start() and m.start() - x[2] <= 40][-len(r['prev']):]
+                if [x[0] for x in prev] == [exp_val(v) for v in r['prev']]: ok = True; break
+            if not ok: miss.append(f"{r['prev']} vor „{r['label_after']}“")
+            continue
+        for m in label_re(r['row']).finditer(t):
+            if 'seq' in r:
+                nxt = [x[0] for x in toks if x[1] >= m.end() and x[1] - m.end() <= r.get('window', window)][:len(r['seq'])]
+                if nxt == [exp_val(v) for v in r['seq']]: ok = True; break
+            else:
+                seg = t[m.end():m.end() + window * 2]
+                if all(norm_text(x).lower() in seg.lower() for x in r['text']): ok = True; break
+        if not ok: miss.append(f"„{r['row']}“ → {' / '.join(r.get('seq') or r.get('text'))}")
+    return miss
+
+
+def check_csv(raw, specs):
+    lines = [l.split(';') for l in raw.replace('\r', '').split('\n') if l.strip()]
+    miss = []
+    for sp in specs:
+        rx = re.compile(sp['name'], re.I)
+        hit = [l for l in lines if l and rx.search(l[0])]
+        if not (len(hit) == 1 and len(hit[0]) > sp['col'] and hit[0][sp['col']].strip() == sp['value']):
+            miss.append(f"CSV „{sp['name']}“ = {sp['value']} ({'nicht eindeutig' if len(hit) != 1 else 'abweichend: ' + hit[0][sp['col']].strip()})")
+    return miss
+
+
+def verify_one(v, cache):
+    """-> (missing list, price_found bool)"""
+    url = v['url']
+    if url not in cache: cache[url] = page_text(url)
+    text = cache[url]
+    miss = []
+    if v.get('csv'): miss += check_csv(text, v['csv'])
+    if v.get('rows'): miss += check_rows(text, v['rows'])
+    if v.get('checks'): miss += check_pairs(text, v['checks'])
+    if v.get('expect'): miss += check(text, v['expect'])
+    if v.get('text'): miss += [f"Text „{x}“" for x in v['text'] if norm_text(x).lower() not in norm_text(text).lower()]
+    if v.get('validity') and norm_text(v['validity']).lower() not in norm_text(text).lower():
+        miss.append(f"Gültigkeitshinweis „{v['validity']}“")
+    found = bool(tokens(norm_text(text))) or bool(v.get('csv'))
+    return miss, found
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--catalog', default='app/data/contracts/catalog.json')
@@ -63,28 +148,22 @@ def main():
     plans, cache = {}, {}
     for p in cat['providers']:
         for pl in p['plans']:
-            v = pl.get('verify')
-            if not v: continue
+            vs = pl.get('verify')
+            if not vs: continue
+            vs = vs if isinstance(vs, list) else [vs]
             key = f"{p['id']}/{pl['id']}"
             try:
-                if v['url'] not in cache: cache[v['url']] = page_text(v['url'])
-                text = cache[v['url']]
-                if v.get('checks'):
-                    miss = check_pairs(text, v['checks'])
-                    if v.get('validity') and not re.search(re.escape(v['validity']), re.sub(r'\s+', ' ', text), re.I):
-                        miss.append(f"Gültigkeitshinweis „{v['validity']}“")
-                else:
-                    miss = check(text, v['expect'])
-                found = sorted(set(re.findall(r'(?<![\d,.])\d[,.]\d{2}(?=\s*(?:€|Euro|EUR|ct))', re.sub(r'\s+', ' ', text))))
-                if miss and not found:
-                    # Seite enthält gar keine Preise (z. B. per JavaScript nachgeladen) -> kein Urteil, Katalogstand bleibt HINWEIS
-                    print(f'{key}: keine Preise im Seiten-HTML (vermutlich nachgeladen) – nicht prüfbar')
-                    continue
-                plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': v['url']}
-                if v.get('rules') is not None: plans[key]['rules'] = v['rules']  # Bestätigung gilt nur für diese Regeln
-                print(f'{key}: {"bestätigt" if not miss else "ABWEICHUNG, fehlt " + ", ".join(miss)} · Seite nennt: {", ".join(found[:12])}')
-            except Exception as e:  # nicht abrufbar -> kein Urteil
-                print(f'{key}: nicht abrufbar ({type(e).__name__})')
+                miss, anyprice = [], False
+                for v in vs:
+                    m, f = verify_one(v, cache); miss += [f"{x} ({v['url'].split('/')[2]})" for x in m]; anyprice |= f
+                if miss and not anyprice:
+                    print(f'{key}: keine Preise im Seiten-HTML (vermutlich nachgeladen) – nicht prüfbar'); continue
+                plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': vs[0]['url']}
+                rules = vs[0].get('rules')
+                if rules is not None: plans[key]['rules'] = rules
+                print(f'{key}: {"bestätigt (Zuordnung Zeile/Preisfolge)" if not miss else "ABWEICHUNG: " + "; ".join(miss)}')
+            except Exception as ex:  # nicht abrufbar -> kein Urteil
+                print(f'{key}: nicht abrufbar ({type(ex).__name__})')
     json.dump({'checked': now, 'plans': plans}, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return 0
 

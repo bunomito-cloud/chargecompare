@@ -3,7 +3,8 @@
 // Zuordnung zu einer Station ausschließlich über den im amtlichen Register/Community-Datensatz gemeldeten Betreiber
 // (eigenes Netz bzw. belegtes Verbundnetz), optional Land und Leistungsstufe. Partner-/Roamingpreise ohne belegte
 // Stationszugehörigkeit erscheinen nur als Hinweis („an dieser Station nicht belegt“) und nie im Ranking.
-import { STATUS } from './core.js';
+import { STATUS, localParts, stationTz } from './core.js';
+const grpOf = gs => gs.length ? { kw: Math.max(0, ...gs.map(g => g.kw || 0)) || null, cur: gs.some(g => g.cur === 'dc') ? 'dc' : gs.every(g => g.cur === 'ac') ? 'ac' : null } : null;
 
 let catP = null, statusP = null;
 export function loadCatalog() {
@@ -29,7 +30,8 @@ export function activePlans(catalog, mine) {
   return out;
 }
 
-const ruleFits = (r, groups) => groups.some(g => (r.cur === 'any' || !r.cur || g.cur === r.cur) && (r.minKw == null || (g.kw || 0) >= r.minKw) && (r.maxKw == null || (g.kw || 0) <= r.maxKw));
+// 2.10: unbekannte Leistung -> keine Zuordnung zu Leistungsklassen (kein Preis aus einer geratenen Klasse)
+const ruleFits = (r, groups) => groups.some(g => (r.cur === 'any' || !r.cur || g.cur === r.cur) && ((r.minKw == null && r.maxKw == null) || g.kw != null) && (r.minKw == null || g.kw >= r.minKw) && (r.maxKw == null || g.kw <= r.maxKw));
 const reCache = new Map();
 const rx = s => { if (!reCache.has(s)) { try { reCache.set(s, new RegExp(s, 'i')); } catch { reCache.set(s, /^\b$/); } } return reCache.get(s); };
 // Betreiber passt: rule.op (ein Muster), rule.ops (Liste) oder rule.net (Netzliste des Anbieters, z. B. Verbundpartner)
@@ -40,7 +42,15 @@ function opFits(r, st, provider) {
   if (r.net && (provider.networks?.[r.net] || []).some(o => rx(o).test(op))) return true;
   return false;
 }
-const ccFits = (r, st) => !r.cc || (st.cc && (Array.isArray(r.cc) ? r.cc.includes(st.cc) : r.cc === st.cc));
+const ccFits = (r, st) => (!r.cc || (st.cc && (Array.isArray(r.cc) ? r.cc.includes(st.cc) : r.cc === st.cc))) && regionFits(r, st);
+// 2.10: Region (z. B. Südtirol): region = eindeutig innen, notRegion = eindeutig außen, regionUnsure = Lage grenznah/unbekannt
+function regionFits(r, st) {
+  const v = code => st.regions?.[code];
+  if (r.region && v(r.region) !== true) return false;
+  if (r.notRegion && v(r.notRegion) !== false) return false;
+  if (r.regionUnsure && v(r.regionUnsure) != null) return false;
+  return true;
+}
 const validAt = (r, now) => (!r.from || now >= new Date(r.from)) && (!r.to || now <= new Date(r.to + 'T23:59:59'));
 
 // Gültigkeit der Tarifangabe nach Datenqualität (2.9): automatisch auf der offiziellen Seite bestätigt ≤ 10 Tage -> BESTÄTIGT;
@@ -61,41 +71,63 @@ export function planStatus(provider, plan, catalog, now = new Date(), ruleIdx = 
 
 function fxConv(v, cur, rates) { if (v == null) return null; if (!cur || cur === 'EUR') return v; const r = rates?.[cur]; return r ? v / r : null; }
 
-function offerFromRule(r, provider, plan, catalog, now, rates, mine) {
-  const cur = r.currency || plan.currency || 'EUR', e = fxConv(r.energy, cur, rates);
+// 2.10: Tageszeitpreise einer Regel (Ortszeit der Station): times = [{from:'20:00', to:'07:00', energy}]
+const inWin = (hm, f, t) => f <= t ? (hm >= f && hm < t) : (hm >= f || hm < t);
+export function ruleEnergyAt(r, t, tz) {
+  if (!r.times) return r.energy;
+  const hm = localParts(t, tz).hm, w = r.times.find(x => inWin(hm, x.from, x.to));
+  return w ? w.energy : r.energy;
+}
+// Autobahnlage aus Name/Adresse: true | false | null (nicht ableitbar)
+export function motorwayOf(st, provider = null) {
+  const t = `${st.siteName || ''} ${st.name || ''} ${st.addr || ''}`;
+  if (provider?.motorwaySites?.some(n => new RegExp(n, 'i').test(t))) return true; // Rastplatzliste des Betreibers
+  // Autobahnnummer nur als eigenständiges „A1“/„A 1“ (Großbuchstabe, vorn Leerzeichen/Komma/Klammer) – nicht „…ća 1“
+  if (/autocest|odmori[sš]t|autostrad|autobahn|motorway|raststätte/i.test(t) || /(^|[\s,(\/])A ?\d{1,2}(?![\d.,])/.test(t)) return true;
+  if (/\b(ulica|ul\.|trg|avenija|obala|put|cesta|via|strasse|straße)\b/i.test(t)) return false;
+  return null;
+}
+const mwFits = (r, st, provider) => r.motorway == null ? true : r.motorway === 'unsure' ? motorwayOf(st, provider) == null : motorwayOf(st, provider) === r.motorway;
+
+function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = [], date = now, st = null) {
+  const cur = r.currency || plan.currency || 'EUR', tz = stationTz(st), e = fxConv(ruleEnergyAt(r, date, tz), cur, rates);
   if (e == null) return null;
   const q = planStatus(provider, plan, catalog, now, (plan.rules || []).indexOf(r));
-  const fxNote = cur !== 'EUR' ? ` · Originalpreis ${String(r.energy).replace('.', ',')} ${cur}/kWh, umgerechnet mit ${rates?._src || 'EZB-Referenzkurs'}${rates?._date ? ' vom ' + new Date(rates._date).toLocaleDateString('de-DE') : ''} (Kartenabrechnung kann abweichen)` : '';
+  const fxNote = cur !== 'EUR' ? ` · Originalpreis ${String(ruleEnergyAt(r, date, tz)).replace('.', ',')} ${cur}/kWh, umgerechnet mit ${rates?._src || 'EZB-Referenzkurs'}${rates?._date ? ' vom ' + new Date(rates._date).toLocaleDateString('de-DE') : ''} (Kartenabrechnung kann abweichen)` : '';
+  const adhocPay = !mine && plan.methods;
   return {
-    provider: provider.name, providerId: provider.id, plan: plan.name, planType: planTypeText(plan), monthly: plan.monthly || 0, mine, currency: cur, energyOrig: cur !== 'EUR' ? r.energy : undefined,
+    provider: provider.name, providerId: provider.id, plan: plan.name, planType: planTypeText(plan), monthly: plan.monthly || 0, mine, currency: cur, energyOrig: cur !== 'EUR' ? ruleEnergyAt(r, date, tz) : undefined,
     session: 0, minute: r.minute ? { v: fxConv(r.minute.v, cur, rates), from: r.minute.from || 0 } : null, source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
     vatIncl: true, kind: mine ? 'contract' : 'adhoc', own: true, label: r.label, energy: e, energyHi: r.upTo ? e : null, upTo: !!r.upTo,
     status: q.status === STATUS.OK && r.upTo ? STATUS.HINT : q.status,
-    why: q.why + (r.upTo ? ' · Obergrenze laut Anbieter (standortabhängig, tatsächlicher Preis ≤ Angabe)' : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (r.note ? ' · ' + r.note : '') + (r.minute?.note ? ' · ' + r.minute.note : '') + fxNote,
+    why: q.why + (r.upTo ? ` · Obergrenze: ${r.upToWhy || 'laut Anbieter standortabhängig, tatsächlicher Preis ≤ Angabe'}` : '') + (plan.monthly ? ` · Grundgebühr ${plan.monthly.toFixed(2).replace('.', ',')} €/Monat (nicht je Ladevorgang eingerechnet)` : '') + (r.note ? ' · ' + r.note : '') + (r.minute?.note ? ' · ' + r.minute.note : '') + (r.motorway != null ? ` · Lage ${r.motorway === true ? 'an der Autobahn' : r.motorway === false ? 'außerhalb der Autobahn' : 'nicht ableitbar'} (aus Name/Adresse)` : '') + fxNote,
     idle: r.idle ? { v: fxConv(r.idle.v, cur, rates), from: r.idle.from, cap: r.idle.cap != null ? fxConv(r.idle.cap, cur, rates) : null, note: r.idle.note || null } : null,
-    methods: mine ? ['contract'] : null, payText: mine ? `${provider.name}: deine Ladekarte/App (${plan.name})` : (plan.payText || 'Ad-hoc laut Anbieter (Zahlungsform je Ladepunkt nicht belegt)'),
-    requires: mine ? `${provider.name} – ${plan.name} (${planTypeText(plan)}; laut deinem Profil vorhanden)` : null,
-    payBasis: null, priceAt: () => e,
+    methods: mine ? ['contract'] : (plan.methods || null), payText: mine ? `${provider.name}: deine Ladekarte/App (${plan.name})` : (plan.payText || 'Ad-hoc laut Anbieter (Zahlungsform je Ladepunkt nicht belegt)'),
+    requires: mine ? `${provider.name} – ${plan.name} (${planTypeText(plan)}; laut deinem Profil vorhanden)` : null, preauth: plan.preauth ?? null, payUrl: plan.payUrl || null,
+    payBasis: null, official: plan.source?.quality === 'official', tz, tod: !!r.times, window: null, priceAt: t => fxConv(ruleEnergyAt(r, t, tz), cur, rates), grp: grpOf(groups.filter(g => ruleFits(r, [g]))), payStatus: adhocPay ? STATUS.OK : undefined,
   };
 }
+const fits = (r, st, provider, groups, date) => r.energy != null && opFits(r, st, provider) && ccFits(r, st) && mwFits(r, st, provider) && validAt(r, date) && ruleFits(r, groups);
+const eff = o => o.energyHi ?? o.energy;
 
 // Angebote für eine Station: persönliche Tarife (mine) + öffentlich veröffentlichte Ad-hoc-Angebote (für alle)
-export function contractOffers(st, groups, catalog, mine, now = new Date(), rates = {}) {
+export function contractOffers(st, groups, catalog, mine, now = new Date(), rates = {}, date = now) {
   const out = [];
   if (!catalog) return out;
   // öffentliche Angebote (ohne Registrierung): gelten für alle Nutzer, nur bei belegtem Betreiber/Land/Leistung
   for (const provider of catalog.providers) for (const plan of provider.plans) {
     if (plan.type !== 'adhoc') continue;
-    const fit = (plan.rules || []).filter(r => r.energy != null && opFits(r, st, provider) && ccFits(r, st) && validAt(r, now) && ruleFits(r, groups));
+    const fit = (plan.rules || []).filter(r => fits(r, st, provider, groups, date));
     if (!fit.length) continue;
-    const o = offerFromRule(fit.sort((a, b) => a.energy - b.energy)[0], provider, plan, catalog, now, rates, false);
-    if (o) { o.payBasis = plan.afir === false ? null : (st.cc && st.cc !== 'CH' ? 'afir' : null); out.push(o); }
+    const o = fit.map(r => offerFromRule(r, provider, plan, catalog, now, rates, false, groups, date, st)).filter(Boolean).sort((a, b) => eff(a) - eff(b))[0];
+    // Zahlungswege: vom Anbieter veröffentlicht (plan.methods) oder gesetzliche Ad-hoc-Pflicht (AFIR, EU)
+    if (o) { o.payBasis = plan.methods || plan.afir === false ? null : (st.cc && st.cc !== 'CH' ? 'afir' : null); out.push(o); }
   }
   for (const { provider, plan } of activePlans(catalog, mine)) {
     if (plan.type === 'adhoc') continue;
-    const own = (plan.rules || []).filter(r => r.scope === 'own' && r.energy != null && opFits(r, st, provider) && ccFits(r, st) && validAt(r, now) && ruleFits(r, groups));
+    const own = (plan.rules || []).filter(r => r.scope === 'own' && fits(r, st, provider, groups, date));
     if (own.length) {
-      const best = own.map(r => offerFromRule(r, provider, plan, catalog, now, rates, true)).filter(Boolean).sort((a, b) => (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy))[0];
+      const best = own.map(r => offerFromRule(r, provider, plan, catalog, now, rates, true, groups, date, st)).filter(Boolean).sort((a, b) => eff(a) - eff(b))[0];
       if (best) { out.push(best); continue; }
     }
     // nicht zuordenbar: Partner/Roaming – nur Hinweis, nie Ranking
