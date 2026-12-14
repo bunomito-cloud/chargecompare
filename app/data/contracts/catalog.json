@@ -80,8 +80,10 @@
        "scope": "own",
        "op": "^EnBW( mobility\\+| Energie Baden-Württemberg AG)?$",
        "cur": "any",
-       "energy": 0.56,
-       "label": "EnBW mobility+ Tarif S – EnBW-Station"
+       "energy": 0.89,
+       "label": "EnBW mobility+ Tarif S – EnBW-HyperNetz (variabel, max. 0,89)",
+       "upTo": true,
+       "upToWhy": "EnBW nennt für das HyperNetz variable Preise je Ladepunkt (ab 56 bzw. 59 bis maximal 89 ct/kWh) – nur die Obergrenze ist belegt"
       },
       {
        "scope": "partner",
@@ -91,19 +93,17 @@
       }
      ],
      "source": {
-      "title": "EnBW mobility+ Ladetarife / Pressemitteilung Sommeraktion 2026",
+      "title": "EnBW mobility+ – Ladetarife (offizielle Seite)",
       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
-      "checked": "2026-12-13",
-      "how": "regulärer Preis 0,56 €/kWh laut EnBW-Pressemitteilung (Aktion 0,51 €/kWh bis 30.09.2026 beendet)",
-      "quality": "secondary"
+      "checked": "2026-12-14",
+      "how": "Die offizielle Seite nennt seit Dezember 2026 variable Preise je Ladepunkt im EnBW HyperNetz (56/59 bis maximal 89 ct/kWh, Bruttopreise); der frühere Festpreis 0,56 €/kWh gilt nicht mehr – automatische Prüfung meldete die Abweichung am 14.12.2026",
+      "quality": "official"
      },
      "verify": {
       "url": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife",
-      "checks": [
-       {
-        "label": "Ladetarif S",
-        "value": "0,56"
-       }
+      "text": [
+       "bis maximal 89 ct/kWh",
+       "Alle Preise verstehen sich als Bruttopreise"
       ]
      },
      "type": "free"
@@ -2903,27 +2903,62 @@
         {
          "name": "izvan autocesta.*do 22,1 kW",
          "col": 2,
-         "value": "0,37"
+         "value": "0,37",
+         "unit": "kWh"
         },
         {
          "name": "izvan autocesta.*od 22,2 kW do 50 kW",
          "col": 2,
-         "value": "0,48"
+         "value": "0,48",
+         "unit": "kWh"
         },
         {
          "name": "na autocestama.*do 22,1 kW",
          "col": 2,
-         "value": "0,44"
+         "value": "0,44",
+         "unit": "kWh"
         },
         {
          "name": "na autocestama.*od 22,2 kW do 50 kW",
          "col": 2,
-         "value": "0,6"
+         "value": "0,6",
+         "unit": "kWh"
         },
         {
          "name": "na autocestama.*iznad 50 kW",
          "col": 2,
-         "value": "0,82"
+         "value": "0,82",
+         "unit": "kWh"
+        },
+        {
+         "name": "nakon 180 min.*izvan autocesta.*do 22,1 kW",
+         "unit": "minuta",
+         "col": 2,
+         "value": "0,06"
+        },
+        {
+         "name": "nakon 60 min.*izvan autocesta.*od 22,2 kW do 50 kW",
+         "unit": "minuta",
+         "col": 2,
+         "value": "0,06"
+        },
+        {
+         "name": "nakon 180 min.*na autocestama.*do 22,1 kW",
+         "unit": "minuta",
+         "col": 2,
+         "value": "0,14"
+        },
+        {
+         "name": "nakon 60 min.*na autocestama.*od 22,2 kW do 50 kW",
+         "unit": "minuta",
+         "col": 2,
+         "value": "0,14"
+        },
+        {
+         "name": "nakon 45 min.*na autocestama.*iznad 50 kW",
+         "unit": "minuta",
+         "col": 2,
+         "value": "0,14"
         }
        ]
       },
