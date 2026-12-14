@@ -1,0 +1,631 @@
+{
+ "label": "nachher-2.11.2-bozen",
+ "base": "https://bunomito-cloud.github.io/chargecompare/",
+ "at": "2026-12-14T13:40:52.197Z",
+ "when": "2026-12-15T14:00",
+ "filter": "Ortssuche, 10 km, 50 kWh",
+ "rows": [
+  {
+   "profile": "1",
+   "mode": "AC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 61,
+   "supplement": 7,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 27,
+   "unbekannt": 34,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 27,
+    "nur OCM, kein Preis veröffentlicht/zugeordnet": 12,
+    "Tarif nicht zuordenbar (Hinweis)": 6,
+    "Betreiber unbekannt": 2,
+    "Stromart unbekannt": 4,
+    "nur OSM, kein Preis veröffentlicht/zugeordnet": 1
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     19
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "Leitner Energy|IT",
+     7
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "ECOGY|IT",
+     1
+    ],
+    [
+     "Ötzi Genossenschaft|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "1",
+   "mode": "DC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 32,
+   "supplement": 13,
+   "bestaetigt": 6,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 17,
+   "unbekannt": 9,
+   "pctConfirmed": 18.8,
+   "gaps": {
+    "Preisquelle veraltet": 17,
+    "nur OCM, kein Preis veröffentlicht/zugeordnet": 3,
+    "Stromart unbekannt": 5,
+    "nur OSM, kein Preis veröffentlicht/zugeordnet": 1
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     15
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|IT",
+     1
+    ],
+    [
+     "Da Emobil Golf Club|IT",
+     1
+    ],
+    [
+     "84 Via Kennedy - Kennedystraße|IT",
+     1
+    ],
+    [
+     "alperia|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "1",
+   "mode": "ALL",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 130,
+   "supplement": 15,
+   "bestaetigt": 6,
+   "hinweis": 0,
+   "obergrenze": 33,
+   "veraltet": 38,
+   "unbekannt": 53,
+   "pctConfirmed": 4.6,
+   "gaps": {
+    "Stromart unbekannt": 21,
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 38,
+    "nur OCM, kein Preis veröffentlicht/zugeordnet": 13,
+    "Tarif nicht zuordenbar (Hinweis)": 6,
+    "Betreiber unbekannt": 2,
+    "nur OSM, kein Preis veröffentlicht/zugeordnet": 2
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     28
+    ],
+    [
+     "Leitner Energy|IT",
+     17
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "Go Electric Stations|IT",
+     3
+    ],
+    [
+     "DUFERCO MOBILITY|IT",
+     2
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "AC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 61,
+   "supplement": 7,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 27,
+   "unbekannt": 34,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 27,
+    "Tarif nicht zuordenbar (Hinweis)": 19,
+    "Betreiber unbekannt": 2,
+    "Stromart unbekannt": 4
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     19
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "Leitner Energy|IT",
+     7
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "ECOGY|IT",
+     1
+    ],
+    [
+     "Ötzi Genossenschaft|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "DC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 32,
+   "supplement": 13,
+   "bestaetigt": 6,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 16,
+   "unbekannt": 9,
+   "pctConfirmed": 18.8,
+   "gaps": {
+    "Preisquelle veraltet": 16,
+    "Tarif nicht zuordenbar (Hinweis)": 4,
+    "Stromart unbekannt": 5
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     15
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     1
+    ],
+    [
+     "Da Emobil Golf Club|IT",
+     1
+    ],
+    [
+     "84 Via Kennedy - Kennedystraße|IT",
+     1
+    ],
+    [
+     "alperia|IT",
+     1
+    ],
+    [
+     "Alperia|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 130,
+   "supplement": 15,
+   "bestaetigt": 6,
+   "hinweis": 1,
+   "obergrenze": 33,
+   "veraltet": 37,
+   "unbekannt": 53,
+   "pctConfirmed": 4.6,
+   "gaps": {
+    "Stromart unbekannt": 21,
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 37,
+    "Tarif nicht zuordenbar (Hinweis)": 21,
+    "Betreiber unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     28
+    ],
+    [
+     "Leitner Energy|IT",
+     17
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "Go Electric Stations|IT",
+     3
+    ],
+    [
+     "DUFERCO MOBILITY|IT",
+     2
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "3",
+   "mode": "AC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 61,
+   "supplement": 7,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 27,
+   "unbekannt": 34,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 27,
+    "Tarif nicht zuordenbar (Hinweis)": 19,
+    "Betreiber unbekannt": 2,
+    "Stromart unbekannt": 4
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     19
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "Leitner Energy|IT",
+     7
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "ECOGY|IT",
+     1
+    ],
+    [
+     "Ötzi Genossenschaft|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "3",
+   "mode": "DC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 32,
+   "supplement": 13,
+   "bestaetigt": 6,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 16,
+   "unbekannt": 9,
+   "pctConfirmed": 18.8,
+   "gaps": {
+    "Preisquelle veraltet": 16,
+    "Tarif nicht zuordenbar (Hinweis)": 4,
+    "Stromart unbekannt": 5
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     15
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     1
+    ],
+    [
+     "Da Emobil Golf Club|IT",
+     1
+    ],
+    [
+     "84 Via Kennedy - Kennedystraße|IT",
+     1
+    ],
+    [
+     "alperia|IT",
+     1
+    ],
+    [
+     "Alperia|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "3",
+   "mode": "ALL",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 130,
+   "supplement": 15,
+   "bestaetigt": 6,
+   "hinweis": 1,
+   "obergrenze": 33,
+   "veraltet": 37,
+   "unbekannt": 53,
+   "pctConfirmed": 4.6,
+   "gaps": {
+    "Stromart unbekannt": 21,
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 37,
+    "Tarif nicht zuordenbar (Hinweis)": 21,
+    "Betreiber unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     28
+    ],
+    [
+     "Leitner Energy|IT",
+     17
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "Go Electric Stations|IT",
+     3
+    ],
+    [
+     "DUFERCO MOBILITY|IT",
+     2
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "4",
+   "mode": "AC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 61,
+   "supplement": 7,
+   "bestaetigt": 1,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 27,
+   "unbekannt": 33,
+   "pctConfirmed": 1.6,
+   "gaps": {
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 27,
+    "Tarif nicht zuordenbar (Hinweis)": 18,
+    "Betreiber unbekannt": 2,
+    "Stromart unbekannt": 4
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     19
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "Leitner Energy|IT",
+     7
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "ECOGY|IT",
+     1
+    ],
+    [
+     "Ötzi Genossenschaft|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "4",
+   "mode": "DC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 32,
+   "supplement": 13,
+   "bestaetigt": 7,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 16,
+   "unbekannt": 8,
+   "pctConfirmed": 21.9,
+   "gaps": {
+    "Preisquelle veraltet": 16,
+    "Tarif nicht zuordenbar (Hinweis)": 3,
+    "Stromart unbekannt": 5
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     15
+    ],
+    [
+     "Da Emobil Golf Club|IT",
+     1
+    ],
+    [
+     "84 Via Kennedy - Kennedystraße|IT",
+     1
+    ],
+    [
+     "alperia|IT",
+     1
+    ],
+    [
+     "Alperia|IT",
+     1
+    ],
+    [
+     "Eurac|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "4",
+   "mode": "ALL",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 130,
+   "supplement": 15,
+   "bestaetigt": 7,
+   "hinweis": 1,
+   "obergrenze": 40,
+   "veraltet": 37,
+   "unbekannt": 45,
+   "pctConfirmed": 5.4,
+   "gaps": {
+    "Leistung unbekannt": 9,
+    "Stromart unbekannt": 14,
+    "Preisquelle veraltet": 37,
+    "Tarif nicht zuordenbar (Hinweis)": 20,
+    "Betreiber unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     28
+    ],
+    [
+     "Leitner Energy|IT",
+     17
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "Alperia|IT",
+     2
+    ],
+    [
+     "ECOGY|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  }
+ ],
+ "version": "2.11.2",
+ "catalogIds": [
+  "tesla",
+  "ewego",
+  "enbw",
+  "ionity",
+  "aral",
+  "ladeverbund",
+  "nergie",
+  "maingau",
+  "shell",
+  "electroverse",
+  "plugsurfing",
+  "chargemap",
+  "chargepoint",
+  "cez",
+  "petrol",
+  "enelx",
+  "elen",
+  "omv",
+  "freetox",
+  "neogy",
+  "fastned",
+  "wienenergie"
+ ]
+}
