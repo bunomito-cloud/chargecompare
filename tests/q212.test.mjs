@@ -36,3 +36,9 @@ test('Roaming: Länderbindung unterdrückt keine belegten internationalen Angebo
   const fast = run(st('Fastned', 'BE', 50.85, 4.35, 300), {}).all.find(o => o.providerId === 'fastned');
   assert.equal(fast.energy, 0.77, 'Fastned je Land');
 });
+
+test('Routenplanung: keine Zusatzstopps kurz hintereinander, nur weil weiter hinten kein bestätigter Preis existiert', () => {
+  const c = { ...car, socPct: 90, reservePct: 10, consumption: 16, capacityKWh: 57.5, tempC: 20 };
+  const p = planStops([mk('near', 10, 'ok', { km: 60 }), mk('late', 18, 'hint', { km: 260, d: 0.1 })], c, 450);
+  assert.equal(p.stops[0].c.st.id, 'late', 'im sinnvollen hinteren Reichweitenfenster laden, auch wenn dort nur ein unverbindlicher Preis vorliegt');
+});

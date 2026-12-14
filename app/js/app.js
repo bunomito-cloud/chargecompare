@@ -1,4 +1,4 @@
-import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
@@ -8,7 +8,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.12.1';
+export const VERSION = '2.12.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -359,14 +359,16 @@ function finish(res, { fromComfort = false } = {}) {
     const s1 = res.plan.stops[0];
     if (s1) {
       const used = new Set(recs.map(r => r.c.st.id));
-      const win = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && USABLE(c) && Math.abs(c.kmAlong - s1.c.kmAlong) <= 60 && !used.has(c.st.id) && (c.socArrive == null || c.socArrive >= 10)); // nur erreichbar mit ≥ 10 % Ankunft
+      // 2.12: Alternativen nur mit realistischem Umweg (≤ 20 km hin und zurück bzw. nicht mehr als Stopp 1 + 10 km) und denselben Anforderungen wie Empfehlungen
+      const maxDet = Math.max(20, (s1.c.detourKm || 0) + 10);
+      const win = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && c.useOk !== false && !c.unsure && USABLE(c) && (c.detourKm || 0) <= maxDet && Math.abs(c.kmAlong - s1.c.kmAlong) <= 60 && !used.has(c.st.id) && (c.socArrive == null || c.socArrive >= 10)); // nur erreichbar mit ≥ 10 % Ankunft
       const per = c => c.cost.total;
       const cheap = [...win].sort((a, b) => per(a) - per(b))[0];
       if (cheap && recs.length < 5) { used.add(cheap.st.id); recs.push({ key: 'alt', label: 'Alternative zu Stopp 1 (±60 km)', c: cheap, why: `Günstigster Lader im Umfeld von Stopp 1 (km ${Math.round(cheap.kmAlong)}); Vergleichsbasis ${S.car.energyKWh} kWh.` }); }
       const backup = win.filter(c => !used.has(c.st.id) && c.st.op !== s1.c.st.op).sort((a, b) => haversine(a.st, s1.c.st) - haversine(b.st, s1.c.st))[0];
       if (backup && recs.length < 5) recs.push({ key: 'backup', label: 'Ersatzlader für Stopp 1', c: backup, why: `Anderer Betreiber, ${haversine(backup.st, s1.c.st).toFixed(1).replace('.', ',')} km von Stopp 1 – falls dort belegt/defekt.` });
     }
-    res.recs = withFullAlt(recs, res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));
+    res.recs = withFullAlt(annotateRecs(recs), res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));
   } else {
     res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car });
   }

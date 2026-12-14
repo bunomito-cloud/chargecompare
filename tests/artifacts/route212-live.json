@@ -1,0 +1,437 @@
+{
+ "base": "https://bunomito-cloud.github.io/chargecompare/",
+ "version": "2.12.1",
+ "at": "2026-12-14T17:09:58.606Z",
+ "routes": [
+  {
+   "id": "A hin",
+   "from": "Nürnberg",
+   "to": "Venedig",
+   "vias": [
+    "München",
+    "Innsbruck",
+    "Brennerpass",
+    "Bozen"
+   ],
+   "routeKm": 702,
+   "stations": 776,
+   "cls": {
+    "ok": 282,
+    "hint": 63,
+    "cap": 21,
+    "old": 58,
+    "unk": 352
+   },
+   "byCc": {
+    "DE": {
+     "n": 481,
+     "ok": 272
+    },
+    "IT": {
+     "n": 237,
+     "ok": 10
+    },
+    "AT": {
+     "n": 56,
+     "ok": 0
+    },
+    "?": {
+     "n": 2,
+     "ok": 0
+    }
+   },
+   "status": "776 Stationen · 282 bestätigte Preise · 63 unverbindlich (≈) · 21 Obergrenze (≤) · 58 veraltet · 352 ohne Preis · 5 Empfehlungen · berechnet 18:10",
+   "verdict": "5 Ladestopps empfohlen\n702 km · ca. 8 h 19 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 78 kWh nachladen für 20 % Reserve. Ladeplan: km 152 (31 kWh), km 172 (5 kWh), km 441 (44 kWh), km 457 (10 kWh), km 661 (8 kWh) · Ladekosten gesamt ≈ 46,41 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 22 %. Keine Reichweitengarantie.\nAbdeckung: 1523 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 1341 nur AC) · 410 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar) · 265 nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map",
+   "recs": [
+    {
+     "key": "plan0",
+     "label": "Ladestopp 1 von 5",
+     "op": "Fraunhofer-München (ZV)",
+     "cc": "DE",
+     "km": 152,
+     "detour": 14.7,
+     "exact": true,
+     "price": 0.2641,
+     "soc": 36,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:48:15.435Z"
+    },
+    {
+     "key": "plan1",
+     "label": "Ladestopp 2 von 5",
+     "op": "Fraunhofer ESK",
+     "cc": "DE",
+     "km": 172,
+     "detour": 6.4,
+     "exact": true,
+     "price": 0.353,
+     "soc": 31,
+     "fullAlt": false,
+     "eta": "2026-12-16T09:32:39.716Z"
+    },
+    {
+     "key": "plan2",
+     "label": "Ladestopp 3 von 5",
+     "op": "Neogy",
+     "cc": "IT",
+     "km": 441,
+     "detour": 7.3,
+     "exact": false,
+     "price": 0.55,
+     "soc": -44,
+     "fullAlt": false,
+     "eta": "2026-12-16T12:51:45.930Z"
+    },
+    {
+     "key": "alt",
+     "label": "Alternative zu Stopp 1 (±60 km)",
+     "op": "Tesla, Inc.",
+     "cc": "DE",
+     "km": 123,
+     "detour": 8.3,
+     "exact": true,
+     "price": 0.3,
+     "soc": 45,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:27:23.505Z"
+    },
+    {
+     "key": "backup",
+     "label": "Ersatzlader für Stopp 1",
+     "op": "Charge Construct GmbH",
+     "cc": "DE",
+     "km": 155,
+     "detour": 1.3,
+     "exact": false,
+     "price": 0.9401,
+     "soc": 37,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:49:50.778Z"
+    }
+   ],
+   "fullAltUsed": 0
+  },
+  {
+   "id": "A zurück",
+   "from": "Venedig",
+   "to": "Nürnberg",
+   "vias": [
+    "Bozen",
+    "Brennerpass",
+    "Innsbruck",
+    "München"
+   ],
+   "routeKm": 703,
+   "stations": 775,
+   "cls": {
+    "ok": 283,
+    "hint": 62,
+    "cap": 21,
+    "old": 58,
+    "unk": 351
+   },
+   "byCc": {
+    "DE": {
+     "n": 483,
+     "ok": 273
+    },
+    "IT": {
+     "n": 234,
+     "ok": 10
+    },
+    "AT": {
+     "n": 56,
+     "ok": 0
+    },
+    "?": {
+     "n": 2,
+     "ok": 0
+    }
+   },
+   "status": "775 Stationen · 283 bestätigte Preise · 62 unverbindlich (≈) · 21 Obergrenze (≤) · 58 veraltet · 351 ohne Preis · 5 Empfehlungen · berechnet 18:10",
+   "verdict": "3 Ladestopps empfohlen\n703 km · ca. 8 h 21 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 78 kWh nachladen für 20 % Reserve. Ladeplan: km 244 (46 kWh), km 443 (33 kWh), km 629 (5 kWh) · Ladekosten gesamt ≈ 44,61 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 26 %. Keine Reichweitengarantie.\nAbdeckung: 1528 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 1346 nur AC) · 409 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar) · 266 nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gem",
+   "recs": [
+    {
+     "key": "plan0",
+     "label": "Ladestopp 1 von 3",
+     "op": "Neogy",
+     "cc": "IT",
+     "km": 244,
+     "detour": 9,
+     "exact": true,
+     "price": 0.55,
+     "soc": 11,
+     "fullAlt": false,
+     "eta": "2026-12-16T09:54:12.628Z"
+    },
+    {
+     "key": "plan1",
+     "label": "Ladestopp 2 von 3",
+     "op": "EWE Go GmbH",
+     "cc": "DE",
+     "km": 443,
+     "detour": 0.4,
+     "exact": true,
+     "price": 0.52,
+     "soc": -43,
+     "fullAlt": false,
+     "eta": "2026-12-16T13:47:56.726Z"
+    },
+    {
+     "key": "plan2",
+     "label": "Ladestopp 3 von 3",
+     "op": "N-ERGIE Aktiengesellschaft",
+     "cc": "DE",
+     "km": 629,
+     "detour": 0.8,
+     "exact": false,
+     "price": 0.52,
+     "soc": -95,
+     "fullAlt": false,
+     "eta": "2026-12-16T16:20:42.487Z"
+    },
+    {
+     "key": "alt",
+     "label": "Alternative zu Stopp 1 (±60 km)",
+     "op": "Tesla",
+     "cc": "IT",
+     "km": 184,
+     "detour": 25.3,
+     "exact": true,
+     "price": 0.43,
+     "soc": 25,
+     "fullAlt": false,
+     "eta": "2026-12-16T09:11:30.166Z"
+    },
+    {
+     "key": "backup",
+     "label": "Ersatzlader für Stopp 1",
+     "op": "Tesla (including non-tesla)",
+     "cc": "IT",
+     "km": 216,
+     "detour": 10,
+     "exact": true,
+     "price": 0.47,
+     "soc": 19,
+     "fullAlt": false,
+     "eta": "2026-12-16T09:33:56.573Z"
+    }
+   ],
+   "fullAltUsed": 0
+  },
+  {
+   "id": "B hin",
+   "from": "Nürnberg",
+   "to": "Venedig",
+   "vias": [
+    "Salzburg",
+    "Villach",
+    "Udine"
+   ],
+   "routeKm": 755,
+   "stations": 599,
+   "cls": {
+    "ok": 247,
+    "hint": 65,
+    "cap": 10,
+    "old": 13,
+    "unk": 264
+   },
+   "byCc": {
+    "DE": {
+     "n": 470,
+     "ok": 247
+    },
+    "IT": {
+     "n": 65,
+     "ok": 0
+    },
+    "AT": {
+     "n": 54,
+     "ok": 0
+    },
+    "?": {
+     "n": 10,
+     "ok": 0
+    }
+   },
+   "status": "599 Stationen · 247 bestätigte Preise · 65 unverbindlich (≈) · 10 Obergrenze (≤) · 13 veraltet · 264 ohne Preis · 5 Empfehlungen · berechnet 18:11",
+   "verdict": "4 Ladestopps empfohlen\n755 km · ca. 8 h 26 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 86 kWh nachladen für 20 % Reserve. Ladeplan: km 152 (31 kWh), km 310 (27 kWh), km 462 (26 kWh), km 711 (9 kWh) · Ladekosten gesamt ≈ 36,66 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 22 %. Keine Reichweitengarantie.\nAbdeckung: 962 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 956 nur AC) · 277 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar) · 205 nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/N",
+   "recs": [
+    {
+     "key": "plan0",
+     "label": "Ladestopp 1 von 4",
+     "op": "Fraunhofer-München (ZV)",
+     "cc": "DE",
+     "km": 152,
+     "detour": 14.7,
+     "exact": true,
+     "price": 0.2641,
+     "soc": 36,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:41:59.266Z"
+    },
+    {
+     "key": "plan1",
+     "label": "Ladestopp 2 von 4",
+     "op": "EWE Go GmbH",
+     "cc": "DE",
+     "km": 310,
+     "detour": 10.3,
+     "exact": true,
+     "price": 0.52,
+     "soc": -8,
+     "fullAlt": false,
+     "eta": "2026-12-16T10:58:10.440Z"
+    },
+    {
+     "key": "plan2",
+     "label": "Ladestopp 3 von 4",
+     "op": "Tesla (including non-tesla)",
+     "cc": "AT",
+     "km": 462,
+     "detour": 6.4,
+     "exact": true,
+     "price": 0.39,
+     "soc": -50,
+     "fullAlt": false,
+     "eta": "2026-12-16T13:05:12.341Z"
+    },
+    {
+     "key": "alt",
+     "label": "Alternative zu Stopp 1 (±60 km)",
+     "op": "Tesla, Inc.",
+     "cc": "DE",
+     "km": 123,
+     "detour": 8.3,
+     "exact": true,
+     "price": 0.3,
+     "soc": 45,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:22:19.838Z"
+    },
+    {
+     "key": "backup",
+     "label": "Ersatzlader für Stopp 1",
+     "op": "Charge Construct GmbH",
+     "cc": "DE",
+     "km": 155,
+     "detour": 1.3,
+     "exact": false,
+     "price": 0.9401,
+     "soc": 37,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:43:29.087Z"
+    }
+   ],
+   "fullAltUsed": 0
+  },
+  {
+   "id": "B zurück",
+   "from": "Venedig",
+   "to": "Nürnberg",
+   "vias": [
+    "Udine",
+    "Villach",
+    "Salzburg"
+   ],
+   "routeKm": 753,
+   "stations": 599,
+   "cls": {
+    "ok": 247,
+    "hint": 66,
+    "cap": 10,
+    "old": 12,
+    "unk": 264
+   },
+   "byCc": {
+    "DE": {
+     "n": 471,
+     "ok": 247
+    },
+    "IT": {
+     "n": 65,
+     "ok": 0
+    },
+    "AT": {
+     "n": 53,
+     "ok": 0
+    },
+    "?": {
+     "n": 10,
+     "ok": 0
+    }
+   },
+   "status": "599 Stationen · 247 bestätigte Preise · 66 unverbindlich (≈) · 10 Obergrenze (≤) · 12 veraltet · 264 ohne Preis · 5 Empfehlungen · berechnet 18:11",
+   "verdict": "4 Ladestopps empfohlen\n753 km · ca. 8 h 31 min Fahrzeit. Szenario: ohne Laden reicht der Akku nicht bis zum Ziel; mindestens 86 kWh nachladen für 20 % Reserve. Ladeplan: km 137 (28 kWh), km 291 (27 kWh), km 442 (27 kWh), km 600 (15 kWh) · Ladekosten gesamt ≈ 42,94 € · Maut nicht eingerechnet (keine Angabe) · Ankunft ≈ 22 %. Keine Reichweitengarantie.\nAbdeckung: 962 weitere Stationen durch den Filter „DC ≥ 50 kW“ ausgeblendet (davon 956 nur AC) · 276 ohne aktuellen Preis (grau, „Preis unbekannt“ – bleiben sichtbar) · 206 nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/",
+   "recs": [
+    {
+     "key": "plan0",
+     "label": "Ladestopp 1 von 4",
+     "op": "Tesla",
+     "cc": "IT",
+     "km": 137,
+     "detour": 8.6,
+     "exact": true,
+     "price": 0.49,
+     "soc": 41,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:32:33.267Z"
+    },
+    {
+     "key": "plan1",
+     "label": "Ladestopp 2 von 4",
+     "op": "Tesla (including non-tesla)",
+     "cc": "AT",
+     "km": 291,
+     "detour": 25.2,
+     "exact": true,
+     "price": 0.39,
+     "soc": -4,
+     "fullAlt": false,
+     "eta": "2026-12-16T10:39:40.373Z"
+    },
+    {
+     "key": "plan2",
+     "label": "Ladestopp 3 von 4",
+     "op": "EWE Go GmbH",
+     "cc": "DE",
+     "km": 442,
+     "detour": 13.7,
+     "exact": true,
+     "price": 0.52,
+     "soc": -45,
+     "fullAlt": false,
+     "eta": "2026-12-16T12:58:05.005Z"
+    },
+    {
+     "key": "alt",
+     "label": "Alternative zu Stopp 1 (±60 km)",
+     "op": "Tesla",
+     "cc": "IT",
+     "km": 108,
+     "detour": 74.6,
+     "exact": true,
+     "price": 0.43,
+     "soc": 40,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:12:53.626Z"
+    },
+    {
+     "key": "backup",
+     "label": "Ersatzlader für Stopp 1",
+     "op": "Free To X",
+     "cc": "IT",
+     "km": 149,
+     "detour": 34,
+     "exact": true,
+     "price": 0.79,
+     "soc": 34,
+     "fullAlt": false,
+     "eta": "2026-12-16T08:40:59.154Z"
+    }
+   ],
+   "fullAltUsed": 0
+  }
+ ]
+}
