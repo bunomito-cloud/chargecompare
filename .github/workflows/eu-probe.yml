@@ -10,14 +10,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.12
+      - name: Quellen 2.12 b
         run: |
           set +e
           sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
           UA="Mozilla/5.0 (ChargeCompare-Tarifpruefung)"
-          for u in "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf?we_doc_token=d371309b85" "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf"; do
-            echo "##### WE $u"; curl -sL -m 60 -A "$UA" -o we.pdf -w "%{http_code} %{content_type}\n" "$u"; file we.pdf; pdftotext -layout we.pdf - | head -150
-          done
-          echo "##### ENBW REPORT"; curl -sL -m 90 -A "$UA" -o enbw.pdf -w "%{http_code}\n" https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf; file enbw.pdf; pdfinfo enbw.pdf | grep -i pages; pdftotext -layout -f 17 -l 19 enbw.pdf - | head -150
-          echo "##### WE FINDER"; curl -sL -m 40 -A "$UA" https://www.wienenergie.at/privat/produkte/e-mobilitaet/e-ladestation-finder/ -o f.html; grep -oiE '"(https?:)?//[^"]*(api|ladestation|charging|station|poi|map)[^"]*"' f.html | sort -u | head -30; grep -oiE '.{0,120}(direct ?payment|directPayment|qr).{0,120}' f.html | head -10
-          for js in $(grep -oE '/_next/static/chunks/[^"]+\.js' f.html | sort -u | head -60); do curl -s -m 20 "https://www.wienenergie.at$js" | grep -oiE '.{0,100}(ladestellen|chargingstation|charging-station|directpayment|direct_payment|evse|/api/)[^"]{0,140}' | head -3; done | sort -u | head -40
+          txt() { python3 -c "
+          import sys,re,html
+          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
+          for u in https://www.wienenergie.at/faqs/woher-weiss-ich-welche-wien-energie-ladestationen-via-direct-payment-genutzt-werden-koennen/ https://www.wienenergie.at/faqs/wie-funktioniert-direct-payment/ https://www.wienenergie.at/faqs/wie-viel-kostet-das-laden-bei-partner-ladestationen-als-wien-energie-kundin-oder-kunde/; do echo "##### $u"; curl -sL -m 40 -A "$UA" "$u" | txt | grep -iE -B2 -A6 "Direct Payment|QR|Partner|kWh|Ladestationen" | head -40; done
+          echo "##### FINDER Absatz"; curl -sL -m 40 -A "$UA" https://www.wienenergie.at/privat/produkte/e-mobilitaet/e-ladestation-finder/ | txt | grep -iE -B4 -A2 "Bei allen Ladestationen akzeptieren" | head -12
+          echo "##### FINDER iframe/script"; curl -sL -m 40 -A "$UA" https://www.wienenergie.at/privat/produkte/e-mobilitaet/unterwegs-laden/e-ladestation-finder -o f2.html; grep -oiE '<iframe[^>]+>|data-src="[^"]+"|https?://[a-z0-9.-]*(map|charg|lade|emobility|tanke)[a-z0-9./_-]*' f2.html | sort -u | head -20
+          echo "##### ENBW REPORT S.16-19"; curl -sL --compressed -m 90 -A "$UA" -o enbw.pdf https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf; file enbw.pdf; pdfinfo enbw.pdf | grep -iE "pages|title"; pdftotext -layout -f 16 -l 19 enbw.pdf - | grep -v "^\s*$" | head -160
