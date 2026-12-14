@@ -9,12 +9,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Quellen 2.10 c
+      - name: Quellen 2.11
         run: |
           set +e
-          UA="ChargeCompare-Tarifpruefung (+https://github.com/bunomito-cloud/chargecompare)"
-          echo "##### ELEN CSV"; curl -sL -m 60 -A "$UA" https://elen.hep.hr/UserDocsImages/docs/63073332379_ZA_SVA_PRODAJNA_MJESTA_USLUGE_DIREKTNO_PLACANJE_1_20261130_0000.csv | iconv -f cp1250 -t utf-8
-          echo "##### ENBW"; curl -sL -m 40 -A "$UA" -H "Accept-Language: de-DE,de" https://www.enbw.com/elektromobilitaet/produkte/ladetarife | python3 -c "
+          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
+          UA="Mozilla/5.0 (ChargeCompare-Tarifpruefung)"
+          txt() { python3 -c "
           import sys,re,html
-          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style)[^>]*>.*?</\\1>',' ',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'\\s+',' ',s)
-          [print('…'+m.group(0)) for m in re.finditer(r'.{0,120}(Ladetarif S|\\d,\\d\\d ?€|ct/kWh).{0,120}', s)]" | head -20
+          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
+          for u in https://www.wienenergie.at/privat/produkte/e-mobilitaet/tanke-tarife/ https://www.wienenergie.at/privat/produkte/e-mobilitaet/infos-zum-laden/ https://www.wienenergie.at/privat/produkte/e-mobilitaet/e-ladestation-finder/; do
+            echo "##### $u"; curl -sL -m 40 -A "$UA" "$u" -o w.html; wc -c < w.html; cat w.html | txt | grep -iE -B1 -A2 "kWh|€|Euro|Standzeit|Minute|Grundgebühr|Ladekarte|Direct|Kreditkarte|City|Spot|Parking|Schnell|Roaming|Nacht|max|gültig|Preisblatt|pdf" | head -120
+            grep -oiE 'href="[^"]+\.pdf[^"]*"' w.html | sort -u | head -12
+          done
+          for pdfu in $(grep -ohiE 'https?://[^" ]+(preis|tarif|entgelt)[^" ]*\.pdf' w.html | sort -u | head -3); do echo "##### PDF $pdfu"; curl -sL -m 60 -A "$UA" "$pdfu" -o p.pdf; pdftotext -layout p.pdf - | head -80; done
+          echo "##### ENBW TARIFE"; curl -sL -m 40 -A "$UA" -H "Accept-Language: de-DE" https://www.enbw.com/elektromobilitaet/produkte/ladetarife | txt | grep -iE -B2 -A3 "ct/kWh|€/kWh|Grundgebühr|Tarif S|Tarif M|Tarif L|HyperNetz|anderer Betreiber|Blockier|ab 15|Dezember" | head -100
+          echo "##### ENBW PRESSE"; curl -sL -m 40 -A "$UA" https://www.enbw.com/presse/enbw-stromsteuersenkung-entlastung-strompreise.html | txt | grep -iE -B2 -A3 "Cent|ct|kWh|Ladetarif|mobility|15\. Dezember|Dezember" | head -60
+          echo "##### ODH"; curl -s -m 40 "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?limit=1&offset=5&shownull=true" | head -c 1500; echo
+          curl -s -m 60 "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?limit=-1&select=sorigin,smetadata.provider,sactive&where=sactive.eq.true" | python3 -c "import sys,json,collections; d=json.load(sys.stdin)['data']; print(len(d)); print(collections.Counter((x.get('sorigin'), (x.get('smetadata.provider') or '')) for x in d).most_common(25))"
+          curl -s -m 60 "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/number-available/latest?limit=3&where=sactive.eq.true" | head -c 1200; echo
+          curl -sI -m 30 "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?limit=1" | head -20
+          curl -sL -m 30 https://opendatahub.com/licenses/ | txt | grep -iE "CC0|license|licen|Lizenz|attribution" | head -15
+          curl -sL -m 30 "https://docs.opendatahub.com/en/latest/licenses.html" | txt | grep -iE "CC0|CC-BY|license" | head -15
