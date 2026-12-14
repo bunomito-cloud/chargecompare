@@ -9,13 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Quellen 2.10 b
+      - name: Quellen 2.10 c
         run: |
           set +e
-          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
-          UA="Mozilla/5.0 (ChargeCompare-Tarifpruefung)"
-          echo "##### ELEN UVJETI"; curl -sL -m 60 -A "$UA" https://elen.hep.hr/UserDocsImages/docs/elen_uvjeti_i_pravila_koristenja_20261130.pdf -o u.pdf; pdftotext u.pdf - | tr '\n' ' ' | grep -oiE ".{0,300}(QR|terminal|direktn|autocest|kartic).{0,300}" | head -25
-          echo "##### ELEN HOME scripts"; curl -sL -m 40 -A "$UA" https://elen.hep.hr/ -o e.html; grep -oiE "(src|href)=\"[^\"]+\.(js|json)[^\"]*\"" e.html | head -20; grep -oiE "https?://[a-z0-9./_-]*(api|map|karta|lokacij)[a-z0-9./_?=-]*" e.html | sort -u | head -20
-          grep -oiE ".{0,200}(autocest|QR kod|terminal).{0,200}" e.html | sed -E 's/<[^>]+>/ /g' | head -10
-          echo "##### OMV standorte"; curl -sL -m 40 -A "$UA" "https://www.omv.at/de/mobilitaet/e-mobilitaet" | sed -E 's/<[^>]+>/ /g' | grep -iE "Ladepunkt|Standort|kW|eMotion" | head -15
-          echo "##### FREE TO X FAQ"; curl -sL -m 40 -A "$UA" https://freeto-x.it/faq/ | sed -E 's/<[^>]+>/ /g' | grep -iE "kW|HPC|alta potenza|corrente continua|penal|sosta|minut" | head -20
+          UA="ChargeCompare-Tarifpruefung (+https://github.com/bunomito-cloud/chargecompare)"
+          echo "##### ELEN CSV"; curl -sL -m 60 -A "$UA" https://elen.hep.hr/UserDocsImages/docs/63073332379_ZA_SVA_PRODAJNA_MJESTA_USLUGE_DIREKTNO_PLACANJE_1_20261130_0000.csv | iconv -f cp1250 -t utf-8
+          echo "##### ENBW"; curl -sL -m 40 -A "$UA" -H "Accept-Language: de-DE,de" https://www.enbw.com/elektromobilitaet/produkte/ladetarife | python3 -c "
+          import sys,re,html
+          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style)[^>]*>.*?</\\1>',' ',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'\\s+',' ',s)
+          [print('…'+m.group(0)) for m in re.finditer(r'.{0,120}(Ladetarif S|\\d,\\d\\d ?€|ct/kWh).{0,120}', s)]" | head -20
