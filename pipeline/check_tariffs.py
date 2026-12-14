@@ -115,7 +115,7 @@ def check_csv(raw, specs):
     miss = []
     for sp in specs:
         rx = re.compile(sp['name'], re.I)
-        hit = [l for l in lines if l and rx.search(l[0])]
+        hit = [l for l in lines if l and rx.search(l[0]) and (not sp.get('unit') or (len(l) > 1 and l[1].strip().lower() == sp['unit'].lower()))]
         if not (len(hit) == 1 and len(hit[0]) > sp['col'] and hit[0][sp['col']].strip() == sp['value']):
             miss.append(f"CSV „{sp['name']}“ = {sp['value']} ({'nicht eindeutig' if len(hit) != 1 else 'abweichend: ' + hit[0][sp['col']].strip()})")
     return miss
