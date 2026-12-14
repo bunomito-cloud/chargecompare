@@ -10,12 +10,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: ODH-Testlauf
+      - name: Quellen 2.12
         run: |
-          python3 pipeline/build_odh.py --out /tmp/odh; cat /tmp/odh/meta.json; echo
-          python3 -c "
-          import json,glob,collections
-          st=[s for f in glob.glob('/tmp/odh/tiles/*.json') for s in json.load(open(f))['stations']]
-          print(collections.Counter(s['o'] for s in st).most_common(25))
-          print(collections.Counter((g['c'],g['kw']) for s in st for g in s['g']).most_common(15))
-          print([s for s in st if s['o']=='Neogy'][:2]); print([s for s in st if 'st' in s][:2])"
+          set +e
+          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
+          UA="Mozilla/5.0 (ChargeCompare-Tarifpruefung)"
+          for u in "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf?we_doc_token=d371309b85" "https://dokumente.wienenergie.at/wp-content/uploads/Preisblatt_Tank_kWh_GO_SMART_PRO-1.10.2026.pdf"; do
+            echo "##### WE $u"; curl -sL -m 60 -A "$UA" -o we.pdf -w "%{http_code} %{content_type}\n" "$u"; file we.pdf; pdftotext -layout we.pdf - | head -150
+          done
+          echo "##### ENBW REPORT"; curl -sL -m 90 -A "$UA" -o enbw.pdf -w "%{http_code}\n" https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf; file enbw.pdf; pdfinfo enbw.pdf | grep -i pages; pdftotext -layout -f 17 -l 19 enbw.pdf - | head -150
+          echo "##### WE FINDER"; curl -sL -m 40 -A "$UA" https://www.wienenergie.at/privat/produkte/e-mobilitaet/e-ladestation-finder/ -o f.html; grep -oiE '"(https?:)?//[^"]*(api|ladestation|charging|station|poi|map)[^"]*"' f.html | sort -u | head -30; grep -oiE '.{0,120}(direct ?payment|directPayment|qr).{0,120}' f.html | head -10
+          for js in $(grep -oE '/_next/static/chunks/[^"]+\.js' f.html | sort -u | head -60); do curl -s -m 20 "https://www.wienenergie.at$js" | grep -oiE '.{0,100}(ladestellen|chargingstation|charging-station|directpayment|direct_payment|evse|/api/)[^"]{0,140}' | head -3; done | sort -u | head -40
