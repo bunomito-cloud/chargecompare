@@ -17,6 +17,9 @@ env:
   # untersagen das Kopieren mit automatisierten Werkzeugen im großen Umfang. Bis zu einer Erlaubnis des Betreibers wird nur
   # der zuletzt veröffentlichte Stand weitergegeben (die App kennzeichnet ihn mit zunehmendem Alter als HINWEIS/VERALTET).
   KWI_FETCH: paused
+  # Privater Zugang (2.13): 'on' = öffentliche App bleibt wie bisher. 'off' NUR nach ausdrücklicher Freigabe setzen:
+  # dann veröffentlicht GitHub Pages nur noch die offenen Daten (für die geschützte App) und einen Hinweis statt der App.
+  PUBLIC_APP: 'on'
 permissions:
   contents: read
   pages: write
@@ -127,6 +130,13 @@ jobs:
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)
         run: |
           npx --yes esbuild@0.28.2 app/js/*.js --minify --outdir=app/js --allow-overwrite --format=esm --target=es2020 --legal-comments=none "--banner:js=/* ChargeCompare – alle Rechte vorbehalten, siehe LICENSE im Repository */"
+      - name: Öffentliche App-Oberfläche entfernen (nur wenn PUBLIC_APP=off)
+        if: env.PUBLIC_APP == 'off'
+        run: |
+          cd app && rm -rf js vendor styles.css manifest.webmanifest
+          printf '%s\n' '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ChargeCompare</title><body style="font:16px -apple-system,system-ui,sans-serif;padding:24px"><h1>ChargeCompare ist jetzt privat</h1><p>Die App ist nur noch mit persönlicher Einladung nutzbar. Bitte beim Absender eine Einladung anfordern.</p></body></html>' > index.html
+          # installierte öffentliche Fassung: Service Worker räumt den App-Cache und meldet sich ab (lokale Einstellungen bleiben auf dem Gerät)
+          printf '%s\n' "self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>self.registration.unregister())));" > sw.js
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: app

@@ -1,0 +1,17 @@
+{
+  "name": "chargecompare-worker",
+  "version": "1.0.0",
+  "description": "Privater Zugang für ChargeCompare (Cloudflare Workers Free + D1)",
+  "scripts": {
+    "build": "node build.mjs",
+    "db:init": "wrangler d1 execute chargecompare-users --remote --file schema.sql",
+    "db:init:local": "wrangler d1 execute chargecompare-users --local --file schema.sql",
+    "dev": "node build.mjs && wrangler dev",
+    "deploy": "node build.mjs && wrangler deploy"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  },
+  "private": true
+}

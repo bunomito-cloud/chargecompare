@@ -1,4 +1,5 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
+import { dataUrl } from './config.js';
 import { contractOffers } from './contracts.js';
 import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
@@ -8,14 +9,14 @@ import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextCh
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
-  ndw: { name: 'NDW Open Data (NL)', url: './data/nl', info: 'https://opendata.ndw.nu/' },
-  ch: { name: 'ich-tanke-strom.ch (BFE, Schweiz)', url: './data/ch', info: 'https://github.com/SFOE/ichtankestrom_Documentation' },
-  fr: { name: 'IRVE (transport.data.gouv.fr, Frankreich)', url: './data/fr', info: 'https://www.data.gouv.fr/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve' },
-  mobi: { name: 'Mobilithek AFIR (eigenes Abonnement)', url: 'data/mobi', info: 'https://mobilithek.info/' },
-  odh: { name: 'Open Data Hub Südtirol (CC0)', url: 'data/odh', info: 'https://opendatahub.com/use-cases/green-mobility/' },
+  ndw: { name: 'NDW Open Data (NL)', url: dataUrl('data/nl'), info: 'https://opendata.ndw.nu/' },
+  ch: { name: 'ich-tanke-strom.ch (BFE, Schweiz)', url: dataUrl('data/ch'), info: 'https://github.com/SFOE/ichtankestrom_Documentation' },
+  fr: { name: 'IRVE (transport.data.gouv.fr, Frankreich)', url: dataUrl('data/fr'), info: 'https://www.data.gouv.fr/datasets/base-nationale-des-points-de-recharge-pour-vehicules-electriques-en-france-irve' },
+  mobi: { name: 'Mobilithek AFIR (eigenes Abonnement)', url: dataUrl('data/mobi'), info: 'https://mobilithek.info/' },
+  odh: { name: 'Open Data Hub Südtirol (CC0)', url: dataUrl('data/odh'), info: 'https://opendatahub.com/use-cases/green-mobility/' },
   ocm: { name: 'Open Charge Map', url: 'https://api.openchargemap.io/v3/poi', info: 'https://openchargemap.org' },
   osmcs: { name: 'OpenStreetMap-Standortabgleich', info: 'https://www.openstreetmap.org/copyright' },
-  kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: './data/tesla/sites.json', info: 'https://kilowattindex.com/about/' },
+  kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: dataUrl('data/tesla/sites.json'), info: 'https://kilowattindex.com/about/' },
 };
 
 async function getJSON(url, opts = {}, ms = 25000) {
@@ -264,10 +265,10 @@ async function ocmBox(b, key, current) {
 // Zentraler OCM-Bestand (2.7 vorbereitet, nur nach Freigabe vorhanden): ./data/ocm – ohne Datei = nicht aktiv
 let ocmCentral;
 async function ocmCentralTiles(tiles) {
-  if (ocmCentral === undefined) ocmCentral = await getJSON('./data/ocm/meta.json', { cache: 'no-cache' }).catch(() => null);
+  if (ocmCentral === undefined) ocmCentral = await getJSON(dataUrl('data/ocm/meta.json'), { cache: 'no-cache' }).catch(() => null);
   if (!ocmCentral) return null;
   const have = new Set(ocmCentral.tiles);
-  const res = await Promise.all(tiles.filter(t => have.has(t)).map(t => getJSON(`./data/ocm/tiles/${t}.json?g=${encodeURIComponent(ocmCentral.generated)}`).catch(() => null)));
+  const res = await Promise.all(tiles.filter(t => have.has(t)).map(t => getJSON(dataUrl(`data/ocm/tiles/${t}.json`) + `?g=${encodeURIComponent(ocmCentral.generated)}`).catch(() => null)));
   return { meta: ocmCentral, stations: res.filter(Boolean).flat().map(normOCM).filter(s => s.lat && s.lon) };
 }
 

@@ -1,9 +1,10 @@
+import { dataUrl } from './config.js';
 // 2.10: Länder- und Regionszuordnung über Koordinaten (Grenzen aus data/geo/regions.json, einmalig aufbereitet).
 // Grundsatz: Ein Land/eine Region wird nur zugewiesen, wenn der Punkt und alle Prüfpunkte im Umkreis (margin km,
 // größer als der Vereinfachungsfehler der Grenzlinie) eindeutig im selben Gebiet liegen. Grenznahe Punkte bleiben unbekannt.
 // Die Zuordnung leitet sich nie aus dem eingegebenen Suchort ab.
 let P = null;
-export function loadRegions() { P ||= fetch('data/geo/regions.json').then(r => r.ok ? r.json() : null).then(g => g && prep(g)).catch(() => null); return P; }
+export function loadRegions() { P ||= fetch(dataUrl('data/geo/regions.json')).then(r => r.ok ? r.json() : null).then(g => g && prep(g)).catch(() => null); return P; }
 
 function bboxOf(r) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]); } return [a, b, c, d]; }
 export function prep(g) {

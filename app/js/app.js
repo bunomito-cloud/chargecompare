@@ -1,3 +1,4 @@
+import { dataUrl, lsKey, PROTECTED } from './config.js';
 import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
@@ -8,7 +9,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.12.2';
+export const VERSION = '2.13.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -933,7 +934,7 @@ $('#exportBtn').onclick = async () => { const t = exportAll({ withJournal: $('#e
 $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = loadSettings(); fillForm(); renderResearch(); renderJournal(); say('Sicherung eingespielt.'); } catch (e) { say(e.message, true); } };
 
 // Änderungen aus einem anderen Fenster übernehmen; nach Rückkehr aus dem Seiten-Cache neu lesen
-window.addEventListener('storage', e => { if (e.key === 'cc2.settings' || e.key === null) S = loadSettings(); });
+window.addEventListener('storage', e => { if (e.key === lsKey('settings') || e.key === null) S = loadSettings(); });
 window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); });
 
 // ---------- Start ----------
@@ -943,13 +944,13 @@ window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); 
   const l = loadLast();
   if (l?.mode === 'route') { setMode('route'); $('#from').value = l.from || ''; $('#to').value = l.to || ''; (l.vias || []).forEach(addVia); }
   else if (l?.place) $('#place').value = l.place;
-  try { shipped = (await (await fetch('data/research/tariffs.json', { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
+  try { shipped = (await (await fetch(dataUrl('data/research/tariffs.json'), { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
   catalog = await loadCatalog();
-  try { const f = await (await fetch('data/fx.json', { cache: 'no-cache' })).json(); fxAuto = { ...f.rates, _src: f.source || 'EZB-Referenzkurs', _date: f.date }; } catch { fxAuto = {}; }
+  try { const f = await (await fetch(dataUrl('data/fx.json'), { cache: 'no-cache' })).json(); fxAuto = { ...f.rates, _src: f.source || 'EZB-Referenzkurs', _date: f.date }; } catch { fxAuto = {}; }
   renderResearch();
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
   storageInfo().catch(() => { }); // dauerhaften Speicher anfragen (ohne Rückfrage an den Nutzer)
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || (PROTECTED && isSecureContext))) {
     // Updates zuverlässig laden: SW-Skript nie aus dem HTTP-Cache, bei jeder Rückkehr in die App auf neue Version prüfen.
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { }); });
@@ -966,6 +967,25 @@ window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); 
   }
 })();
 $('#ver').textContent = 'v' + VERSION;
+// 2.13 privater Zugang: Konto-Bereich (nur in der geschützten Version; Sitzung serverseitig, HttpOnly-Cookie)
+if (PROTECTED) {
+  $('#acct').hidden = false;
+  if (document.querySelector('meta[name="cc-role"]')?.content === 'admin') $('#adminLink').hidden = false;
+  const api = (u, m = 'GET') => fetch(u, { method: m, headers: { 'X-CC': '1', 'Content-Type': 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+  api('api/me').then(r => r.ok ? r.json() : null).then(me => { if (me) $('#acctInfo').textContent = `Angemeldet als ${me.name} · Sitzung gültig bis ${new Date(me.expires).toLocaleDateString('de-DE')}`; }).catch(() => { });
+  $('#devCodeBtn').onclick = async () => {
+    try { const r = await api('api/device-code', 'POST'), j = await r.json(); if (!r.ok) throw new Error(j.error);
+      $('#devCode').hidden = false; $('#devCode').textContent = `Gerätecode: ${j.code} – gültig bis ${new Date(j.expires).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr, nur einmal verwendbar. Eingabe unter ${location.origin}/login`;
+    } catch (e) { say(e.message || 'Code konnte nicht erzeugt werden', true); }
+  };
+  $('#logoutBtn').onclick = async () => {
+    if (!confirm('Auf diesem Gerät abmelden? Persönliche Einstellungen bleiben auf dem Gerät gespeichert.')) return;
+    try { await api('api/logout', 'POST'); } catch { }
+    try { for (const k of await caches.keys()) await caches.delete(k); } catch { }
+    location.replace('login');
+  };
+  if (new URLSearchParams(location.search).has('welcome')) { history.replaceState(null, '', location.pathname); say('Willkommen! Zugang auf diesem Gerät aktiv (30 Tage). Für die Home-Bildschirm-App: Einstellungen → Zugang → Gerätecode.'); }
+}
 // „↑ Zur Karte“: erscheint, sobald die Karte nach oben aus dem Bild gescrollt ist; springt ohne Neuberechnung zurück (Ausschnitt/Zoom/Auswahl bleiben).
 {
   const btn = $('#toMap'), mapEl = $('#map');
