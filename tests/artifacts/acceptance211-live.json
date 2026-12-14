@@ -1,14 +1,14 @@
 {
  "tag": "live",
- "at": "2026-12-14T13:42:20.697Z",
+ "at": "2026-12-14T17:19:07.592Z",
  "R": [
-  "OK Version 2.11.x",
+  "OK Version ab 2.11",
   "OK Wien: kein MAINGAU-Preis an österreichischen Stationen (0), keine „0,52 BESTÄTIGT“ bei Wien Energie (0)",
   "OK Wien Energie (Betreiber belegt): 508/508 Stationen mit Direct Payment 0,56 (unverbindlich) [[\"TANKE Wien Energie\",\"Franz-Josef-Kai 31, 1010 Wien\",0.56,\"BESTÄTIGT\",\"wienenergie\"],[\"TANKE Wien Energie\",\"Kärntnerstraße 51, 1010 Wien\",0.56,\"BESTÄTIGT\",\"wienenergie\"],[\"TANKE Wien Energie\",\"Freyung 5/Herrengasse 23, 1010 Wien\",0.56,\"BESTÄTIGT\",\"wienenergie\"]]",
   "OK Nur Name enthält „Wien Energie“, Betreiber unbekannt: 1 Stationen, davon mit Wien-Energie-Preis 0 (keine Übertragung allein über den Namen)",
-  "OK Wien feste Suche: „594 Stationen · 0 bestätigte Preise · 508 unverbindlich (≈) · 2 veraltet · 84 ohne Preis · 1 Empfehlungen · berechnet 14“ · dynamische Kartensuche: „324 Stationen im Kartenausschnitt · 0 bestätigte Preise · 288 unverbindlich (≈) · 36 ohne Preis · 1 Empfehlungen · berec“",
+  "OK Wien feste Suche: „594 Stationen · 508 bestätigte Preise · 1 unverbindlich (≈) · 2 veraltet · 83 ohne Preis · 4 Empfehlungen · berechnet 18“ · dynamische Kartensuche: „323 Stationen im Kartenausschnitt · 286 bestätigte Preise · 1 unverbindlich (≈) · 36 ohne Preis · 4 Empfehlungen · berec“",
   "OK Tanke kWh GO: 508/508 Wien-Energie-Stationen mit 0,43 €/kWh",
-  "OK Bozen: Open Data Hub 289 Stationen (Standorte, Leistung, Belegung; keine Preise), Stand 14.12.2026, 14:39:18 · 59 Stationen, 16 mit aktueller Belegung, Neogy mit Preis 39",
+  "OK Bozen: Open Data Hub 289 Stationen (Standorte, Leistung, Belegung; keine Preise), Stand 14.12.2026, 18:14:50 · 59 Stationen, 25 mit aktueller Belegung, Neogy mit Preis 39",
   "OK Zürich (Ladebeginn in 5 h): keine Ausweichempfehlung aus aktueller Belegung (5 Empfehlungen)",
   "OK Alternativen ohne gesicherte Zahlung nur als „unverbindliche Möglichkeit“",
   "OK keine JS-Fehler "
