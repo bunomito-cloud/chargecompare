@@ -6133,9 +6133,9 @@
      "source": {
       "title": "electrive.net – „Südtirol: Alperia senkt Ladepreise“ (28.02.2025)",
       "url": "https://www.electrive.net/2025/02/28/suedtirol-alperia-senkt-ladepreise/",
-      "checked": "2026-12-15",
+      "checked": "2025-02-28",
       "quality": "secondary",
-      "how": "Bericht: Ladetarife der landeseigenen Alperia in Südtirol ab März 2025 AC 0,45 €/kWh, DC 0,55 €/kWh (zuvor 0,60/0,89). Keine offizielle Preisliste von Alperia gefunden; Zugehörigkeit einzelner OCM-Stationen „Alperia“ und Zahlungsweg nicht belegt."
+      "how": "Bericht: Ladetarife der landeseigenen Alperia in Südtirol ab März 2025 AC 0,45 €/kWh, DC 0,55 €/kWh (zuvor 0,60/0,89). Keine offizielle Preisliste von Alperia gefunden; Zugehörigkeit einzelner OCM-Stationen „Alperia“ und Zahlungsweg nicht belegt. Preisstand 28.02.2025 (Datum des Berichts); am 15.12.2026 erneut gesucht – keine neuere offizielle Quelle (alperia.eu-Seiten 404), daher als veraltet geführt."
      },
      "rules": [
       {
@@ -6172,6 +6172,804 @@
        "upTo": true,
        "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
        "label": "Alperia Südtirol – Stromart unbekannt (≤ 0,55)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gne",
+   "name": "Gremo na elektriko (Elektro Ljubljana, SI)",
+   "web": "https://www.gremonaelektriko.si/",
+   "cc": [
+    "SI"
+   ],
+   "note": "Nur Stationen von Gremo na elektriko/Elektro Ljubljana (Betreiberliste). Drei Tarifzonen; ohne Zonenzuordnung je Station gilt der höchste Zonenpreis als Obergrenze. Zuschläge je Ladevorgang und nach Ladedauer.",
+   "plans": [
+    {
+     "id": "adhoc",
+     "name": "Ohne Registrierung (nicht registrierte Nutzer)",
+     "type": "adhoc",
+     "payUnverified": true,
+     "payText": "Laden ohne Registrierung laut Preisliste – Zahlungsweg (App/Web/QR) in der Preisliste nicht genannt",
+     "source": {
+      "title": "Elektro Ljubljana / Gremo na elektriko – „Cenik storitev polnjenja“ gültig ab 1.12.2026",
+      "url": "https://www.gremonaelektriko.si/Portals/1/Ceniki/2026-Cenik-storitev-polnjenja-GNE-1.12.2026.pdf?ver=2026-11-18-080047-323",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Preisliste: Preise für nicht registrierte Nutzer je Zone – AC 0,45/0,45/0,19; DC < 40 kW 0,55/0,65/0,45; DC ≥ 40 kW 0,65/0,70/0,55 €/kWh inkl. MwSt.; Gebühr je Ladevorgang AC 0,50 €, DC 1,00 €; Minutenzuschläge AC ab 180 min (6–19 Uhr), DC < 40 kW ab 90 min 0,03 €, DC ≥ 40 kW ab 60 min 0,06 €"
+     },
+     "verify": [
+      {
+       "url": "https://www.gremonaelektriko.si/Portals/1/Ceniki/2026-Cenik-storitev-polnjenja-GNE-1.12.2026.pdf?ver=2026-11-18-080047-323",
+       "validity": "Velja od 1. 12. 2026",
+       "rows": [
+        {
+         "row": "Velja od 1. 12. 2026",
+         "text": [
+          "CONA 1"
+         ],
+         "rules": []
+        },
+        {
+         "row": "AC do 22 kW Cena polnjenja kWh",
+         "seq": [
+          "0,35 €",
+          "0,45 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "AC do 22 kW Cena polnjenja kWh",
+         "seq": [
+          "0,45 €",
+          "0,45 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "AC do 22 kW Cena polnjenja kWh",
+         "seq": [
+          "0,19 €",
+          "0,19 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "DC do 40 kW Cena polnjenja kWh",
+         "seq": [
+          "0,45 €",
+          "0,55 €"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "DC do 40 kW Cena polnjenja kWh",
+         "seq": [
+          "0,50 €",
+          "0,65 €"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "DC do 40 kW Cena polnjenja kWh",
+         "seq": [
+          "0,35 €",
+          "0,45 €"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "DC 40 kW in Cena polnjenja kWh",
+         "seq": [
+          "0,55 €",
+          "0,65 €"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        },
+        {
+         "row": "DC 40 kW in Cena polnjenja kWh",
+         "seq": [
+          "0,65 €",
+          "0,70 €"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        },
+        {
+         "row": "DC 40 kW in Cena polnjenja kWh",
+         "seq": [
+          "0,45 €",
+          "0,55 €"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        },
+        {
+         "row": "Pristojbina AC",
+         "seq": [
+          "0,50 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "Pristojbina DC",
+         "seq": [
+          "1,00 €"
+         ],
+         "rules": [
+          1,
+          2,
+          3
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "ac",
+       "energy": 0.45,
+       "upTo": true,
+       "upToWhy": "Tarifzone (1–3) je Station nur über Standortlisten veröffentlicht, nicht zuordenbar – höchster Zonenpreis als Obergrenze",
+       "session": 0.5,
+       "minute": {
+        "from": 180,
+        "v": 0.03,
+        "note": "Zuschlag 0,03 €/min ab 180 min (nur 6–19 Uhr)"
+       },
+       "label": "Gremo na elektriko ohne Registrierung – AC bis 22 kW (≤ 0,45 €/kWh + 0,50 € je Ladevorgang)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "dc",
+       "maxKw": 39.9,
+       "energy": 0.65,
+       "upTo": true,
+       "upToWhy": "Tarifzone (1–3) je Station nur über Standortlisten veröffentlicht, nicht zuordenbar – höchster Zonenpreis als Obergrenze",
+       "session": 1.0,
+       "minute": {
+        "from": 90,
+        "v": 0.03,
+        "note": "Zuschlag 0,03 €/min ab 90 min"
+       },
+       "label": "Gremo na elektriko ohne Registrierung – DC unter 40 kW (≤ 0,65 €/kWh + 1,00 € je Ladevorgang)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "dc",
+       "minKw": 40,
+       "energy": 0.7,
+       "upTo": true,
+       "upToWhy": "Tarifzone (1–3) je Station nur über Standortlisten veröffentlicht, nicht zuordenbar – höchster Zonenpreis als Obergrenze",
+       "session": 1.0,
+       "minute": {
+        "from": 60,
+        "v": 0.06,
+        "note": "Zuschlag 0,06 €/min ab 60 min"
+       },
+       "label": "Gremo na elektriko ohne Registrierung – DC ab 40 kW (≤ 0,70 €/kWh + 1,00 € je Ladevorgang)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "unk",
+       "energy": 0.7,
+       "upTo": true,
+       "upToWhy": "Stromart/Leistung nicht gemeldet – höchster DC-Preis aller Zonen als Obergrenze",
+       "session": 1.0,
+       "label": "Gremo na elektriko ohne Registrierung – Stromart unbekannt (≤ 0,70 €/kWh)"
+      }
+     ]
+    },
+    {
+     "id": "reg",
+     "name": "Registriert bei Gremo na elektriko (RFID-Karte 5 €)",
+     "type": "free",
+     "monthly": 0,
+     "oneTime": 5,
+     "source": {
+      "title": "Elektro Ljubljana / Gremo na elektriko – „Cenik storitev polnjenja“ gültig ab 1.12.2026",
+      "url": "https://www.gremonaelektriko.si/Portals/1/Ceniki/2026-Cenik-storitev-polnjenja-GNE-1.12.2026.pdf?ver=2026-11-18-080047-323",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Preisliste: Preise für registrierte Nutzer je Zone – AC 0,35/0,45/0,19 (Optimiert 0,34, Zone 2); DC < 40 kW 0,45/0,50/0,35; DC ≥ 40 kW 0,55/0,65/0,45 €/kWh; Gebühren wie ohne Registrierung; RFID-Karte 5 €"
+     },
+     "verify": [
+      {
+       "url": "https://www.gremonaelektriko.si/Portals/1/Ceniki/2026-Cenik-storitev-polnjenja-GNE-1.12.2026.pdf?ver=2026-11-18-080047-323",
+       "validity": "Velja od 1. 12. 2026",
+       "rows": [
+        {
+         "row": "Velja od 1. 12. 2026",
+         "text": [
+          "CONA 1"
+         ],
+         "rules": []
+        },
+        {
+         "row": "AC do 22 kW Cena polnjenja kWh",
+         "seq": [
+          "0,35 €",
+          "0,45 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "AC do 22 kW Cena polnjenja kWh",
+         "seq": [
+          "0,45 €",
+          "0,45 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "AC do 22 kW Cena polnjenja kWh",
+         "seq": [
+          "0,19 €",
+          "0,19 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "DC do 40 kW Cena polnjenja kWh",
+         "seq": [
+          "0,45 €",
+          "0,55 €"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "DC do 40 kW Cena polnjenja kWh",
+         "seq": [
+          "0,50 €",
+          "0,65 €"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "DC do 40 kW Cena polnjenja kWh",
+         "seq": [
+          "0,35 €",
+          "0,45 €"
+         ],
+         "rules": [
+          1
+         ]
+        },
+        {
+         "row": "DC 40 kW in Cena polnjenja kWh",
+         "seq": [
+          "0,55 €",
+          "0,65 €"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        },
+        {
+         "row": "DC 40 kW in Cena polnjenja kWh",
+         "seq": [
+          "0,65 €",
+          "0,70 €"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        },
+        {
+         "row": "DC 40 kW in Cena polnjenja kWh",
+         "seq": [
+          "0,45 €",
+          "0,55 €"
+         ],
+         "rules": [
+          2,
+          3
+         ]
+        },
+        {
+         "row": "Pristojbina AC",
+         "seq": [
+          "0,50 €"
+         ],
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "Pristojbina DC",
+         "seq": [
+          "1,00 €"
+         ],
+         "rules": [
+          1,
+          2,
+          3
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "ac",
+       "energy": 0.45,
+       "upTo": true,
+       "upToWhy": "Tarifzone (1–3) je Station nur über Standortlisten veröffentlicht, nicht zuordenbar – höchster Zonenpreis als Obergrenze",
+       "session": 0.5,
+       "minute": {
+        "from": 180,
+        "v": 0.03,
+        "note": "Zuschlag 0,03 €/min ab 180 min (nur 6–19 Uhr)"
+       },
+       "label": "Gremo na elektriko registriert – AC bis 22 kW (≤ 0,45 €/kWh + 0,50 € je Ladevorgang)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "dc",
+       "maxKw": 39.9,
+       "energy": 0.5,
+       "upTo": true,
+       "upToWhy": "Tarifzone (1–3) je Station nur über Standortlisten veröffentlicht, nicht zuordenbar – höchster Zonenpreis als Obergrenze",
+       "session": 1.0,
+       "minute": {
+        "from": 90,
+        "v": 0.03,
+        "note": "Zuschlag 0,03 €/min ab 90 min"
+       },
+       "label": "Gremo na elektriko registriert – DC unter 40 kW (≤ 0,50 €/kWh + 1,00 € je Ladevorgang)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "dc",
+       "minKw": 40,
+       "energy": 0.65,
+       "upTo": true,
+       "upToWhy": "Tarifzone (1–3) je Station nur über Standortlisten veröffentlicht, nicht zuordenbar – höchster Zonenpreis als Obergrenze",
+       "session": 1.0,
+       "minute": {
+        "from": 60,
+        "v": 0.06,
+        "note": "Zuschlag 0,06 €/min ab 60 min"
+       },
+       "label": "Gremo na elektriko registriert – DC ab 40 kW (≤ 0,65 €/kWh + 1,00 € je Ladevorgang)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "gne"
+       ],
+       "cc": "SI",
+       "cur": "unk",
+       "energy": 0.65,
+       "upTo": true,
+       "upToWhy": "Stromart/Leistung nicht gemeldet – höchster DC-Preis aller Zonen als Obergrenze",
+       "session": 1.0,
+       "label": "Gremo na elektriko registriert – Stromart unbekannt (≤ 0,65 €/kWh)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smatrics",
+   "name": "SMATRICS (AT)",
+   "web": "https://www.smatrics.com/",
+   "cc": [
+    "AT"
+   ],
+   "note": "Vertragstarife mit SMATRICS-Ladekarte (Freischaltgebühr 19,90 € einmalig). Gilt an SMATRICS-EnBW-Stationen (Betreiberliste); welche Stationen zu den „Partnernetzen“ gehören, ist nicht je Station veröffentlicht. Direktzahlung am Terminal/QR möglich, Preis nur am Ladepunkt angegeben (nicht im Vergleich).",
+   "plans": [
+    {
+     "id": "simple",
+     "name": "Charge Simple (ohne Grundgebühr, ohne Roaming)",
+     "type": "free",
+     "monthly": 0,
+     "oneTime": 19.9,
+     "unknownStation": "Partnernetz/Roaming: Zugehörigkeit der Station nicht veröffentlicht",
+     "source": {
+      "title": "SMATRICS – Tariftabelle (Laden & Tarife)",
+      "url": "https://www.smatrics.com/de/laden/tarife",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Tariftabelle: Charge Simple (ohne Grundgebühr, ohne Roaming) – SMATRICS EnBW & Partnernetze AC 0,55 / DC 0,65 €/kWh, ohne Roaming; inkl. 20 % USt; Blockiergebühr AC ab 481 min 0,10 €/min, DC ab 61 min (≥ 80 kW) bzw. 181 min (< 80 kW) 0,20 €/min, jeweils für max. 3 h; Freischaltgebühr 19,90 €"
+     },
+     "verify": [
+      {
+       "url": "https://www.smatrics.com/de/laden/tarife",
+       "rows": [
+        {
+         "row": "SMATRICS EnBW & Partnernetze",
+         "seq": [
+          "0,55€",
+          "0,65€"
+         ],
+         "rules": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        {
+         "row": "Einmalige Freischaltgebühr",
+         "seq": [
+          "19,90€"
+         ],
+         "rules": []
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.55,
+       "minute": {
+        "from": 481,
+        "v": 0.1,
+        "cap": 18,
+        "note": "Blockiergebühr 0,10 €/min ab 481 min (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge Simple – SMATRICS EnBW AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "minKw": 80,
+       "energy": 0.65,
+       "minute": {
+        "from": 61,
+        "v": 0.2,
+        "cap": 36,
+        "note": "Blockiergebühr 0,20 €/min ab 61 min an DC ≥ 80 kW (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge Simple – SMATRICS EnBW DC ≥ 80 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "maxKw": 79.9,
+       "energy": 0.65,
+       "minute": {
+        "from": 181,
+        "v": 0.2,
+        "cap": 36,
+        "note": "Blockiergebühr 0,20 €/min ab 181 min an DC < 80 kW (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge Simple – SMATRICS EnBW DC < 80 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.65,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "label": "SMATRICS Charge Simple – Stromart unbekannt (≤ DC-Preis)"
+      }
+     ]
+    },
+    {
+     "id": "roam",
+     "name": "Charge & Roam (4,90 €/Monat)",
+     "type": "sub",
+     "monthly": 4.9,
+     "oneTime": 19.9,
+     "unknownStation": "Partnernetz/Roaming: Zugehörigkeit der Station nicht veröffentlicht",
+     "source": {
+      "title": "SMATRICS – Tariftabelle (Laden & Tarife)",
+      "url": "https://www.smatrics.com/de/laden/tarife",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Tariftabelle: Charge & Roam (4,90 €/Monat) – SMATRICS EnBW & Partnernetze AC 0,55 / DC 0,65 €/kWh, Roaming 0,79/0,89 €/kWh; inkl. 20 % USt; Blockiergebühr AC ab 481 min 0,10 €/min, DC ab 61 min (≥ 80 kW) bzw. 181 min (< 80 kW) 0,20 €/min, jeweils für max. 3 h; Freischaltgebühr 19,90 €"
+     },
+     "verify": [
+      {
+       "url": "https://www.smatrics.com/de/laden/tarife",
+       "rows": [
+        {
+         "row": "SMATRICS EnBW & Partnernetze",
+         "seq": [
+          "0,55€",
+          "0,65€"
+         ],
+         "rules": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        {
+         "row": "Roaming",
+         "seq": [
+          "0,79€",
+          "0,89€"
+         ],
+         "rules": [
+          4
+         ]
+        },
+        {
+         "row": "Einmalige Freischaltgebühr",
+         "seq": [
+          "19,90€"
+         ],
+         "rules": []
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.55,
+       "minute": {
+        "from": 481,
+        "v": 0.1,
+        "cap": 18,
+        "note": "Blockiergebühr 0,10 €/min ab 481 min (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge & Roam – SMATRICS EnBW AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "minKw": 80,
+       "energy": 0.65,
+       "minute": {
+        "from": 61,
+        "v": 0.2,
+        "cap": 36,
+        "note": "Blockiergebühr 0,20 €/min ab 61 min an DC ≥ 80 kW (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge & Roam – SMATRICS EnBW DC ≥ 80 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "maxKw": 79.9,
+       "energy": 0.65,
+       "minute": {
+        "from": 181,
+        "v": 0.2,
+        "cap": 36,
+        "note": "Blockiergebühr 0,20 €/min ab 181 min an DC < 80 kW (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge & Roam – SMATRICS EnBW DC < 80 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.65,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "label": "SMATRICS Charge & Roam – Stromart unbekannt (≤ DC-Preis)"
+      },
+      {
+       "scope": "partner",
+       "energy": 0.79,
+       "energyDc": 0.89,
+       "label": "SMATRICS Charge & Roam – Roaming AC 0,79 / DC 0,89 €/kWh"
+      }
+     ]
+    },
+    {
+     "id": "roamplus",
+     "name": "Charge & Roam+ (8,90 €/Monat)",
+     "type": "sub",
+     "monthly": 8.9,
+     "oneTime": 19.9,
+     "unknownStation": "Partnernetz/Roaming: Zugehörigkeit der Station nicht veröffentlicht",
+     "source": {
+      "title": "SMATRICS – Tariftabelle (Laden & Tarife)",
+      "url": "https://www.smatrics.com/de/laden/tarife",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Tariftabelle: Charge & Roam+ (8,90 €/Monat) – SMATRICS EnBW & Partnernetze AC 0,50 / DC 0,55 €/kWh, Roaming 0,69/0,79 €/kWh; inkl. 20 % USt; Blockiergebühr AC ab 481 min 0,10 €/min, DC ab 61 min (≥ 80 kW) bzw. 181 min (< 80 kW) 0,20 €/min, jeweils für max. 3 h; Freischaltgebühr 19,90 €"
+     },
+     "verify": [
+      {
+       "url": "https://www.smatrics.com/de/laden/tarife",
+       "rows": [
+        {
+         "row": "SMATRICS EnBW & Partnernetze",
+         "seq": [
+          "0,50€",
+          "0,55€"
+         ],
+         "rules": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        {
+         "row": "Roaming",
+         "seq": [
+          "0,69€",
+          "0,79€"
+         ],
+         "rules": [
+          4
+         ]
+        },
+        {
+         "row": "Einmalige Freischaltgebühr",
+         "seq": [
+          "19,90€"
+         ],
+         "rules": []
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.5,
+       "minute": {
+        "from": 481,
+        "v": 0.1,
+        "cap": 18,
+        "note": "Blockiergebühr 0,10 €/min ab 481 min (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge & Roam+ – SMATRICS EnBW AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "minKw": 80,
+       "energy": 0.55,
+       "minute": {
+        "from": 61,
+        "v": 0.2,
+        "cap": 36,
+        "note": "Blockiergebühr 0,20 €/min ab 61 min an DC ≥ 80 kW (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge & Roam+ – SMATRICS EnBW DC ≥ 80 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "maxKw": 79.9,
+       "energy": 0.55,
+       "minute": {
+        "from": 181,
+        "v": 0.2,
+        "cap": 36,
+        "note": "Blockiergebühr 0,20 €/min ab 181 min an DC < 80 kW (für max. 3 h)"
+       },
+       "label": "SMATRICS Charge & Roam+ – SMATRICS EnBW DC < 80 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "smatrics"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.55,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "label": "SMATRICS Charge & Roam+ – Stromart unbekannt (≤ DC-Preis)"
+      },
+      {
+       "scope": "partner",
+       "energy": 0.69,
+       "energyDc": 0.79,
+       "label": "SMATRICS Charge & Roam+ – Roaming AC 0,69 / DC 0,79 €/kWh"
       }
      ]
     }
@@ -6315,6 +7113,17 @@
    "match": [
     "^Salzburg AG\\b",
     "^Salzburg AG f(ü|ue)r Energie"
+   ]
+  },
+  "gne": {
+   "name": "Gremo na elektriko (Elektro Ljubljana)",
+   "cc": [
+    "SI"
+   ],
+   "match": [
+    "^Gremo na elektriko\\b",
+    "^Elektro Ljubl?j?ana\\b",
+    "^GNE\\b"
    ]
   }
  }
