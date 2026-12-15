@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
@@ -31,7 +31,7 @@ let mode = 'place';
 let last = null; // letztes Ergebnis
 const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail, sc: !!m.options.sc, html: m.options.icon?.options?.html || '' })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
   cardOf: id => { const c = last?.cands.find(x => x.st.id === id); return c && c.offer && c.cost ? card({ c, label: 'Prüfansicht', why: '' }, 0, last) : ''; },
-  isSC: st => isSC(st), term: id => { const c = last?.cands.find(x => x.st.id === id); return c ? termOf(c) : null; }, gps: () => gpsPos }; // Prüfhilfe: Karte einer beliebigen Station
+  isSC: st => isSC(st), term: id => { const c = last?.cands.find(x => x.st.id === id); return c ? termOf(c) : null; }, gps: () => gpsPos, replan: () => { if (last) { finish(last); } return last; } }; // Prüfhilfe: Karte einer beliebigen Station
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -74,7 +74,8 @@ function fillForm() {
   const c = S.car;
   $('#energy').value = c.energyKWh; $('#radius').value = c.radiusKm; $('#corridor').value = S.corridorKm;
   $('#current').value = c.current; $('#minKw').value = c.minKw; $('#soc').value = c.socPct ?? '';
-  $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || '';
+  $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || ''; $('#target').value = c.targetPct ?? ''; $('#minStop').value = c.minStopPct ?? 10;
+  const rt = S.rt || {}; $('#rtOn').checked = !!rt.on; $('#rtWhen').value = rt.when || ''; $('#rtSoc').value = rt.soc ?? ''; $('#destKm').value = rt.destKm || '';
   $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s;
   $('#fTarif').value = S.tariffMode || 'all'; $('#fSc').checked = !!S.filt.sc; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
   const d = new Date(); d.setSeconds(0, 0);
@@ -94,7 +95,8 @@ function summarize() {
 }
 function readForm() {
   const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
-  Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp') });
+  Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp'), targetPct: n('#target'), minStopPct: n('#minStop', 10) });
+  S.rt = { on: $('#rtOn').checked, when: $('#rtWhen').value || '', soc: n('#rtSoc', 80), destKm: n('#destKm', 0) };
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
   S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked };
   S.filt = { sc: $('#fSc').checked, term: $('#fTerm').checked }; S.tariffMode = $('#fTarif').value; S.gps = { onStart: $('#gpsStart').checked, follow: $('#gpsFollow').checked };
@@ -277,7 +279,15 @@ async function runRoute(pts, when) {
   const reprice = (x, delayMin) => { const d = cAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000);
     const n = candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, socArrive: x.socArrive, reachable: x.reachable, delayMin });
     return n; };
-  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof, reprice });
+  // 2.14: Rückfahrt auf derselben Strecke – gleiche Stationen, gespiegelte Kilometer, Preise zur Rückfahrtzeit (keine neuen Netzabrufe)
+  let back = null;
+  if (S.rt?.on) {
+    const w2 = S.rt.when ? new Date(S.rt.when) : new Date(when.getTime() + 3 * 864e5), c2 = ctx(w2);
+    const bAt = km => ({ ...c2, date: new Date(w2.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
+    const bc = cands.map(x => { const k = r.km - x.kmAlong, cd = candidate(x.st, bAt(k), x.detourKm, { eta: bAt(k).date, kmAlong: k, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact }); return cd; }).filter(Boolean);
+    back = { when: w2, cands: bc, reprice: (x, delayMin) => { const d = bAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000); return candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, delayMin }); } };
+  }
+  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof, reprice, back });
 }
 
 // ---------- Darstellung ----------
@@ -363,9 +373,14 @@ function finish(res, { fromComfort = false } = {}) {
   res.plan = null;
   if (res.trip && res.mode === 'route' && !res.trip.noStop) {
     res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice });
+    if (res.back) { // 2.14: Rückfahrt ab Aufenthaltsort, Ankunft zu Hause mit Reserve
+      const carB = { ...S.car, socPct: S.rt.soc ?? 80, targetPct: S.car.reservePct };
+      res.backPlan = planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice });
+      res.rtSum = !res.plan.infeasible && !res.backPlan.infeasible ? roundTrip(res.plan, res.backPlan, S.car, { returnSocPct: S.rt.soc ?? 80, destKm: S.rt.destKm || 0, destPrice: S.car.destPrice, homePrice: S.car.homePrice }) : null;
+    } else { res.backPlan = null; res.rtSum = null; }
     const n = res.plan.stops.length;
     const recs = res.plan.stops.slice(0, 3).map((p, i) => ({ key: 'plan' + i, label: n > 1 ? `Ladestopp ${i + 1} von ${n}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost, arr: p.arrivePct, dep: p.departPct,
-      why: `km ${Math.round(p.c.kmAlong)}: Ankunft ≈ ${Math.round(p.arrivePct)} %, ${Math.round(p.E)} kWh laden bis ≈ ${Math.round(p.departPct)} % – ${i === n - 1 ? 'reicht bis zum Ziel mit ' + S.car.reservePct + ' % Reserve' : 'reicht bis zum nächsten Stopp'}. Gewählt als günstigster Lader im hinteren Teil der Reichweite.` }));
+      why: `km ${Math.round(p.c.kmAlong)}: Ankunft ≈ ${Math.round(p.arrivePct)} %, ${Math.round(p.E)} kWh laden bis ≈ ${Math.round(p.departPct)} % – ${i === n - 1 ? 'reicht bis zum Ziel mit ' + (S.car.targetPct ?? S.car.reservePct) + ' %' : 'reicht bis zum nächsten Stopp'}. Gewählt als günstigster Lader im hinteren Teil der Reichweite.` }));
     const s1 = res.plan.stops[0];
     if (s1) {
       const used = new Set(recs.map(r => r.c.st.id));
@@ -424,6 +439,23 @@ document.addEventListener('click', e => {
   if (mode !== 'place') $('.seg button[data-mode=place]')?.click();
   $('#search').requestSubmit();
 });
+// 2.14: Energiebilanz und Reisekosten (Hin, optional Rück) – alle Annahmen sichtbar und in Einstellungen änderbar
+function planTable(p, title, when) {
+  const e = p.energy, cap = S.car.capacityKWh, pc = { ok: 'bestätigt', hint: 'unverbindlich', cap: 'Obergrenze' };
+  const rows = p.stops.map((s, i) => `<tr><td>${i + 1}</td><td>km ${Math.round(s.c.kmAlong)}${s.c.detourKm ? ` (+${eur(s.c.detourKm, 1)} km)` : ''}<br><span class="small">${esc(stTitle(s.c.st))} · ${esc(s.c.st.cc || '')}</span></td><td>${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %</td><td>${eur(s.E, 1)} / ${eur(s.cost.bought, 1)}</td><td>${Math.round(s.cost.minutes)} min</td><td>${eur(s.cost.total)} €<br><span class="small">${eur(s.c.offer.energyHi ?? s.c.offer.energy)} €/kWh · ${pc[priceClass(s.c.offer)] || ''}</span></td></tr>`).join('');
+  return `<details class="ebal" open><summary><b>${esc(title)}</b>${when ? ' · ' + esc(new Date(when).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })) : ''} · ${p.stops.length} Stopp(s) · ${eur(p.total || 0)} €${p.infeasible ? ' · <b>kein lückenloser Plan</b>' : ''}${p.alt ? ' · ' + esc(p.alt) : ''}</summary>
+    <table class="jag"><tr><th>#</th><th>Lader</th><th>Akku an → ab</th><th>kWh Akku / bezahlt</th><th>Ladezeit</th><th>Kosten</th></tr>${rows}</table>
+    <p class="small">Energie: Fahrt ${eur(e.tractionKWh, 1)} kWh (${eur(e.routeKm, 0)} km + ${eur(e.detourKm, 1)} km Umwege × ${eur(e.consPer100, 1)} kWh/100 km) = Start ${eur(e.startKWh, 1)} kWh − Ankunft ${e.endKWh != null ? eur(e.endKWh, 1) + ' kWh (' + Math.round(e.endKWh / cap * 100) + ' %)' : '–'} + geladen ${eur(e.chargedKWh, 1)} kWh. Bezahlt ${eur(e.paidKWh, 1)} kWh inkl. ${eur(e.lossKWh, 1)} kWh Ladeverlust und ${eur(e.precondKWh, 1)} kWh Vorkonditionierung.</p></details>`;
+}
+function energyHtml(res) {
+  const c = S.car, cons = res.plan.energy.consPer100;
+  let h = `<div class="energy">` + planTable(res.plan, 'Hinfahrt', res.when);
+  if (res.backPlan) h += planTable(res.backPlan, 'Rückfahrt', res.back?.when);
+  const rt = res.rtSum;
+  if (rt) h += `<p><b>Hin und zurück:</b> unterwegs ${eur(rt.enRoute)} € für ${eur(rt.paidEnRouteKWh, 1)} kWh · Nachladen am Aufenthaltsort ${eur(rt.dest.kWh, 1)} kWh in den Akku (${eur(rt.dest.paidKWh, 1)} kWh bezahlt${rt.dest.destKm ? ', inkl. ' + rt.dest.destKm + ' km vor Ort' : ''}) ${rt.dest.cost != null ? '= ' + eur(rt.dest.cost) + ' €' : '– Preis unbekannt (Einstellungen)'} · Akku zu Hause wieder auf Ausgangsstand: ${eur(rt.home.kWh, 1)} kWh ${rt.home.cost != null ? '= ' + eur(rt.home.cost) + ' €' : '– Hauspreis unbekannt'} · <b>vergleichbare Gesamtkosten ${rt.total != null ? '≈ ' + eur(rt.total) + ' €' : 'nicht vollständig (fehlende Preise), bekannt ≈ ' + eur(rt.totalKnown) + ' €'}</b></p>`;
+  h += `<p class="small">Annahmen (änderbar): nutzbare Kapazität ${eur(c.capacityKWh, 1)} kWh (${esc(CAP_NOTE)}) · Verbrauch ${eur(c.consumption, 1)} kWh/100 km${c.tempC != null ? ` × Temperaturfaktor ${eur(tempF(c.tempC), 2)} (${c.tempC} °C) = ${eur(cons, 1)}` : ' (ohne Temperaturangabe)'} · Ladeverlust DC ${eur(lossFor(c, 'dc'), 1)} % / AC ${eur(lossFor(c, 'ac'), 1)} % · Vorkonditionierung ${eur(c.precondKWh, 1)} kWh je DC-Stopp unter 10 °C · Ladekurve generisch (SoC-abhängig) · Mindest-Akku an Stopps ${c.minStopPct ?? 10} %, Ziel ${c.targetPct ?? c.reservePct} %, max. ${c.maxChargePct ?? 90} % (bis 100 %, wenn das einen Stopp spart) · Höhenprofil und Autobahnseite nicht modelliert.</p></div>`;
+  return h;
+}
 function renderVerdict(res) {
   const v = $('#verdict'); v.hidden = false; v.className = '';
   const bad = res.sources.filter(s => !s.ok);
@@ -436,7 +468,7 @@ function renderVerdict(res) {
     else if (t.noStop) v.innerHTML = `<b>Kein Ladestopp nötig</b>${esc(head)}. Szenario: Ankunft mit ≈ ${pct(t.arrivePct)} (Reserve ${S.car.reservePct} %, ${eur(t.cons * 100, 1)} kWh/100 km${S.car.tempC != null ? ', ' + S.car.tempC + ' °C' : ''}). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel.${tollText(0)}`;
     else {
       v.className = 'warn'; const p = res.plan;
-      v.innerHTML = `<b>${p && !p.infeasible ? p.stops.length + ' Ladestopp' + (p.stops.length > 1 ? 's' : '') + ' empfohlen' : 'Ladestopp nötig'}</b>${esc(head)}. Szenario: ohne Laden ${t.arrivePct < 0 ? 'reicht der Akku nicht bis zum Ziel' : 'Ankunft mit ≈ ' + pct(t.arrivePct)}; mindestens ${eur(t.chargeNeeded, 0)} kWh nachladen für ${S.car.reservePct} % Reserve.` +
+      v.innerHTML = `<b>${p && !p.infeasible ? p.stops.length + ' Ladestopp' + (p.stops.length > 1 ? 's' : '') + ' empfohlen' : 'Ladestopp nötig'}</b>${esc(head)}. Szenario: ohne Laden ${t.arrivePct < 0 ? 'reicht der Akku nicht bis zum Ziel' : 'Ankunft mit ≈ ' + pct(t.arrivePct)}; mindestens ${eur(t.chargeNeeded, 0)} kWh nachladen für Ankunft mit ${S.car.targetPct ?? S.car.reservePct} %.` +
         (p && !p.infeasible ? ` Ladeplan: ${p.stops.map(s => 'km ' + Math.round(s.c.kmAlong) + ' (' + Math.round(s.E) + ' kWh)').join(', ')} · Ladekosten gesamt ≈ ${eur(p.total)} €${tollText(p.total)} · Ankunft ≈ ${pct(p.arrivePct)}. Keine Reichweitengarantie.` : p ? ` <br>Kein lückenloser Plan mit belastbaren Preisen ab km ${Math.round(p.atKm ?? 0)} – dort Preise recherchieren oder Lader ohne Preis prüfen.` : '');
     }
   } else {
@@ -445,6 +477,7 @@ function renderVerdict(res) {
     else v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
+  if (res.mode === 'route' && res.plan) v.innerHTML += energyHtml(res);
   v.innerHTML += coverageSummary(res) + statusSummary(res) + comfortSummary(res);
 }
 // Älterer OSM-Datenbestand (vor 2.6) ohne Adressen, Websites, Prüfdaten und Zahlungs-Tags – transparent kennzeichnen
@@ -922,7 +955,7 @@ $('#researchList').addEventListener('click', e => { const b = e.target.closest('
 const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['paypal', 'PayPal'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
 $('#btnSettings').onclick = async () => {
   if (!catalog) catalog = await loadCatalog(); // Einstellungen direkt nach dem Start: Tarifkatalog abwarten
-  $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLoss').value = S.car.lossPct; $('#sPre').value = S.car.precondKWh;
+  $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLossDc').value = S.car.lossPct ?? S.car.lossDcPct; $('#sLossAc').value = S.car.lossPct ?? S.car.lossAcPct; $('#sMaxChg').value = S.car.maxChargePct ?? 90; $('#sHome').value = S.car.homePrice ?? ''; $('#sDest').value = S.car.destPrice ?? ''; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
   $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => p.auto
     ? `<div class="contract"><b>${esc(p.name)}</b><span class="small">${S.profile.tesla ? '✓ ' : ''}${esc(p.note || '')}${S.profile.tesla ? '' : ' (Tesla-Konto im Zahlungsprofil ist derzeit nicht ausgewählt)'}</span></div>`
@@ -944,7 +977,7 @@ $('#btnSettings').onclick = async () => {
 $('#dlgSettings').addEventListener('close', () => {
   if ($('#dlgSettings').returnValue !== 'save') return;
   const n = id => Number($(id).value.replace(',', '.'));
-  Object.assign(S.car, { capacityKWh: n('#sCap') || 57.5, dcMaxKw: n('#sDc') || 170, acMaxKw: n('#sAc') || 11, lossPct: n('#sLoss') || 0, precondKWh: n('#sPre') || 0 });
+  Object.assign(S.car, { capacityKWh: n('#sCap') || 57.5, dcMaxKw: n('#sDc') || 170, acMaxKw: n('#sAc') || 11, lossPct: null, lossDcPct: n('#sLossDc') ?? 6, lossAcPct: n('#sLossAc') ?? 10, maxChargePct: Math.min(100, Math.max(50, n('#sMaxChg') || 90)), homePrice: n('#sHome'), destPrice: n('#sDest'), precondKWh: n('#sPre') || 0 });
   S.ocmKey = $('#sOcm').value.trim();
   S.fx = Object.fromEntries($('#sFx').value.split(/[;,\n]/).map(s => s.split('=').map(x => x.trim())).filter(([k, v]) => /^[A-Z]{3}$/i.test(k) && +v > 0).map(([k, v]) => [k.toUpperCase(), +v]));
   document.querySelectorAll('[data-pay]').forEach(i => { S.profile[i.dataset.pay] = i.checked; });

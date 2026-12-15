@@ -152,3 +152,5 @@ form.jact input{max-width:9em}
 .leaflet-container a.leaflet-popup-close-button{color:var(--ink);width:32px;height:32px;font:22px/30px -apple-system,sans-serif}
 .farbox{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--amberbg);color:var(--ink);border:1px solid var(--amber)}
 .pop{overflow-wrap:anywhere}
+/* 2.14 Energiebilanz */
+.energy{margin-top:8px}.energy table.jag{width:100%;font-size:12px}.energy table.jag td{vertical-align:top}.ebal summary{cursor:pointer;margin:6px 0}
