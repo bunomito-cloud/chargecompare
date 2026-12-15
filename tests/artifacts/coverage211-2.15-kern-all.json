@@ -1,0 +1,381 @@
+{
+ "label": "2.15-kern-all",
+ "base": "http://127.0.0.1:8769/",
+ "at": "2026-12-15T18:09:39.608Z",
+ "when": "2026-12-15T14:00",
+ "filter": "Ortssuche, 10 km, 50 kWh",
+ "rows": [
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "lat": 47.2654,
+   "lon": 11.3928,
+   "stations": 96,
+   "supplement": 52,
+   "bestaetigt": 0,
+   "hinweis": 2,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 93,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 59,
+    "Betreiber unbekannt": 4,
+    "Preisquelle veraltet": 1,
+    "Leistung unbekannt": 10,
+    "Stromart unbekannt": 20
+   },
+   "topUnpriced": [
+    [
+     "da emobil|AT",
+     15
+    ],
+    [
+     "e-laden Tirol GmbH|AT",
+     10
+    ],
+    [
+     "IKB|AT",
+     7
+    ],
+    [
+     "SMATRICS Netz|AT",
+     6
+    ],
+    [
+     "(Business Owner at Location)|AT",
+     5
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT",
+     4
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 130,
+   "supplement": 15,
+   "bestaetigt": 6,
+   "hinweis": 31,
+   "obergrenze": 33,
+   "veraltet": 7,
+   "unbekannt": 53,
+   "pctConfirmed": 4.6,
+   "gaps": {
+    "Stromart unbekannt": 21,
+    "Leistung unbekannt": 9,
+    "Tarif nicht zuordenbar (Hinweis)": 21,
+    "Preisquelle veraltet": 7,
+    "Betreiber unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Leitner Energy|IT",
+     17
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "Go Electric Stations|IT",
+     3
+    ],
+    [
+     "DUFERCO MOBILITY|IT",
+     2
+    ],
+    [
+     "ENEL X WAY ITALIA|IT",
+     2
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "lat": 46.0635,
+   "lon": 13.2358,
+   "stations": 41,
+   "supplement": 12,
+   "bestaetigt": 0,
+   "hinweis": 1,
+   "obergrenze": 1,
+   "veraltet": 1,
+   "unbekannt": 38,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 24,
+    "Betreiber unbekannt": 1,
+    "Preisquelle veraltet": 1,
+    "Leistung unbekannt": 5,
+    "Stromart unbekannt": 8
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT",
+     5
+    ],
+    [
+     "Atlante|IT",
+     3
+    ],
+    [
+     "Hera|IT",
+     3
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     2
+    ],
+    [
+     "Repower|IT",
+     2
+    ],
+    [
+     "HeraRicarica Pubblica|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "lat": 45.4943,
+   "lon": 12.2418,
+   "stations": 71,
+   "supplement": 11,
+   "bestaetigt": 0,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 4,
+   "unbekannt": 66,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 55,
+    "Preisquelle veraltet": 4,
+    "Leistung unbekannt": 3,
+    "Betreiber unbekannt": 1,
+    "Stromart unbekannt": 5,
+    "Land unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT",
+     33
+    ],
+    [
+     "ZapGrid|IT",
+     6
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     5
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     3
+    ],
+    [
+     "Evway|IT",
+     2
+    ],
+    [
+     "Enel|-",
+     2
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "lat": 46.05,
+   "lon": 14.5069,
+   "stations": 36,
+   "supplement": 0,
+   "bestaetigt": 10,
+   "hinweis": 2,
+   "obergrenze": 3,
+   "veraltet": 1,
+   "unbekannt": 20,
+   "pctConfirmed": 27.8,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 20,
+    "Preisquelle veraltet": 1
+   },
+   "topUnpriced": [
+    [
+     "Gremo na elektriko (SI)|SI",
+     7
+    ],
+    [
+     "Tesla (Tesla-only charging)|SI",
+     7
+    ],
+    [
+     "Elektro Ljublana|SI",
+     2
+    ],
+    [
+     "Porsche Smart Mobility GmbH|SI",
+     1
+    ],
+    [
+     "MOL|SI",
+     1
+    ],
+    [
+     "Leskoškova cesta|SI",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "lat": 45.8131,
+   "lon": 15.9773,
+   "stations": 22,
+   "supplement": 0,
+   "bestaetigt": 4,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 17,
+   "pctConfirmed": 18.2,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 16,
+    "Betreiber unbekannt": 1,
+    "Preisquelle veraltet": 1
+   },
+   "topUnpriced": [
+    [
+     "MOL|HR",
+     3
+    ],
+    [
+     "PlugSurfing|HR",
+     2
+    ],
+    [
+     "Tesla (Tesla-only charging)|HR",
+     1
+    ],
+    [
+     "public garage Langov trg|HR",
+     1
+    ],
+    [
+     "public garage Petrinjska|HR",
+     1
+    ],
+    [
+     "public garage Tuškanac|HR",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "lat": 47.3744,
+   "lon": 8.541,
+   "stations": 265,
+   "supplement": 22,
+   "bestaetigt": 8,
+   "hinweis": 120,
+   "obergrenze": 29,
+   "veraltet": 46,
+   "unbekannt": 62,
+   "pctConfirmed": 3,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 59,
+    "Preisquelle veraltet": 46,
+    "Leistung unbekannt": 2,
+    "Betreiber unbekannt": 1
+   },
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH",
+     39
+    ],
+    [
+     "EKZ|CH",
+     27
+    ],
+    [
+     "AVIA VOLT Suisse AG|CH",
+     9
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH",
+     8
+    ],
+    [
+     "EVite (ch)|CH",
+     5
+    ],
+    [
+     "EVBox|CH",
+     4
+    ]
+   ],
+   "ocm": "ok"
+  }
+ ],
+ "version": "2.14.0",
+ "catalogIds": [
+  "tesla",
+  "ewego",
+  "enbw",
+  "ionity",
+  "aral",
+  "ladeverbund",
+  "nergie",
+  "maingau",
+  "shell",
+  "electroverse",
+  "plugsurfing",
+  "chargemap",
+  "chargepoint",
+  "cez",
+  "petrol",
+  "enelx",
+  "elen",
+  "omv",
+  "freetox",
+  "neogy",
+  "fastned",
+  "wienenergie",
+  "salzburgag",
+  "alperia"
+ ]
+}

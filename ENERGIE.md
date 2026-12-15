@@ -35,6 +35,21 @@ Zeitwert, Stopp- und Risikoaufschlag dienen **nur der Auswahl**. Ausgewiesen wer
 - Fahrenergie (Strecke + Umwege + Höhe) = Start − Ankunft + in den Akku geladen.
 - Unterwegs bezahlt = geladen + Verluste + Vorkonditionierung.
 
+## Optimierungsziele (ab 2.15)
+Auswahl in „Filter & Fahrzeug“; ausgewiesen werden immer die echten Kosten:
+- **Ausgewogen** (Standard): Zeitwert 0,25 €/min, 15 € je Stopp, Risikoaufschlag für unverbindliche Preise.
+- **Preisoptimiert:** Zeitwert 0,02 €/min, 2 € je Stopp, kein Risikoaufschlag. Zusätzliche nutzbare Angebote können das Ergebnis nicht verschlechtern (Test `tests/opt215.test.mjs`).
+- **Zeitoptimiert:** Zeitwert 1 €/min.
+- **Nur bestätigte Preise:** ohne lückenlose Kette gibt es einen klaren Hinweis.
+
+Für alle Ziele gelten Unsicherheitsaufschläge (nur Auswahl): Zahlungsweg nicht belegt 0,15 €/kWh; Umweg nicht in Fahrtrichtung geprüft 1,5 €.
+
+## Fahrtrichtung (ab 2.15)
+Umweg = OSRM-Strecke vom Routenpunkt 3 km vor der Station → Station → Routenpunkt 3 km danach, abzüglich 6 km.
+- Die Routenpunkte liegen auf der befahrenen Richtungsfahrbahn. Rastanlagen der Gegenrichtung erhalten so ihren tatsächlichen Umweg.
+- Je 20-km-Abschnitt werden die 5 günstigsten Stationen geprüft; Hin- und Rückfahrt werden getrennt gemessen.
+- „Richtung ungeprüft“ und „vermutlich Gegenrichtung/kein direkter Zugang“ (nah an der Route, aber mehr als 8 km Umweg) sind sichtbar gekennzeichnet.
+
 ## Hin- und Rückfahrt
 Die Rückfahrt wird auf derselben Strecke geplant: gleiche Stationen, gespiegelte Kilometer, Preise zur Rückfahrtzeit, Höhenprofil in Gegenrichtung. Neue Netzabrufe sind dafür nicht nötig.
 
