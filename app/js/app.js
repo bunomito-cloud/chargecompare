@@ -6,7 +6,7 @@ import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletA
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
-import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
+import { accessClass, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
@@ -78,7 +78,7 @@ function fillForm() {
   $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || ''; $('#target').value = c.targetPct ?? ''; $('#optMode').value = c.optMode || 'balanced'; $('#minStop').value = c.minStopPct ?? 10;
   const rt = S.rt || {}; $('#rtOn').checked = !!rt.on; $('#rtWhen').value = rt.when || ''; $('#rtSoc').value = rt.soc ?? ''; $('#destKm').value = rt.destKm || '';
   $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s;
-  $('#fTarif').value = S.tariffMode || 'all'; $('#fSc').checked = !!S.filt.sc; $('#fGrey').checked = !!S.filt.grey; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
+  $('#fTarif').value = S.tariffMode || 'all'; $('#fSc').checked = !!S.filt.sc; $('#fGrey').checked = !!S.filt.grey; $('#fCust').checked = !!S.profile.customerSites; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
   const d = new Date(); d.setSeconds(0, 0);
   $('#when').value = localISO(d).slice(0, 16);
   summarize();
@@ -100,7 +100,7 @@ function readForm() {
   S.rt = { on: $('#rtOn').checked, when: $('#rtWhen').value || '', soc: n('#rtSoc', 80), destKm: n('#destKm', 0) };
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
   S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked };
-  S.filt = { sc: $('#fSc').checked, term: $('#fTerm').checked, grey: $('#fGrey').checked }; S.tariffMode = $('#fTarif').value; S.gps = { onStart: $('#gpsStart').checked, follow: $('#gpsFollow').checked };
+  S.filt = { sc: $('#fSc').checked, term: $('#fTerm').checked, grey: $('#fGrey').checked }; S.profile.customerSites = $('#fCust').checked; S.tariffMode = $('#fTarif').value; S.gps = { onStart: $('#gpsStart').checked, follow: $('#gpsFollow').checked };
   saveSettings(S);
 }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -121,6 +121,7 @@ document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventL
 ['#cfRadius', '#cfT', '#cfF', '#cfS'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); cfMemo.clear(); if (last) { finish(last); } }));
 ['#fSc', '#fTerm', '#fGrey'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last) finish(last); }));
 // Tarifmodus ändert die Bewertung je Station -> Ergebnis neu berechnen (gleiche Suche)
+$('#fCust').addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); });
 $('#fTarif').addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); });
 ['#gpsStart', '#gpsFollow'].forEach(id => $(id).addEventListener('change', () => { readForm(); setFollow(S.gps.follow); }));
 // Filterwechsel: Einstellungen sofort übernehmen und vorhandenes Ergebnis neu berechnen, damit Karte/Liste/Übersicht übereinstimmen
@@ -190,7 +191,9 @@ function candidate(st, c, detourKm, extra = {}) {
     }
   }
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
-  return { tooFar: far, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
+  // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
+  const acc = accessClass(st), restricted = acc.cls === 'private' || (acc.cls === 'restricted' && !S.profile.customerSites);
+  return { tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -771,7 +774,7 @@ function card(r, i, res) {
       <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}${feeStatus(o).known ? '' : ' · <b>Start-/Zeitgebühren nicht gemeldet (nicht 0)</b>'}</div>
       ${feeRisks(o, { endPct: endPctOf(c, k, r) }).filter(x => x.level === 'warn').map(x => `<div class="pay warn"><span>Gebührenhinweis</span>⚠ ${esc(x.text)}</div>`).join('')}
       <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
-      <div><span>Zugang</span>${esc(c.st.access || 'unbekannt')}</div>
+      <div class="${c.restricted ? 'pay warn' : ''}"><span>Zugang</span>${esc(c.access?.text || 'unbekannt')}${c.restricted ? ' – keine reguläre Empfehlung' : ''} · ${esc(c.st.access || 'Quelle ohne Angabe')}</div>
       ${statusFacts(c, res)}
       ${soc}
       <div class="cf"><span>Infrastruktur ≤ ${S.comfortM} m (OpenStreetMap)</span>${cfFact(c, res)}</div>
@@ -900,6 +903,7 @@ function popupHtml(c, res, o, price, old) {
   ${c.st.supplement ? `<br><span class="small gap">⚠ ${esc(gapText(c.st))}</span>` : ''}
   <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}
   <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
+  <br><b>Zugang:</b> ${esc(c.access?.text || 'unbekannt')}${c.restricted ? ' – keine reguläre Empfehlung' : ''}
   <br><b>Zahlung:</b> ${o ? useBadge(o) + esc(payShort(o, c.st)) : esc(payFallback(c))}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}

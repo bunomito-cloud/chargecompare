@@ -120,7 +120,9 @@ def cs_record(t, lon, lat):
     if pay: x['pay'] = pay
     auth = {k[15:]: v for k, v in t.items() if k.startswith('authentication:') and k[15:] in AUTH_KEYS and v in ('yes', 'no')}
     if auth: x['auth'] = auth
-    for k, short in (('fee', 'fee'), ('charge', 'chg'), ('opening_hours', 'oh'), ('parking:fee', 'pf'), ('maxstay', 'ms')):
+    for k, short in (('fee', 'fee'), ('charge', 'chg'), ('opening_hours', 'oh'), ('parking:fee', 'pf'), ('maxstay', 'ms'),
+                     # 2.17: weitere Zugangs-/Parkmerkmale (Community-Angaben, nur Anzeige bzw. Zugangsbewertung)
+                     ('access:conditional', 'ac'), ('parking:fee:conditional', 'pfc'), ('barrier', 'bar'), ('ref', 'ref'), ('operator:wikidata', 'wd')):
         if t.get(k): x[short] = t[k][:80]
     for k in ('website', 'contact:website', 'url'):
         v = (t.get(k) or '').strip().split(';')[0]
