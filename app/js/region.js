@@ -47,7 +47,9 @@ export function placeStation(g, st) {
   // 2.17: auch amtliche Register korrigieren, wenn die Lage eindeutig (> 2,5 km von der Grenze) in einem anderen Land liegt
   // (z. B. Luxemburger Stationen im französischen IRVE-Register); grenznah bleibt die Angabe der Quelle
   {
-    const c = countryAt(g, st.lat, st.lon);
+    const community = st.src === 'ocm' || st.src === 'osm' || !st.src;
+    // amtliche Register nur mit großem Abstand (8 km) zur Grenze korrigieren – grobe Grenzgeometrie (1:50 m) z. B. am Hochrhein
+    const c = countryAt(g, st.lat, st.lon, community || !st.cc ? 2.5 : 8);
     if (c && st.cc && c !== st.cc) { st.ccWas = st.cc; st.cc = c; st.ccHow = 'Koordinaten (Angabe der Quelle widersprach der Lage)'; }
     else if (c && !st.cc) { st.cc = c; st.ccHow = 'Koordinaten (Quelle ohne Länderangabe)'; }
   }
