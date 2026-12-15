@@ -194,6 +194,7 @@ function candidate(st, c, detourKm, extra = {}) {
 }
 
 async function runPlace(p, when) {
+  if (!catalog) catalog = await loadCatalog(); // 2.15: Tarifkatalog nach früherem Ladefehler erneut versuchen
   resetFO(); vpSeq++; clearTimeout(vpTimer); userAct = 0;
   say(`Ladestationen um ${p.short} werden geladen …`);
   const c = ctx(when);
@@ -241,6 +242,7 @@ async function loadViewport() {
 app.loadViewport = loadViewport;
 
 async function runRoute(pts, when) {
+  if (!catalog) catalog = await loadCatalog(); // 2.15: Tarifkatalog nach früherem Ladefehler erneut versuchen
   resetFO(); vpSeq++; clearTimeout(vpTimer); userAct = 0;
   say('Route wird berechnet …');
   const r = await route(pts);
@@ -373,6 +375,7 @@ function cfShort(cf) {
 
 function finish(res, { fromComfort = false } = {}) {
   res.base ||= res.cands;
+  if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
   res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
   if (reqActive()) {
