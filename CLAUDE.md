@@ -21,3 +21,11 @@
 - Öffentliche App (GitHub Pages) und Adresse erhalten; Abschaltung nur nach ausdrücklicher Freigabe (PUBLIC_APP).
 - Emulation und echte Geräteprüfung immer getrennt ausweisen.
 - Regressionstests: tests/*.test.mjs (CI), Tesla-T: tests/tesla213.test.mjs + tests/teslaT-e2e.mjs.
+
+## Arbeitsteilung (ab 2.17)
+- ChatGPT: externe Quellen- und Tarifrecherche, fachliche Gegenprüfung, strategische Bewertung, Auftragsdefinition.
+- Claude: Architektur, technische Umsetzung, Datenintegration, Fehleranalyse, Qualitätssicherung, Tests, Veröffentlichung.
+- Bereitgestellte Quellen gezielt verifizieren (Abruf über GitHub-Runner, Zweig eu-probe); erledigte Recherchen/Analysen wiederverwenden.
+- Eigene Recherche nur bei konkreten Lücken oder begründeten Zweifeln; keine umfangreichen ergebnislosen Suchen – stattdessen Rechercheauftrag in NEXT.md.
+- Vorhandene Skripte/Messdaten nutzen, maschinenlesbare Auswertungen bevorzugen, unabhängige Prüfungen parallelisieren.
+- Regressionsprüfung Preisabdeckung: tests/coverage-europe.mjs + tests/artifacts/coverage-reference.json (siehe COVERAGE.md).
