@@ -1,4 +1,4 @@
-# Abnahme 2.15 – internationale Preise, Datenqualität, Optimierungsziele, Fahrtrichtung (16.12.2026)
+# Abnahme 2.15 – internationale Preise, Datenqualität, Optimierungsziele, Fahrtrichtung (15.12.2026)
 
 **Prüfungen:**
 - Rechentests: 120 bestanden (neu: `opt215`, `catalog215`).
