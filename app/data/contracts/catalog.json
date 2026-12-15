@@ -5888,6 +5888,294 @@
      "unknownStation": "Partner-Ladestation (Roaming): laut Preisblatt 0,700 €/kWh – ob diese Station zum Partnernetz gehört, ist nicht stationsbezogen veröffentlicht"
     }
    ]
+  },
+  {
+   "id": "salzburgag",
+   "name": "Salzburg AG Stromladen (AT)",
+   "web": "https://www.salzburg-ag.at/",
+   "cc": [
+    "AT"
+   ],
+   "note": "Nur Ladestationen der Salzburg AG (Betreiberliste). Kein veröffentlichter Ad-hoc-Preis; Partner-Stationen mit eigenen Preisen.",
+   "plans": [
+    {
+     "id": "easy",
+     "name": "Stromladen EASY (ohne Grundgebühr)",
+     "type": "free",
+     "monthly": 0,
+     "unknownStation": "Partner-Stationen der Salzburg AG: Preis legt der Partner fest; Roaming in Österreich nach Minuten (AC ≤ 11 kW 0,120 €/min …) – nicht je kWh, nicht im Vergleich",
+     "source": {
+      "title": "Salzburg AG – Produktblatt „Ladetarife für Ladekarte und Stromladen App“ (Stand Juli 2026)",
+      "url": "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Produktblatt_Stromladen_Ladetarife.pdf",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Produktblatt: Salzburg-AG-Ladestationen EASY AC bis 22 kW 0,50 €/kWh, DC bis 400 kW 0,58 €/kWh inkl, 20 % USt; Standgebühren; Roaming nach Minuten; Stand Juli 2026"
+     },
+     "verify": [
+      {
+       "url": "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Produktblatt_Stromladen_Ladetarife.pdf",
+       "validity": "Stand: Juli 2026",
+       "rows": [
+        {
+         "row": "Ladepreis inkl. 20 % USt in",
+         "text": [
+          "€/kWh"
+         ],
+         "rules": []
+        },
+        {
+         "row": "AC-Laden bis 22 kW",
+         "text": [
+          "0,50 0,45 0,36"
+         ],
+         "window": 40,
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "DC-Laden bis 400 kW",
+         "text": [
+          "0,58 0,52 0,42"
+         ],
+         "window": 40,
+         "rules": [
+          1,
+          2
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "salzburgag"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.5,
+       "minute": {
+        "from": 360,
+        "v": 0.15,
+        "cap": 24,
+        "note": "Standgebühr AC ab 6 h 0,15 €/min (max. 24 €); entfällt bei Ansteckbeginn 20–5 Uhr; Charge&Ride-Stationen erst ab 12 h"
+       },
+       "label": "Stromladen EASY – AC bis 22 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "salzburgag"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.58,
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "cap": 24,
+        "note": "Standgebühr DC: bis 50 kW ab 2 h 0,12 €/min, ab 75 kW ab 1 h 0,10 €/min (max. 24 €) – Leistungsklasse nicht immer gemeldet, frühester Beginn und höherer Satz angesetzt"
+       },
+       "label": "Stromladen EASY – DC bis 400 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "salzburgag"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.58,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "cap": 24,
+        "note": "Standgebühr DC: bis 50 kW ab 2 h 0,12 €/min, ab 75 kW ab 1 h 0,10 €/min (max. 24 €) – Leistungsklasse nicht immer gemeldet, frühester Beginn und höherer Satz angesetzt"
+       },
+       "label": "Stromladen EASY – Stromart unbekannt (≤ DC-Preis)"
+      }
+     ]
+    },
+    {
+     "id": "pro",
+     "name": "Stromladen PRO (4,99 €/Monat, für Salzburg-AG-Kund:innen ohne Grundgebühr)",
+     "type": "sub",
+     "monthly": 4.99,
+     "unknownStation": "Partner-Stationen der Salzburg AG: Preis legt der Partner fest; Roaming in Österreich nach Minuten (AC ≤ 11 kW 0,120 €/min …) – nicht je kWh, nicht im Vergleich",
+     "source": {
+      "title": "Salzburg AG – Produktblatt „Ladetarife für Ladekarte und Stromladen App“ (Stand Juli 2026)",
+      "url": "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Produktblatt_Stromladen_Ladetarife.pdf",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Produktblatt: Salzburg-AG-Ladestationen PRO AC bis 22 kW 0,45 €/kWh, DC bis 400 kW 0,52 €/kWh inkl, 20 % USt; Standgebühren; Roaming nach Minuten; Stand Juli 2026"
+     },
+     "verify": [
+      {
+       "url": "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Produktblatt_Stromladen_Ladetarife.pdf",
+       "validity": "Stand: Juli 2026",
+       "rows": [
+        {
+         "row": "Ladepreis inkl. 20 % USt in",
+         "text": [
+          "€/kWh"
+         ],
+         "rules": []
+        },
+        {
+         "row": "AC-Laden bis 22 kW",
+         "text": [
+          "0,50 0,45 0,36"
+         ],
+         "window": 40,
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "DC-Laden bis 400 kW",
+         "text": [
+          "0,58 0,52 0,42"
+         ],
+         "window": 40,
+         "rules": [
+          1,
+          2
+         ]
+        },
+        {
+         "row": "Stromladen PRO",
+         "text": [
+          "Grundgebühr von 4,99 Euro/Monat"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "salzburgag"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.45,
+       "minute": {
+        "from": 360,
+        "v": 0.15,
+        "cap": 24,
+        "note": "Standgebühr AC ab 6 h 0,15 €/min (max. 24 €); entfällt bei Ansteckbeginn 20–5 Uhr; Charge&Ride-Stationen erst ab 12 h"
+       },
+       "label": "Stromladen PRO – AC bis 22 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "salzburgag"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "energy": 0.52,
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "cap": 24,
+        "note": "Standgebühr DC: bis 50 kW ab 2 h 0,12 €/min, ab 75 kW ab 1 h 0,10 €/min (max. 24 €) – Leistungsklasse nicht immer gemeldet, frühester Beginn und höherer Satz angesetzt"
+       },
+       "label": "Stromladen PRO – DC bis 400 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "salzburgag"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.52,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "cap": 24,
+        "note": "Standgebühr DC: bis 50 kW ab 2 h 0,12 €/min, ab 75 kW ab 1 h 0,10 €/min (max. 24 €) – Leistungsklasse nicht immer gemeldet, frühester Beginn und höherer Satz angesetzt"
+       },
+       "label": "Stromladen PRO – Stromart unbekannt (≤ DC-Preis)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alperia",
+   "name": "Alperia (IT, Südtirol)",
+   "web": "https://www.alperiagroup.eu/",
+   "cc": [
+    "IT"
+   ],
+   "note": "Nur Hinweis aus Sekundärquelle; nie als bestätigt. Offizielle Neogy-Preise (Direct Payment) bleiben getrennt.",
+   "plans": [
+    {
+     "id": "bericht2025",
+     "name": "Alperia-Ladetarif Südtirol (laut Bericht, Zahlungsweg nicht belegt)",
+     "type": "adhoc",
+     "payUnverified": true,
+     "payText": "Zahlungsweg an dieser Station nicht belegt (laut Bericht Alperia-Tarif; Neogy Direct Payment möglicherweise)",
+     "source": {
+      "title": "electrive.net – „Südtirol: Alperia senkt Ladepreise“ (28.02.2025)",
+      "url": "https://www.electrive.net/2025/02/28/suedtirol-alperia-senkt-ladepreise/",
+      "checked": "2026-12-15",
+      "quality": "secondary",
+      "how": "Bericht: Ladetarife der landeseigenen Alperia in Südtirol ab März 2025 AC 0,45 €/kWh, DC 0,55 €/kWh (zuvor 0,60/0,89). Keine offizielle Preisliste von Alperia gefunden; Zugehörigkeit einzelner OCM-Stationen „Alperia“ und Zahlungsweg nicht belegt."
+     },
+     "rules": [
+      {
+       "scope": null,
+       "opIds": [
+        "alperia"
+       ],
+       "cc": "IT",
+       "region": "IT-BZ",
+       "cur": "ac",
+       "energy": 0.45,
+       "label": "Alperia Südtirol – AC (laut Bericht, unverbindlich)"
+      },
+      {
+       "scope": null,
+       "opIds": [
+        "alperia"
+       ],
+       "cc": "IT",
+       "region": "IT-BZ",
+       "cur": "dc",
+       "energy": 0.55,
+       "label": "Alperia Südtirol – DC (laut Bericht, unverbindlich)"
+      },
+      {
+       "scope": null,
+       "opIds": [
+        "alperia"
+       ],
+       "cc": "IT",
+       "region": "IT-BZ",
+       "cur": "unk",
+       "energy": 0.55,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "label": "Alperia Südtirol – Stromart unbekannt (≤ 0,55)"
+      }
+     ]
+    }
+   ]
   }
  ],
  "operators": {
@@ -6017,6 +6305,16 @@
    "case": true,
    "not": [
     "Jet Charge"
+   ]
+  },
+  "salzburgag": {
+   "name": "Salzburg AG",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^Salzburg AG\\b",
+    "^Salzburg AG f(ü|ue)r Energie"
    ]
   }
  }
