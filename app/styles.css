@@ -148,3 +148,4 @@ form.jact input{max-width:9em}
 .leaflet-popup-content small,.leaflet-popup-content .small{color:var(--mute)}
 .leaflet-container a.leaflet-popup-close-button{color:var(--ink);width:32px;height:32px;font:22px/30px -apple-system,sans-serif}
 .farbox{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--amberbg);color:var(--ink);border:1px solid var(--amber)}
+.pop{overflow-wrap:anywhere}
