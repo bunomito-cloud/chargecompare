@@ -9,8 +9,9 @@ const grpOf = gs => gs.length ? { kw: Math.max(0, ...gs.map(g => g.kw || 0)) || 
 
 let catP = null, statusP = null;
 export function loadCatalog() {
-  catP ||= fetch(dataUrl('data/contracts/catalog.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-  statusP ||= fetch(dataUrl('data/contracts/status.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  // 2.15: Fehlschlag nicht für die ganze Sitzung merken – beim nächsten Aufruf erneut laden
+  catP ||= fetch(dataUrl('data/contracts/catalog.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(c => { if (!c) catP = null; return c; });
+  statusP ||= fetch(dataUrl('data/contracts/status.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(x => { if (!x) statusP = null; return x; });
   return Promise.all([catP, statusP]).then(([c, s]) => c && { ...c, status: s?.plans || {}, statusAt: s?.checked || null });
 }
 
