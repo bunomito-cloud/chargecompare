@@ -12,7 +12,7 @@ Erledigt:
 - Graue Stationen ausblendbar; Preisabdeckung in %.
 - CLAUDE.md mit Effizienzregeln.
 
-Offen:
+Erledigt in 2.14.0 (Abnahme ABNAHME-2.14.md). Offen für Folgeversionen:
 - Messung tests/coverage211.mjs (LABEL 2.14-kern-all) auswerten.
 - ABNAHME-2.14.md schreiben.
 - Version 2.14.0 setzen (app.js VERSION, sw.js Cache), main fast-forward, sicherung-2.14-stabil.
