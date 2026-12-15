@@ -12,10 +12,10 @@ const SETS = {
 const PLACES = process.env.PLACES ? process.env.PLACES.split(';') : (process.env.SET || 'all').split(',').flatMap(k => k === 'all' ? [...SETS.de, ...SETS.nb, ...SETS.ext] : SETS[k]);
 const MODES = { AC: { current: 'ac', minKw: 0 }, DC: { current: 'dc', minKw: 50 }, ALL: { current: 'any', minKw: 0 } };
 const modes = (process.env.MODES || 'ALL').split(';'), label = process.env.LABEL || 'messung';
-const out = { label, base: BASE, at: new Date().toISOString(), when: '2026-12-15T14:00', filter: 'Ortssuche 10 km, 50 kWh, Kernprofil (Tesla, EWE Go, N-ERGIE, Bankkarten)', rows: [] };
+const out = { label, base: BASE, at: new Date().toISOString(), when: '2026-12-15T14:00', filter: 'Ortssuche 10 km, 50 kWh, Kernprofil (Tesla, EWE Go, N-ERGIE, Bankkarten)' + (process.env.CONTRACTS_EXTRA ? ' + ' + process.env.CONTRACTS_EXTRA : ''), rows: [] };
 const { ctx, page } = await launch('/tmp/claude-0/s/469257935097/scratchpad/prof-ce-' + Date.now());
 await open(page);
-await page.evaluate(() => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; Object.assign(S.profile, { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, apps: false, rfid: false }); S.contracts = { ewego: 'card', nergie: 'strom' }; S.car.acMaxKw = 11; S.filt = { sc: false, term: false, grey: false }; localStorage.setItem('cc2.settings', JSON.stringify(S)); });
+await page.evaluate((extra) => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; Object.assign(S.profile, { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, apps: false, rfid: false }); S.contracts = { ewego: 'card', nergie: 'strom', ...extra }; S.car.acMaxKw = 11; S.filt = { sc: false, term: false, grey: false }; localStorage.setItem('cc2.settings', JSON.stringify(S)); }, JSON.parse(process.env.CONTRACTS_EXTRA || '{}'));
 await open(page);
 out.version = await page.evaluate(() => window.CC.version);
 for (const q of PLACES) for (const mk of modes) {
