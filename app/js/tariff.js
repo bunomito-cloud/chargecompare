@@ -233,7 +233,7 @@ export function requirements(o, st) {
   const fees = [o.session ? `Start-/Grundgebühr ${eurS(o.session)} €` : '', o.minute ? `Zeitpreis ${eurS(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.idle ? `Blockiergebühr ${eurS(o.idle.v)} €/min ab ${o.idle.from} min${o.idle.cap != null ? `, max. ${eurS(o.idle.cap)} €` : ''}` : '', o.monthly ? `Grundgebühr ${eurS(o.monthly)} €/Monat (nicht je Ladevorgang eingerechnet)` : '', o.idleNote || ''].filter(Boolean);
   out.push(['Gebühren', fees.length ? fees.join(' · ') : 'keine Start-, Zeit- oder Blockiergebühr gemeldet (nicht ausgeschlossen)']);
   const x = st?.osm?.how === 'op' ? st.osm.x : null;
-  const park = [x?.pf ? `Parken ${x.pf === 'no' ? 'kostenlos' : x.pf === 'yes' ? 'kostenpflichtig' : x.pf}` : '', x?.ms ? `Höchstparkdauer ${x.ms}` : '', x?.chg ? `Preistext: ${x.chg}` : ''].filter(Boolean);
+  const park = [x?.pf ? `Parken ${x.pf === 'no' ? 'kostenlos' : x.pf === 'yes' ? 'kostenpflichtig' : x.pf}` : '', x?.ms ? `Höchstparkdauer ${x.ms}` : '', x?.chg ? `Preistext: ${x.chg}` : '', x?.pfc ? `Parkgebühr zeitabhängig: ${x.pfc}` : '', x?.ac ? `Zugang zeitabhängig: ${x.ac}` : '', x?.bar ? `Zufahrt: ${({ lift_gate: 'Schranke', gate: 'Tor', toll_booth: 'Kassenhäuschen' })[x.bar] || x.bar}` : ''].filter(Boolean);
   if (park.length) out.push(['Parken (OpenStreetMap)', park.join(' · ')]);
   out.push(['Kartenreservierung', o.preauth != null ? `Vorautorisierung ${eurS(o.preauth)} € laut ${o.source || 'Quelle'} (wird nach dem Laden freigegeben)` : (o.payBasis === 'afir' || o.kind === 'adhoc') ? 'Höhe einer möglichen Vorautorisierung auf der Karte nicht gemeldet' : 'nicht gemeldet']);
   if (o.payUrl || x?.web) out.push(['Zahlungs-/Betreiberseite', o.payUrl || x.web, 'url']);
@@ -262,4 +262,16 @@ export function terminalInfo(o, st) {
   if (browser && noTerm) return { confirmed: false, cls: 'browser', kinds: [], text: 'nur Browser-/QR-Zahlung belegt – kein Kartenterminal' };
   if (browser) return { confirmed: false, cls: 'browser', kinds: [], text: 'Browser-/QR-Zahlung belegt; Kartenterminal nicht belegt' };
   return { confirmed: false, cls: 'unknown', kinds: [], text: o.payBasis === 'afir' ? 'Kartenterminal nicht belegt (AFIR-Pflicht ist kein Nachweis eines Terminals)' : 'Kartenterminal nicht belegt (unbekannt – nicht „nicht vorhanden“)' };
+}
+
+// 2.17: Zugangsbewertung unabhängig von Preis/Zahlung/Betrieb. Quellen: OSM access (nur bei Betreiber-Zuordnung oder OSM-eigener Station),
+// OCM-Nutzungstyp. Ergebnis: public | restricted (Kunden/Gäste/Mitglieder) | private | unknown. Preisangabe ist kein Zugangsnachweis.
+export function accessClass(st) {
+  const x = st?.osm && (st.osm.how === 'op' || st.src === 'osm') ? st.osm.x : null;
+  const a = (x?.a || '').toLowerCase(), u = `${st?.usage || ''}`.toLowerCase();
+  if (/^(private|no)$/.test(a) || /private|staff|residents/.test(u)) return { cls: 'private', text: a ? `privat (OSM access=${a})` : 'privat (OCM)' };
+  if (/^(customers|permit|destination|delivery)$/.test(a)) return { cls: 'restricted', text: a === 'customers' ? 'nur für Kunden (OSM)' : `eingeschränkt (OSM access=${a})` };
+  if (/hotel|guest|customers|visitors/.test(u) && !/public - pay|public$/.test(u)) return { cls: 'restricted', text: `eingeschränkt (OCM: ${st.usage})` };
+  if (/^(yes|permissive)$/.test(a) || /^public/.test(u) || st?.src === 'afir' || st?.src === 'ndw' || st?.src === 'ch' || st?.src === 'fr' || st?.src === 'mobi') return { cls: 'public', text: 'öffentlich' };
+  return { cls: 'unknown', text: 'Zugang unbekannt' };
 }

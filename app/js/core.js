@@ -347,7 +347,7 @@ export function withFullAlt(recs, pool, now = Date.now()) {
   return recs;
 }
 export function recommend(cands, { mode, routeKm, car }) {
-  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && !c.tooFar && c.reachable !== false && c.payOk !== false && USABLE(c));
+  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && !c.tooFar && !c.restricted && c.reachable !== false && c.payOk !== false && USABLE(c));
   const recs = [], used = new Set();
   const site = c => `${(c.st.op || '').toLowerCase().slice(0, 12)}|${c.st.lat.toFixed(3)}|${c.st.lon.toFixed(3)}`;
   const usedSites = new Set();
@@ -449,7 +449,7 @@ function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct =
   const cons = car.consumption * tempFactor(car.tempC) / 100, cap = car.capacityKWh;
   const use = (k1, k2) => (k2 - k1) * cons + elevAt(elev, k2) - elevAt(elev, k1); // Fahrenergie zwischen zwei Routenkilometern
   const targetPct = car.targetPct ?? car.reservePct, startPct = car.socPct;
-  const pool0 = cands.filter(c => c.offer && (!W.onlyOk || priceClass(c.offer) === 'ok') && RANKABLE(c.offer.status) && c.payOk !== false && c.kmAlong != null && USABLE(c) && !c.tooFar && c.kmAlong > 1 && c.kmAlong < routeKm);
+  const pool0 = cands.filter(c => c.offer && !c.restricted && (!W.onlyOk || priceClass(c.offer) === 'ok') && RANKABLE(c.offer.status) && c.payOk !== false && c.kmAlong != null && USABLE(c) && !c.tooFar && c.kmAlong > 1 && c.kmAlong < routeKm);
   const noStop = startPct - use(0, routeKm) / cap * 100;
   if (noStop >= targetPct) return { stops: [], infeasible: false, arrivePct: noStop, total: 0, minutes: 0, ...balance([], car, routeKm, cons, noStop, elev) };
   let plan = null, delayAt = () => 0;
