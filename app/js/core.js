@@ -435,7 +435,7 @@ export const STOP_PENALTY_EUR = 15, RISK_EUR_KWH = { hint: 0.20, cap: 0.10, old:
 export const OPT_MODES = {
   balanced: { label: 'Ausgewogen', time: TIME_EUR_PER_MIN, stop: STOP_PENALTY_EUR, risk: true, onlyOk: false },
   price: { label: 'Preisoptimiert', time: 0.02, stop: 2, risk: false, onlyOk: false },
-  time: { label: 'Zeitoptimiert', time: 1.0, stop: 15, risk: false, onlyOk: false },
+  time: { label: 'Zeitoptimiert', time: 3.0, stop: 30, risk: false, onlyOk: false }, // 2.16: Zeit klar vorrangig (3 €/min)
   confirmed: { label: 'Nur bestätigte Preise', time: TIME_EUR_PER_MIN, stop: STOP_PENALTY_EUR, risk: false, onlyOk: true },
 };
 const GRID = 2.5; // SoC-Raster in %
@@ -524,6 +524,19 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
   const arrivePct = (soc - use(km, routeKm)) / cap * 100;
   return { stops, infeasible: arrivePct < targetPct - 0.5, arrivePct, total: stops.reduce((s, x) => s + x.cost.total, 0), minutes: stops.reduce((s, x) => s + x.cost.minutes, 0), ...balance(stops, car, routeKm, cons, arrivePct, elev) };
 }
+// 2.16: Kennzahlen eines Ladeplans (Hin + optional Rück) für den Vergleich der Optimierungsziele – gleiche Daten, gleiche Annahmen
+// driveMin: reine Fahrzeit der Route(n) ohne Pausen; Umweg-Fahrzeit ≈ 72 km/h; Stopp-Aufwand (An-/Abfahrt, Anstecken) STOP_OVERHEAD_MIN
+export function planMetrics(plans, driveMin) {
+  const ps = plans.filter(Boolean), stops = ps.flatMap(p => p.stops || []);
+  const detourKm = stops.reduce((a, s) => a + (s.c.detourKm || 0), 0), chargeMin = ps.reduce((a, p) => a + (p.minutes || 0), 0);
+  const paid = stops.reduce((a, s) => a + s.cost.bought, 0), okKWh = stops.filter(s => priceClass(s.c.offer) === 'ok').reduce((a, s) => a + s.cost.bought, 0);
+  const tripMin = driveMin + detourKm / 1.2 + chargeMin + stops.length * STOP_OVERHEAD_MIN;
+  return { feasible: ps.length > 0 && ps.every(p => !p.infeasible), cost: ps.reduce((a, p) => a + (p.total || 0), 0), stops: stops.length, detourKm, chargeMin,
+    driveMin: driveMin + detourKm / 1.2, tripMin, paidKWh: paid, confirmedShare: paid ? okKWh / paid : 0,
+    unchecked: stops.filter(s => !s.c.detourDir && (s.c.detourKm || 0) > 0).length, wrongSide: stops.filter(s => s.c.wrongSide).length };
+}
+// Ersparnis je zusätzlicher Stunde gegenüber dem schnellsten Plan (null, wenn nicht langsamer)
+export function savingPerHour(m, fastest) { const dh = (m.tripMin - fastest.tripMin) / 60; return dh > 0.05 ? (fastest.cost - m.cost) / dh : null; } // < 0: langsamer UND teurer
 // 2.14: Energiebilanz – Fahrenergie (inkl. Umwege), in den Akku geladen, unterwegs bezahlt (inkl. Verluste/Vorkonditionierung)
 function balance(stops, car, routeKm, cons, arrivePct, elev = null) {
   const cap = car.capacityKWh, detKm = stops.reduce((s, x) => s + (x.c.detourKm || 0), 0);
