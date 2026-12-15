@@ -10,16 +10,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.17
+      - name: Quellen 2.17 b
         run: |
           set +e
-          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          CH=$(command -v google-chrome || command -v chromium-browser || command -v chromium); echo "Browser: $CH"
+          CH=$(command -v google-chrome)
           txt() { python3 -c "
           import sys,re,html
           s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th|/span)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
-          dom() { timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=15000 --dump-dom "$1" 2>/dev/null; }
-          for u in https://www.autobrennero.it/de/die-gesellschaft/vision-und-strategien/elektromobilitaet/ "https://www.autobrennero.it/de/rast-und-service/alle-dienstleistungen/?servizi=1229" https://www.ikb.at/energie/e-mobilitaet/e-ladekarte-e-lade-app-e-tarife https://www.salzburg-ag.at/e-mobilitaet/ladeloesungen/ladestationen/ladetarife.html https://www.da-emobil.com/laden-tarife/tarife-roaming/; do
-            echo "##### $u"; dom "$u" | txt | grep -v "^\s*$" | grep -iE -B1 -A2 "kWh|€|EUR|Cent|Tarif|rEV|App|Direct|QR|Kredit|Ladepunkt|Ladestation|Standgeb|Blockier|Minute|Rabatt|Kund|Garage|Raststätte|Rast|HPC|Multi|Standard|kW" | head -${N:-120}; done
-          for z in 1 2 3; do echo "##### ZONE $z"; curl -sL -m 60 -A "$UA" -o z.pdf "https://www.gremonaelektriko.si/Portals/1/Ceniki/CONA-$z-Seznam-polnilnih-postaj.pdf"; pdftotext -layout z.pdf - | grep -v "^\s*$" | sed 's/  \+/|/g'; done
+          echo "##### IKB"; timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=20000 --dump-dom https://www.ikb.at/energie/e-mobilitaet/e-ladekarte-e-lade-app-e-tarife 2>/dev/null | txt | grep -v "^\s*$" | sed -n '/E-Ladekarte, E-Lade-App & E-Tarife/,$p' | head -170
+          echo "##### A22-curl"; curl -sL -m 40 -A "$UA" https://www.autobrennero.it/de/die-gesellschaft/vision-und-strategien/elektromobilitaet/ | txt | grep -iE "kWh|Ladenkosten" | head
