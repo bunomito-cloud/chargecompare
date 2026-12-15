@@ -416,13 +416,13 @@ function finish(res, { fromComfort = false } = {}) {
     // 2.17: „Ausgewogen“ darf nur mit nachvollziehbarem Zusatznutzen langsamer UND teurer sein (Nutzen: ≥ 10 Prozentpunkte mehr bestätigte Preise)
     const bal = res.cmp.find(x => x.mode === 'balanced');
     if (cur === 'balanced' && bal?.feasible) {
-      const dom = res.cmp.filter(x => x !== bal && x.feasible && x.cost <= bal.cost - 0.5 && x.tripMin <= bal.tripMin - 1).sort((a, b) => a.cost - b.cost)[0];
+      const dom = res.cmp.filter(x => x !== bal && x.feasible && x.cost <= bal.cost - 0.5 && x.tripMin <= bal.tripMin + 0.5).sort((a, b) => a.cost - b.cost)[0]; // günstiger und nicht langsamer
       if (dom && bal.confirmedShare < dom.confirmedShare + 0.10) {
         res.plan = dom.plans[0]; if (res.back) res.backPlan = dom.plans[1];
         if (res.back && !res.plan.infeasible && !res.backPlan.infeasible) res.rtSum = roundTrip(res.plan, res.backPlan, S.car, { returnSocPct: S.rt.soc ?? 80, destKm: S.rt.destKm || 0, destPrice: S.car.destPrice, homePrice: S.car.homePrice });
-        res.balNote = `Der ausgewogene Plan wäre langsamer und teurer gewesen als „${dom.label}“ ohne nennenswert mehr bestätigte Preise – daher wird „${dom.label}“ verwendet.`;
+        res.balNote = `Der ausgewogene Plan wäre teurer und nicht schneller gewesen als „${dom.label}“ ohne nennenswert mehr bestätigte Preise – daher wird „${dom.label}“ verwendet.`;
         bal.replacedBy = dom.label;
-      } else if (dom) res.balNote = `„Ausgewogen“ ist langsamer und teurer als „${dom.label}“, nutzt aber ${Math.round((bal.confirmedShare - dom.confirmedShare) * 100)} Prozentpunkte mehr bestätigte Preise.`;
+      } else if (dom) res.balNote = `„Ausgewogen“ ist teurer und nicht schneller als „${dom.label}“, nutzt aber ${Math.round((bal.confirmedShare - dom.confirmedShare) * 100)} Prozentpunkte mehr bestätigte Preise.`;
     }
     // kompakter Hinweis: wirtschaftlichster Zeit-Kosten-Kompromiss (höchste Ersparnis je zusätzlicher Stunde ≥ 10 €/h)
     const best = res.cmp.filter(x => x.feasible && x.perHour != null && x.perHour >= 10).sort((a, b) => b.perHour - a.perHour)[0];

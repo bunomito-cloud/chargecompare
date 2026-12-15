@@ -1,0 +1,111 @@
+{
+ "at": "2026-12-15T19:29:28.807Z",
+ "runs": [
+  {
+   "to": "Zürich",
+   "km": 435,
+   "stops": 1,
+   "cost": 22.72230461103092,
+   "infeasible": false,
+   "bal": 1.4210854715202004e-14,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 15.277279298341188,
+     "t": 316.9594358213531,
+     "conf": 0,
+     "repl": null
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 22.72230461103092,
+     "t": 317.2212234152619,
+     "conf": 1,
+     "repl": null
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 15.277279298341188,
+     "t": 316.9594358213531,
+     "conf": 0,
+     "repl": null
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 22.72230461103092,
+     "t": 317.2212234152619,
+     "conf": 1,
+     "repl": null
+    }
+   ],
+   "balNote": "„Ausgewogen“ ist teurer und nicht schneller als „Preisoptimiert“, nutzt aber 100 Prozentpunkte mehr bestätigte Preise.",
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Hamburg",
+   "km": 606,
+   "stops": 2,
+   "cost": 40.060902598837664,
+   "infeasible": false,
+   "bal": 2.842170943040401e-14,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 30.452938515085698,
+     "t": 438.8180614886023,
+     "conf": 0,
+     "repl": null
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 40.060902598837664,
+     "t": 426.4577761672005,
+     "conf": 1,
+     "repl": null
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 34.51251697678977,
+     "t": 424.982870628692,
+     "conf": 0.45168833231410493,
+     "repl": null
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 40.060902598837664,
+     "t": 426.4577761672005,
+     "conf": 1,
+     "repl": null
+    }
+   ],
+   "balNote": "„Ausgewogen“ ist teurer und nicht schneller als „Zeitoptimiert“, nutzt aber 55 Prozentpunkte mehr bestätigte Preise.",
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  }
+ ]
+}
