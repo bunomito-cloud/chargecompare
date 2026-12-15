@@ -224,6 +224,9 @@ export function tempFactor(tempC) {
   return 1 + Math.min(0.3, Math.max(0, 15 - tempC) * 0.01);
 }
 
+// Eindeutig identifizierter Tesla Supercharger: Tesla-Betreiber UND (Kilowatt-Index-Standort ODER DC-Ladepunkte ≥ 50 kW).
+// Destination Charger (AC) und Fremdanbieter nie. Unabhängig von Preis, Preisqualität, Belegung und Zahlungsprofil.
+export const isSC = st => !!st?.isTesla && (!!st.kwi || st.src === 'kwi' || (st.groups || []).some(g => g.cur === 'dc' && (g.kw || 0) >= 50));
 // 2.13.1: technisch unmögliche Ladeempfehlung? Mehrweg-Energie + gewünschte Ladung passt nicht in den Akku
 // oder schon die einfache Anfahrt verbraucht mehr als 80 % der nutzbaren Kapazität.
 export function tooFar(car, detourKm, energyKWh = car.energyKWh) {
