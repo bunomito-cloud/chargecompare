@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { pointAtKm, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { OPT_MODES, planMetrics, savingPerHour, pointAtKm, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
 import { geocode, route, roadDistances, detours, detoursDir, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
@@ -10,7 +10,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.15.0';
+export const VERSION = '2.16.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -401,6 +401,15 @@ function finish(res, { fromComfort = false } = {}) {
       res.backPlan = planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice, elev: res.elevBack });
       res.rtSum = !res.plan.infeasible && !res.backPlan.infeasible ? roundTrip(res.plan, res.backPlan, S.car, { returnSocPct: S.rt.soc ?? 80, destKm: S.rt.destKm || 0, destPrice: S.car.destPrice, homePrice: S.car.homePrice }) : null;
     } else { res.backPlan = null; res.rtSum = null; }
+    // 2.16: Vergleich der Optimierungsziele unter identischen Bedingungen (gleiche Stationen, Preise, Fahrzeugdaten, Höhenprofil)
+    const cur = S.car.optMode || 'balanced', carB = { ...S.car, socPct: S.rt?.soc ?? 80, targetPct: S.car.reservePct };
+    res.cmp = ['price', 'balanced', 'time'].map(m => {
+      const o = m === cur ? res.plan : planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice, elev: res.elev, mode: m });
+      const b = res.back ? (m === cur ? res.backPlan : planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice, elev: res.elevBack, mode: m })) : null;
+      return { mode: m, label: OPT_MODES[m].label, ...planMetrics([o, b], (res.routeMin || 0) * (b ? 2 : 1)) };
+    });
+    const fast = res.cmp.filter(x => x.feasible).sort((a, b) => a.tripMin - b.tripMin)[0];
+    if (fast) for (const x of res.cmp) x.perHour = x.feasible ? savingPerHour(x, fast) : null;
     const n = res.plan.stops.length;
     const recs = res.plan.stops.slice(0, 3).map((p, i) => ({ key: 'plan' + i, label: n > 1 ? `Ladestopp ${i + 1} von ${n}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost, arr: p.arrivePct, dep: p.departPct,
       why: `km ${Math.round(p.c.kmAlong)}: Ankunft ≈ ${Math.round(p.arrivePct)} %, ${Math.round(p.E)} kWh laden bis ≈ ${Math.round(p.departPct)} % – ${i === n - 1 ? 'reicht bis zum Ziel mit ' + (S.car.targetPct ?? S.car.reservePct) + ' %' : 'reicht bis zum nächsten Stopp'}. Gewählt als günstigster Lader im hinteren Teil der Reichweite.` }));
@@ -473,6 +482,8 @@ function planTable(p, title, when) {
 function energyHtml(res) {
   const c = S.car, cons = res.plan.energy.consPer100;
   let h = `<div class="energy">` + planTable(res.plan, 'Hinfahrt', res.when);
+  if (res.cmp) { const hm = m => { const t = Math.round(m); return `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}`; };
+    h += `<details class="ebal" open><summary><b>Optimierungsziele im Vergleich</b>${res.back ? ' (hin und zurück)' : ''} – gleiche Stationen, Preise und Annahmen</summary><table class="jag"><tr><th>Ziel</th><th>Kosten</th><th>Fahrzeit / Ladezeit</th><th>Stopps</th><th>+km</th><th>€ je Std. länger</th><th>bestätigt</th><th>Zufahrt ungeprüft</th></tr>${res.cmp.map(x => x.feasible ? `<tr${x.mode === (S.car.optMode || 'balanced') ? ' style="font-weight:600"' : ''}><td>${esc(x.label)}</td><td>${eur(x.cost)} €</td><td>${hm(x.driveMin)} / ${hm(x.chargeMin)}</td><td>${x.stops}</td><td>${eur(x.detourKm, 1)}</td><td>${x.perHour == null ? '–' : x.perHour < 0 ? 'langsamer und teurer' : eur(x.perHour) + ' €'}</td><td>${Math.round(x.confirmedShare * 100)} %</td><td>${x.unchecked}${x.wrongSide ? ` (⚠ ${x.wrongSide} Gegenrichtung?)` : ''}</td></tr>` : `<tr><td>${esc(x.label)}</td><td colspan="7">kein lückenloser Plan</td></tr>`).join('')}</table><p class="small">„€ je Std. länger“: Ersparnis gegenüber dem schnellsten Plan je zusätzlicher Stunde (Fahrt inkl. Umwege + Laden + ${10} min je Stopp). „bestätigt“: Anteil der bezahlten kWh mit bestätigtem Preis; übrige Preise unverbindlich, Obergrenze. Energiebilanz je Plan wie oben (Fahrenergie = Start − Ankunft + geladen).</p></details>`; }
   if (res.planPot) h += `<p class="small">Potenziell günstiger: ${res.planPot.stops.length} Stopp(s) ≈ ${eur(res.planPot.total)} € (${eur(res.plan.total - res.planPot.total)} € weniger) über ${res.planPot.stops.map(s => esc(stTitle(s.c.st)) + ' km ' + Math.round(s.c.kmAlong)).join(', ')} – stützt sich auf unverbindliche Preise; der Plan oben bevorzugt bestätigte Preise.</p>`;
   if (res.backPlan) h += planTable(res.backPlan, 'Rückfahrt', res.back?.when);
   const rt = res.rtSum;
