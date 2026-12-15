@@ -6974,6 +6974,525 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ikb",
+   "name": "IKB e-laden (Innsbruck, AT)",
+   "web": "https://www.ikb.at/",
+   "cc": [
+    "AT"
+   ],
+   "note": "Preise nur mit IKB-e-laden-Karte oder -App. Eigene Stationen: e-laden Tirol (Betreiberliste). Partnerpreis an Stationen der laut IKB veröffentlichten Roaming-Partner (Betreiberebene).",
+   "plans": [
+    {
+     "id": "card",
+     "name": "IKB e-laden Karte/App",
+     "type": "free",
+     "monthly": 0,
+     "source": {
+      "title": "IKB – E-Ladekarte, E-Lade-App & E-Tarife",
+      "url": "https://www.ikb.at/energie/e-mobilitaet/e-ladekarte-e-lade-app-e-tarife",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Tariftabelle: e-laden Tirol AC 0,39 €/kWh (ab 181. min 9–19 Uhr 0,06 €/min), DC 50–150 kW 0,54 €/kWh (ab 61. min 0,12 €/min); Partnerladestationen AC 0,56 / DC 0,69 €/kWh; Roaming-Netzwerk-Mitglieder genannt; Tiefgaragen ohne Infrastrukturbelegung"
+     },
+     "verify": [
+      {
+       "url": "https://www.ikb.at/energie/e-mobilitaet/e-ladekarte-e-lade-app-e-tarife",
+       "rows": [
+        {
+         "row": "Preise für e-laden Tirol Ladestationen",
+         "seq": [
+          "0,39 €",
+          "0,06 €",
+          "0,54 €",
+          "0,12 €"
+         ],
+         "window": 500,
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "Preise für Partnerladestationen",
+         "seq": [
+          "0,56 €",
+          "0,06 €",
+          "0,69 €",
+          "0,12 €"
+         ],
+         "window": 500,
+         "rules": [
+          3,
+          4,
+          5
+         ]
+        },
+        {
+         "row": "Mitglieder unseres Roaming Netzwerkes",
+         "text": [
+          "da emobil",
+          "Energie AG",
+          "Energie Steiermark",
+          "EVN",
+          "illwerke vkw",
+          "KELAG",
+          "Linz AG",
+          "ÖAMTC",
+          "TIWAG",
+          "Wien Energie",
+          "Burgenland Energie",
+          "Energie Graz"
+         ],
+         "window": 600,
+         "rules": [
+          3,
+          4,
+          5
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "eladentirol"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.39,
+       "minute": {
+        "from": 180,
+        "v": 0.06,
+        "note": "Infrastrukturbelegung ab der 181. Minute 0,06 €/min (an e-laden-Tirol-Stationen nur 9–19 Uhr; entfällt bei Stationen mit Parkgebühr, z. B. Tiefgaragen)"
+       },
+       "label": "IKB e-laden – e-laden Tirol AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "eladentirol"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "minKw": 50,
+       "maxKw": 150,
+       "energy": 0.54,
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "note": "Infrastrukturbelegung ab der 61. Minute 0,12 €/min"
+       },
+       "label": "IKB e-laden – e-laden Tirol DC 50–150 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "eladentirol"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.54,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "label": "IKB e-laden – e-laden Tirol, Stromart unbekannt"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "daemobil",
+        "energieag",
+        "energiesteiermark",
+        "evn",
+        "vkw",
+        "kelag",
+        "linzag",
+        "oeamtc",
+        "tiwag",
+        "burgenlandenergie",
+        "energiegraz",
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.56,
+       "minute": {
+        "from": 180,
+        "v": 0.06,
+        "note": "ab der 181. Minute 0,06 €/min"
+       },
+       "label": "IKB e-laden – Partnerladestation AC (Roaming-Netzwerk laut IKB)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "daemobil",
+        "energieag",
+        "energiesteiermark",
+        "evn",
+        "vkw",
+        "kelag",
+        "linzag",
+        "oeamtc",
+        "tiwag",
+        "burgenlandenergie",
+        "energiegraz",
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "minKw": 50,
+       "maxKw": 150,
+       "energy": 0.69,
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "note": "Infrastrukturbelegung ab der 61. Minute 0,12 €/min"
+       },
+       "label": "IKB e-laden – Partnerladestation DC 50–150 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "daemobil",
+        "energieag",
+        "energiesteiermark",
+        "evn",
+        "vkw",
+        "kelag",
+        "linzag",
+        "oeamtc",
+        "tiwag",
+        "burgenlandenergie",
+        "energiegraz",
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.69,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Partnerpreis als Obergrenze",
+       "label": "IKB e-laden – Partnerladestation, Stromart unbekannt"
+      }
+     ]
+    },
+    {
+     "id": "kunde",
+     "name": "IKB e-laden als IKB-Energiekund:in (10 % Rabatt an e-laden-Tirol-Stationen)",
+     "type": "customer",
+     "monthly": 0,
+     "source": {
+      "title": "IKB – E-Ladekarte, E-Lade-App & E-Tarife",
+      "url": "https://www.ikb.at/energie/e-mobilitaet/e-ladekarte-e-lade-app-e-tarife",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Wie Karte/App; IKB-Energiekund:innen erhalten bis auf Widerruf 10 % Rabatt auf die IKB-e-laden-Tarife an e-laden-Tirol-Ladestationen (Partnerpreise ohne Rabatt)"
+     },
+     "verify": [
+      {
+       "url": "https://www.ikb.at/energie/e-mobilitaet/e-ladekarte-e-lade-app-e-tarife",
+       "rows": [
+        {
+         "row": "Preise für e-laden Tirol Ladestationen",
+         "seq": [
+          "0,39 €",
+          "0,06 €",
+          "0,54 €",
+          "0,12 €"
+         ],
+         "window": 500,
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "Preise für Partnerladestationen",
+         "seq": [
+          "0,56 €",
+          "0,06 €",
+          "0,69 €",
+          "0,12 €"
+         ],
+         "window": 500,
+         "rules": [
+          3,
+          4,
+          5
+         ]
+        },
+        {
+         "row": "Mitglieder unseres Roaming Netzwerkes",
+         "text": [
+          "da emobil",
+          "Energie AG",
+          "Energie Steiermark",
+          "EVN",
+          "illwerke vkw",
+          "KELAG",
+          "Linz AG",
+          "ÖAMTC",
+          "TIWAG",
+          "Wien Energie",
+          "Burgenland Energie",
+          "Energie Graz"
+         ],
+         "window": 600,
+         "rules": [
+          3,
+          4,
+          5
+         ]
+        },
+        {
+         "row": "IKB-Energiekund:innen erhalten",
+         "text": [
+          "10 % Rabatt"
+         ],
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "eladentirol"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.351,
+       "minute": {
+        "from": 180,
+        "v": 0.06,
+        "note": "Infrastrukturbelegung ab der 181. Minute 0,06 €/min (an e-laden-Tirol-Stationen nur 9–19 Uhr; entfällt bei Stationen mit Parkgebühr, z. B. Tiefgaragen)"
+       },
+       "label": "IKB e-laden Kund:in (−10 %) – e-laden Tirol AC"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "eladentirol"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "minKw": 50,
+       "maxKw": 150,
+       "energy": 0.486,
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "note": "Infrastrukturbelegung ab der 61. Minute 0,12 €/min"
+       },
+       "label": "IKB e-laden Kund:in (−10 %) – e-laden Tirol DC 50–150 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "eladentirol"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.486,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Preis als Obergrenze",
+       "label": "IKB e-laden Kund:in (−10 %) – e-laden Tirol, Stromart unbekannt"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "daemobil",
+        "energieag",
+        "energiesteiermark",
+        "evn",
+        "vkw",
+        "kelag",
+        "linzag",
+        "oeamtc",
+        "tiwag",
+        "burgenlandenergie",
+        "energiegraz",
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "ac",
+       "energy": 0.56,
+       "minute": {
+        "from": 180,
+        "v": 0.06,
+        "note": "ab der 181. Minute 0,06 €/min"
+       },
+       "label": "IKB e-laden – Partnerladestation AC (Roaming-Netzwerk laut IKB)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "daemobil",
+        "energieag",
+        "energiesteiermark",
+        "evn",
+        "vkw",
+        "kelag",
+        "linzag",
+        "oeamtc",
+        "tiwag",
+        "burgenlandenergie",
+        "energiegraz",
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "dc",
+       "minKw": 50,
+       "maxKw": 150,
+       "energy": 0.69,
+       "minute": {
+        "from": 60,
+        "v": 0.12,
+        "note": "Infrastrukturbelegung ab der 61. Minute 0,12 €/min"
+       },
+       "label": "IKB e-laden – Partnerladestation DC 50–150 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "daemobil",
+        "energieag",
+        "energiesteiermark",
+        "evn",
+        "vkw",
+        "kelag",
+        "linzag",
+        "oeamtc",
+        "tiwag",
+        "burgenlandenergie",
+        "energiegraz",
+        "wienenergie"
+       ],
+       "cc": "AT",
+       "cur": "unk",
+       "energy": 0.69,
+       "upTo": true,
+       "upToWhy": "Stromart nicht gemeldet – DC-Partnerpreis als Obergrenze",
+       "label": "IKB e-laden – Partnerladestation, Stromart unbekannt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a22",
+   "name": "Brennerautobahn A22 – rEVcharge (IT)",
+   "web": "https://www.autobrennero.it/",
+   "cc": [
+    "IT"
+   ],
+   "note": "Nur Ladestationen der Brennerautobahn AG (CPO, 18 Standorte an Raststätten und Autobahnstationen). Tesla-Säulen am selben Standort sind eigene Tesla-Stationen. Bezahlung laut Betreiber über die App rEVcharge; Direktzahlung nicht genannt.",
+   "plans": [
+    {
+     "id": "app",
+     "name": "rEVcharge-App (Brennerautobahn)",
+     "type": "app",
+     "monthly": 0,
+     "source": {
+      "title": "Brennerautobahn AG – Elektromobilität (Ladenkosten)",
+      "url": "https://www.autobrennero.it/de/die-gesellschaft/vision-und-strategien/elektromobilitaet/",
+      "checked": "2026-12-15",
+      "quality": "official",
+      "how": "Ladenkosten: Ultraschnellladen (HPC, bis 180 kW DC) 0,43 €/kWh; Schnellladen Multi-Standard (bis 50 kW DC, bis 43 kW AC) 0,38 €/kWh; AC-Laden Standard (bis 22 kW) 0,33 €/kWh; Bezahlung über die App rEVcharge"
+     },
+     "verify": [
+      {
+       "url": "https://www.autobrennero.it/de/die-gesellschaft/vision-und-strategien/elektromobilitaet/",
+       "rows": [
+        {
+         "row": "Ladenkosten",
+         "seq": [
+          "0,43 €",
+          "0,38 €",
+          "0,33 €"
+         ],
+         "window": 300,
+         "rules": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "a22"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.43,
+       "label": "A22 rEVcharge – HPC (DC über 50 kW)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "a22"
+       ],
+       "cc": "IT",
+       "cur": "dc",
+       "maxKw": 50,
+       "energy": 0.38,
+       "label": "A22 rEVcharge – Multi-Standard DC bis 50 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "a22"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "minKw": 23,
+       "energy": 0.38,
+       "label": "A22 rEVcharge – Multi-Standard AC bis 43 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "a22"
+       ],
+       "cc": "IT",
+       "cur": "ac",
+       "maxKw": 22.9,
+       "energy": 0.33,
+       "label": "A22 rEVcharge – AC Standard bis 22 kW"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "a22"
+       ],
+       "cc": "IT",
+       "cur": "unk",
+       "energy": 0.43,
+       "upTo": true,
+       "upToWhy": "Leistung/Stromart nicht gemeldet – HPC-Preis als Obergrenze",
+       "label": "A22 rEVcharge – Ladepunkt unbekannt (≤ 0,43)"
+      }
+     ]
+    }
+   ]
   }
  ],
  "operators": {
@@ -7124,6 +7643,131 @@
     "^Gremo na elektriko\\b",
     "^Elektro Ljubl?j?ana\\b",
     "^GNE\\b"
+   ]
+  },
+  "eladentirol": {
+   "name": "e-laden Tirol (IKB)",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^e-laden Tirol\\b",
+    "^IKB\\b",
+    "^Innsbrucker Kommunalbetriebe"
+   ]
+  },
+  "daemobil": {
+   "name": "da emobil",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^da emobil\\b"
+   ]
+  },
+  "energieag": {
+   "name": "Energie AG Oberösterreich",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^Energie AG\\b"
+   ]
+  },
+  "energiesteiermark": {
+   "name": "Energie Steiermark",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^Energie Steiermark\\b"
+   ]
+  },
+  "evn": {
+   "name": "EVN",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^EVN\\b"
+   ]
+  },
+  "vkw": {
+   "name": "illwerke vkw",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^illwerke vkw\\b",
+    "^VKW\\b"
+   ]
+  },
+  "kelag": {
+   "name": "KELAG",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^KELAG\\b"
+   ]
+  },
+  "linzag": {
+   "name": "Linz AG",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^Linz AG\\b"
+   ]
+  },
+  "oeamtc": {
+   "name": "ÖAMTC",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^ÖAMTC\\b",
+    "^OEAMTC\\b"
+   ]
+  },
+  "tiwag": {
+   "name": "TIWAG",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^TIWAG\\b"
+   ]
+  },
+  "burgenlandenergie": {
+   "name": "Burgenland Energie",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^Burgenland Energie\\b"
+   ]
+  },
+  "energiegraz": {
+   "name": "Energie Graz",
+   "cc": [
+    "AT"
+   ],
+   "match": [
+    "^Energie Graz\\b"
+   ]
+  },
+  "a22": {
+   "name": "Autostrada del Brennero / Brennerautobahn (A22)",
+   "cc": [
+    "IT"
+   ],
+   "match": [
+    "^Autostrada del Brennero\\b",
+    "^Brennerautobahn\\b",
+    "^Autobrennero\\b",
+    "^A22\\b",
+    "rEVcharge"
    ]
   }
  }
