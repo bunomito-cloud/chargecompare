@@ -224,6 +224,12 @@ export function tempFactor(tempC) {
   return 1 + Math.min(0.3, Math.max(0, 15 - tempC) * 0.01);
 }
 
+// 2.13.1: technisch unmögliche Ladeempfehlung? Mehrweg-Energie + gewünschte Ladung passt nicht in den Akku
+// oder schon die einfache Anfahrt verbraucht mehr als 80 % der nutzbaren Kapazität.
+export function tooFar(car, detourKm, energyKWh = car.energyKWh) {
+  const cons = car.consumption * tempFactor(car.tempC) / 100, cap = car.capacityKWh || 57.5;
+  return (detourKm || 0) * cons + (energyKWh || 0) > cap || (detourKm || 0) / 2 * cons > 0.8 * cap;
+}
 // Kosten für gleiche nutzbare Energie E. detourKm = Mehrweg (hin+zurück), gilt als zusätzlich zu ladende Energie.
 export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false, occupancyMin = null }) {
   const cons = car.consumption * tempFactor(car.tempC) / 100;
@@ -289,7 +295,7 @@ export function withFullAlt(recs, pool, now = Date.now()) {
   return recs;
 }
 export function recommend(cands, { mode, routeKm, car }) {
-  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && c.reachable !== false && c.payOk !== false && USABLE(c));
+  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && !c.tooFar && c.reachable !== false && c.payOk !== false && USABLE(c));
   const recs = [], used = new Set();
   const site = c => `${(c.st.op || '').toLowerCase().slice(0, 12)}|${c.st.lat.toFixed(3)}|${c.st.lon.toFixed(3)}`;
   const usedSites = new Set();
@@ -410,7 +416,8 @@ export function parseToll(text, fx = {}) {
 // Getrennt vom Preis. Quellen: NDW (OCPI-EVSE-Status, Momentaufnahme) und Open Charge Map (Community-Meldung, nie Belegung).
 // Ergebnis: kind = free | part | full | down | unk; betrieb/belegung = Texte mit eigenem Datenstand.
 export const LIVE_MAX_MIN = 90;      // Belegung nur, wenn die Momentaufnahme höchstens 90 min alt ist
-export const STATUS_MAX_MIN = 1440;  // Störungsmeldungen (NDW) höchstens 24 h
+export const STATUS_MAX_MIN = 1440;
+export const OK_MAX_DAYS = 90;    // 2.13.1: Community-Meldung „in Betrieb“ gilt höchstens 90 Tage als Aussage  // Störungsmeldungen (NDW) höchstens 24 h
 const hhmm = d => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); // Meldezeitpunkt in Gerätezeit
 export function stationStatus(st, cur = 'dc', now = new Date()) {
   const s = st.status;
@@ -441,8 +448,13 @@ export function stationStatus(st, cur = 'dc', now = new Date()) {
     const base = { src: 'OCM', at: s.at || null, belegung: 'unbekannt (Open Charge Map meldet keine Live-Belegung)' };
     if ((s.code === 100 && days <= 180) || (s.code === 30 && days <= 30)) return { kind: 'down', ...base, betrieb: `${s.code === 30 ? 'vorübergehend nicht verfügbar' : 'außer Betrieb'} – ${stand}, nicht live geprüft`, belegung: '–' };
     if (s.code === 100 || s.code === 30) return { kind: 'unk', ...base, betrieb: `unbekannt – Störungsmeldung ist alt (${stand})` };
-    if (s.code === 75) return { kind: 'unk', ...base, partDown: true, betrieb: `teilweise in Betrieb laut ${stand}` };
-    if (s.code === 50) return { kind: 'unk', ...base, betrieb: `in Betrieb laut ${stand}` };
+    // 2.13.1 Altersregel: positive Betriebsmeldungen nur bis OK_MAX_DAYS als Aussage; ältere/undatierte -> „unbekannt“ mit Alter
+    if ((s.code === 75 || s.code === 50) && !(days <= OK_MAX_DAYS)) {
+      const alt = !isFinite(days) ? 'ohne Datum' : days >= 730 ? `über ${Math.floor(days / 365)} Jahre alt` : days >= 365 ? 'über 1 Jahr alt' : `${Math.floor(days / 30)} Monate alt`;
+      return { kind: 'unk', ...base, stale: true, betrieb: `unbekannt – letzte Meldung „${s.code === 50 ? 'in Betrieb' : 'teilweise in Betrieb'}“ ist ${alt} (${stand}); keine Aussage zur aktuellen Betriebsbereitschaft` };
+    }
+    if (s.code === 75) return { kind: 'unk', ...base, partDown: true, betrieb: `teilweise in Betrieb laut ${stand}, nicht live geprüft` };
+    if (s.code === 50) return { kind: 'unk', ...base, betrieb: `in Betrieb laut ${stand}, nicht live geprüft` };
     return { kind: 'unk', ...base, betrieb: 'unbekannt' };
   }
   return unk();

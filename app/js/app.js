@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
@@ -9,7 +9,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.13.0';
+export const VERSION = '2.13.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -48,7 +48,9 @@ let tiers = [0, 0];
 // eigene Bewegungen der App (Einpassen nach Suche, Auswahl aus der Liste) nie.
 let userAct = 0;
 ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(ev => $('#map').addEventListener(ev, () => { userAct = Date.now(); }, { passive: true, capture: true }));
-map.on('popupopen', () => quiet(800, true)); // Mitführen der Karte beim Öffnen eines Popups ist keine neue Suche
+map.on('popupopen', () => quiet(800, true));
+// 2.13.1: Zoom-/GPS-Schaltflächen überdecken sonst geöffnete Stationsfenster (iPhone)
+map.on('popupopen', () => $('#map').classList.add('popopen')); map.on('popupclose', () => $('#map').classList.remove('popopen')); // Mitführen der Karte beim Öffnen eines Popups ist keine neue Suche
 map.on('movestart', () => clearTimeout(vpTimer));
 // 2.7.3: Verschieben durch das Öffnen eines Detailfensters (autoPan) ist keine Nutzergeste – sonst lädt der Ausschnitt neu und schließt das Fenster
 map.on('autopanstart', () => { userAct = 0; clearTimeout(vpTimer); });
@@ -127,6 +129,8 @@ async function place(q) {
     if (!gpsPos) { say('Standort wird bestimmt …'); gpsPos = await locate().catch(e => { throw new Error(errText(e)); }); showGps(gpsPos); }
     return asPlace(gpsPos);
   }
+  const m = q.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/); // Koordinaten (z. B. Kartenmitte): kein Geocoding
+  if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) return { lat: +m[1], lon: +m[2], short: `Kartenpunkt ${(+m[1]).toFixed(3)}, ${(+m[2]).toFixed(3)}`, name: 'Kartenpunkt' };
   const r = await geocode(q);
   if (!r.length) throw new Error(`„${q}“ nicht gefunden`);
   return r[0];
@@ -181,7 +185,8 @@ function candidate(st, c, detourKm, extra = {}) {
       cost = costOf(b, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond });
     }
   }
-  return { st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
+  const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
+  return { tooFar: far, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -207,6 +212,9 @@ async function loadViewport() {
   const diag = haversine({ lat: box.s, lon: box.w }, { lat: box.n, lon: box.e });
   if (diag > VP_MAX_KM) { say(`Kartenausschnitt zu groß zum Nachladen (≈ ${Math.round(diag)} km Diagonale) – bitte hineinzoomen. Angezeigt bleiben die zuletzt geladenen Stationen.`); return; }
   const origin = last.origin || last.where, seq = ++vpSeq; vpBusy = true;
+  // 2.13.1: Kartenausschnitt weit vom Startpunkt -> Wechsel des Berechnungsstartpunkts anbieten
+  const mid = { lat: (box.s + box.n) / 2, lon: (box.w + box.e) / 2 }, farKm = haversine(origin, mid);
+  const farFrom = farKm > Math.max(50, 3 * S.car.radiusKm) ? { km: Math.round(farKm), mid } : null;
   say('Kartenausschnitt wird geladen …');
   try {
     const { stations, sources } = await loadStations({ bounds: box, ocmKey: S.ocmKey, current: S.car.current });
@@ -222,7 +230,7 @@ async function loadViewport() {
       need.forEach((x, i) => { if (rd[i] != null) { roadCache.set(ok + x.st.id, rd[i]); Object.assign(x, candidate(x.st, c, 2 * rd[i], { dist: x.dist, roadKm: rd[i], detourExact: true })); } });
     }
     if (seq !== vpSeq || !last || last.mode !== 'place' || $('#go').disabled) return; // überholt
-    finish({ mode: 'place', where: origin, origin, when: last.when, cands, sources, trip: last.trip, routeKm: null, viewport: { ...box, km: Math.round(diag) }, _rerun: true });
+    finish({ mode: 'place', where: origin, origin, when: last.when, cands, sources, trip: last.trip, routeKm: null, viewport: { ...box, km: Math.round(diag) }, farFrom, _rerun: true });
   } catch (e) { say('Kartenausschnitt konnte nicht geladen werden: ' + (e.message || e), true); }
   finally { vpBusy = false; if (vpQueued) { vpQueued = false; loadViewport(); } }
 }
@@ -408,6 +416,13 @@ function tollText(charge) {
   if (t.missing.length) return ` · Maut: kein Wechselkurs für ${esc(t.missing.join(', '))}`;
   return ` · Maut ${eur(t.eur)} € (Eingabe: ${esc(t.orig)}) · Reisekosten ≈ ${eur(charge + t.eur)} €`;
 }
+// 2.13.1: Startpunkt der Berechnung auf die Kartenmitte verlegen (Angebot bei weit entferntem Kartenausschnitt)
+document.addEventListener('click', e => {
+  if (e.target?.id !== 'vpRebase' || !last?.farFrom || $('#go').disabled) return;
+  const { mid } = last.farFrom; $('#place').value = `${mid.lat.toFixed(5)}, ${mid.lon.toFixed(5)}`;
+  if (mode !== 'place') $('.seg button[data-mode=place]')?.click();
+  $('#search').requestSubmit();
+});
 function renderVerdict(res) {
   const v = $('#verdict'); v.hidden = false; v.className = '';
   const bad = res.sources.filter(s => !s.ok);
@@ -425,7 +440,7 @@ function renderVerdict(res) {
     }
   } else {
     const n = res.cands.length;
-    if (res.viewport) v.innerHTML = `<b>Kartenausschnitt · Startpunkt ${esc(res.origin.short)}</b>${n} Stationen im sichtbaren Ausschnitt (${filterText(S.car)}). Entfernung, Mehrweg und Kosten gelten ab ${esc(res.origin.short)} – nicht ab der Kartenmitte. Vergleich für ${S.car.energyKWh} kWh nutzbare Energie.`;
+    if (res.viewport) v.innerHTML = `<b>Kartenausschnitt · Startpunkt ${esc(res.origin.short)}</b>${n} Stationen im sichtbaren Ausschnitt (${filterText(S.car)}). Entfernung, Mehrweg und Kosten gelten ab ${esc(res.origin.short)} – nicht ab der Kartenmitte. Vergleich für ${S.car.energyKWh} kWh nutzbare Energie.` + (res.farFrom ? `<div class="farbox">⚠ Der Kartenausschnitt liegt ≈ ${res.farFrom.km} km von ${esc(res.origin.short)} entfernt. Ladeempfehlungen mit so weiter Anfahrt sind nicht sinnvoll und werden nicht berechnet.<br><button type="button" id="vpRebase" class="primary">Startpunkt auf Kartenmitte setzen</button></div>` : '');
     else v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
@@ -743,7 +758,7 @@ function stLine(c, res) {
   const qb = o ? qBadge(o) : badge(best ? best.status : STATUS.UNK);
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;
   return `<li class="st" id="st-${esc(c.st.id)}" data-id="${esc(c.st.id)}"><div class="l1"><span>${esc(stTitle(c.st))}</span><span>${price} ${qb}</span></div>
-    <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)}${c.st.supplement ? ` <span class="gapb">${c.st.src === 'osm' ? 'nur OSM' : 'nur OCM'}</span>` : ''} · ${c.unsure ? 'Leistung unbekannt' : c.st.maxKw ? Math.round(c.st.maxKw) + ' kW' : 'Leistung unbekannt'} · ${pos}${c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
+    <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)}${c.st.supplement ? ` <span class="gapb">${c.st.src === 'osm' ? 'nur OSM' : 'nur OCM'}</span>` : ''} · ${c.unsure ? 'Leistung unbekannt' : c.st.maxKw ? Math.round(c.st.maxKw) + ' kW' : 'Leistung unbekannt'} · ${pos}${c.tooFar ? ' · <b>zu weit vom Startpunkt – keine Ladeempfehlung</b>' : c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
 }
 
 function renderAll(res) {
@@ -783,7 +798,7 @@ function renderMap(res, { noFit = false } = {}) {
     const body = txt ? esc(txt) : '<span class="bolt" aria-label="Preis unbekannt">⚡</span>';
     const icon = L.divIcon({ className: '', html: `<div class="pm ${txt ? cls : 'unk nop'}${!txt && c.st.supplement ? ' sup' : ''}${ak === 'down' ? ' isdown' : ''}" title="${txt ? '' : 'Preis unbekannt – antippen für Details'}">${body}${tt}${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, pmark: o ? priceMark(o) : null, avail: ak });
-    m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: 360 });
+    m.bindPopup(() => popupHtml(c, res, o, price, old), { maxHeight: Math.max(200, Math.min(360, $('#map').clientHeight - 90)), autoPanPaddingTopLeft: L.point(56, 14), autoPanPaddingBottomRight: L.point(14, 14) });
     m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
     m.on('click', () => select(c.st.id, false));
     (n ? layer : cluster).addLayer(m); // Empfehlungen nie im Cluster verstecken
@@ -795,6 +810,13 @@ function renderMap(res, { noFit = false } = {}) {
   setTimeout(() => map.invalidateSize(), 50);
 }
 
+// 2.13.1: ohne bewerteten Preis keinen unbelegten Tarif als Zahlungsweg nennen
+function payFallback(c) {
+  const real = c.offers.find(x => x.kind !== 'info' && x.payText);
+  if (real) return real.payText;
+  const info = c.offers.filter(x => x.kind === 'info').map(x => x.provider);
+  return info.length ? `kein belegter Zahlungsweg – ${info.join(', ')}: Nutzung an dieser Station nicht belegt` : 'unbekannt';
+}
 function popupHtml(c, res, o, price, old) {
   const a = c.avail || {};
   const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
@@ -804,7 +826,7 @@ function popupHtml(c, res, o, price, old) {
   ${c.st.supplement ? `<br><span class="small gap">⚠ ${esc(gapText(c.st))}</span>` : ''}
   <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}
   <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
-  <br><b>Zahlung:</b> ${o ? useBadge(o) + esc(payShort(o, c.st)) : esc(c.offers[0]?.payText || 'unbekannt')}
+  <br><b>Zahlung:</b> ${o ? useBadge(o) + esc(payShort(o, c.st)) : esc(payFallback(c))}
   <br><b>Betrieb:</b> ${esc(a.betrieb || 'unbekannt')}
   <br><b>Belegung:</b> ${esc(a.belegung || 'unbekannt')}${esc(snapNote(c, res))}
   <div class="cfpop"><b>Infrastruktur ≤ ${S.comfortM} m:</b> ${cfDetails(c, res, { max: 8, compact: true })}</div>
