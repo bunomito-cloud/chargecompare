@@ -32,7 +32,7 @@ let mode = 'place';
 let last = null; // letztes Ergebnis
 const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail, sc: !!m.options.sc, html: m.options.icon?.options?.html || '' })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
   cardOf: id => { const c = last?.cands.find(x => x.st.id === id); return c && c.offer && c.cost ? card({ c, label: 'Prüfansicht', why: '' }, 0, last) : ''; },
-  isSC: st => isSC(st), term: id => { const c = last?.cands.find(x => x.st.id === id); return c ? termOf(c) : null; }, gps: () => gpsPos, opIds: st => catalog ? operatorIds(st, catalog.operators) : [], tariffOps: () => catalog ? [...new Set(catalog.providers.flatMap(p => p.plans.flatMap(pl => (pl.rules || []).flatMap(r => r.opIds || []))))] : [], replan: () => { if (last) { finish(last); } return last; } }; // Prüfhilfe: Karte einer beliebigen Station
+  isSC: st => isSC(st), term: id => { const c = last?.cands.find(x => x.st.id === id); return c ? termOf(c) : null; }, gps: () => gpsPos, opIds: st => catalog ? operatorIds(st, catalog.operators) : [], tariffOps: (kind = 'all') => catalog ? [...new Set(catalog.providers.flatMap(p => p.plans.filter(pl => kind === 'all' || (kind === 'adhoc' ? pl.type === 'adhoc' : pl.type !== 'adhoc')).flatMap(pl => (pl.rules || []).flatMap(r => r.opIds || []))))] : [], replan: () => { if (last) { finish(last); } return last; } }; // Prüfhilfe: Karte einer beliebigen Station
 
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([49.45, 11.08], 7);
@@ -406,13 +406,27 @@ function finish(res, { fromComfort = false } = {}) {
     } else { res.backPlan = null; res.rtSum = null; }
     // 2.16: Vergleich der Optimierungsziele unter identischen Bedingungen (gleiche Stationen, Preise, Fahrzeugdaten, Höhenprofil)
     const cur = S.car.optMode || 'balanced', carB = { ...S.car, socPct: S.rt?.soc ?? 80, targetPct: S.car.reservePct };
-    res.cmp = ['price', 'balanced', 'time'].map(m => {
+    res.cmp = ['price', 'balanced', 'time', 'confirmed'].map(m => {
       const o = m === cur ? res.plan : planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice, elev: res.elev, mode: m });
       const b = res.back ? (m === cur ? res.backPlan : planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice, elev: res.elevBack, mode: m })) : null;
-      return { mode: m, label: OPT_MODES[m].label, ...planMetrics([o, b], (res.routeMin || 0) * (b ? 2 : 1)) };
+      return { mode: m, label: OPT_MODES[m].label, plans: [o, b], ...planMetrics([o, b], (res.routeMin || 0) * (b ? 2 : 1)) };
     });
     const fast = res.cmp.filter(x => x.feasible).sort((a, b) => a.tripMin - b.tripMin)[0];
     if (fast) for (const x of res.cmp) x.perHour = x.feasible ? savingPerHour(x, fast) : null;
+    // 2.17: „Ausgewogen“ darf nur mit nachvollziehbarem Zusatznutzen langsamer UND teurer sein (Nutzen: ≥ 10 Prozentpunkte mehr bestätigte Preise)
+    const bal = res.cmp.find(x => x.mode === 'balanced');
+    if (cur === 'balanced' && bal?.feasible) {
+      const dom = res.cmp.filter(x => x !== bal && x.feasible && x.cost <= bal.cost - 0.5 && x.tripMin <= bal.tripMin - 1).sort((a, b) => a.cost - b.cost)[0];
+      if (dom && bal.confirmedShare < dom.confirmedShare + 0.10) {
+        res.plan = dom.plans[0]; if (res.back) res.backPlan = dom.plans[1];
+        if (res.back && !res.plan.infeasible && !res.backPlan.infeasible) res.rtSum = roundTrip(res.plan, res.backPlan, S.car, { returnSocPct: S.rt.soc ?? 80, destKm: S.rt.destKm || 0, destPrice: S.car.destPrice, homePrice: S.car.homePrice });
+        res.balNote = `Der ausgewogene Plan wäre langsamer und teurer gewesen als „${dom.label}“ ohne nennenswert mehr bestätigte Preise – daher wird „${dom.label}“ verwendet.`;
+        bal.replacedBy = dom.label;
+      } else if (dom) res.balNote = `„Ausgewogen“ ist langsamer und teurer als „${dom.label}“, nutzt aber ${Math.round((bal.confirmedShare - dom.confirmedShare) * 100)} Prozentpunkte mehr bestätigte Preise.`;
+    }
+    // kompakter Hinweis: wirtschaftlichster Zeit-Kosten-Kompromiss (höchste Ersparnis je zusätzlicher Stunde ≥ 10 €/h)
+    const best = res.cmp.filter(x => x.feasible && x.perHour != null && x.perHour >= 10).sort((a, b) => b.perHour - a.perHour)[0];
+    res.tradeoff = best ? `${best.label}: ${eur(fast.cost - best.cost)} € günstiger für ${Math.round(best.tripMin - fast.tripMin)} min mehr (${eur(best.perHour)} € je Stunde).` : null;
     const n = res.plan.stops.length;
     const recs = res.plan.stops.slice(0, 3).map((p, i) => ({ key: 'plan' + i, label: n > 1 ? `Ladestopp ${i + 1} von ${n}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost, arr: p.arrivePct, dep: p.departPct,
       why: `km ${Math.round(p.c.kmAlong)}: Ankunft ≈ ${Math.round(p.arrivePct)} %, ${Math.round(p.E)} kWh laden bis ≈ ${Math.round(p.departPct)} % – ${i === n - 1 ? 'reicht bis zum Ziel mit ' + (S.car.targetPct ?? S.car.reservePct) + ' %' : 'reicht bis zum nächsten Stopp'}. Gewählt als günstigster Lader im hinteren Teil der Reichweite.` }));
@@ -486,7 +500,7 @@ function energyHtml(res) {
   const c = S.car, cons = res.plan.energy.consPer100;
   let h = `<div class="energy">` + planTable(res.plan, 'Hinfahrt', res.when);
   if (res.cmp) { const hm = m => { const t = Math.round(m); return `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}`; };
-    h += `<details class="ebal" open><summary><b>Optimierungsziele im Vergleich</b>${res.back ? ' (hin und zurück)' : ''} – gleiche Stationen, Preise und Annahmen</summary><table class="jag"><tr><th>Ziel</th><th>Kosten</th><th>Fahrzeit / Ladezeit</th><th>Stopps</th><th>+km</th><th>€ je Std. länger</th><th>bestätigt</th><th>Zufahrt ungeprüft</th></tr>${res.cmp.map(x => x.feasible ? `<tr${x.mode === (S.car.optMode || 'balanced') ? ' style="font-weight:600"' : ''}><td>${esc(x.label)}</td><td>${eur(x.cost)} €</td><td>${hm(x.driveMin)} / ${hm(x.chargeMin)}</td><td>${x.stops}</td><td>${eur(x.detourKm, 1)}</td><td>${x.perHour == null ? '–' : x.perHour < 0 ? 'langsamer und teurer' : eur(x.perHour) + ' €'}</td><td>${Math.round(x.confirmedShare * 100)} %</td><td>${x.unchecked}${x.wrongSide ? ` (⚠ ${x.wrongSide} Gegenrichtung?)` : ''}</td></tr>` : `<tr><td>${esc(x.label)}</td><td colspan="7">kein lückenloser Plan</td></tr>`).join('')}</table><p class="small">„€ je Std. länger“: Ersparnis gegenüber dem schnellsten Plan je zusätzlicher Stunde (Fahrt inkl. Umwege + Laden + ${10} min je Stopp). „bestätigt“: Anteil der bezahlten kWh mit bestätigtem Preis; übrige Preise unverbindlich, Obergrenze. Energiebilanz je Plan wie oben (Fahrenergie = Start − Ankunft + geladen).</p></details>`; }
+    h += `<details class="ebal" open><summary><b>Optimierungsziele im Vergleich</b>${res.back ? ' (hin und zurück)' : ''} – gleiche Stationen, Preise und Annahmen</summary><table class="jag"><tr><th>Ziel</th><th>Kosten</th><th>Fahrzeit / Ladezeit</th><th>Stopps</th><th>+km</th><th>€ je Std. länger</th><th>bestätigt</th><th>Zufahrt ungeprüft</th></tr>${res.cmp.map(x => x.feasible ? `<tr${x.mode === (S.car.optMode || 'balanced') ? ' style="font-weight:600"' : ''}><td>${esc(x.label)}</td><td>${eur(x.cost)} €</td><td>${hm(x.driveMin)} / ${hm(x.chargeMin)}</td><td>${x.stops}</td><td>${eur(x.detourKm, 1)}</td><td>${x.perHour == null ? '–' : x.perHour < 0 ? 'langsamer und teurer' : eur(x.perHour) + ' €'}</td><td>${Math.round(x.confirmedShare * 100)} %</td><td>${x.unchecked}${x.wrongSide ? ` (⚠ ${x.wrongSide} Gegenrichtung?)` : ''}</td></tr>` : `<tr><td>${esc(x.label)}</td><td colspan="7">kein lückenloser Plan</td></tr>`).join('')}</table>${res.balNote ? `<p class="small"><b>Hinweis:</b> ${esc(res.balNote)}</p>` : ''}${res.tradeoff ? `<p class="small"><b>Zeit-Kosten-Kompromiss:</b> ${esc(res.tradeoff)}</p>` : ''}<p class="small">„€ je Std. länger“: Ersparnis gegenüber dem schnellsten Plan je zusätzlicher Stunde (Fahrt inkl. Umwege + Laden + ${10} min je Stopp). „bestätigt“: Anteil der bezahlten kWh mit bestätigtem Preis; übrige Preise unverbindlich, Obergrenze. Energiebilanz je Plan wie oben (Fahrenergie = Start − Ankunft + geladen).</p></details>`; }
   if (res.planPot) h += `<p class="small">Potenziell günstiger: ${res.planPot.stops.length} Stopp(s) ≈ ${eur(res.planPot.total)} € (${eur(res.plan.total - res.planPot.total)} € weniger) über ${res.planPot.stops.map(s => esc(stTitle(s.c.st)) + ' km ' + Math.round(s.c.kmAlong)).join(', ')} – stützt sich auf unverbindliche Preise; der Plan oben bevorzugt bestätigte Preise.</p>`;
   if (res.backPlan) h += planTable(res.backPlan, 'Rückfahrt', res.back?.when);
   const rt = res.rtSum;

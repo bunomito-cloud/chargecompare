@@ -4,7 +4,7 @@
 import { launch, open, OUT, BASE } from './e2e-lib.mjs';
 import fs from 'node:fs';
 const ROUTES = [['A', ['München', 'Innsbruck', 'Brennerpass', 'Bozen']], ['B', ['Salzburg', 'Villach', 'Udine']]];
-const PROFILES = [['Kern', { ewego: 'card', nergie: 'strom' }], ['ohne Karten', {}]];
+const PROFILES = process.env.PROFILES217 ? [['Kern', { ewego: 'card', nergie: 'strom' }], ['Kern + A22 rEVcharge', { ewego: 'card', nergie: 'strom', a22: 'app' }]] : [['Kern', { ewego: 'card', nergie: 'strom' }], ['ohne Karten', {}]];
 const only = process.argv[2]; // z. B. "A:Kern"
 const out = { base: BASE, at: new Date().toISOString(), runs: [] };
 const { ctx, page, log } = await launch('/tmp/claude-0/s/469257935097/scratchpad/prof-route214-' + Date.now());
@@ -30,8 +30,8 @@ for (const [rid, vias] of ROUTES) for (const [pid, contracts] of PROFILES) {
       const s = window.CC.state(); if (!s?.plan) return { error: document.querySelector('#status').textContent };
       const pc = o => (o.upTo || o.energyHi != null) ? 'Obergrenze' : o.status === 'BESTÄTIGT' && o.payOk === true ? 'bestätigt' : o.status === 'VERALTET' ? 'veraltet' : 'unverbindlich';
       const pl = p => p && { infeasible: !!p.infeasible, total: p.total, minutes: p.minutes, arrivePct: p.arrivePct, alt: p.alt, energy: p.energy,
-        stops: p.stops.map(x => ({ km: Math.round(x.c.kmAlong), detour: +(x.c.detourKm || 0).toFixed(1), op: x.c.st.op, name: x.c.st.siteName || '', addr: x.c.st.addr, cc: x.c.st.cc, kw: x.c.st.maxKw, sc: window.CC.isSC(x.c.st), arr: x.arrivePct, dep: x.departPct, E: x.E, paid: x.cost.bought, min: x.cost.minutes, cost: x.cost.total, dirChecked: !!x.c.detourDir, wrongSide: !!x.c.wrongSide, price: x.c.offer.energyHi ?? x.c.offer.energy, pclass: pc(x.c.offer), tarif: x.c.offer.label, mine: !!x.c.offer.mine })) };
-      return { routeKm: s.routeKm, routeMin: s.routeMin, tempC: window.CC.settings().car.tempC, elev: s.elev ? { up: s.elev.up, down: s.elev.down, net: s.elev.net, back: s.elevBack?.net } : null, out: pl(s.plan), pot: pl(s.planPot), back: pl(s.backPlan), rt: s.rtSum, cmp: s.cmp,
+        stops: p.stops.map(x => ({ km: Math.round(x.c.kmAlong), detour: +(x.c.detourKm || 0).toFixed(1), op: x.c.st.op, name: x.c.st.siteName || '', addr: x.c.st.addr, cc: x.c.st.cc, kw: x.c.st.maxKw, sc: window.CC.isSC(x.c.st), arr: x.arrivePct, dep: x.departPct, E: x.E, paid: x.cost.bought, min: x.cost.minutes, cost: x.cost.total, dirChecked: !!x.c.detourDir, wrongSide: !!x.c.wrongSide, price: x.c.offer.energyHi ?? x.c.offer.energy, eta: x.c.eta ? new Date(x.c.eta).toISOString() : null, pay: (x.c.offer.payText || '').slice(0, 60), access: x.c.access?.text || null, pclass: pc(x.c.offer), tarif: x.c.offer.label, mine: !!x.c.offer.mine })) };
+      return { routeKm: s.routeKm, routeMin: s.routeMin, tempC: window.CC.settings().car.tempC, elev: s.elev ? { up: s.elev.up, down: s.elev.down, net: s.elev.net, back: s.elevBack?.net } : null, out: pl(s.plan), pot: pl(s.planPot), back: pl(s.backPlan), rt: s.rtSum, cmp: (s.cmp || []).map(({ plans, ...x }) => x), balNote: s.balNote || null, tradeoff: s.tradeoff || null,
         alts: s.recs.filter(x => !x.key.startsWith('plan')).map(x => ({ key: x.key, label: x.label, op: x.c.st.op, km: Math.round(x.c.kmAlong), detour: +(x.c.detourKm || 0).toFixed(1), price: x.c.offer?.energyHi ?? x.c.offer?.energy })) };
     });
     out.runs.push({ route: rid, vias, profile: pid, mode, ...r });
