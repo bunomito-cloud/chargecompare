@@ -1,0 +1,678 @@
+{
+ "label": "2.14-kern-all",
+ "base": "http://127.0.0.1:8768/",
+ "at": "2026-12-15T14:29:30.612Z",
+ "when": "2026-12-15T14:00",
+ "filter": "Ortssuche, 10 km, 50 kWh",
+ "rows": [
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Nürnberg",
+   "where": "Nürnberg · DE",
+   "lat": 49.4539,
+   "lon": 11.0773,
+   "stations": 554,
+   "supplement": 57,
+   "bestaetigt": 434,
+   "hinweis": 29,
+   "obergrenze": 3,
+   "veraltet": 29,
+   "unbekannt": 59,
+   "pctConfirmed": 78.3,
+   "gaps": {
+    "Leistung unbekannt": 7,
+    "Preisquelle veraltet": 29,
+    "Tarif nicht zuordenbar (Hinweis)": 32,
+    "Betreiber unbekannt": 7,
+    "Stromart unbekannt": 13
+   },
+   "topUnpriced": [
+    [
+     "reev GmbH|DE",
+     23
+    ],
+    [
+     "ChargePoint|DE",
+     7
+    ],
+    [
+     "(Business Owner at Location)|DE",
+     6
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE",
+     4
+    ],
+    [
+     "Charge & Fuel|DE",
+     4
+    ],
+    [
+     "Tesla (Tesla-only charging)|DE",
+     3
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Fürth",
+   "where": "Fürth · DE",
+   "lat": 49.4886,
+   "lon": 10.9587,
+   "stations": 417,
+   "supplement": 45,
+   "bestaetigt": 322,
+   "hinweis": 22,
+   "obergrenze": 2,
+   "veraltet": 23,
+   "unbekannt": 48,
+   "pctConfirmed": 77.2,
+   "gaps": {
+    "Leistung unbekannt": 8,
+    "Preisquelle veraltet": 23,
+    "Tarif nicht zuordenbar (Hinweis)": 28,
+    "Betreiber unbekannt": 5,
+    "Stromart unbekannt": 7
+   },
+   "topUnpriced": [
+    [
+     "reev GmbH|DE",
+     16
+    ],
+    [
+     "ChargePoint|DE",
+     5
+    ],
+    [
+     "Tesla (Tesla-only charging)|DE",
+     4
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE",
+     4
+    ],
+    [
+     "(Business Owner at Location)|DE",
+     4
+    ],
+    [
+     "Charge & Fuel|DE",
+     4
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Bamberg",
+   "where": "Bamberg · DE",
+   "lat": 49.8916,
+   "lon": 10.8868,
+   "stations": 115,
+   "supplement": 26,
+   "bestaetigt": 79,
+   "hinweis": 3,
+   "obergrenze": 1,
+   "veraltet": 6,
+   "unbekannt": 26,
+   "pctConfirmed": 68.7,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 14,
+    "Preisquelle veraltet": 6,
+    "Betreiber unbekannt": 3,
+    "Leistung unbekannt": 2,
+    "Stromart unbekannt": 7
+   },
+   "topUnpriced": [
+    [
+     "Shell Recharge Solutions (DE)|DE",
+     8
+    ],
+    [
+     "(Business Owner at Location)|DE",
+     3
+    ],
+    [
+     "ALDI SE & Co. KG Adelsdorf|DE",
+     2
+    ],
+    [
+     "reev GmbH|DE",
+     2
+    ],
+    [
+     "Stadt Bamberg|DE",
+     2
+    ],
+    [
+     "GETEC mobility solutions GmbH|DE",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Frensdorf",
+   "where": "Frensdorf · 96158 · DE",
+   "lat": 49.8092,
+   "lon": 10.8699,
+   "stations": 77,
+   "supplement": 25,
+   "bestaetigt": 42,
+   "hinweis": 2,
+   "obergrenze": 0,
+   "veraltet": 6,
+   "unbekannt": 27,
+   "pctConfirmed": 54.5,
+   "gaps": {
+    "Leistung unbekannt": 3,
+    "Preisquelle veraltet": 6,
+    "Tarif nicht zuordenbar (Hinweis)": 17,
+    "Betreiber unbekannt": 2,
+    "Stromart unbekannt": 5
+   },
+   "topUnpriced": [
+    [
+     "Shell Recharge Solutions (DE)|DE",
+     9
+    ],
+    [
+     "ALDI SE & Co. KG Adelsdorf|DE",
+     2
+    ],
+    [
+     "reev GmbH|DE",
+     2
+    ],
+    [
+     "Mühlfeld 1|DE",
+     2
+    ],
+    [
+     "(Business Owner at Location)|DE",
+     2
+    ],
+    [
+     "VAS 681 005|DE",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Schweinfurt",
+   "where": "Schweinfurt · DE",
+   "lat": 50.0451,
+   "lon": 10.2341,
+   "stations": 143,
+   "supplement": 26,
+   "bestaetigt": 106,
+   "hinweis": 7,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 29,
+   "pctConfirmed": 74.1,
+   "gaps": {
+    "Leistung unbekannt": 6,
+    "Tarif nicht zuordenbar (Hinweis)": 13,
+    "Preisquelle veraltet": 1,
+    "Betreiber unbekannt": 1,
+    "Stromart unbekannt": 9
+   },
+   "topUnpriced": [
+    [
+     "ChargeIT mobility|DE",
+     4
+    ],
+    [
+     "Stadtwerke Schweinfurt|DE",
+     3
+    ],
+    [
+     "Gemeinde Schwebheim|DE",
+     2
+    ],
+    [
+     "Compleo Cito 500|DE",
+     1
+    ],
+    [
+     "ALDI SE & Co. KG Helmstadt|DE",
+     1
+    ],
+    [
+     "eCarUp AG|DE",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Wien",
+   "where": "Wien · AT",
+   "lat": 48.2084,
+   "lon": 16.3725,
+   "stations": 646,
+   "supplement": 553,
+   "bestaetigt": 520,
+   "hinweis": 3,
+   "obergrenze": 0,
+   "veraltet": 3,
+   "unbekannt": 120,
+   "pctConfirmed": 80.5,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 72,
+    "Preisquelle veraltet": 3,
+    "Leistung unbekannt": 12,
+    "Stromart unbekannt": 36
+   },
+   "topUnpriced": [
+    [
+     "SMATRICS|AT",
+     22
+    ],
+    [
+     "EVN|AT",
+     16
+    ],
+    [
+     "SMATRICS Netz|AT",
+     8
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT",
+     7
+    ],
+    [
+     "Essent (NL)|AT",
+     6
+    ],
+    [
+     "Lidl|AT",
+     6
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "lat": 47.2654,
+   "lon": 11.3928,
+   "stations": 96,
+   "supplement": 52,
+   "bestaetigt": 0,
+   "hinweis": 2,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 93,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 59,
+    "Betreiber unbekannt": 4,
+    "Preisquelle veraltet": 1,
+    "Leistung unbekannt": 10,
+    "Stromart unbekannt": 20
+   },
+   "topUnpriced": [
+    [
+     "da emobil|AT",
+     15
+    ],
+    [
+     "e-laden Tirol GmbH|AT",
+     10
+    ],
+    [
+     "IKB|AT",
+     7
+    ],
+    [
+     "SMATRICS Netz|AT",
+     6
+    ],
+    [
+     "(Business Owner at Location)|AT",
+     5
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT",
+     4
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "lat": 46.4985,
+   "lon": 11.3547,
+   "stations": 130,
+   "supplement": 15,
+   "bestaetigt": 6,
+   "hinweis": 1,
+   "obergrenze": 33,
+   "veraltet": 37,
+   "unbekannt": 53,
+   "pctConfirmed": 4.6,
+   "gaps": {
+    "Stromart unbekannt": 21,
+    "Leistung unbekannt": 9,
+    "Preisquelle veraltet": 37,
+    "Tarif nicht zuordenbar (Hinweis)": 21,
+    "Betreiber unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT",
+     28
+    ],
+    [
+     "Leitner Energy|IT",
+     17
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     9
+    ],
+    [
+     "(Business Owner at Location)|IT",
+     6
+    ],
+    [
+     "Go Electric Stations|IT",
+     3
+    ],
+    [
+     "DUFERCO MOBILITY|IT",
+     2
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "lat": 46.0635,
+   "lon": 13.2358,
+   "stations": 41,
+   "supplement": 12,
+   "bestaetigt": 0,
+   "hinweis": 1,
+   "obergrenze": 1,
+   "veraltet": 1,
+   "unbekannt": 38,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 24,
+    "Betreiber unbekannt": 1,
+    "Preisquelle veraltet": 1,
+    "Leistung unbekannt": 5,
+    "Stromart unbekannt": 8
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT",
+     5
+    ],
+    [
+     "Atlante|IT",
+     3
+    ],
+    [
+     "Hera|IT",
+     3
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     2
+    ],
+    [
+     "Repower|IT",
+     2
+    ],
+    [
+     "HeraRicarica Pubblica|IT",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "lat": 45.4943,
+   "lon": 12.2418,
+   "stations": 71,
+   "supplement": 11,
+   "bestaetigt": 0,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 4,
+   "unbekannt": 66,
+   "pctConfirmed": 0,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 55,
+    "Preisquelle veraltet": 4,
+    "Leistung unbekannt": 3,
+    "Betreiber unbekannt": 1,
+    "Stromart unbekannt": 5,
+    "Land unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT",
+     33
+    ],
+    [
+     "ZapGrid|IT",
+     6
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT",
+     5
+    ],
+    [
+     "Be Charge (Italy)|IT",
+     3
+    ],
+    [
+     "Evway|IT",
+     2
+    ],
+    [
+     "Enel|-",
+     2
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "lat": 46.05,
+   "lon": 14.5069,
+   "stations": 36,
+   "supplement": 0,
+   "bestaetigt": 10,
+   "hinweis": 2,
+   "obergrenze": 3,
+   "veraltet": 1,
+   "unbekannt": 20,
+   "pctConfirmed": 27.8,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 20,
+    "Preisquelle veraltet": 1
+   },
+   "topUnpriced": [
+    [
+     "Gremo na elektriko (SI)|SI",
+     7
+    ],
+    [
+     "Tesla (Tesla-only charging)|SI",
+     7
+    ],
+    [
+     "Elektro Ljublana|SI",
+     2
+    ],
+    [
+     "Porsche Smart Mobility GmbH|SI",
+     1
+    ],
+    [
+     "MOL|SI",
+     1
+    ],
+    [
+     "Leskoškova cesta|SI",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "lat": 45.8131,
+   "lon": 15.9773,
+   "stations": 22,
+   "supplement": 0,
+   "bestaetigt": 4,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 17,
+   "pctConfirmed": 18.2,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 16,
+    "Betreiber unbekannt": 1,
+    "Preisquelle veraltet": 1
+   },
+   "topUnpriced": [
+    [
+     "MOL|HR",
+     3
+    ],
+    [
+     "PlugSurfing|HR",
+     2
+    ],
+    [
+     "Tesla (Tesla-only charging)|HR",
+     1
+    ],
+    [
+     "public garage Langov trg|HR",
+     1
+    ],
+    [
+     "public garage Petrinjska|HR",
+     1
+    ],
+    [
+     "public garage Tuškanac|HR",
+     1
+    ]
+   ],
+   "ocm": "ok"
+  },
+  {
+   "profile": "2",
+   "mode": "ALL",
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "lat": 47.3744,
+   "lon": 8.541,
+   "stations": 264,
+   "supplement": 22,
+   "bestaetigt": 7,
+   "hinweis": 120,
+   "obergrenze": 29,
+   "veraltet": 46,
+   "unbekannt": 62,
+   "pctConfirmed": 2.7,
+   "gaps": {
+    "Tarif nicht zuordenbar (Hinweis)": 59,
+    "Preisquelle veraltet": 46,
+    "Leistung unbekannt": 2,
+    "Betreiber unbekannt": 1
+   },
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH",
+     39
+    ],
+    [
+     "EKZ|CH",
+     27
+    ],
+    [
+     "AVIA VOLT Suisse AG|CH",
+     9
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH",
+     8
+    ],
+    [
+     "EVite (ch)|CH",
+     5
+    ],
+    [
+     "EVBox|CH",
+     4
+    ]
+   ],
+   "ocm": "ok"
+  }
+ ],
+ "version": "2.13.2",
+ "catalogIds": [
+  "tesla",
+  "ewego",
+  "enbw",
+  "ionity",
+  "aral",
+  "ladeverbund",
+  "nergie",
+  "maingau",
+  "shell",
+  "electroverse",
+  "plugsurfing",
+  "chargemap",
+  "chargepoint",
+  "cez",
+  "petrol",
+  "enelx",
+  "elen",
+  "omv",
+  "freetox",
+  "neogy",
+  "fastned",
+  "wienenergie"
+ ]
+}
