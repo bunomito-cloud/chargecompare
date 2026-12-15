@@ -59,7 +59,7 @@ export function validateEntry(raw, origin) {
   if (e.country && e.country !== '*' && !/^[A-Z]{2}$/.test(e.country)) return err('country muss ISO-2 sein');
   if (!e.stationId && (!e.country || e.country === '*')) return err('Betreibertarif braucht ein Land (Geltungsbereich)');
   if (e.payment && (!Array.isArray(e.payment) || e.payment.some(m => !METHODS.includes(m)))) return err(`payment nur aus ${METHODS.join(', ')}`);
-  const KINDS = ['adhoc', 'tesla', 'contract', 'operator', 'app', 'roaming', 'promo', 'average'];
+  const KINDS = ['adhoc', 'tesla', 'tesla-adhoc', 'contract', 'operator', 'app', 'roaming', 'promo', 'average'];
   if (e.kind && !KINDS.includes(e.kind)) return err(`kind muss einer von ${KINDS.join(', ')} sein`);
   if (e.preauth != null && !(typeof e.preauth === 'number' && e.preauth >= 0 && e.preauth < 1000)) return err('preauth muss ein Betrag in EUR sein');
   if (e.payUrl && !/^https:\/\//.test(e.payUrl)) return err('payUrl muss mit https:// beginnen');
@@ -99,17 +99,17 @@ export function importResearch(text, origin = 'ai') {
   return { added, replaced, errors, total: list.length };
 }
 
-export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note, window, scope = 'station', current = 'dc' }) {
+export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note, window, scope = 'station', current = 'dc', days = null, validUntil = null }) {
   if (scope === 'operator' && st.op && st.cc) {
     const op = { operator: st.op, match: st.op.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), country: st.cc, current, energy, currency, kind, payment, note, window: window || null, checked: localISO(), confidence: 'bestaetigt', source: { title: 'Selbst abgelesen, Betreibertarif (Säule/App)' } };
     const v = validateEntry(op, 'user'); if (!v.ok) return v;
     v.entry.id = `user-op-${st.op}-${st.cc}-${current}-${kind}`;
     const list = loadResearch().filter(x => x.id !== v.entry.id); list.push(v.entry); saveResearch(list); return v;
   }
-  const e = { stationId: st.id, stationName: st.name || st.op, lat: st.lat, lon: st.lon, operator: st.op, energy, currency, kind, payment, note, window: window || null, checked: localISO(), confidence: 'bestaetigt', source: { title: kind === 'tesla' ? 'Tesla-App (selbst abgelesen)' : 'Selbst abgelesen (Säule/App)' } };
+  const e = { stationId: st.id, stationName: st.name || st.op, lat: st.lat, lon: st.lon, operator: st.op, energy, currency, kind, payment, note, window: window || null, days: days && days.length && days.length < 7 ? days : null, validUntil: validUntil || null, checked: localISO(), confidence: 'bestaetigt', source: { title: kind === 'tesla' ? 'Tesla-App/Fahrzeug (eigene Ablesung)' : kind === 'tesla-adhoc' ? 'Tesla-Fremdfahrertarif (eigene Ablesung)' : 'Eigene Ablesung (Säule/App)' } };
   const v = validateEntry(e, 'user');
   if (!v.ok) return v;
-  v.entry.id = `user-${st.id}-${kind}${window ? '-' + window.from : ''}`;
+  v.entry.id = `user-${st.id}-${kind}${window ? '-' + window.from : ''}${e.days ? '-d' + e.days.join('') : ''}`;
   const list = loadResearch().filter(x => x.id !== v.entry.id); list.push(v.entry); saveResearch(list);
   return v;
 }

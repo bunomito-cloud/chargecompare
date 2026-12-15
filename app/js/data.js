@@ -462,12 +462,14 @@ function researchMatches(e, st, groups) {
 function researchOffer(e, now, fxRates, date, tz) {
   const hm = localParts(date, tz).hm;
   if (e.window && !(e.window.from <= hm && hm < e.window.to) && !(e.window.from > e.window.to && (hm >= e.window.from || hm < e.window.to))) return null;
-  const q = researchStatus(e, now);
+  // 2.17: Wochentage (1 = Mo … 7 = So, Ortszeit der Station)
+  if (Array.isArray(e.days) && e.days.length) { const wd = ({ Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 })[new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz || 'Europe/Berlin' }).format(date)]; if (!e.days.includes(wd)) return null; }
+  const q = researchStatus(e, now, date);
   const conv = fx(e.energy, e.currency, fxRates);
   const status = conv == null ? STATUS.UNK : q.status;
   return {
     kind: e.kind || 'adhoc', label: e.label || (e.kind && e.kind !== 'adhoc' ? KIND_LABEL[e.kind] || e.kind : 'Ad-hoc-Preis (ohne Vertrag)'),
-    own: e.origin === 'user' || /^user-/.test(e.id || ''), requires: e.requires || null, membership: e.membership || null, preauth: e.preauth ?? null, payUrl: e.payUrl || null, vatIncl: e.vatIncl, window: e.window || null, validUntil: e.validUntil || null,
+    own: e.origin === 'user' || /^user-/.test(e.id || ''), specific: !!(e.window || (Array.isArray(e.days) && e.days.length)), requires: e.requires || null, membership: e.membership || null, preauth: e.preauth ?? null, payUrl: e.payUrl || null, vatIncl: e.vatIncl, window: e.window || null, validUntil: e.validUntil || null,
     energy: conv, energyOrig: e.energy, currency: e.currency || 'EUR', minute: e.minute ? { v: fx(e.minute.v, e.currency, fxRates), from: e.minute.from || 0, cap: e.minute.cap ?? null } : null,
     session: fx(e.session || 0, e.currency, fxRates) || 0, status, why: conv == null ? `Kein Wechselkurs für ${e.currency} hinterlegt` : q.why,
     source: e.source?.title || (e.origin === 'user' ? 'Eigene Erfassung' : 'Recherche'), sourceUrl: e.source?.url || null, updated: e.sourceDate || null, fetched: e.checked,
@@ -505,8 +507,9 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
   const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && o.kind !== 'average' && !(tariffMode === 'adhoc' && o.mine) && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
   // 2.10: offizielle Betreiberpreislisten (Katalog) gleichrangig mit Registerdaten und eigenen Verträgen -> günstigste nutzbare Zahlung gewinnt
-  const prio = o => (o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name)) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
-  pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
+  const prio = o => (o.own || o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name)) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
+  // 2.17: eigene Ablesung für ein bestimmtes Zeitfenster/Wochentag geht der allgemeinen eigenen Ablesung derselben Station vor
+  pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.own && b.own && a.kind === b.kind ? (b.specific ? 1 : 0) - (a.specific ? 1 : 0) : 0) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
   const best = pool[0] || null;
   const kw = Math.max(0, ...groups.map(g => g.kw || 0));
   let points = groups.reduce((s, g) => s + (g.n || 0), 0);

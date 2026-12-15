@@ -154,3 +154,5 @@ form.jact input{max-width:9em}
 .pop{overflow-wrap:anywhere}
 /* 2.14 Energiebilanz */
 .energy{margin-top:8px}.energy table.jag{width:100%;font-size:12px}.energy table.jag td{vertical-align:top}.ebal summary{cursor:pointer;margin:6px 0}
+.badge.b-own{background:light-dark(#e8eefc,#1b2540);color:light-dark(#1f3c88,#a9bdf5);border:1px solid currentColor}
+fieldset.days{border:0;padding:0;margin:4px 0}fieldset.days label.chk{display:inline-block;margin-right:6px}
