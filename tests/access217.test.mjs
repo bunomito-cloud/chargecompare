@@ -9,6 +9,8 @@ test('Zugangsklassen', () => {
   assert.equal(accessClass({ src: 'ocm', osm: { how: 'near', x: { a: 'private' } } }).cls, 'unknown', 'keine Zuordnung allein aufgrund räumlicher Nähe');
   assert.equal(accessClass({ src: 'ocm', usage: 'Public - Pay At Location' }).cls, 'public');
   assert.equal(accessClass({ src: 'ocm' }).cls, 'unknown');
+  assert.equal(accessClass({ src: 'ocm', usage: 'Public', osm: { how: 'op', x: { a: 'customers' } } }).cls, 'conflict', 'Widerspruch OCM öffentlich / OSM Kunden');
+  assert.equal(accessClass({ src: 'afir', osm: { how: 'op', x: { a: 'private' } } }).cls, 'conflict');
 });
 test('Eingeschränkte Stationen werden nicht regulär empfohlen und nicht eingeplant', () => {
   const car = { ...CAR_DEFAULTS, energyKWh: 30 };
