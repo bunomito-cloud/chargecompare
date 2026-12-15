@@ -1,0 +1,204 @@
+[
+ {
+  "label": "reev Sigmundstraße 105",
+  "found": [
+   {
+    "id": "eco_movement:b3a2d240-0078-4395-aec3-481d3ab61659",
+    "src": "afir",
+    "op": "reev GmbH",
+    "addr": "Sigmundstraße 105, 90431 Nürnberg",
+    "access": "Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)",
+    "groups": "ac22×2",
+    "best": {
+     "p": 0.4501,
+     "hi": null,
+     "status": "HINWEIS",
+     "label": "Ad-hoc-Preis (ohne Vertrag)",
+     "source": "Mobilithek AFIR (via Ladekrone)",
+     "updated": "2026-09-03T10:27:16Z",
+     "kind": "adhoc",
+     "mine": false
+    },
+    "offers": [
+     {
+      "p": 0.4501,
+      "status": "HINWEIS",
+      "kind": "adhoc",
+      "src": "Mobilithek AFIR (via Ladekrone)",
+      "upd": "2026-09-03T10:27:16Z"
+     },
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "EWE Go Ladetarif",
+      "prov": "EWE Go"
+     },
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)",
+      "prov": "N-ERGIE"
+     }
+    ],
+    "betrieb": "unbekannt – Quelle liefert keinen Betriebsstatus",
+    "xck": null
+   }
+  ]
+ },
+ {
+  "label": "reev Sigmundstraße 147",
+  "found": [
+   {
+    "id": "eco_movement:0308c3e4-e9d3-41e0-94bc-d5bb8aca5d28",
+    "src": "afir",
+    "op": "reev GmbH",
+    "addr": "Sigmundstraße 147, 90431 Nürnberg",
+    "access": "Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)",
+    "groups": "ac22×2",
+    "best": null,
+    "offers": [
+     {
+      "p": 0.4,
+      "status": "VERALTET",
+      "kind": "adhoc",
+      "src": "Mobilithek AFIR (via Ladekrone)",
+      "upd": "2024-10-01T18:50:12Z"
+     },
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "EWE Go Ladetarif",
+      "prov": "EWE Go"
+     },
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)",
+      "prov": "N-ERGIE"
+     }
+    ],
+    "betrieb": "unbekannt – Quelle liefert keinen Betriebsstatus",
+    "xck": null
+   }
+  ]
+ },
+ {
+  "label": "Shell Sigmundstraße 104 (nur OSM, ohne Adresse)",
+  "found": [
+   {
+    "id": "osm:49.45294_11.01422",
+    "src": "osm",
+    "op": "Shell Recharge",
+    "addr": "",
+    "access": "Zugang nicht angegeben (OSM)",
+    "groups": "unk?×null",
+    "best": null,
+    "offers": [
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "EWE Go Ladetarif",
+      "prov": "EWE Go"
+     },
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)",
+      "prov": "N-ERGIE"
+     }
+    ],
+    "betrieb": "unbekannt – Quelle liefert keinen Betriebsstatus",
+    "xck": null
+   }
+  ]
+ },
+ {
+  "label": "N-ERGIE Rothenburger Straße 453",
+  "found": [
+   {
+    "id": "chargecloud:a7fccdd3-0d2e-4e96-8ac7-d8691287d366",
+    "src": "afir",
+    "op": "N-ERGIE Aktiengesellschaft",
+    "addr": "Rothenburger Str.  453, 90431 Nürnberg",
+    "access": "Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)",
+    "groups": "ac22×2",
+    "best": {
+     "p": 0.42,
+     "hi": null,
+     "status": "BESTÄTIGT",
+     "label": "N-ERGIE-Stromkundentarif – Normalladen an N-ERGIE-Ladepunkten",
+     "source": "N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)",
+     "updated": "2026-12-14",
+     "vat": true,
+     "kind": "contract",
+     "mine": true
+    },
+    "offers": [
+     {
+      "p": 0.52,
+      "status": "BESTÄTIGT",
+      "kind": "adhoc",
+      "src": "Mobilithek AFIR (via Ladekrone)",
+      "upd": "2026-12-14T11:08:54.851Z"
+     },
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "EWE Go Ladetarif",
+      "prov": "EWE Go"
+     },
+     {
+      "p": 0.42,
+      "status": "BESTÄTIGT",
+      "kind": "contract",
+      "src": "N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)",
+      "upd": "2026-12-14",
+      "vat": true,
+      "prov": "N-ERGIE"
+     }
+    ],
+    "betrieb": "unbekannt – Quelle liefert keinen Betriebsstatus",
+    "xck": null
+   }
+  ]
+ },
+ {
+  "label": "Rathaus Frensdorf Kaulberg 1",
+  "found": [
+   {
+    "id": "ocm:84607",
+    "src": "ocm",
+    "op": "Shell Recharge Solutions (DE)",
+    "addr": "Kaulberg 1, 96158 Frensdorf",
+    "access": "Public - Membership Required (Community-Angabe OCM)",
+    "groups": "ac22×2",
+    "best": null,
+    "offers": [
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "EWE Go Ladetarif",
+      "prov": "EWE Go"
+     },
+     {
+      "p": null,
+      "status": "UNBEKANNT",
+      "kind": "info",
+      "src": "N-ERGIE – Regionales Ladeangebot für unterwegs (Preise gültig ab 1. September 2026)",
+      "prov": "N-ERGIE"
+     }
+    ],
+    "betrieb": "unbekannt – letzte Meldung „in Betrieb“ ist über 9 Jahre alt (Community-Meldung Open Charge Map vom 5.3.2017); keine Aussage zur aktuellen Betriebsbereitschaft",
+    "xck": null
+   }
+  ]
+ }
+]
