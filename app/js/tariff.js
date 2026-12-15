@@ -269,9 +269,14 @@ export function terminalInfo(o, st) {
 export function accessClass(st) {
   const x = st?.osm && (st.osm.how === 'op' || st.src === 'osm') ? st.osm.x : null;
   const a = (x?.a || '').toLowerCase(), u = `${st?.usage || ''}`.toLowerCase();
-  if (/^(private|no)$/.test(a) || /private|staff|residents/.test(u)) return { cls: 'private', text: a ? `privat (OSM access=${a})` : 'privat (OCM)' };
-  if (/^(customers|permit|destination|delivery)$/.test(a)) return { cls: 'restricted', text: a === 'customers' ? 'nur für Kunden (OSM)' : `eingeschränkt (OSM access=${a})` };
-  if (/hotel|guest|customers|visitors/.test(u) && !/public - pay|public$/.test(u)) return { cls: 'restricted', text: `eingeschränkt (OCM: ${st.usage})` };
-  if (/^(yes|permissive)$/.test(a) || /^public/.test(u) || st?.src === 'afir' || st?.src === 'ndw' || st?.src === 'ch' || st?.src === 'fr' || st?.src === 'mobi') return { cls: 'public', text: 'öffentlich' };
+  const official = ['afir', 'ndw', 'ch', 'fr', 'mobi', 'odh'].includes(st?.src);
+  const saysPublic = /^public/.test(u) || official; // ausdrückliche Gegenangabe „öffentlich“ (OCM-Nutzungstyp oder amtliches Register)
+  const osmLimit = /^(private|no)$/.test(a) ? 'private' : /^(customers|permit|destination|delivery)$/.test(a) ? 'restricted' : null;
+  // 2.17: widersprüchliche Quellen → keine Seite gewinnt pauschal; empfehlbar, aber sichtbar „vor Ort prüfen“
+  if (osmLimit && saysPublic) return { cls: 'conflict', text: `widersprüchlich: ${official ? 'Register' : 'OCM'} „öffentlich“, OSM access=${a} – vor Ort prüfen` };
+  if (osmLimit === 'private' || /private|staff|residents/.test(u)) return { cls: 'private', text: a ? `privat (OSM access=${a})` : 'privat (OCM)' };
+  if (osmLimit === 'restricted') return { cls: 'restricted', text: a === 'customers' ? 'nur für Kunden (OSM)' : `eingeschränkt (OSM access=${a})` };
+  if (/hotel|guest|customers|visitors/.test(u)) return { cls: 'restricted', text: `eingeschränkt (OCM: ${st.usage})` };
+  if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', text: 'öffentlich' };
   return { cls: 'unknown', text: 'Zugang unbekannt' };
 }

@@ -29,11 +29,11 @@ for (const q of PLACES) for (const mk of modes) {
     await page.waitForFunction(n => (window.CC.runs > n || document.querySelector('#status').classList.contains('err')) && !document.querySelector('#go').disabled, r0, { timeout: 150000 }).catch(() => {});
     r = await page.evaluate(n => {
       if (window.CC.runs <= n) return null;
-      const s = window.CC.state(), c = s.base || s.cands, cnt = { bestaetigt: 0, hinweis: 0, obergrenze: 0, veraltet: 0, unbekannt: 0 }, why = {}, ops = {}, acc = { oeffentlich: 0, eingeschraenkt: 0, privat: 0, unbekannt: 0 };
+      const s = window.CC.state(), c = s.base || s.cands, cnt = { bestaetigt: 0, hinweis: 0, obergrenze: 0, veraltet: 0, unbekannt: 0 }, why = {}, ops = {}, acc = { oeffentlich: 0, widerspruechlich: 0, eingeschraenkt: 0, privat: 0, unbekannt: 0 };
       const tariffOps = new Set(window.CC.tariffOps('adhoc')), contractOps = new Set(window.CC.tariffOps('contract')), mine = new Set(Object.keys(window.CC.settings().contracts || {}));
       const generic = op => !op || /^(\(|unknown|unbekannt|business owner|\?)/i.test(op);
       // Zugang wie in der App (2.17: c.access.cls); ältere Versionen: gleiche Regeln über Text (Mitgliedschaft = Zahlungsfrage, kein Zugang)
-      const accessOf = x => { if (x.access?.cls) return ({ public: 'oeffentlich', restricted: 'eingeschraenkt', private: 'privat', unknown: 'unbekannt' })[x.access.cls];
+      const accessOf = x => { if (x.access?.cls) return ({ public: 'oeffentlich', conflict: 'widerspruechlich', restricted: 'eingeschraenkt', private: 'privat', unknown: 'unbekannt' })[x.access.cls];
         const a = `${x.st.access || ''} ${x.st.usage || ''}`.toLowerCase();
         if (/private|staff|residents|privat\b/.test(a)) return 'privat';
         if (/customers|kunden|hotel|guest|gäste|visitors/.test(a)) return 'eingeschraenkt';
