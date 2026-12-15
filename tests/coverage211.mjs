@@ -27,7 +27,7 @@ for (const pk of only) {
   await page.evaluate(([p]) => { const S = window.CC.settings(); S.ocmKey = 'proxy-injected'; Object.assign(S.profile, p.profile); S.contracts = p.contracts; S.car.acMaxKw = 11; localStorage.setItem('cc2.settings', JSON.stringify(S)); }, [P]);
   await open(page);
   out.version = await page.evaluate(() => window.CC.version);
-  out.catalogIds = await page.evaluate(() => fetch('data/contracts/catalog.json').then(r => r.json()).then(c => c.providers.map(p => p.id)));
+  out.catalogIds = await page.evaluate(() => fetch(((document.querySelector('meta[name=cc-data]')?.content || '.').replace(/\/$/, '')) + '/data/contracts/catalog.json').then(r => r.json()).then(c => c.providers.map(p => p.id)));
   for (const q of PLACES) {
     if (P.places && !P.places.has(q)) continue;
     for (const mk of modes) {
