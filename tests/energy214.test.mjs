@@ -40,3 +40,20 @@ test('Hin-/Rückfahrt: Zielnachladung und Heimnachladung, vergleichbare Summe', 
   assert.ok(Math.abs(rt.total - (out.total + back.total + rt.dest.paidKWh * 0.5 + rt.home.paidKWh * 0.3)) < 1e-6);
   const rt2 = roundTrip(out, back, car, { returnSocPct: 80 }); assert.equal(rt2.total, null); // unbekannte Preise → keine Scheinsumme
 });
+import { elevEnergy, elevAt } from '../app/js/core.js';
+test('Höhenprofil: Passanstieg kostet, Abfahrt rekuperiert teilweise; kleine Kuppen geglättet', () => {
+  // 0–50 km flach 500 m, 50–100 km Anstieg auf 1400 m, 100–150 km Abstieg auf 300 m
+  const s = []; for (let km = 0; km <= 150; km++) s.push({ km, h: km <= 50 ? 500 + (km % 2 ? 20 : 0) : km <= 100 ? 500 + (km - 50) * 18 : 1400 - (km - 100) * 22 });
+  const e = elevEnergy(s, { massKg: 1900, regen: 0.6, drive: 0.9 });
+  const f = 1900 * 9.81 / 3.6e6;
+  const raw = 25 * 20 * f * (1 / 0.9 - 0.6); assert.ok(Math.abs(elevAt(e, 45)) < 0.2 * raw, `Kuppen ±20 m geglättet (${elevAt(e, 45).toFixed(2)} statt ${raw.toFixed(2)} kWh)`);
+  assert.ok(Math.abs(elevAt(e, 100) - elevAt(e, 50) - f * 900 / 0.9) < 0.6, 'Anstieg ≈ m·g·Δh/η');
+  assert.ok(elevAt(e, 150) < elevAt(e, 100), 'Abfahrt reduziert');
+  assert.ok(elevAt(e, 150) > f * (300 - 500), 'Rekuperation < 100 %');
+});
+test('Planer berücksichtigt Höhenenergie in der Bilanz (geschlossen)', () => {
+  const s = []; for (let km = 0; km <= 702; km += 1) s.push({ km, h: 300 + Math.max(0, 1100 - Math.abs(km - 450) * 8) });
+  const elev = elevEnergy(s);
+  const p = planStops(cands, car, 702, { elev }), e = p.energy;
+  assert.ok(e.elevKWh !== 0 && Math.abs(e.startKWh - e.endKWh + e.chargedKWh - e.tractionKWh) < 0.05, JSON.stringify(e));
+});

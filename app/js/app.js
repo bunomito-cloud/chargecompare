@@ -1,5 +1,6 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { elevationProfile } from './elevation.js';
 import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
@@ -249,6 +250,7 @@ async function runRoute(pts, when) {
   // Zeitabhängige Tarife zur voraussichtlichen Ankunftszeit am Lader (Fahrzeit anteilig; vorherige Ladepausen über reprice im Ladeplan)
   const cAt = km => ({ ...c, date: new Date(when.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
   const corridor = S.corridorKm;
+  const elevP = elevationProfile(prof); // 2.14: parallel zum Stationsabruf; bei Fehler ohne Höhenkorrektur
   const { stations, sources } = await loadStations({ profile: prof, corridorKm: corridor, ocmKey: S.ocmKey, current: S.car.current });
   let cands = [];
   for (const st of stations) {
@@ -287,7 +289,9 @@ async function runRoute(pts, when) {
     const bc = cands.map(x => { const k = r.km - x.kmAlong, cd = candidate(x.st, bAt(k), x.detourKm, { eta: bAt(k).date, kmAlong: k, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact }); return cd; }).filter(Boolean);
     back = { when: w2, cands: bc, reprice: (x, delayMin) => { const d = bAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000); return candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, delayMin }); } };
   }
-  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof, reprice, back });
+  const elevSamples = await elevP;
+  if (!elevSamples) sources.push({ name: 'Höhenprofil (AWS Terrain Tiles)', ok: false, info: 'nicht abrufbar – Planung ohne Höhenkorrektur' });
+  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof, reprice, back, elevSamples });
 }
 
 // ---------- Darstellung ----------
@@ -372,10 +376,13 @@ function finish(res, { fromComfort = false } = {}) {
   if (S.filt.sc || S.filt.term || mineOnly) { const n0 = res.cands.length; res.cands = res.cands.filter(c => (!S.filt.sc || isSC(c.st)) && (!S.filt.term || termOf(c).confirmed) && (!mineOnly || c.offers.some(o => o.mine && o.kind === 'contract'))); res.xHidden = n0 - res.cands.length; }
   res.plan = null;
   if (res.trip && res.mode === 'route' && !res.trip.noStop) {
-    res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice });
+    const eo = { massKg: S.car.massKg ?? 1900, regen: (S.car.regenPct ?? 60) / 100 };
+    res.elev = res.elevSamples ? elevEnergy(res.elevSamples, eo) : null;
+    res.elevBack = res.elevSamples ? elevEnergy(res.elevSamples.slice().reverse().map(p => ({ km: res.elevSamples[res.elevSamples.length - 1].km - p.km, h: p.h })), eo) : null;
+    res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice, elev: res.elev });
     if (res.back) { // 2.14: Rückfahrt ab Aufenthaltsort, Ankunft zu Hause mit Reserve
       const carB = { ...S.car, socPct: S.rt.soc ?? 80, targetPct: S.car.reservePct };
-      res.backPlan = planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice });
+      res.backPlan = planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice, elev: res.elevBack });
       res.rtSum = !res.plan.infeasible && !res.backPlan.infeasible ? roundTrip(res.plan, res.backPlan, S.car, { returnSocPct: S.rt.soc ?? 80, destKm: S.rt.destKm || 0, destPrice: S.car.destPrice, homePrice: S.car.homePrice }) : null;
     } else { res.backPlan = null; res.rtSum = null; }
     const n = res.plan.stops.length;
@@ -453,7 +460,7 @@ function energyHtml(res) {
   if (res.backPlan) h += planTable(res.backPlan, 'Rückfahrt', res.back?.when);
   const rt = res.rtSum;
   if (rt) h += `<p><b>Hin und zurück:</b> unterwegs ${eur(rt.enRoute)} € für ${eur(rt.paidEnRouteKWh, 1)} kWh · Nachladen am Aufenthaltsort ${eur(rt.dest.kWh, 1)} kWh in den Akku (${eur(rt.dest.paidKWh, 1)} kWh bezahlt${rt.dest.destKm ? ', inkl. ' + rt.dest.destKm + ' km vor Ort' : ''}) ${rt.dest.cost != null ? '= ' + eur(rt.dest.cost) + ' €' : '– Preis unbekannt (Einstellungen)'} · Akku zu Hause wieder auf Ausgangsstand: ${eur(rt.home.kWh, 1)} kWh ${rt.home.cost != null ? '= ' + eur(rt.home.cost) + ' €' : '– Hauspreis unbekannt'} · <b>vergleichbare Gesamtkosten ${rt.total != null ? '≈ ' + eur(rt.total) + ' €' : 'nicht vollständig (fehlende Preise), bekannt ≈ ' + eur(rt.totalKnown) + ' €'}</b></p>`;
-  h += `<p class="small">Annahmen (änderbar): nutzbare Kapazität ${eur(c.capacityKWh, 1)} kWh (${esc(CAP_NOTE)}) · Verbrauch ${eur(c.consumption, 1)} kWh/100 km${c.tempC != null ? ` × Temperaturfaktor ${eur(tempF(c.tempC), 2)} (${c.tempC} °C) = ${eur(cons, 1)}` : ' (ohne Temperaturangabe)'} · Ladeverlust DC ${eur(lossFor(c, 'dc'), 1)} % / AC ${eur(lossFor(c, 'ac'), 1)} % · Vorkonditionierung ${eur(c.precondKWh, 1)} kWh je DC-Stopp unter 10 °C · Ladekurve generisch (SoC-abhängig) · Mindest-Akku an Stopps ${c.minStopPct ?? 10} %, Ziel ${c.targetPct ?? c.reservePct} %, max. ${c.maxChargePct ?? 90} % (bis 100 %, wenn das einen Stopp spart) · Höhenprofil und Autobahnseite nicht modelliert.</p></div>`;
+  h += `<p class="small">Annahmen (änderbar): nutzbare Kapazität ${eur(c.capacityKWh, 1)} kWh (${esc(CAP_NOTE)}) · Verbrauch ${eur(c.consumption, 1)} kWh/100 km${c.tempC != null ? ` × Temperaturfaktor ${eur(tempF(c.tempC), 2)} (${c.tempC} °C) = ${eur(cons, 1)}` : ' (ohne Temperaturangabe)'} · Ladeverlust DC ${eur(lossFor(c, 'dc'), 1)} % / AC ${eur(lossFor(c, 'ac'), 1)} % · Vorkonditionierung ${eur(c.precondKWh, 1)} kWh je DC-Stopp unter 10 °C · Ladekurve generisch (SoC-abhängig) · Mindest-Akku an Stopps ${c.minStopPct ?? 10} %, Ziel ${c.targetPct ?? c.reservePct} %, max. ${c.maxChargePct ?? 90} % (bis 100 %, wenn das einen Stopp spart) · ${res.elev ? `Höhenprofil (AWS Terrain Tiles, über 5 km geglättet): hin +${Math.round(res.elev.up)} m / −${Math.round(res.elev.down)} m = ${eur(res.elev.net, 1)} kWh${res.elevBack ? `, zurück ${eur(res.elevBack.net, 1)} kWh` : ''} bei ${c.massKg ?? 1900} kg und ${c.regenPct ?? 60} % Rekuperation (Annahmen)` : 'Höhenprofil nicht verfügbar – ohne Höhenkorrektur'} · Autobahnseite/Fahrtrichtung an Rastanlagen nicht belegt (Umweg je Station über Straßenroute).</p></div>`;
   return h;
 }
 function renderVerdict(res) {
@@ -955,7 +962,7 @@ $('#researchList').addEventListener('click', e => { const b = e.target.closest('
 const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['paypal', 'PayPal'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
 $('#btnSettings').onclick = async () => {
   if (!catalog) catalog = await loadCatalog(); // Einstellungen direkt nach dem Start: Tarifkatalog abwarten
-  $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLossDc').value = S.car.lossPct ?? S.car.lossDcPct; $('#sLossAc').value = S.car.lossPct ?? S.car.lossAcPct; $('#sMaxChg').value = S.car.maxChargePct ?? 90; $('#sHome').value = S.car.homePrice ?? ''; $('#sDest').value = S.car.destPrice ?? ''; $('#sPre').value = S.car.precondKWh;
+  $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLossDc').value = S.car.lossPct ?? S.car.lossDcPct; $('#sLossAc').value = S.car.lossPct ?? S.car.lossAcPct; $('#sMaxChg').value = S.car.maxChargePct ?? 90; $('#sMass').value = S.car.massKg ?? 1900; $('#sRegen').value = S.car.regenPct ?? 60; $('#sHome').value = S.car.homePrice ?? ''; $('#sDest').value = S.car.destPrice ?? ''; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
   $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => p.auto
     ? `<div class="contract"><b>${esc(p.name)}</b><span class="small">${S.profile.tesla ? '✓ ' : ''}${esc(p.note || '')}${S.profile.tesla ? '' : ' (Tesla-Konto im Zahlungsprofil ist derzeit nicht ausgewählt)'}</span></div>`
@@ -977,7 +984,7 @@ $('#btnSettings').onclick = async () => {
 $('#dlgSettings').addEventListener('close', () => {
   if ($('#dlgSettings').returnValue !== 'save') return;
   const n = id => Number($(id).value.replace(',', '.'));
-  Object.assign(S.car, { capacityKWh: n('#sCap') || 57.5, dcMaxKw: n('#sDc') || 170, acMaxKw: n('#sAc') || 11, lossPct: null, lossDcPct: n('#sLossDc') ?? 6, lossAcPct: n('#sLossAc') ?? 10, maxChargePct: Math.min(100, Math.max(50, n('#sMaxChg') || 90)), homePrice: n('#sHome'), destPrice: n('#sDest'), precondKWh: n('#sPre') || 0 });
+  Object.assign(S.car, { capacityKWh: n('#sCap') || 57.5, dcMaxKw: n('#sDc') || 170, acMaxKw: n('#sAc') || 11, lossPct: null, lossDcPct: n('#sLossDc') ?? 6, lossAcPct: n('#sLossAc') ?? 10, maxChargePct: Math.min(100, Math.max(50, n('#sMaxChg') || 90)), massKg: n('#sMass') || 1900, regenPct: n('#sRegen') ?? 60, homePrice: n('#sHome'), destPrice: n('#sDest'), precondKWh: n('#sPre') || 0 });
   S.ocmKey = $('#sOcm').value.trim();
   S.fx = Object.fromEntries($('#sFx').value.split(/[;,\n]/).map(s => s.split('=').map(x => x.trim())).filter(([k, v]) => /^[A-Z]{3}$/i.test(k) && +v > 0).map(([k, v]) => [k.toUpperCase(), +v]));
   document.querySelectorAll('[data-pay]').forEach(i => { S.profile[i.dataset.pay] = i.checked; });
