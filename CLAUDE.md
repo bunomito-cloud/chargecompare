@@ -1,0 +1,23 @@
+# ChargeCompare – Arbeitsregeln für Claude
+
+## Ressourceneffizienz (ab 2.14, verbindlich)
+- Maximaler praktischer Fortschritt je Nutzungskontingent.
+- Nur relevante Dateien und Codeabschnitte einlesen (grep/sed statt ganzer Dateien).
+- Vorhandene Ergebnisse, Daten (tests/artifacts, ABNAHME-*.md) und Tests wiederverwenden.
+- Recherche nur bei konkreten Wissenslücken.
+- Automatisierte Rechentests (node --test) vor wiederholten Browserläufen; Routendaten zwischenspeichern.
+- Keine unnötigen Agenten, Rohdatenausgaben, Screenshots oder Zwischenberichte.
+- Keine spekulativen Erweiterungen außerhalb des Auftrags.
+- Keine GOAL-, Stop-Hook- oder Abschlussschleifen.
+- Qualitätsanforderungen und notwendige Prüfungen bleiben verbindlich.
+- Bei knappem Kontingent stabilen Zwischenstand sichern (Branch arbeit-*) und kompakte Übergabe in UEBERGABE.md schreiben.
+
+## Dauerhafte Projektregeln (aus früheren Aufträgen)
+- Keine erfundenen Daten; Annahmen kennzeichnen; unbekannte/veraltete Angaben nie als gesichert darstellen.
+- Keine Branches löschen, keine Git-Historie umschreiben, keine Änderung der Repository-Sichtbarkeit ohne Freigabe.
+- Keine kostenpflichtigen Dienste, Registrierungen oder Vertragsabschlüsse; Cloudflare und zentralen OCM-Zugang nicht aktivieren.
+- Kilowatt-Index-Abruf bleibt bis zur Freigabe des Rechteinhabers gesperrt (KWI_FETCH: paused).
+- API-Schlüssel und Zugangsdaten nie in Repository, Protokolle oder Exporte; Tests nutzen den OCM-Platzhalter 'proxy-injected'.
+- Öffentliche App (GitHub Pages) und Adresse erhalten; Abschaltung nur nach ausdrücklicher Freigabe (PUBLIC_APP).
+- Emulation und echte Geräteprüfung immer getrennt ausweisen.
+- Regressionstests: tests/*.test.mjs (CI), Tesla-T: tests/tesla213.test.mjs + tests/teslaT-e2e.mjs.
