@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.15
+      - name: Quellen 2.16
         run: |
           set +e
           sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
@@ -18,16 +18,7 @@ jobs:
           txt() { python3 -c "
           import sys,re,html
           s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
-          pdf() { echo "##### PDF $1"; curl -sL --compressed -m 90 -A "$UA" -o x.pdf "$1"; file x.pdf | cut -c1-80; pdfinfo x.pdf 2>/dev/null | grep -iE "pages|ModDate|CreationDate"; pdftotext -layout x.pdf - 2>/dev/null | grep -v "^\s*$" | head -${2:-120}; }
-          page() { echo "##### PAGE $1"; curl -sL -m 40 -A "$UA" -w "\n[HTTP %{http_code} %{url_effective}]\n" "$1" | txt | grep -iE -B2 -A4 "${2:-kWh|Preis|prezz|Direct|QR|Alperia|Neogy|Netz|rete}" | head -${3:-60}; }
-          pdf "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Tarifblatt%20%C3%96ffentliches%20Laden%20von%20E-Autos.pdf" 150
-          pdf "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Produktblatt_Stromladen_Ladetarife.pdf" 150
-          page https://www.neogy.it/de/ladenetz/direct-payment.html
-          page https://www.neogy.it/de/unternehmen.html "Alperia|Dolomiti|Unternehmen|gegründet|Netz"
-          page https://www.neogy.it/it/chi-siamo.html "Alperia|Dolomiti|rete|fondata"
-          page https://www.electrive.net/2025/02/28/suedtirol-alperia-senkt-ladepreise/ "Alperia|Neogy|kWh|Cent|Euro"
-          page https://smatrics.com/de/preise
-          page https://smatrics.com/de/laden/ad-hoc
-          page https://www.ikb.at/energie/e-mobilitaet
-          page https://www.e-laden.at/
-          page https://www.ikb.at/e-ladekarte
+          echo "##### GNE"; curl -sL --compressed -m 90 -A "$UA" -o gne.pdf "https://www.gremonaelektriko.si/Portals/1/Ceniki/2026-Cenik-storitev-polnjenja-GNE-1.12.2026.pdf?ver=2026-11-18-080047-323"; file gne.pdf | cut -c1-80; pdfinfo gne.pdf | grep -iE "pages|ModDate|CreationDate"; pdftotext -layout gne.pdf - | grep -v "^\s*$" | head -260
+          echo "##### SMATRICS"; curl -sL -m 40 -A "$UA" -w "\n[HTTP %{http_code}]\n" https://www.smatrics.com/de/laden/sofort-laden | txt | grep -v "^\s*$" | head -150
+          echo "##### DAEMOBIL"; curl -sL -m 40 -A "$UA" -w "\n[HTTP %{http_code}]\n" https://www.da-emobil.com/laden-tarife/tarife-roaming/ | txt | grep -v "^\s*$" | head -150
+          echo "##### ALPERIA-SUCHE"; for u in https://www.alperia.eu/de/e-mobilitaet.html https://www.alperia.eu/de/privatkunden/e-mobilitaet.html https://www.neogy.it/de/ladenetz.html https://www.neogy.it/de/ladenetz/direct-payment.html; do echo "## $u"; curl -sL -m 40 -A "$UA" -w "\n[HTTP %{http_code} %{url_effective}]\n" "$u" | txt | grep -iE "HTTP|Alperia|kWh|0,[0-9][0-9]|Südtirol|Stand|gültig" | head -30; done
