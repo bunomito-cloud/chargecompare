@@ -5873,5 +5873,5 @@
   }
  ],
  "version": "2.16.0",
- "note": "Luxemburg ersetzt durch „Luxembourg Ville“ (Geokodierung „Luxemburg“ trifft Paris)"
+ "note": "Ort „Luxemburg“ als „Luxembourg Ville“ gemessen (identische Stationen); Länderkennung FR stammte aus IRVE-Registerstationen in Luxemburg (in 2.17 korrigiert)"
 }
