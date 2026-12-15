@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.12 b
+      - name: Quellen 2.15
         run: |
           set +e
           sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
@@ -18,7 +18,16 @@ jobs:
           txt() { python3 -c "
           import sys,re,html
           s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
-          for u in https://www.wienenergie.at/faqs/woher-weiss-ich-welche-wien-energie-ladestationen-via-direct-payment-genutzt-werden-koennen/ https://www.wienenergie.at/faqs/wie-funktioniert-direct-payment/ https://www.wienenergie.at/faqs/wie-viel-kostet-das-laden-bei-partner-ladestationen-als-wien-energie-kundin-oder-kunde/; do echo "##### $u"; curl -sL -m 40 -A "$UA" "$u" | txt | grep -iE -B2 -A6 "Direct Payment|QR|Partner|kWh|Ladestationen" | head -40; done
-          echo "##### FINDER Absatz"; curl -sL -m 40 -A "$UA" https://www.wienenergie.at/privat/produkte/e-mobilitaet/e-ladestation-finder/ | txt | grep -iE -B4 -A2 "Bei allen Ladestationen akzeptieren" | head -12
-          echo "##### FINDER iframe/script"; curl -sL -m 40 -A "$UA" https://www.wienenergie.at/privat/produkte/e-mobilitaet/unterwegs-laden/e-ladestation-finder -o f2.html; grep -oiE '<iframe[^>]+>|data-src="[^"]+"|https?://[a-z0-9.-]*(map|charg|lade|emobility|tanke)[a-z0-9./_-]*' f2.html | sort -u | head -20
-          echo "##### ENBW REPORT S.16-19"; curl -sL --compressed -m 90 -A "$UA" -o enbw.pdf https://www.enbw.com/media/presse/docs/dokumente-zu-pressemitteilungen/2026/20261203-enbw-lade-report-2026.pdf; file enbw.pdf; pdfinfo enbw.pdf | grep -iE "pages|title"; pdftotext -layout -f 16 -l 19 enbw.pdf - | grep -v "^\s*$" | head -160
+          pdf() { echo "##### PDF $1"; curl -sL --compressed -m 90 -A "$UA" -o x.pdf "$1"; file x.pdf | cut -c1-80; pdfinfo x.pdf 2>/dev/null | grep -iE "pages|ModDate|CreationDate"; pdftotext -layout x.pdf - 2>/dev/null | grep -v "^\s*$" | head -${2:-120}; }
+          page() { echo "##### PAGE $1"; curl -sL -m 40 -A "$UA" -w "\n[HTTP %{http_code} %{url_effective}]\n" "$1" | txt | grep -iE -B2 -A4 "${2:-kWh|Preis|prezz|Direct|QR|Alperia|Neogy|Netz|rete}" | head -${3:-60}; }
+          pdf "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Tarifblatt%20%C3%96ffentliches%20Laden%20von%20E-Autos.pdf" 150
+          pdf "https://www.salzburg-ag.at/content/dam/web18/dokumente/e-mobilit%C3%A4t/Produktblatt_Stromladen_Ladetarife.pdf" 150
+          page https://www.neogy.it/de/ladenetz/direct-payment.html
+          page https://www.neogy.it/de/unternehmen.html "Alperia|Dolomiti|Unternehmen|gegründet|Netz"
+          page https://www.neogy.it/it/chi-siamo.html "Alperia|Dolomiti|rete|fondata"
+          page https://www.electrive.net/2025/02/28/suedtirol-alperia-senkt-ladepreise/ "Alperia|Neogy|kWh|Cent|Euro"
+          page https://smatrics.com/de/preise
+          page https://smatrics.com/de/laden/ad-hoc
+          page https://www.ikb.at/energie/e-mobilitaet
+          page https://www.e-laden.at/
+          page https://www.ikb.at/e-ladekarte
