@@ -195,7 +195,9 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
         // stationsbezogen nicht belegtes Roaming ist nur „grundsätzlich mögliche Nutzung“ (Hinweis, nie im Vergleich)
         roaming: part ? 'grundsätzlich möglich' : null,
         why: `${part ? 'Roaming grundsätzlich möglich: ' : ''}${plan.unknown || plan.unknownStation || 'Ob diese Station zum Partner-/Roamingnetz gehört, ist nicht belegt'}${range} – an dieser Station nicht belegt, nicht im Vergleich`,
-        source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || null, payText: `${provider.name}: deine Ladekarte/App (${plan.name})` });
+        source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || null, methods: null, payUnverified: true,
+        // 2.13.1: Zugehörigkeit nicht belegt -> nie als gesicherter Zahlungsweg formulieren (anbieterübergreifend)
+        payText: `${provider.name}-Ladekarte/App: Nutzung an dieser Station nicht belegt${part ? ' (Roaming grundsätzlich möglich, nicht bestätigt)' : ''}` });
     }
   }
   return out;
