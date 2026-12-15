@@ -6,7 +6,7 @@ import { launch, open, OUT, BASE } from './e2e-lib.mjs';
 import fs from 'node:fs';
 const SETS = {
   de: ['Nürnberg', 'Fürth', 'Erlangen', 'Forchheim', 'Bamberg', 'Frensdorf', 'Schweinfurt', 'Würzburg', 'Regensburg', 'München', 'Stuttgart', 'Frankfurt am Main', 'Köln', 'Düsseldorf', 'Berlin', 'Hamburg', 'Hannover', 'Leipzig', 'Dresden'],
-  nb: ['Salzburg', 'Innsbruck', 'Wien', 'Zürich', 'Basel', 'Prag', 'Pilsen', 'Breslau', 'Stettin', 'Kopenhagen', 'Padborg', 'Utrecht', 'Amsterdam', 'Brüssel', 'Antwerpen', 'Luxemburg', 'Straßburg', 'Paris'],
+  nb: ['Salzburg', 'Innsbruck', 'Wien', 'Zürich', 'Basel', 'Prag', 'Pilsen', 'Breslau', 'Stettin', 'Kopenhagen', 'Padborg', 'Utrecht', 'Amsterdam', 'Brüssel', 'Antwerpen', 'Luxembourg Ville', 'Straßburg', 'Paris'],
   ext: ['Bozen', 'Brixen', 'Udine', 'Mestre', 'Ljubljana', 'Zagreb'],
 };
 const PLACES = process.env.PLACES ? process.env.PLACES.split(';') : (process.env.SET || 'all').split(',').flatMap(k => k === 'all' ? [...SETS.de, ...SETS.nb, ...SETS.ext] : SETS[k]);
@@ -30,12 +30,15 @@ for (const q of PLACES) for (const mk of modes) {
     r = await page.evaluate(n => {
       if (window.CC.runs <= n) return null;
       const s = window.CC.state(), c = s.base || s.cands, cnt = { bestaetigt: 0, hinweis: 0, obergrenze: 0, veraltet: 0, unbekannt: 0 }, why = {}, ops = {}, acc = { oeffentlich: 0, eingeschraenkt: 0, privat: 0, unbekannt: 0 };
-      const tariffOps = new Set(window.CC.tariffOps());
+      const tariffOps = new Set(window.CC.tariffOps('adhoc')), contractOps = new Set(window.CC.tariffOps('contract')), mine = new Set(Object.keys(window.CC.settings().contracts || {}));
       const generic = op => !op || /^(\(|unknown|unbekannt|business owner|\?)/i.test(op);
-      const accessOf = x => { const a = `${x.st.access || ''} ${x.st.usage || ''}`.toLowerCase();
-        if (/privat|private|staff|mitarbeiter|residents/.test(a)) return 'privat';
-        if (/membership|mitglied|customer|kunden|hotel|guest|gäste|notice|restricted|eingeschränkt/.test(a)) return 'eingeschraenkt';
+      // Zugang wie in der App (2.17: c.access.cls); ältere Versionen: gleiche Regeln über Text (Mitgliedschaft = Zahlungsfrage, kein Zugang)
+      const accessOf = x => { if (x.access?.cls) return ({ public: 'oeffentlich', restricted: 'eingeschraenkt', private: 'privat', unknown: 'unbekannt' })[x.access.cls];
+        const a = `${x.st.access || ''} ${x.st.usage || ''}`.toLowerCase();
+        if (/private|staff|residents|privat\b/.test(a)) return 'privat';
+        if (/customers|kunden|hotel|guest|gäste|visitors/.test(a)) return 'eingeschraenkt';
         if (/öffentlich|public/.test(a)) return 'oeffentlich'; return 'unbekannt'; };
+      const HIST = /^(innogy|rwe|newmotion|the new motion|allego bv \(nl\))/i;
       for (const x of c) {
         const o = x.offer; let k;
         if (o) k = (o.upTo || o.energyHi != null) ? 'obergrenze' : (o.status === 'BESTÄTIGT' && o.payOk === true) ? 'bestaetigt' : 'hinweis';
@@ -46,8 +49,10 @@ for (const q of PLACES) for (const mk of modes) {
           const reason = priced.some(v => v.status === 'VERALTET') ? 'Quelle veraltet'
             : priced.some(v => v.payOk === false || v.payOk == null) ? 'Zahlungsweg ungeklärt/nicht im Profil'
             : accessOf(x) === 'privat' || accessOf(x) === 'eingeschraenkt' ? 'Zugang eingeschränkt'
+            : x.st.src === 'ocm' && (HIST.test(x.st.op || '') || (x.st.verified && (Date.now() - new Date(x.st.verified)) / 864e5 > 1095)) ? 'möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)'
             : generic(x.st.op) ? 'Betreiber unbekannt'
-            : ids.some(i => tariffOps.has(i)) ? 'Tarif vorhanden, Zuordnung fehlt (Leistung/Region/Vertrag)'
+            : ids.some(i => tariffOps.has(i)) ? 'Ad-hoc-Tarif vorhanden, Zuordnung fehlt (Leistung/Region)'
+            : ids.some(i => contractOps.has(i)) ? 'Tarif nur mit (nicht gewähltem) Vertrag'
             : g.length && g.every(v => v.cur === 'unk' || v.kw == null) ? 'Leistung oder Stromart unbekannt'
             : 'Betreiber erkannt, kein Tarif/keine Preisquelle';
           why[reason] = (why[reason] || 0) + 1;
