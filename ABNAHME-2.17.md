@@ -3,7 +3,7 @@
 Alle Prüfungen liefen im Browser-Emulator (Playwright/Chromium, iPhone-Viewport). Eine echte Geräteprüfung auf dem iPhone fand nicht statt.
 
 ## Automatisierte Tests
-- `node --test tests/*.test.mjs`: alle grün. Die Zahl steht in Abschnitt Veröffentlichung.
+- `node --test tests/*.test.mjs`: 133 bestanden, 0 fehlgeschlagen.
 - Neu:
   - `catalog217`: A22-Klassen, IKB eigenes und Partnernetz, Kundenrabatt, kein automatisches Profil.
   - `tesla217`: Zeitfenster, Wochentage, Gültigkeit, keine Übertragung.
