@@ -10,7 +10,7 @@ test('Tesla Fürth Zeitfenster (Ortszeit)', () => {
 });
 test('EnBW Minutengebühr ab 30 min in Kosten', () => {
   const p = evalRate({p:[{t:'kwh',v:0.79},{t:'min',v:0.24,f:30,to:0}]}, new Date());
-  const car = {...CAR_DEFAULTS};
+  const car = {...CAR_DEFAULTS, lossPct: 0}; // Gebührenlogik ohne Ladeverlust (2.14: Standard jetzt DC 6 %, AC 10 %)
   const c = costOf(p, {energyKWh:40, detourKm:0, kw:50, current:'dc', car});
   // 40 kWh / (50*0.65) kW = 73.8 min -> 43.8 min * 0.24
   assert.ok(Math.abs(c.timeFee - (40/32.5*60-30)*0.24) < 1e-6); assert.ok(Math.abs(c.energyCost - 31.6) < 1e-9);
