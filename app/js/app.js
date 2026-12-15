@@ -21,7 +21,7 @@ const badge = s => `<span class="badge ${BADGE[s] || 'b-unk'}">${esc(s)}</span>`
 // 2.12: genau EINE Aussage zur Preisqualität je Preis (Tarifbestätigung + Aktualität + Zahlungsnachweis zusammengefasst);
 // Zahlungsweg/Nutzbarkeit wird getrennt davon ausgewiesen (useBadge), nie „BESTÄTIGT“ neben „unverbindlich“.
 const QB = { ok: ['BESTÄTIGT', STATUS.OK], hint: ['UNVERBINDLICH', STATUS.HINT], cap: ['OBERGRENZE', STATUS.HINT], old: ['VERALTET', STATUS.OLD], unk: ['UNBEKANNT', STATUS.UNK] };
-const qBadge = o => { const k = o ? priceClass(o) : 'unk'; return `<span class="badge ${BADGE[QB[k][1]] || 'b-unk'}" title="${esc(PCLASS[k])}">${QB[k][0]}</span>`; };
+const qBadge = o => { const k = o ? priceClass(o) : 'unk'; if (o?.own && k !== 'old' && k !== 'unk') return `<span class="badge b-own" title="Eigene Ablesung – nicht offiziell bestätigt">eigene Ablesung</span>`; return `<span class="badge ${BADGE[QB[k][1]] || 'b-unk'}" title="${esc(PCLASS[k])}">${QB[k][0]}</span>`; };
 const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATUS.UNK]: 'unk' };
 
 let S = loadSettings();
@@ -937,14 +937,14 @@ function openPrice(id) {
   $('#pTitle').textContent = `Preis erfassen: ${stTitle(c.st)}`;
   $('#pSub').textContent = `${c.st.addr} · gespeichert mit lokaler Uhrzeit, 30 Tage als BESTÄTIGT gültig.`;
   $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card'; // Standard „Karte (Form unklar)“ – Terminal nur, wenn selbst gesehen
-  $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR';
+  $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR'; document.querySelectorAll('.pDay').forEach(x => { x.checked = false; }); $('#pUntil').value = '';
   $('#dlgPrice').showModal();
 }
 $('#dlgPrice').addEventListener('close', () => {
   if ($('#dlgPrice').returnValue !== 'save' || !priceSt) return;
   const v = Number($('#pVal').value.replace(',', '.'));
   const from = $('#pFrom').value, to = $('#pTo').value;
-  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null, scope: $('#pScope').checked ? 'operator' : 'station', current: last?.cands.find(x => x.st.id === priceSt.id)?.cur || 'dc' });
+  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null, scope: $('#pScope').checked ? 'operator' : 'station', days: [...document.querySelectorAll('.pDay:checked')].map(x => +x.value), validUntil: $('#pUntil').value || null, current: last?.cands.find(x => x.st.id === priceSt.id)?.cur || 'dc' });
   if (!r.ok) { say(r.error, true); return; }
   renderResearch(); rerun();
 });

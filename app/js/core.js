@@ -169,13 +169,14 @@ export function machineStatus({ generated, updated, now, vq }) {
 }
 
 // Recherche-/Nutzerpreise: geprüft am (checked), Gültigkeit (validUntil), Vertrauensstufe
-export function researchStatus(entry, now) {
+export function researchStatus(entry, now, at = now) {
   if (entry.historic) return { status: STATUS.OLD, why: 'Historischer Vergleichswert' };
-  if (entry.validUntil && now > new Date(entry.validUntil)) return { status: STATUS.OLD, why: 'Gültigkeit abgelaufen' };
+  // 2.17: Gültigkeitsende gegen den geplanten Ladezeitpunkt prüfen (nicht nur gegen heute); Ende des Tages eingeschlossen
+  if (entry.validUntil && Math.max(+now, +at) > +new Date(entry.validUntil) + (String(entry.validUntil).length <= 10 ? 864e5 : 0)) return { status: STATUS.OLD, why: `Gültigkeit am ${new Date(entry.validUntil).toLocaleDateString('de-DE')} abgelaufen` };
   const age = (now - new Date(entry.checked)) / DAY;
   const maxAge = entry.maxAgeDays || 30;
   if (!(age <= maxAge)) return { status: STATUS.OLD, why: `Geprüft vor ${Math.round(age)} Tagen (> ${maxAge})` };
-  if (entry.confidence === 'bestaetigt') return { status: STATUS.OK, why: entry.origin === 'user' ? 'Selbst abgelesen' : 'Offizielle Betreiberangabe' };
+  if (entry.confidence === 'bestaetigt') return { status: STATUS.OK, why: entry.origin === 'user' ? `Eigene Ablesung vom ${new Date(entry.checked).toLocaleDateString('de-DE')} (vor ${Math.max(0, Math.round(age))} Tagen) – nicht offiziell bestätigt${entry.days ? ', nur ' + entry.days.map(d => ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][d - 1]).join('/') : ''}${entry.window ? ', ' + entry.window.from + '–' + entry.window.to + ' Uhr' : ''}${entry.validUntil ? ', gültig bis ' + new Date(entry.validUntil).toLocaleDateString('de-DE') : ''}` : 'Offizielle Betreiberangabe' };
   return { status: STATUS.HINT, why: entry.upTo ? 'Nur „bis zu“-Angabe – als Obergrenze gerechnet' : 'Sekundärquelle / nicht amtlich bestätigt' };
 }
 
