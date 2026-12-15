@@ -1,7 +1,7 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { pointAtKm, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
-import { geocode, route, roadDistances, detours, loadStations, offersFor } from './data.js';
+import { geocode, route, roadDistances, detours, detoursDir, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadCatalog, contractSaving, planTypeText } from './contracts.js';
@@ -75,7 +75,7 @@ function fillForm() {
   const c = S.car;
   $('#energy').value = c.energyKWh; $('#radius').value = c.radiusKm; $('#corridor').value = S.corridorKm;
   $('#current').value = c.current; $('#minKw').value = c.minKw; $('#soc').value = c.socPct ?? '';
-  $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || ''; $('#target').value = c.targetPct ?? ''; $('#minStop').value = c.minStopPct ?? 10;
+  $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempC ?? ''; $('#toll').value = S.toll || ''; $('#target').value = c.targetPct ?? ''; $('#optMode').value = c.optMode || 'balanced'; $('#minStop').value = c.minStopPct ?? 10;
   const rt = S.rt || {}; $('#rtOn').checked = !!rt.on; $('#rtWhen').value = rt.when || ''; $('#rtSoc').value = rt.soc ?? ''; $('#destKm').value = rt.destKm || '';
   $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s;
   $('#fTarif').value = S.tariffMode || 'all'; $('#fSc').checked = !!S.filt.sc; $('#fGrey').checked = !!S.filt.grey; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
@@ -96,7 +96,7 @@ function summarize() {
 }
 function readForm() {
   const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
-  Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp'), targetPct: n('#target'), minStopPct: n('#minStop', 10) });
+  Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp'), targetPct: n('#target'), minStopPct: n('#minStop', 10), optMode: $('#optMode').value || 'balanced' });
   S.rt = { on: $('#rtOn').checked, when: $('#rtWhen').value || '', soc: n('#rtSoc', 80), destKm: n('#destKm', 0) };
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
   S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked };
@@ -124,7 +124,7 @@ document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventL
 $('#fTarif').addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); });
 ['#gpsStart', '#gpsFollow'].forEach(id => $(id).addEventListener('change', () => { readForm(); setFollow(S.gps.follow); }));
 // Filterwechsel: Einstellungen sofort übernehmen und vorhandenes Ergebnis neu berechnen, damit Karte/Liste/Übersicht übereinstimmen
-['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
+['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort', '#optMode'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
 
 const say = (t, err = false) => { const s = $('#status'); s.textContent = t; s.classList.toggle('err', err); };
 
@@ -265,8 +265,12 @@ async function runRoute(pts, when) {
   const seg = new Map();
   for (const x of cands.filter(x => x.cost)) { const k = Math.floor(x.kmAlong / 30); (seg.get(k) || seg.set(k, []).get(k)).push(x); }
   const sel = [...seg.values()].flatMap(l => l.sort((a, b) => a.cost.total - b.cost.total).slice(0, 4));
-  const dt = await detours(sel.map(x => ({ from: x.rp, to: x.st })));
-  sel.forEach((x, i) => { if (dt[i] != null) { Object.assign(x, candidate(x.st, cAt(x.kmAlong), dt[i], { eta: x.eta, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; } });
+  // 2.15: Umweg in Fahrtrichtung (A 3 km vor → Station → B 3 km nach); Gegenrichtung/fehlender Zugang wird so sichtbar teuer
+  const W = 3, dItems = sel.map(x => { const ka = Math.max(0, x.kmAlong - W), kb = Math.min(prof.km, x.kmAlong + W); return { a: pointAtKm(prof, ka), b: pointAtKm(prof, kb), st: x.st, baseKm: kb - ka }; });
+  const dt = await detoursDir(dItems);
+  sel.forEach((x, i) => { if (dt[i] != null) { const sym = 2 * (x.offRoute || 0) * 1.3; Object.assign(x, candidate(x.st, cAt(x.kmAlong), dt[i], { eta: x.eta, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; x.detourDir = true;
+    // nah an der Route, aber in Fahrtrichtung erheblicher Umweg → vermutlich Gegenrichtung/kein direkter Zugang
+    x.wrongSide = (x.offRoute || 0) < 0.4 && dt[i] > 8; } });
   const trip = tripModel(S.car, r.km);
   if (trip) {
     for (const x of cands) {
@@ -286,7 +290,11 @@ async function runRoute(pts, when) {
   if (S.rt?.on) {
     const w2 = S.rt.when ? new Date(S.rt.when) : new Date(when.getTime() + 3 * 864e5), c2 = ctx(w2);
     const bAt = km => ({ ...c2, date: new Date(w2.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
-    const bc = cands.map(x => { const k = r.km - x.kmAlong, cd = candidate(x.st, bAt(k), x.detourKm, { eta: bAt(k).date, kmAlong: k, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact }); return cd; }).filter(Boolean);
+    const bc = cands.map(x => { const k = r.km - x.kmAlong, dk = x.detourDir ? 2 * (x.offRoute || 0) * 1.3 : x.detourKm, cd = candidate(x.st, bAt(k), dk, { eta: bAt(k).date, kmAlong: k, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourDir ? false : x.detourExact }); return cd; }).filter(Boolean);
+    // 2.15: Rückrichtung – richtungsgebundene Umwege neu messen (Gegenfahrbahn)
+    { const selB = bc.filter(x => x.cost).sort((a, b) => a.cost.total - b.cost.total).slice(0, Math.min(160, sel.length)); const rprof = { pts: prof.pts.slice().reverse().map(p => ({ ...p, km: prof.km - p.km })), km: prof.km };
+      const dB = await detoursDir(selB.map(x => { const ka = Math.max(0, x.kmAlong - W), kb = Math.min(prof.km, x.kmAlong + W); return { a: pointAtKm(rprof, ka), b: pointAtKm(rprof, kb), st: x.st, baseKm: kb - ka }; }));
+      selB.forEach((x, i) => { if (dB[i] != null) { Object.assign(x, candidate(x.st, bAt(x.kmAlong), dB[i], { eta: x.eta, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; x.detourDir = true; x.wrongSide = (x.offRoute || 0) < 0.4 && dB[i] > 8; } }); }
     back = { when: w2, cands: bc, reprice: (x, delayMin) => { const d = bAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000); return candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, delayMin }); } };
   }
   const elevSamples = await elevP;
@@ -382,7 +390,7 @@ function finish(res, { fromComfort = false } = {}) {
     res.plan = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice, elev: res.elev });
     // 2.14: zum Vergleich der potenziell günstigste Plan ohne Risikoaufschlag für unverbindliche Preise (nur Hinweis)
     const pot = planStops(res.cands, S.car, res.routeKm, { reprice: res.reprice, elev: res.elev, riskFree: true });
-    res.planPot = !pot.infeasible && pot.total < res.plan.total - 1 ? pot : null;
+    res.planPot = (S.car.optMode || 'balanced') === 'balanced' && !pot.infeasible && pot.total < res.plan.total - 1 ? pot : null;
     if (res.back) { // 2.14: Rückfahrt ab Aufenthaltsort, Ankunft zu Hause mit Reserve
       const carB = { ...S.car, socPct: S.rt.soc ?? 80, targetPct: S.car.reservePct };
       res.backPlan = planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice, elev: res.elevBack });
@@ -452,8 +460,8 @@ document.addEventListener('click', e => {
 // 2.14: Energiebilanz und Reisekosten (Hin, optional Rück) – alle Annahmen sichtbar und in Einstellungen änderbar
 function planTable(p, title, when) {
   const e = p.energy, cap = S.car.capacityKWh, pc = { ok: 'bestätigt', hint: 'unverbindlich', cap: 'Obergrenze' };
-  const rows = p.stops.map((s, i) => `<tr><td>${i + 1}</td><td>km ${Math.round(s.c.kmAlong)}${s.c.detourKm ? ` (+${eur(s.c.detourKm, 1)} km)` : ''}<br><span class="small">${esc(stTitle(s.c.st))} · ${esc(s.c.st.cc || '')}</span></td><td>${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %</td><td>${eur(s.E, 1)} / ${eur(s.cost.bought, 1)}</td><td>${Math.round(s.cost.minutes)} min</td><td>${eur(s.cost.total)} €<br><span class="small">${eur(s.c.offer.energyHi ?? s.c.offer.energy)} €/kWh · ${pc[priceClass(s.c.offer)] || ''}</span></td></tr>`).join('');
-  return `<details class="ebal" open><summary><b>${esc(title)}</b>${when ? ' · ' + esc(new Date(when).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })) : ''} · ${p.stops.length} Stopp(s) · ${eur(p.total || 0)} €${p.infeasible ? ' · <b>kein lückenloser Plan</b>' : ''}${p.alt ? ' · ' + esc(p.alt) : ''}</summary>
+  const rows = p.stops.map((s, i) => `<tr><td>${i + 1}</td><td>km ${Math.round(s.c.kmAlong)}${s.c.detourKm ? ` (+${eur(s.c.detourKm, 1)} km${s.c.detourDir ? '' : ', Richtung ungeprüft'})` : ''}${s.c.wrongSide ? ' ⚠ Gegenrichtung?' : ''}<br><span class="small">${esc(stTitle(s.c.st))} · ${esc(s.c.st.cc || '')}</span></td><td>${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %</td><td>${eur(s.E, 1)} / ${eur(s.cost.bought, 1)}</td><td>${Math.round(s.cost.minutes)} min</td><td>${eur(s.cost.total)} €<br><span class="small">${eur(s.c.offer.energyHi ?? s.c.offer.energy)} €/kWh · ${pc[priceClass(s.c.offer)] || ''}</span></td></tr>`).join('');
+  return `<details class="ebal" open><summary><b>${esc(title)}</b>${when ? ' · ' + esc(new Date(when).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })) : ''} · ${p.stops.length} Stopp(s) · ${eur(p.total || 0)} €${p.mode ? ' · ' + esc(p.mode) : ''}${p.infeasible ? ` · <b>kein lückenloser Plan${p.mode === 'Nur bestätigte Preise' ? ' mit ausschließlich bestätigten Preisen – andere Optimierung wählen' : ''}</b>` : ''}${p.alt ? ' · ' + esc(p.alt) : ''}</summary>
     <table class="jag"><tr><th>#</th><th>Lader</th><th>Akku an → ab</th><th>kWh Akku / bezahlt</th><th>Ladezeit</th><th>Kosten</th></tr>${rows}</table>
     <p class="small">Energie: Fahrt ${eur(e.tractionKWh, 1)} kWh (${eur(e.routeKm, 0)} km + ${eur(e.detourKm, 1)} km Umwege × ${eur(e.consPer100, 1)} kWh/100 km) = Start ${eur(e.startKWh, 1)} kWh − Ankunft ${e.endKWh != null ? eur(e.endKWh, 1) + ' kWh (' + Math.round(e.endKWh / cap * 100) + ' %)' : '–'} + geladen ${eur(e.chargedKWh, 1)} kWh. Bezahlt ${eur(e.paidKWh, 1)} kWh inkl. ${eur(e.lossKWh, 1)} kWh Ladeverlust und ${eur(e.precondKWh, 1)} kWh Vorkonditionierung.</p></details>`;
 }
@@ -725,7 +733,7 @@ function card(r, i, res) {
   const c = r.c, o = c.offer, k = r.cost || c.cost, E = r.E ? Math.round(r.E) : S.car.energyKWh;
   snapData.set(c.st.id, { c, o, k, r, when: c.eta || res.when || new Date() });
   const kw = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW ${c.cur.toUpperCase()}` : c.cur.toUpperCase();
-  const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourExact ? '' : ' (geschätzt)'}` : '–';
+  const detour = c.detourKm != null ? `${eur(c.detourKm, 1)} km${c.detourDir ? ' (Straße, in Fahrtrichtung geprüft)' : c.detourExact ? ' (Straße)' : ' (geschätzt, Fahrtrichtung nicht geprüft)'}${c.wrongSide ? ' – ⚠ trotz Nähe zur Route erheblicher Umweg: vermutlich Gegenrichtung oder kein direkter Zugang' : ''}` : '–';
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)} von ${Math.round(res.routeKm)}${c.eta ? ' · Ankunft ≈ ' + timeAt(c.eta, stationTz(c.st)) + (c.delayMin ? ' inkl. ≈ ' + Math.round(c.delayMin) + ' min vorheriger Ladepausen' : '') + ' (Preis zu dieser Zeit)' : ''}` : `${eur(c.roadKm ?? c.dist, 1)} km ${c.roadKm != null ? 'Straße' : 'Luftlinie'}`;
   const soc = r.arr != null ? `<div><span>Akku Ankunft → nach Laden</span>≈ ${Math.round(r.arr)} % → ${Math.round(r.dep)} %</div>` : c.socArrive != null ? `<div><span>Akku an Station / am Ziel (mit ${S.car.energyKWh} kWh)</span>≈ ${Math.round(c.socArrive)} % / ${Math.round(c.arriveDestPct)} %</div>` : '';
   return `<article class="rec" id="rec-${esc(c.st.id)}" data-id="${esc(c.st.id)}">

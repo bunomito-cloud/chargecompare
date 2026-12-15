@@ -103,6 +103,21 @@ export async function roadDistances(from, dests) {
 }
 
 // Paarweise: Routenpunkt -> Station (Hin), mal 2 = Mehrweg (Annahme symmetrisch)
+// 2.15: richtungsgebundener Umweg: Route-Punkt A (vor der Station) → Station → Route-Punkt B (danach), minus Strecke A→B entlang der Route.
+// A/B liegen auf der befahrenen Richtungsfahrbahn (OSRM-Geometrie) – Rastanlagen der Gegenrichtung erhalten so ihren echten Umweg.
+export async function detoursDir(items) {
+  const out = new Array(items.length).fill(null);
+  for (let i = 0; i < items.length; i += 40) {
+    const ch = items.slice(i, i + 40), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
+    const c1 = ch.flatMap(x => [x.a, x.st]).map(f).join(';'), c2 = ch.flatMap(x => [x.st, x.b]).map(f).join(';');
+    const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
+    try {
+      const [r1, r2] = await Promise.all([getJSON(`https://router.project-osrm.org/table/v1/driving/${c1}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000), getJSON(`https://router.project-osrm.org/table/v1/driving/${c2}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000)]);
+      ch.forEach((x, j) => { const d1 = r1?.distances?.[j]?.[j], d2 = r2?.distances?.[j]?.[j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
+    } catch { }
+  }
+  return out;
+}
 export async function detours(pairs) {
   const out = new Array(pairs.length).fill(null);
   for (let i = 0; i < pairs.length; i += 45) {
