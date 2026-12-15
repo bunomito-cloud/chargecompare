@@ -24,21 +24,21 @@ for (const [rid, vias] of ROUTES) for (const [pid, contracts] of PROFILES) {
   const r0 = await page.evaluate(() => window.CC.runs);
   await page.click('#go');
   await page.waitForFunction(n => (window.CC.runs > n || document.querySelector('#status').classList.contains('err')) && !document.querySelector('#go').disabled, r0, { timeout: 300000 }).catch(() => {});
-  for (const temp of [5, 0]) {
-    if (temp === 0) await page.evaluate(() => { window.CC.settings().car.tempC = 0; window.CC.replan(); });
+  for (const [temp, mode] of (process.env.MODES215 ? [[5, 'balanced'], [5, 'price'], [5, 'time'], [5, 'confirmed'], [0, 'balanced'], [0, 'price']] : [[5, 'balanced'], [0, 'balanced']])) {
+    await page.evaluate(([t, m]) => { const c = window.CC.settings().car; if (c.tempC !== t || (c.optMode || 'balanced') !== m) { c.tempC = t; c.optMode = m; window.CC.replan(); } }, [temp, mode]);
     const r = await page.evaluate(() => {
       const s = window.CC.state(); if (!s?.plan) return { error: document.querySelector('#status').textContent };
       const pc = o => (o.upTo || o.energyHi != null) ? 'Obergrenze' : o.status === 'BESTÄTIGT' && o.payOk === true ? 'bestätigt' : o.status === 'VERALTET' ? 'veraltet' : 'unverbindlich';
       const pl = p => p && { infeasible: !!p.infeasible, total: p.total, minutes: p.minutes, arrivePct: p.arrivePct, alt: p.alt, energy: p.energy,
-        stops: p.stops.map(x => ({ km: Math.round(x.c.kmAlong), detour: +(x.c.detourKm || 0).toFixed(1), op: x.c.st.op, name: x.c.st.siteName || '', addr: x.c.st.addr, cc: x.c.st.cc, kw: x.c.st.maxKw, sc: window.CC.isSC(x.c.st), arr: x.arrivePct, dep: x.departPct, E: x.E, paid: x.cost.bought, min: x.cost.minutes, cost: x.cost.total, price: x.c.offer.energyHi ?? x.c.offer.energy, pclass: pc(x.c.offer), tarif: x.c.offer.label, mine: !!x.c.offer.mine })) };
+        stops: p.stops.map(x => ({ km: Math.round(x.c.kmAlong), detour: +(x.c.detourKm || 0).toFixed(1), op: x.c.st.op, name: x.c.st.siteName || '', addr: x.c.st.addr, cc: x.c.st.cc, kw: x.c.st.maxKw, sc: window.CC.isSC(x.c.st), arr: x.arrivePct, dep: x.departPct, E: x.E, paid: x.cost.bought, min: x.cost.minutes, cost: x.cost.total, dirChecked: !!x.c.detourDir, wrongSide: !!x.c.wrongSide, price: x.c.offer.energyHi ?? x.c.offer.energy, pclass: pc(x.c.offer), tarif: x.c.offer.label, mine: !!x.c.offer.mine })) };
       return { routeKm: s.routeKm, routeMin: s.routeMin, tempC: window.CC.settings().car.tempC, elev: s.elev ? { up: s.elev.up, down: s.elev.down, net: s.elev.net, back: s.elevBack?.net } : null, out: pl(s.plan), pot: pl(s.planPot), back: pl(s.backPlan), rt: s.rtSum,
         alts: s.recs.filter(x => !x.key.startsWith('plan')).map(x => ({ key: x.key, label: x.label, op: x.c.st.op, km: Math.round(x.c.kmAlong), detour: +(x.c.detourKm || 0).toFixed(1), price: x.c.offer?.energyHi ?? x.c.offer?.energy })) };
     });
-    out.runs.push({ route: rid, vias, profile: pid, ...r });
+    out.runs.push({ route: rid, vias, profile: pid, mode, ...r });
     const f = (p, n) => p ? `${p.stops.length} Stopps ${p.total?.toFixed(2)} € ${Math.round(p.minutes)} min Ankunft ${Math.round(p.arrivePct ?? -1)} %${p.infeasible ? ' UNVOLLSTÄNDIG' : ''}${p.alt ? ' (' + p.alt + ')' : ''}` : '–';
-    console.log(`${rid} ${pid} ${temp} °C: ${Math.round(r.routeKm || 0)} km | hin ${f(r.out)} | pot ${r.pot ? r.pot.total.toFixed(2) : '–'} | zurück ${f(r.back)} | Ziel ${r.rt ? r.rt.dest.kWh.toFixed(1) + ' kWh' : '–'} | Höhe ${r.elev ? '+' + Math.round(r.elev.up) + '/-' + Math.round(r.elev.down) + ' m ' + r.elev.net.toFixed(1) + '/' + (r.elev.back ?? 0).toFixed(1) + ' kWh' : 'n/a'}${r.error ? ' FEHLER ' + r.error : ''}`);
+    console.log(`${rid} ${pid} ${temp} °C ${mode}: ${Math.round(r.routeKm || 0)} km | hin ${f(r.out)} | pot ${r.pot ? r.pot.total.toFixed(2) : '–'} | zurück ${f(r.back)} | Ziel ${r.rt ? r.rt.dest.kWh.toFixed(1) + ' kWh' : '–'} | Höhe ${r.elev ? '+' + Math.round(r.elev.up) + '/-' + Math.round(r.elev.down) + ' m ' + r.elev.net.toFixed(1) + '/' + (r.elev.back ?? 0).toFixed(1) + ' kWh' : 'n/a'}${r.error ? ' FEHLER ' + r.error : ''}`);
   }
 }
-fs.writeFileSync(`${OUT}route214${only ? '-' + only.replace(/\W+/g, '_') : ''}.json`, JSON.stringify(out, null, 1));
+fs.writeFileSync(`${OUT}route${process.env.MODES215 ? '215' : '214'}${only ? '-' + only.replace(/\W+/g, '_') : ''}.json`, JSON.stringify(out, null, 1));
 console.log('JS-Fehler:', log.filter(l => l.startsWith('[pageerror]')).slice(0, 3).join(' | ') || 'keine');
 await ctx.close(); process.exit(0);

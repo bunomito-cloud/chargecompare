@@ -439,6 +439,8 @@ export const OPT_MODES = {
   confirmed: { label: 'Nur bestätigte Preise', time: TIME_EUR_PER_MIN, stop: STOP_PENALTY_EUR, risk: false, onlyOk: true },
 };
 const GRID = 2.5; // SoC-Raster in %
+// 2.15: Unsicherheitsaufschläge (nur Auswahl): Zahlungsweg nicht belegt; Umweg nicht in Fahrtrichtung geprüft
+export const UNSURE_PAY_EUR_KWH = 0.15, UNSURE_DETOUR_EUR = 1.5;
 // 2.14: Ladeplanung als Optimierung über die gesamte Strecke (dynamische Programmierung über Stationen × Akkustand):
 // minimiert Ladekosten + Zeitwert (Ladekurve, Umweg) + Stoppaufwand + Risikoaufschlag; Mindest-Akku an jedem Stopp, Ziel-SoC am Ende.
 // Zeitabhängige Tarife: zweiter Durchlauf mit Preisen zur verzögerten Ankunftszeit (reprice).
@@ -482,7 +484,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
   const charge = (j, a, d) => { const k = j * 10000 + a * 100 + d; let v = costTab.get(k); if (v) return v; const c = st[j], E = (d - a) * GRID / 100 * cap;
     const precond = c.cur === 'dc' && car.tempC != null && car.tempC < 10;
     const cost = costOf(c.offer, { energyKWh: E, detourKm: 0, kw: c.st.maxKw, current: c.cur, car, precond, fromPct: a * GRID });
-    v = { cost, score: cost.total + E / (1 - lossFor(car, c.cur) / 100) * risk(c) + (cost.minutes + STOP_OVERHEAD_MIN + (c.detourKm || 0) / 1.2) * W.time + W.stop + (c.detourKm || 0) * cons * (c.offer.energyHi ?? c.offer.energy) };
+    v = { cost, score: cost.total + E / (1 - lossFor(car, c.cur) / 100) * (risk(c) + (c.useOk === true || c.useOk === undefined ? 0 : UNSURE_PAY_EUR_KWH)) + (c.detourDir || c.detourKm == null || !c.offRoute ? 0 : UNSURE_DETOUR_EUR) + (cost.minutes + STOP_OVERHEAD_MIN + (c.detourKm || 0) / 1.2) * W.time + W.stop + (c.detourKm || 0) * cons * (c.offer.energyHi ?? c.offer.energy) };
     costTab.set(k, v); return v; };
   let fin = null;
   for (let j = 0; j < n; j++) for (let a = loLv; a <= L; a++) {

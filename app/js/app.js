@@ -10,7 +10,7 @@ import { kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, R
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.14.0';
+export const VERSION = '2.15.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -265,8 +265,10 @@ async function runRoute(pts, when) {
   // je 30-km-Abschnitt die 4 günstigsten + alle ohne Preis bleiben gelistet; echte Umwege für die Auswahl
   say(`${cands.length} Stationen im Korridor · Umwege werden berechnet …`);
   const seg = new Map();
-  for (const x of cands.filter(x => x.cost)) { const k = Math.floor(x.kmAlong / 30); (seg.get(k) || seg.set(k, []).get(k)).push(x); }
-  const sel = [...seg.values()].flatMap(l => l.sort((a, b) => a.cost.total - b.cost.total).slice(0, 4));
+  // 2.15: Vorauswahl wie der Ladeplaner (je 20-km-Abschnitt die 5 günstigsten Preise) – Planstopps erhalten so eine geprüfte Umwegmessung
+  const pPrice = x => x.offer.energyHi ?? x.offer.energy;
+  for (const x of cands.filter(x => x.cost && x.offer)) { const k = Math.floor(x.kmAlong / 20); (seg.get(k) || seg.set(k, []).get(k)).push(x); }
+  const sel = [...seg.values()].flatMap(l => l.sort((a, b) => pPrice(a) - pPrice(b)).slice(0, 5));
   // 2.15: Umweg in Fahrtrichtung (A 3 km vor → Station → B 3 km nach); Gegenrichtung/fehlender Zugang wird so sichtbar teuer
   const W = 3, dItems = sel.map(x => { const ka = Math.max(0, x.kmAlong - W), kb = Math.min(prof.km, x.kmAlong + W); return { a: pointAtKm(prof, ka), b: pointAtKm(prof, kb), st: x.st, baseKm: kb - ka }; });
   const dt = await detoursDir(dItems);
@@ -285,7 +287,7 @@ async function runRoute(pts, when) {
     }
   }
   const reprice = (x, delayMin) => { const d = cAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000);
-    const n = candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, socArrive: x.socArrive, reachable: x.reachable, delayMin });
+    const n = candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, detourDir: x.detourDir, wrongSide: x.wrongSide, socArrive: x.socArrive, reachable: x.reachable, delayMin });
     return n; };
   // 2.14: Rückfahrt auf derselben Strecke – gleiche Stationen, gespiegelte Kilometer, Preise zur Rückfahrtzeit (keine neuen Netzabrufe)
   let back = null;
@@ -294,10 +296,10 @@ async function runRoute(pts, when) {
     const bAt = km => ({ ...c2, date: new Date(w2.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
     const bc = cands.map(x => { const k = r.km - x.kmAlong, dk = x.detourDir ? 2 * (x.offRoute || 0) * 1.3 : x.detourKm, cd = candidate(x.st, bAt(k), dk, { eta: bAt(k).date, kmAlong: k, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourDir ? false : x.detourExact }); return cd; }).filter(Boolean);
     // 2.15: Rückrichtung – richtungsgebundene Umwege neu messen (Gegenfahrbahn)
-    { const selB = bc.filter(x => x.cost).sort((a, b) => a.cost.total - b.cost.total).slice(0, Math.min(160, sel.length)); const rprof = { pts: prof.pts.slice().reverse().map(p => ({ ...p, km: prof.km - p.km })), km: prof.km };
+    { const segB = new Map(); for (const x of bc.filter(x => x.cost && x.offer)) { const k = Math.floor(x.kmAlong / 20); (segB.get(k) || segB.set(k, []).get(k)).push(x); } const selB = [...segB.values()].flatMap(l => l.sort((a, b) => pPrice(a) - pPrice(b)).slice(0, 5)); const rprof = { pts: prof.pts.slice().reverse().map(p => ({ ...p, km: prof.km - p.km })), km: prof.km };
       const dB = await detoursDir(selB.map(x => { const ka = Math.max(0, x.kmAlong - W), kb = Math.min(prof.km, x.kmAlong + W); return { a: pointAtKm(rprof, ka), b: pointAtKm(rprof, kb), st: x.st, baseKm: kb - ka }; }));
       selB.forEach((x, i) => { if (dB[i] != null) { Object.assign(x, candidate(x.st, bAt(x.kmAlong), dB[i], { eta: x.eta, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; x.detourDir = true; x.wrongSide = (x.offRoute || 0) < 0.4 && dB[i] > 8; } }); }
-    back = { when: w2, cands: bc, reprice: (x, delayMin) => { const d = bAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000); return candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, delayMin }); } };
+    back = { when: w2, cands: bc, reprice: (x, delayMin) => { const d = bAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000); return candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, detourDir: x.detourDir, wrongSide: x.wrongSide, delayMin }); } };
   }
   const elevSamples = await elevP;
   if (!elevSamples) sources.push({ name: 'Höhenprofil (AWS Terrain Tiles)', ok: false, info: 'nicht abrufbar – Planung ohne Höhenkorrektur' });
