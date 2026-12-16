@@ -10,21 +10,19 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.19 c
+      - name: Quellen 2.19 d
         run: |
           set +e
-          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
-          python3 pl/build_fr.py --out /tmp/fr && rm -rf fr219 && mkdir -p fr219 && python3 - <<'PY'
-          import json,shutil,os,glob
+          python3 pl/build_fr.py --out /tmp/fr && rm -rf fr219b && mkdir -p fr219b && python3 - <<'PY'
+          import json,shutil,os,collections
           m=json.load(open('/tmp/fr/meta.json'))
           keep=[t for t in m['tiles'] if 188<=int(t.split('_')[0])<=202 and 4<=int(t.split('_')[1])<=34]
           for d in ('tiles','dc'):
-              os.makedirs('fr219/'+d,exist_ok=True)
-              for t in keep: shutil.copy(f'/tmp/fr/{d}/{t}.json',f'fr219/{d}/{t}.json')
-          m['tiles']=keep; json.dump(m,open('fr219/meta.json','w'),ensure_ascii=False)
-          b=[s for t in keep for s in json.load(open(f'fr219/tiles/{t}.json'))['stations'] if 'elib' in s.get('b','')]
-          print('belib stations',len(b), json.dumps(b[:2],ensure_ascii=False)[:600])
+              os.makedirs('fr219b/'+d,exist_ok=True)
+              for t in keep: shutil.copy(f'/tmp/fr/{d}/{t}.json',f'fr219b/{d}/{t}.json')
+          m['tiles']=keep; json.dump(m,open('fr219b/meta.json','w'),ensure_ascii=False)
+          b=[s for t in keep for s in json.load(open(f'fr219b/tiles/{t}.json'))['stations'] if 'elib' in s.get('b','')]
+          print('belib',len(b),collections.Counter(g['c']+str(g['kw']) for s in b for g in s['g']).most_common(8))
           PY
-          mkdir -p q219 && python3 pl/check_tariffs.py --catalog pl/cat/catalog.json --out q219/status.json 2>&1 | grep -E "belib|eze|enovos|FEHL|nicht" | head
           git config user.name "probe-bot"; git config user.email "probe@users.noreply.github.com"
-          git add fr219 q219 && git commit -qm "FR/Status 2.19 (Abnahme)" && git push -q origin HEAD:eu-probe && echo pushed
+          git add fr219b && git commit -qm "FR 2.19b (Abnahme)" && git push -q origin HEAD:eu-probe && echo pushed
