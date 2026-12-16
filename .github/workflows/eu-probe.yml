@@ -10,49 +10,44 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.18 a
+      - name: Quellen 2.18 b
         run: |
           set +e
-          mkdir -p out
+          mkdir -p out && cd out
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
           CH=$(command -v google-chrome)
           txt() { python3 -c "
           import sys,re,html
           s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th|/span)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
           dump() { timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=20000 --dump-dom "$1" 2>/dev/null; }
-          echo "##### EZE app"; dump https://app.eze.network/ > out/eze-app.html; txt < out/eze-app.html | grep -v "^\s*$" | head -80
-          grep -oE '(src|href)="[^"]+\.js[^"]*"' out/eze-app.html | head
-          echo "##### EZE www"; curl -sL -m 40 -A "$UA" https://eze.network/ | txt | grep -iE "kWh|€|preis|tarif|stunde|/h" | head -30
-          for u in https://eze.network/preise https://eze.network/tarife https://www.eze.network/faq https://eze.network/laden; do echo "== $u"; curl -sL -m 30 -o /dev/null -w "%{http_code} %{url_effective}\n" -A "$UA" $u; done
-          echo "##### Qwello"; dump https://qwello.de/de/preise > out/qwello.html; txt < out/qwello.html | grep -v "^\s*$" | head -120
-          grep -oE 'https?://[a-zA-Z0-9./_-]*(api|price|tarif)[a-zA-Z0-9./_?=-]*' out/qwello.html | sort -u | head -20
-          echo "##### data.gouv"; curl -sL -m 60 "https://www.data.gouv.fr/api/1/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes/" > out/dg.json; python3 -c "
-          import json;d=json.load(open('out/dg.json'));print(d.get('title'),d.get('license'),d.get('last_update'))
-          for r in d.get('resources',[]): print(r['title'],'|',r.get('format'),'|',r.get('filesize'),'|',r.get('last_modified'),'|',r['url'])"
-          python3 - <<'PY'
-          import json,urllib.request,os
-          d=json.load(open('out/dg.json'))
-          for r in d.get('resources',[]):
-              t=r['title'].lower()
-              if 'qualicharge' in t and r.get('format','').lower() in('csv','json','parquet') and (r.get('filesize') or 0)<400e6:
-                  fn='out/'+r['title'].replace('/','_')+'.'+r['format'].lower()
-                  try:
-                      urllib.request.urlretrieve(r['url'],fn); print('OK',fn,os.path.getsize(fn))
-                  except Exception as e: print('ERR',fn,e)
-          PY
-          for f in out/*qualicharge*; do echo "== $f"; head -c 1500 "$f"; echo; done
-          echo "##### BE"; curl -sL -m 40 -A "$UA" https://transportdata.be/en/dataset/public-charging-infrastructure-dynamic-dataset-selected-cpos-datex-ii/resource/8938e9ff-1b00-40a1-af90-83e2300eca62 | txt | grep -v "^\s*$" | head -80
-          curl -sL -m 40 "https://transportdata.be/api/3/action/package_show?id=public-charging-infrastructure-dynamic-dataset-selected-cpos-datex-ii" > out/be-pkg.json; head -c 4000 out/be-pkg.json; echo
-          curl -sL -m 40 "https://transportdata.be/api/3/action/package_search?q=charging&rows=30" | python3 -c "
-          import json,sys;d=json.load(sys.stdin)['result']['results']
-          for p in d: print(p['name'],'|',p.get('license_id'),'|',[ (r.get('format'),r.get('url')) for r in p.get('resources',[])][:4])"
-          echo "##### LU"; curl -sL -m 40 -A "$UA" https://chargy.lu/en/ad-hoc-payment/ | txt | grep -v "^\s*$" | head -90
-          echo "##### PL"; curl -sL -m 40 -A "$UA" https://eipa.udt.gov.pl/reader/docs | txt | grep -v "^\s*$" | head -60
-          echo "##### CZ"; curl -sL -m 40 -A "$UA" https://mpo.gov.cz/cz/energetika/statistika/statistika-a-evidence-cerpacich-a-dobijecich-stanic/seznam-verejne-pristupnych-dobijecich-stanic--280706/ > out/cz.html; txt < out/cz.html | grep -v "^\s*$" | head -40; grep -oE 'href="[^"]+\.(xlsx|csv|xls|json|zip)[^"]*"' out/cz.html | head
-          echo "##### AT da"; curl -sL -m 40 -A "$UA" https://www.da-emobil.com/laden-tarife/tarife-roaming/ | txt | grep -v "^\s*$" | head -120
-          grep -oE 'href="[^"]+\.pdf"' out/*.html 2>/dev/null | head
-          ls -la out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: probe218a
-          path: out/
+          curl -sL -m 300 -o tarifs.csv https://proxy.transport.data.gouv.fr/resource/qualicharge-irve-ocpi-tarifs
+          curl -sL -m 300 -o stat.csv https://proxy.transport.data.gouv.fr/resource/qualicharge-irve-statique
+          curl -sL -m 300 -o irve.csv https://proxy.transport.data.gouv.fr/resource/consolidation-transport-irve-statique
+          ls -la
+          echo "##### FR-Analyse"
+          python3 ../probe218.py
+          echo "##### BE"
+          curl -sL -m 120 -D be.h -o be.json https://nap-be.eco-movement.com/datex2/v1/locations; cat be.h | head -20; ls -la be.json; head -c 3000 be.json; echo
+          python3 -c "
+          import json,re
+          s=open('be.json').read()
+          for k in ['energyRate','energyPrice','priceType','applicableCurrency','value','refillPoint','energyInfrastructureSite','operator','availableChargingPower','locationReference','coordinatesForDisplay']: print(k, s.count(k))
+          i=s.find('energyRate'); print(s[i-500:i+1500] if i>0 else 'kein energyRate')
+          "
+          echo "##### Qwello-JS"
+          dump https://qwello.de/de/preise > q.html
+          for j in $(grep -oE 'src="[^"]+\.js[^"]*"' q.html | sed 's/src="//;s/"$//' | head -30); do case $j in http*) u=$j;; //*) u=https:$j;; *) u=https://qwello.de$j;; esac; curl -sL -m 30 "$u" | grep -oE '"https?://[^"]*(api|tarif|price|charg|location)[^"]*"|fetch\([^)]{0,120}\)' | sort -u | head -8 | sed "s|^|$u :: |"; done
+          grep -oE 'https?://[a-zA-Z0-9.-]*(api|backend|cms)[a-zA-Z0-9./_-]*' q.html | sort -u | head
+          echo "##### EZE-AGB"
+          curl -sL -m 30 https://app.eze.network/assets/index-BZmsI676.js -o eze.js; grep -oE '"(https?://|/)[^"]*(agb|terms|AGB|Terms|pdf|datenschutz)[^"]*"' eze.js | sort -u | head
+          for u in $(grep -oE 'https?://[^"]*\.pdf' eze.js | sort -u | head -5); do echo "== $u"; curl -sL -m 60 -o t.pdf "$u" && pdftotext -layout t.pdf - 2>/dev/null | grep -iE "kWh|stunde|minute|rundung|abrechn|blockier|zeit|gebühr|preis|€" | head -40; done
+          dump https://app.eze.network/terms | txt | grep -iE "kWh|stunde|minute|rundung|abrechn|blockier|gebühr|preis|€|hour|fee|price" | head -40
+          echo "##### da emobil"
+          dump https://www.da-emobil.com/laden-tarife/tarife-roaming/ | txt | grep -v "^\s*$" | grep -iE "kWh|€|tarif|stand|gültig|minute|ad.hoc" | head -60
+          echo "##### CZ"
+          curl -sL -m 60 -o cz.xlsx "https://mpo.gov.cz/assets/cz/energetika/statistika/statistika-a-evidence-cerpacich-a-dobijecich-stanic/2026/11/Seznam_verDS_2026_10_31_v00.xlsx"; pip -q install openpyxl 2>/dev/null; python3 -c "
+          import openpyxl;wb=openpyxl.load_workbook('cz.xlsx',read_only=True)
+          for ws in wb.worksheets:
+            rows=list(ws.iter_rows(values_only=True)); print(ws.title,len(rows))
+            for r in rows[:6]: print(r)
+          "
