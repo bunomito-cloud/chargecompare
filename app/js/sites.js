@@ -73,6 +73,13 @@ export const ROAMING_NAME = /^(shell recharge( solutions)?( \([a-z]{2}\))?|(the 
 const MW = /autobahn|rast(stätte|anlage|platz|hof)|autohof|tank\s?&\s?rast|(^|[\s,(\/])A ?\d{1,3}(?![\d.,])/i;
 const streetOf = a => { const m = String(a || '').split(',')[0].trim().toLowerCase().replace(/ß/g, 'ss').replace(/str\.?(?=\s|$)/g, 'strasse').match(/^([a-zäöü .\-]+?)\s*\d/); return m ? m[1].replace(/[^a-zäöü]/g, '') : null; };
 const curs = st => new Set((st.groups || []).map(g => g.cur).filter(c => c === 'ac' || c === 'dc'));
+// 2.21: historische Betreibernamen in OCM (Netz heute unter anderem Namen im Register) – wie unbekannter Betreiber behandeln
+export const HISTORIC_NAME = /^(innogy( se)?( \(rwe emobility\))?|rwe( emobility| effizienz)?|vattenfall( incharge)?|stromnetz hamburg|be ?emobil|(the ?)?new ?motion)\b/i;
+// Betreiberfamilien (Mutter/Ladenetz-Marke): gleicher Betreiber
+const FAMILY = [[/^rheinenergie/i, /^tanke\b/i]];
+export const sameFamily = (a, b) => FAMILY.some(([x, y]) => (x.test(a || '') && y.test(b || '')) || (y.test(a || '') && x.test(b || '')));
+// OCM-Eintrag mit Kartenanbieter-, historischem oder Familiennamen ≤ 80 m an derselben Anlage = Dublette der Registerstation
+export const aliasDuplicate = (o, s, d) => d <= 80 && (ROAMING_NAME.test(o.op || '') || HISTORIC_NAME.test(o.op || '') || sameFamily(o.op, s.op)) && roamingSameSite(o, s);
 export function roamingSameSite(o, s) {
   const txt = x => `${x.name || ''} ${x.siteName || ''} ${x.addr || ''}`;
   if (MW.test(txt(o)) || MW.test(txt(s))) return false;
@@ -87,7 +94,7 @@ export function ocmDuplicate(o, near) {
     const d = haversine(o, s) * 1000;
     if (d <= 25) return true;
     if (d <= 80 && (!o.op || !s.op || sameOperator(o.op, s.op) || o.op === o.name)) return true;
-    if (d <= 80 && ROAMING_NAME.test(o.op || '') && roamingSameSite(o, s)) return true;
+    if (aliasDuplicate(o, s, d)) return true;
   }
   return false;
 }
