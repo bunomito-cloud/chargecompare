@@ -83,10 +83,20 @@
       <span class="small">Die Position wird nicht gespeichert. Für Stationssuche und Straßenentfernungen gehen die auf ≈ 10 m gerundeten Koordinaten wie bei jeder Ortssuche an Open Charge Map und OSRM; keine Hintergrundortung.</span>
     </div>
   </details>
+  <div id="tquick" class="tquick" role="group" aria-label="Schnellwahl Tesla-Modus">
+    <button type="button" id="tGps">Mein Standort</button>
+    <button type="button" id="tDc" aria-pressed="false">Nur Schnellladen (DC)</button>
+    <button type="button" id="tAll" aria-pressed="false">AC und DC</button>
+    <button type="button" id="tE30">30 kWh</button>
+    <button type="button" id="tE50">50 kWh</button>
+    <button type="button" id="tMap" aria-pressed="false">Karte anzeigen</button>
+    <label class="chk"><input type="checkbox" id="tCheck"> Testmodus Prüfzahl</label>
+  </div>
   <button id="go" class="primary" type="submit">Empfehlung berechnen</button>
 </form>
 
 <p id="status" class="status" role="status" aria-live="polite"></p>
+<section id="summary" class="summary" aria-labelledby="sumTitle" aria-live="polite" hidden></section>
 <div id="map" aria-label="Karte"></div>
 <label class="chk automap"><input type="checkbox" id="autoMap" checked> Karte folgt: beim Verschieben und Zoomen Stationen im Ausschnitt nachladen</label>
 <details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pm unk nop"><span class="bolt">⚡</span></span>Preis unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
