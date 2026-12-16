@@ -411,6 +411,9 @@ function finish(res, { fromComfort = false } = {}) {
       const b = res.back ? (m === cur ? res.backPlan : planStops(res.back.cands, carB, res.routeKm, { reprice: res.back.reprice, elev: res.elevBack, mode: m })) : null;
       return { mode: m, label: OPT_MODES[m].label, plans: [o, b], ...planMetrics([o, b], (res.routeMin || 0) * (b ? 2 : 1)) };
     });
+    // 2.18: „Zeitoptimiert“ ist per Definition der schnellste Plan – findet das SoC-Raster (2,5 %) einen minimal langsameren Plan, wird der schnellere übernommen
+    const tmx = res.cmp.find(x => x.mode === 'time'), quicker = res.cmp.filter(x => x !== tmx && x.feasible && (!tmx.feasible || x.tripMin < tmx.tripMin - 0.5)).sort((a, b) => a.tripMin - b.tripMin || a.cost - b.cost)[0];
+    if (tmx && quicker) { Object.assign(tmx, { ...quicker, mode: 'time', label: tmx.label, adoptedFrom: quicker.label }); if (cur === 'time') { res.plan = quicker.plans[0]; if (res.back) res.backPlan = quicker.plans[1]; } }
     const fast = res.cmp.filter(x => x.feasible).sort((a, b) => a.tripMin - b.tripMin)[0];
     if (fast) for (const x of res.cmp) x.perHour = x.feasible ? savingPerHour(x, fast) : null;
     // 2.17: „Ausgewogen“ darf nur mit nachvollziehbarem Zusatznutzen langsamer UND teurer sein (Nutzen: ≥ 10 Prozentpunkte mehr bestätigte Preise)

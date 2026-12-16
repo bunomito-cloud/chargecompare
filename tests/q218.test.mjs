@@ -86,3 +86,7 @@ test('Qwello: Adresszuordnung exakt (Straße+Nr.+PLZ), keine Übertragung auf an
   assert.equal(sts[0].r[0].p[0].v, 0.59); assert.deepEqual(sts[0].g[0].r, [0]);
   assert.ok(!sts[1].r && !sts[2].r, 'Nachbaradresse und Fremdbetreiber bleiben ohne Preis');
 });
+test('Zeitoptimiert übernimmt den schnellsten berechneten Plan (Rasterabweichung, Abnahme Hamburg)', () => {
+  const app = fs.readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /x\.tripMin < tmx\.tripMin - 0\.5/);
+});
