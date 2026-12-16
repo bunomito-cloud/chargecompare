@@ -68,11 +68,26 @@ export function groupSites(list) {
 // OCM-Einträge, die eine Maschinendaten-Station doppeln: gleicher Betreiber ≤ 80 m, Betreiber unbekannt ≤ 80 m, oder ≤ 25 m in jedem Fall
 // 2.19: Roaming-/Ladekarten-Netze statt Betreiber (OCM/OSM nennen oft den Kartenanbieter): für die Dublettenprüfung wie „Betreiber unbekannt“
 export const ROAMING_NAME = /^(shell recharge( solutions)?( \([a-z]{2}\))?|(the ?)?new ?motion|charge ?it( mobility)?|charge ?& ?fuel|ladenetz(\.de)?|park ?& ?charge( \(d\))?|intercharge|hubject|nomadpower|charge ?now|plugsurfing|eliso|elvah|e-?charge ?up|ladefuchs)$/i;
+// 2.20: Roaming-Dublette nur am selben Standort: keine Autobahn (gegenüberliegende Fahrbahnen), gleiche Straße falls beide bekannt,
+// verträgliche Technik (gemeinsame Stromart, falls beide bekannt)
+const MW = /autobahn|rast(stätte|anlage|platz|hof)|autohof|tank\s?&\s?rast|(^|[\s,(\/])A ?\d{1,3}(?![\d.,])/i;
+const streetOf = a => { const m = String(a || '').split(',')[0].trim().toLowerCase().replace(/ß/g, 'ss').replace(/str\.?(?=\s|$)/g, 'strasse').match(/^([a-zäöü .\-]+?)\s*\d/); return m ? m[1].replace(/[^a-zäöü]/g, '') : null; };
+const curs = st => new Set((st.groups || []).map(g => g.cur).filter(c => c === 'ac' || c === 'dc'));
+export function roamingSameSite(o, s) {
+  const txt = x => `${x.name || ''} ${x.siteName || ''} ${x.addr || ''}`;
+  if (MW.test(txt(o)) || MW.test(txt(s))) return false;
+  const so = streetOf(o.addr), ss = streetOf(s.addr);
+  if (so && ss && so !== ss) return false;
+  const co = curs(o), cs = curs(s);
+  if (co.size && cs.size && ![...co].some(c => cs.has(c))) return false;
+  return true;
+}
 export function ocmDuplicate(o, near) {
   for (const s of near) {
     const d = haversine(o, s) * 1000;
     if (d <= 25) return true;
-    if (d <= 80 && (!o.op || !s.op || sameOperator(o.op, s.op) || o.op === o.name || ROAMING_NAME.test(o.op))) return true;
+    if (d <= 80 && (!o.op || !s.op || sameOperator(o.op, s.op) || o.op === o.name)) return true;
+    if (d <= 80 && ROAMING_NAME.test(o.op || '') && roamingSameSite(o, s)) return true;
   }
   return false;
 }

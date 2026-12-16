@@ -8,7 +8,7 @@ export function geoAvailable() { return typeof navigator !== 'undefined' && !!na
 
 export function errText(e) {
   if (!geoAvailable()) return 'Standortbestimmung wird von diesem Browser nicht unterstützt – bitte Ort manuell eingeben.';
-  if (e?.code === 1) return 'Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. in iOS-Einstellungen › Datenschutz › Ortungsdienste › Safari bzw. für die Web-App erlauben.';
+  if (e?.code === 1) return (typeof document !== 'undefined' && document.documentElement.dataset.ui === 'tesla') ? 'Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben.' : 'Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. in iOS-Einstellungen › Datenschutz › Ortungsdienste › Safari bzw. für die Web-App erlauben.';
   if (e?.code === 3) return 'Standort konnte nicht rechtzeitig bestimmt werden – bitte erneut versuchen oder Ort eingeben.';
   return 'Standort nicht verfügbar – bitte Ort eingeben.';
 }

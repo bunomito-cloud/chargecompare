@@ -29,3 +29,11 @@
 - Eigene Recherche nur bei konkreten Lücken oder begründeten Zweifeln; keine umfangreichen ergebnislosen Suchen – stattdessen Rechercheauftrag in NEXT.md.
 - Vorhandene Skripte/Messdaten nutzen, maschinenlesbare Auswertungen bevorzugen, unabhängige Prüfungen parallelisieren.
 - Regressionsprüfung Preisabdeckung: tests/coverage-europe.mjs + tests/artifacts/coverage-reference.json (siehe COVERAGE.md).
+
+## Hauptschwerpunkt (ab 2.20, dauerhaft)
+- Priorität 1: Nutzung im Tesla-Fahrzeugbrowser (Tesla-Modus `…/chargecompare/tesla/`, Referenz Model 3 SR LFP, HW3, Baujahr 2021) mit möglicher Sprachbedienung durch Grok. ChargeCompare bleibt die anbieterübergreifende Berechnungs- und Entscheidungsgrundlage; Grok ist nur Bedienoberfläche.
+- Tesla-Modus = dieselbe App (gleiche Rechenlogik), erzeugt aus app/index.html durch `pipeline/make_tesla_page.py` (CI prüft Gleichstand). Nie eine parallele, vereinfachte Preislogik bauen.
+- Entscheidungsrelevante Ergebnisse immer auch als normaler HTML-Text (app/js/summary.js, Abschnitt #summary); keine nur grafischen Aussagen; während Berechnung und nach Fehlern keine alten Ergebnisse.
+- Keine externen KI-APIs, keine Tesla-Zugangsdaten/Fahrzeugzugriffe, keine Grok-App voraussetzen; Touch-Bedienung bleibt vollständig.
+- Emulation, technische Kompatibilität und im Fahrzeug nachgewiesene Funktionen stets getrennt ausweisen (TESLA.md).
+- Geografie: Deutschland, dann Nachbarländer; Venedig bleibt Abnahmestrecke; internationale Tarifrecherche nachrangig.

@@ -8,9 +8,10 @@ import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contra
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
+import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode } from './summary.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.19.0';
+export const VERSION = '2.20.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -128,6 +129,31 @@ $('#fTarif').addEventListener('change', () => { readForm(); summarize(); if (las
 ['#current', '#minKw', '#radius', '#corridor', '#reserve', '#comfort', '#optMode'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); }));
 
 const say = (t, err = false) => { const s = $('#status'); s.textContent = t; s.classList.toggle('err', err); };
+// 2.20: Tesla-Modus (eigene Adresse /tesla/ oder ?ui=tesla): große Bedienelemente, dunkel, Querformat, Karte optional; gleiche Rechenlogik
+const QS = new URLSearchParams(location.search);
+if (QS.get('ui') === 'tesla') document.documentElement.dataset.ui = 'tesla';
+const TESLA = document.documentElement.dataset.ui === 'tesla';
+let checkCode = null, sumSel = null;
+const testMode = () => QS.get('pruef') === '1' || !!$('#tCheck')?.checked;
+// Zusammenfassung: während einer Berechnung und nach Fehlern nie alte Ergebnisse als aktuell zeigen
+function summaryState(kind, text = '') {
+  const el = $('#summary'); if (!el) return;
+  el.hidden = false; el.setAttribute('aria-busy', kind === 'busy' ? 'true' : 'false');
+  if (kind === 'busy') { el.innerHTML = `<h2 id="sumTitle">Ladeentscheidung</h2><p id="sumHead">Berechnung läuft – vorherige Ergebnisse sind nicht mehr gültig.</p>`; sumSel = null; }
+  else if (kind === 'error') { el.innerHTML = `<h2 id="sumTitle">Ladeentscheidung</h2><p id="sumHead">Keine aktuellen Ergebnisse: ${esc(text)}</p>`; checkCode = null; sumSel = null; }
+}
+function renderSummary(res) {
+  const el = $('#summary'); if (!el) return;
+  const sum = decisionSummary(res, S);
+  if (testMode()) checkCode = nextCheckCode(checkCode); else checkCode = null;
+  const sel = sumSel && (res.cands || []).find(c => c.st.id === sumSel);
+  el.innerHTML = summaryHtml(sum, { checkCode, selected: sel ? stationFacts(sel, res, S) : null });
+  el.hidden = false; el.setAttribute('aria-busy', 'false'); el.dataset.run = String(app.runs); if (checkCode) el.dataset.check = checkCode; else delete el.dataset.check;
+}
+function showFacts(id) {
+  const c = last && (last.cands || []).find(x => x.st.id === id); if (!c) return;
+  sumSel = id; const d = $('#sumDetail'); if (d) { d.innerHTML = factsHtml(stationFacts(c, last, S)); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
 
 async function place(q) {
   if (q === GPS_LABEL || q.startsWith(GPS_LABEL + ' (')) { // kein Geocoding: Position bleibt auf dem Gerät
@@ -144,7 +170,7 @@ async function place(q) {
 // ---------- Suche ----------
 $('#search').addEventListener('submit', async e => {
   e.preventDefault(); readForm();
-  const btn = $('#go'); btn.disabled = true;
+  const btn = $('#go'); btn.disabled = true; summaryState('busy');
   try {
     const when = $('#when').value ? new Date($('#when').value) : new Date();
     if (mode === 'place') {
@@ -160,7 +186,7 @@ $('#search').addEventListener('submit', async e => {
       await runRoute(pts, when);
       saveLast({ mode, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
     }
-  } catch (err) { console.error(err); say(err.message || String(err), true); }
+  } catch (err) { console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); }
   finally { btn.disabled = false; }
 });
 
@@ -463,6 +489,7 @@ function finish(res, { fromComfort = false } = {}) {
   const recKey = r => r.recs.map(x => x.c.st.id).join('|') + '#' + r.cands.length;
   const mapSame = fromComfort && res._mapKey === recKey(res);
   last = res; if (!fromComfort) app.runs++;
+  if (!fromComfort) renderSummary(res); else if (sumSel) showFacts(sumSel);
   renderVerdict(res); renderRecs(res); renderAll(res); if (!mapSame) renderMap(res, { noFit: fromComfort }); renderSources(res);
   res._mapKey = recKey(res);
   if (!res._rerun && !res.viewport) $('#status').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1209,3 +1236,23 @@ $('#sHistAdd').onclick = () => {
   (S.hist ||= []).push({ label: label.slice(0, 80), energy, match: match.slice(0, 40) }); saveSettings(S); renderHist();
   $('#sHistLabel').value = ''; $('#sHistVal').value = ''; $('#sHistOp').value = '';
 };
+
+// 2.20: Schnellwahl (Tesla-Modus) – nur sichtbare Standard-Schaltflächen, alles auch per Touch; löst dieselbe Suche aus
+function quickSubmit() { if ($('#go').disabled) return; $('#search').requestSubmit(); }
+function setPlaceMode() { const b = document.querySelector('.seg button[data-mode=place]'); if (b && !b.classList.contains('on')) b.click(); }
+function syncQuick() {
+  const cur = $('#current')?.value; $('#tDc')?.setAttribute('aria-pressed', String(cur === 'dc')); $('#tAll')?.setAttribute('aria-pressed', String(cur === 'any'));
+  $('#tMap')?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('showmap')));
+  if ($('#tMap')) $('#tMap').textContent = document.documentElement.classList.contains('showmap') ? 'Karte ausblenden' : 'Karte anzeigen';
+}
+$('#tGps')?.addEventListener('click', () => { setPlaceMode(); $('#place').value = GPS_LABEL; quickSubmit(); });
+const setCurrent = v => { $('#current').value = v; $('#current').dispatchEvent(new Event('change')); syncQuick(); if (!last) quickSubmit(); };
+$('#tDc')?.addEventListener('click', () => setCurrent('dc'));
+$('#tAll')?.addEventListener('click', () => setCurrent('any'));
+for (const n of [30, 50]) $(`#tE${n}`)?.addEventListener('click', () => { $('#energy').value = n; readForm(); quickSubmit(); });
+$('#tMap')?.addEventListener('click', () => { document.documentElement.classList.toggle('showmap'); syncQuick(); setTimeout(() => map.invalidateSize(), 50); });
+$('#tCheck')?.addEventListener('change', () => { if (last) renderSummary(last); });
+$('#summary')?.addEventListener('click', e => { const b = e.target.closest('.sumPick'); if (b) showFacts(b.dataset.id); });
+$('#current')?.addEventListener('change', syncQuick);
+if (QS.get('pruef') === '1' && $('#tCheck')) $('#tCheck').checked = true;
+if (TESLA) { document.title = 'ChargeCompare – Tesla'; syncQuick(); }

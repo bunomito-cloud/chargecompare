@@ -1,6 +1,23 @@
-# NEXT – offene Arbeiten (maschinenlesbar, Stand 2.19)
+# NEXT – offene Arbeiten (maschinenlesbar, Stand 2.20)
 
 ```yaml
+prioritaet:   # ab 2.20 dauerhaft (siehe CLAUDE.md)
+  1: "Tesla-Browsermodus (…/chargecompare/tesla/) und Grok-Kompatibilität – Fahrzeugtest durch Nutzer ausstehend (TESLA.md)"
+  2: "Datenqualität Deutschland/Franken"
+  3: "Nachbarländer; internationale Tarifrecherche nachrangig"
+
+tesla_grok_nachweise:   # nur nach echtem Fahrzeugtest auf true setzen
+  A_seite_ueber_grok_oeffnen: unbelegt
+  B_dynamische_ergebnisse_vorlesen: unbelegt
+  C_filter_suche_per_sprache: unbelegt
+  D_navigationsziel_uebernehmen: unbelegt
+  tesla_browser_darstellung: unbelegt   # nur Emulation 1600×900 / 1280×720 geprüft
+
+tesla_todo:
+  - "Ergebnis des Fahrzeugtests (Prüfzahl, Stationsname, Preisstatus, Gesamtkosten, 30 kWh, DC-Filter) in TESLA.md eintragen"
+  - "Navigationsziel: bislang nur Adresse/Koordinaten als Text; Übergabe an die Fahrzeugnavigation aus dem Browser unbelegt"
+  - "Tesla-Browser-Engine (Chromium-Version) unbekannt – Fallbacks: dunkle Farben ohne light-dark(), Standard-Bedienelemente"
+
 erledigt_2_18:
   - de-eze: "EZE-App-Profil (0,38 €/kWh + 1,20 €/h bzw. 0,60 €/h nach Ladebeginn), CI-Prüfung über gerenderte Seite"
   - de-qwello: "Direktpreise je Station aus dem Tariffeed der offiziellen Qwello-Preissuche (täglich), Zuordnung über Adresse; Prüflink an jeder Qwello-Station"
