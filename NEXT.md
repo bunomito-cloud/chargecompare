@@ -1,4 +1,4 @@
-# NEXT – offene Arbeiten (maschinenlesbar, Stand 2.20)
+# NEXT – offene Arbeiten (maschinenlesbar, Stand 2.21)
 
 ```yaml
 prioritaet:   # ab 2.20 dauerhaft (siehe CLAUDE.md)
@@ -35,6 +35,15 @@ franken_preisluecken_2_19:   # 7 Orte (Nürnberg, Fürth, Erlangen, Forchheim, B
   - {betreiber: "Stadtwerke Baiersdorf, Stadt Forchheim, Stadt Bamberg, Stadtwerke Schweinfurt, Gemeinde Schwebheim", stationen: 12, lage: "nur OSM/AFIR ohne Preis", need: "kommunale Ladepreise (Satzung/Preisblatt)"}
   - {betreiber: "ChargeIT mobility, Charge & Fuel, ChargeNow (OCM-Kartenanbieter)", stationen: 15, lage: "OCM nennt Kartenanbieter, kein Betreiber; > 80 m von Registerstationen", need: "tatsächlicher Betreiber je Standort"}
   - {hinweis: "N-ERGIE und LadeVerbundPlus: keine Preislücken in den 7 Orten"}
+
+zurueckgestellt_2_21:   # Quellen nicht zugänglich oder nicht belastbar – ohne weitere eigene Rechercheversuche
+  - {betreiber: "Stadtwerke Leipzig (L-Strom.drive)", graue_stationen: 182, grund: "Preisblatt ab 01.01.2026 (AC 0,54 / DC 0,64 €/kWh) gilt für die Ladekarte; Ad-hoc-Preis nicht belegt; PDF vom Runner nicht abrufbar, l.de/elektromobilitaet ohne Ad-hoc-Angabe", need: "offizieller Ad-hoc-Preis (QR/Karte) mit Stand"}
+  - {betreiber: "Hamburger Energiewerke Mobil", graue_stationen: 41, grund: "AFIR ohne Preis; nur Presseangaben (AC 0,59 €/kWh, Jan. 2026), keine offizielle Preisliste", need: "offizielle Ad-hoc-Preisliste"}
+  - {betreiber: "REWAG Regensburg", graue_stationen: 60, grund: "nur Kartenpreise aus Presse (0,3999/0,45 €/kWh), kein Ad-hoc-Preis", need: "offizielle Ad-hoc-Preisliste"}
+  - {betreiber: "RheinEnergie/TankE", graue_stationen: 40, grund: "Ad-hoc nur in App/QR-Seite angezeigt, keine Preisliste", need: "offizielle Ad-hoc-Preisliste"}
+  - {betreiber: "TotalEnergies DE", graue_stationen: 75, grund: "standortabhängige Preise, nur Aktions- und Einzelstandortangaben", need: "–  (stationsabhängig, zurückgestellt)"}
+  - {betreiber: "reev, ChargePoint, Shell Recharge", grund: "stationsabhängige Tarife der Standortbetreiber", need: "– (zurückgestellt)"}
+  - {betreiber: "eze.network", graue_stationen: 528, grund: "Preis nur im optionalen EZE-App-Profil (seit 2.18); Ad-hoc an der Säule unbelegt", need: "Nutzerentscheidung: EZE-Profil in die eigenen Tarife aufnehmen"}
 
 research_for_chatgpt:   # externe Recherche; Ergebnis: offizielle URL + Preis + Geltungsbereich + Stand
   - id: de-eze-agb
