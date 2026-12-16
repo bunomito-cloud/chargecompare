@@ -107,9 +107,18 @@ const FACT_ROWS = [
   ['Öffnungszeiten', f => f.openingHours || 'nicht gemeldet'],
 ];
 
+// 2.23: Zielübergabe (Web Share → z. B. Tesla-App „An Fahrzeug senden“; Fallback Kartenlinks). Koordinaten = Navigationspunkt der Station.
+export function shareData(f) {
+  const lat = (+f.lat).toFixed(6), lon = (+f.lon).toFixed(6);
+  return { title: f.name, text: [f.name, f.address, `Koordinaten: ${lat}, ${lon}`].filter(Boolean).join('\n'), url: `https://www.google.com/maps/search/?api=1&query=${lat},${lon}` };
+}
+export function mapLinks(f) {
+  const lat = (+f.lat).toFixed(6), lon = (+f.lon).toFixed(6);
+  return { google: `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`, apple: `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d` };
+}
 export function factsHtml(f) {
   if (!f) return '';
-  return `<h3 id="sumDetailTitle">${esc(f.name)}${f.tesla ? ' <span class="tt" aria-label="Tesla Supercharger">T</span>' : ''}</h3><p class="sumSentence">${esc(factsSentence(f))}</p><dl class="facts">${FACT_ROWS.map(([k, fn]) => `<dt>${k}</dt><dd>${esc(fn(f))}</dd>`).join('')}</dl>`;
+  return `<h3 id="sumDetailTitle">${esc(f.name)}${f.tesla ? ' <span class="tt" aria-label="Tesla Supercharger">T</span>' : ''}</h3><p class="sumSentence">${esc(factsSentence(f))}</p><dl class="facts">${FACT_ROWS.map(([k, fn]) => `<dt>${k}</dt><dd>${esc(fn(f))}</dd>`).join('')}</dl><p class="acts"><button type="button" class="shareDest" data-share="${esc(f.id)}">Ziel teilen (Tesla-App)</button> <a class="nav" href="${esc(mapLinks(f).google)}" target="_blank" rel="noopener">Google Maps</a> <a class="nav" href="${esc(mapLinks(f).apple)}" target="_blank" rel="noopener">Apple Karten</a></p>`;
 }
 
 export function summaryHtml(sum, { checkCode = null, selected = null } = {}) {

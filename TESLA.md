@@ -35,6 +35,12 @@ Alternativ dieselbe Ansicht: `…/chargecompare/?ui=tesla`. Die normale Smartpho
 - „Drücke auf Nur Schnellladen.“ / „Drücke auf 30 kWh.“ / „Drücke Details 1.“ (C)
 - „Navigiere zur Adresse der günstigsten Station.“ (D – Adresse und Koordinaten stehen als Text in den Details)
 
+## Ziel an das Fahrzeug übergeben (ab 2.23)
+- Schaltfläche **„Ziel teilen (Tesla-App)“** in jeder Stationskarte und in den Stationsdetails: öffnet das native Teilen-Menü (Web Share) mit Name, Adresse, Koordinaten des Navigationspunkts und Google-Maps-Link.
+- **iPhone**: im Teilen-Menü die Tesla-App wählen → „An Fahrzeug senden“ (Funktion der Tesla-App). **Nicht nachgewiesen** – nur Emulation (Daten korrekt übergeben); ob die Tesla-App Adresse/Koordinaten übernimmt, bitte mit einem Testziel prüfen.
+- **Ohne Web Share** (vermutlich Fahrzeugbrowser, ältere Browser): Adresse + Koordinaten + Kartenlink werden in die Zwischenablage kopiert; daneben „Google Maps“ und „Apple Karten“.
+- Keine Tesla-Zugangsdaten, keine Fahrzeug-API, keine Kosten.
+
 ## Bekannte Einschränkungen
 - Engine-Version des Tesla-Browsers unbekannt; Farben im Tesla-Modus ohne `light-dark()` (Rückfall), nur Standard-Bedienelemente.
 - Navigationsübergabe aus dem Browser an die Fahrzeugnavigation ist nicht belegt; die App zeigt Adresse und Koordinaten als Text.
