@@ -10,38 +10,28 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.19 a
+      - name: Quellen 2.19 b
         run: |
           set +e
-          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
           mkdir -p out && cd out
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
           CH=$(command -v google-chrome)
           txt() { python3 -c "
           import sys,re,html
           s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th|/span)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
-          dump() { timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=20000 --dump-dom "$1" 2>/dev/null; }
-          echo "##### BELIB"
-          curl -sL -m 60 -A "$UA" -D bh.txt -o belib.pdf https://belib.paris/assets/pdf/belib-charging-tariffs-fr-en.pdf; head -8 bh.txt; ls -la belib.pdf
-          pdftotext -layout belib.pdf - | grep -v "^\s*$" | head -250
-          echo "##### Qwello-Berlin"
-          curl -sL -m 60 -o qDE.json https://tariff.qwello.eu/data/DE.json
+          for u in https://qwello.de/de/charging-terms https://qwello.de/de/terms; do echo "##### $u"; timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=15000 --dump-dom $u 2>/dev/null | txt | grep -v "^\s*$" | grep -iE "infrastruktur|nutzungsgeb|minute|verbunden|angeschlossen|nacht|deckel|berlin|tarif|preis|daten|inhalt|urheber|nutzung der website|vervielf|stand|gültig" | head -45; done
+          echo "##### IRVE-Paris"
+          curl -sL -m 300 -o irve.csv https://proxy.transport.data.gouv.fr/resource/consolidation-transport-irve-statique
           python3 - <<'PY'
-          import json,collections
-          d=json.load(open('qDE.json'))
-          by=collections.defaultdict(collections.Counter)
-          for e in d:
-              c=(e.get('address') or {}).get('city'); t=e['tariff']
-              sig=(t.get('name'), any(el.get('max_cost') for el in t['elements']), len(t['elements']), t.get('grace_period_minutes'))
-              by[c][sig]+=1
-          for c in ('Berlin','Hamburg','Frankfurt am Main','Regensburg','München','Leipzig'):
-              print(c, dict(by[c]))
-          print(json.dumps([e['tariff'] for e in d if (e.get('address') or {}).get('city')=='Hamburg'][:1],ensure_ascii=False)[:900])
+          import csv,collections,math
+          csv.field_size_limit(10**9)
+          c=collections.Counter(); ex={}
+          for r in csv.DictReader(open('irve.csv',encoding='utf-8')):
+              try: la=float(r['consolidated_latitude']); lo=float(r['consolidated_longitude'])
+              except: continue
+              if math.hypot((la-48.8566)*111,(lo-2.3522)*73)>10: continue
+              k=(r.get('nom_operateur'),r.get('nom_enseigne'),r.get('nom_amenageur'))
+              c[k]+=1; ex.setdefault(k,(r.get('puissance_nominale'),r.get('tarification')[:80],r.get('id_station_itinerance')))
+          for k,n in c.most_common(25): print(n,k,ex[k])
+          print([k for k in c if any('elib' in (x or '').lower() for x in k)])
           PY
-          echo "##### Qwello-Rechtliches"
-          for u in https://qwello.de/de/impressum https://qwello.de/de/agb https://qwello.de/de/datenschutz https://qwello.de/de/nutzungsbedingungen https://qwello.de/de/e-autofahrer; do echo "== $u"; curl -sL -m 30 -A "$UA" -o p.html -w "%{http_code}\n" $u; txt < p.html | grep -iE "nutzung|daten|urheber|inhalte|vervielf|tarif|preis|infrastruktur|minute|nacht|stunde|verbunden|kWh" | head -25; done
-          curl -sL -m 30 -A "$UA" https://qwello.de/de/preise | grep -oE 'href="[^"]*(agb|AGB|terms|bedingung|pdf)[^"]*"' | sort -u | head
-          echo "##### EZE"
-          dump https://app.eze.network/ > eze.html; txt < eze.html | grep -v "^\s*$" | sed -n '/FAQ/,/Charging made EZE/p' | head -40
-          for j in $(grep -oE 'src="[^"]+\.js"' eze.html | sed 's/src="//;s/"$//'); do curl -sL -m 30 "https://app.eze.network$j" -o eze.js; done
-          grep -oE '"[^"]{0,400}(hour|Stunde|minute|Minute|billing|Abrechnung|idle|Blockier|plugged|connected|verbunden)[^"]{0,400}"' eze.js | head -30
