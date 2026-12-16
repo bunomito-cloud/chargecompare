@@ -44,6 +44,7 @@ check(len([c for c in r['p'] if c['t'] == 'kwh' and c.get('w')]) == 2, 'Zeitfens
 irve = io.StringIO(); w = csv.writer(irve)
 w.writerow(['id_station_itinerance', 'id_pdc_itinerance', 'consolidated_latitude', 'consolidated_longitude', 'nom_operateur', 'adresse_station', 'puissance_nominale', 'prise_type_combo_ccs', 'prise_type_chademo', 'prise_type_2', 'gratuit', 'tarification', 'paiement_cb', 'paiement_acte', 'date_maj', 'horaires'])
 w.writerow(['FRX1', 'FRXE1', '48.5734', '7.7521', 'Opérateur X', '1 rue Test', '150', 'true', 'false', 'false', 'false', '0,40€ / kWh', 'true', 'true', '2026-12-01', '24/7'])
+w.writerow(['FRX2', 'FRXE3', '48.8566', '2.3522', 'TotalEnergies', '1 Quai', '22', 'true', 'false', 'true', 'false', '', 'true', 'true', '2026-12-01', '24/7'])
 w.writerow(['FRX1', 'FRXE2', '48.5734', '7.7521', 'Opérateur X', '1 rue Test', '22', 'false', 'false', 'true', 'false', '0,40€ / kWh', 'true', 'true', '2026-12-01', '24/7'])
 tar = io.StringIO(); w = csv.writer(tar)
 w.writerow(['raw', 'start', 'end', 'id_pdc_itinerance'])
@@ -54,10 +55,12 @@ with tempfile.TemporaryDirectory() as d:
     p = subprocess.run([sys.executable, str(Path(__file__).parent / 'build_fr.py'), '--out', str(d / 'out'), '--src', str(d / 'irve.csv'), '--tarifs', str(d / 't.csv')], capture_output=True, text=True)
     print(p.stderr.strip())
     tiles = list((d / 'out' / 'tiles').glob('*.json'))
-    st = json.loads(tiles[0].read_text())['stations'][0]
+    st = [x for t in tiles for x in json.loads(t.read_text())['stations'] if x['id'] == 'fr:FRX1'][0]
     dc = [g for g in st['g'] if g['c'] == 'dc'][0]; ac = [g for g in st['g'] if g['c'] == 'ac'][0]
     check(st['r'][dc['r'][0]]['p'][0]['v'] == 0.49 and st['r'][dc['r'][0]].get('q') == 'qc', 'DC-Ladepunkt: Registertarif 0,49 (abgelaufener 0,99 entfällt)')
     check(st['r'][ac['r'][0]].get('ft') and st['r'][ac['r'][0]]['p'][0]['v'] == 0.40, 'AC-Ladepunkt ohne Registertarif: Freitextpreis bleibt')
+    st2 = [x for t in tiles for x in json.loads(t.read_text())['stations'] if x['id'] == 'fr:FRX2'][0]
+    check([g['c'] for g in st2['g']] == ['ac'], '22 kW mit Typ 2 und CCS-Kennung -> AC (Fahrzeug-AC-Leistung zählt)')
     meta = json.loads((d / 'out' / 'meta.json').read_text())
     check(meta['with_register_tariff'] == 1, 'Meta zählt Stationen mit Registertarif')
 sys.exit(0 if ok else 1)
