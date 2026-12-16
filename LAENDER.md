@@ -1,4 +1,4 @@
-# Länderübersicht und Preisabdeckung (Stand 2.17.0, 15.12.2026)
+# Länderübersicht und Preisabdeckung (Stand 2.17.0, 15.12.2026; Quellenstand 2.18 ergänzt – Messwerte 2.18 in ABNAHME-2.18.md)
 
 **Messung:** `tests/coverage-europe.mjs`, kombinierte Suche AC+DC, 10 km, Kernprofil.
 - Spalte „mit Zusatzverträgen“: Kernprofil plus IKB-Karte, SMATRICS Charge Simple, Salzburg AG EASY, A22 rEVcharge und GNE registriert.
@@ -53,15 +53,15 @@
 ## Bestandsaufnahme der Nachbarländer
 | Land | Stationsquellen in der App | Preise | Belegung | Hindernis / nächster Schritt |
 |---|---|---|---|---|
-| AT | OCM, OSM | Katalog: Wien Energie, Salzburg AG, SMATRICS, IKB (Verträge), ad hoc kaum | – | E-Control-Register mit Preisen braucht Ihre Registrierung; da emobil nur hinter Cookie-Einwilligung |
+| AT | OCM, OSM | Katalog: Wien Energie, Salzburg AG, SMATRICS, IKB (Verträge), ad hoc kaum | – | E-Control-Register mit Preisen braucht Ihre Registrierung; da emobil (2.18 erneut geprüft): auch im Headless-Browser nur Cookie-Information, Preisstand laut Vorrecherche 05/2025 – nicht übernommen |
 | CH | BFE ich-tanke-strom (OCPI), OCM | Register, teils mit Preisen (CHF → EUR über EZB-Kurs) | ja (BFE) | JOYA und EKZ ohne Preis im Feed (NEXT.md) |
-| CZ | OCM, OSM | nur OCM-Freitext | – | nationales Register mit Preisen unbekannt (Recherche cz-register) |
-| PL | OCM, OSM | nur OCM-Freitext | – | Register EIPA führt Preise; Zugang klären (pl-eipa) |
+| CZ | OCM, OSM | nur OCM-Freitext | – | MPO-Register (2.18 geprüft): monatliche XLSX, 3.800 Stationen/6.619 Ladepunkte mit Adresse, GPS, Betreiber, Leistung, Steckern, Öffnungszeiten – **keine Preise**; als Infrastrukturquelle einbindbar |
+| PL | OCM, OSM | nur OCM-Freitext | – | EIPA (2.18 geprüft): JSON-Dateien inkl. dynamic.json mit Preisen und Status; Zugang nur nach Registrierung, Stundenlimit – Ihre Entscheidung |
 | DK | OCM, OSM | kaum | – | dänischer NAP prüfen (dk-nap) |
 | NL | NDW (OCPI), OCM, OSM | NDW-Tarife (bestätigt oder Obergrenze) | ja (NDW) | Obergrenzen wegen gestaffelter Tarife |
-| BE | OCM, OSM | kaum | wenige | NAP transportdata.be (be-nap) |
-| LU | IRVE (FR-Register, jetzt korrekt LU), OCM | kaum | – | Chargy-Tarif (lu-chargy) |
-| FR | IRVE (national), OCM | IRVE-Freitext `tarification`, meist nicht eindeutig lesbar | – | IRVE dynamisch / strukturierte Preise prüfen |
+| BE | OCM, OSM | kaum | wenige | NAP (2.18 geprüft): DATEX II v3 statisch + dynamisch mit Ad-hoc-Preisen (nap-be.eco-movement.com), kostenlos, aber Token nötig (HTTP 401 ohne) – Registrierung = Ihre Entscheidung |
+| LU | IRVE (FR-Register, jetzt korrekt LU), OCM | 2.18: optionales Profil Enovos-App an Chargy (AC) 0,568 €/kWh, 75 € Vorautorisierung als Kartenreservierung | – | SuperChargy (DC) und Ze-Watt ohne belegten Preis |
+| FR | IRVE (national), OCM | 2.18: QualiCharge-Tarifregister (OCPI je Ladepunkt, 37.361 Ladepunkte, 6.462 Stationen) vor Freitext | – | Paris: große Netze (TotalEnergies, IZIVIA, Belib') nicht im Register; MwSt-Ausweis teils unklar → Obergrenze |
 | IT | OCM, ODH (Südtirol), OSM | Neogy, Enel X (App), A22 (App), Free To X | ODH | PUN (Plattform mit Preisen) – Zugang klären (it-pun) |
 | SI / HR | OCM, OSM | GNE (Preisliste, Zonen-Obergrenze), Petrol | – | GNE-Zonen nicht je Station zuordenbar |
 

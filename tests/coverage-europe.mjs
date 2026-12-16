@@ -23,7 +23,7 @@ for (const q of PLACES) for (const mk of modes) {
   for (let attempt = 0; attempt < 2 && !r; attempt++) {
     await page.waitForTimeout(800);
     await page.locator('details.opts').evaluate(d => d.open = true);
-    await page.selectOption('#current', m.current); await page.fill('#minKw', String(m.minKw)); await page.fill('#radius', '10'); await page.fill('#energy', '50'); await page.fill('#when', out.when);
+    await page.selectOption('#current', m.current); if (await page.isEnabled('#minKw')) await page.fill('#minKw', String(m.minKw)); // bei AC gesperrt (Mindestleistung irrelevant) await page.fill('#radius', '10'); await page.fill('#energy', '50'); await page.fill('#when', out.when);
     const r0 = await page.evaluate(() => window.CC.runs);
     await page.click('.seg button[data-mode=place]'); await page.fill('#place', q); await page.click('#go');
     await page.waitForFunction(n => (window.CC.runs > n || document.querySelector('#status').classList.contains('err')) && !document.querySelector('#go').disabled, r0, { timeout: 150000 }).catch(() => {});

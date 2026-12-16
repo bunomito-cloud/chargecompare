@@ -1,0 +1,84 @@
+{
+ "label": "2.18-ohne",
+ "base": "http://127.0.0.1:8772/",
+ "at": "2026-12-16T05:45:55.499Z",
+ "when": "2026-12-15T14:00",
+ "filter": "Ortssuche 10 km, 50 kWh, ohne Ladekarten (nur Bankkarten/Ad-hoc, kein Tesla-Konto, keine Verträge)",
+ "profile": "none",
+ "rows": [
+  {
+   "mode": "ALL",
+   "q": "Nürnberg",
+   "where": "Nürnberg · DE",
+   "cc": "DE",
+   "stations": 716,
+   "bestaetigt": 520,
+   "hinweis": 40,
+   "obergrenze": 0,
+   "veraltet": 36,
+   "unbekannt": 120,
+   "pct": 78.2,
+   "pctConfirmed": 72.6,
+   "access": {
+    "oeffentlich": 668,
+    "widerspruechlich": 5,
+    "eingeschraenkt": 11,
+    "privat": 0,
+    "unbekannt": 32
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 4,
+    "Leistung oder Stromart unbekannt": 39,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 19,
+    "Quelle veraltet": 36,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 47,
+    "Zugang eingeschränkt": 11
+   },
+   "topUnpriced": [
+    [
+     "reev GmbH|DE|afir",
+     26
+    ],
+    [
+     "N-ERGIE|DE|ocm",
+     10
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     9
+    ],
+    [
+     "ChargePoint|DE|afir",
+     8
+    ],
+    [
+     "Siemens SRE|DE|osm",
+     8
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     6
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     4
+    ],
+    [
+     "Tesla (Tesla-only charging)|DE|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  }
+ ],
+ "version": "2.18.0"
+}
