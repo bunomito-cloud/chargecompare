@@ -1971,6 +1971,298 @@
     "ok:Kilowatt Index (Tesla-Preise)",
     "ok:OpenStreetMap-Standortabgleich"
    ]
+  },
+  {
+   "mode": "ALL",
+   "q": "München",
+   "where": "München · DE",
+   "cc": "DE",
+   "stations": 1357,
+   "bestaetigt": 882,
+   "hinweis": 47,
+   "obergrenze": 0,
+   "veraltet": 42,
+   "unbekannt": 386,
+   "pct": 68.5,
+   "pctConfirmed": 65,
+   "access": {
+    "oeffentlich": 1219,
+    "widerspruechlich": 10,
+    "eingeschraenkt": 9,
+    "privat": 1,
+    "unbekannt": 118
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 8,
+    "Leistung oder Stromart unbekannt": 99,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 104,
+    "Quelle veraltet": 42,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 165,
+    "Zugang eingeschränkt": 10
+   },
+   "topUnpriced": [
+    [
+     "eze.network GmbH|DE|afir",
+     43
+    ],
+    [
+     "ladenetz.de|DE|ocm",
+     41
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     37
+    ],
+    [
+     "Stadtwerke München|DE|osm",
+     19
+    ],
+    [
+     "ChargePoint|DE|afir",
+     17
+    ],
+    [
+     "Wirelane|DE|osm",
+     15
+    ],
+    [
+     "reev GmbH|DE|afir",
+     13
+    ],
+    [
+     "E.ON Drive|DE|afir",
+     12
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "München",
+   "where": "München · DE",
+   "cc": "DE",
+   "stations": 1217,
+   "bestaetigt": 789,
+   "hinweis": 29,
+   "obergrenze": 0,
+   "veraltet": 41,
+   "unbekannt": 358,
+   "pct": 67.2,
+   "pctConfirmed": 64.8,
+   "access": {
+    "oeffentlich": 1089,
+    "widerspruechlich": 8,
+    "eingeschraenkt": 7,
+    "privat": 1,
+    "unbekannt": 112
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 90,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 101,
+    "Quelle veraltet": 41,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 159,
+    "Zugang eingeschränkt": 8
+   },
+   "topUnpriced": [
+    [
+     "eze.network GmbH|DE|afir",
+     43
+    ],
+    [
+     "ladenetz.de|DE|ocm",
+     41
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     34
+    ],
+    [
+     "ChargePoint|DE|afir",
+     17
+    ],
+    [
+     "Stadtwerke München|DE|osm",
+     16
+    ],
+    [
+     "Wirelane|DE|osm",
+     15
+    ],
+    [
+     "reev GmbH|DE|afir",
+     13
+    ],
+    [
+     "E.ON Drive|DE|afir",
+     10
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "München",
+   "where": "München · DE",
+   "cc": "DE",
+   "stations": 292,
+   "bestaetigt": 153,
+   "hinweis": 28,
+   "obergrenze": 0,
+   "veraltet": 6,
+   "unbekannt": 105,
+   "pct": 62,
+   "pctConfirmed": 52.4,
+   "access": {
+    "oeffentlich": 230,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 4,
+    "privat": 1,
+    "unbekannt": 54
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 8,
+    "Quelle veraltet": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 17,
+    "Zugang eingeschränkt": 5,
+    "Leistung oder Stromart unbekannt": 68
+   },
+   "topUnpriced": [
+    [
+     "Stadtwerke München|DE|osm",
+     16
+    ],
+    [
+     "Wirelane|DE|osm",
+     11
+    ],
+    [
+     "Gemeinde Unterhaching|DE|osm",
+     9
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     8
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     5
+    ],
+    [
+     "ChargeNow|DE|ocm",
+     4
+    ],
+    [
+     "E.ON|DE|osm",
+     3
+    ],
+    [
+     "ChargePoint|DE|afir",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Stuttgart",
+   "where": "Stuttgart · DE",
+   "cc": "DE",
+   "stations": 1382,
+   "bestaetigt": 786,
+   "hinweis": 96,
+   "obergrenze": 0,
+   "veraltet": 62,
+   "unbekannt": 438,
+   "pct": 63.8,
+   "pctConfirmed": 56.9,
+   "access": {
+    "oeffentlich": 1258,
+    "widerspruechlich": 15,
+    "eingeschraenkt": 4,
+    "privat": 0,
+    "unbekannt": 105
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 60,
+    "Quelle veraltet": 62,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 226,
+    "Zahlungsweg ungeklärt/nicht im Profil": 5,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 138,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 5,
+    "Zugang eingeschränkt": 4
+   },
+   "topUnpriced": [
+    [
+     "eze.network GmbH|DE|afir",
+     178
+    ],
+    [
+     "EnBW (D)|DE|ocm",
+     48
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     33
+    ],
+    [
+     "ladenetz.de|DE|ocm",
+     19
+    ],
+    [
+     "reev GmbH|DE|afir",
+     16
+    ],
+    [
+     "Stadtwerke Leinfelden-Echterdingen|DE|osm",
+     15
+    ],
+    [
+     "Nachhaltige Energielösungen Waiblingen G|DE|afir",
+     11
+    ],
+    [
+     "Filderstadtwerke|DE|osm",
+     10
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
   }
  ],
  "version": "2.17.0"
