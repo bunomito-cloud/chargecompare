@@ -1,4 +1,4 @@
-# NEXT – offene Arbeiten (maschinenlesbar, Stand 2.18)
+# NEXT – offene Arbeiten (maschinenlesbar, Stand 2.19)
 
 ```yaml
 erledigt_2_18:
@@ -7,13 +7,25 @@ erledigt_2_18:
   - fr-qualicharge: "OCPI-Tarife je Ladepunkt aus qualicharge-irve-ocpi-tarifs (Licence Ouverte 2.0), Vorrang vor Freitext"
   - lu-chargy: "Enovos-App an Chargy (AC) 0,568 €/kWh, Vorautorisierung 75 € als Kartenreservierung"
 
+franken_preisluecken_2_19:   # 7 Orte (Nürnberg, Fürth, Erlangen, Forchheim, Bamberg, Frensdorf, Schweinfurt), 1.139 Stationen entdoppelt, 265 ohne bestätigten Preis
+  - {betreiber: "reev GmbH", stationen: 38, lage: "AFIR-Preis seit > 2 Jahren unverändert (27 veraltet) bzw. 1–2 Jahre (10 ≈)", need: "aktuelle reev-Ad-hoc-Preise je Standortbetreiber (Preisblatt/Ladeseite) mit Stand"}
+  - {betreiber: "Shell Recharge Solutions (DE)", stationen: 20, lage: "nur OCM, kein AFIR-Gegenstück ≤ 80 m", need: "Ad-hoc-Preis Shell Recharge an Partnerstandorten (z. B. Rathaus Burgebrach, Kirchplatz Forchheim) bzw. tatsächlicher Betreiber"}
+  - {betreiber: "(Business Owner at Location)", stationen: 17, lage: "OCM ohne Betreiber (Aldi Süd, Kaufland, Denns, Hornbach u. a.)", need: "Betreiber je Standort klären (oft bereits als AFIR-Station > 80 m entfernt gemeldet)"}
+  - {betreiber: "ChargePoint", stationen: 8, lage: "AFIR-Tarif von 2018/2024 (veraltet)", need: "aktuelle ChargePoint-Ad-hoc-Preise DE"}
+  - {betreiber: "ALDI SE & Co. KG (Adelsdorf/Helmstadt)", stationen: 7, lage: "AFIR-Preis 1–2 Jahre unverändert (≈)", need: "aktuelle ALDI-SÜD-Ladepreise (Preisseite) mit Stand"}
+  - {betreiber: "Tesla (Tesla-only charging, OCM)", stationen: 7, lage: "Destination Charger an Hotels", need: "Zugang/Kosten (meist Hotelgäste, oft kostenlos) – keine Preisrecherche nötig, ggf. Zugang"}
+  - {betreiber: "Eviny / eCarUp / mblty / Q-Park / E.ON Drive", stationen: 14, lage: "AFIR ohne Preis", need: "offizielle Ad-hoc-Preise mit Stand"}
+  - {betreiber: "Stadtwerke Baiersdorf, Stadt Forchheim, Stadt Bamberg, Stadtwerke Schweinfurt, Gemeinde Schwebheim", stationen: 12, lage: "nur OSM/AFIR ohne Preis", need: "kommunale Ladepreise (Satzung/Preisblatt)"}
+  - {betreiber: "ChargeIT mobility, Charge & Fuel, ChargeNow (OCM-Kartenanbieter)", stationen: 15, lage: "OCM nennt Kartenanbieter, kein Betreiber; > 80 m von Registerstationen", need: "tatsächlicher Betreiber je Standort"}
+  - {hinweis: "N-ERGIE und LadeVerbundPlus: keine Preislücken in den 7 Orten"}
+
 research_for_chatgpt:   # externe Recherche; Ergebnis: offizielle URL + Preis + Geltungsbereich + Stand
   - id: de-eze-agb
     why: "EZE: Abrechnungstakt der Zeitgebühr und ob sie für Lade- oder Standzeit gilt, ist auf app.eze.network nicht veröffentlicht; AGB nur in der App"
     need: "AGB/Preisblatt (PDF/URL) mit Zeitgebühr-Definition, Rundung, Zahlungsmitteln, Gültigkeitsdatum; Ad-hoc-Kartenzahlung an der Säule (Preis gleich App?)"
   - id: de-qwello-nutzung
-    why: "Qwello-Tariffeed (tariff.qwello.eu/data/DE.json) ist öffentlich, aber nicht als Datenschnittstelle dokumentiert"
-    need: "Nutzungsbedingungen bzw. Bestätigung, dass Weiterverwendung der Direktpreise zulässig ist; Gültigkeit für QR-/Kartenzahlung an der Säule"
+    why: "Qwello-Tariffeed (tariff.qwello.eu/data/DE.json) ist öffentlich, aber nicht als Datenschnittstelle dokumentiert; qwello.de/de/terms und /de/charging-terms liefern ohne Cookie-Zustimmung keinen Text"
+    need: "Nutzungsbedingungen bzw. Bestätigung, dass Weiterverwendung der Direktpreise zulässig ist; Gültigkeit für QR-/Kartenzahlung an der Säule; Abrechnungstakt der Infrastrukturgebühr"
   - id: lu-superchargy
     why: "Chargy-Seite nennt Enovos-Ad-hoc-Preis für die Chargy-Infrastruktur; SuperChargy (DC) nicht ausdrücklich"
     need: "offizieller Ad-hoc-Preis SuperChargy (Enovos/andere Anbieter) mit Stand"
@@ -21,8 +33,8 @@ research_for_chatgpt:   # externe Recherche; Ergebnis: offizielle URL + Preis + 
     why: "Luxembourg Ville: 43 Ze-Watt-Stationen (IRVE-Meldung), Essent, Enovos ohne Preis"
     need: "Ze-Watt-Ad-hoc-Preise (LU), Zuordnung Enovos-OCM-Einträge zu Chargy"
   - id: fr-paris
-    why: "Paris: TotalEnergies (495), IZIVIA (290), Bouygues/Belib' (281) ohne Registertarif und ohne lesbaren Freitext"
-    need: "offizielle Ad-hoc-Preise Belib' (Paris), IZIVIA, TotalEnergies France mit Stand"
+    why: "Paris: Belib' seit 2.19 integriert; ohne Preis bleiben u. a. Indigo, Saemes, La borne bleue, Q-Park (IZIVIA), Métropolis"
+    need: "offizielle Besucher-/Ad-hoc-Preise dieser Netze mit Stand; Belib': Zahlungswege für Besucher (App/Karte/QR)"
   - id: de-weitere
     why: "preislos in DE: Innogy/RWE-Altbestand (OCM, historisch), TotalEnergies, reev, ChargePoint, Hamburger Energiewerke, E.ON Drive, enercity"
     need: "offizielle Ad-hoc-Preisblätter (PDF/HTML) mit Gültigkeitsdatum"

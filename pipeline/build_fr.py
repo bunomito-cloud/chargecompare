@@ -161,6 +161,8 @@ def main() -> int:
         if kw and kw > 1000:
             kw = round(kw / 1000, 1)  # teils in W gemeldet
         dc = truthy(row.get('prise_type_combo_ccs')) or truthy(row.get('prise_type_chademo'))
+        if dc and truthy(row.get('prise_type_2')) and kw and kw <= 24:
+            dc = False  # 2.19: Ladepunkt ≤ 24 kW mit Typ-2-Steckdose und CCS-Kennung (z. B. Belib' BOOST 22 kW) = AC-Ladung
         cur = 'dc' if dc else 'ac'
         conn = 'ccs' if truthy(row.get('prise_type_combo_ccs')) else 'chademo' if truthy(row.get('prise_type_chademo')) else 'type2'
         tix = []

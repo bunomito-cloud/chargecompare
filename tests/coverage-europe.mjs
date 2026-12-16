@@ -64,6 +64,8 @@ for (const q of PLACES) for (const mk of modes) {
         access: acc, live: c.filter(x => x.avail?.live).length, causes: why, topUnpriced: Object.entries(ops).sort((a, b) => b[1] - a[1]).slice(0, 8),
         sources: (s.sources || []).map(v => `${v.ok ? 'ok' : 'FEHLER'}:${v.name}`), ids: idc };
     }, r0);
+    // 2.19: Ergebnis muss zur gesuchten Ortschaft gehören (sonst Zustand der vorigen Suche gelesen -> wiederholen)
+    if (r && r.where && !r.where.toLowerCase().startsWith(q.split(' ')[0].toLowerCase().slice(0, 5))) { console.log(`  verworfen: ${q} lieferte ${r.where}`); r = null; }
   }
   out.rows.push(r ? { mode: mk, q, ...r } : { mode: mk, q, error: 'Suche fehlgeschlagen' });
   console.log(r ? `${mk} ${q}: ${r.stations} · best ${r.bestaetigt} · ≈${r.hinweis} · ≤${r.obergrenze} · alt ${r.veraltet} · ? ${r.unbekannt} · ${r.pct}% · live ${r.live}` : `${mk} ${q}: FEHLER`);
