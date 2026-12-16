@@ -9,9 +9,10 @@ import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEn
 import { accessClass, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode } from './summary.js';
+import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.21.0';
+export const VERSION = '2.22.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -113,6 +114,7 @@ function setMode(m) {
 function addVia(v = '') {
   const d = document.createElement('div'); d.className = 'via';
   d.innerHTML = `<label>Zwischenziel<input class="viaIn" value="${esc(v)}"></label><button type="button" aria-label="Zwischenziel entfernen">✕</button>`;
+  attachAutocomplete(d.querySelector('.viaIn'));
   d.querySelector('button').onclick = () => d.remove();
   $('#vias').append(d);
 }
@@ -160,6 +162,8 @@ async function place(q) {
     if (!gpsPos) { say('Standort wird bestimmt …'); gpsPos = await locate().catch(e => { throw new Error(errText(e)); }); showGps(gpsPos); }
     return asPlace(gpsPos);
   }
+  const ac = pickedPlace(q, [$('#place'), $('#from'), $('#to'), ...document.querySelectorAll('.viaIn')]); // 2.22: gewählter Vorschlag (GeoNames) – keine erneute Geocodierung
+  if (ac) return ac;
   const m = q.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/); // Koordinaten (z. B. Kartenmitte): kein Geocoding
   if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) return { lat: +m[1], lon: +m[2], short: `Kartenpunkt ${(+m[1]).toFixed(3)}, ${(+m[2]).toFixed(3)}`, name: 'Kartenpunkt' };
   const r = await geocode(q);
@@ -1256,3 +1260,6 @@ $('#summary')?.addEventListener('click', e => { const b = e.target.closest('.sum
 $('#current')?.addEventListener('change', syncQuick);
 if (QS.get('pruef') === '1' && $('#tCheck')) $('#tCheck').checked = true;
 if (TESLA) { document.title = 'ChargeCompare – Tesla'; syncQuick(); }
+
+// 2.22: Orts-/PLZ-Vorschläge (ab 3 Zeichen, max. 5, lokal aus GeoNames) für Ortssuche, Start, Ziel und Zwischenziele
+for (const sel of ['#place', '#from', '#to']) attachAutocomplete($(sel));

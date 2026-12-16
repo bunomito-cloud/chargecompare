@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs tests/tesla213.test.mjs tests/energy214.test.mjs tests/opt215.test.mjs tests/catalog215.test.mjs tests/catalog216.test.mjs tests/cmp216.test.mjs tests/catalog217.test.mjs tests/tesla217.test.mjs tests/access217.test.mjs tests/region217.test.mjs tests/q218.test.mjs tests/q219.test.mjs tests/q220.test.mjs tests/q221.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py && python pipeline/test_qwello.py && python pipeline/make_tesla_page.py --check
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs tests/tesla213.test.mjs tests/energy214.test.mjs tests/opt215.test.mjs tests/catalog215.test.mjs tests/catalog216.test.mjs tests/cmp216.test.mjs tests/catalog217.test.mjs tests/tesla217.test.mjs tests/access217.test.mjs tests/region217.test.mjs tests/q218.test.mjs tests/q219.test.mjs tests/q220.test.mjs tests/q221.test.mjs tests/q222.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py && python pipeline/test_qwello.py && python pipeline/make_tesla_page.py --check
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
@@ -86,6 +86,12 @@ jobs:
           else curl -sf https://bunomito-cloud.github.io/chargecompare/data/qwello/de.json -o app/data/qwello/de.json || echo "::warning::keine Qwello-Preise – Stationen bleiben ohne Preis"; fi
         env:
           QWELLO_FEED: ${{ vars.QWELLO_FEED }}
+      - name: Ortsverzeichnis für Vorschläge (GeoNames, CC BY 4.0; neu bauen, wenn älter als 30 Tage, sonst letzter Stand)
+        run: |
+          LIVE=https://bunomito-cloud.github.io/chargecompare/data/places
+          mkdir -p app/data/places
+          if curl -sf $LIVE/places.json -o app/data/places/places.json && curl -sf $LIVE/plz.json -o app/data/places/plz.json && python3 -c "import json,sys,datetime as d;g=json.load(open('app/data/places/places.json'))['generated'];sys.exit(0 if (d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(g)).days<30 else 1)"; then echo "Ortsverzeichnis aktuell"
+          else python pipeline/build_places.py --out app/data/places || echo "::warning::Ortsverzeichnis nicht gebaut – Vorschläge entfallen, Suche funktioniert wie bisher"; fi
       - name: Wechselkurse (EZB-Referenzkurse)
         run: python pipeline/build_fx.py --out app/data/fx.json || curl -sf https://bunomito-cloud.github.io/chargecompare/data/fx.json -o app/data/fx.json || echo "::warning::keine Wechselkurse – Fremdwährungspreise werden nicht umgerechnet"
       - name: Tesla-Fahrertarife übernehmen (letzter veröffentlichter Stand)
