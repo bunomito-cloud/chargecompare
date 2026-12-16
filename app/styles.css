@@ -187,3 +187,23 @@ html[data-ui=tesla] #search{display:flex;flex-direction:column;gap:8px}
 html[data-ui=tesla] #search>.seg{order:0}html[data-ui=tesla] #search>.mode-place,html[data-ui=tesla] #search>.mode-route{order:1}
 html[data-ui=tesla] #search>#tquick{order:2}html[data-ui=tesla] #search>#go{order:3}html[data-ui=tesla] #search>details{order:4}
 html[data-ui=tesla] #toMap{display:none!important}
+/* 2.20.1: nie breiter als der Bildschirm (iOS verkleinert sonst die ganze Ansicht) – Ursache: 7-spaltige Ergebnistabelle und
+   nicht schrumpfende datetime-local-Felder. Felder dürfen schrumpfen, Tabelle wird auf schmalen Bildschirmen zu Zeilenkarten. */
+input,select,textarea{min-width:0;max-width:100%;box-sizing:border-box}
+input[type=datetime-local],input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}
+input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
+.row>*,.row label{min-width:0}
+.summary{max-width:100%;min-width:0;overflow-wrap:anywhere;box-sizing:border-box}
+.summary dl.facts{grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
+.summary table{table-layout:auto;max-width:100%}
+@media (max-width:720px){
+  .summary table.sumTop,.summary table.sumTop tbody,.summary table.sumTop tr,.summary table.sumTop th,.summary table.sumTop td{display:block;width:auto}
+  .summary table.sumTop thead{display:none}
+  .summary table.sumTop tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .summary table.sumTop th,.summary table.sumTop td{border:0;padding:1px 0}
+  .summary table.sumTop td[data-l]{display:inline-block;margin-right:12px}
+  .summary table.sumTop td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}
+  .summary table.sumTop td.sumAct{display:block;margin-top:4px}
+}
+table.pm{table-layout:fixed;max-width:100%}table.pm td{overflow-wrap:anywhere}table.pm td:first-child{width:2.2em}
+main a{overflow-wrap:anywhere;word-break:break-word}
