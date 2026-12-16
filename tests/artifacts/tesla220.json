@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T18:40:26.620Z",
+ "at": "2026-12-16T19:47:09.419Z",
  "checks": [
   {
    "n": "Tesla 1600×900: Modus, dunkel trotz hellem System, Karte aus, Schaltflächen ≥ 48 px",
@@ -7,14 +7,14 @@
    "info": "{\"ui\":\"tesla\",\"bg\":\"rgb(13, 20, 22)\",\"map\":\"none\",\"minBtn\":52,\"title\":\"ChargeCompare – Tesla\"}"
   },
   {
-   "n": "Tesla 1600×900: Zusammenfassung als Text mit Prüfzahl (2.6 s)",
+   "n": "Tesla 1600×900: Zusammenfassung als Text mit Prüfzahl (2.4 s)",
    "ok": true,
-   "info": "8537 · Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
+   "info": "9122 · Ergebnis für Fürth · DE: 418 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
   },
   {
    "n": "30 kWh per Schaltfläche: neue Prüfzahl, neue Werte, URL unverändert",
    "ok": true,
-   "info": "8537→2713"
+   "info": "9122→9428"
   },
   {
    "n": "Schnellladefilter per Schaltfläche (DC)",
@@ -47,9 +47,9 @@
    "info": "{\"ui\":\"tesla\",\"bg\":\"rgb(13, 20, 22)\",\"map\":\"none\",\"minBtn\":52,\"title\":\"ChargeCompare – Tesla\"}"
   },
   {
-   "n": "Tesla 1280×720: Zusammenfassung als Text mit Prüfzahl (2.6 s)",
+   "n": "Tesla 1280×720: Zusammenfassung als Text mit Prüfzahl (2.9 s)",
    "ok": true,
-   "info": "3233 · Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
+   "info": "2771 · Ergebnis für Fürth · DE: 418 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
   },
   {
    "n": "Tesla 1280×720: keine JS-Fehler",
@@ -74,7 +74,7 @@
   {
    "n": "GPS erteilt: Ergebnis für aktuellen Standort, Startpunkt sichtbar",
    "ok": true,
-   "info": "Aktueller Standort · Ergebnis für Aktueller Standort (±0 m): 499 Stationen, 426 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
+   "info": "Aktueller Standort · Ergebnis für Aktueller Standort (±0 m): 498 Stationen, 426 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
   },
   {
    "n": "GPS verweigert: verständlicher Hinweis, keine alten Ergebnisse",
@@ -83,8 +83,8 @@
   }
  ],
  "fuerth50": {
-  "code": "8537",
-  "head": "Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis",
+  "code": "9122",
+  "head": "Ergebnis für Fürth · DE: 418 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis",
   "q": [
    "Fürth (IIS), Flugplatzstr. 75 ist 2,8 km entfernt (Straße). Für 50 kWh nutzbare Energie betragen die geschätzten Gesamtkosten einschließlich Hin- und Rückfahrt 16,46 €, das sind 0,33 € je nutzbarer kWh. Die Ersparnis gegenüber Erlangen (IIS), Am Wolfsmantel 33 (bestätigt) beträgt 1,29 €. Der Preis ist bestätigt.",
    "Tesla Supercharger Erlangen kostet 22,69 € (Preis unverbindlich), 6,22 € mehr als Fürth (IIS), Flugplatzstr. 75.",
@@ -102,8 +102,8 @@
   ]
  },
  "fuerth30": {
-  "code": "2713",
-  "head": "Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 30 kWh · AC und DC · 10 km Umkreis",
+  "code": "9428",
+  "head": "Ergebnis für Fürth · DE: 418 Stationen, 353 mit nutzbarem Preis · 30 kWh · AC und DC · 10 km Umkreis",
   "top": [
    "1. Fürth (IIS), Flugplatzstr. 75 | 10,09 €",
    "2. FIRMENLADEN, Sigmundstr. 175/177 | 10,38 €",
@@ -133,7 +133,7 @@
    "name": "ebl-Naturkost",
    "addr": "Am Grünen Weg 8, 90766 Fürth",
    "total": 23.5331264,
-   "cls": "BESTÄTIGT",
+   "cls": "HINWEIS",
    "kind": "contract",
    "label": "N-ERGIE-Stromkundentarif – Normalladen an N-ERGIE-Ladepunkten",
    "detour": 2.6758

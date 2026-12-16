@@ -1,0 +1,144 @@
+// 2.22: Orts-/PLZ-Vorschläge (Autocomplete) – lokal aus dem GeoNames-Verzeichnis (data/places, CC BY 4.0).
+// Keine Abfrage externer Dienste je Tastendruck; die bestehende Geocodierung (Nominatim/Photon beim Absenden) bleibt unverändert.
+import { dataUrl } from './config.js';
+
+export const CC_DE = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', LU: 'Luxemburg', FR: 'Frankreich', IT: 'Italien', NL: 'Niederlande', BE: 'Belgien', DK: 'Dänemark', PL: 'Polen', CZ: 'Tschechien', SI: 'Slowenien', HR: 'Kroatien' };
+const HOME = { DE: 1, AT: 0.6, CH: 0.6 }; // leichte Bevorzugung der Kernländer bei gleich guter Übereinstimmung
+
+// Normalisierung: Kleinschreibung, Akzente weg, ß→ss, ä/ae→a usw. (beide Schreibweisen finden einander)
+export function norm(s) {
+  return String(s || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Damerau-Levenshtein (optimal string alignment) mit Abbruch über max
+export function dist(a, b, max = 2) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      cur[j] = v; if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > max) return max + 1;
+    prev2 = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+
+// Index aus den Rohdaten (auch für Tests ohne Netz nutzbar)
+export function buildIndex(data) {
+  const admin = data.admin || {};
+  const items = (data.p || []).map(r => {
+    const [name, lat, lon, cc, a1, pop, orig] = r;
+    const keys = [norm(name), ...(orig ? [norm(orig)] : [])];
+    return { name, lat, lon, cc, region: admin[cc]?.[a1] || '', pop: pop || 0, keys };
+  });
+  return { items, zips: null };
+}
+export function addZips(idx, data) {
+  const pop = new Map(); for (const it of idx.items) { const k = it.cc + '|' + it.keys[0]; if (!pop.has(k) || pop.get(k) < it.pop) pop.set(k, it.pop); }
+  idx.zips = (data.z || []).map(([plz, name, lat, lon, cc, region]) => ({ plz, name, lat, lon, cc, region, pop: pop.get(cc + '|' + norm(name)) || 0 })); // Hauptort vor Ortsteilen
+  return idx;
+}
+
+export const label = x => [x.plz ? `${x.plz} ${x.name}` : x.name, x.region, CC_DE[x.cc] || x.cc].filter(Boolean).join(', ');
+
+// bis zu `limit` Vorschläge ab 3 Zeichen: Wortanfang > Teilwort > tippfehlertolerant; innerhalb nach Einwohnerzahl
+export function suggest(idx, q, limit = 5) {
+  const raw = String(q || '').trim();
+  if (raw.length < 3 || !idx) return [];
+  if (/^\d{3,5}$/.test(raw)) {
+    if (!idx.zips) return [];
+    const seen = new Set(), out = [];
+    for (const z of idx.zips) if (z.plz.startsWith(raw)) { const k = z.plz + '|' + z.name; if (!seen.has(k)) { seen.add(k); out.push(z); } }
+    out.sort((a, b) => (a.plz === raw ? 0 : 1) - (b.plz === raw ? 0 : 1) || (HOME[b.cc] || 0) - (HOME[a.cc] || 0) || a.plz.localeCompare(b.plz) || b.pop - a.pop);
+    return out.slice(0, limit).map(z => ({ ...z, label: label(z), short: `${z.plz} ${z.name}` }));
+  }
+  const qn = norm(raw); if (qn.length < 3) return [];
+  const maxD = qn.length <= 4 ? 1 : 2, scored = [];
+  for (const it of idx.items) {
+    let s = null;
+    for (const k of it.keys) {
+      let t = null;
+      if (k === qn) t = 0;
+      else if (k.startsWith(qn)) t = 1;
+      else if (k.includes(' ' + qn)) t = 2;
+      else {
+        const d = Math.min(dist(qn, k.slice(0, qn.length), maxD), dist(qn, k, maxD));
+        if (d <= maxD) t = 3 + d;
+      }
+      if (t != null && (s == null || t < s)) s = t;
+    }
+    if (s != null) scored.push({ it, s });
+  }
+  scored.sort((a, b) => a.s - b.s || (b.it.pop * (1 + (HOME[b.it.cc] || 0))) - (a.it.pop * (1 + (HOME[a.it.cc] || 0))));
+  const out = [], seen = new Set();
+  for (const { it } of scored) { const l = label(it); if (seen.has(l)) continue; seen.add(l); out.push({ ...it, label: l, short: it.name }); if (out.length >= limit) break; }
+  return out;
+}
+
+// ---------- Laden (einmal, verzögert) ----------
+let idxP = null, zipP = null;
+const fetchJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(`Ortsverzeichnis: HTTP ${r.status}`); return r.json(); });
+export function loadIndex() { idxP ??= fetchJSON(dataUrl('data/places/places.json')).then(buildIndex).catch(e => { idxP = null; throw e; }); return idxP; }
+export function loadZips(idx) { zipP ??= fetchJSON(dataUrl('data/places/plz.json')).then(d => addZips(idx, d)).catch(e => { zipP = null; throw e; }); return zipP; }
+
+// ---------- Eingabefeld (ARIA-Combobox, Touch und Tastatur) ----------
+let uid = 0;
+export function attachAutocomplete(input, { limit = 5, onPick = null } = {}) {
+  if (!input || input.dataset.acOn) return; input.dataset.acOn = '1';
+  const id = `ac${++uid}`, list = document.createElement('ul');
+  list.id = id; list.className = 'acList'; list.setAttribute('role', 'listbox'); list.hidden = true;
+  input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-controls', id);
+  input.setAttribute('autocomplete', 'off');
+  (input.closest('label') || input.parentElement).classList.add('acWrap');
+  input.insertAdjacentElement('afterend', list);
+  let items = [], active = -1, timer = 0, seq = 0;
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
+  const show = () => {
+    list.innerHTML = items.map((x, i) => `<li role="option" id="${id}o${i}" aria-selected="${i === active}">${x.label.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</li>`).join('');
+    list.hidden = !items.length; input.setAttribute('aria-expanded', String(!!items.length));
+    if (active >= 0) input.setAttribute('aria-activedescendant', `${id}o${active}`); else input.removeAttribute('aria-activedescendant');
+  };
+  const pick = i => {
+    const x = items[i]; if (!x) return;
+    input.value = x.label;
+    input.dataset.ac = JSON.stringify({ label: x.label, lat: x.lat, lon: x.lon, short: x.short, name: x.plz ? `${x.plz} ${x.name}` : x.name, cc: x.cc });
+    close(); onPick?.(x, input);
+  };
+  const run = async () => {
+    const q = input.value, my = ++seq;
+    if (q.trim().length < 3) { items = []; close(); return; }
+    try {
+      const idx = await loadIndex();
+      if (/^\s*\d{3,5}\s*$/.test(q)) await loadZips(idx);
+      if (my !== seq) return; // veraltete Antwort (schneller weitergetippt)
+      items = suggest(idx, q, limit); active = -1; show();
+    } catch { items = []; close(); } // Verzeichnis nicht verfügbar: Eingabe funktioniert wie bisher
+  };
+  input.addEventListener('input', () => { delete input.dataset.ac; clearTimeout(timer); timer = setTimeout(run, 120); });
+  input.addEventListener('focus', () => { loadIndex().catch(() => { }); });
+  input.addEventListener('keydown', e => {
+    if (list.hidden || !items.length) return;
+    if (e.key === 'ArrowDown') { active = (active + 1) % items.length; show(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { active = (active - 1 + items.length) % items.length; show(); e.preventDefault(); }
+    else if (e.key === 'Enter' && active >= 0) { pick(active); e.preventDefault(); }
+    else if (e.key === 'Escape') { close(); e.preventDefault(); }
+  });
+  // pointerdown statt click: Auswahl vor dem Fokusverlust (iPhone/Tesla-Touch)
+  list.addEventListener('pointerdown', e => { const li = e.target.closest('li[role=option]'); if (!li) return; e.preventDefault(); pick([...list.children].indexOf(li)); });
+  input.addEventListener('blur', () => setTimeout(close, 150));
+  input.form?.addEventListener('submit', () => { clearTimeout(timer); seq++; close(); }); // beim Absenden keine offene Liste
+}
+
+// gewählten Vorschlag direkt verwenden (keine erneute Geocodierung), sonst null
+export function pickedPlace(q, inputs) {
+  for (const el of inputs) {
+    if (!el?.dataset?.ac || el.value !== q) continue;
+    try { const a = JSON.parse(el.dataset.ac); if (a.label === q) return { lat: a.lat, lon: a.lon, short: a.short, name: a.name, label: a.label, cc: a.cc, src: 'geonames' }; } catch { }
+  }
+  return null;
+}
