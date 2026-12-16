@@ -1,4 +1,4 @@
-// 2.20.1 Regression: iPhone-Ansicht bleibt nach Orts-/Streckenwechseln bildschirmbreit (kein horizontaler Überlauf, keine
+// 2.20.1/2.20.2 Regression: iPhone-Ansicht bleibt nach Orts-/Streckenwechseln bildschirmbreit (kein horizontaler Überlauf, keine
 // Verkleinerung, keine überlappenden Felder) – allgemeiner Modus und Tesla-Modus. Emulation (iPhone 13). Aufruf: CC_URL=… node tests/layout2201-e2e.mjs
 import { launch } from './e2e-lib.mjs';
 const base = process.env.CC_URL || 'http://127.0.0.1:8765/';
@@ -9,9 +9,16 @@ const meas = () => page.evaluate(() => {
   // sichtbare Inhalte außerhalb des Bildschirms (Karteninhalt ist abgeschnitten und zählt nicht)
   const over = [...document.querySelectorAll('main *')].filter(e => !e.closest('#map') && e.getClientRects().length && getComputedStyle(e).position !== 'fixed').filter(e => e.getBoundingClientRect().right > vw + 1).slice(0, 3).map(e => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} r=${Math.round(e.getBoundingClientRect().right)}`);
   const a = document.querySelector('#when').getBoundingClientRect(), b = document.querySelector('#energy').getBoundingClientRect();
-  return { vw, sw, iw: innerWidth, over, gap: Math.round(b.left - a.right), whenIn: a.left >= 0 && a.right <= vw, energyIn: b.right <= vw };
+  // 2.20.2: Textbreite – Überschriften/Tabellenköpfe dürfen nicht buchstabenweise umbrechen (mehr Zeilen als Wörter oder schmaler als ein Wort)
+  const narrow = [...document.querySelectorAll('main caption, main th, main h2, main h3, main summary')].filter(e => e.getClientRects().length && !e.closest('#map') && (e.textContent || '').trim().length > 3).map(e => {
+    const cs = getComputedStyle(e), r = e.getBoundingClientRect(), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25, t = e.textContent.trim();
+    const words = t.split(/\s+/).length, lines = Math.round(r.height / lh), longest = Math.max(...t.split(/\s+/).map(w => w.length));
+    return { t: t.slice(0, 40), w: Math.round(r.width), lines, words, bad: lines > words + 1 || r.width < longest * parseFloat(cs.fontSize) * 0.45 };
+  }).filter(x => x.bad).slice(0, 3);
+  const cap = document.querySelector('#summary caption'), capW = cap ? Math.round(cap.getBoundingClientRect().width) : null, cardW = cap ? Math.round(cap.closest('#summary').getBoundingClientRect().width) : null;
+  return { vw, sw, iw: innerWidth, over, gap: Math.round(b.left - a.right), whenIn: a.left >= 0 && a.right <= vw, energyIn: b.right <= vw, narrow, capW, cardW };
 });
-const ok = m => m.sw <= m.vw && m.iw === m.vw && m.over.length === 0 && m.gap >= 0 && m.whenIn && m.energyIn;
+const ok = m => m.sw <= m.vw && m.iw === m.vw && m.over.length === 0 && m.gap >= 0 && m.whenIn && m.energyIn && m.narrow.length === 0 && (m.capW == null || m.capW >= m.cardW * 0.8); // Tabellenüberschrift über (fast) volle Kartenbreite
 const go = async () => { const r0 = await page.evaluate(() => window.CC.runs); await page.click('#go'); await page.waitForFunction(n => (window.CC.runs > n || document.querySelector('#status').classList.contains('err')) && !document.querySelector('#go').disabled, r0, { timeout: 240000 }); };
 for (const [name, url] of [['allgemein', base], ['Tesla', base + 'tesla/']]) {
   await page.goto(url); await page.waitForFunction(() => window.CC);

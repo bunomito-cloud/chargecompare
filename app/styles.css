@@ -193,12 +193,13 @@ input,select,textarea{min-width:0;max-width:100%;box-sizing:border-box}
 input[type=datetime-local],input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}
 input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
 .row>*,.row label{min-width:0}
-.summary{max-width:100%;min-width:0;overflow-wrap:anywhere;box-sizing:border-box}
+.summary{max-width:100%;min-width:0;overflow-wrap:break-word;box-sizing:border-box} /* 2.20.2: break-word statt anywhere – anywhere verkleinert die Mindestbreite (Überschrift buchstabenweise) */
 .summary dl.facts{grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
 .summary table{table-layout:auto;max-width:100%}
 @media (max-width:720px){
   .summary table.sumTop,.summary table.sumTop tbody,.summary table.sumTop tr,.summary table.sumTop th,.summary table.sumTop td{display:block;width:auto}
   .summary table.sumTop thead{display:none}
+  .summary table.sumTop caption{display:block;width:auto;overflow-wrap:normal;word-break:normal} /* 2.20.2: volle Breite statt Tabellenüberschrift im Block-Layout */
   .summary table.sumTop tr{border-bottom:1px solid var(--line);padding:6px 0}
   .summary table.sumTop th,.summary table.sumTop td{border:0;padding:1px 0}
   .summary table.sumTop td[data-l]{display:inline-block;margin-right:12px}
