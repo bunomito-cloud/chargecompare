@@ -78,6 +78,372 @@
     "ok:Kilowatt Index (Tesla-Preise)",
     "ok:OpenStreetMap-Standortabgleich"
    ]
+  },
+  {
+   "mode": "AC",
+   "q": "Nürnberg",
+   "where": "Nürnberg · DE",
+   "cc": "DE",
+   "stations": 639,
+   "bestaetigt": 470,
+   "hinweis": 25,
+   "obergrenze": 0,
+   "veraltet": 35,
+   "unbekannt": 109,
+   "pct": 77.5,
+   "pctConfirmed": 73.6,
+   "access": {
+    "oeffentlich": 596,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 11,
+    "privat": 0,
+    "unbekannt": 29
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 38,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 13,
+    "Quelle veraltet": 35,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 47,
+    "Zugang eingeschränkt": 11
+   },
+   "topUnpriced": [
+    [
+     "reev GmbH|DE|afir",
+     26
+    ],
+    [
+     "N-ERGIE|DE|ocm",
+     10
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     9
+    ],
+    [
+     "Siemens SRE|DE|osm",
+     8
+    ],
+    [
+     "ChargePoint|DE|afir",
+     7
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     6
+    ],
+    [
+     "Tesla (Tesla-only charging)|DE|ocm",
+     4
+    ],
+    [
+     "Charge & Fuel|DE|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Nürnberg",
+   "where": "Nürnberg · DE",
+   "cc": "DE",
+   "stations": 153,
+   "bestaetigt": 79,
+   "hinweis": 24,
+   "obergrenze": 0,
+   "veraltet": 2,
+   "unbekannt": 48,
+   "pct": 67.3,
+   "pctConfirmed": 51.6,
+   "access": {
+    "oeffentlich": 118,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 11,
+    "privat": 0,
+    "unbekannt": 21
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 4,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7,
+    "Quelle veraltet": 2,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 3,
+    "Leistung oder Stromart unbekannt": 23,
+    "Zugang eingeschränkt": 11
+   },
+   "topUnpriced": [
+    [
+     "Siemens SRE|DE|osm",
+     8
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     4
+    ],
+    [
+     "Eviny|DE|afir",
+     2
+    ],
+    [
+     "E.ON (DE)|DE|ocm",
+     2
+    ],
+    [
+     "bike-energy|DE|osm",
+     2
+    ],
+    [
+     "ChargePoint|DE|afir",
+     1
+    ],
+    [
+     "Spirii|DE|afir",
+     1
+    ],
+    [
+     "ChargeNow|DE|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Fürth",
+   "where": "Fürth · DE",
+   "cc": "DE",
+   "stations": 748,
+   "bestaetigt": 539,
+   "hinweis": 37,
+   "obergrenze": 0,
+   "veraltet": 43,
+   "unbekannt": 129,
+   "pct": 77,
+   "pctConfirmed": 72.1,
+   "access": {
+    "oeffentlich": 699,
+    "widerspruechlich": 6,
+    "eingeschraenkt": 12,
+    "privat": 0,
+    "unbekannt": 31
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "Leistung oder Stromart unbekannt": 39,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 21,
+    "Quelle veraltet": 43,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 54,
+    "Betreiber unbekannt": 1,
+    "Zugang eingeschränkt": 12
+   },
+   "topUnpriced": [
+    [
+     "reev GmbH|DE|afir",
+     32
+    ],
+    [
+     "N-ERGIE|DE|ocm",
+     10
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     9
+    ],
+    [
+     "ChargePoint|DE|afir",
+     8
+    ],
+    [
+     "Siemens SRE|DE|osm",
+     8
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     7
+    ],
+    [
+     "Tesla (Tesla-only charging)|DE|ocm",
+     5
+    ],
+    [
+     "bike-energy|DE|osm",
+     5
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Fürth",
+   "where": "Fürth · DE",
+   "cc": "DE",
+   "stations": 673,
+   "bestaetigt": 486,
+   "hinweis": 24,
+   "obergrenze": 0,
+   "veraltet": 42,
+   "unbekannt": 121,
+   "pct": 75.8,
+   "pctConfirmed": 72.2,
+   "access": {
+    "oeffentlich": 627,
+    "widerspruechlich": 4,
+    "eingeschraenkt": 12,
+    "privat": 0,
+    "unbekannt": 30
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 39,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 15,
+    "Quelle veraltet": 42,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 54,
+    "Betreiber unbekannt": 1,
+    "Zugang eingeschränkt": 12
+   },
+   "topUnpriced": [
+    [
+     "reev GmbH|DE|afir",
+     32
+    ],
+    [
+     "N-ERGIE|DE|ocm",
+     10
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     9
+    ],
+    [
+     "Siemens SRE|DE|osm",
+     8
+    ],
+    [
+     "ChargePoint|DE|afir",
+     7
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     7
+    ],
+    [
+     "Tesla (Tesla-only charging)|DE|ocm",
+     5
+    ],
+    [
+     "bike-energy|DE|osm",
+     5
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Fürth",
+   "where": "Fürth · DE",
+   "cc": "DE",
+   "stations": 153,
+   "bestaetigt": 80,
+   "hinweis": 21,
+   "obergrenze": 0,
+   "veraltet": 3,
+   "unbekannt": 49,
+   "pct": 66,
+   "pctConfirmed": 52.3,
+   "access": {
+    "oeffentlich": 118,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 12,
+    "privat": 0,
+    "unbekannt": 20
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 6,
+    "Quelle veraltet": 3,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 2,
+    "Betreiber unbekannt": 1,
+    "Leistung oder Stromart unbekannt": 26,
+    "Zugang eingeschränkt": 12
+   },
+   "topUnpriced": [
+    [
+     "Siemens SRE|DE|osm",
+     8
+    ],
+    [
+     "bike-energy|DE|osm",
+     4
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     2
+    ],
+    [
+     "Eviny|DE|afir",
+     2
+    ],
+    [
+     "mblty charging|DE|afir",
+     2
+    ],
+    [
+     "Siemens|DE|osm",
+     2
+    ],
+    [
+     "ChargePoint|DE|afir",
+     1
+    ],
+    [
+     "reev GmbH|DE|afir",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
   }
  ],
  "version": "2.18.0"
