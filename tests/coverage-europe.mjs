@@ -23,13 +23,13 @@ for (const q of PLACES) for (const mk of modes) {
   for (let attempt = 0; attempt < 2 && !r; attempt++) {
     await page.waitForTimeout(800);
     await page.locator('details.opts').evaluate(d => d.open = true);
-    await page.selectOption('#current', m.current); if (await page.isEnabled('#minKw')) await page.fill('#minKw', String(m.minKw)); // bei AC gesperrt (Mindestleistung irrelevant) await page.fill('#radius', '10'); await page.fill('#energy', '50'); await page.fill('#when', out.when);
+    await page.selectOption('#current', m.current); if (await page.isEnabled('#minKw')) await page.fill('#minKw', String(m.minKw)); /* bei AC gesperrt */ await page.fill('#radius', '10'); await page.fill('#energy', '50'); await page.fill('#when', out.when);
     const r0 = await page.evaluate(() => window.CC.runs);
     await page.click('.seg button[data-mode=place]'); await page.fill('#place', q); await page.click('#go');
     await page.waitForFunction(n => (window.CC.runs > n || document.querySelector('#status').classList.contains('err')) && !document.querySelector('#go').disabled, r0, { timeout: 150000 }).catch(() => {});
     r = await page.evaluate(n => {
       if (window.CC.runs <= n) return null;
-      const s = window.CC.state(), c = s.base || s.cands, cnt = { bestaetigt: 0, hinweis: 0, obergrenze: 0, veraltet: 0, unbekannt: 0 }, why = {}, ops = {}, acc = { oeffentlich: 0, widerspruechlich: 0, eingeschraenkt: 0, privat: 0, unbekannt: 0 };
+      const s = window.CC.state(), c = s.base || s.cands, cnt = { bestaetigt: 0, eigene: 0, hinweis: 0, obergrenze: 0, veraltet: 0, unbekannt: 0 }, why = {}, ops = {}, idc = {}, acc = { oeffentlich: 0, widerspruechlich: 0, eingeschraenkt: 0, privat: 0, unbekannt: 0 };
       const tariffOps = new Set(window.CC.tariffOps('adhoc')), contractOps = new Set(window.CC.tariffOps('contract')), mine = new Set(Object.keys(window.CC.settings().contracts || {}));
       const generic = op => !op || /^(\(|unknown|unbekannt|business owner|\?)/i.test(op);
       // Zugang wie in der App (2.17: c.access.cls); ältere Versionen: gleiche Regeln über Text (Mitgliedschaft = Zahlungsfrage, kein Zugang)
@@ -41,9 +41,9 @@ for (const q of PLACES) for (const mk of modes) {
       const HIST = /^(innogy|rwe|newmotion|the new motion|allego bv \(nl\))/i;
       for (const x of c) {
         const o = x.offer; let k;
-        if (o) k = (o.upTo || o.energyHi != null) ? 'obergrenze' : (o.status === 'BESTÄTIGT' && o.payOk === true) ? 'bestaetigt' : 'hinweis';
+        if (o) k = (o.upTo || o.energyHi != null) ? 'obergrenze' : o.userEntry ? 'eigene' : (o.status === 'BESTÄTIGT' && o.payOk === true) ? 'bestaetigt' : 'hinweis';
         else k = x.offers.some(v => v.energy != null && v.status === 'VERALTET') ? 'veraltet' : 'unbekannt';
-        cnt[k]++; acc[accessOf(x)]++;
+        cnt[k]++; acc[accessOf(x)]++; idc[x.st.id] = k[0] + (x.st.cc || ''); // 2.19: je Station Klasse+Land für entdoppelte Summen
         if (!o) {
           const priced = x.offers.filter(v => v.energy != null && v.kind !== 'info'), g = x.st.groups || [], ids = window.CC.opIds(x.st);
           const reason = priced.some(v => v.status === 'VERALTET') ? 'Quelle veraltet'
@@ -62,7 +62,7 @@ for (const q of PLACES) for (const mk of modes) {
       return { where: s.where?.short, cc: (c.map(x => x.st.cc).filter(Boolean).sort((a, b) => c.filter(y => y.st.cc === b).length - c.filter(y => y.st.cc === a).length)[0]) || null, stations: c.length, ...cnt,
         pct: c.length ? Math.round((c.length - cnt.unbekannt - cnt.veraltet) / c.length * 1000) / 10 : 0, pctConfirmed: c.length ? Math.round(cnt.bestaetigt / c.length * 1000) / 10 : 0,
         access: acc, live: c.filter(x => x.avail?.live).length, causes: why, topUnpriced: Object.entries(ops).sort((a, b) => b[1] - a[1]).slice(0, 8),
-        sources: (s.sources || []).map(v => `${v.ok ? 'ok' : 'FEHLER'}:${v.name}`) };
+        sources: (s.sources || []).map(v => `${v.ok ? 'ok' : 'FEHLER'}:${v.name}`), ids: idc };
     }, r0);
   }
   out.rows.push(r ? { mode: mk, q, ...r } : { mode: mk, q, error: 'Suche fehlgeschlagen' });

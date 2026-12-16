@@ -10,7 +10,7 @@ import { accessClass, kindLabel, windowInfo, changeDuring, payMatrix, requiremen
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.18.0';
+export const VERSION = '2.19.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -21,7 +21,7 @@ const badge = s => `<span class="badge ${BADGE[s] || 'b-unk'}">${esc(s)}</span>`
 // 2.12: genau EINE Aussage zur Preisqualität je Preis (Tarifbestätigung + Aktualität + Zahlungsnachweis zusammengefasst);
 // Zahlungsweg/Nutzbarkeit wird getrennt davon ausgewiesen (useBadge), nie „BESTÄTIGT“ neben „unverbindlich“.
 const QB = { ok: ['BESTÄTIGT', STATUS.OK], hint: ['UNVERBINDLICH', STATUS.HINT], cap: ['OBERGRENZE', STATUS.HINT], old: ['VERALTET', STATUS.OLD], unk: ['UNBEKANNT', STATUS.UNK] };
-const qBadge = o => { const k = o ? priceClass(o) : 'unk'; if (o?.own && k !== 'old' && k !== 'unk') return `<span class="badge b-own" title="Eigene Ablesung – nicht offiziell bestätigt">eigene Ablesung</span>`; return `<span class="badge ${BADGE[QB[k][1]] || 'b-unk'}" title="${esc(PCLASS[k])}">${QB[k][0]}</span>`; };
+const qBadge = o => { const k = o ? priceClass(o) : 'unk'; if (o?.userEntry && k !== 'old' && k !== 'unk') return `<span class="badge b-own" title="Eigene Ablesung – nicht offiziell bestätigt">eigene Ablesung</span>`; return `<span class="badge ${BADGE[QB[k][1]] || 'b-unk'}" title="${esc(PCLASS[k])}">${QB[k][0]}</span>`; };
 const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATUS.UNK]: 'unk' };
 
 let S = loadSettings();
@@ -555,10 +555,10 @@ function coverageSummary(res) {
   if (uns) parts.push(`${uns} mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt`);
   if (res.xHidden) parts.push(`${res.xHidden} durch Schnellfilter ${[S.filt.sc && '„nur Tesla Supercharger“', S.filt.term && '„nur bestätigtes Kartenterminal“', S.filt.grey && '„Stationen ohne Preis ausblenden“ (in der Abdeckung weiter gezählt)', S.tariffMode === 'mine' && '„nur Stationen mit meinen Ladekarten“'].filter(Boolean).join(' und ')} ausgeblendet${S.filt.term ? ' (unbekannte Zahlungsform zählt nicht als „kein Terminal“, wird aber nicht als bestätigt gezeigt)' : ''}`);
   // 2.14: kompakte prozentuale Preisabdeckung über ALLE gefundenen Stationen (auch ausgeblendete graue)
-  const k = { ok: 0, hint: 0, cap: 0, old: 0, unk: 0 };
+  const k = { ok: 0, own: 0, hint: 0, cap: 0, old: 0, unk: 0 };
   for (const c of b) { if (c.offer) k[priceClass(c.offer)] = (k[priceClass(c.offer)] || 0) + 1; else if (c.offers.some(o => o.status === STATUS.OLD && o.energy != null)) k.old++; else k.unk++; }
   const pc = x => Math.round(x / Math.max(1, b.length) * 100);
-  const cov = b.length ? ` <br><span class="small"><b>Preisabdeckung ${b.length} Stationen:</b> ${pc(k.ok)} % bestätigt · ${pc(k.hint)} % unverbindlich · ${pc(k.cap)} % Obergrenze · ${pc(k.old)} % veraltet · ${pc(k.unk)} % ohne Preis</span>` : '';
+  const cov = b.length ? ` <br><span class="small"><b>Preisabdeckung ${b.length} Stationen:</b> ${pc(k.ok)} % bestätigt${k.own ? ` · ${pc(k.own)} % eigene Ablesung` : ''} · ${pc(k.hint)} % unverbindlich · ${pc(k.cap)} % Obergrenze · ${pc(k.old)} % veraltet · ${pc(k.unk)} % ohne Preis</span>` : '';
   return cov + (parts.length ? ` <br><span class="small">Abdeckung: ${parts.join(' · ')}.</span>` : '');
 }
 function gapText(st) {
@@ -818,9 +818,9 @@ function renderRecs(res) {
 }
 // 2.10: Preisstatistik – jede Station genau einmal nach ihrer Preisqualität
 function priceStats(cands) {
-  const n = { ok: 0, hint: 0, cap: 0, old: 0, unk: 0 };
+  const n = { ok: 0, own: 0, hint: 0, cap: 0, old: 0, unk: 0 };
   for (const c of cands) n[stationClass(c)]++;
-  return `${n.ok} bestätigte Preise${n.hint ? ` · ${n.hint} unverbindlich (≈)` : ''}${n.cap ? ` · ${n.cap} Obergrenze (≤)` : ''}${n.old ? ` · ${n.old} veraltet` : ''} · ${n.unk} ohne Preis`;
+  return `${n.ok} bestätigte Preise${n.own ? ` · ${n.own} eigene Ablesung (✎, nicht offiziell)` : ''}${n.hint ? ` · ${n.hint} unverbindlich (≈)` : ''}${n.cap ? ` · ${n.cap} Obergrenze (≤)` : ''}${n.old ? ` · ${n.old} veraltet` : ''} · ${n.unk} ohne Preis`;
 }
 // Fehlende Preisquellen verständlich benennen (Land der Stationen ohne Preis)
 const GAP_CC = { AT: 'Österreich: amtliche Preisdatenbank (E-Control) nur nach Registrierung; Preise nur aus Betreiberpreislisten', IT: 'Italien: keine offene nationale Preisschnittstelle; Preise nur aus Betreiberpreislisten', HR: 'Kroatien: keine offene nationale Preisschnittstelle; Preise nur aus Betreiberpreislisten', SI: 'Slowenien: keine offene nationale Preisschnittstelle', BE: 'Belgien: nationaler Datensatz zugriffsgeschützt', CZ: 'Tschechien: Register nicht offen abrufbar' };
@@ -881,18 +881,21 @@ function renderMap(res, { noFit = false } = {}) {
     const ak = avKind(c);
     if (ak === 'down' && !showDown) continue; // gestörte nur auf Wunsch
     const o = c.offer; const n = recIds.get(c.st.id);
-    const price = o ? (o.energyHi ?? o.energy) : null;
+    // 2.19: bei Zeit-/Startgebühren effektiver Preis je bezahlter kWh (Ladedauer nach Fahrzeug- und Stationsleistung), sonst Energiepreis
+    const eff = o && (o.minute || o.session) && c.cost?.bought > 0 ? (c.cost.energyCost + (c.cost.session || 0) + (c.cost.timeFee || 0)) / c.cost.bought : null;
+    const price = o ? (eff ?? o.energyHi ?? o.energy) : null;
     // veralteter Preis (nur Anzeige, nie im Ranking)
     const old = !o && showOld ? c.offers.filter(x => x.status === STATUS.OLD && x.energy != null).sort((a, b) => a.energy - b.energy)[0] : null;
     const pk = o ? priceClass(o) : null; // 2.10: ok | hint | cap
-    const cls = (n ? 'pmrec' : o ? tierOf(price) : old ? 'old' : 'unk') + (pk === 'hint' ? ' hint' : pk === 'cap' ? ' cap' : '');
-    const txt = n ? `${n} · ${o ? priceMark(o) : '?'}` : o ? priceMark(o) : old ? 'alt ' + eur(old.energy) : '';
+    const cls = (n ? 'pmrec' : o ? tierOf(price) : old ? 'old' : 'unk') + (pk === 'hint' ? ' hint' : pk === 'cap' ? ' cap' : pk === 'own' ? ' own' : '');
+    const pmk = o ? (eff != null ? priceMark({ ...o, energy: eff, energyHi: o.energyHi != null ? eff : null }) + '*' : priceMark(o)) : null; // * = inkl. Zeit-/Startgebühr je kWh
+    const txt = n ? `${n} · ${pmk ?? '?'}` : o ? pmk : old ? 'alt ' + eur(old.energy) : '';
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
     const tt = isSC(c.st) ? '<i class="tt" title="Tesla Supercharger" aria-label="Tesla Supercharger">T</i>' : '';
     // 2.7.3: einheitlicher Marker für alle Stationen; Preis unbekannt = graues Ladesymbol ⚡ (antippbar), Betriebsstatus bleibt eigenes Zeichen
     const body = txt ? esc(txt) : '<span class="bolt" aria-label="Preis unbekannt">⚡</span>';
     const icon = L.divIcon({ className: '', html: `<div class="pm ${txt ? cls : 'unk nop'}${!txt && c.st.supplement ? ' sup' : ''}${ak === 'down' ? ' isdown' : ''}" title="${txt ? '' : 'Preis unbekannt – antippen für Details'}">${body}${tt}${sb}</div>`, iconSize: null });
-    const m = L.marker([c.st.lat, c.st.lon], { icon, sc: !!tt, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, pmark: o ? priceMark(o) : null, avail: ak });
+    const m = L.marker([c.st.lat, c.st.lon], { icon, sc: !!tt, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, pmark: pmk, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxWidth: Math.max(200, Math.min(300, $('#map').clientWidth - 110)), minWidth: Math.min(200, $('#map').clientWidth - 110), maxHeight: Math.max(200, Math.min(360, $('#map').clientHeight - 90)), autoPanPaddingTopLeft: L.point(56, 14), autoPanPaddingBottomRight: L.point(14, 14) });
     m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
     m.on('click', () => select(c.st.id, false));
@@ -1129,7 +1132,7 @@ function renderJournal() {
     if (e.type === 'note') return `<li><b>Beobachtung</b> ${esc(when)} · ${esc(e.station.name || '')}: ${esc(e.note)} <button type="button" data-jdel="${esc(e.id)}">Löschen</button></li>`;
     const f = e.forecast, v = evaluate(e);
     return `<li><b>${esc(e.station.name)}</b>${e.station.op && e.station.op !== e.station.name ? ' · ' + esc(e.station.op) : ''} · ${esc(when)}<br>
-      <span class="small">Prognose: ${esc(f.kindLabel || f.kind)} · ${esc((f.payText || "").slice(0, 80))} · ${f.upTo ? '≤ ' : f.pclass === 'hint' ? '≈ ' : ''}${eur(f.energy)} €/kWh (${esc(f.status)}${f.pclass && f.pclass !== 'ok' ? ' · ' + PCLASS[f.pclass] : ''}, Quelle ${esc(f.source)}${f.priceDate ? ', Stand ' + new Date(f.priceDate).toLocaleDateString('de-DE') : ''}) · ${eur(f.kWh, 1)} kWh · ≈ ${f.minutes} min · ${f.session ? 'Start ' + eur(f.session) + ' € · ' : ''}${f.timeFee ? 'Zeit ' + eur(f.timeFee) + ' € · ' : ''}<b>≈ ${eur(f.total)} €</b>${f.feesKnown ? '' : ' · Nebenkosten nicht gemeldet'}</span>
+      <span class="small">Prognose: ${esc(f.kindLabel || f.kind)} · ${esc((f.payText || "").slice(0, 80))} · ${f.upTo ? '≤ ' : f.pclass === 'hint' ? '≈ ' : f.pclass === 'own' ? '✎ ' : ''}${eur(f.energy)} €/kWh (${esc(f.status)}${f.pclass && f.pclass !== 'ok' ? ' · ' + PCLASS[f.pclass] : ''}, Quelle ${esc(f.source)}${f.priceDate ? ', Stand ' + new Date(f.priceDate).toLocaleDateString('de-DE') : ''}) · ${eur(f.kWh, 1)} kWh · ≈ ${f.minutes} min · ${f.session ? 'Start ' + eur(f.session) + ' € · ' : ''}${f.timeFee ? 'Zeit ' + eur(f.timeFee) + ' € · ' : ''}<b>≈ ${eur(f.total)} €</b>${f.feesKnown ? '' : ' · Nebenkosten nicht gemeldet'}</span>
       ${v ? `<br><span class="small">Ist: ${eur(e.actual.kWh, 2)} kWh · <b>${eur(e.actual.amount)} €</b>${e.actual.minutes ? ' · ' + e.actual.minutes + ' min' : ''}${e.actual.socStart != null ? ` · SoC ${e.actual.socStart}→${e.actual.socEnd ?? '?'} %` : ''}${e.actual.note ? ' · „' + esc(e.actual.note) + '“' : ''}<br>
         Prognose ursprünglich ${eur(v.original)} € · normalisiert auf ${eur(e.actual.kWh, 2)} kWh: ${eur(v.normalized)} € · Abweichung ${eurSg(v.diff)} (${pctS(v.pct)}) · effektiv ${eur(v.effective, 3)} €/kWh statt ${eur(v.forecastPerKWh, 3)} €/kWh${v.limited ? ' · <b>eingeschränkt vergleichbar</b>: ' + esc(v.why.join('; ')) : ''}</span>`
       : `<form class="jact row" data-jact="${esc(e.id)}"><input name="kWh" inputmode="decimal" placeholder="abgerechnet kWh" required><input name="amount" inputmode="decimal" placeholder="Betrag €" required><input name="minutes" inputmode="numeric" placeholder="Dauer min (opt.)"><input name="socStart" inputmode="numeric" placeholder="SoC Start % (opt.)"><input name="socEnd" inputmode="numeric" placeholder="SoC Ende % (opt.)"><input name="note" placeholder="Bemerkung (opt.)" maxlength="300"><button type="submit">Ist-Werte speichern</button></form>`}

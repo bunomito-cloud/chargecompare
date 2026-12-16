@@ -41,7 +41,7 @@ const rx = s => { if (!reCache.has(s)) { try { reCache.set(s, new RegExp(s, 'i')
 let REG = null;
 export function operatorIds(st, reg = REG) {
   if (!reg) return [];
-  const key = `${st.op}|${st.cc}|${st.ocmOp ?? ''}`;
+  const key = `${st.op}|${st.cc}|${st.ocmOp ?? ''}|${st.brand || ''}`;
   if (st._opKey === key) return st._opIds;
   const out = [];
   for (const [id, o] of Object.entries(reg)) {
@@ -51,7 +51,9 @@ export function operatorIds(st, reg = REG) {
     if ((o.not || []).some(n => new RegExp(n, 'i').test(`${name} ${st.name || ''}`))) continue;
     const byId = st.ocmOp != null && (o.ocm || []).includes(st.ocmOp);
     const byName = (o.match || []).some(m => { try { return new RegExp(m, o.case ? '' : 'i').test(name); } catch { return false; } });
-    if (byId || byName) out.push(id);
+    // 2.19: Marke/Netz (z. B. IRVE nom_enseigne „Belib'“ bei Betreiber TotalEnergies) – nur wenn der Eintrag eine Markenregel hat
+    const byBrand = !!st.brand && (o.brand || []).some(m => new RegExp(m, 'i').test(st.brand));
+    if (byId || byName || byBrand) out.push(id);
   }
   st._opKey = key; st._opIds = out;
   return out;
@@ -128,7 +130,9 @@ const mwFits = (r, st, provider) => r.motorway == null ? true : r.motorway === '
 function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = [], date = now, st = null) {
   const cur = r.currency || plan.currency || 'EUR', tz = stationTz(st), e = fxConv(ruleEnergyAt(r, date, tz), cur, rates);
   if (e == null) return null;
-  const q = planStatus(provider, plan, catalog, now, (plan.rules || []).indexOf(r));
+  let q = planStatus(provider, plan, catalog, now, (plan.rules || []).indexOf(r));
+  // 2.19: Abrechnungsbedingungen ungeklärt (z. B. Zeitgebühr: Takt, Lade- oder Standzeit) -> keine bestätigten Gesamtkosten
+  if (r.feeBasisUnclear) q = { status: q.status === STATUS.OK ? STATUS.HINT : q.status, why: `${q.why} · ${r.feeBasisUnclear}` };
   const fxNote = cur !== 'EUR' ? ` · Originalpreis ${String(ruleEnergyAt(r, date, tz)).replace('.', ',')} ${cur}/kWh, umgerechnet mit ${rates?._src || 'EZB-Referenzkurs'}${rates?._date ? ' vom ' + new Date(rates._date).toLocaleDateString('de-DE') : ''} (Kartenabrechnung kann abweichen)` : '';
   const adhocPay = !mine && plan.methods;
   return {

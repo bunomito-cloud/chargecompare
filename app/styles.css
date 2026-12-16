@@ -141,9 +141,9 @@ form.jact input{max-width:9em}
 .contracts select{width:100%;max-width:100%;font-size:15px;white-space:normal}
 .contracts .seltxt{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:2px}
 .contracts .seltxt.hint{color:var(--muted,#57606a)}.contracts p.warn{background:light-dark(#fff1d6,#3d2e0a);color:light-dark(#6b4a00,#f3d28a);border-radius:6px;padding:6px 8px;margin:.4em 0}
-.pm.cap{border-style:dotted;border-width:2px}
+.pm.cap{border-style:dotted;border-width:2px}.pm.own{border-style:double;border-width:3px}
 .pc{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
-.pc.ok{background:light-dark(#e3f4e6,#16351d);color:light-dark(#1d6b2c,#9be0a8)}.pc.hint{background:light-dark(#fff1d6,#3d2e0a);color:light-dark(#6b4a00,#f3d28a)}.pc.cap{background:light-dark(#e8eefc,#1b2540);color:light-dark(#1f3c88,#a9bdf5)}.pc.old,.pc.unk{background:light-dark(#eceef0,#2a2e33);color:light-dark(#57606a,#b1b8c0)}
+.pc.ok{background:light-dark(#e3f4e6,#16351d);color:light-dark(#1d6b2c,#9be0a8)}.pc.hint{background:light-dark(#fff1d6,#3d2e0a);color:light-dark(#6b4a00,#f3d28a)}.pc.own{background:light-dark(#f1e8fb,#2d2140);color:light-dark(#5b2d8c,#d2b6f5)}.pc.cap{background:light-dark(#e8eefc,#1b2540);color:light-dark(#1f3c88,#a9bdf5)}.pc.old,.pc.unk{background:light-dark(#eceef0,#2a2e33);color:light-dark(#57606a,#b1b8c0)}
 
 /* 2.13.1: Stationsfenster nicht von Zoom/GPS überdecken; Fenster folgt Hell/Dunkel (Kontrast der grauen Texte) */
 #map.popopen .leaflet-top.leaflet-left{visibility:hidden}

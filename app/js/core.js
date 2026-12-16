@@ -161,9 +161,11 @@ export function machineStatus({ generated, updated, now, vq }) {
   const feedAge = generated ? (now - new Date(generated)) / DAY : Infinity;
   if (feedAge > 7) return { status: STATUS.OLD, why: `Datenfeed ${Math.round(feedAge)} Tage alt` };
   const age = updated ? (now - new Date(updated)) / DAY : null;
-  if (age !== null && age > 365) return { status: STATUS.OLD, why: `Tarifmeldung ${Math.round(age)} Tage alt` };
+  // 2.19: OCPI last_updated = letzte Änderung des Tarifs, nicht seine Gültigkeit. Im aktuellen Feed weiter gemeldet = aktueller Ad-hoc-Preis.
+  // Gestuft: ≤ 365 Tage bestätigt, 1–2 Jahre unverbindlich, > 2 Jahre (vor AFIR-Preistransparenz) veraltet.
+  if (age !== null && age > 730) return { status: STATUS.OLD, why: `Tarifmeldung seit ${Math.round(age)} Tagen unverändert (vor 2 Jahren zuletzt geändert)` };
   if (vq === 'unklar') return { status: STATUS.HINT, why: 'MwSt-Angabe der Quelle uneindeutig – gerechnet mit Obergrenze' };
-  if (age !== null && age > 90) return { status: STATUS.HINT, why: `Tarif seit ${Math.round(age)} Tagen unverändert gemeldet` };
+  if (age !== null && age > 365) return { status: STATUS.HINT, why: `Tarif seit ${Math.round(age)} Tagen unverändert gemeldet – vor Ort prüfen` };
   if (feedAge > 2) return { status: STATUS.HINT, why: `Datenfeed ${Math.round(feedAge)} Tage alt` };
   return { status: STATUS.OK, why: 'Offizielle AFIR-/OCPI-Meldung des Betreibers' };
 }
@@ -184,12 +186,14 @@ export const RANKABLE = s => s === STATUS.OK || s === STATUS.HINT;
 // 2.10: Preisqualität – eine Einstufung je Angebot bzw. Station, durchgängig für Karte, Liste, Empfehlung, Kosten, Protokoll und Statistik.
 // ok = aktuell bestätigt und mit deinem Profil nutzbar · hint = unverbindlicher Preishinweis (HINWEIS oder Zahlungsweg unklar)
 // cap = Preisobergrenze („bis zu“) · old = veraltet · unk = unbekannt
-export const PCLASS = { ok: 'bestätigt', hint: 'unverbindlich', cap: 'Obergrenze', old: 'veraltet', unk: 'unbekannt' };
+// 2.19: own = eigene Ablesung (persönlich erfasst) – nie „bestätigt“, eigene Klasse in Statistik, Anzeige und Planung
+export const PCLASS = { ok: 'bestätigt', own: 'eigene Ablesung', hint: 'unverbindlich', cap: 'Obergrenze', old: 'veraltet', unk: 'unbekannt' };
 export function priceClass(o) {
   if (!o || (o.energy == null && o.energyHi == null)) return 'unk';
   if (o.status === STATUS.OLD) return 'old';
   if (o.status === STATUS.UNK) return 'unk';
   if (o.upTo || o.energyHi != null) return 'cap';
+  if (o.userEntry) return 'own';
   return o.status === STATUS.OK && o.payOk === true ? 'ok' : 'hint';
 }
 export const stationClass = c => c.offer ? priceClass(c.offer) : (c.offers || []).some(o => o.energy != null && o.status === STATUS.OLD) ? 'old' : 'unk';
@@ -198,7 +202,7 @@ export function priceMark(o, digits = 2) {
   const k = priceClass(o), v = o?.energyHi ?? o?.energy;
   if (v == null) return '–';
   const n = v.toFixed(digits).replace('.', ',');
-  return k === 'cap' ? `≤ ${n}` : k === 'hint' ? `≈ ${n}` : n;
+  return k === 'cap' ? `≤ ${n}` : k === 'hint' ? `≈ ${n}` : k === 'own' ? `✎ ${n}` : n;
 }
 
 // ---------- Preis aus Freitext (OCM UsageCost) ----------
@@ -406,6 +410,7 @@ export function annotateRecs(recs) {
   for (const r of recs) {
     if (r.pclass) continue;
     const k = priceClass(r.c.offer); r.pclass = k;
+    if (k === 'own') { r.label += ' – eigene Ablesung'; r.why = `Preis aus deiner eigenen Ablesung – nicht offiziell bestätigt. ${r.why || ''}`.trim(); }
     if (k === 'hint') { r.label += ' – Preis unverbindlich'; r.why = `Preis nur als unverbindlicher Hinweis belegt (${r.c.offer.status === STATUS.HINT ? r.c.offer.why || 'Status HINWEIS' : 'Zahlungsweg nicht gesichert'}) – Orientierung, vor dem Laden in App/Terminal prüfen. ` + (r.why || ''); }
     if (k === 'cap') { r.label += ' – Preisobergrenze'; r.why = 'Nur eine Preisobergrenze ist belegt („bis zu“); gerechnet wird mit der Obergrenze, der tatsächliche Preis kann niedriger sein. ' + (r.why || ''); }
   }
@@ -436,7 +441,7 @@ export function planStops(cands, car, routeKm, opts = {}) {
 }
 export const STOP_OVERHEAD_MIN = 10, TIME_EUR_PER_MIN = 0.25, MAX_DETOUR_KM = 20;
 // Auswahlbewertung (nicht in ausgewiesenen Kosten): jeder Stopp = STOP_PENALTY_EUR Aufwand; unverbindliche Preise + RISK_EUR_KWH
-export const STOP_PENALTY_EUR = 15, RISK_EUR_KWH = { hint: 0.20, cap: 0.10, old: 0.30 };
+export const STOP_PENALTY_EUR = 15, RISK_EUR_KWH = { own: 0.05, hint: 0.20, cap: 0.10, old: 0.30 };
 // 2.15: Optimierungsziele. Gewichte wirken nur auf die Auswahl, ausgewiesen werden immer die echten Kosten.
 // price: Kostenminimum (zusätzliche nutzbare Angebote können das Optimum nie verschlechtern), time: Ladezeit/Stopps,
 // balanced: Standard (bestätigte Preise bevorzugt), confirmed: ausschließlich bestätigte Preise.
