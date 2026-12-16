@@ -425,7 +425,14 @@ export function planStops(cands, car, routeKm, opts = {}) {
   const b = planOnce(cands, car, routeKm, { ...opts, maxPct: 100 });
   const score = p => p.infeasible ? Infinity : p.total + (p.minutes + p.stops.length * STOP_OVERHEAD_MIN) * W.time + p.stops.length * W.stop;
   const best = score(b) + 0.5 < score(a) ? b : a; // 2.14: höher laden (LFP bis 100 %), wenn insgesamt günstiger oder ein Stopp entfällt
-  return { ...best, mode: W.label, alt: best === b && b.stops.some(x => x.departPct > max0 + 0.5) ? (b.stops.length < a.stops.length ? 'teils bis 100 % geladen – spart einen Ladestopp' : 'teils bis 100 % geladen – günstiger als zusätzlicher teurer Ladestopp') : null };
+  // 2.18: Station mit widersprüchlichem Zugang darf kein unverzichtbarer Stopp sein – Gegenprobe ohne solche Stationen
+  let accessGap = null;
+  const conf = (best.stops || []).filter(s => s.c.access?.cls === 'conflict');
+  if (conf.length && !opts.noConflictCheck) {
+    const alt = planStops(cands.filter(c => c.access?.cls !== 'conflict'), car, routeKm, { ...opts, noConflictCheck: true });
+    if (alt.infeasible) accessGap = conf.map(s => s.c.st?.name || s.c.st?.op || 'Station');
+  }
+  return { ...best, accessGap, mode: W.label, alt: best === b && b.stops.some(x => x.departPct > max0 + 0.5) ? (b.stops.length < a.stops.length ? 'teils bis 100 % geladen – spart einen Ladestopp' : 'teils bis 100 % geladen – günstiger als zusätzlicher teurer Ladestopp') : null };
 }
 export const STOP_OVERHEAD_MIN = 10, TIME_EUR_PER_MIN = 0.25, MAX_DETOUR_KM = 20;
 // Auswahlbewertung (nicht in ausgewiesenen Kosten): jeder Stopp = STOP_PENALTY_EUR Aufwand; unverbindliche Preise + RISK_EUR_KWH
@@ -442,6 +449,8 @@ export const OPT_MODES = {
 const GRID = 2.5; // SoC-Raster in %
 // 2.15: Unsicherheitsaufschläge (nur Auswahl): Zahlungsweg nicht belegt; Umweg nicht in Fahrtrichtung geprüft
 export const UNSURE_PAY_EUR_KWH = 0.15, UNSURE_DETOUR_EUR = 1.5;
+// 2.18: Zugang widersprüchlich (Register/OCM „öffentlich“ vs. OSM-Einschränkung) – Aufschlag je Stopp, nur im Modus mit Risikobewertung
+export const ACCESS_CONFLICT_EUR = 3;
 // 2.14: Ladeplanung als Optimierung über die gesamte Strecke (dynamische Programmierung über Stationen × Akkustand):
 // minimiert Ladekosten + Zeitwert (Ladekurve, Umweg) + Stoppaufwand + Risikoaufschlag; Mindest-Akku an jedem Stopp, Ziel-SoC am Ende.
 // Zeitabhängige Tarife: zweiter Durchlauf mit Preisen zur verzögerten Ankunftszeit (reprice).
@@ -485,7 +494,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
   const charge = (j, a, d) => { const k = j * 10000 + a * 100 + d; let v = costTab.get(k); if (v) return v; const c = st[j], E = (d - a) * GRID / 100 * cap;
     const precond = c.cur === 'dc' && car.tempC != null && car.tempC < 10;
     const cost = costOf(c.offer, { energyKWh: E, detourKm: 0, kw: c.st.maxKw, current: c.cur, car, precond, fromPct: a * GRID });
-    v = { cost, score: cost.total + E / (1 - lossFor(car, c.cur) / 100) * (risk(c) + (c.useOk === true || c.useOk === undefined ? 0 : UNSURE_PAY_EUR_KWH)) + (c.detourDir || c.detourKm == null || !c.offRoute ? 0 : UNSURE_DETOUR_EUR) + (cost.minutes + STOP_OVERHEAD_MIN + (c.detourKm || 0) / 1.2) * W.time + W.stop + (c.detourKm || 0) * cons * (c.offer.energyHi ?? c.offer.energy) };
+    v = { cost, score: cost.total + E / (1 - lossFor(car, c.cur) / 100) * (risk(c) + (c.useOk === true || c.useOk === undefined ? 0 : UNSURE_PAY_EUR_KWH)) + (c.detourDir || c.detourKm == null || !c.offRoute ? 0 : UNSURE_DETOUR_EUR) + (W.risk && c.access?.cls === 'conflict' ? ACCESS_CONFLICT_EUR : 0) + (cost.minutes + STOP_OVERHEAD_MIN + (c.detourKm || 0) / 1.2) * W.time + W.stop + (c.detourKm || 0) * cons * (c.offer.energyHi ?? c.offer.energy) };
     costTab.set(k, v); return v; };
   let fin = null;
   for (let j = 0; j < n; j++) for (let a = loLv; a <= L; a++) {
@@ -534,7 +543,8 @@ export function planMetrics(plans, driveMin) {
   const tripMin = driveMin + detourKm / 1.2 + chargeMin + stops.length * STOP_OVERHEAD_MIN;
   return { feasible: ps.length > 0 && ps.every(p => !p.infeasible), cost: ps.reduce((a, p) => a + (p.total || 0), 0), stops: stops.length, detourKm, chargeMin,
     driveMin: driveMin + detourKm / 1.2, tripMin, paidKWh: paid, confirmedShare: paid ? okKWh / paid : 0,
-    unchecked: stops.filter(s => !s.c.detourDir && (s.c.detourKm || 0) > 0).length, wrongSide: stops.filter(s => s.c.wrongSide).length };
+    unchecked: stops.filter(s => !s.c.detourDir && (s.c.detourKm || 0) > 0).length, wrongSide: stops.filter(s => s.c.wrongSide).length,
+    conflict: stops.filter(s => s.c.access?.cls === 'conflict').length, accessGap: ps.flatMap(p => p.accessGap || []) };
 }
 // Ersparnis je zusätzlicher Stunde gegenüber dem schnellsten Plan (null, wenn nicht langsamer)
 export function savingPerHour(m, fastest) { const dh = (m.tripMin - fastest.tripMin) / 60; return dh > 0.05 ? (fastest.cost - m.cost) / dh : null; } // < 0: langsamer UND teurer

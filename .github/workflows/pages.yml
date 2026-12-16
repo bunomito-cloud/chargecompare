@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs tests/tesla213.test.mjs tests/energy214.test.mjs tests/opt215.test.mjs tests/catalog215.test.mjs tests/catalog216.test.mjs tests/cmp216.test.mjs tests/catalog217.test.mjs tests/tesla217.test.mjs tests/access217.test.mjs tests/region217.test.mjs && python pipeline/test_mobilithek.py
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs tests/tesla213.test.mjs tests/energy214.test.mjs tests/opt215.test.mjs tests/catalog215.test.mjs tests/catalog216.test.mjs tests/cmp216.test.mjs tests/catalog217.test.mjs tests/tesla217.test.mjs tests/access217.test.mjs tests/region217.test.mjs tests/q218.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
@@ -79,6 +79,13 @@ jobs:
         with:
           path: app/data/fr
           key: fr-v1-${{ github.run_id }}
+      - name: Qwello-Direktpreise (offizielle Preissuche; täglich, sonst letzter Stand; abschaltbar über QWELLO_FEED=paused)
+        run: |
+          mkdir -p app/data/qwello
+          if [ "${QWELLO_FEED:-on}" = "on" ] && [ "${{ github.event.schedule }}" != "47 * * * *" ] && python pipeline/build_qwello.py --out app/data/qwello/de.json; then echo ok
+          else curl -sf https://bunomito-cloud.github.io/chargecompare/data/qwello/de.json -o app/data/qwello/de.json || echo "::warning::keine Qwello-Preise – Stationen bleiben ohne Preis"; fi
+        env:
+          QWELLO_FEED: ${{ vars.QWELLO_FEED }}
       - name: Wechselkurse (EZB-Referenzkurse)
         run: python pipeline/build_fx.py --out app/data/fx.json || curl -sf https://bunomito-cloud.github.io/chargecompare/data/fx.json -o app/data/fx.json || echo "::warning::keine Wechselkurse – Fremdwährungspreise werden nicht umgerechnet"
       - name: Tesla-Fahrertarife übernehmen (letzter veröffentlichter Stand)
