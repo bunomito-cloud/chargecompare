@@ -10,28 +10,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.19 b
+      - name: Quellen 2.19 c
         run: |
           set +e
-          mkdir -p out && cd out
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          CH=$(command -v google-chrome)
-          txt() { python3 -c "
-          import sys,re,html
-          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th|/span)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
-          for u in https://qwello.de/de/charging-terms https://qwello.de/de/terms; do echo "##### $u"; timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=15000 --dump-dom $u 2>/dev/null | txt | grep -v "^\s*$" | grep -iE "infrastruktur|nutzungsgeb|minute|verbunden|angeschlossen|nacht|deckel|berlin|tarif|preis|daten|inhalt|urheber|nutzung der website|vervielf|stand|gültig" | head -45; done
-          echo "##### IRVE-Paris"
-          curl -sL -m 300 -o irve.csv https://proxy.transport.data.gouv.fr/resource/consolidation-transport-irve-statique
-          python3 - <<'PY'
-          import csv,collections,math
-          csv.field_size_limit(10**9)
-          c=collections.Counter(); ex={}
-          for r in csv.DictReader(open('irve.csv',encoding='utf-8')):
-              try: la=float(r['consolidated_latitude']); lo=float(r['consolidated_longitude'])
-              except: continue
-              if math.hypot((la-48.8566)*111,(lo-2.3522)*73)>10: continue
-              k=(r.get('nom_operateur'),r.get('nom_enseigne'),r.get('nom_amenageur'))
-              c[k]+=1; ex.setdefault(k,(r.get('puissance_nominale'),r.get('tarification')[:80],r.get('id_station_itinerance')))
-          for k,n in c.most_common(25): print(n,k,ex[k])
-          print([k for k in c if any('elib' in (x or '').lower() for x in k)])
+          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
+          python3 pl/build_fr.py --out /tmp/fr && rm -rf fr219 && mkdir -p fr219 && python3 - <<'PY'
+          import json,shutil,os,glob
+          m=json.load(open('/tmp/fr/meta.json'))
+          keep=[t for t in m['tiles'] if 188<=int(t.split('_')[0])<=202 and 4<=int(t.split('_')[1])<=34]
+          for d in ('tiles','dc'):
+              os.makedirs('fr219/'+d,exist_ok=True)
+              for t in keep: shutil.copy(f'/tmp/fr/{d}/{t}.json',f'fr219/{d}/{t}.json')
+          m['tiles']=keep; json.dump(m,open('fr219/meta.json','w'),ensure_ascii=False)
+          b=[s for t in keep for s in json.load(open(f'fr219/tiles/{t}.json'))['stations'] if 'elib' in s.get('b','')]
+          print('belib stations',len(b), json.dumps(b[:2],ensure_ascii=False)[:600])
           PY
+          mkdir -p q219 && python3 pl/check_tariffs.py --catalog pl/cat/catalog.json --out q219/status.json 2>&1 | grep -E "belib|eze|enovos|FEHL|nicht" | head
+          git config user.name "probe-bot"; git config user.email "probe@users.noreply.github.com"
+          git add fr219 q219 && git commit -qm "FR/Status 2.19 (Abnahme)" && git push -q origin HEAD:eu-probe && echo pushed
