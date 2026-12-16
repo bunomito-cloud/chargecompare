@@ -3193,6 +3193,729 @@
     "ok:Kilowatt Index (Tesla-Preise)",
     "ok:OpenStreetMap-Standortabgleich"
    ]
+  },
+  {
+   "mode": "DC",
+   "q": "Berlin",
+   "where": "Berlin · DE",
+   "cc": "DE",
+   "stations": 468,
+   "bestaetigt": 316,
+   "hinweis": 15,
+   "obergrenze": 0,
+   "veraltet": 14,
+   "unbekannt": 123,
+   "pct": 70.7,
+   "pctConfirmed": 67.5,
+   "access": {
+    "oeffentlich": 376,
+    "widerspruechlich": 16,
+    "eingeschraenkt": 2,
+    "privat": 0,
+    "unbekannt": 74
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 14,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 12,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 24,
+    "Leistung oder Stromart unbekannt": 84,
+    "Zugang eingeschränkt": 2,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1
+   },
+   "topUnpriced": [
+    [
+     "(Business Owner at Location)|DE|ocm",
+     16
+    ],
+    [
+     "E.ON|DE|osm",
+     16
+    ],
+    [
+     "Berliner Stadtwerke|DE|osm",
+     15
+    ],
+    [
+     "Spirii|DE|afir",
+     7
+    ],
+    [
+     "Innogy|DE|osm",
+     4
+    ],
+    [
+     "Allego|DE|osm",
+     4
+    ],
+    [
+     "Vattenfall InCharge|DE|afir",
+     3
+    ],
+    [
+     "CutPower|DE|afir",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Hamburg",
+   "where": "Hamburg · DE",
+   "cc": "DE",
+   "stations": 2180,
+   "bestaetigt": 1431,
+   "hinweis": 27,
+   "obergrenze": 0,
+   "veraltet": 89,
+   "unbekannt": 633,
+   "pct": 66.9,
+   "pctConfirmed": 65.6,
+   "access": {
+    "oeffentlich": 2066,
+    "widerspruechlich": 5,
+    "eingeschraenkt": 10,
+    "privat": 0,
+    "unbekannt": 99
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 89,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 437,
+    "Leistung oder Stromart unbekannt": 58,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 127,
+    "Zugang eingeschränkt": 10,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1
+   },
+   "topUnpriced": [
+    [
+     "eze.network GmbH|DE|afir",
+     204
+    ],
+    [
+     "Qwello Germany|DE|afir",
+     124
+    ],
+    [
+     "Stromnetz Hamburg|DE|ocm",
+     82
+    ],
+    [
+     "Hamburger Energiewerke Mobil GmbH|DE|afir",
+     52
+    ],
+    [
+     "Vattenfall InCharge|DE|ocm",
+     17
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     16
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     15
+    ],
+    [
+     "reev GmbH|DE|afir",
+     13
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Hamburg",
+   "where": "Hamburg · DE",
+   "cc": "DE",
+   "stations": 1926,
+   "bestaetigt": 1228,
+   "hinweis": 18,
+   "obergrenze": 0,
+   "veraltet": 83,
+   "unbekannt": 597,
+   "pct": 64.7,
+   "pctConfirmed": 63.8,
+   "access": {
+    "oeffentlich": 1827,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 10,
+    "privat": 0,
+    "unbekannt": 86
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 83,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 414,
+    "Leistung oder Stromart unbekannt": 51,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 122,
+    "Zugang eingeschränkt": 10
+   },
+   "topUnpriced": [
+    [
+     "eze.network GmbH|DE|afir",
+     204
+    ],
+    [
+     "Qwello Germany|DE|afir",
+     124
+    ],
+    [
+     "Stromnetz Hamburg|DE|ocm",
+     82
+    ],
+    [
+     "Hamburger Energiewerke Mobil GmbH|DE|afir",
+     50
+    ],
+    [
+     "Vattenfall InCharge|DE|ocm",
+     17
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     16
+    ],
+    [
+     "reev GmbH|DE|afir",
+     13
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     12
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Hamburg",
+   "where": "Hamburg · DE",
+   "cc": "DE",
+   "stations": 371,
+   "bestaetigt": 243,
+   "hinweis": 11,
+   "obergrenze": 0,
+   "veraltet": 16,
+   "unbekannt": 101,
+   "pct": 68.5,
+   "pctConfirmed": 65.5,
+   "access": {
+    "oeffentlich": 310,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 6,
+    "privat": 0,
+    "unbekannt": 52
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 16,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 23,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 31,
+    "Leistung oder Stromart unbekannt": 40,
+    "Zugang eingeschränkt": 6,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1
+   },
+   "topUnpriced": [
+    [
+     "Stromnetz Hamburg|DE|ocm",
+     14
+    ],
+    [
+     "ChargeNow|DE|ocm",
+     7
+    ],
+    [
+     "HEnW Mobil|DE|osm",
+     7
+    ],
+    [
+     "enercity AG|DE|afir",
+     5
+    ],
+    [
+     "Vattenfall InCharge|DE|afir",
+     5
+    ],
+    [
+     "Allego BV|DE|ocm",
+     5
+    ],
+    [
+     "Aldi|DE|osm",
+     5
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Hannover",
+   "where": "Hannover · DE",
+   "cc": "DE",
+   "stations": 1206,
+   "bestaetigt": 242,
+   "hinweis": 581,
+   "obergrenze": 0,
+   "veraltet": 23,
+   "unbekannt": 360,
+   "pct": 68.2,
+   "pctConfirmed": 20.1,
+   "access": {
+    "oeffentlich": 1173,
+    "widerspruechlich": 7,
+    "eingeschraenkt": 3,
+    "privat": 0,
+    "unbekannt": 23
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 245,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 54,
+    "Quelle veraltet": 23,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 58,
+    "Zugang eingeschränkt": 3
+   },
+   "topUnpriced": [
+    [
+     "enercity-Ladestation|DE|afir",
+     35
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     25
+    ],
+    [
+     "PlugSurfing|DE|ocm",
+     8
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     6
+    ],
+    [
+     "ChargePoint|DE|ocm",
+     6
+    ],
+    [
+     "EnerCity|DE|ocm",
+     5
+    ],
+    [
+     "E.ON Drive|DE|afir",
+     4
+    ],
+    [
+     "Spirii|DE|afir",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Hannover",
+   "where": "Hannover · DE",
+   "cc": "DE",
+   "stations": 1075,
+   "bestaetigt": 163,
+   "hinweis": 541,
+   "obergrenze": 0,
+   "veraltet": 23,
+   "unbekannt": 348,
+   "pct": 65.5,
+   "pctConfirmed": 15.2,
+   "access": {
+    "oeffentlich": 1048,
+    "widerspruechlich": 2,
+    "eingeschraenkt": 3,
+    "privat": 0,
+    "unbekannt": 22
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 242,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 46,
+    "Quelle veraltet": 23,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 57,
+    "Zugang eingeschränkt": 3
+   },
+   "topUnpriced": [
+    [
+     "enercity-Ladestation|DE|afir",
+     31
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     25
+    ],
+    [
+     "PlugSurfing|DE|ocm",
+     8
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     6
+    ],
+    [
+     "ChargePoint|DE|ocm",
+     6
+    ],
+    [
+     "EnerCity|DE|ocm",
+     5
+    ],
+    [
+     "Spirii|DE|afir",
+     4
+    ],
+    [
+     "Comfortcharge|DE|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Hannover",
+   "where": "Hannover · DE",
+   "cc": "DE",
+   "stations": 227,
+   "bestaetigt": 117,
+   "hinweis": 67,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 42,
+   "pct": 81.1,
+   "pctConfirmed": 51.5,
+   "access": {
+    "oeffentlich": 199,
+    "widerspruechlich": 5,
+    "eingeschraenkt": 3,
+    "privat": 0,
+    "unbekannt": 20
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 13,
+    "Quelle veraltet": 1,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 7,
+    "Leistung oder Stromart unbekannt": 19,
+    "Zugang eingeschränkt": 3
+   },
+   "topUnpriced": [
+    [
+     "enercity-Ladestation|DE|afir",
+     4
+    ],
+    [
+     "Comfortcharge|DE|ocm",
+     3
+    ],
+    [
+     "enercity|DE|osm",
+     3
+    ],
+    [
+     "E.ON Drive|DE|afir",
+     2
+    ],
+    [
+     "ChargeNow|DE|ocm",
+     2
+    ],
+    [
+     "Tank & Rast|DE|ocm",
+     2
+    ],
+    [
+     "Stadtwerke Garbsen|DE|osm",
+     2
+    ],
+    [
+     "Stadtmobil Hannover GmbH|DE|osm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Leipzig",
+   "where": "Leipzig · DE",
+   "cc": "DE",
+   "stations": 486,
+   "bestaetigt": 134,
+   "hinweis": 13,
+   "obergrenze": 0,
+   "veraltet": 18,
+   "unbekannt": 321,
+   "pct": 30.2,
+   "pctConfirmed": 27.6,
+   "access": {
+    "oeffentlich": 360,
+    "widerspruechlich": 5,
+    "eingeschraenkt": 16,
+    "privat": 0,
+    "unbekannt": 105
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 150,
+    "Quelle veraltet": 18,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 50,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 105,
+    "Zugang eingeschränkt": 16
+   },
+   "topUnpriced": [
+    [
+     "Stadtwerke Leipzig|DE|osm",
+     106
+    ],
+    [
+     "Stadtwerke Leipzig SWL|DE|ocm",
+     79
+    ],
+    [
+     "Qwello Germany|DE|afir",
+     14
+    ],
+    [
+     "teilAuto eG|DE|osm",
+     14
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     8
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     7
+    ],
+    [
+     "enviaM|DE|osm",
+     5
+    ],
+    [
+     "Envia  GmbH|DE|afir",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Leipzig",
+   "where": "Leipzig · DE",
+   "cc": "DE",
+   "stations": 422,
+   "bestaetigt": 82,
+   "hinweis": 8,
+   "obergrenze": 0,
+   "veraltet": 17,
+   "unbekannt": 315,
+   "pct": 21.3,
+   "pctConfirmed": 19.4,
+   "access": {
+    "oeffentlich": 299,
+    "widerspruechlich": 2,
+    "eingeschraenkt": 16,
+    "privat": 0,
+    "unbekannt": 105
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 145,
+    "Quelle veraltet": 17,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 50,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 104,
+    "Zugang eingeschränkt": 16
+   },
+   "topUnpriced": [
+    [
+     "Stadtwerke Leipzig|DE|osm",
+     104
+    ],
+    [
+     "Stadtwerke Leipzig SWL|DE|ocm",
+     79
+    ],
+    [
+     "Qwello Germany|DE|afir",
+     14
+    ],
+    [
+     "teilAuto eG|DE|osm",
+     14
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     8
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     7
+    ],
+    [
+     "enviaM|DE|osm",
+     5
+    ],
+    [
+     "Envia  GmbH|DE|afir",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Leipzig",
+   "where": "Leipzig · DE",
+   "cc": "DE",
+   "stations": 226,
+   "bestaetigt": 79,
+   "hinweis": 7,
+   "obergrenze": 0,
+   "veraltet": 3,
+   "unbekannt": 137,
+   "pct": 38.1,
+   "pctConfirmed": 35,
+   "access": {
+    "oeffentlich": 145,
+    "widerspruechlich": 4,
+    "eingeschraenkt": 8,
+    "privat": 0,
+    "unbekannt": 69
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 3,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 5,
+    "Leistung oder Stromart unbekannt": 118,
+    "Zugang eingeschränkt": 8
+   },
+   "topUnpriced": [
+    [
+     "Stadtwerke Leipzig|DE|osm",
+     82
+    ],
+    [
+     "teilAuto eG|DE|osm",
+     8
+    ],
+    [
+     "Comfortcharge|DE|ocm",
+     4
+    ],
+    [
+     "Leipziger|DE|osm",
+     4
+    ],
+    [
+     "FW|DE|osm",
+     4
+    ],
+    [
+     "ChargeNow|DE|ocm",
+     2
+    ],
+    [
+     "Allego BV|DE|ocm",
+     2
+    ],
+    [
+     "BMW Group|DE|osm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
   }
  ],
  "version": "2.17.0"
