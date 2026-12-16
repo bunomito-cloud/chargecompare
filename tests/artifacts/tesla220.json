@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T18:06:22.026Z",
+ "at": "2026-12-16T18:09:35.475Z",
  "checks": [
   {
    "n": "Tesla 1600×900: Modus, dunkel trotz hellem System, Karte aus, Schaltflächen ≥ 48 px",
@@ -7,14 +7,14 @@
    "info": "{\"ui\":\"tesla\",\"bg\":\"rgb(13, 20, 22)\",\"map\":\"none\",\"minBtn\":52,\"title\":\"ChargeCompare – Tesla\"}"
   },
   {
-   "n": "Tesla 1600×900: Zusammenfassung als Text mit Prüfzahl (4.2 s)",
+   "n": "Tesla 1600×900: Zusammenfassung als Text mit Prüfzahl (16.5 s)",
    "ok": true,
-   "info": "6575 · Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
+   "info": "1551 · Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
   },
   {
    "n": "30 kWh per Schaltfläche: neue Prüfzahl, neue Werte, URL unverändert",
    "ok": true,
-   "info": "6575→1957"
+   "info": "1551→9417"
   },
   {
    "n": "Schnellladefilter per Schaltfläche (DC)",
@@ -24,7 +24,7 @@
   {
    "n": "Stationsdetails ohne Karte (Entfernung, Mehrweg, Zeiten, Energie, Kosten, Ersparnis, Tarif, Zahlung, Zugang, Qualität, Datenstand, Öffnungszeiten)",
    "ok": true,
-   "info": "Tesla Supercharger Erlangen Supercharger T · 16 Felder · Tesla Supercharger Erlangen Supercharger ist 15 km entfernt (Straße). Für 30 kWh nutzbare Energie betragen die geschätzten Gesamtkosten einschließlich Hin- und Rückfahrt 14,39 €, das sind 0,48 € je nutzbarer kWh. Die Ersparnis gegenüber ALDI SE & Co. KG Adelsdorf (bestätigt) beträgt 0,99 €. Der Preis ist unverbindlich."
+   "info": "Tesla Supercharger Erlangen T · 16 Felder · Tesla Supercharger Erlangen ist 15 km entfernt (Straße). Für 30 kWh nutzbare Energie betragen die geschätzten Gesamtkosten einschließlich Hin- und Rückfahrt 14,39 €, das sind 0,48 € je nutzbarer kWh. Die Ersparnis gegenüber ALDI SE & Co. KG Adelsdorf, Kurt-Schumacher-Straße 2 (bestätigt) beträgt 0,99 €. Der Preis ist unverbindlich."
   },
   {
    "n": "Karte optional zuschaltbar",
@@ -47,9 +47,9 @@
    "info": "{\"ui\":\"tesla\",\"bg\":\"rgb(13, 20, 22)\",\"map\":\"none\",\"minBtn\":52,\"title\":\"ChargeCompare – Tesla\"}"
   },
   {
-   "n": "Tesla 1280×720: Zusammenfassung als Text mit Prüfzahl (3.2 s)",
+   "n": "Tesla 1280×720: Zusammenfassung als Text mit Prüfzahl (2.7 s)",
    "ok": true,
-   "info": "3426 · Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
+   "info": "2226 · Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis"
   },
   {
    "n": "Tesla 1280×720: keine JS-Fehler",
@@ -59,7 +59,7 @@
   {
    "n": "Hauptansicht = Tesla-Ansicht (gleiche Eingaben, gleiche fünf Stationen und Kosten)",
    "ok": true,
-   "info": "1. Fürth (IIS) | 16,46 € / 2. FIRMENLADEN | 16,73 €"
+   "info": "1. Fürth (IIS), Flugplatzstr. 75 | 16,46 € / 2. FIRMENLADEN, Sigmundstr. 175/177 | 16,73 €"
   },
   {
    "n": "Fürth-Ronhof Supercharger gegen N-ERGIE/LadeVerbundPlus vergleichbar",
@@ -69,7 +69,7 @@
   {
    "n": "Persönlicher Tesla-Preis: als eigene Ablesung gekennzeichnet, nicht „bestätigt“",
    "ok": true,
-   "info": "Tesla Supercharger Fürth-Ronhof Supercharger TTesla Supercharger Fürth-Ronhof Supercharger ist 5,6 km entfernt (Straße). Für 50 kWh nutzbare Energie betragen di"
+   "info": "Tesla Supercharger Fürth-Ronhof TTesla Supercharger Fürth-Ronhof ist 5,6 km entfernt (Straße). Für 50 kWh nutzbare Energie betragen die geschätzten Gesamtkosten"
   },
   {
    "n": "GPS erteilt: Ergebnis für aktuellen Standort, Startpunkt sichtbar",
@@ -79,45 +79,45 @@
   {
    "n": "GPS verweigert: verständlicher Hinweis, keine alten Ergebnisse",
    "ok": true,
-   "info": "Aktueller Standort · Keine aktuellen Ergebnisse: Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. in iOS-Einstellungen › Datenschutz › Ortungsdienste › Safari bzw. für die Web-App erlauben."
+   "info": "Aktueller Standort · Keine aktuellen Ergebnisse: Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben."
   }
  ],
  "fuerth50": {
-  "code": "6575",
+  "code": "1551",
   "head": "Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 50 kWh · AC und DC · 10 km Umkreis",
   "q": [
-   "Fürth (IIS) ist 2,8 km entfernt (Straße). Für 50 kWh nutzbare Energie betragen die geschätzten Gesamtkosten einschließlich Hin- und Rückfahrt 16,46 €, das sind 0,33 € je nutzbarer kWh. Die Ersparnis gegenüber Erlangen (IIS) (bestätigt) beträgt 1,29 €. Der Preis ist bestätigt.",
-   "Tesla Supercharger Erlangen Supercharger kostet 22,69 € (Preis unverbindlich), 6,22 € mehr als Fürth (IIS).",
-   "Ad-hoc ist günstiger: Fürth (IIS) 16,46 € gegenüber 23,53 € mit Ladekarte (ebl-Naturkost (N-ERGIE)).",
-   "Tesla Supercharger Fürth-Ronhof Supercharger: ab 00:00 0,24 € je kWh, rund 11,96 € Ersparnis.",
-   "Tesla Supercharger Fürth-Ronhof Supercharger: 25,01 €, Laden 30 min, Mehrweg 6,9 km (Bewertung wie Modus „Ausgewogen“, 0,25 € je Minute)."
+   "Fürth (IIS), Flugplatzstr. 75 ist 2,8 km entfernt (Straße). Für 50 kWh nutzbare Energie betragen die geschätzten Gesamtkosten einschließlich Hin- und Rückfahrt 16,46 €, das sind 0,33 € je nutzbarer kWh. Die Ersparnis gegenüber Erlangen (IIS), Am Wolfsmantel 33 (bestätigt) beträgt 1,29 €. Der Preis ist bestätigt.",
+   "Tesla Supercharger Erlangen kostet 22,69 € (Preis unverbindlich), 6,22 € mehr als Fürth (IIS), Flugplatzstr. 75.",
+   "Ad-hoc ist günstiger: Fürth (IIS), Flugplatzstr. 75 16,46 € gegenüber 23,53 € mit Ladekarte (ebl-Naturkost (N-ERGIE), Am Grünen Weg 8).",
+   "Tesla Supercharger Fürth-Ronhof: ab 00:00 0,24 € je kWh, rund 11,96 € Ersparnis (Preis unverbindlich).",
+   "Tesla Supercharger Fürth-Ronhof: 25,01 €, Laden 30 min, Mehrweg 6,9 km (Bewertung wie Modus „Ausgewogen“, 0,25 € je Minute)."
   ],
   "busy": "false",
   "top": [
-   "1. Fürth (IIS) | 16,46 €",
-   "2. FIRMENLADEN | 16,73 €",
-   "3. ALDI SE & Co. KG Adelsdorf | 16,86 €",
-   "4. Erlangen (IIS) | 17,76 €",
-   "5. E-Center Schätz (GETEC mobility solutions GmbH) | 19,21 €"
+   "1. Fürth (IIS), Flugplatzstr. 75 | 16,46 €",
+   "2. FIRMENLADEN, Sigmundstr. 175/177 | 16,73 €",
+   "3. ALDI SE & Co. KG Adelsdorf, Magazinstraße 61 | 16,86 €",
+   "4. Erlangen (IIS), Am Wolfsmantel 33 | 17,76 €",
+   "5. E-Center Schätz (GETEC mobility solutions GmbH), Kurt-Triest-Straße 5 | 19,21 €"
   ]
  },
  "fuerth30": {
-  "code": "1957",
+  "code": "9417",
   "head": "Ergebnis für Fürth · DE: 419 Stationen, 353 mit nutzbarem Preis · 30 kWh · AC und DC · 10 km Umkreis",
   "top": [
-   "1. Fürth (IIS) | 10,09 €",
-   "2. FIRMENLADEN | 10,38 €",
-   "3. ALDI SE & Co. KG Adelsdorf | 10,42 €",
-   "4. Erlangen (IIS) | 11,38 €",
-   "5. E-Center Schätz (GETEC mobility solutions GmbH) | 12,10 €"
+   "1. Fürth (IIS), Flugplatzstr. 75 | 10,09 €",
+   "2. FIRMENLADEN, Sigmundstr. 175/177 | 10,38 €",
+   "3. ALDI SE & Co. KG Adelsdorf, Magazinstraße 61 | 10,42 €",
+   "4. Erlangen (IIS), Am Wolfsmantel 33 | 11,38 €",
+   "5. E-Center Schätz (GETEC mobility solutions GmbH), Kurt-Triest-Straße 5 | 12,10 €"
   ]
  },
  "mainTop": [
-  "1. Fürth (IIS) | 16,46 €",
-  "2. FIRMENLADEN | 16,73 €",
-  "3. ALDI SE & Co. KG Adelsdorf | 16,86 €",
-  "4. Erlangen (IIS) | 17,76 €",
-  "5. E-Center Schätz (GETEC mobility solutions GmbH) | 19,21 €"
+  "1. Fürth (IIS), Flugplatzstr. 75 | 16,46 €",
+  "2. FIRMENLADEN, Sigmundstr. 175/177 | 16,73 €",
+  "3. ALDI SE & Co. KG Adelsdorf, Magazinstraße 61 | 16,86 €",
+  "4. Erlangen (IIS), Am Wolfsmantel 33 | 17,76 €",
+  "5. E-Center Schätz (GETEC mobility solutions GmbH), Kurt-Triest-Straße 5 | 19,21 €"
  ],
  "ronhof": {
   "sc": {
@@ -138,6 +138,6 @@
    "label": "N-ERGIE-Stromkundentarif – Normalladen an N-ERGIE-Ladepunkten",
    "detour": 2.6758
   },
-  "sentence": "Fürth (IIS) ist 2,8 km entfernt (Straße). Für 50 kWh nutzbare Energie betragen die geschätzten Gesamtkosten einschließlich Hin- und Rückfahrt 16,46 €, das sind 0,33 € je nutzbarer kWh. Die Ersparnis gegenüber Erlangen (IIS) (bestätigt) beträgt 1,29 €. Der Preis ist bestätigt."
+  "sentence": "Fürth (IIS), Flugplatzstr. 75 ist 2,8 km entfernt (Straße). Für 50 kWh nutzbare Energie betragen die geschätzten Gesamtkosten einschließlich Hin- und Rückfahrt 16,46 €, das sind 0,33 € je nutzbarer kWh. Die Ersparnis gegenüber Erlangen (IIS), Am Wolfsmantel 33 (bestätigt) beträgt 1,29 €. Der Preis ist bestätigt."
  }
 }
