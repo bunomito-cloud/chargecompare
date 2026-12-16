@@ -10,15 +10,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.21 a
+      - name: Quellen 2.22 a
         run: |
           set +e
-          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          curl -sL -m 60 -A "$UA" -o swl.pdf "https://files.l.de/lde-typo3/Leipziger/Stadtwerke/Dokumente/L-Strom.drive/Preisblatt_L-Strom.drive-ab01.01.2026.pdf"; ls -la swl.pdf
-          pdftotext -layout swl.pdf - | grep -v "^\s*$" | head -120
-          echo "##### l.de Laden"
-          for u in https://www.l.de/elektromobilitaet/laden https://www.l.de/elektromobilitaet/oeffentlich-laden https://www.l.de/elektromobilitaet; do echo "== $u"; curl -sL -m 30 -A "$UA" -o p.html -w "%{http_code}\n" $u; python3 -c "
-          import re,html,sys;s=open('p.html',errors='ignore').read();s=re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>',' ',s);t=html.unescape(re.sub(r'<[^>]+>',' ',s));t=re.sub(r'\s+',' ',t)
-          for m in re.finditer(r'.{0,160}(ad.?hoc|Ad-hoc|QR|Kreditkarte|ohne Vertrag|ohne Ladekarte|Direct Payment).{0,200}',t,re.I): print('  >',m.group(0))
-          " | head -12; done
+          mkdir -p places222 && python3 pl/build_places.py --out places222/places.json && gzip -k -9 places222/places.json && ls -la places222
+          python3 -c "
+          import json;d=json.load(open('places222/places.json'))
+          for n in ('Frensdorf','Fürth','Venezia','Praha','Milano','Strasbourg','Wien'):
+            print(n,[p for p in d['p'] if p[0]==n][:2])
+          print([z for z in d['z'] if z[0]=='96158'][:3])"
+          rm places222/places.json.gz
+          git config user.name "probe-bot"; git config user.email "probe@users.noreply.github.com"
+          git add places222 && git commit -qm "Orte 2.22" && git push -q origin HEAD:eu-probe && echo pushed
