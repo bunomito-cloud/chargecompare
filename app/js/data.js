@@ -287,6 +287,35 @@ async function ocmCentralTiles(tiles) {
   return { meta: ocmCentral, stations: res.filter(Boolean).flat().map(normOCM).filter(s => s.lat && s.lon) };
 }
 
+// 2.18: Qwello-Direktpreise (offizielle Preissuche, täglicher Tariffeed) – Zuordnung nur über Straße + Hausnummer + PLZ
+export function addrKey(street, num, zip) {
+  const n = String(num || '').toLowerCase().match(/^\s*(\d+)\s*([a-z]?)/);
+  if (!street || !n || !/^\d{5}$/.test(String(zip || '').trim())) return null;
+  const norm = x => String(x).toLowerCase().replace(/ß/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/str\.?(?=\s|$)/g, 'strasse').replace(/[^a-z0-9]/g, '');
+  return `${norm(street)}|${n[1]}${n[2]}|${String(zip).trim()}`;
+}
+// AFIR-Adresse „Kieler Straße 615 Hamburg, 22525 Hamburg“ -> Schlüssel
+export function afirAddrKey(a) {
+  const zip = String(a || '').match(/\b(\d{5})\b/)?.[1], m = String(a || '').split(',')[0].match(/^(.*?\D)\s*(\d+\s*[a-zA-Z]?)(?=\s|$)/);
+  return zip && m ? addrKey(m[1].trim(), m[2].replace(/\s+/g, ''), zip) : null;
+}
+let qwelloP = null;
+export function qwelloPrices() {
+  qwelloP ??= getJSON(dataUrl('data/qwello/de.json')).then(d => ({ meta: d, map: new Map((d.entries || []).map(e => [e.k, e.r])) })).catch(() => null);
+  return qwelloP;
+}
+export function enrichQwello(stations, q) {
+  if (!q) return 0;
+  let n = 0;
+  for (const s of stations) {
+    if (!/qwello/i.test(`${s.s || ''} ${s.o || ''}`) || (s.r && s.r.length)) continue;
+    const r = q.map.get(afirAddrKey(s.a));
+    if (!r) continue;
+    s.r = [{ ...r, u: q.meta.generated }]; s.g = (s.g || []).map(g => ({ ...g, r: [0] })); n++;
+  }
+  return n;
+}
+
 // Stationen für Umkreis, Kartenausschnitt (bounds {s,w,n,e}) oder Route laden. Liefert {stations, sources:[{name, ok, info}]}
 export async function loadStations({ center, radiusKm, bounds, profile, corridorKm, ocmKey, current }) {
   const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);
@@ -296,6 +325,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.tiles.size > 0, partial: r.failed > 0, failedKeys: r.failedKeys || new Set(), failed: r.failed, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e, failedKeys: new Set() }));
   const mobiP = tileSource('mobi', SRC.mobi.url, tiles, () => { }, current).catch(() => ({ meta: null, stations: [] }));
   const odhP = tileSource('odh', SRC.odh.url, tiles, () => { }, current).catch(() => ({ meta: null, stations: [] }));
+  const qwP = qwelloPrices();
   const [de, nl, ch, frx, oc, ts] = await Promise.all([
     tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
     tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
@@ -309,8 +339,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
   ]);
   if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
-  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${frx.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
-  const odh = await odhP, mobi = await mobiP;
+  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${frx.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise aus dem QualiCharge-Tarifregister je Ladepunkt, sonst nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
+  const odh = await odhP, mobi = await mobiP, qw = await qwP;
+  const nQw = enrichQwello([...de.stations, ...mobi.stations], qw);
+  if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
   // 2.12: eigener Mobilithek-Bezug (falls eingerichtet) ersetzt für dieselben Betreiber den Ladekrone-Stand – keine Doppelungen
   if (mobi.meta?.operators?.length) {
     const mops = new Set(mobi.meta.operators);
@@ -442,7 +474,7 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
     out.push({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
-      status: q.status, why: q.why + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: SRC[MSRC[st.src] || 'ndw'].info,
+      status: q.status, why: q.why + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.q === 'qwello' ? ` · Direktpreis laut offizieller Qwello-Preissuche (Energiepreis + Infrastruktur-Nutzungsgebühr; Zuordnung über Straße, Hausnummer, PLZ)${rate.mix ? ' – an dieser Adresse unterschiedliche Säulentarife, höherer Wert' : ''}` : '') + (rate.q === 'qc' ? ` · Tarif aus dem staatlichen QualiCharge-Register (OCPI je Ladepunkt, Licence Ouverte 2.0)${rate.vq === 'unklar' ? ' – MwSt-Ausweis nicht eindeutig, Obergrenze inkl. 20 % MwSt.' : ''}${rate.alt ? ` · „${rate.alt.slice(0, 120)}“` : ''}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: rate.q === 'qwello' ? 'Qwello – offizielle Preissuche' : rate.q === 'qc' ? 'QualiCharge-Tarifregister (Frankreich)' : SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: rate.q === 'qwello' ? 'https://qwello.de/de/preise' : rate.q === 'qc' ? 'https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes' : SRC[MSRC[st.src] || 'ndw'].info,
       vatIncl: rate.vq === 'unklar' ? null : true, updated: rate.u, fetched: st.gen, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
       next: nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc, ahead: (a2 => a2 && a2.energy != null && a2.energy < p.energy ? a2 : null)(ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah), alt: rate.alt || null, rate, tz, grp: grpOf(gs), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
     });
@@ -507,7 +539,7 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
   const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && o.kind !== 'average' && !(tariffMode === 'adhoc' && o.mine) && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
   // 2.10: offizielle Betreiberpreislisten (Katalog) gleichrangig mit Registerdaten und eigenen Verträgen -> günstigste nutzbare Zahlung gewinnt
-  const prio = o => (o.own || o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name)) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
+  const prio = o => (o.own || o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name || o.source === 'Qwello – offizielle Preissuche' || o.source === 'QualiCharge-Tarifregister (Frankreich)')) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
   // 2.17: eigene Ablesung für ein bestimmtes Zeitfenster/Wochentag geht der allgemeinen eigenen Ablesung derselben Station vor
   pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.own && b.own && a.kind === b.kind ? (b.specific ? 1 : 0) - (a.specific ? 1 : 0) : 0) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
   const best = pool[0] || null;

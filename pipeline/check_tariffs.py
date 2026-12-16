@@ -32,6 +32,17 @@ def page_text(url):
     return html.unescape(re.sub(r'<[^>]+>', ' ', raw))
 
 
+def rendered_text(url):
+    """2.18: Seiten, die Preise erst per JavaScript anzeigen (z. B. EZE-App-Seite): Text nach Rendern im Headless-Browser.
+    Ohne Browser kein Urteil (Fehler -> Tarif gilt als nicht automatisch bestätigt)."""
+    exe = next((x for x in ('google-chrome', 'chromium', 'chromium-browser') if shutil.which(x)), None)
+    if not exe: raise RuntimeError('kein Headless-Browser für JavaScript-Seite')
+    out = subprocess.run([exe, '--headless=new', '--no-sandbox', '--disable-gpu', f'--user-agent={UA}', '--virtual-time-budget=20000', '--dump-dom', url],
+                         capture_output=True, timeout=120, check=True).stdout.decode('utf-8', 'replace')
+    out = re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>', ' ', out)
+    return html.unescape(re.sub(r'<[^>]+>', ' ', out))
+
+
 def check(text, expect):
     norm = re.sub(r'\s+', ' ', text)
     return [e for e in expect if not re.search(r'(?<![\d,.])' + re.escape(e) + r'(?!\d)', norm)]
@@ -131,7 +142,7 @@ def verify_items(v, cache):
     """2.11: Ergebnis je Prüfangabe mit ihrer Regelzuordnung -> [(ok, beschreibung, regeln)], preis_gefunden.
     Eine Angabe bestätigt nur die Regeln, die ihr ausdrücklich zugeordnet sind (sachlicher Geltungsbereich)."""
     url = v['url']
-    if url not in cache: cache[url] = page_text(url)
+    if url not in cache: cache[url] = rendered_text(url) if v.get('render') else page_text(url)
     text = cache[url]; t = norm_text(text); toks = tokens(t)
     out = []
     for sp in v.get('csv', []): out.append((not check_csv(text, [sp]), f"CSV „{sp['name']}“ = {sp['value']}", sp.get('rules', [])))

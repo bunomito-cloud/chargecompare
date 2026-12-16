@@ -7493,6 +7493,141 @@
      ]
     }
    ]
+  },
+  {
+   "id": "eze",
+   "name": "EZE Charging (eze.network, DE)",
+   "web": "https://app.eze.network/",
+   "cc": [
+    "DE"
+   ],
+   "note": "Nur Ladestationen der eze.network GmbH (AC, städtische Standorte). Preis gilt bei Bezahlung in der EZE-App; Ad-hoc-Kartenzahlung an der Säule und Roaming-Preise anderer Anbieter sind davon nicht belegt. Zeitgebühr richtet sich nach dem Ladebeginn. Abrechnungstakt der Zeitgebühr und ob sie für die Lade- oder die Standzeit gilt, ist nicht veröffentlicht – gerechnet mit der geschätzten Ladedauer.",
+   "plans": [
+    {
+     "id": "app",
+     "name": "EZE-App (Direktzahlung)",
+     "type": "app",
+     "monthly": 0,
+     "source": {
+      "title": "EZE Charging – App-Tarif (app.eze.network, Abschnitt Pricing)",
+      "url": "https://app.eze.network/",
+      "checked": "2026-12-16",
+      "quality": "official",
+      "how": "0,38 €/kWh + Zeitgebühr: Ladebeginn 04:00–20:00 Uhr 1,20 € je Stunde, Ladebeginn 20:00–04:00 Uhr 0,60 € je Stunde; alle Preise inkl. MwSt.; keine Grund- oder Monatsgebühr; Bezahlung in der EZE-App"
+     },
+     "verify": [
+      {
+       "url": "https://app.eze.network/",
+       "render": true,
+       "rows": [
+        {
+         "row": "Attractive pricing",
+         "seq": [
+          "0,38€",
+          "1,20€",
+          "0,60€"
+         ],
+         "window": 400,
+         "rules": [
+          0
+         ]
+        },
+        {
+         "row": "Charging during the day",
+         "text": [
+          "Start between 04:00 - 20:00"
+         ],
+         "window": 120,
+         "rules": [
+          0
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "eze"
+       ],
+       "cc": "DE",
+       "cur": "ac",
+       "energy": 0.38,
+       "minute": {
+        "v": 0.02,
+        "from": 0
+       },
+       "times": [
+        {
+         "from": "20:00",
+         "to": "04:00",
+         "minute": {
+          "v": 0.01
+         }
+        }
+       ],
+       "label": "EZE-App – AC 0,38 €/kWh + 1,20 €/h (Ladebeginn 4–20 Uhr) bzw. 0,60 €/h (20–4 Uhr)",
+       "note": "Zeitgebühr laut Ladebeginn für die gesamte Dauer; Abrechnungstakt nicht veröffentlicht"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "enovos",
+   "name": "Enovos – Ad-hoc-Laden im Chargy-Netz (LU)",
+   "web": "https://chargy.lu/en/ad-hoc-payment/",
+   "cc": [
+    "LU"
+   ],
+   "note": "Ad-hoc-Zahlung über die Enovos-App an Chargy-Ladestationen (laut Chargy für die gesamte Chargy-Infrastruktur). SuperChargy (DC-Schnellladen) ist ein eigenes Produkt und hier nicht belegt. Bei Zahlung werden 75 € vorübergehend vorautorisiert (reserviert, auch ohne Ladebeginn) – das sind keine Ladekosten. Chargy-Preisangaben laut Seite „zur Information“ und regelmäßig aktualisiert.",
+   "plans": [
+    {
+     "id": "app",
+     "name": "Enovos-App (Ad-hoc, ohne Vertrag)",
+     "type": "app",
+     "monthly": 0,
+     "source": {
+      "title": "Chargy – Ad-hoc payments",
+      "url": "https://chargy.lu/en/ad-hoc-payment/",
+      "checked": "2026-12-16",
+      "quality": "official",
+      "how": "Enovos Luxembourg S.A. – 56,80 c€/kWh TTC (inkl. MwSt.) – Vorautorisierung 75 € bei Zahlung, vorübergehend reserviert"
+     },
+     "verify": [
+      {
+       "url": "https://chargy.lu/en/ad-hoc-payment/",
+       "rows": [
+        {
+         "row": "Enovos Luxembourg S.A.",
+         "text": [
+          "56,80 c€/kWh TTC",
+          "pre-authorisation of 75 €"
+         ],
+         "window": 200,
+         "rules": [
+          0
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "chargy"
+       ],
+       "cc": "LU",
+       "cur": "ac",
+       "energy": 0.568,
+       "label": "Enovos-App an Chargy (AC) – 0,568 €/kWh inkl. MwSt.",
+       "note": "Zahlungsweg Enovos-App; 75 € Vorautorisierung (keine Ladekosten, wird freigegeben)"
+      }
+     ]
+    }
+   ]
   }
  ],
  "operators": {
@@ -7768,6 +7903,25 @@
     "^Autobrennero\\b",
     "^A22\\b",
     "rEVcharge"
+   ]
+  },
+  "eze": {
+   "name": "eze.network GmbH (EZE, AC-Ladenetz in Städten)",
+   "cc": [
+    "DE"
+   ],
+   "match": [
+    "^eze\\.network\\b",
+    "^EZE( Charging| Network)?$"
+   ]
+  },
+  "chargy": {
+   "name": "Chargy (öffentliches Ladenetz Luxemburg, AC)",
+   "cc": [
+    "LU"
+   ],
+   "match": [
+    "^Chargy\\b(?! *OK)(?!.*Super)"
    ]
   }
  }

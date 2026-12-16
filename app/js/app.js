@@ -10,7 +10,7 @@ import { accessClass, kindLabel, windowInfo, changeDuring, payMatrix, requiremen
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.17.0';
+export const VERSION = '2.18.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -192,7 +192,7 @@ function candidate(st, c, detourKm, extra = {}) {
   }
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
-  const acc = accessClass(st), restricted = acc.cls === 'private' || (acc.cls === 'restricted' && !S.profile.customerSites);
+  const acc = accessClass(st), restricted = acc.cls === 'private' || (acc.cls === 'restricted' && (acc.kind !== 'customers' || !S.profile.customerSites)); // 2.18: Freigabe nur für Kunden-/Gästeparkplätze
   return { tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
@@ -500,7 +500,7 @@ function energyHtml(res) {
   const c = S.car, cons = res.plan.energy.consPer100;
   let h = `<div class="energy">` + planTable(res.plan, 'Hinfahrt', res.when);
   if (res.cmp) { const hm = m => { const t = Math.round(m); return `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}`; };
-    h += `<details class="ebal" open><summary><b>Optimierungsziele im Vergleich</b>${res.back ? ' (hin und zurück)' : ''} – gleiche Stationen, Preise und Annahmen</summary><table class="jag"><tr><th>Ziel</th><th>Kosten</th><th>Fahrzeit / Ladezeit</th><th>Stopps</th><th>+km</th><th>€ je Std. länger</th><th>bestätigt</th><th>Zufahrt ungeprüft</th></tr>${res.cmp.map(x => x.feasible ? `<tr${x.mode === (S.car.optMode || 'balanced') ? ' style="font-weight:600"' : ''}><td>${esc(x.label)}</td><td>${eur(x.cost)} €</td><td>${hm(x.driveMin)} / ${hm(x.chargeMin)}</td><td>${x.stops}</td><td>${eur(x.detourKm, 1)}</td><td>${x.perHour == null ? '–' : x.perHour < 0 ? 'langsamer und teurer' : eur(x.perHour) + ' €'}</td><td>${Math.round(x.confirmedShare * 100)} %</td><td>${x.unchecked}${x.wrongSide ? ` (⚠ ${x.wrongSide} Gegenrichtung?)` : ''}</td></tr>` : `<tr><td>${esc(x.label)}</td><td colspan="7">kein lückenloser Plan</td></tr>`).join('')}</table>${res.balNote ? `<p class="small"><b>Hinweis:</b> ${esc(res.balNote)}</p>` : ''}${res.tradeoff ? `<p class="small"><b>Zeit-Kosten-Kompromiss:</b> ${esc(res.tradeoff)}</p>` : ''}<p class="small">„€ je Std. länger“: Ersparnis gegenüber dem schnellsten Plan je zusätzlicher Stunde (Fahrt inkl. Umwege + Laden + ${10} min je Stopp). „bestätigt“: Anteil der bezahlten kWh mit bestätigtem Preis; übrige Preise unverbindlich, Obergrenze. Energiebilanz je Plan wie oben (Fahrenergie = Start − Ankunft + geladen).</p></details>`; }
+    h += `<details class="ebal" open><summary><b>Optimierungsziele im Vergleich</b>${res.back ? ' (hin und zurück)' : ''} – gleiche Stationen, Preise und Annahmen</summary><table class="jag"><tr><th>Ziel</th><th>Kosten</th><th>Fahrzeit / Ladezeit</th><th>Stopps</th><th>+km</th><th>€ je Std. länger</th><th>bestätigt</th><th>Zufahrt ungeprüft</th></tr>${res.cmp.map(x => x.feasible ? `<tr${x.mode === (S.car.optMode || 'balanced') ? ' style="font-weight:600"' : ''}><td>${esc(x.label)}</td><td>${eur(x.cost)} €</td><td>${hm(x.driveMin)} / ${hm(x.chargeMin)}</td><td>${x.stops}</td><td>${eur(x.detourKm, 1)}</td><td>${x.perHour == null ? '–' : x.perHour < 0 ? 'langsamer und teurer' : eur(x.perHour) + ' €'}</td><td>${Math.round(x.confirmedShare * 100)} %</td><td>${x.unchecked}${x.wrongSide ? ` (⚠ ${x.wrongSide} Gegenrichtung?)` : ''}</td></tr>` : `<tr><td>${esc(x.label)}</td><td colspan="7">kein lückenloser Plan</td></tr>`).join('')}</table>${res.balNote ? `<p class="small"><b>Hinweis:</b> ${esc(res.balNote)}</p>` : ''}${res.cmp.filter(x => x.feasible && x.accessGap?.length).map(x => `<p class="small pay warn"><b>⚠ ${esc(x.label)}:</b> lückenlos nur mit Station(en) mit widersprüchlichem Zugang (${esc([...new Set(x.accessGap)].join(', '))}) – ohne sie kein erreichbarer Ersatz. Zugang vor der Fahrt prüfen oder Reserve/Startakku erhöhen.</p>`).join('')}${res.tradeoff ? `<p class="small"><b>Zeit-Kosten-Kompromiss:</b> ${esc(res.tradeoff)}</p>` : ''}<p class="small">„€ je Std. länger“: Ersparnis gegenüber dem schnellsten Plan je zusätzlicher Stunde (Fahrt inkl. Umwege + Laden + ${10} min je Stopp). „bestätigt“: Anteil der bezahlten kWh mit bestätigtem Preis; übrige Preise unverbindlich, Obergrenze. Energiebilanz je Plan wie oben (Fahrenergie = Start − Ankunft + geladen).</p></details>`; }
   if (res.planPot) h += `<p class="small">Potenziell günstiger: ${res.planPot.stops.length} Stopp(s) ≈ ${eur(res.planPot.total)} € (${eur(res.plan.total - res.planPot.total)} € weniger) über ${res.planPot.stops.map(s => esc(stTitle(s.c.st)) + ' km ' + Math.round(s.c.kmAlong)).join(', ')} – stützt sich auf unverbindliche Preise; der Plan oben bevorzugt bestätigte Preise.</p>`;
   if (res.backPlan) h += planTable(res.backPlan, 'Rückfahrt', res.back?.when);
   const rt = res.rtSum;
@@ -789,6 +789,7 @@ function card(r, i, res) {
       ${feeRisks(o, { endPct: endPctOf(c, k, r) }).filter(x => x.level === 'warn').map(x => `<div class="pay warn"><span>Gebührenhinweis</span>⚠ ${esc(x.text)}</div>`).join('')}
       <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
       <div class="${c.restricted ? 'pay warn' : ''}"><span>Zugang</span>${esc(c.access?.text || 'unbekannt')}${c.restricted ? ' – keine reguläre Empfehlung' : ''} · ${esc(c.st.access || 'Quelle ohne Angabe')}</div>
+      ${/qwello/i.test(c.st.op || '') ? `<div><span>Preisprüfung</span><a href="https://qwello.de/de/preise" target="_blank" rel="noopener">Qwello-Preissuche</a> (Tarif je Ladepunkt inkl. Infrastrukturgebühr, offizielle Betreiberseite)</div>` : ''}
       ${statusFacts(c, res)}
       ${soc}
       <div class="cf"><span>Infrastruktur ≤ ${S.comfortM} m (OpenStreetMap)</span>${cfFact(c, res)}</div>

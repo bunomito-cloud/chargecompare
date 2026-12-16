@@ -106,7 +106,13 @@ const inWin = (hm, f, t) => f <= t ? (hm >= f && hm < t) : (hm >= f || hm < t);
 export function ruleEnergyAt(r, t, tz) {
   if (!r.times) return r.energy;
   const hm = localParts(t, tz).hm, w = r.times.find(x => inWin(hm, x.from, x.to));
-  return w ? w.energy : r.energy;
+  return w && w.energy != null ? w.energy : r.energy;
+}
+// 2.18: Zeitpreis nach Ladebeginn (z. B. EZE: Start 04–20 Uhr 1,20 €/h, 20–04 Uhr 0,60 €/h); times[].minute ersetzt r.minute
+export function ruleMinuteAt(r, t, tz) {
+  if (!r.times) return r.minute || null;
+  const hm = localParts(t, tz).hm, w = r.times.find(x => inWin(hm, x.from, x.to) && x.minute);
+  return w ? { ...(r.minute || {}), ...w.minute } : r.minute || null;
 }
 // Autobahnlage aus Name/Adresse: true | false | null (nicht ableitbar)
 export function motorwayOf(st, provider = null) {
@@ -127,7 +133,7 @@ function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = []
   const adhocPay = !mine && plan.methods;
   return {
     provider: provider.name, providerId: provider.id, plan: plan.name, planType: planTypeText(plan), monthly: plan.monthly || 0, mine, currency: cur, energyOrig: cur !== 'EUR' ? ruleEnergyAt(r, date, tz) : undefined,
-    session: r.session ? fxConv(r.session, cur, rates) : 0, minute: r.minute ? { v: fxConv(r.minute.v, cur, rates), from: r.minute.from || 0, ...(r.minute.cap != null ? { cap: fxConv(r.minute.cap, cur, rates) } : {}) } : null, source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
+    session: r.session ? fxConv(r.session, cur, rates) : 0, minute: (m => m ? { v: fxConv(m.v, cur, rates), from: m.from || 0, ...(m.cap != null ? { cap: fxConv(m.cap, cur, rates) } : {}) } : null)(ruleMinuteAt(r, date, tz)), source: plan.source?.title || provider.name, sourceUrl: plan.source?.url || provider.web || null, updated: plan.source?.checked || null, fetched: plan.source?.checked || null,
     vatIncl: true, kind: mine ? 'contract' : 'adhoc', own: true, label: r.label, energy: e, energyHi: r.upTo ? e : null, upTo: !!r.upTo,
     // 2.12: rechnerisch abgeleitete Werte (z. B. veröffentlichter Preis minus angekündigte Senkung) nie als direkt bestätigt
     status: q.status === STATUS.OK && (r.upTo || r.derived) ? STATUS.HINT : q.status, derived: r.derived || null,

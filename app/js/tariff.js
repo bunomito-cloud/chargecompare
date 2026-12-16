@@ -271,12 +271,13 @@ export function accessClass(st) {
   const a = (x?.a || '').toLowerCase(), u = `${st?.usage || ''}`.toLowerCase();
   const official = ['afir', 'ndw', 'ch', 'fr', 'mobi', 'odh'].includes(st?.src);
   const saysPublic = /^public/.test(u) || official; // ausdrückliche Gegenangabe „öffentlich“ (OCM-Nutzungstyp oder amtliches Register)
-  const osmLimit = /^(private|no)$/.test(a) ? 'private' : /^(customers|permit|destination|delivery)$/.test(a) ? 'restricted' : null;
+  const osmLimit = /^(private|no|employees|staff|residents)$/.test(a) ? 'private' : /^(customers|permit|destination|delivery)$/.test(a) ? 'restricted' : null;
   // 2.17: widersprüchliche Quellen → keine Seite gewinnt pauschal; empfehlbar, aber sichtbar „vor Ort prüfen“
   if (osmLimit && saysPublic) return { cls: 'conflict', text: `widersprüchlich: ${official ? 'Register' : 'OCM'} „öffentlich“, OSM access=${a} – vor Ort prüfen` };
-  if (osmLimit === 'private' || /private|staff|residents/.test(u)) return { cls: 'private', text: a ? `privat (OSM access=${a})` : 'privat (OCM)' };
-  if (osmLimit === 'restricted') return { cls: 'restricted', text: a === 'customers' ? 'nur für Kunden (OSM)' : `eingeschränkt (OSM access=${a})` };
-  if (/hotel|guest|customers|visitors/.test(u)) return { cls: 'restricted', text: `eingeschränkt (OCM: ${st.usage})` };
+  if (osmLimit === 'private' || /private|staff|residents|employees/.test(u)) return { cls: 'private', text: a ? `privat (OSM access=${a})` : 'privat (OCM)' };
+  // 2.18: kind 'customers' (Kunden/Gäste/Besucher – per Einstellung „Kundenparkplätze“ freischaltbar) vs. 'permit' (Genehmigung/Lieferverkehr – nie freischaltbar)
+  if (osmLimit === 'restricted') return { cls: 'restricted', kind: /^(customers|destination)$/.test(a) ? 'customers' : 'permit', text: a === 'customers' ? 'nur für Kunden (OSM)' : a === 'permit' ? 'nur mit Genehmigung (OSM access=permit)' : `eingeschränkt (OSM access=${a})` };
+  if (/hotel|guest|customers|visitors/.test(u)) return { cls: 'restricted', kind: 'customers', text: `eingeschränkt (OCM: ${st.usage})` };
   if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', text: 'öffentlich' };
   return { cls: 'unknown', text: 'Zugang unbekannt' };
 }
