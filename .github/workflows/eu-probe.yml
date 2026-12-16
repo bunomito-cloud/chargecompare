@@ -10,15 +10,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.22 a
+      - name: Quellen 2.22 b
         run: |
           set +e
-          mkdir -p places222 && python3 pl/build_places.py --out places222/places.json && gzip -k -9 places222/places.json && ls -la places222
+          rm -rf places222 && python3 pl/build_places.py --out places222 && for f in places222/*.json; do gzip -c -9 $f | wc -c | sed "s#^#$f gz #"; done
           python3 -c "
-          import json;d=json.load(open('places222/places.json'))
-          for n in ('Frensdorf','Fürth','Venezia','Praha','Milano','Strasbourg','Wien'):
+          import json;d=json.load(open('places222/places.json'));z=json.load(open('places222/plz.json'))
+          for n in ('Frensdorf','Fürth','Venedig','Prag','Mailand','Straßburg','Wien','Zürich','Bozen'):
             print(n,[p for p in d['p'] if p[0]==n][:2])
-          print([z for z in d['z'] if z[0]=='96158'][:3])"
-          rm places222/places.json.gz
+          print(d['admin']['DE']['02'], d['admin']['CH'].get('ZH'), d['admin']['IT'].get('17'), d['admin']['FR'].get('44'))
+          print([x for x in z['z'] if x[0]=='96158'][:3], [x for x in z['z'] if x[0]=='6020'][:2])"
           git config user.name "probe-bot"; git config user.email "probe@users.noreply.github.com"
-          git add places222 && git commit -qm "Orte 2.22" && git push -q origin HEAD:eu-probe && echo pushed
+          git add -A places222 && git commit -qm "Orte 2.22b" && git push -q origin HEAD:eu-probe && echo pushed
