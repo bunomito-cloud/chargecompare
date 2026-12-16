@@ -1,0 +1,67 @@
+{
+ "at": "2026-12-16T05:47:53.108Z",
+ "runs": [
+  {
+   "to": "Hamburg",
+   "km": 606,
+   "stops": 2,
+   "cost": 39.98223434351853,
+   "infeasible": false,
+   "bal": 0,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 30.452938515085698,
+     "t": 438.8180614886023,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 39.98223434351853,
+     "t": 424.44689097787597,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 39.98223434351853,
+     "t": 424.44689097787597,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 39.98223434351853,
+     "t": 424.44689097787597,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": null,
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  }
+ ],
+ "version": "2.18.0"
+}

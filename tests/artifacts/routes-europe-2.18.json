@@ -1,0 +1,498 @@
+{
+ "at": "2026-12-16T05:44:19.551Z",
+ "runs": [
+  {
+   "to": "Hamburg",
+   "km": 606,
+   "stops": 2,
+   "cost": 39.98223434351853,
+   "infeasible": false,
+   "bal": 0,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 30.452938515085698,
+     "t": 438.8180614886023,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 39.98223434351853,
+     "t": 424.44689097787597,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 34.51251697678977,
+     "t": 424.982870628692,
+     "conf": 0.45168833231410493,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 39.98223434351853,
+     "t": 424.44689097787597,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": null,
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Berlin",
+   "km": 437,
+   "stops": 1,
+   "cost": 24.1288722832964,
+   "infeasible": false,
+   "bal": 0,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 16.28416973042997,
+     "t": 315.2279388985129,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 24.1288722832964,
+     "t": 305.9913462443205,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 24.1288722832964,
+     "t": 305.9913462443205,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 24.1288722832964,
+     "t": 305.9913462443205,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": null,
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Köln",
+   "km": 405,
+   "stops": 1,
+   "cost": 18.88653328555688,
+   "infeasible": false,
+   "bal": 0,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 14.450274415231492,
+     "t": 289.47685892329355,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 18.88653328555688,
+     "t": 282.6623212794859,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 17.399517375314783,
+     "t": 277.9753182170365,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 19.40765206002497,
+     "t": 280.96921157965244,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 1,
+     "accessGap": []
+    }
+   ],
+   "balNote": "„Ausgewogen“ ist teurer und nicht schneller als „Zeitoptimiert“, nutzt aber 100 Prozentpunkte mehr bestätigte Preise.",
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Wien",
+   "km": 502,
+   "stops": 2,
+   "cost": 21.993153495270253,
+   "infeasible": false,
+   "bal": 0,
+   "ccs": [
+    "DE",
+    "AT"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [
+    "EUR 0.39→0.390 €",
+    "EUR 0.39→0.390 €"
+   ],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 19.730819068852078,
+     "t": 380.6267127419835,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 21.993153495270253,
+     "t": 365.224311465357,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 21.993153495270253,
+     "t": 365.224311465357,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 36.842980064499905,
+     "t": 386.21814015917187,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": null,
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Prag",
+   "km": 300,
+   "stops": 1,
+   "cost": 8.34645692747058,
+   "infeasible": false,
+   "bal": 7.105427357601002e-15,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 6.281763802655114,
+     "t": 223.64482846283585,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 8.34645692747058,
+     "t": 214.6006226234449,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 12.37627926587675,
+     "t": 212.4305725257759,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 8.34645692747058,
+     "t": 214.6006226234449,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": null,
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Zürich",
+   "km": 435,
+   "stops": 1,
+   "cost": 22.72230461103092,
+   "infeasible": false,
+   "bal": 1.4210854715202004e-14,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 17.07887438167745,
+     "t": 317.7031093104522,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 22.72230461103092,
+     "t": 317.2212234152619,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 17.07887438167745,
+     "t": 317.7031093104522,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 22.72230461103092,
+     "t": 317.2212234152619,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": "„Ausgewogen“ ist teurer und nicht schneller als „Preisoptimiert“, nutzt aber 100 Prozentpunkte mehr bestätigte Preise.",
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Amsterdam",
+   "km": 657,
+   "stops": 2,
+   "cost": 36.02085886692509,
+   "infeasible": false,
+   "bal": 1.4210854715202004e-14,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 30.662325558170735,
+     "t": 531.475727681647,
+     "conf": 0.6838012978428513,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 36.02085886692509,
+     "t": 510.69811309080217,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 40.6675339662162,
+     "t": 490.02357073755707,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 36.02085886692509,
+     "t": 510.69811309080217,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": null,
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  },
+  {
+   "to": "Straßburg",
+   "km": 332,
+   "stops": 1,
+   "cost": 10.754948851394433,
+   "infeasible": false,
+   "bal": 7.105427357601002e-15,
+   "ccs": [
+    "DE"
+   ],
+   "cur": [
+    "EUR"
+   ],
+   "origCur": [],
+   "cmp": [
+    {
+     "m": "price",
+     "ok": true,
+     "cost": 5.954313044046894,
+     "t": 234.33176179998603,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "balanced",
+     "ok": true,
+     "cost": 10.754948851394433,
+     "t": 227.08168479052503,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "time",
+     "ok": true,
+     "cost": 8.93976043366763,
+     "t": 225.25249590010822,
+     "conf": 0,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    },
+    {
+     "m": "confirmed",
+     "ok": true,
+     "cost": 10.754948851394433,
+     "t": 227.08168479052503,
+     "conf": 1,
+     "repl": null,
+     "accessConflict": 0,
+     "accessGap": []
+    }
+   ],
+   "balNote": "„Ausgewogen“ ist teurer und nicht schneller als „Zeitoptimiert“, nutzt aber 100 Prozentpunkte mehr bestätigte Preise.",
+   "restricted": 0,
+   "elev": true,
+   "srcErr": []
+  }
+ ],
+ "version": "2.18.0"
+}
