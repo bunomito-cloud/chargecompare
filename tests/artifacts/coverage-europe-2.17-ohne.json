@@ -4022,6 +4022,5147 @@
     "ok:Kilowatt Index (Tesla-Preise)",
     "ok:OpenStreetMap-Standortabgleich"
    ]
+  },
+  {
+   "mode": "AC",
+   "q": "Dresden",
+   "where": "Dresden · DE",
+   "cc": "DE",
+   "stations": 320,
+   "bestaetigt": 203,
+   "hinweis": 6,
+   "obergrenze": 0,
+   "veraltet": 11,
+   "unbekannt": 100,
+   "pct": 65.3,
+   "pctConfirmed": 63.4,
+   "access": {
+    "oeffentlich": 288,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 7,
+    "privat": 0,
+    "unbekannt": 22
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 29,
+    "Quelle veraltet": 11,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 23,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 40,
+    "Zugang eingeschränkt": 7
+   },
+   "topUnpriced": [
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     9
+    ],
+    [
+     "reev GmbH|DE|afir",
+     6
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     6
+    ],
+    [
+     "SachsenEnergie|DE|osm",
+     6
+    ],
+    [
+     "Tesla (Tesla-only charging)|DE|ocm",
+     4
+    ],
+    [
+     "StromTicket|DE|ocm",
+     4
+    ],
+    [
+     "Innogy SE (RWE eMobility)|DE|ocm",
+     4
+    ],
+    [
+     "Comfortcharge|DE|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Dresden",
+   "where": "Dresden · DE",
+   "cc": "DE",
+   "stations": 139,
+   "bestaetigt": 92,
+   "hinweis": 3,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 44,
+   "pct": 68.3,
+   "pctConfirmed": 66.2,
+   "access": {
+    "oeffentlich": 120,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 4,
+    "privat": 0,
+    "unbekannt": 12
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 15,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 7,
+    "Leistung oder Stromart unbekannt": 15,
+    "Zugang eingeschränkt": 4,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1
+   },
+   "topUnpriced": [
+    [
+     "Comfortcharge|DE|ocm",
+     5
+    ],
+    [
+     "Shell Recharge Solutions|DE|osm",
+     3
+    ],
+    [
+     "Vattenfall|DE|osm",
+     3
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     2
+    ],
+    [
+     "SachsenNetze HS.HD GmbH|DE|afir",
+     2
+    ],
+    [
+     "Eviny|DE|afir",
+     2
+    ],
+    [
+     "E.ON (DE)|DE|ocm",
+     2
+    ],
+    [
+     "Ionity|DE|ocm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Salzburg",
+   "where": "Salzburg · AT",
+   "cc": "AT",
+   "stations": 189,
+   "bestaetigt": 39,
+   "hinweis": 6,
+   "obergrenze": 0,
+   "veraltet": 6,
+   "unbekannt": 138,
+   "pct": 23.8,
+   "pctConfirmed": 20.6,
+   "access": {
+    "oeffentlich": 118,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 7,
+    "privat": 0,
+    "unbekannt": 64
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "Leistung oder Stromart unbekannt": 37,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 16,
+    "Quelle veraltet": 6,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 18,
+    "Zugang eingeschränkt": 7,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 58
+   },
+   "topUnpriced": [
+    [
+     "Salzburg AG|AT|osm",
+     49
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     4
+    ],
+    [
+     "illwerke vkw|AT|osm",
+     4
+    ],
+    [
+     "Bosch eBike Systems|AT|osm",
+     4
+    ],
+    [
+     "GETEC mobility solutions GmbH|DE|afir",
+     3
+    ],
+    [
+     "ChargePoint|DE|afir",
+     3
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT|ocm",
+     3
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Salzburg",
+   "where": "Salzburg · AT",
+   "cc": "AT",
+   "stations": 159,
+   "bestaetigt": 31,
+   "hinweis": 4,
+   "obergrenze": 0,
+   "veraltet": 6,
+   "unbekannt": 118,
+   "pct": 22,
+   "pctConfirmed": 19.5,
+   "access": {
+    "oeffentlich": 95,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 5,
+    "privat": 0,
+    "unbekannt": 59
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 37,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 9,
+    "Quelle veraltet": 6,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 17,
+    "Zugang eingeschränkt": 5,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 50
+   },
+   "topUnpriced": [
+    [
+     "Salzburg AG|AT|osm",
+     43
+    ],
+    [
+     "illwerke vkw|AT|osm",
+     4
+    ],
+    [
+     "Bosch eBike Systems|AT|osm",
+     4
+    ],
+    [
+     "GETEC mobility solutions GmbH|DE|afir",
+     3
+    ],
+    [
+     "ChargePoint|DE|afir",
+     3
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     3
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT|ocm",
+     3
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Salzburg",
+   "where": "Salzburg · AT",
+   "cc": "AT",
+   "stations": 52,
+   "bestaetigt": 11,
+   "hinweis": 3,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 38,
+   "pct": 26.9,
+   "pctConfirmed": 21.2,
+   "access": {
+    "oeffentlich": 32,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 3,
+    "privat": 0,
+    "unbekannt": 17
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 5,
+    "Zugang eingeschränkt": 3,
+    "Leistung oder Stromart unbekannt": 8,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 13,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7
+   },
+   "topUnpriced": [
+    [
+     "Salzburg AG|AT|osm",
+     8
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     2
+    ],
+    [
+     "Salzburg AG|-|osm",
+     2
+    ],
+    [
+     "Turmstrom|AT|osm",
+     2
+    ],
+    [
+     "illwerke vkw|AT|osm",
+     2
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|AT|ocm",
+     1
+    ],
+    [
+     "Smatrics Ladesäule Anif (Hotel Kaiserhof|AT|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "cc": "AT",
+   "stations": 111,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 3,
+   "unbekannt": 108,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 66,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 44
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 46,
+    "Quelle veraltet": 3,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 5,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 46,
+    "Leistung oder Stromart unbekannt": 10,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "da emobil|AT|ocm",
+     13
+    ],
+    [
+     "e-laden Tirol GmbH|AT|osm",
+     11
+    ],
+    [
+     "IKB|AT|osm",
+     8
+    ],
+    [
+     "illwerke vkw|AT|osm",
+     7
+    ],
+    [
+     "da emobil|AT|osm",
+     7
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     6
+    ],
+    [
+     "(Business Owner at Location)|AT|ocm",
+     6
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "cc": "AT",
+   "stations": 92,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 91,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 56,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 35
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 46,
+    "Quelle veraltet": 1,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 3,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 31,
+    "Leistung oder Stromart unbekannt": 10,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "da emobil|AT|ocm",
+     13
+    ],
+    [
+     "e-laden Tirol GmbH|AT|osm",
+     10
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     6
+    ],
+    [
+     "(Business Owner at Location)|AT|ocm",
+     6
+    ],
+    [
+     "illwerke vkw|AT|osm",
+     6
+    ],
+    [
+     "IKB|AT|osm",
+     6
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT|ocm",
+     4
+    ],
+    [
+     "IKB, Stadt Innsbruck|AT|osm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Innsbruck",
+   "where": "Innsbruck · AT",
+   "cc": "AT",
+   "stations": 50,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 2,
+   "unbekannt": 48,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 24,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 25
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 2,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 11,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 27,
+    "Leistung oder Stromart unbekannt": 7,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "da emobil|AT|osm",
+     8
+    ],
+    [
+     "IKB|AT|osm",
+     7
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     3
+    ],
+    [
+     "da emobil|AT|ocm",
+     3
+    ],
+    [
+     "e-laden Tirol GmbH|AT|osm",
+     3
+    ],
+    [
+     "Tesla (including non-tesla)|AT|ocm",
+     2
+    ],
+    [
+     "Autoland Tirol GmbH|AT|ocm",
+     2
+    ],
+    [
+     "(Business Owner at Location)|AT|ocm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Wien",
+   "where": "Wien · AT",
+   "cc": "AT",
+   "stations": 781,
+   "bestaetigt": 584,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 8,
+   "unbekannt": 188,
+   "pct": 74.9,
+   "pctConfirmed": 74.8,
+   "access": {
+    "oeffentlich": 213,
+    "widerspruechlich": 3,
+    "eingeschraenkt": 15,
+    "privat": 0,
+    "unbekannt": 550
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 33,
+    "Zahlungsweg ungeklärt/nicht im Profil": 4,
+    "Quelle veraltet": 8,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 75,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 27,
+    "Leistung oder Stromart unbekannt": 36,
+    "Zugang eingeschränkt": 13
+   },
+   "topUnpriced": [
+    [
+     "EVN|AT|osm",
+     31
+    ],
+    [
+     "SMATRICS|AT|osm",
+     28
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     12
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT|ocm",
+     9
+    ],
+    [
+     "Lidl|AT|osm",
+     8
+    ],
+    [
+     "Essent (NL)|AT|ocm",
+     6
+    ],
+    [
+     "SMATRICS GmbH & Co KG|AT|osm",
+     5
+    ],
+    [
+     "(Business Owner at Location)|AT|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Wien",
+   "where": "Wien · AT",
+   "cc": "AT",
+   "stations": 696,
+   "bestaetigt": 564,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 7,
+   "unbekannt": 125,
+   "pct": 81,
+   "pctConfirmed": 81,
+   "access": {
+    "oeffentlich": 177,
+    "widerspruechlich": 1,
+    "eingeschraenkt": 11,
+    "privat": 0,
+    "unbekannt": 507
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 33,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "Quelle veraltet": 7,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 5,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 43,
+    "Leistung oder Stromart unbekannt": 34,
+    "Zugang eingeschränkt": 9
+   },
+   "topUnpriced": [
+    [
+     "SMATRICS|AT|osm",
+     18
+    ],
+    [
+     "EVN|AT|osm",
+     17
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     11
+    ],
+    [
+     "Tesla (Tesla-only charging)|AT|ocm",
+     9
+    ],
+    [
+     "Essent (NL)|AT|ocm",
+     6
+    ],
+    [
+     "(Business Owner at Location)|AT|ocm",
+     4
+    ],
+    [
+     "Ella|AT|ocm",
+     3
+    ],
+    [
+     "SMATRICS GmbH & Co KG|AT|osm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Wien",
+   "where": "Wien · AT",
+   "cc": "AT",
+   "stations": 98,
+   "bestaetigt": 23,
+   "hinweis": 1,
+   "obergrenze": 0,
+   "veraltet": 3,
+   "unbekannt": 71,
+   "pct": 24.5,
+   "pctConfirmed": 23.5,
+   "access": {
+    "oeffentlich": 44,
+    "widerspruechlich": 2,
+    "eingeschraenkt": 5,
+    "privat": 0,
+    "unbekannt": 47
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 6,
+    "Quelle veraltet": 3,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 33,
+    "Zahlungsweg ungeklärt/nicht im Profil": 4,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 21,
+    "Zugang eingeschränkt": 5,
+    "Leistung oder Stromart unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "EVN|AT|osm",
+     15
+    ],
+    [
+     "SMATRICS|AT|osm",
+     10
+    ],
+    [
+     "Lidl|AT|osm",
+     6
+    ],
+    [
+     "SMATRICS Netz|AT|ocm",
+     5
+    ],
+    [
+     "has.to.be gmbh|AT|osm",
+     3
+    ],
+    [
+     "Tesla (including non-tesla)|AT|ocm",
+     2
+    ],
+    [
+     "Ella|AT|ocm",
+     2
+    ],
+    [
+     "Tesla|AT|kwi",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "cc": "CH",
+   "stations": 352,
+   "bestaetigt": 12,
+   "hinweis": 142,
+   "obergrenze": 38,
+   "veraltet": 69,
+   "unbekannt": 91,
+   "pct": 54.5,
+   "pctConfirmed": 3.4,
+   "access": {
+    "oeffentlich": 339,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 13
+   },
+   "live": 310,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 53,
+    "Quelle veraltet": 69,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 36,
+    "Zahlungsweg ungeklärt/nicht im Profil": 2
+   },
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH|ch",
+     52
+    ],
+    [
+     "EKZ|CH|ch",
+     43
+    ],
+    [
+     "AVIA VOLT Suisse AG|CH|ch",
+     14
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH|ch",
+     10
+    ],
+    [
+     "EVite (ch)|CH|ocm",
+     7
+    ],
+    [
+     "EVBox|CH|ocm",
+     5
+    ],
+    [
+     "Essent (NL)|CH|ocm",
+     5
+    ],
+    [
+     "Tesla (Tesla-only charging)|CH|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "cc": "CH",
+   "stations": 300,
+   "bestaetigt": 3,
+   "hinweis": 134,
+   "obergrenze": 21,
+   "veraltet": 62,
+   "unbekannt": 80,
+   "pct": 52.7,
+   "pctConfirmed": 1,
+   "access": {
+    "oeffentlich": 288,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 12
+   },
+   "live": 261,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 45,
+    "Quelle veraltet": 62,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 35
+   },
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH|ch",
+     44
+    ],
+    [
+     "EKZ|CH|ch",
+     42
+    ],
+    [
+     "AVIA VOLT Suisse AG|CH|ch",
+     11
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH|ch",
+     7
+    ],
+    [
+     "EVite (ch)|CH|ocm",
+     7
+    ],
+    [
+     "EVBox|CH|ocm",
+     5
+    ],
+    [
+     "Essent (NL)|CH|ocm",
+     5
+    ],
+    [
+     "Tesla (Tesla-only charging)|CH|ocm",
+     4
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Zürich",
+   "where": "Zürich · CH",
+   "cc": "CH",
+   "stations": 97,
+   "bestaetigt": 10,
+   "hinweis": 16,
+   "obergrenze": 18,
+   "veraltet": 6,
+   "unbekannt": 47,
+   "pct": 45.4,
+   "pctConfirmed": 10.3,
+   "access": {
+    "oeffentlich": 95,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 2
+   },
+   "live": 86,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 39,
+    "Quelle veraltet": 6,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 6,
+    "Zahlungsweg ungeklärt/nicht im Profil": 2
+   },
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH|ch",
+     39
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH|ch",
+     3
+    ],
+    [
+     "AVIA VOLT Suisse AG|CH|ch",
+     3
+    ],
+    [
+     "EVite (ch)|CH|ocm",
+     2
+    ],
+    [
+     "(Business Owner at Location)|CH|ocm",
+     2
+    ],
+    [
+     "EVPass (CH)|CH|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|CH|ocm",
+     1
+    ],
+    [
+     "ChargeNow|CH|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Basel",
+   "where": "Basel · CH",
+   "cc": "CH",
+   "stations": 472,
+   "bestaetigt": 101,
+   "hinweis": 254,
+   "obergrenze": 7,
+   "veraltet": 10,
+   "unbekannt": 100,
+   "pct": 76.7,
+   "pctConfirmed": 21.4,
+   "access": {
+    "oeffentlich": 461,
+    "widerspruechlich": 1,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 296,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 3,
+    "Leistung oder Stromart unbekannt": 5,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 72,
+    "Quelle veraltet": 10,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 18,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH|ch",
+     30
+    ],
+    [
+     "E-Totem|FR|fr",
+     16
+    ],
+    [
+     "Izivia|FR|fr",
+     8
+    ],
+    [
+     "Power Dot France|FR|fr",
+     5
+    ],
+    [
+     "Naturenergie (DE)|DE|ocm",
+     5
+    ],
+    [
+     "(Business Owner at Location)|CH|ocm",
+     4
+    ],
+    [
+     "AVIA VOLT Suisse AG|CH|ch",
+     3
+    ],
+    [
+     "Essent (NL)|CH|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Basel",
+   "where": "Basel · CH",
+   "cc": "CH",
+   "stations": 422,
+   "bestaetigt": 84,
+   "hinweis": 233,
+   "obergrenze": 3,
+   "veraltet": 8,
+   "unbekannt": 94,
+   "pct": 75.8,
+   "pctConfirmed": 19.9,
+   "access": {
+    "oeffentlich": 411,
+    "widerspruechlich": 1,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 263,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 5,
+    "Quelle veraltet": 8,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 70,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 17,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "JOYA (swisscharge)|CH|ch",
+     29
+    ],
+    [
+     "E-Totem|FR|fr",
+     16
+    ],
+    [
+     "Izivia|FR|fr",
+     8
+    ],
+    [
+     "Naturenergie (DE)|DE|ocm",
+     5
+    ],
+    [
+     "Power Dot France|FR|fr",
+     4
+    ],
+    [
+     "AVIA VOLT Suisse AG|CH|ch",
+     3
+    ],
+    [
+     "Essent (NL)|CH|ocm",
+     3
+    ],
+    [
+     "(Business Owner at Location)|CH|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Basel",
+   "where": "Basel · CH",
+   "cc": "CH",
+   "stations": 100,
+   "bestaetigt": 22,
+   "hinweis": 40,
+   "obergrenze": 4,
+   "veraltet": 3,
+   "unbekannt": 31,
+   "pct": 66,
+   "pctConfirmed": 22,
+   "access": {
+    "oeffentlich": 90,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 52,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 3,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 14,
+    "Quelle veraltet": 3,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 3,
+    "Leistung oder Stromart unbekannt": 9,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "IWB|-|osm",
+     6
+    ],
+    [
+     "Power Dot France|FR|fr",
+     5
+    ],
+    [
+     "JOYA (swisscharge)|CH|ch",
+     4
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     2
+    ],
+    [
+     "Porsche Sales & Marketplace GmbH|CH|ch",
+     2
+    ],
+    [
+     "Green To Wheel|FR|fr",
+     2
+    ],
+    [
+     "Electra|FR|fr",
+     2
+    ],
+    [
+     "IZIVIA|FR|fr",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Prag",
+   "where": "Prag · CZ",
+   "cc": "CZ",
+   "stations": 123,
+   "bestaetigt": 0,
+   "hinweis": 29,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 93,
+   "pct": 23.6,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 119,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 4
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 70,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 20,
+    "Quelle veraltet": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 3
+   },
+   "topUnpriced": [
+    [
+     "PRE (cz)|CZ|ocm",
+     39
+    ],
+    [
+     "Tesla (Tesla-only charging)|CZ|ocm",
+     11
+    ],
+    [
+     "E.ON (CZ)|CZ|ocm",
+     9
+    ],
+    [
+     "Polyfazer (CZ)|CZ|ocm",
+     8
+    ],
+    [
+     "AgeVolt (SK)|CZ|ocm",
+     7
+    ],
+    [
+     "(Business Owner at Location)|CZ|ocm",
+     6
+    ],
+    [
+     "OlifeEnergy|CZ|ocm",
+     4
+    ],
+    [
+     "MOL 5. května (D1)|CZ|ocm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Prag",
+   "where": "Prag · CZ",
+   "cc": "CZ",
+   "stations": 114,
+   "bestaetigt": 0,
+   "hinweis": 29,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 84,
+   "pct": 25.4,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 112,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 2
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 67,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 16,
+    "Quelle veraltet": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "PRE (cz)|CZ|ocm",
+     34
+    ],
+    [
+     "Tesla (Tesla-only charging)|CZ|ocm",
+     11
+    ],
+    [
+     "E.ON (CZ)|CZ|ocm",
+     9
+    ],
+    [
+     "Polyfazer (CZ)|CZ|ocm",
+     8
+    ],
+    [
+     "AgeVolt (SK)|CZ|ocm",
+     7
+    ],
+    [
+     "OlifeEnergy|CZ|ocm",
+     4
+    ],
+    [
+     "(Business Owner at Location)|CZ|ocm",
+     4
+    ],
+    [
+     "MOL 5. května (D1)|CZ|ocm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Prag",
+   "where": "Prag · CZ",
+   "cc": "CZ",
+   "stations": 46,
+   "bestaetigt": 0,
+   "hinweis": 15,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 30,
+   "pct": 32.6,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 44,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 2
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 20,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7,
+    "Quelle veraltet": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 3
+   },
+   "topUnpriced": [
+    [
+     "E.ON (CZ)|CZ|ocm",
+     9
+    ],
+    [
+     "PRE (cz)|CZ|ocm",
+     8
+    ],
+    [
+     "(Business Owner at Location)|CZ|ocm",
+     3
+    ],
+    [
+     "MOL 5. května (D1)|CZ|ocm",
+     2
+    ],
+    [
+     "Tesla|CZ|kwi",
+     2
+    ],
+    [
+     "Veolia|CZ|ocm",
+     1
+    ],
+    [
+     "MOL|CZ|ocm",
+     1
+    ],
+    [
+     "Lidl Praha, Strakonická|CZ|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Pilsen",
+   "where": "Pilsen · CZ",
+   "cc": "CZ",
+   "stations": 14,
+   "bestaetigt": 0,
+   "hinweis": 3,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 11,
+   "pct": 21.4,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 13,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 4,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "PRE (cz)|CZ|ocm",
+     3
+    ],
+    [
+     "E.ON (CZ)|CZ|ocm",
+     3
+    ],
+    [
+     "Evmapa (CZ)|CZ|ocm",
+     1
+    ],
+    [
+     "(Business Owner at Location)|CZ|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|CZ|ocm",
+     1
+    ],
+    [
+     "MOL|CZ|ocm",
+     1
+    ],
+    [
+     "Ondřej Kuneš |CZ|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Pilsen",
+   "where": "Pilsen · CZ",
+   "cc": "CZ",
+   "stations": 13,
+   "bestaetigt": 0,
+   "hinweis": 3,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 10,
+   "pct": 23.1,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 12,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 4
+   },
+   "topUnpriced": [
+    [
+     "PRE (cz)|CZ|ocm",
+     3
+    ],
+    [
+     "E.ON (CZ)|CZ|ocm",
+     3
+    ],
+    [
+     "Evmapa (CZ)|CZ|ocm",
+     1
+    ],
+    [
+     "(Business Owner at Location)|CZ|ocm",
+     1
+    ],
+    [
+     "MOL|CZ|ocm",
+     1
+    ],
+    [
+     "Ondřej Kuneš |CZ|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Pilsen",
+   "where": "Pilsen · CZ",
+   "cc": "CZ",
+   "stations": 7,
+   "bestaetigt": 0,
+   "hinweis": 2,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 5,
+   "pct": 28.6,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 7,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 2
+   },
+   "topUnpriced": [
+    [
+     "E.ON (CZ)|CZ|ocm",
+     2
+    ],
+    [
+     "Evmapa (CZ)|CZ|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|CZ|ocm",
+     1
+    ],
+    [
+     "MOL|CZ|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Breslau",
+   "where": "Breslau · PL",
+   "cc": "PL",
+   "stations": 28,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 28,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 27,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 22,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 5,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "Galactico.pl|PL|ocm",
+     13
+    ],
+    [
+     "Greenway|PL|ocm",
+     6
+    ],
+    [
+     "EV24|PL|ocm",
+     3
+    ],
+    [
+     "Orlen, Stacja paliw Szybowcowa 27 /Lotni|PL|ocm",
+     1
+    ],
+    [
+     "Tesla (Tesla-only charging)|PL|ocm",
+     1
+    ],
+    [
+     "PKN Orlen Wrocław Jedności Narodowej|PL|ocm",
+     1
+    ],
+    [
+     "PKP Mobility|PL|ocm",
+     1
+    ],
+    [
+     "Elocity|PL|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Breslau",
+   "where": "Breslau · PL",
+   "cc": "PL",
+   "stations": 27,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 27,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 27,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 22,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 5
+   },
+   "topUnpriced": [
+    [
+     "Galactico.pl|PL|ocm",
+     13
+    ],
+    [
+     "Greenway|PL|ocm",
+     6
+    ],
+    [
+     "EV24|PL|ocm",
+     3
+    ],
+    [
+     "Orlen, Stacja paliw Szybowcowa 27 /Lotni|PL|ocm",
+     1
+    ],
+    [
+     "Tesla (Tesla-only charging)|PL|ocm",
+     1
+    ],
+    [
+     "PKN Orlen Wrocław Jedności Narodowej|PL|ocm",
+     1
+    ],
+    [
+     "PKP Mobility|PL|ocm",
+     1
+    ],
+    [
+     "Elocity|PL|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Breslau",
+   "where": "Breslau · PL",
+   "cc": "PL",
+   "stations": 8,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 8,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 7,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "Greenway|PL|ocm",
+     4
+    ],
+    [
+     "Orlen, Stacja paliw Szybowcowa 27 /Lotni|PL|ocm",
+     1
+    ],
+    [
+     "PKN Orlen Wrocław Jedności Narodowej|PL|ocm",
+     1
+    ],
+    [
+     "Elocity|PL|ocm",
+     1
+    ],
+    [
+     "Tesla|PL|kwi",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Stettin",
+   "where": "Stettin · PL",
+   "cc": "PL",
+   "stations": 6,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 6,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 5,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 4,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "Leistung oder Stromart unbekannt": 1
+   },
+   "topUnpriced": [
+    [
+     "Tesla (Tesla-only charging)|PL|ocm",
+     2
+    ],
+    [
+     "Miejska Ładowarka City Charger |PL|ocm",
+     1
+    ],
+    [
+     "(Business Owner at Location)|PL|ocm",
+     1
+    ],
+    [
+     "Greenway|PL|ocm",
+     1
+    ],
+    [
+     "Orlen|-|osm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Stettin",
+   "where": "Stettin · PL",
+   "cc": "PL",
+   "stations": 5,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 5,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 4,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 4,
+    "Leistung oder Stromart unbekannt": 1
+   },
+   "topUnpriced": [
+    [
+     "Tesla (Tesla-only charging)|PL|ocm",
+     1
+    ],
+    [
+     "Miejska Ładowarka City Charger |PL|ocm",
+     1
+    ],
+    [
+     "(Business Owner at Location)|PL|ocm",
+     1
+    ],
+    [
+     "Greenway|PL|ocm",
+     1
+    ],
+    [
+     "Orlen|-|osm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Stettin",
+   "where": "Stettin · PL",
+   "cc": "PL",
+   "stations": 3,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 3,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 2,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "Leistung oder Stromart unbekannt": 1
+   },
+   "topUnpriced": [
+    [
+     "Miejska Ładowarka City Charger |PL|ocm",
+     1
+    ],
+    [
+     "Tesla (Tesla-only charging)|PL|ocm",
+     1
+    ],
+    [
+     "Orlen|-|osm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Kopenhagen",
+   "where": "Kopenhagen · 1357 · DK",
+   "cc": "DK",
+   "stations": 264,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 264,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 133,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 131
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 39,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 218,
+    "Leistung oder Stromart unbekannt": 4,
+    "Zahlungsweg ungeklärt/nicht im Profil": 3
+   },
+   "topUnpriced": [
+    [
+     "PowerGo|DK|ocm",
+     113
+    ],
+    [
+     "CLEVER|DK|ocm",
+     10
+    ],
+    [
+     "Essent (NL)|DK|ocm",
+     8
+    ],
+    [
+     "Tesla (Tesla-only charging)|DK|ocm",
+     3
+    ],
+    [
+     "Hans Knudsens Plads|DK|ocm",
+     2
+    ],
+    [
+     "Tesla (including non-tesla)|DK|ocm",
+     2
+    ],
+    [
+     "Boligselskabet AKB-København, Nansensgad|DK|ocm",
+     1
+    ],
+    [
+     "7517-Vognmagergade P-hus|DK|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Kopenhagen",
+   "where": "Kopenhagen · 1357 · DK",
+   "cc": "DK",
+   "stations": 236,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 236,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 126,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 110
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 39,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 197
+   },
+   "topUnpriced": [
+    [
+     "PowerGo|DK|ocm",
+     109
+    ],
+    [
+     "CLEVER|DK|ocm",
+     9
+    ],
+    [
+     "Essent (NL)|DK|ocm",
+     8
+    ],
+    [
+     "Tesla (Tesla-only charging)|DK|ocm",
+     3
+    ],
+    [
+     "Boligselskabet AKB-København, Nansensgad|DK|ocm",
+     1
+    ],
+    [
+     "7517-Vognmagergade P-hus|DK|ocm",
+     1
+    ],
+    [
+     "Parkering Adelgade 11-13 (P-hus)|DK|ocm",
+     1
+    ],
+    [
+     "Blegdamsvej - Riget|DK|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Kopenhagen",
+   "where": "Kopenhagen · 1357 · DK",
+   "cc": "DK",
+   "stations": 34,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 34,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 15,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 19
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 12,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 19,
+    "Zahlungsweg ungeklärt/nicht im Profil": 3
+   },
+   "topUnpriced": [
+    [
+     "CLEVER|DK|ocm",
+     9
+    ],
+    [
+     "PowerGo|DK|ocm",
+     4
+    ],
+    [
+     "Tesla (including non-tesla)|DK|ocm",
+     2
+    ],
+    [
+     "Vester Søgade|DK|ocm",
+     1
+    ],
+    [
+     "Øster Allé|DK|ocm",
+     1
+    ],
+    [
+     "Recharge IKEA Copenhagen|DK|ocm",
+     1
+    ],
+    [
+     "Hans Knudsens Plads|DK|ocm",
+     1
+    ],
+    [
+     "PH-EL 60kW Ladestander 2|DK|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Padborg",
+   "where": "Pattburg · 6330 · DK",
+   "cc": "DE",
+   "stations": 149,
+   "bestaetigt": 69,
+   "hinweis": 8,
+   "obergrenze": 0,
+   "veraltet": 22,
+   "unbekannt": 50,
+   "pct": 51.7,
+   "pctConfirmed": 46.3,
+   "access": {
+    "oeffentlich": 130,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 18
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 22,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 17,
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 26,
+    "Leistung oder Stromart unbekannt": 4,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "GP JOULE CONNECT|DE|afir",
+     13
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     9
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     6
+    ],
+    [
+     "eCarUp AG|DE|afir",
+     5
+    ],
+    [
+     "reev GmbH|DE|afir",
+     4
+    ],
+    [
+     "CutPower|DE|afir",
+     4
+    ],
+    [
+     "Tastruper Weg 50|DE|ocm",
+     2
+    ],
+    [
+     "Gemeinde Schafflund|DE|afir",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Padborg",
+   "where": "Pattburg · 6330 · DK",
+   "cc": "DE",
+   "stations": 115,
+   "bestaetigt": 47,
+   "hinweis": 6,
+   "obergrenze": 0,
+   "veraltet": 18,
+   "unbekannt": 44,
+   "pct": 46.1,
+   "pctConfirmed": 40.9,
+   "access": {
+    "oeffentlich": 98,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 16
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 18,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 14,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 25,
+    "Leistung oder Stromart unbekannt": 4,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "GP JOULE CONNECT|DE|afir",
+     10
+    ],
+    [
+     "(Business Owner at Location)|DE|ocm",
+     9
+    ],
+    [
+     "Shell Recharge Solutions (DE)|DE|ocm",
+     6
+    ],
+    [
+     "eCarUp AG|DE|afir",
+     5
+    ],
+    [
+     "reev GmbH|DE|afir",
+     4
+    ],
+    [
+     "CutPower|DE|afir",
+     3
+    ],
+    [
+     "Tastruper Weg 50|DE|ocm",
+     2
+    ],
+    [
+     "Gemeinde Schafflund|DE|afir",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Padborg",
+   "where": "Pattburg · 6330 · DK",
+   "cc": "DE",
+   "stations": 51,
+   "bestaetigt": 29,
+   "hinweis": 2,
+   "obergrenze": 0,
+   "veraltet": 6,
+   "unbekannt": 14,
+   "pct": 60.8,
+   "pctConfirmed": 56.9,
+   "access": {
+    "oeffentlich": 42,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 0,
+   "causes": {
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "Quelle veraltet": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 5,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 2,
+    "Leistung oder Stromart unbekannt": 5
+   },
+   "topUnpriced": [
+    [
+     "GP JOULE CONNECT|DE|afir",
+     3
+    ],
+    [
+     "CutPower|DE|afir",
+     3
+    ],
+    [
+     "Tesla, Inc.|DE|afir",
+     1
+    ],
+    [
+     "Eviny|DE|afir",
+     1
+    ],
+    [
+     "Circle K|DK|ocm",
+     1
+    ],
+    [
+     "Frøslev Vest|DK|ocm",
+     1
+    ],
+    [
+     "Frøslev Øst|DK|ocm",
+     1
+    ],
+    [
+     "Tank & Rast|DE|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Utrecht",
+   "where": "Utrecht · NL",
+   "cc": "NL",
+   "stations": 5376,
+   "bestaetigt": 217,
+   "hinweis": 0,
+   "obergrenze": 2370,
+   "veraltet": 201,
+   "unbekannt": 2588,
+   "pct": 48.1,
+   "pctConfirmed": 4,
+   "access": {
+    "oeffentlich": 5137,
+    "widerspruechlich": 1,
+    "eingeschraenkt": 2,
+    "privat": 0,
+    "unbekannt": 236
+   },
+   "live": 5083,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2334,
+    "Quelle veraltet": 201,
+    "Zahlungsweg ungeklärt/nicht im Profil": 3,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 224,
+    "Leistung oder Stromart unbekannt": 25,
+    "Zugang eingeschränkt": 2
+   },
+   "topUnpriced": [
+    [
+     "TotalEnergies|NL|ndw",
+     1766
+    ],
+    [
+     "Allego|NL|ndw",
+     298
+    ],
+    [
+     "Ubitricity|NL|ndw",
+     295
+    ],
+    [
+     "EVBox|NL|ocm",
+     111
+    ],
+    [
+     "Eneco|NL|ndw",
+     70
+    ],
+    [
+     "Shell Recharge Solutions (BE)|NL|ocm",
+     55
+    ],
+    [
+     "EVnetNL|NL|ocm",
+     27
+    ],
+    [
+     "IP Charging|NL|ndw",
+     22
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Utrecht",
+   "where": "Utrecht · NL",
+   "cc": "NL",
+   "stations": 5296,
+   "bestaetigt": 191,
+   "hinweis": 0,
+   "obergrenze": 2327,
+   "veraltet": 195,
+   "unbekannt": 2583,
+   "pct": 47.5,
+   "pctConfirmed": 3.6,
+   "access": {
+    "oeffentlich": 5057,
+    "widerspruechlich": 1,
+    "eingeschraenkt": 2,
+    "privat": 0,
+    "unbekannt": 236
+   },
+   "live": 5015,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2332,
+    "Quelle veraltet": 195,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 224,
+    "Leistung oder Stromart unbekannt": 25,
+    "Zugang eingeschränkt": 2
+   },
+   "topUnpriced": [
+    [
+     "TotalEnergies|NL|ndw",
+     1766
+    ],
+    [
+     "Allego|NL|ndw",
+     302
+    ],
+    [
+     "Ubitricity|NL|ndw",
+     295
+    ],
+    [
+     "EVBox|NL|ocm",
+     111
+    ],
+    [
+     "Eneco|NL|ndw",
+     68
+    ],
+    [
+     "Shell Recharge Solutions (BE)|NL|ocm",
+     55
+    ],
+    [
+     "EVnetNL|NL|ocm",
+     27
+    ],
+    [
+     "IP Charging|NL|ndw",
+     22
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Utrecht",
+   "where": "Utrecht · NL",
+   "cc": "NL",
+   "stations": 584,
+   "bestaetigt": 33,
+   "hinweis": 0,
+   "obergrenze": 47,
+   "veraltet": 12,
+   "unbekannt": 492,
+   "pct": 13.7,
+   "pctConfirmed": 5.7,
+   "access": {
+    "oeffentlich": 201,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 2,
+    "privat": 0,
+    "unbekannt": 381
+   },
+   "live": 93,
+   "causes": {
+    "Quelle veraltet": 12,
+    "Zahlungsweg ungeklärt/nicht im Profil": 3,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 2,
+    "Leistung oder Stromart unbekannt": 478,
+    "Zugang eingeschränkt": 2
+   },
+   "topUnpriced": [
+    [
+     "TotalEnergies|NL|osm",
+     251
+    ],
+    [
+     "We Drive Solar|NL|osm",
+     35
+    ],
+    [
+     "Shell Recharge Solutions|NL|osm",
+     29
+    ],
+    [
+     "Ecotap|NL|osm",
+     23
+    ],
+    [
+     "Allego|NL|osm",
+     18
+    ],
+    [
+     "Equans|NL|osm",
+     18
+    ],
+    [
+     "Gemeente Utrecht|NL|osm",
+     17
+    ],
+    [
+     "Park&Charge|NL|osm",
+     17
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Amsterdam",
+   "where": "Amsterdam · NL",
+   "cc": "NL",
+   "stations": 8332,
+   "bestaetigt": 246,
+   "hinweis": 5,
+   "obergrenze": 4092,
+   "veraltet": 1045,
+   "unbekannt": 2944,
+   "pct": 52.1,
+   "pctConfirmed": 3,
+   "access": {
+    "oeffentlich": 8089,
+    "widerspruechlich": 2,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 241
+   },
+   "live": 8017,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2687,
+    "Quelle veraltet": 1045,
+    "Leistung oder Stromart unbekannt": 29,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 227
+   },
+   "topUnpriced": [
+    [
+     "TotalEnergies|NL|ndw",
+     2184
+    ],
+    [
+     "Velian|NL|ndw",
+     847
+    ],
+    [
+     "Allego|NL|ndw",
+     268
+    ],
+    [
+     "Ubitricity|NL|ndw",
+     221
+    ],
+    [
+     "Eneco|NL|ndw",
+     99
+    ],
+    [
+     "EVBox|NL|ocm",
+     85
+    ],
+    [
+     "Essent (NL)|NL|ocm",
+     42
+    ],
+    [
+     "Shell Recharge Solutions (BE)|NL|ocm",
+     34
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Amsterdam",
+   "where": "Amsterdam · NL",
+   "cc": "NL",
+   "stations": 8248,
+   "bestaetigt": 223,
+   "hinweis": 2,
+   "obergrenze": 4048,
+   "veraltet": 1038,
+   "unbekannt": 2937,
+   "pct": 51.8,
+   "pctConfirmed": 2.7,
+   "access": {
+    "oeffentlich": 8006,
+    "widerspruechlich": 2,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 240
+   },
+   "live": 7946,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2684,
+    "Quelle veraltet": 1038,
+    "Leistung oder Stromart unbekannt": 28,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 225
+   },
+   "topUnpriced": [
+    [
+     "TotalEnergies|NL|ndw",
+     2181
+    ],
+    [
+     "Velian|NL|ndw",
+     847
+    ],
+    [
+     "Allego|NL|ndw",
+     268
+    ],
+    [
+     "Ubitricity|NL|ndw",
+     221
+    ],
+    [
+     "Eneco|NL|ndw",
+     97
+    ],
+    [
+     "EVBox|NL|ocm",
+     85
+    ],
+    [
+     "Essent (NL)|NL|ocm",
+     42
+    ],
+    [
+     "Shell Recharge Solutions (BE)|NL|ocm",
+     34
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Amsterdam",
+   "where": "Amsterdam · NL",
+   "cc": "NL",
+   "stations": 463,
+   "bestaetigt": 29,
+   "hinweis": 3,
+   "obergrenze": 47,
+   "veraltet": 18,
+   "unbekannt": 366,
+   "pct": 17.1,
+   "pctConfirmed": 6.3,
+   "access": {
+    "oeffentlich": 158,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 304
+   },
+   "live": 91,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7,
+    "Quelle veraltet": 18,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "Leistung oder Stromart unbekannt": 357,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "Equans|NL|osm",
+     146
+    ],
+    [
+     "TotalEnergies|NL|osm",
+     97
+    ],
+    [
+     "NUON|NL|osm",
+     31
+    ],
+    [
+     "Allego|NL|osm",
+     20
+    ],
+    [
+     "Vattenfall InCharge|NL|osm",
+     15
+    ],
+    [
+     "Vattenfall|NL|osm",
+     10
+    ],
+    [
+     "TotalEnergies|NL|ndw",
+     9
+    ],
+    [
+     "Eneco|NL|ndw",
+     7
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Brüssel",
+   "where": "Brüssel · BE",
+   "cc": "BE",
+   "stations": 169,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 3,
+   "veraltet": 6,
+   "unbekannt": 160,
+   "pct": 1.8,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 148,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 21
+   },
+   "live": 3,
+   "causes": {
+    "Quelle veraltet": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 13,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 143,
+    "Zahlungsweg ungeklärt/nicht im Profil": 4
+   },
+   "topUnpriced": [
+    [
+     "Greenflux|BE|ocm",
+     54
+    ],
+    [
+     "Tesla (Tesla-only charging)|BE|ocm",
+     16
+    ],
+    [
+     "Allego BV|BE|ocm",
+     10
+    ],
+    [
+     "Blue Corner (Belgium)|BE|ocm",
+     10
+    ],
+    [
+     "EVBox|BE|ocm",
+     6
+    ],
+    [
+     "ThePluginCompany (Belgium)|BE|ocm",
+     5
+    ],
+    [
+     "Lidl|BE|ocm",
+     4
+    ],
+    [
+     "(Business Owner at Location)|BE|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Brüssel",
+   "where": "Brüssel · BE",
+   "cc": "BE",
+   "stations": 160,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 2,
+   "veraltet": 3,
+   "unbekannt": 155,
+   "pct": 1.3,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 140,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 20
+   },
+   "live": 3,
+   "causes": {
+    "Quelle veraltet": 3,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 12,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 142,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "Greenflux|BE|ocm",
+     54
+    ],
+    [
+     "Tesla (Tesla-only charging)|BE|ocm",
+     15
+    ],
+    [
+     "Blue Corner (Belgium)|BE|ocm",
+     10
+    ],
+    [
+     "Allego BV|BE|ocm",
+     9
+    ],
+    [
+     "EVBox|BE|ocm",
+     6
+    ],
+    [
+     "ThePluginCompany (Belgium)|BE|ocm",
+     5
+    ],
+    [
+     "Lidl|BE|ocm",
+     4
+    ],
+    [
+     "(Business Owner at Location)|BE|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Brüssel",
+   "where": "Brüssel · BE",
+   "cc": "BE",
+   "stations": 21,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 1,
+   "veraltet": 3,
+   "unbekannt": 17,
+   "pct": 4.8,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 19,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 2
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 3,
+    "Zahlungsweg ungeklärt/nicht im Profil": 4,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 10,
+    "Quelle veraltet": 3
+   },
+   "topUnpriced": [
+    [
+     "Allego BV|BE|ocm",
+     5
+    ],
+    [
+     "Lidl|BE|ocm",
+     3
+    ],
+    [
+     "DRIVECO Partner Network|BE|fr",
+     2
+    ],
+    [
+     "TotalEnergies (FR)|BE|ocm",
+     2
+    ],
+    [
+     "Tesla|BE|kwi",
+     2
+    ],
+    [
+     "Tesla (Tesla-only charging)|BE|ocm",
+     1
+    ],
+    [
+     "Eneco|BE|ocm",
+     1
+    ],
+    [
+     "Decathlon Luminus|BE|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Antwerpen",
+   "where": "Antwerpen · BE",
+   "cc": "BE",
+   "stations": 149,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 6,
+   "veraltet": 8,
+   "unbekannt": 135,
+   "pct": 4,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 132,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 17
+   },
+   "live": 6,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 115,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 18,
+    "Quelle veraltet": 8,
+    "Leistung oder Stromart unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "Blue Corner (Belgium)|BE|ocm",
+     36
+    ],
+    [
+     "Allego BV|BE|ocm",
+     20
+    ],
+    [
+     "EVBox|BE|ocm",
+     13
+    ],
+    [
+     "ThePluginCompany (Belgium)|BE|ocm",
+     12
+    ],
+    [
+     "Tesla (Tesla-only charging)|BE|ocm",
+     6
+    ],
+    [
+     "Shell Recharge Solutions (BE)|BE|ocm",
+     4
+    ],
+    [
+     "TotalEnergies (BE)|BE|ocm",
+     4
+    ],
+    [
+     "TotalEnergies (FR)|BE|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Antwerpen",
+   "where": "Antwerpen · BE",
+   "cc": "BE",
+   "stations": 141,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 6,
+   "veraltet": 6,
+   "unbekannt": 129,
+   "pct": 4.3,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 124,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 17
+   },
+   "live": 6,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 114,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 15,
+    "Quelle veraltet": 6
+   },
+   "topUnpriced": [
+    [
+     "Blue Corner (Belgium)|BE|ocm",
+     36
+    ],
+    [
+     "Allego BV|BE|ocm",
+     19
+    ],
+    [
+     "EVBox|BE|ocm",
+     13
+    ],
+    [
+     "ThePluginCompany (Belgium)|BE|ocm",
+     12
+    ],
+    [
+     "Tesla (Tesla-only charging)|BE|ocm",
+     6
+    ],
+    [
+     "Shell Recharge Solutions (BE)|BE|ocm",
+     4
+    ],
+    [
+     "TotalEnergies (BE)|BE|ocm",
+     4
+    ],
+    [
+     "Greenflux|BE|ocm",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Antwerpen",
+   "where": "Antwerpen · BE",
+   "cc": "BE",
+   "stations": 10,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 9,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 8,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 2
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 1,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 5,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 4
+   },
+   "topUnpriced": [
+    [
+     "ChargePoint|BE|ocm",
+     2
+    ],
+    [
+     "Lidl|BE|ocm",
+     2
+    ],
+    [
+     "PowerGo|BE|ocm",
+     2
+    ],
+    [
+     "EDF|BE|ocm",
+     2
+    ],
+    [
+     "Parking Decathlon Antwerpen|BE|ocm",
+     1
+    ],
+    [
+     "Allego BV|BE|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Luxembourg Ville",
+   "where": "Luxemburg · 2525 · LU",
+   "cc": "LU",
+   "stations": 82,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 2,
+   "unbekannt": 80,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 67,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 15
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 45,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 34,
+    "Quelle veraltet": 2,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "Ze-Watt|LU|fr",
+     43
+    ],
+    [
+     "Chargy (LU)|LU|ocm",
+     11
+    ],
+    [
+     "Essent (NL)|LU|ocm",
+     10
+    ],
+    [
+     "Enovos|LU|ocm",
+     7
+    ],
+    [
+     "EVBox|LU|ocm",
+     2
+    ],
+    [
+     "Tesla (Tesla-only charging)|LU|ocm",
+     2
+    ],
+    [
+     "Centre Hospitalier Parking P3|LU|ocm",
+     1
+    ],
+    [
+     "Estonteca|LU|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Luxembourg Ville",
+   "where": "Luxemburg · 2525 · LU",
+   "cc": "LU",
+   "stations": 79,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 78,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 64,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 15
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 44,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 34,
+    "Quelle veraltet": 1
+   },
+   "topUnpriced": [
+    [
+     "Ze-Watt|LU|fr",
+     43
+    ],
+    [
+     "Essent (NL)|LU|ocm",
+     10
+    ],
+    [
+     "Chargy (LU)|LU|ocm",
+     9
+    ],
+    [
+     "Enovos|LU|ocm",
+     7
+    ],
+    [
+     "EVBox|LU|ocm",
+     2
+    ],
+    [
+     "Tesla (Tesla-only charging)|LU|ocm",
+     2
+    ],
+    [
+     "Centre Hospitalier Parking P3|LU|ocm",
+     1
+    ],
+    [
+     "Estonteca|LU|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Luxembourg Ville",
+   "where": "Luxemburg · 2525 · LU",
+   "cc": "LU",
+   "stations": 2,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 1,
+   "unbekannt": 1,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 2,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "Quelle veraltet": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "Chargy (LU)|LU|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|LU|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Straßburg",
+   "where": "Straßburg · FR",
+   "cc": "FR",
+   "stations": 475,
+   "bestaetigt": 41,
+   "hinweis": 7,
+   "obergrenze": 1,
+   "veraltet": 2,
+   "unbekannt": 424,
+   "pct": 10.3,
+   "pctConfirmed": 8.6,
+   "access": {
+    "oeffentlich": 466,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 355,
+    "Quelle veraltet": 2,
+    "Leistung oder Stromart unbekannt": 38,
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 29
+   },
+   "topUnpriced": [
+    [
+     "ENGIE Vianeo|FR|fr",
+     168
+    ],
+    [
+     "Freshmile|FR|fr",
+     37
+    ],
+    [
+     "IZIVIA|FR|fr",
+     29
+    ],
+    [
+     "50five|FR|fr",
+     20
+    ],
+    [
+     "Qwello Germany|DE|afir",
+     9
+    ],
+    [
+     "Virta|FR|fr",
+     9
+    ],
+    [
+     "Power Dot France|FR|fr",
+     9
+    ],
+    [
+     "Lidl France|FR|fr",
+     8
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Straßburg",
+   "where": "Straßburg · FR",
+   "cc": "FR",
+   "stations": 444,
+   "bestaetigt": 33,
+   "hinweis": 5,
+   "obergrenze": 0,
+   "veraltet": 2,
+   "unbekannt": 404,
+   "pct": 8.6,
+   "pctConfirmed": 7.4,
+   "access": {
+    "oeffentlich": 435,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 338,
+    "Quelle veraltet": 2,
+    "Leistung oder Stromart unbekannt": 37,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 29
+   },
+   "topUnpriced": [
+    [
+     "ENGIE Vianeo|FR|fr",
+     167
+    ],
+    [
+     "Freshmile|FR|fr",
+     37
+    ],
+    [
+     "IZIVIA|FR|fr",
+     28
+    ],
+    [
+     "50five|FR|fr",
+     20
+    ],
+    [
+     "Qwello Germany|DE|afir",
+     9
+    ],
+    [
+     "Virta|FR|fr",
+     9
+    ],
+    [
+     "Power Dot France|FR|fr",
+     9
+    ],
+    [
+     "Lidl France|FR|fr",
+     8
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Straßburg",
+   "where": "Straßburg · FR",
+   "cc": "FR",
+   "stations": 106,
+   "bestaetigt": 10,
+   "hinweis": 4,
+   "obergrenze": 1,
+   "veraltet": 0,
+   "unbekannt": 91,
+   "pct": 14.2,
+   "pctConfirmed": 9.4,
+   "access": {
+    "oeffentlich": 104,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 2
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 84,
+    "Zahlungsweg ungeklärt/nicht im Profil": 2,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 3,
+    "Leistung oder Stromart unbekannt": 2
+   },
+   "topUnpriced": [
+    [
+     "ENGIE Vianeo|FR|fr",
+     34
+    ],
+    [
+     "Power Dot France|FR|fr",
+     8
+    ],
+    [
+     "Lidl France|FR|fr",
+     7
+    ],
+    [
+     "IZIVIA|FR|fr",
+     7
+    ],
+    [
+     "Plenitude On The Road|FR|fr",
+     3
+    ],
+    [
+     "DRIVECO Partner Network|FR|fr",
+     3
+    ],
+    [
+     "Allego|FR|fr",
+     3
+    ],
+    [
+     "TotalEnergies Marketing France|FR|fr",
+     3
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Paris",
+   "where": "Paris · FR",
+   "cc": "FR",
+   "stations": 3219,
+   "bestaetigt": 1,
+   "hinweis": 0,
+   "obergrenze": 19,
+   "veraltet": 34,
+   "unbekannt": 3165,
+   "pct": 0.6,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 3219,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 492,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2588,
+    "Quelle veraltet": 34,
+    "Zahlungsweg ungeklärt/nicht im Profil": 4,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 81
+   },
+   "topUnpriced": [
+    [
+     "TotalEnergies Marketing France|FR|fr",
+     505
+    ],
+    [
+     "IZIVIA|FR|fr",
+     481
+    ],
+    [
+     "Bouygues Energies & Services|FR|fr",
+     465
+    ],
+    [
+     "Bump|FR|fr",
+     268
+    ],
+    [
+     "Electro-Mob|FR|fr",
+     248
+    ],
+    [
+     "SPIE CityNetworks|FR|fr",
+     160
+    ],
+    [
+     "50five|FR|fr",
+     136
+    ],
+    [
+     "GROUPE INDIGO|FR|fr",
+     121
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Paris",
+   "where": "Paris · FR",
+   "cc": "FR",
+   "stations": 3061,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 18,
+   "veraltet": 33,
+   "unbekannt": 3010,
+   "pct": 0.6,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 3061,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 488,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2440,
+    "Quelle veraltet": 33,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 81
+   },
+   "topUnpriced": [
+    [
+     "TotalEnergies Marketing France|FR|fr",
+     475
+    ],
+    [
+     "IZIVIA|FR|fr",
+     471
+    ],
+    [
+     "Bouygues Energies & Services|FR|fr",
+     459
+    ],
+    [
+     "Bump|FR|fr",
+     258
+    ],
+    [
+     "Electro-Mob|FR|fr",
+     248
+    ],
+    [
+     "SPIE CityNetworks|FR|fr",
+     155
+    ],
+    [
+     "50five|FR|fr",
+     136
+    ],
+    [
+     "GROUPE INDIGO|FR|fr",
+     121
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Paris",
+   "where": "Paris · FR",
+   "cc": "FR",
+   "stations": 280,
+   "bestaetigt": 1,
+   "hinweis": 0,
+   "obergrenze": 15,
+   "veraltet": 1,
+   "unbekannt": 263,
+   "pct": 5.7,
+   "pctConfirmed": 0.4,
+   "access": {
+    "oeffentlich": 280,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 258,
+    "Zahlungsweg ungeklärt/nicht im Profil": 4,
+    "Quelle veraltet": 1,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 1
+   },
+   "topUnpriced": [
+    [
+     "Electra|FR|fr",
+     49
+    ],
+    [
+     "IZIVIA|FR|fr",
+     41
+    ],
+    [
+     "TotalEnergies Marketing France|FR|fr",
+     34
+    ],
+    [
+     "SPIE CityNetworks|FR|fr",
+     29
+    ],
+    [
+     "Allego|FR|fr",
+     20
+    ],
+    [
+     "Lidl France|FR|fr",
+     11
+    ],
+    [
+     "Bouygues Energies & Services|FR|fr",
+     9
+    ],
+    [
+     "Power Dot France|FR|fr",
+     8
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "cc": "IT",
+   "stations": 174,
+   "bestaetigt": 8,
+   "hinweis": 0,
+   "obergrenze": 47,
+   "veraltet": 49,
+   "unbekannt": 70,
+   "pct": 31.6,
+   "pctConfirmed": 4.6,
+   "access": {
+    "oeffentlich": 153,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 3,
+    "privat": 0,
+    "unbekannt": 18
+   },
+   "live": 4,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 37,
+    "Quelle veraltet": 49,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 23,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 6,
+    "Zugang eingeschränkt": 3,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT|ocm",
+     34
+    ],
+    [
+     "Leitner Energy|IT|odh",
+     17
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT|ocm",
+     13
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     8
+    ],
+    [
+     "Alperia|IT|osm",
+     5
+    ],
+    [
+     "Go Electric Stations|IT|odh",
+     3
+    ],
+    [
+     "DUFERCO MOBILITY|IT|odh",
+     2
+    ],
+    [
+     "ENEL X WAY ITALIA|IT|odh",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "cc": "IT",
+   "stations": 87,
+   "bestaetigt": 1,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 36,
+   "unbekannt": 50,
+   "pct": 1.1,
+   "pctConfirmed": 1.1,
+   "access": {
+    "oeffentlich": 74,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 2,
+    "privat": 0,
+    "unbekannt": 11
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 20,
+    "Quelle veraltet": 36,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 22,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 6,
+    "Zugang eingeschränkt": 2
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT|ocm",
+     24
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT|ocm",
+     13
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     8
+    ],
+    [
+     "Leitner Energy|IT|odh",
+     7
+    ],
+    [
+     "Alperia|IT|osm",
+     3
+    ],
+    [
+     "bike-energy|IT|osm",
+     2
+    ],
+    [
+     "ECOGY|IT|odh",
+     1
+    ],
+    [
+     "Ötzi Genossenschaft|IT|odh",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Bozen",
+   "where": "Bozen · 39100 · IT",
+   "cc": "IT",
+   "stations": 48,
+   "bestaetigt": 7,
+   "hinweis": 0,
+   "obergrenze": 2,
+   "veraltet": 22,
+   "unbekannt": 17,
+   "pct": 18.8,
+   "pctConfirmed": 14.6,
+   "access": {
+    "oeffentlich": 31,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 3,
+    "privat": 0,
+    "unbekannt": 14
+   },
+   "live": 2,
+   "causes": {
+    "Quelle veraltet": 22,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 2,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 1,
+    "Leistung oder Stromart unbekannt": 10,
+    "Zugang eingeschränkt": 3,
+    "Tarif nur mit (nicht gewähltem) Vertrag": 1
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT|ocm",
+     17
+    ],
+    [
+     "Alperia|IT|osm",
+     3
+    ],
+    [
+     "bike-energy|IT|osm",
+     2
+    ],
+    [
+     "Be Charge (Italy)|IT|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|IT|ocm",
+     1
+    ],
+    [
+     "Da Emobil Golf Club|IT|ocm",
+     1
+    ],
+    [
+     "84 Via Kennedy - Kennedystraße|IT|ocm",
+     1
+    ],
+    [
+     "Renon e-Bike|IT|osm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Brixen",
+   "where": "Brixen · 39042 · IT",
+   "cc": "IT",
+   "stations": 71,
+   "bestaetigt": 1,
+   "hinweis": 0,
+   "obergrenze": 15,
+   "veraltet": 26,
+   "unbekannt": 29,
+   "pct": 22.5,
+   "pctConfirmed": 1.4,
+   "access": {
+    "oeffentlich": 65,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 5
+   },
+   "live": 1,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 12,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 14,
+    "Quelle veraltet": 26,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT|ocm",
+     11
+    ],
+    [
+     "Leitner Energy|IT|odh",
+     8
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT|ocm",
+     6
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     5
+    ],
+    [
+     "SMATRICS Netz|IT|ocm",
+     2
+    ],
+    [
+     "Enel X|IT|ocm",
+     2
+    ],
+    [
+     "e-bike Villnöss|IT|osm",
+     2
+    ],
+    [
+     "Alperia|IT|osm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Brixen",
+   "where": "Brixen · 39042 · IT",
+   "cc": "IT",
+   "stations": 43,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 20,
+   "unbekannt": 23,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 37,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 5
+   },
+   "live": 0,
+   "causes": {
+    "Leistung oder Stromart unbekannt": 8,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 13,
+    "Quelle veraltet": 20,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 1,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT|ocm",
+     8
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT|ocm",
+     6
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     5
+    ],
+    [
+     "Leitner Energy|IT|odh",
+     4
+    ],
+    [
+     "SMATRICS Netz|IT|ocm",
+     2
+    ],
+    [
+     "Enel X|IT|ocm",
+     2
+    ],
+    [
+     "e-bike Villnöss|IT|osm",
+     2
+    ],
+    [
+     "Residence Nives |IT|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Brixen",
+   "where": "Brixen · 39042 · IT",
+   "cc": "IT",
+   "stations": 19,
+   "bestaetigt": 1,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 13,
+   "unbekannt": 5,
+   "pct": 5.3,
+   "pctConfirmed": 5.3,
+   "access": {
+    "oeffentlich": 15,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 1,
+    "privat": 0,
+    "unbekannt": 3
+   },
+   "live": 1,
+   "causes": {
+    "Quelle veraltet": 13,
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 1,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 1,
+    "Leistung oder Stromart unbekannt": 2,
+    "Zugang eingeschränkt": 1
+   },
+   "topUnpriced": [
+    [
+     "Alperia (IT)|IT|ocm",
+     6
+    ],
+    [
+     "Enel X|IT|ocm",
+     2
+    ],
+    [
+     "Alperia|IT|osm",
+     2
+    ],
+    [
+     "Be Charge (Italy)|IT|ocm",
+     1
+    ],
+    [
+     "Kostner|IT|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|IT|ocm",
+     1
+    ],
+    [
+     "EnBW (D)|IT|ocm",
+     1
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "cc": "IT",
+   "stations": 49,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 1,
+   "veraltet": 2,
+   "unbekannt": 46,
+   "pct": 2,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 40,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 22,
+    "Quelle veraltet": 2,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "Leistung oder Stromart unbekannt": 16
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT|ocm",
+     8
+    ],
+    [
+     "Repower|IT|osm",
+     4
+    ],
+    [
+     "Hera|IT|osm",
+     3
+    ],
+    [
+     "Be Charge (Italy)|IT|ocm",
+     2
+    ],
+    [
+     "Atlante|IT|ocm",
+     2
+    ],
+    [
+     "Comune di Faedis|IT|osm",
+     2
+    ],
+    [
+     "HeraRicarica Pubblica|IT|ocm",
+     1
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "cc": "IT",
+   "stations": 42,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 2,
+   "unbekannt": 40,
+   "pct": 0,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 33,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 9
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 22,
+    "Quelle veraltet": 2,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 3,
+    "Leistung oder Stromart unbekannt": 15
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT|ocm",
+     8
+    ],
+    [
+     "Repower|IT|osm",
+     4
+    ],
+    [
+     "Hera|IT|osm",
+     3
+    ],
+    [
+     "Be Charge (Italy)|IT|ocm",
+     2
+    ],
+    [
+     "Comune di Faedis|IT|osm",
+     2
+    ],
+    [
+     "HeraRicarica Pubblica|IT|ocm",
+     1
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     1
+    ],
+    [
+     "Lidl|IT|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Udine",
+   "where": "Udine · 33100 · IT",
+   "cc": "IT",
+   "stations": 19,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 1,
+   "veraltet": 1,
+   "unbekannt": 17,
+   "pct": 5.3,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 19,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 8,
+    "Quelle veraltet": 1,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 7,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "Leistung oder Stromart unbekannt": 1
+   },
+   "topUnpriced": [
+    [
+     "Be Charge (Italy)|IT|ocm",
+     2
+    ],
+    [
+     "Atlante|IT|ocm",
+     2
+    ],
+    [
+     "HeraRicarica Pubblica|IT|ocm",
+     1
+    ],
+    [
+     "Enel X|IT|ocm",
+     1
+    ],
+    [
+     "Electrip|IT|ocm",
+     1
+    ],
+    [
+     "Greenflux|IT|ocm",
+     1
+    ],
+    [
+     "BLITZpower Piazza Indipendenza|IT|ocm",
+     1
+    ],
+    [
+     "LAREU Via Baldasseria Bassa|IT|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "cc": "IT",
+   "stations": 100,
+   "bestaetigt": 2,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 6,
+   "unbekannt": 92,
+   "pct": 2,
+   "pctConfirmed": 2,
+   "access": {
+    "oeffentlich": 83,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 17
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 61,
+    "Quelle veraltet": 6,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 14,
+    "Leistung oder Stromart unbekannt": 17
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT|ocm",
+     38
+    ],
+    [
+     "Enel X|IT|osm",
+     10
+    ],
+    [
+     "ZapGrid|IT|ocm",
+     7
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT|ocm",
+     6
+    ],
+    [
+     "Be Charge (Italy)|IT|ocm",
+     5
+    ],
+    [
+     "Ewiva (IT)|IT|ocm",
+     3
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     3
+    ],
+    [
+     "Tesla (including non-tesla)|IT|ocm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "cc": "IT",
+   "stations": 87,
+   "bestaetigt": 2,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 4,
+   "unbekannt": 81,
+   "pct": 2.3,
+   "pctConfirmed": 2.3,
+   "access": {
+    "oeffentlich": 71,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 16
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 56,
+    "Quelle veraltet": 4,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 9,
+    "Leistung oder Stromart unbekannt": 16
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT|ocm",
+     37
+    ],
+    [
+     "Enel X|IT|osm",
+     10
+    ],
+    [
+     "ZapGrid|IT|ocm",
+     7
+    ],
+    [
+     "Tesla (Tesla-only charging)|IT|ocm",
+     6
+    ],
+    [
+     "Be Charge (Italy)|IT|ocm",
+     4
+    ],
+    [
+     "(Business Owner at Location)|IT|ocm",
+     3
+    ],
+    [
+     "Repower|IT|osm",
+     2
+    ],
+    [
+     "Enel|-|osm",
+     2
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Mestre",
+   "where": "Venedig · 30170 · IT",
+   "cc": "IT",
+   "stations": 35,
+   "bestaetigt": 0,
+   "hinweis": 0,
+   "obergrenze": 2,
+   "veraltet": 2,
+   "unbekannt": 31,
+   "pct": 5.7,
+   "pctConfirmed": 0,
+   "access": {
+    "oeffentlich": 28,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 7
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 15,
+    "Quelle veraltet": 2,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 8,
+    "Leistung oder Stromart unbekannt": 8
+   },
+   "topUnpriced": [
+    [
+     "Enel X|IT|ocm",
+     11
+    ],
+    [
+     "Enel X|IT|osm",
+     6
+    ],
+    [
+     "Be Charge (Italy)|IT|ocm",
+     3
+    ],
+    [
+     "Ewiva (IT)|IT|ocm",
+     3
+    ],
+    [
+     "Tesla (including non-tesla)|IT|ocm",
+     2
+    ],
+    [
+     "Evway|IT|ocm",
+     2
+    ],
+    [
+     "ChargePoint|IT|ocm",
+     1
+    ],
+    [
+     "VIRTA|IT|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:Open Data Hub Südtirol (CC0)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "cc": "SI",
+   "stations": 37,
+   "bestaetigt": 11,
+   "hinweis": 1,
+   "obergrenze": 12,
+   "veraltet": 1,
+   "unbekannt": 12,
+   "pct": 64.9,
+   "pctConfirmed": 29.7,
+   "access": {
+    "oeffentlich": 37,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 9,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1,
+    "Quelle veraltet": 1
+   },
+   "topUnpriced": [
+    [
+     "Tesla (Tesla-only charging)|SI|ocm",
+     7
+    ],
+    [
+     "Porsche Smart Mobility GmbH|SI|ocm",
+     1
+    ],
+    [
+     "MOL|SI|ocm",
+     1
+    ],
+    [
+     "Leskoškova cesta|SI|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|SI|ocm",
+     1
+    ],
+    [
+     "justCharge|SI|ocm",
+     1
+    ],
+    [
+     "Garni Hotel Cirman|SI|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "cc": "SI",
+   "stations": 33,
+   "bestaetigt": 10,
+   "hinweis": 1,
+   "obergrenze": 12,
+   "veraltet": 0,
+   "unbekannt": 10,
+   "pct": 69.7,
+   "pctConfirmed": 30.3,
+   "access": {
+    "oeffentlich": 33,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 8,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 2
+   },
+   "topUnpriced": [
+    [
+     "Tesla (Tesla-only charging)|SI|ocm",
+     7
+    ],
+    [
+     "Porsche Smart Mobility GmbH|SI|ocm",
+     1
+    ],
+    [
+     "MOL|SI|ocm",
+     1
+    ],
+    [
+     "justCharge|SI|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Ljubljana",
+   "where": "Laibach · 1000 · SI",
+   "cc": "SI",
+   "stations": 7,
+   "bestaetigt": 4,
+   "hinweis": 0,
+   "obergrenze": 0,
+   "veraltet": 0,
+   "unbekannt": 3,
+   "pct": 57.1,
+   "pctConfirmed": 57.1,
+   "access": {
+    "oeffentlich": 7,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 2,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "MOL|SI|ocm",
+     1
+    ],
+    [
+     "Leskoškova cesta|SI|ocm",
+     1
+    ],
+    [
+     "Tesla (including non-tesla)|SI|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "ALL",
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "cc": "HR",
+   "stations": 30,
+   "bestaetigt": 6,
+   "hinweis": 0,
+   "obergrenze": 2,
+   "veraltet": 1,
+   "unbekannt": 21,
+   "pct": 26.7,
+   "pctConfirmed": 20,
+   "access": {
+    "oeffentlich": 30,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 19,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 1,
+    "Quelle veraltet": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "MOL|HR|ocm",
+     4
+    ],
+    [
+     "Tesla (Tesla-only charging)|HR|ocm",
+     2
+    ],
+    [
+     "PlugSurfing|HR|ocm",
+     2
+    ],
+    [
+     "public garage Langov trg|HR|ocm",
+     1
+    ],
+    [
+     "public garage Petrinjska|HR|ocm",
+     1
+    ],
+    [
+     "public garage Tuškanac|HR|ocm",
+     1
+    ],
+    [
+     "Atlas Apartment|HR|ocm",
+     1
+    ],
+    [
+     "Energetski institut Hrvoje Požar |HR|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "AC",
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "cc": "HR",
+   "stations": 23,
+   "bestaetigt": 5,
+   "hinweis": 0,
+   "obergrenze": 1,
+   "veraltet": 0,
+   "unbekannt": 17,
+   "pct": 26.1,
+   "pctConfirmed": 21.7,
+   "access": {
+    "oeffentlich": 23,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 0
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 15,
+    "Betreiber erkannt, kein Tarif/keine Preisquelle": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "MOL|HR|ocm",
+     3
+    ],
+    [
+     "Tesla (Tesla-only charging)|HR|ocm",
+     2
+    ],
+    [
+     "public garage Langov trg|HR|ocm",
+     1
+    ],
+    [
+     "public garage Petrinjska|HR|ocm",
+     1
+    ],
+    [
+     "public garage Tuškanac|HR|ocm",
+     1
+    ],
+    [
+     "Atlas Apartment|HR|ocm",
+     1
+    ],
+    [
+     "Energetski institut Hrvoje Požar |HR|ocm",
+     1
+    ],
+    [
+     "public garage Kvaternikov trg|HR|ocm",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
+  },
+  {
+   "mode": "DC",
+   "q": "Zagreb",
+   "where": "Stadt Zagreb · HR",
+   "cc": "HR",
+   "stations": 20,
+   "bestaetigt": 6,
+   "hinweis": 0,
+   "obergrenze": 2,
+   "veraltet": 1,
+   "unbekannt": 11,
+   "pct": 40,
+   "pctConfirmed": 30,
+   "access": {
+    "oeffentlich": 19,
+    "widerspruechlich": 0,
+    "eingeschraenkt": 0,
+    "privat": 0,
+    "unbekannt": 1
+   },
+   "live": 0,
+   "causes": {
+    "möglicher historischer Eintrag (alter Betreibername bzw. > 3 Jahre unbestätigt)": 10,
+    "Quelle veraltet": 1,
+    "Zahlungsweg ungeklärt/nicht im Profil": 1
+   },
+   "topUnpriced": [
+    [
+     "MOL|HR|ocm",
+     4
+    ],
+    [
+     "PlugSurfing|HR|ocm",
+     2
+    ],
+    [
+     "Hrvatski Telekom|HR|ocm",
+     1
+    ],
+    [
+     "Ford Jankomir|HR|ocm",
+     1
+    ],
+    [
+     "Electrip Jankomir|HR|ocm",
+     1
+    ],
+    [
+     "Lidl|HR|ocm",
+     1
+    ],
+    [
+     "IKEA Zagreb|HR|ocm",
+     1
+    ],
+    [
+     "Tesla|HR|kwi",
+     1
+    ]
+   ],
+   "sources": [
+    "ok:Mobilithek AFIR (via Ladekrone)",
+    "ok:IRVE (transport.data.gouv.fr, Frankreich)",
+    "ok:ich-tanke-strom.ch (BFE, Schweiz)",
+    "ok:NDW Open Data (NL)",
+    "ok:Open Charge Map",
+    "ok:Kilowatt Index (Tesla-Preise)",
+    "ok:OpenStreetMap-Standortabgleich"
+   ]
   }
  ],
  "version": "2.17.0"
