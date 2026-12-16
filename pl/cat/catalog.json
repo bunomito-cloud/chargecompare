@@ -7568,7 +7568,8 @@
         }
        ],
        "label": "EZE-App – AC 0,38 €/kWh + 1,20 €/h (Ladebeginn 4–20 Uhr) bzw. 0,60 €/h (20–4 Uhr)",
-       "note": "Zeitgebühr laut Ladebeginn für die gesamte Dauer; Abrechnungstakt nicht veröffentlicht"
+       "note": "Zeitgebühr laut Ladebeginn für die gesamte Dauer; Abrechnungstakt nicht veröffentlicht",
+       "feeBasisUnclear": "Energiepreis und Zeitgebühr offiziell bestätigt; Abrechnung der Zeitgebühr (Takt, Lade- oder Anschlussdauer) nicht veröffentlicht – Gesamtkosten unverbindlich"
       }
      ]
     }
@@ -7624,6 +7625,133 @@
        "energy": 0.568,
        "label": "Enovos-App an Chargy (AC) – 0,568 €/kWh inkl. MwSt.",
        "note": "Zahlungsweg Enovos-App; 75 € Vorautorisierung (keine Ladekosten, wird freigegeben)"
+      }
+     ],
+     "preauth": 75
+    }
+   ]
+  },
+  {
+   "id": "belib",
+   "name": "Belib' Paris – Besuchertarif (FR)",
+   "web": "https://belib.paris/",
+   "cc": [
+    "FR"
+   ],
+   "note": "Nur Belib'-Ladepunkte (Paris). Besuchertarif = ohne Belib'-Abonnement. Zahlungsweg für Besucher in der Preisliste nicht genannt.",
+   "plans": [
+    {
+     "id": "visiteur",
+     "name": "Besucher (ohne Abonnement)",
+     "type": "adhoc",
+     "payUnverified": true,
+     "payText": "Besuchertarif laut Preisliste – Zahlungsweg (App/Karte/QR) in der Preisliste nicht genannt",
+     "source": {
+      "title": "Belib' – Tarifs / Rates (PDF), en vigueur à partir du 7 décembre 2026",
+      "url": "https://belib.paris/assets/pdf/belib-charging-tariffs-fr-en.pdf",
+      "checked": "2026-12-16",
+      "quality": "official",
+      "how": "Visiteurs: FLEX (7 kW) 0,35 €/kWh + 0,58 €/15 min; BOOST (22 kW) 2,30 €/15 min; BOOST+ (50 kW) 0,42 €/min; alle TTC; nach 14 h Anschluss 10 €/h"
+     },
+     "verify": [
+      {
+       "url": "https://belib.paris/assets/pdf/belib-charging-tariffs-fr-en.pdf",
+       "rows": [
+        {
+         "row": "Visiteurs",
+         "seq": [
+          "0,35 €",
+          "0,35 €",
+          "2,30 €",
+          "0,42 €",
+          "0,23 €",
+          "0,58 €"
+         ],
+         "window": 500,
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "En vigueur",
+         "text": [
+          "à partir du 7 décembre 2026"
+         ],
+         "window": 60,
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "row": "Un tarif de",
+         "text": [
+          "10 € TTC / heure sera appliqué après 14 heures de connexion"
+         ],
+         "window": 120,
+         "rules": [
+          0,
+          1,
+          2
+         ]
+        }
+       ]
+      }
+     ],
+     "rules": [
+      {
+       "scope": "own",
+       "opIds": [
+        "belib"
+       ],
+       "cc": "FR",
+       "cur": "ac",
+       "maxKw": 7.5,
+       "energy": 0.35,
+       "minute": {
+        "v": 0.0387,
+        "from": 0,
+        "note": "0,58 €/15 min ab Anschluss"
+       },
+       "label": "Belib' FLEX (7 kW) Besucher – 0,35 €/kWh + 0,58 €/15 min",
+       "note": "Zeittarif: Preis nach Anschlussdauer – effektiver kWh-Preis hängt von der Ladeleistung des Fahrzeugs ab (z. B. AC 11 kW statt 22 kW); nach 14 h Anschluss 10 €/h (nicht eingerechnet)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "belib"
+       ],
+       "cc": "FR",
+       "cur": "ac",
+       "minKw": 11.5,
+       "maxKw": 24,
+       "energy": 0,
+       "minute": {
+        "v": 0.1533,
+        "from": 0,
+        "note": "2,30 €/15 min ab Anschluss"
+       },
+       "label": "Belib' BOOST (22 kW) Besucher – 2,30 €/15 min (reiner Zeittarif)",
+       "note": "Zeittarif: Preis nach Anschlussdauer – effektiver kWh-Preis hängt von der Ladeleistung des Fahrzeugs ab (z. B. AC 11 kW statt 22 kW); nach 14 h Anschluss 10 €/h (nicht eingerechnet)"
+      },
+      {
+       "scope": "own",
+       "opIds": [
+        "belib"
+       ],
+       "cc": "FR",
+       "cur": "dc",
+       "energy": 0,
+       "minute": {
+        "v": 0.42,
+        "from": 0,
+        "note": "0,42 €/min ab Anschluss"
+       },
+       "label": "Belib' BOOST+ (50 kW DC) Besucher – 0,42 €/min (reiner Zeittarif)",
+       "note": "Zeittarif: Preis nach Anschlussdauer – effektiver kWh-Preis hängt von der Ladeleistung des Fahrzeugs ab (z. B. AC 11 kW statt 22 kW); nach 14 h Anschluss 10 €/h (nicht eingerechnet)"
       }
      ]
     }
@@ -7922,6 +8050,18 @@
    ],
    "match": [
     "^Chargy\\b(?! *OK)(?!.*Super)"
+   ]
+  },
+  "belib": {
+   "name": "Belib' (Ladenetz der Stadt Paris, betrieben von TotalEnergies)",
+   "cc": [
+    "FR"
+   ],
+   "match": [
+    "^Belib"
+   ],
+   "brand": [
+    "^Belib"
    ]
   }
  }
