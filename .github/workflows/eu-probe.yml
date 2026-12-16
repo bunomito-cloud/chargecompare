@@ -10,33 +10,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.18 e
+      - name: Quellen 2.18 f
         run: |
           set +e
-          mkdir -p out && cd out
-          echo "##### Qwello-Feed"
-          for c in DE NL AT; do curl -sL -m 60 -D h$c.txt -o q$c.json https://tariff.qwello.eu/data/$c.json; head -12 h$c.txt; ls -la q$c.json; done
-          python3 - <<'PY'
-          import json,collections
-          d=json.load(open('qDE.json')); print('DE entries',len(d))
-          print(json.dumps(d[:3],ensure_ascii=False)[:3500])
-          keys=collections.Counter(k for e in d for k in e); print(keys)
-          pk=collections.Counter(k for e in d for p in e.get('prices',[]) for k in p); print('price keys',pk)
-          cities=collections.Counter((e.get('address') or {}).get('city') for e in d); print(cities.most_common(25))
-          sig=collections.Counter(json.dumps([{k:v for k,v in p.items() if k not in ('id',)} for p in e.get('prices',[])],sort_keys=True)[:300] for e in d); print('distinct price sigs',len(sig)); 
-          for s,n in sig.most_common(8): print(n,s)
-          PY
-          cd .. && mkdir -p fr218 && python3 pl/build_fr.py --out /tmp/fr && python3 - <<'PY'
-          import json,shutil,os
-          m=json.load(open('/tmp/fr/meta.json'))
-          keep=[t for t in m['tiles'] if 188<=int(t.split('_')[0])<=202 and 4<=int(t.split('_')[1])<=34]
-          for d in ('tiles','dc'):
-              os.makedirs('fr218/'+d,exist_ok=True)
-              for t in keep: shutil.copy(f'/tmp/fr/{d}/{t}.json',f'fr218/{d}/{t}.json')
-          m['tiles']=keep; m['_note']='Auszug fuer Abnahme 2.18 (Paris/Strassburg/Luxemburg/Basel)'
-          json.dump(m,open('fr218/meta.json','w'),ensure_ascii=False)
-          print('tiles',len(keep))
-          PY
-          du -sh fr218
+          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
+          python3 pl/build_qwello.py --out q218/de.json
+          python3 -c "
+          import json;d=json.load(open('q218/de.json'));print(d['n'],len(d['entries']),d['skipped'])
+          import collections;print(collections.Counter(json.dumps(e['r']['p'])[:160] for e in d['entries']).most_common(6))"
+          python3 pl/check_tariffs.py --catalog pl/cat/catalog.json --out q218/status.json 2>&1 | tail -5
+          python3 -c "
+          import json;d=json.load(open('q218/status.json'))['plans']
+          for k in ('eze/app','enovos/app','a22/app','ikb/card'): print(k, d.get(k))"
           git config user.name "probe-bot"; git config user.email "probe@users.noreply.github.com"
-          git add fr218 && git commit -qm "FR-Kacheln 2.18 (Abnahme-Auszug)" && git push -q origin HEAD:eu-probe && echo pushed
+          git add q218 && git commit -qm "Qwello/Status 2.18 (Abnahme)" && git push -q origin HEAD:eu-probe && echo pushed
