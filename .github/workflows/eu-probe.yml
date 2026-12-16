@@ -10,13 +10,49 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.17 b
+      - name: Quellen 2.18 a
         run: |
           set +e
+          mkdir -p out
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
           CH=$(command -v google-chrome)
           txt() { python3 -c "
           import sys,re,html
           s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th|/span)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
-          echo "##### IKB"; timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=20000 --dump-dom https://www.ikb.at/energie/e-mobilitaet/e-ladekarte-e-lade-app-e-tarife 2>/dev/null | txt | grep -v "^\s*$" | sed -n '/E-Ladekarte, E-Lade-App & E-Tarife/,$p' | head -170
-          echo "##### A22-curl"; curl -sL -m 40 -A "$UA" https://www.autobrennero.it/de/die-gesellschaft/vision-und-strategien/elektromobilitaet/ | txt | grep -iE "kWh|Ladenkosten" | head
+          dump() { timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=20000 --dump-dom "$1" 2>/dev/null; }
+          echo "##### EZE app"; dump https://app.eze.network/ > out/eze-app.html; txt < out/eze-app.html | grep -v "^\s*$" | head -80
+          grep -oE '(src|href)="[^"]+\.js[^"]*"' out/eze-app.html | head
+          echo "##### EZE www"; curl -sL -m 40 -A "$UA" https://eze.network/ | txt | grep -iE "kWh|€|preis|tarif|stunde|/h" | head -30
+          for u in https://eze.network/preise https://eze.network/tarife https://www.eze.network/faq https://eze.network/laden; do echo "== $u"; curl -sL -m 30 -o /dev/null -w "%{http_code} %{url_effective}\n" -A "$UA" $u; done
+          echo "##### Qwello"; dump https://qwello.de/de/preise > out/qwello.html; txt < out/qwello.html | grep -v "^\s*$" | head -120
+          grep -oE 'https?://[a-zA-Z0-9./_-]*(api|price|tarif)[a-zA-Z0-9./_?=-]*' out/qwello.html | sort -u | head -20
+          echo "##### data.gouv"; curl -sL -m 60 "https://www.data.gouv.fr/api/1/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes/" > out/dg.json; python3 -c "
+          import json;d=json.load(open('out/dg.json'));print(d.get('title'),d.get('license'),d.get('last_update'))
+          for r in d.get('resources',[]): print(r['title'],'|',r.get('format'),'|',r.get('filesize'),'|',r.get('last_modified'),'|',r['url'])"
+          python3 - <<'PY'
+          import json,urllib.request,os
+          d=json.load(open('out/dg.json'))
+          for r in d.get('resources',[]):
+              t=r['title'].lower()
+              if 'qualicharge' in t and r.get('format','').lower() in('csv','json','parquet') and (r.get('filesize') or 0)<400e6:
+                  fn='out/'+r['title'].replace('/','_')+'.'+r['format'].lower()
+                  try:
+                      urllib.request.urlretrieve(r['url'],fn); print('OK',fn,os.path.getsize(fn))
+                  except Exception as e: print('ERR',fn,e)
+          PY
+          for f in out/*qualicharge*; do echo "== $f"; head -c 1500 "$f"; echo; done
+          echo "##### BE"; curl -sL -m 40 -A "$UA" https://transportdata.be/en/dataset/public-charging-infrastructure-dynamic-dataset-selected-cpos-datex-ii/resource/8938e9ff-1b00-40a1-af90-83e2300eca62 | txt | grep -v "^\s*$" | head -80
+          curl -sL -m 40 "https://transportdata.be/api/3/action/package_show?id=public-charging-infrastructure-dynamic-dataset-selected-cpos-datex-ii" > out/be-pkg.json; head -c 4000 out/be-pkg.json; echo
+          curl -sL -m 40 "https://transportdata.be/api/3/action/package_search?q=charging&rows=30" | python3 -c "
+          import json,sys;d=json.load(sys.stdin)['result']['results']
+          for p in d: print(p['name'],'|',p.get('license_id'),'|',[ (r.get('format'),r.get('url')) for r in p.get('resources',[])][:4])"
+          echo "##### LU"; curl -sL -m 40 -A "$UA" https://chargy.lu/en/ad-hoc-payment/ | txt | grep -v "^\s*$" | head -90
+          echo "##### PL"; curl -sL -m 40 -A "$UA" https://eipa.udt.gov.pl/reader/docs | txt | grep -v "^\s*$" | head -60
+          echo "##### CZ"; curl -sL -m 40 -A "$UA" https://mpo.gov.cz/cz/energetika/statistika/statistika-a-evidence-cerpacich-a-dobijecich-stanic/seznam-verejne-pristupnych-dobijecich-stanic--280706/ > out/cz.html; txt < out/cz.html | grep -v "^\s*$" | head -40; grep -oE 'href="[^"]+\.(xlsx|csv|xls|json|zip)[^"]*"' out/cz.html | head
+          echo "##### AT da"; curl -sL -m 40 -A "$UA" https://www.da-emobil.com/laden-tarife/tarife-roaming/ | txt | grep -v "^\s*$" | head -120
+          grep -oE 'href="[^"]+\.pdf"' out/*.html 2>/dev/null | head
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe218a
+          path: out/
