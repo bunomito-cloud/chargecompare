@@ -84,8 +84,6 @@ def qc_tariff(raw: dict, now: datetime) -> dict | None:
     if any(pc.get('type') == 'CONGESTION_TIME' and pc.get('price') for el in t.get('elements') or [] for pc in el.get('price_components') or []):
         rate['alt'] = ((rate.get('alt') or '') + ' · Auslastungsgebühr möglich (CONGESTION_TIME, nur bei hoher Auslastung; nicht eingerechnet)').strip(' ·')
     rate['q'] = 'qc'
-    if t.get('id'):
-        rate['tid'] = str(t['id'])[:60]
     return rate
 
 

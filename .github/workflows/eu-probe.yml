@@ -3,22 +3,40 @@ on:
   push:
     branches: [eu-probe]
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.18 d
+      - name: Quellen 2.18 e
         run: |
           set +e
           mkdir -p out && cd out
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          CH=$(command -v google-chrome)
-          curl -sL -m 30 -A "$UA" https://qwello.de/de/preise -o q-raw.html
-          timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=25000 --dump-dom https://qwello.de/de/preise > q.html 2>/dev/null
-          for f in q-raw.html q.html; do echo "== $f"; grep -oiE '.{0,200}(tariff-finder|feed|apiBase|api_base|baseUrl|data-api|data-feed|json).{0,300}' $f | grep -vi "hubspot\|hs-scripts\|googletag" | head -20; done
-          curl -sL -m 30 "https://qwello.de/hubfs/hub_generated/module_assets/1/459878343872/1792545369931/module_qwello-tariff-finder.min.js" -o qf.js
-          grep -oE '.{0,250}(countryCode|feedUrl|feeds|apiBaseUrl|config\.).{0,250}' qf.js | head -12
-          for u in $(grep -ohE 'https://[a-zA-Z0-9._/-]+\.json[a-zA-Z0-9?=&_-]*' q-raw.html q.html qf.js | sort -u | head -10); do echo "== $u"; curl -sL -m 30 "$u" | head -c 1500; echo; done
+          echo "##### Qwello-Feed"
+          for c in DE NL AT; do curl -sL -m 60 -D h$c.txt -o q$c.json https://tariff.qwello.eu/data/$c.json; head -12 h$c.txt; ls -la q$c.json; done
+          python3 - <<'PY'
+          import json,collections
+          d=json.load(open('qDE.json')); print('DE entries',len(d))
+          print(json.dumps(d[:3],ensure_ascii=False)[:3500])
+          keys=collections.Counter(k for e in d for k in e); print(keys)
+          pk=collections.Counter(k for e in d for p in e.get('prices',[]) for k in p); print('price keys',pk)
+          cities=collections.Counter((e.get('address') or {}).get('city') for e in d); print(cities.most_common(25))
+          sig=collections.Counter(json.dumps([{k:v for k,v in p.items() if k not in ('id',)} for p in e.get('prices',[])],sort_keys=True)[:300] for e in d); print('distinct price sigs',len(sig)); 
+          for s,n in sig.most_common(8): print(n,s)
+          PY
+          cd .. && mkdir -p fr218 && python3 pl/build_fr.py --out /tmp/fr && python3 - <<'PY'
+          import json,shutil,os
+          m=json.load(open('/tmp/fr/meta.json'))
+          keep=[t for t in m['tiles'] if 188<=int(t.split('_')[0])<=202 and 4<=int(t.split('_')[1])<=34]
+          for d in ('tiles','dc'):
+              os.makedirs('fr218/'+d,exist_ok=True)
+              for t in keep: shutil.copy(f'/tmp/fr/{d}/{t}.json',f'fr218/{d}/{t}.json')
+          m['tiles']=keep; m['_note']='Auszug fuer Abnahme 2.18 (Paris/Strassburg/Luxemburg/Basel)'
+          json.dump(m,open('fr218/meta.json','w'),ensure_ascii=False)
+          print('tiles',len(keep))
+          PY
+          du -sh fr218
+          git config user.name "probe-bot"; git config user.email "probe@users.noreply.github.com"
+          git add fr218 && git commit -qm "FR-Kacheln 2.18 (Abnahme-Auszug)" && git push -q origin HEAD:eu-probe && echo pushed
