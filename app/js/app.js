@@ -8,11 +8,11 @@ import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contra
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
-import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode } from './summary.js';
+import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData } from './summary.js';
 import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.22.0';
+export const VERSION = '2.23.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -832,7 +832,7 @@ function card(r, i, res) {
     <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
     <details class="xck"><summary class="small">Datenabgleich der Quellen</summary>${xcheckHtml(c)}</details>
     <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(x => offerLine(x, c.eta || res.when)).join('')}${histFor(c)}</ul></details>
-    <div class="acts">${navLinks(c, res)}<button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button><button type="button" data-snap="${esc(c.st.id)}">Prognose speichern</button></div>
+    <div class="acts">${navLinks(c, res)}<button type="button" class="shareDest" data-share="${esc(c.st.id)}">Ziel teilen (Tesla-App)</button><button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button><button type="button" data-snap="${esc(c.st.id)}">Prognose speichern</button></div>
   </article>`;
 }
 
@@ -1263,3 +1263,18 @@ if (TESLA) { document.title = 'ChargeCompare – Tesla'; syncQuick(); }
 
 // 2.22: Orts-/PLZ-Vorschläge (ab 3 Zeichen, max. 5, lokal aus GeoNames) für Ortssuche, Start, Ziel und Zwischenziele
 for (const sel of ['#place', '#from', '#to']) attachAutocomplete($(sel));
+
+// 2.23: Ziel teilen – natives Teilen-Menü (iPhone: Tesla-App „An Fahrzeug senden“), sonst Text in die Zwischenablage + Kartenlinks
+export async function shareDest(f, { nav = globalThis.navigator, notify = say } = {}) {
+  const d = shareData(f);
+  if (nav?.share && (!nav.canShare || nav.canShare(d))) {
+    try { await nav.share(d); return 'shared'; } catch (e) { if (e?.name === 'AbortError') return 'aborted'; }
+  }
+  try { await nav?.clipboard?.writeText(`${d.text}\n${d.url}`); notify('Teilen wird von diesem Browser nicht unterstützt – Adresse und Koordinaten wurden kopiert. Alternativ „Google Maps“ oder „Apple Karten“ öffnen.'); return 'copied'; }
+  catch { notify(`Teilen nicht möglich – Ziel: ${d.text.replace(/\n/g, ' · ')}`); return 'shown'; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.shareDest'); if (!b || !last) return;
+  const c = (last.cands || []).find(x => x.st.id === b.dataset.share); if (!c) return;
+  e.preventDefault(); shareDest(stationFacts(c, last, S));
+});
