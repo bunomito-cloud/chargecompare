@@ -2,7 +2,8 @@
 """2.22: Ortsverzeichnis für Orts-/PLZ-Vorschläge (Autocomplete) aus GeoNames (CC BY 4.0, https://www.geonames.org).
 Quellen: download.geonames.org/export/dump/cities1000.zip, admin1CodesASCII.txt, export/zip/<CC>.zip (Postleitzahlen).
 Umfang: DE/AT/CH/LU alle Orte ≥ 1.000 Einwohner, übrige Nachbar-/Reiseländer ≥ 5.000; PLZ für DE/AT/CH/LU.
-Kein Abruf je Tastendruck: die App lädt die Datei einmal und sucht lokal. Aufruf: python pipeline/build_places.py --out app/data/places/places.json
+Deutsche Namen (Orte und Regionen) aus alternateNamesV2 (Sprache de, bevorzugt, nicht historisch/umgangssprachlich); Originalname bleibt Suchbegriff.
+Kein Abruf je Tastendruck: die App lädt die Dateien einmal und sucht lokal. Aufruf: python pipeline/build_places.py --out app/data/places
 """
 from __future__ import annotations
 import argparse, csv, io, json, sys, urllib.request, zipfile
@@ -24,21 +25,34 @@ def get(url: str) -> bytes:
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True, type=Path); a = ap.parse_args()
-    admin: dict[str, dict[str, str]] = {}
+    a1rows = {}
     for line in get(DUMP + 'admin1CodesASCII.txt').decode('utf-8').splitlines():
-        code, name, *_ = line.split('\t'); cc, a1 = code.split('.', 1)
-        if cc in CORE | MORE: admin.setdefault(cc, {})[a1] = DE_ADMIN.get(cc, {}).get(a1, name)
-    places = []
+        code, name, _ascii, gid = line.split('\t'); cc, a1 = code.split('.', 1)
+        if cc in CORE | MORE: a1rows[(cc, a1)] = (name, gid)
+    rows = []
     z = zipfile.ZipFile(io.BytesIO(get(DUMP + 'cities1000.zip')))
     for row in csv.reader(io.TextIOWrapper(z.open('cities1000.txt'), encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
-        gid, name, ascii_, alts, lat, lon, fcl, fcode, cc, _, a1, *_r = row
-        pop = int(row[14] or 0)
-        if fcl != 'P' or (cc not in CORE and (cc not in MORE or pop < 5000)): continue
-        rec = [name, round(float(lat), 4), round(float(lon), 4), cc, a1, pop]
-        if pop >= 50000:  # wenige gebräuchliche Exonyme (z. B. Prag, Venedig, Mailand) aus den Alternativnamen (lateinische Schrift)
-            al = [x for x in alts.split(',') if x and x != name and x.isascii() is False or (x and x != name and x.replace('-', '').replace(' ', '').isalpha())]
-            al = [x for x in dict.fromkeys(al) if 3 <= len(x) <= 30 and all(ord(c) < 0x250 for c in x)][:6]
-            if al: rec.append(al)
+        gid, name, cc, a1, pop = row[0], row[1], row[8], row[10], int(row[14] or 0)
+        if row[6] != 'P' or (cc not in CORE and (cc not in MORE or pop < 5000)): continue
+        rows.append((gid, name, round(float(row[4]), 4), round(float(row[5]), 4), cc, a1, pop))
+    want = {r[0] for r in rows} | {g for _, g in a1rows.values()}
+    de: dict[str, tuple[int, str]] = {}  # geonameid -> (Rang, deutscher Name)
+    za = zipfile.ZipFile(io.BytesIO(get(DUMP + 'alternateNamesV2.zip')))
+    for line in io.TextIOWrapper(za.open('alternateNamesV2.txt'), encoding='utf-8'):
+        f = line.rstrip('\n').split('\t')
+        if len(f) < 8 or f[2] != 'de' or f[1] not in want or f[6] == '1' or f[7] == '1': continue
+        rank = 0 if f[4] == '1' else 1 if f[5] != '1' else 2
+        if f[1] not in de or rank < de[f[1]][0]: de[f[1]] = (rank, f[3])
+    admin: dict[str, dict[str, str]] = {}
+    en2de: dict[tuple[str, str], str] = {}
+    for (cc, a1), (name, gid) in a1rows.items():
+        dn = DE_ADMIN.get(cc, {}).get(a1) or (de.get(gid) or (0, name))[1]
+        admin.setdefault(cc, {})[a1] = dn; en2de[(cc, name)] = dn
+    places = []
+    for gid, name, lat, lon, cc, a1, pop in rows:
+        dn = (de.get(gid) or (0, name))[1]
+        rec = [dn, lat, lon, cc, a1, pop]
+        if dn != name: rec.append(name)  # Originalname zusätzlich suchbar (z. B. Wien/Vienna, Venedig/Venezia)
         places.append(rec)
     places.sort(key=lambda r: -r[5])
     zips = []
@@ -46,14 +60,15 @@ def main() -> int:
         zz = zipfile.ZipFile(io.BytesIO(get(ZIPS + cc + '.zip')))
         seen = set()
         for row in csv.reader(io.TextIOWrapper(zz.open(cc + '.txt'), encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
-            plz, name, a1 = row[1], row[2], row[4]
+            plz, name = row[1], row[2]
             if (plz, name) in seen or not row[9]: continue
-            seen.add((plz, name)); zips.append([plz, name, round(float(row[9]), 4), round(float(row[10]), 4), cc, a1, DE_ADMIN.get(cc, {}).get(a1) or row[3]])
-    out = {'v': 1, 'generated': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'source': 'GeoNames (cities1000, admin1, Postleitzahlen)',
-           'license': 'CC BY 4.0', 'attribution': 'Ortsdaten © GeoNames (geonames.org), CC BY 4.0', 'admin': admin, 'p': places, 'z': zips}
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    print(f'Orte {len(places)}, PLZ {len(zips)}, {a.out.stat().st_size // 1024} KB', file=sys.stderr)
+            seen.add((plz, name)); zips.append([plz, name, round(float(row[9]), 4), round(float(row[10]), 4), cc, en2de.get((cc, row[3])) or row[3]])
+    gen = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    meta = {'v': 1, 'generated': gen, 'source': 'GeoNames (cities1000, admin1, alternateNamesV2, Postleitzahlen)', 'license': 'CC BY 4.0', 'attribution': 'Ortsdaten © GeoNames (geonames.org), CC BY 4.0'}
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / 'places.json').write_text(json.dumps({**meta, 'admin': admin, 'p': places}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    (a.out / 'plz.json').write_text(json.dumps({**meta, 'z': zips}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(f"Orte {len(places)} ({(a.out / 'places.json').stat().st_size // 1024} KB), PLZ {len(zips)} ({(a.out / 'plz.json').stat().st_size // 1024} KB), deutsche Namen {sum(1 for r in places if len(r) > 6)}", file=sys.stderr)
     return 0
 
 if __name__ == '__main__':
