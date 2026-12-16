@@ -10,52 +10,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.18 c
+      - name: Quellen 2.18 d
         run: |
           set +e
           mkdir -p out && cd out
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
           CH=$(command -v google-chrome)
-          txt() { python3 -c "
-          import sys,re,html
-          s=sys.stdin.read(); s=re.sub(r'(?is)<(script|style|noscript)[^>]*>.*?</\1>',' ',s); s=re.sub(r'(?i)<(br|/p|/tr|/li|/h[1-6]|/div|/td|/th|/span)[^>]*>','\n',s); s=html.unescape(re.sub(r'<[^>]+>',' ',s)); s=re.sub(r'[ \t]+',' ',s); s=re.sub(r'\n\s*\n+','\n',s); print(s)"; }
-          dump() { timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=20000 --dump-dom "$1" 2>/dev/null; }
-          echo "##### FR-Build"
-          time python3 ../pl/build_fr.py --out fr
-          cat fr/meta.json | head -c 600; echo
-          python3 - <<'PY'
-          import json,glob,math,collections
-          def near(s,la,lo,km): return math.hypot((s['la']-la)*111,(s['lo']-lo)*111*math.cos(math.radians(la)))<=km
-          sts=[s for f in glob.glob('fr/tiles/*.json') for s in json.load(open(f))['stations']]
-          for name,la,lo in (('Paris',48.8566,2.3522),('Strasbourg',48.5734,7.7521),('Mulhouse',47.75,7.34),('Metz',49.12,6.18),('Lyon',45.76,4.84)):
-              ss=[s for s in sts if near(s,la,lo,10)]
-              q=sum(1 for s in ss if any(r.get('q')=='qc' for r in s['r'])); ft=sum(1 for s in ss if any(r.get('ft') for r in s['r']))
-              vq=collections.Counter(r.get('vq') for s in ss for r in s['r'] if r.get('q')=='qc')
-              print(name,'stationen',len(ss),'mit registertarif',q,'mit freitext',ft,'vq',dict(vq))
-          ex=[s for s in sts if near(s,48.5734,7.7521,10) and any(r.get('q')=='qc' for r in s['r'])][:4]
-          print(json.dumps(ex,ensure_ascii=False)[:3000])
-          PY
-          echo "##### Qwello-Finder"
-          curl -sL -m 30 "https://qwello.de/hubfs/hub_generated/module_assets/1/459878343872/1792545369931/module_qwello-tariff-finder.min.js" -o qf.js; ls -la qf.js; grep -oE '"[^"]*(https?:)?//[^"]+"|`[^`]*(https?:)?//[^`]+`' qf.js | sort -u | head -30
-          grep -oE '.{80}(fetch|XMLHttpRequest|axios).{200}' qf.js | head -10
-          echo "##### EZE-Links"
-          dump https://app.eze.network/ > eze.html; grep -oE 'href="[^"]+"' eze.html | sort -u | head -40
-          for u in $(grep -oE 'href="[^"]*(agb|terms|AGB|Terms|conditions|legal)[^"]*"' eze.html | sed 's/href="//;s/"$//' | sort -u); do case $u in http*) v=$u;; *) v=https://app.eze.network$u;; esac; echo "== $v"; dump "$v" | txt | grep -v "^\s*$" | grep -iE "kWh|stunde|minute|rundung|abrechn|blockier|gebühr|preis|€|hour|fee|price|zahlung|payment|kreditkarte|paypal|vorautor|reserv" | head -50; done
-          echo "##### BE-Paket"
-          python3 -c "
-          import json,urllib.request
-          for n in ('public-charging-infrastructure-dynamic-dataset-selected-cpos-datex-ii','public-charging-infrastructure-static-dataset-selected-cpos-datex-ii'):
-            d=json.load(urllib.request.urlopen('https://transportdata.be/api/3/action/package_show?id='+n))['result']
-            print('==',n); print({k:v for k,v in d.items() if k not in ('resources','organization','tags','groups','extras') and v not in (None,'',[])})
-            for r in d['resources']: print('  RES',{k:v for k,v in r.items() if v not in (None,'',[]) and k not in ('package_id','cache_last_updated')})
-          "
-          curl -sL -m 60 -o /dev/null -w "static %{http_code}\n" https://nap-be.eco-movement.com/datex2/v1/locations
-          echo "##### da emobil"
-          dump https://www.da-emobil.com/laden-tarife/tarife-roaming/ > da.html; ls -la da.html; txt < da.html | grep -v "^\s*$" | head -100
-          grep -oE 'href="[^"]+\.pdf"' da.html | head
-          echo "##### CZ"
-          curl -sL -m 60 -o cz.xlsx "https://mpo.gov.cz/assets/cz/energetika/statistika/statistika-a-evidence-cerpacich-a-dobijecich-stanic/2026/11/Seznam_verDS_2026_10_31_v00.xlsx"; pip -q install openpyxl 2>/dev/null; python3 -c "
-          import openpyxl;wb=openpyxl.load_workbook('cz.xlsx',read_only=True)
-          rows=list(wb.worksheets[0].iter_rows(values_only=True))
-          for r in rows[5:10]: print(r)
-          "
+          curl -sL -m 30 -A "$UA" https://qwello.de/de/preise -o q-raw.html
+          timeout 90 "$CH" --headless=new --no-sandbox --disable-gpu --user-agent="$UA" --virtual-time-budget=25000 --dump-dom https://qwello.de/de/preise > q.html 2>/dev/null
+          for f in q-raw.html q.html; do echo "== $f"; grep -oiE '.{0,200}(tariff-finder|feed|apiBase|api_base|baseUrl|data-api|data-feed|json).{0,300}' $f | grep -vi "hubspot\|hs-scripts\|googletag" | head -20; done
+          curl -sL -m 30 "https://qwello.de/hubfs/hub_generated/module_assets/1/459878343872/1792545369931/module_qwello-tariff-finder.min.js" -o qf.js
+          grep -oE '.{0,250}(countryCode|feedUrl|feeds|apiBaseUrl|config\.).{0,250}' qf.js | head -12
+          for u in $(grep -ohE 'https://[a-zA-Z0-9._/-]+\.json[a-zA-Z0-9?=&_-]*' q-raw.html q.html qf.js | sort -u | head -10); do echo "== $u"; curl -sL -m 30 "$u" | head -c 1500; echo; done
