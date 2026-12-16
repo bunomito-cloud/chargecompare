@@ -2,6 +2,8 @@
 
 Browserprüfungen im Emulator (Playwright/Chromium); keine echte Geräteprüfung. 2.17 (main) und 2.18 liefen am selben Tag gegen dieselben Live-Daten; 2.18 zusätzlich mit den neuen Pipeline-Daten (QualiCharge-FR-Kacheln, Qwello-Feed, Tarifstatus) aus dem GitHub-Runner (Zweig eu-probe).
 
+> **Korrektur (2.19):** Im Messskript `tests/coverage-europe.mjs` hatte 2.18 durch einen Zeilenkommentar die Vorgaben 10 km / 50 kWh / fester Zeitpunkt ausgeschaltet. Gemessen wurde daher mit dem App-Standard (15 km Umkreis, 40 kWh, aktuelle Uhrzeit) – für 2.17 und 2.18 gleich, der Vergleich bleibt gültig, die Angabe „10 km“ war falsch. Seit 2.19 behoben (Messungen in ABNAHME-2.19.md mit 10 km).
+
 ## Tests
 - `node --test tests/*.test.mjs`: 141 bestanden, 0 fehlgeschlagen (neu `q218`: EZE, Enovos/Chargy, Qwello-Adresszuordnung, Zugangsfreigaben, Zugangskonflikt im Planer, Zeitplan = schnellster)
 - Pipeline: `test_fr.py` (QualiCharge-MwSt-Regeln, Ablauf, Vorrang je Ladepunkt), `test_qwello.py`, `test_mobilithek.py` – alle OK

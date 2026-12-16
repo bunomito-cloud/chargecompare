@@ -152,7 +152,7 @@ def main() -> int:
             continue
         sid = row.get('id_station_itinerance') or row.get('id_station_local') or f'{la:.5f},{lo:.5f}'
         st = stations.setdefault(sid, {'la': round(la, 5), 'lo': round(lo, 5), 'o': (row.get('nom_operateur') or row.get('nom_enseigne') or row.get('nom_amenageur') or '').split(' | ')[0].strip(),
-                                       'a': (row.get('adresse_station') or '').strip()[:120], 'groups': {}, 'prices': set(), 'extra': False, 'txt': '', 'cb': False, 'acte': False,
+                                       'a': (row.get('adresse_station') or '').strip()[:120], 'b': (row.get('nom_enseigne') or '').strip()[:60], 'groups': {}, 'prices': set(), 'extra': False, 'txt': '', 'cb': False, 'acte': False,
                                        'free': False, 'u': row.get('date_maj') or '', 'oh': (row.get('horaires') or '').strip()[:60], 'qr': [], 'qk': {}})
         try:
             kw = round(float(row.get('puissance_nominale') or 0), 1) or None
@@ -189,7 +189,7 @@ def main() -> int:
             for g in groups:
                 if not g['r']:
                     g['r'] = [len(rates) - 1]  # Freitextpreis nur für Ladepunkte ohne Registertarif
-        rec = {'id': f'fr:{sid}', 's': 'fr', 'la': s['la'], 'lo': s['lo'], 'o': s['o'], 'a': s['a'], 'g': groups, 'r': rates, 'u': s['u'] or None, 'cc': 'FR'}
+        rec = {'id': f'fr:{sid}', 's': 'fr', 'la': s['la'], 'lo': s['lo'], 'o': s['o'], 'a': s['a'], **({'b': s['b']} if s['b'] and s['b'] != s['o'] else {}), 'g': groups, 'r': rates, 'u': s['u'] or None, 'cc': 'FR'}
         pc = (['CB'] if s['cb'] else []) + (['ACTE'] if s['acte'] else [])  # IRVE: paiement_cb / paiement_acte
         if pc:
             rec['pc'] = pc

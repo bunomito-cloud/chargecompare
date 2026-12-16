@@ -66,11 +66,13 @@ export function groupSites(list) {
 }
 
 // OCM-Einträge, die eine Maschinendaten-Station doppeln: gleicher Betreiber ≤ 80 m, Betreiber unbekannt ≤ 80 m, oder ≤ 25 m in jedem Fall
+// 2.19: Roaming-/Ladekarten-Netze statt Betreiber (OCM/OSM nennen oft den Kartenanbieter): für die Dublettenprüfung wie „Betreiber unbekannt“
+export const ROAMING_NAME = /^(shell recharge( solutions)?( \([a-z]{2}\))?|(the ?)?new ?motion|charge ?it( mobility)?|charge ?& ?fuel|ladenetz(\.de)?|park ?& ?charge( \(d\))?|intercharge|hubject|nomadpower|charge ?now|plugsurfing|eliso|elvah|e-?charge ?up|ladefuchs)$/i;
 export function ocmDuplicate(o, near) {
   for (const s of near) {
     const d = haversine(o, s) * 1000;
     if (d <= 25) return true;
-    if (d <= 80 && (!o.op || !s.op || sameOperator(o.op, s.op) || o.op === o.name)) return true;
+    if (d <= 80 && (!o.op || !s.op || sameOperator(o.op, s.op) || o.op === o.name || ROAMING_NAME.test(o.op))) return true;
   }
   return false;
 }
@@ -224,6 +226,7 @@ export function osmSupplements(stations, csTiles, tiles) {
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get(`${y + a}_${x + b}`) || []) {
       const d = haversine(s, c) * 1000;
       if (d <= 60) return true;
+      if (d <= 100 && ROAMING_NAME.test(c.op || c.x.b || '')) return true; // 2.19: Kartenanbieter statt Betreiber
       if (d <= 200 && ct.size && (meet(ct, opTokens(s.op)) || meet(ct, opTokens(s.name)))) return true;
     }
     return false;
