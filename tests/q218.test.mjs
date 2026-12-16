@@ -62,7 +62,7 @@ test('Enovos/Chargy (LU): 0,568 €/kWh nur AC an Chargy, nur mit Profil; Voraut
   const o = (s, mine) => { const d = new Date('2026-12-16T10:00:00+01:00'); return offersFor(s, { date: d, now: d, filters: { current: 'any', minKw: 0 }, research: [], profile: {}, fxRates: {}, contracts: { catalog, mine } }).all.find(x => x.providerId === 'enovos' && x.energy != null); };
   const a = o(lu('Chargy (LU)', 'ac', 22), { enovos: 'app' });
   assert.equal(a.energy, 0.568); assert.equal(a.session || 0, 0, '75 € Reservierung nicht als Ladekosten');
-  assert.match(a.why, /Vorautorisierung/);
+  assert.match(a.why, /Vorautorisierung/); assert.equal(a.preauth, 75, 'Kartenreservierung ausgewiesen');
   assert.ok(!o(lu('Chargy (LU)', 'ac', 22), {}), 'nur mit Profil');
   assert.ok(!o(lu('Chargy (LU)', 'dc', 150), { enovos: 'app' }), 'DC/SuperChargy nicht belegt');
   assert.ok(!o(lu('SuperChargy', 'dc', 150), { enovos: 'app' }));

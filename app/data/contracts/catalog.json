@@ -7625,7 +7625,8 @@
        "label": "Enovos-App an Chargy (AC) – 0,568 €/kWh inkl. MwSt.",
        "note": "Zahlungsweg Enovos-App; 75 € Vorautorisierung (keine Ladekosten, wird freigegeben)"
       }
-     ]
+     ],
+     "preauth": 75
     }
    ]
   }
