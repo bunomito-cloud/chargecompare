@@ -229,3 +229,9 @@ html[data-ui=tesla] .acList li[aria-selected=true]{background:#1b2a33}
 /* 2.24: Einstellungen – erweiterte Angaben einklappbar */
 #dlgSettings details.adv{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 #dlgSettings details.adv>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+
+/* 2.27: Sprungmarken „Zur Suche“/„Zur Karte“ in Ergebnis- und Dialogansichten; lange Hinweiszeilen brechen um (320 px) */
+.jumpnav{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.jumpnav button{box-sizing:border-box;min-height:44px;max-width:100%;padding:8px 13px;border:1px solid #0b5d63;border-radius:12px;background:#fff;color:#0b5d63;font:inherit;font-weight:600;cursor:pointer;white-space:normal;overflow-wrap:break-word}
+.jumpnav button:focus-visible{outline:3px solid #dc8e00;outline-offset:2px}
+.small{overflow-wrap:anywhere;min-width:0}

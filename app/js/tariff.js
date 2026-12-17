@@ -267,14 +267,14 @@ export function terminalInfo(o, st) {
 // 2.17: Zugangsbewertung unabhängig von Preis/Zahlung/Betrieb. Quellen: OSM access (nur bei Betreiber-Zuordnung oder OSM-eigener Station),
 // OCM-Nutzungstyp. Ergebnis: public | restricted (Kunden/Gäste/Mitglieder) | private | unknown. Preisangabe ist kein Zugangsnachweis.
 // 2.26 Datenqualitäts-Firewall: Zugangstexte (Name/Standortname/Zugangshinweis, alle Quellen) – Firmen-, Mitarbeiter-, Flotten- und Privatlader
-const TEXT_PRIVATE = /(^|[^a-zäöüß])(mitarbeiter\w*|belegschaft|fuhrpark|flotte\w*|dienstfahrzeug\w*|dienstwagen|firmenfahrzeug\w*|werksverkehr|nur für (?:mitarbeiter|bewohner|mieter|angestellte)|employees?|staff|fleet|company cars?|privatparkplatz|privat(?:e)?|reserviert)(?![a-zäöüß])/i;
+const TEXT_PRIVATE = /(^|[^a-zäöüß])(mitarbeiter\w*|belegschaft|fuhrpark|flotte\w*|dienstfahrzeug\w*|dienstwagen|firmenfahrzeug\w*|firmenlad\w*|firmenpark\w*|firmengelände|werksverkehr|nur für (?:mitarbeiter|bewohner|mieter|angestellte)|employees?|staff|fleet|company cars?|privatparkplatz|privat(?:e)?|reserviert)(?![a-zäöüß])/i;
 const TEXT_CUSTOMERS = /(^|[^a-zäöüß])(nur für (?:kunden|gäste|besucher|patienten)|kundenparkplatz|gästeparkplatz|customers? only|guests? only)(?![a-zäöüß])/i;
 export function accessClass(st) {
   const x = st?.osm && (st.osm.how === 'op' || st.src === 'osm') ? st.osm.x : null;
   const a = (x?.a || '').toLowerCase(), u = `${st?.usage || ''}`.toLowerCase();
   const official = ['afir', 'ndw', 'ch', 'fr', 'mobi', 'odh', 'kwi'].includes(st?.src); // kwi: Tesla Supercharger (öffentlich)
   const saysPublic = /^public/.test(u) || official; // ausdrückliche Gegenangabe „öffentlich“ (OCM-Nutzungstyp oder amtliches Register)
-  const txt = `${st?.name || ''} ${st?.siteName || ''} ${st?.src === 'osm' || st?.osm?.how === 'op' ? st?.osm?.name || '' : ''}`;
+  const txt = `${st?.name || ''} ${st?.op || ''} ${st?.siteName || ''} ${st?.src === 'osm' || st?.osm?.how === 'op' ? st?.osm?.name || '' : ''}`;
   let osmLimit = /^(private|no|employees|staff|residents)$/.test(a) ? 'private' : /^(customers|permit|destination|delivery)$/.test(a) ? 'restricted' : null;
   let how = a ? `OSM access=${a}` : '';
   if (!osmLimit && TEXT_PRIVATE.test(txt)) { osmLimit = 'private'; how = 'Bezeichnung nennt nicht öffentlichen Zugang'; }

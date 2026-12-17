@@ -185,7 +185,13 @@ export function researchStatus(entry, now, at = now) {
 export const RANKABLE = s => s === STATUS.OK || s === STATUS.HINT;
 // 2.26 Datenqualitäts-Firewall: Plausibilitätsprüfung je Preisangabe (Einheit €/kWh nach Umrechnung, Währung, Tarifbestandteile). Einheitliche Grenzen für alle Länder/Quellen.
 // Auffällig = ungewöhnliche Größenordnung (z. B. Cent statt Euro, Wh statt kWh, Minuten-/Sitzungsgebühr irrsinnig hoch): nie „bestätigt“, nie Entscheidungsgrundlage.
-export const PRICE_LIMITS = { energyMin: 0.05, energyMax: 1.3, energyHard: 2.5, minuteMax: 0.6, sessionMax: 25, currency: 'EUR' };
+export const PRICE_LIMITS = { energyMin: 0.05, energyMax: 1.3, energyHard: 2.5, minuteMax: 0.6, sessionMax: 25, effMax: 1.6, currency: 'EUR' };
+// Effektiver Preis je bezahlter kWh inkl. Zeit-/Startgebühr (so wie die Karte ihn mit * zeigt) – eine Quelle für Karte, Liste, Detail, Empfehlung
+export const effPerKWh = cost => cost && cost.bought > 0 ? (cost.energyCost + (cost.session || 0) + (cost.timeFee || 0)) / cost.bought : null;
+// Ein rechnerisch unplausibler Gesamtpreis (z. B. Minutengebühr, die eigentlich eine Blockiergebühr ist, auf die ganze Ladedauer hochgerechnet) ist keine Entscheidungsgrundlage
+export function effSanity(eff) {
+  return eff != null && Number.isFinite(eff) && eff > PRICE_LIMITS.effMax ? `Gesamtpreis inkl. Zeit-/Startgebühr ≈ ${eff.toFixed(2).replace('.', ',')} €/kWh (über ${String(PRICE_LIMITS.effMax).replace('.', ',')} €/kWh) – Tarifbestandteile ungeklärt (z. B. Blockiergebühr statt Ladezeitpreis)` : null;
+}
 export function priceSanity(o) {
   if (!o || o.energy == null || o.userEntry || o.kind === 'average' || o.kind === 'info') return null;
   const L = PRICE_LIMITS, hi = o.energyHi ?? o.energy;

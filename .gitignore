@@ -13,3 +13,4 @@ app/data/odh/
 app/data/mobi/
 .dev.vars
 .wrangler/
+app/data/places/
