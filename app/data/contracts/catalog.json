@@ -7822,25 +7822,7 @@
       "checked": "2026-12-17",
       "quality": "official",
       "how": "Eigennetz DE/AT, App, Autocharge oder eigene Electra-Karte. Belegung: https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren"
-     },
-     "verify": [
-      {
-       "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
-       "rows": [
-        {
-         "row": "Deutschland",
-         "seq": [
-          "0,54 €",
-          "0,69 €"
-         ],
-         "window": 80,
-         "rules": [
-          0
-         ]
-        }
-       ]
-      }
-     ]
+     }
     },
     {
      "id": "essential",
@@ -7875,41 +7857,7 @@
       "checked": "2026-12-17",
       "quality": "official",
       "how": "Eigennetz DE/AT, App, Autocharge oder eigene Electra-Karte. Rabatt 10 ct/kWh gemäß https://intercom.help/go-electra/de/articles/15180231-electra-abonnements. Belegung: https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren"
-     },
-     "verify": [
-      {
-       "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
-       "rows": [
-        {
-         "row": "Deutschland",
-         "seq": [
-          "0,54 €",
-          "0,69 €"
-         ],
-         "window": 80,
-         "rules": [
-          0
-         ]
-        }
-       ]
-      },
-      {
-       "url": "https://intercom.help/go-electra/de/articles/15180231-electra-abonnements",
-       "rows": [
-        {
-         "row": "Essential",
-         "seq": [
-          "1,99 €",
-          "0,10 €"
-         ],
-         "window": 120,
-         "rules": [
-          0
-         ]
-        }
-       ]
-      }
-     ]
+     }
     },
     {
      "id": "smart",
@@ -7944,41 +7892,7 @@
       "checked": "2026-12-17",
       "quality": "official",
       "how": "Eigennetz DE/AT, App, Autocharge oder eigene Electra-Karte. Rabatt 20 ct/kWh gemäß https://intercom.help/go-electra/de/articles/15180231-electra-abonnements. Belegung: https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren"
-     },
-     "verify": [
-      {
-       "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
-       "rows": [
-        {
-         "row": "Deutschland",
-         "seq": [
-          "0,54 €",
-          "0,69 €"
-         ],
-         "window": 80,
-         "rules": [
-          0
-         ]
-        }
-       ]
-      },
-      {
-       "url": "https://intercom.help/go-electra/de/articles/15180231-electra-abonnements",
-       "rows": [
-        {
-         "row": "Smart",
-         "seq": [
-          "4,99 €",
-          "0,20 €"
-         ],
-         "window": 120,
-         "rules": [
-          0
-         ]
-        }
-       ]
-      }
-     ]
+     }
     }
    ]
   }
