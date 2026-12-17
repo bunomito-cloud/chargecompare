@@ -10,11 +10,16 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.24 b
+      - name: Quellen 2.24 c
         run: |
           set +e
           cd pl && python3 -c "
           import check_tariffs as c,re
-          t=c.page_text('https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung'); n=c.norm_text(t)
-          for m in re.finditer('Deutschland',n): print('>>',repr(n[max(0,m.start()-80):m.end()+160]))
-          toks=c.tokens(n); i=n.find('Deutschland'); print([x for x in toks if x[1]>=i][:6])"
+          P='https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung'; A='https://intercom.help/go-electra/de/articles/15180231-electra-abonnements'
+          n=c.norm_text(c.page_text(P)); toks=c.tokens(n)
+          for m in re.finditer('Österreich',n): print('AT>>',repr(n[max(0,m.start()-60):m.end()+200]))
+          for lab,seq in (('Deutschland',['0,54 €','0,69 €']),('Österreich',['0,54 €','0,69 €'])):
+            for w in (200,):
+              print('ROW',lab,w,c.row_ok(n,toks,{'row':lab,'seq':seq,'window':w}))
+          a=c.norm_text(c.page_text(A)); ta=c.tokens(a)
+          print('ROW Essential',c.row_ok(a,ta,{'row':'Essential','seq':['1,99 €','0,10 €'],'window':120}),'Smart',c.row_ok(a,ta,{'row':'Smart','seq':['4,99 €','0,20 €'],'window':120}))"
