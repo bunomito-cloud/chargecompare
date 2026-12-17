@@ -73,6 +73,8 @@ export const ROAMING_NAME = /^(shell recharge( solutions)?( \([a-z]{2}\))?|(the 
 const MW = /autobahn|rast(stätte|anlage|platz|hof)|autohof|tank\s?&\s?rast|(^|[\s,(\/])A ?\d{1,3}(?![\d.,])/i;
 const streetOf = a => { const m = String(a || '').split(',')[0].trim().toLowerCase().replace(/ß/g, 'ss').replace(/str\.?(?=\s|$)/g, 'strasse').match(/^([a-zäöü .\-]+?)\s*\d/); return m ? m[1].replace(/[^a-zäöü]/g, '') : null; };
 const curs = st => new Set((st.groups || []).map(g => g.cur).filter(c => c === 'ac' || c === 'dc'));
+// 2.25: Stationen mit verschiedener Stromart (nur AC gegen nur DC) sind nie dieselben Ladepunkte – keine Dublette, keine Abdeckung
+export const curDisjoint = (a, b) => { const x = curs(a), y = curs(b); return x.size > 0 && y.size > 0 && ![...x].some(c => y.has(c)); };
 // 2.21: historische Betreibernamen in OCM (Netz heute unter anderem Namen im Register) – wie unbekannter Betreiber behandeln
 export const HISTORIC_NAME = /^(innogy( se)?( \(rwe emobility\))?|rwe( emobility| effizienz)?|vattenfall( incharge)?|stromnetz hamburg|be ?emobil|(the ?)?new ?motion)\b/i;
 // Betreiberfamilien (Mutter/Ladenetz-Marke): gleicher Betreiber
@@ -91,6 +93,7 @@ export function roamingSameSite(o, s) {
 }
 export function ocmDuplicate(o, near) {
   for (const s of near) {
+    if (curDisjoint(o, s)) continue;
     const d = haversine(o, s) * 1000;
     if (d <= 25) return true;
     if (d <= 80 && (!o.op || !s.op || sameOperator(o.op, s.op) || o.op === o.name)) return true;
@@ -245,7 +248,9 @@ export function osmSupplements(stations, csTiles, tiles) {
   const covered = c => {
     const ct = new Set([...opTokens(c.op), ...opTokens(c.x.b)]);
     const y = Math.floor(c.lat * 100), x = Math.floor(c.lon * 100);
+    const oc = c.x.dc ? 'dc' : c.x.s ? 'ac' : null; // 2.25: Stromart des OSM-Punkts (Typ-2-Steckdosen ohne DC = AC)
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get(`${y + a}_${x + b}`) || []) {
+      if (oc && curs(s).size && !curs(s).has(oc)) continue; // eine reine DC-Station deckt keine AC-Säule ab (und umgekehrt)
       const d = haversine(s, c) * 1000;
       if (d <= 60) return true;
       if (d <= 100 && ROAMING_NAME.test(c.op || c.x.b || '')) return true; // 2.19: Kartenanbieter statt Betreiber
@@ -256,15 +261,15 @@ export function osmSupplements(stations, csTiles, tiles) {
   const free = [];
   for (const t of tiles) for (const r of tileParts(csTiles.get(t)).c) {
     const c = csObj(r);
-    if (!(c.op || c.x.b) || SUP_CLOSED.has(c.x.a) || covered(c)) continue;
+    if (!(c.op || c.x.b || c.x.s || c.x.dc) || SUP_CLOSED.has(c.x.a) || covered(c)) continue; // 2.25: auch Ladepunkte ohne Betreiber/Marke, sofern als Ladepunkt mit Steckerangabe erfasst
     free.push(c);
   }
   // mehrere OSM-Ladesäulen desselben Betreibers/derselben Marke ≤ 60 m = ein Standort
   const out = [], used = new Set();
   for (let i = 0; i < free.length; i++) {
     if (used.has(i)) continue;
-    const a = free[i], key = (a.op || a.x.b).toLowerCase(), grp = [a]; used.add(i);
-    for (let j = i + 1; j < free.length; j++) if (!used.has(j) && (free[j].op || free[j].x.b).toLowerCase() === key && haversine(a, free[j]) * 1000 <= 60) { grp.push(free[j]); used.add(j); }
+    const a = free[i], key = (a.op || a.x.b || '').toLowerCase(), grp = [a]; used.add(i);
+    for (let j = i + 1; j < free.length; j++) if (!used.has(j) && (free[j].op || free[j].x.b || '').toLowerCase() === key && haversine(a, free[j]) * 1000 <= 60) { grp.push(free[j]); used.add(j); }
     out.push(supStation(grp));
   }
   return out;
@@ -279,7 +284,7 @@ function supStation(grp) {
   const site = grp.map(c => c.site).find(n => n && !isGenericSite(n)) || '', name = grp.map(c => c.name).find(n => n && !isGenericSite(n)) || '';
   const x = grp[0].x;
   return {
-    id: `osm:${lat.toFixed(5)}_${lon.toFixed(5)}`, src: 'osm', supplement: true, op: op || brand, brand, name: name || op || brand, addr: '',
+    id: `osm:${lat.toFixed(5)}_${lon.toFixed(5)}`, src: 'osm', supplement: true, op: op || brand, brand, name: name || op || brand || 'Ladepunkt (Betreiber unbekannt)', addr: '',
     lat, lon, cc: '', groups, nconn: null, npoints: cap, rates: [], extra: [], oh: x.oh || null, nObj: grp.length,
     access: x.a ? `Zugang laut OSM: ${x.a}` : 'Zugang nicht angegeben (OSM)', verified: grp.map(c => c.x.cd).filter(Boolean).sort().pop() || null,
     status: null, isTesla: /tesla/i.test(op + ' ' + brand), operational: true,

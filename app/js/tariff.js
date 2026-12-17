@@ -269,7 +269,7 @@ export function terminalInfo(o, st) {
 export function accessClass(st) {
   const x = st?.osm && (st.osm.how === 'op' || st.src === 'osm') ? st.osm.x : null;
   const a = (x?.a || '').toLowerCase(), u = `${st?.usage || ''}`.toLowerCase();
-  const official = ['afir', 'ndw', 'ch', 'fr', 'mobi', 'odh'].includes(st?.src);
+  const official = ['afir', 'ndw', 'ch', 'fr', 'mobi', 'odh', 'kwi'].includes(st?.src); // kwi: Tesla Supercharger (öffentlich)
   const saysPublic = /^public/.test(u) || official; // ausdrückliche Gegenangabe „öffentlich“ (OCM-Nutzungstyp oder amtliches Register)
   const osmLimit = /^(private|no|employees|staff|residents)$/.test(a) ? 'private' : /^(customers|permit|destination|delivery)$/.test(a) ? 'restricted' : null;
   // 2.17: widersprüchliche Quellen → keine Seite gewinnt pauschal; empfehlbar, aber sichtbar „vor Ort prüfen“
@@ -279,5 +279,5 @@ export function accessClass(st) {
   if (osmLimit === 'restricted') return { cls: 'restricted', kind: /^(customers|destination)$/.test(a) ? 'customers' : 'permit', text: a === 'customers' ? 'nur für Kunden (OSM)' : a === 'permit' ? 'nur mit Genehmigung (OSM access=permit)' : `eingeschränkt (OSM access=${a})` };
   if (/hotel|guest|customers|visitors/.test(u)) return { cls: 'restricted', kind: 'customers', text: `eingeschränkt (OCM: ${st.usage})` };
   if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', text: 'öffentlich' };
-  return { cls: 'unknown', text: 'Zugang unbekannt' };
+  return { cls: 'unknown', text: 'Zugang ungeklärt' };
 }
