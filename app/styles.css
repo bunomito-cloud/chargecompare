@@ -215,3 +215,17 @@ main a{overflow-wrap:anywhere;word-break:break-word}
 .acList li:last-child{border-bottom:0}.acList li[aria-selected=true],.acList li:hover{background:var(--card)}
 html[data-ui=tesla] .acList{background:#0d1416;border-color:#38b2ac}html[data-ui=tesla] .acList li{font-size:1rem;min-height:52px;color:#e8eef0}
 html[data-ui=tesla] .acList li[aria-selected=true]{background:#1b2a33}
+
+/* ccMapControls */
+#ccSearchJump[hidden],#ccMapHint[hidden],#ccMapHint button[hidden]{display:none!important}
+#ccSearchJump,#ccMapHint button{box-sizing:border-box;min-height:44px;max-width:100%;width:auto;padding:8px 13px;border:1px solid #0b5d63;border-radius:12px;background:#0b5d63;color:white;font:inherit;font-weight:600;cursor:pointer;white-space:normal;overflow-wrap:break-word}
+#ccSearchJump{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:1101;box-shadow:0 2px 6px #0002}
+#ccSearchJump.ccAbove{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+#ccMapHint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;margin:8px 0;padding:10px;border:1px solid #88b8b8;border-radius:12px;color:#073f42;background:#edf8f7}
+#ccMapHint span{flex:1 1 100%;overflow-wrap:anywhere}
+#ccMapHint button+button{background:white;color:#0b5d63}
+#ccSearchJump:focus-visible,#ccMapHint button:focus-visible{outline:3px solid #dc8e00;outline-offset:2px}
+#summary #sumTitle{overflow-wrap:break-word}
+/* 2.24: Einstellungen – erweiterte Angaben einklappbar */
+#dlgSettings details.adv{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+#dlgSettings details.adv>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}

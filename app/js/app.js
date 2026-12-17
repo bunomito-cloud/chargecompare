@@ -12,7 +12,7 @@ import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, s
 import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.23.0';
+export const VERSION = '2.24.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -150,6 +150,7 @@ function renderSummary(res) {
   if (testMode()) checkCode = nextCheckCode(checkCode); else checkCode = null;
   const sel = sumSel && (res.cands || []).find(c => c.st.id === sumSel);
   el.innerHTML = summaryHtml(sum, { checkCode, selected: sel ? stationFacts(sel, res, S) : null });
+  ccRouteHeading(el,res);
   el.hidden = false; el.setAttribute('aria-busy', 'false'); el.dataset.run = String(app.runs); if (checkCode) el.dataset.check = checkCode; else delete el.dataset.check;
 }
 function showFacts(id) {
@@ -1278,3 +1279,99 @@ document.addEventListener('click', e => {
   const c = (last.cands || []).find(x => x.st.id === b.dataset.share); if (!c) return;
   e.preventDefault(); shareDest(stationFacts(c, last, S));
 });
+
+// ccMapControls v1
+function ccRouteHeading(el,res) {
+  if(res.mode!=='route') return;
+  const pointName=p=>p?.short||p?.name||'';
+  const a=pointName(res.pts?.[0]), b=pointName(res.pts?.at(-1));
+  const title=el.querySelector('#sumTitle'), head=el.querySelector('#sumHead');
+  if(!head||!title) return;
+  title.textContent=a&&b ? a+' → '+b : 'Strecke';
+  const p=res.plan, n=p?.stops?.length;
+  let info='Kein vollständiger Ladeplan verfügbar.';
+  if(!res.trip) info='Für den Ladeplan den Akkustand angeben.';
+  else if(res.trip.noStop) info='Kein Ladestopp nötig.';
+  else if(p && !p.infeasible && n && Number.isFinite(p.total)){
+    info=n+(n===1?' Ladestopp':' Ladestopps')+' · Ladekosten Hinfahrt ca. '+
+      p.total.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+    if(p.stops.some(s=>s.c?.offer?.status!=='BESTÄTIGT')) info+=' · Preisangaben vor dem Laden prüfen';
+  }
+  const compact=head.textContent.replace(/^Ergebnis für .*?:\s*/, '');
+  head.textContent=info;
+  const sub=document.createElement('p');
+  sub.className='small';
+  sub.textContent='Einzelvergleich je Station, unabhängig vom Ladeplan · '+compact;
+  (el.querySelector('#sumCheck')||head).after(sub);
+}
+function ccMapControls() {
+  const q=id=>document.getElementById(id);
+  const form=q('search'), target=q('map'), go=q('go'), status=q('status'), toMap=q('toMap');
+  if(!form || !target || !go || !status || q('ccSearchJump')) return;
+  const button=(label,action)=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=label;
+    b.addEventListener('click',action);return b;
+  };
+  const top=button('↑ Zur Suche',()=>{
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0,behavior:reduced?'instant':'smooth'});
+    const tab=form.querySelector('button[role=tab].on');
+    if(tab)tab.focus({preventScroll:true});
+  });
+  top.id='ccSearchJump'; top.setAttribute('aria-controls','search'); top.hidden=true;
+  document.body.append(top);
+  const panel=document.createElement('div'), label=document.createElement('span');
+  panel.id='ccMapHint'; label.setAttribute('role','status');
+  const start=button('Stationen anzeigen',()=>{ if(!go.disabled) form.requestSubmit(); });
+  const locate=button('Standort verwenden',()=>{if(!go.disabled) q('gpsBtn')?.click();});
+  const settings=button('Zu den Einstellungen',()=>q('btnSettings')?.click());
+  panel.append(label,start,locate,settings);
+  target.before(panel);
+  const visible=()=>target.getClientRects().length>0;
+  let queued=false;
+  function refreshJump(){
+    queued=false;
+    const searchHidden=form.getBoundingClientRect().bottom<=
+      (document.querySelector('header')?.getBoundingClientRect().bottom||0)+2;
+    top.hidden=!searchHidden||!!document.querySelector('dialog[open]');
+    top.classList.toggle('ccAbove',!!toMap&&!toMap.hidden&&toMap.getClientRects().length>0);
+  }
+  function queue(){if(!queued){queued=true;requestAnimationFrame(refreshJump);}}
+  function refresh(){
+    queue();
+    panel.hidden=!visible();
+    if(panel.hidden)return;
+    const route=mode==='route', busy=go.disabled;
+    const failed=status.classList.contains('err');
+    const changed=last && last.mode!==mode;
+    const none=last && !changed && !markers.size;
+    const missing=none && last.sources?.some(x=>!x.ok && /OCM-Schlüssel/.test(x.info||''));
+    const outside=last && !changed && markers.size && ![...markers.values()].some(m=>map.getBounds().contains(m.getLatLng()));
+    const blocked=none && last.cands?.length && !q('showDown')?.checked;
+    start.textContent=route?'Strecke berechnen':'Stationen anzeigen';
+    start.hidden=busy;
+    locate.hidden=route||busy||!q('gpsBtn');
+    settings.hidden=!missing||busy||!q('btnSettings');
+    if(busy)label.textContent='Suche läuft …';
+    else if(failed)label.textContent=(last?'Vorheriges Ergebnis. ':'')+status.textContent;
+    else if(!last||changed)label.textContent=(changed?'Karte zeigt die vorherige Suche. ':'')+(route?'Start und Ziel eingeben und Strecke berechnen.':'Ort oder PLZ eingeben oder den Standort verwenden.');
+    else if(blocked)label.textContent='Stationen ausgeblendet. Filter für gestörte Stationen prüfen.';
+    else if(missing)label.textContent='Keine Treffer. Für zusätzliche Auslandsdaten unter Einstellungen → Datenzugang den Open-Charge-Map-Schlüssel prüfen. Auch Filter und Radius prüfen.';
+    else if(none && last.sources?.some(x=>!x.ok && !/OCM-Schlüssel/.test(x.info||'')))label.textContent='Keine Treffer. Mindestens eine Quelle fehlt. Quellen und Datenstand prüfen.';
+    else if(none)label.textContent='Keine passenden Stationen. Ladeleistung, AC/DC und Suchbereich prüfen.';
+    else if(outside)label.textContent='Keine geladenen Stationen im Ausschnitt. Herauszoomen oder erneut berechnen.';
+    else panel.hidden=true;
+  }
+  new MutationObserver(refresh).observe(status,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  new MutationObserver(refresh).observe(go,{attributes:true,attributeFilter:['disabled']});
+  if(toMap)new MutationObserver(queue).observe(toMap,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(queue).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
+  document.addEventListener('click',ev=>{
+    if(ev.target.closest?.('[data-mode],#tMap,#showDown,#showOld'))requestAnimationFrame(refresh);
+  });
+  addEventListener('scroll',queue,{passive:true});addEventListener('resize',refresh);
+  map.on('moveend',refresh);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(refresh).observe(target);
+  refresh();
+}
+ccMapControls();

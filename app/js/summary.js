@@ -38,7 +38,7 @@ export function stationFacts(c, res, S) {
   return {
     id: c.st.id, name: stationName(c.st), operator: c.st.op || '', address: c.st.addr || '', lat: c.st.nav?.lat ?? c.st.lat, lon: c.st.nav?.lon ?? c.st.lon,
     tesla: !!(c.st.isTesla && isSC(c.st)), current: c.cur, maxKw: c.st.maxKw || null,
-    distanceKm: c.roadKm ?? c.dist ?? null, distanceKind: c.roadKm != null ? 'Straße' : 'Luftlinie',
+    distanceKm: mode==='route' ? (c.kmAlong ?? null) : (c.roadKm ?? c.dist ?? null), distanceKind: mode==='route' ? 'Streckenkilometer' : c.roadKm != null ? 'Straße' : 'Luftlinie',
     detourKm: detour, detourKind: mode === 'place' ? 'Hin- und Rückfahrt ab Startpunkt' : 'Zusatzweg ab Route', detourExact: !!(c.detourExact || c.detourDir),
     driveMin, chargeMin: cost?.minutes ?? null, usableKWh: energy ?? null, boughtKWh: cost?.bought ?? null, precondKWh: cost?.preKWh || 0, precond: !!c.precond,
     total: cost?.total ?? null, perUsableKWh: cost && energy ? cost.total / energy : null, timeFee: cost?.timeFee || 0, session: cost?.session || 0,
@@ -56,8 +56,9 @@ export function stationFacts(c, res, S) {
 // ein Satz je Station (für Vorlesen): Entfernung, Kosten, Ersparnis, Preisqualität, Zeitfenster
 export function factsSentence(f) {
   if (!f) return '';
-  if (f.total == null) return `${f.name} ist ${km(f.distanceKm)} km entfernt; ein Preis ist nicht bekannt.`;
-  const parts = [`${f.name} ist ${km(f.distanceKm)} km entfernt (${f.distanceKind}).`,
+  const ccLocationText = f.distanceKm == null ? f.name+'.' : f.distanceKind==='Streckenkilometer' ? f.name+' bei Streckenkilometer '+km(f.distanceKm)+'.' : f.name+' ist '+km(f.distanceKm)+' km entfernt ('+f.distanceKind+').';
+  if (f.total == null) return ccLocationText+' Preis unbekannt.';
+  const parts = [ccLocationText,
     `Für ${eur(f.usableKWh, 0)} kWh nutzbare Energie betragen die geschätzten Gesamtkosten ${f.detourKind === 'Hin- und Rückfahrt ab Startpunkt' ? 'einschließlich Hin- und Rückfahrt' : 'einschließlich Zusatzweg'} ${eur(f.total)} €, das sind ${eur(f.perUsableKWh)} € je nutzbarer kWh.`];
   if (f.savingVsRef != null && f.refName) parts.push(f.savingVsRef >= 0.005 ? `Die Ersparnis gegenüber ${f.refName} (${f.refClass}) beträgt ${eur(f.savingVsRef)} €.` : `${f.refName} (${f.refClass}) ist ${eur(-f.savingVsRef)} € günstiger.`);
   parts.push(f.priceClass === 'ok' ? 'Der Preis ist bestätigt.' : f.priceClass === 'own' ? 'Der Preis stammt aus deiner eigenen Ablesung und ist nicht offiziell bestätigt.' : `Der Preis ist ${f.priceClassText === 'Obergrenze' ? 'eine Obergrenze' : f.priceClassText}.`);

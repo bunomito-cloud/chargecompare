@@ -172,15 +172,17 @@
       <label>Nutzbare Kapazität (kWh)<input id="sCap" type="number" step="0.5"></label>
       <label>Max. DC-Ladeleistung (kW)<input id="sDc" type="number"></label>
       <label>Max. AC-Ladeleistung (kW)<input id="sAc" type="number"></label>
+      <label>Max. Akkustand beim Laden unterwegs (%)<input id="sMaxChg" type="number" step="5" min="50" max="100"></label>
+      <label>Strompreis zu Hause (€/kWh, für Reisekosten)<input id="sHome" type="number" step="0.01" min="0" max="2" placeholder="optional"></label>
+      <label>Ladepreis am Aufenthaltsort (€/kWh)<input id="sDest" type="number" step="0.01" min="0" max="2" placeholder="optional"></label>
+      <details class="adv"><summary>Erweiterte Fahrzeugannahmen (Verluste, Masse, Rekuperation, Vorkonditionierung)</summary>
       <p class="small">Nutzbare Kapazität, Verbrauch und Verluste sind Annahmen bzw. eigene Werte – Hersteller veröffentlichen die nutzbare Kapazität meist nicht. Verbrauch als Wert bei mildem Wetter eintragen; die Temperatur wird einmalig zugeschlagen (+1 % je °C unter 15 °C).</p>
       <label>Ladeverluste DC (%) – Annahme<input id="sLossDc" type="number" step="0.5" min="0" max="25"></label>
       <label>Ladeverluste AC (%) – Annahme<input id="sLossAc" type="number" step="0.5" min="0" max="25"></label>
       <label>Gesamtmasse inkl. Insassen/Gepäck (kg) – Annahme, für Höhenprofil<input id="sMass" type="number" step="10" min="800" max="4000"></label>
       <label>Rekuperation bergab (%) – Annahme<input id="sRegen" type="number" step="5" min="0" max="90"></label>
-      <label>Max. Akkustand beim Laden unterwegs (%)<input id="sMaxChg" type="number" step="5" min="50" max="100"></label>
-      <label>Strompreis zu Hause (€/kWh, für Reisekosten)<input id="sHome" type="number" step="0.01" min="0" max="2" placeholder="optional"></label>
-      <label>Ladepreis am Aufenthaltsort (€/kWh)<input id="sDest" type="number" step="0.01" min="0" max="2" placeholder="optional"></label>
       <label>Vorkonditionierung bei &lt; 10 °C (kWh)<input id="sPre" type="number" step="0.1" min="0" max="5"></label>
+      </details>
     </fieldset>
     <fieldset><legend>Meine Ladekarten &amp; Tarife</legend>
       <p class="small">Nur tatsächlich vorhandene Verträge auswählen (eine installierte App ist noch kein Vertrag). Keine Kunden- oder Kartennummern nötig – gespeichert nur auf diesem Gerät. Ein Tarif wird einer Station nur zugeordnet, wenn sie laut Register zum eigenen Netz des Anbieters gehört; Partner-/Roamingpreise sind nicht je Station veröffentlicht.</p>
@@ -189,6 +191,15 @@
     <fieldset><legend>Zahlungsprofil</legend>
       <div class="checks" id="sPay"></div>
     </fieldset>
+    <fieldset id="acct" hidden><legend>Zugang</legend>
+      <p class="small" id="acctInfo"></p>
+      <button type="button" id="devCodeBtn">Weiteres Gerät anmelden (Code erzeugen)</button>
+      <p class="small" id="devCode" hidden></p>
+      <p class="small">Für die Home-Bildschirm-App: nach „Zum Home-Bildschirm“ die App öffnen und dort diesen Code eingeben (iPhone trennt Safari und Home-Bildschirm-App).</p>
+      <div class="row"><button type="button" id="logoutBtn">Abmelden</button><a id="adminLink" href="admin" hidden>Benutzerverwaltung</a></div>
+      <p class="small">Daten aus der bisherigen öffentlichen App übernehmen: dort Einstellungen → Sicherung → „Daten exportieren“, Text hier unter „Sicherung“ einfügen und „Sicherung einspielen“. Der Open-Charge-Map-Schlüssel wird nie mit exportiert.</p>
+    </fieldset>
+    <details class="adv"><summary>Erweiterte Einstellungen (Datenzugang, eigene Vergleichswerte, Sicherung)</summary>
     <fieldset><legend>Datenzugang</legend>
       <label>Open-Charge-Map-Schlüssel (kostenlos, für AT/IT/HR/ES)<input id="sOcm" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <div class="row"><button type="button" id="sOcmShow">Anzeigen</button><button type="button" id="sOcmCopy">Kopieren</button></div>
@@ -198,20 +209,13 @@
     <fieldset><legend>Eigene historische Vergleichswerte (nur auf diesem Gerät, nie im Ranking)</legend><ul id="sHist" class="small"></ul>
       <div class="row"><input id="sHistLabel" placeholder="Bezeichnung, z. B. Supercharger Fürth 2025" maxlength="80"><input id="sHistVal" inputmode="decimal" placeholder="€/kWh"><input id="sHistOp" placeholder="Betreiber enthält (optional)" maxlength="40"></div>
       <button type="button" id="sHistAdd">Vergleichswert hinzufügen</button></fieldset>
-    <fieldset id="acct" hidden><legend>Zugang</legend>
-      <p class="small" id="acctInfo"></p>
-      <button type="button" id="devCodeBtn">Weiteres Gerät anmelden (Code erzeugen)</button>
-      <p class="small" id="devCode" hidden></p>
-      <p class="small">Für die Home-Bildschirm-App: nach „Zum Home-Bildschirm“ die App öffnen und dort diesen Code eingeben (iPhone trennt Safari und Home-Bildschirm-App).</p>
-      <div class="row"><button type="button" id="logoutBtn">Abmelden</button><a id="adminLink" href="admin" hidden>Benutzerverwaltung</a></div>
-      <p class="small">Daten aus der bisherigen öffentlichen App übernehmen: dort Einstellungen → Sicherung → „Daten exportieren“, Text hier unter „Sicherung“ einfügen und „Sicherung einspielen“. Der Open-Charge-Map-Schlüssel wird nie mit exportiert.</p>
-    </fieldset>
     <fieldset><legend>Sicherung</legend>
       <label class="chk"><input type="checkbox" id="exJournal" checked> Ladeprotokoll einschließen (persönliche Verlaufsdaten – gekennzeichnet)</label>
       <button type="button" id="exportBtn">Daten exportieren (kopieren)</button>
       <textarea id="backup" rows="3" placeholder="Sicherung hier einfügen …"></textarea>
       <button type="button" id="restoreBtn">Sicherung einspielen</button>
     </fieldset>
+    </details>
     <div class="row"><button value="cancel">Abbrechen</button><button id="saveSet" value="save" class="primary">Speichern</button></div>
   </form>
 </dialog>

@@ -7778,6 +7778,209 @@
      ]
     }
    ]
+  },
+  {
+   "id": "electra",
+   "name": "Electra",
+   "cc": [
+    "DE",
+    "AT"
+   ],
+   "web": "https://www.go-electra.com/de/",
+   "hint": "Nur Electra-Eigennetz DE/AT. App genügt, eigene Karte optional. Monatsabo nur auswählen, wenn aktiv. Keine Fremdnetze oder Aktionscodes eingerechnet. Bei hoher Auslastung ab 80 % mögliche Zusatzkosten prüfen.",
+   "plans": [
+    {
+     "id": "app",
+     "name": "App / Electra-Karte ohne Abo",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "cc": "DE",
+       "op": "^\\s*Electra(?:\\s+Germany\\s+GmbH)?\\s*$",
+       "cur": "any",
+       "energy": 0.54,
+       "label": "Electra DE · App / Electra-Karte ohne Abo",
+       "note": "Bei Electra-Schnellladern ab 80 % und hoher Auslastung nach 5 Min. Karenz laut Hilfe 0,50 €/Min. Die allgemeine Preisseite nennt abweichend 0,40 €/Min. Betrag in der App prüfen. Zuschlag nicht eingerechnet.",
+       "feeBasisUnclear": "Bedingte Belegungsgebühr am Schnelllader vor Ort prüfen."
+      },
+      {
+       "scope": "own",
+       "cc": "AT",
+       "op": "^\\s*Electra(?:\\s+Charging\\s+AUT\\s+GmbH)?\\s*$",
+       "cur": "any",
+       "energy": 0.54,
+       "label": "Electra AT · App / Electra-Karte ohne Abo",
+       "note": "Bei Electra-Schnellladern ab 80 % und hoher Auslastung nach 5 Min. Karenz laut Hilfe 0,50 €/Min. Die allgemeine Preisseite nennt abweichend 0,40 €/Min. Betrag in der App prüfen. Zuschlag nicht eingerechnet.",
+       "feeBasisUnclear": "Bedingte Belegungsgebühr am Schnelllader vor Ort prüfen."
+      }
+     ],
+     "source": {
+      "title": "Electra – Preise und Zahlungswege",
+      "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
+      "checked": "2026-12-17",
+      "quality": "official",
+      "how": "Eigennetz DE/AT, App, Autocharge oder eigene Electra-Karte. Belegung: https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren"
+     },
+     "verify": [
+      {
+       "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
+       "rows": [
+        {
+         "row": "Deutschland",
+         "seq": [
+          "0,54 €",
+          "0,69 €"
+         ],
+         "window": 80,
+         "rules": [
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "essential",
+     "name": "Electra+ Essential (1,99 €/Monat)",
+     "type": "sub",
+     "monthly": 1.99,
+     "rules": [
+      {
+       "scope": "own",
+       "cc": "DE",
+       "op": "^\\s*Electra(?:\\s+Germany\\s+GmbH)?\\s*$",
+       "cur": "any",
+       "energy": 0.44,
+       "label": "Electra DE · Electra+ Essential (1,99 €/Monat)",
+       "note": "Bei Electra-Schnellladern ab 80 % und hoher Auslastung nach 5 Min. Karenz laut Hilfe 0,50 €/Min. Die allgemeine Preisseite nennt abweichend 0,40 €/Min. Betrag in der App prüfen. Zuschlag nicht eingerechnet.",
+       "feeBasisUnclear": "Bedingte Belegungsgebühr am Schnelllader vor Ort prüfen."
+      },
+      {
+       "scope": "own",
+       "cc": "AT",
+       "op": "^\\s*Electra(?:\\s+Charging\\s+AUT\\s+GmbH)?\\s*$",
+       "cur": "any",
+       "energy": 0.44,
+       "label": "Electra AT · Electra+ Essential (1,99 €/Monat)",
+       "note": "Bei Electra-Schnellladern ab 80 % und hoher Auslastung nach 5 Min. Karenz laut Hilfe 0,50 €/Min. Die allgemeine Preisseite nennt abweichend 0,40 €/Min. Betrag in der App prüfen. Zuschlag nicht eingerechnet.",
+       "feeBasisUnclear": "Bedingte Belegungsgebühr am Schnelllader vor Ort prüfen."
+      }
+     ],
+     "source": {
+      "title": "Electra – Preise und Zahlungswege",
+      "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
+      "checked": "2026-12-17",
+      "quality": "official",
+      "how": "Eigennetz DE/AT, App, Autocharge oder eigene Electra-Karte. Rabatt 10 ct/kWh gemäß https://intercom.help/go-electra/de/articles/15180231-electra-abonnements. Belegung: https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren"
+     },
+     "verify": [
+      {
+       "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
+       "rows": [
+        {
+         "row": "Deutschland",
+         "seq": [
+          "0,54 €",
+          "0,69 €"
+         ],
+         "window": 80,
+         "rules": [
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://intercom.help/go-electra/de/articles/15180231-electra-abonnements",
+       "rows": [
+        {
+         "row": "Essential",
+         "seq": [
+          "1,99 €",
+          "0,10 €"
+         ],
+         "window": 120,
+         "rules": [
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "smart",
+     "name": "Electra+ Smart (4,99 €/Monat)",
+     "type": "sub",
+     "monthly": 4.99,
+     "rules": [
+      {
+       "scope": "own",
+       "cc": "DE",
+       "op": "^\\s*Electra(?:\\s+Germany\\s+GmbH)?\\s*$",
+       "cur": "any",
+       "energy": 0.34,
+       "label": "Electra DE · Electra+ Smart (4,99 €/Monat)",
+       "note": "Bei Electra-Schnellladern ab 80 % und hoher Auslastung nach 5 Min. Karenz laut Hilfe 0,50 €/Min. Die allgemeine Preisseite nennt abweichend 0,40 €/Min. Betrag in der App prüfen. Zuschlag nicht eingerechnet.",
+       "feeBasisUnclear": "Bedingte Belegungsgebühr am Schnelllader vor Ort prüfen."
+      },
+      {
+       "scope": "own",
+       "cc": "AT",
+       "op": "^\\s*Electra(?:\\s+Charging\\s+AUT\\s+GmbH)?\\s*$",
+       "cur": "any",
+       "energy": 0.34,
+       "label": "Electra AT · Electra+ Smart (4,99 €/Monat)",
+       "note": "Bei Electra-Schnellladern ab 80 % und hoher Auslastung nach 5 Min. Karenz laut Hilfe 0,50 €/Min. Die allgemeine Preisseite nennt abweichend 0,40 €/Min. Betrag in der App prüfen. Zuschlag nicht eingerechnet.",
+       "feeBasisUnclear": "Bedingte Belegungsgebühr am Schnelllader vor Ort prüfen."
+      }
+     ],
+     "source": {
+      "title": "Electra – Preise und Zahlungswege",
+      "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
+      "checked": "2026-12-17",
+      "quality": "official",
+      "how": "Eigennetz DE/AT, App, Autocharge oder eigene Electra-Karte. Rabatt 20 ct/kWh gemäß https://intercom.help/go-electra/de/articles/15180231-electra-abonnements. Belegung: https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren"
+     },
+     "verify": [
+      {
+       "url": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung",
+       "rows": [
+        {
+         "row": "Deutschland",
+         "seq": [
+          "0,54 €",
+          "0,69 €"
+         ],
+         "window": 80,
+         "rules": [
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "url": "https://intercom.help/go-electra/de/articles/15180231-electra-abonnements",
+       "rows": [
+        {
+         "row": "Smart",
+         "seq": [
+          "4,99 €",
+          "0,20 €"
+         ],
+         "window": 120,
+         "rules": [
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ],
  "operators": {
