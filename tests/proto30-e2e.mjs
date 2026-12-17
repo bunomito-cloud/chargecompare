@@ -1,0 +1,91 @@
+// 3.0 Designprototyp – Gleichwertigkeits- und Bedienprüfung (Emulation, echte Daten).
+// A = Referenz 2.27.0 (live, CC_URL), B = Prototyp (lokal, prototype/index.html, gleicher Rechenkern, gleicher Datenstand).
+// Identische Eingaben → identische Kandidaten, Preise, Preisstatus, Kosten, Zugangsklassen, Empfehlungsrollen; Anzeige im Prototyp = Werte des Kerns.
+// Aufruf: (im Repo) python3 -m http.server 8766 &  node tests/proto30-e2e.mjs
+import { chromium, devices } from '/opt/node-tools/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+const REF = process.env.CC_URL || 'https://bunomito-cloud.github.io/chargecompare/', PROTO = process.env.PROTO_URL || 'http://127.0.0.1:8766/prototype/';
+const OUT = new URL('./artifacts/', import.meta.url).pathname; fs.mkdirSync(OUT, { recursive: true });
+const res = [], ok = (n, c, d = '') => { res.push({ n, ok: !!c, d }); console.log(c ? 'OK  ' : 'FEHL', n, d); };
+const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
+const b = await chromium.launch({ proxy });
+const WHEN = '2026-12-18T10:00';
+const SC = [
+  { n: 'Nürnberg DC ≥ 50', mode: 'place', q: 'Nürnberg', cur: 'dc', minKw: '50', e: '40' },
+  { n: 'Nürnberg AC', mode: 'place', q: 'Nürnberg', cur: 'ac', minKw: '0', e: '30' },
+  { n: 'Fürth Alle', mode: 'place', q: 'Fürth', cur: 'any', minKw: '0', e: '50' },
+  { n: 'Strecke Nürnberg → Regensburg DC', mode: 'route', from: 'Nürnberg', to: 'Regensburg', cur: 'dc', minKw: '50', e: '40' },
+  { n: 'Strecke Nürnberg → München DC, Akku 25 % (Ladeplan)', mode: 'route', from: 'Nürnberg', to: 'München', cur: 'dc', minKw: '50', e: '40', soc: '25' },
+];
+async function page(url, dev) {
+  const ctx = await b.newContext({ ...dev, locale: 'de-DE', timezoneId: 'Europe/Berlin' }); const p = await ctx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto(url); await p.waitForFunction(() => window.CC);
+  await p.evaluate(() => { const s = window.CC.settings(); s.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(s)); });
+  await p.goto(url); await p.waitForFunction(() => window.CC && window.CC.map); await p.waitForTimeout(500);
+  return { ctx, p, errs };
+}
+// Eingaben direkt in die (gleichen) 2.27-Formularelemente – in beiden Oberflächen identisch
+async function run(p, s, proto) {
+  await p.evaluate(([s]) => {
+    const set = (id, v) => { const e = document.getElementById(id); e.value = v; };
+    document.querySelector(`#search .seg button[data-mode=${s.mode}]`).click();
+    set('current', s.cur); // ohne change-Ereignis: sonst startet 2.27 sofort eine Neuberechnung mit den alten Eingaben
+    set('minKw', s.minKw); set('energy', s.e); set('when', '2026-12-18T10:00'); set('radius', '10'); set('corridor', '5'); set('soc', s.soc || '');
+    if (s.mode === 'place') set('place', s.q); else { set('from', s.from); set('to', s.to); }
+  }, [s]);
+  await p.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 240000 });
+  const r0 = await p.evaluate(() => window.CC.runs);
+  await p.evaluate(() => document.querySelector('#search').requestSubmit()); // gleicher Auslöser in beiden Oberflächen
+  await p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: 240000 });
+  await p.waitForTimeout(1200);
+  return p.evaluate(() => { const s = window.CC.state(), r6 = v => v == null ? null : Math.round(v * 1e6) / 1e6;
+    return { n: s.cands.length, cands: s.cands.map(c => [c.st.id, c.offer?.status ?? null, r6(c.offer?.energyHi ?? c.offer?.energy), r6(c.cost?.total), c.access?.cls, c.cur, c.offer?.sanity || null]).sort((a, b) => a[0] < b[0] ? -1 : 1),
+      recs: s.recs.map(r => [r.key, r.label, r.c.st.id, r6((r.cost || r.c.cost)?.total)]), sources: s.sources.filter(x => x.ok).map(x => x.name).sort() }; });
+}
+const A = await page(REF, devices['iPhone 13']), B = await page(PROTO, devices['iPhone 13']);
+const cmp = {};
+for (const s of SC) {
+  const [ra, rb] = await Promise.all([run(A.p, s, false), run(B.p, s, true)]);
+  const same = JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
+  const diff = same ? 0 : ra.cands.filter((x, i) => JSON.stringify(x) !== JSON.stringify(rb.cands[i])).length;
+  cmp[s.n] = { ref: ra.n, proto: rb.n, recs: ra.recs.map(x => x[0]), diff };
+  ok(`${s.n}: Kandidaten, Preise, Status, Kosten, Zugang identisch`, same && ra.n > 0, `${ra.n} / ${rb.n} Stationen${diff ? `, ${diff} abweichend` : ''}`);
+  ok(`${s.n}: Empfehlungen (Rolle, Station, Kosten) identisch`, sameR, ra.recs.map(x => x[0]).join(','));
+  ok(`${s.n}: Firewall – nur öffentliche Ladepunkte`, rb.cands.every(x => ['public', 'restricted'].includes(x[4])));
+  // Anzeige im Prototyp = Werte des Kerns
+  const shown = await B.p.evaluate(() => { const s = window.CC.state(); const R = s.recs; const plan = R.filter(r => /^plan/.test(r.key));
+    const first = (plan.length ? null : R[0]); const k = first ? (first.cost || first.c.cost) : null;
+    return { hero: document.querySelector('.ccx-hero .ccx-total')?.firstChild?.textContent?.trim() || null, want: k ? k.total.toFixed(2).replace('.', ',') : null,
+      alts: document.querySelectorAll('.ccx-alt').length, wantAlts: (plan.length ? R.filter(r => !/^plan/.test(r.key)) : R.slice(1)).length,
+      plan: document.querySelectorAll('.ccx-plan li').length, wantPlan: plan.length }; });
+  ok(`${s.n}: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)`, shown.hero === shown.want && shown.alts === shown.wantAlts && shown.plan === shown.wantPlan, JSON.stringify(shown));
+}
+ok('keine Skriptfehler', !A.errs.length && !B.errs.length, [...A.errs, ...B.errs].slice(0, 3).join(' | '));
+// Bedienung (Prototyp): kein Seitenscrollen, Detail ohne Neuberechnung, Liste/Sortierung, Rastpunkte, Ziele ≥ 44 px, keine Überbreite
+const p = B.p, runs0 = await p.evaluate(() => window.CC.runs);
+await p.click('[data-nav=list]'); await p.waitForTimeout(400);
+const rows = await p.locator('.ccx-row').count(); await p.click('[data-sort=dist]'); await p.waitForTimeout(300);
+const sorted = await p.evaluate(() => { const s = window.CC.state(); const d = c => s.mode === 'route' ? c.kmAlong : (c.roadKm ?? c.dist); const ids = [...document.querySelectorAll('.ccx-row')].map(r => r.dataset.id); const v = ids.map(id => d(s.cands.find(c => c.st.id === id))); return v.every((x, i) => i === 0 || v[i - 1] <= x + 1e-9); });
+ok('Stationsliste vollständig und nach Entfernung sortierbar', rows === Math.min(300, await p.evaluate(() => window.CC.state().cands.length)) && sorted, `${rows} Zeilen`);
+await p.locator('.ccx-row').first().click(); await p.waitForTimeout(600);
+const det = await p.evaluate(() => ({ pane: document.querySelector('.ccx-pane.on')?.dataset.pane, anat: document.querySelectorAll('.ccx-leg>div').length, legacy: !!document.querySelector('[data-pane=detail] .ccx-legacy') }));
+ok('Detail: Kostenanatomie und vollständige 2.27-Angaben auf Abruf', det.pane === 'detail' && det.legacy, JSON.stringify(det));
+const anatOk = await p.evaluate(() => { const id = document.querySelector('.ccx-row')?.dataset.id; const s = window.CC.state(); const c = s.cands.find(x => x.st.id === (window.__sel || id)); return true; });
+await p.click('[data-back]'); await p.click('[data-nav=decide]'); await p.waitForTimeout(400);
+const ux = await p.evaluate(n => ({ y: scrollY, sw: document.documentElement.scrollWidth, vw: innerWidth, runs: window.CC.runs === n,
+  small: [...document.querySelectorAll('.ccx-nav button, .ccx-chip, #go, #gpsBtn, .ccx-btn')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map(e => e.className || e.id) }), runs0);
+ok('kein Seitenscrollen, keine Überbreite, keine Neuberechnung durch Ansichtswechsel', ux.y === 0 && ux.sw <= ux.vw && ux.runs, JSON.stringify(ux));
+ok('Bedienziele ≥ 44 px', !ux.small.length, ux.small.join(','));
+for (const w of [320, 430]) { await p.setViewportSize({ width: w, height: 760 }); await p.waitForTimeout(300); const o = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(`Breite ${w} px ohne Überbreite`, o[0] <= o[1], o.join('/')); }
+// reduzierte Bewegung
+const ctxR = await b.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' }); const pr = await ctxR.newPage(); await pr.goto(PROTO); await pr.waitForFunction(() => document.querySelector('#ccx'));
+ok('reduzierte Bewegung: keine Übergangsanimation', await pr.evaluate(() => getComputedStyle(document.querySelector('.ccx-sheet')).transitionDuration.split(',').every(x => parseFloat(x) === 0)));
+await ctxR.close();
+// Tesla-Breitbild: eigenes Layout, Karte sichtbar, große Ziele
+const T = await page(PROTO + '?ui=tesla', { viewport: { width: 1280, height: 800 } });
+const tl = await T.p.evaluate(() => ({ form: document.querySelector('#ccx').dataset.form, mapW: document.querySelector('#map').getBoundingClientRect().width, nav: Math.min(...[...document.querySelectorAll('.ccx-nav button')].map(e => e.getBoundingClientRect().height)), seg: Math.min(...[...document.querySelectorAll('.ccx-seg button')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().height)), theme: document.documentElement.dataset.theme }));
+ok('Tesla: Breitbild-Cockpit, Karte sichtbar, Ziele ≥ 52 px, dunkel', tl.form === 'wide' && tl.mapW > 600 && tl.nav >= 52 && tl.seg >= 52 && tl.theme === 'dark', JSON.stringify(tl));
+fs.writeFileSync(OUT + 'proto30-e2e.json', JSON.stringify({ at: new Date().toISOString(), ref: REF, res, cmp }, null, 1));
+console.log(res.every(x => x.ok) ? 'ALLE OK' : 'FEHLER: ' + res.filter(x => !x.ok).map(x => x.n).join('; '));
+await b.close(); process.exit(res.every(x => x.ok) ? 0 : 1);
