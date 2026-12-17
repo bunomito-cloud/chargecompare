@@ -10,12 +10,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.24 a
+      - name: Quellen 2.24 b
         run: |
           set +e
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          for u in https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung https://intercom.help/go-electra/de/articles/15180231-electra-abonnements https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren; do echo "##### $u"; curl -sL -m 40 -A "$UA" -o p.html -w "%{http_code} %{size_download}\n" $u
-            python3 -c "
-          import re,html;s=open('p.html',errors='ignore').read();s=re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>',' ',s);t=html.unescape(re.sub(r'<[^>]+>','\n',s));t=re.sub(r'[ \t]+',' ',t);t=re.sub(r'\n\s*\n+','\n',t)
-          L=[l.strip() for l in t.split('\n') if re.search(r'€|ct|kWh|Deutschland|Österreich|Monat|Minute|Essential|Smart|Gültig|Stand',l)]
-          print('\n'.join(L[:45]))"; done
+          cd pl && python3 -c "
+          import check_tariffs as c,re
+          t=c.page_text('https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung'); n=c.norm_text(t)
+          for m in re.finditer('Deutschland',n): print('>>',repr(n[max(0,m.start()-80):m.end()+160]))
+          toks=c.tokens(n); i=n.find('Deutschland'); print([x for x in toks if x[1]>=i][:6])"
