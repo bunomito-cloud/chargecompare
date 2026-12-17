@@ -47,7 +47,7 @@ test('App: während Berechnung/Fehler keine alten Ergebnisse; Tesla-Seite identi
   assert.match(app, /summaryState\('busy'\)/); assert.match(app, /summaryState\('error'/); assert.match(app, /vorherige Ergebnisse sind nicht mehr gültig/);
   execFileSync('python3', [new URL('../pipeline/make_tesla_page.py', import.meta.url).pathname, '--check']);
   const t = fs.readFileSync(new URL('../app/tesla/index.html', import.meta.url), 'utf8');
-  assert.match(t, /<base href="\.\.\/">/); assert.match(t, /data-ui="tesla"/); assert.match(t, /id="tDc"[^>]*>Nur Schnellladen \(DC\)/);
+  assert.match(t, /<base href="\.\.\/">/); assert.match(t, /data-ui="tesla"/); assert.match(t, /id="tDc"[^>]*>DC</);
 });
 test('Roaming-Dublette (80 m) nicht über Fahrbahnseiten, Nachbargrundstücke oder unterschiedliche Stromart', () => {
   const s = { lat: 49.45, lon: 11.08, op: 'E.ON Drive', addr: 'Hornschuchpromenade 17, 90762 Fürth', groups: [{ cur: 'ac' }] };

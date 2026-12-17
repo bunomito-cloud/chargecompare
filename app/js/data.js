@@ -1,7 +1,7 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
 import { dataUrl } from './config.js';
 import { contractOffers } from './contracts.js';
-import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , aliasDuplicate } from './sites.js';
+import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , aliasDuplicate, curDisjoint } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { loadRegions, placeStation } from './region.js';
@@ -367,7 +367,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   // gilt eine strengere Doppelprüfung (≤ 40 m jeder Betreiber, ≤ 150 m gleicher/unbekannter Betreiber); übrige OCM-Stationen
   // bleiben als „nicht in AFIR/NDW gemeldet“ gekennzeichnete Ergänzung sichtbar.
   const primary = new Set([...(de.meta ? ['DE'] : []), ...(nl.meta ? ['NL'] : []), ...(ch.meta ? ['CH'] : []), ...(frx.meta ? ['FR'] : [])]);
-  const nearWide = s => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const m of grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`) || []) { const d = haversine(s, m) * 1000; if (d <= 40 || (d <= 150 && (!s.op || !m.op || s.op === s.name || sameOperator(s.op, m.op))) || aliasDuplicate(s, m, d)) return true; } return false; }; // 2.21: Kartenanbieter-/historische/Familiennamen
+  const nearWide = s => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const m of grid.get(`${Math.round(s.lat * 200) + a}_${Math.round(s.lon * 200) + b}`) || []) { if (curDisjoint(s, m)) continue; const d = haversine(s, m) * 1000; if (d <= 40 || (d <= 150 && (!s.op || !m.op || s.op === s.name || sameOperator(s.op, m.op))) || aliasDuplicate(s, m, d)) return true; } return false; }; // 2.21: Kartenanbieter-/historische/Familiennamen
   const ocmOnly = oc.filter(s => !/private/i.test(s.usage || '') && (primary.has(s.cc) ? !nearWide(s) : !near(s)));
   for (const s of ocmOnly) if (primary.has(s.cc)) { s.supplement = true; s.gap = s.cc === 'NL' ? 'NDW' : s.cc === 'CH' ? 'BFE' : s.cc === 'FR' ? 'IRVE' : 'AFIR'; }
   const all = [...machine, ...ocmOnly];
@@ -427,7 +427,8 @@ export function payCompatible(methods, profile) {
 
 function groupMatches(g, f) {
   if (f.current && f.current !== 'any' && g.cur !== f.current) return false;
-  if (f.minKw && (g.kw || 0) < f.minKw) return false;
+  // 2.25: Mindestleistung gilt nur für DC (bzw. unbekannte Stromart); AC-Ladepunkte werden in „Alle“ nicht durch eine DC-Grenze ausgeblendet
+  if (f.minKw && g.cur !== 'ac' && (g.kw || 0) < f.minKw) return false;
   if (f.ccsOnly && g.cur === 'dc' && !g.conn.includes('ccs')) return false;
   return true;
 }

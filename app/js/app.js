@@ -12,7 +12,7 @@ import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, s
 import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.24.0';
+export const VERSION = '2.25.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -87,7 +87,7 @@ function fillForm() {
 }
 // Eine Beschreibung des Filters für Übersicht, Urteil und Liste (immer aus demselben Zustand)
 export function filterText(car) {
-  return car.current === 'ac' ? `AC (Fahrzeug max. ${car.acMaxKw || 11} kW)` : car.current === 'dc' ? `DC ≥ ${car.minKw || 0} kW` : car.minKw ? `AC + DC, jeweils ≥ ${car.minKw} kW` : 'AC + DC';
+  return car.current === 'ac' ? `AC (Fahrzeug max. ${car.acMaxKw || 11} kW)` : car.current === 'dc' ? `DC ≥ ${car.minKw || 0} kW` : +car.minKw ? `AC + DC (DC ≥ ${car.minKw} kW)` : 'AC + DC';
 }
 function summarize() {
   const cur = $('#current').value, mk = $('#minKw').value;
@@ -201,9 +201,12 @@ function ctx(when) {
 }
 
 // Zähler je Suche: durch Filter ausgeblendete Stationen (für die verständliche Unterscheidung „ausgefiltert“ vs. „Preis unbekannt“)
-const FO = { n: 0, ac: 0, slow: 0 };
-const resetFO = () => { FO.n = 0; FO.ac = 0; FO.slow = 0; };
+const FO = { n: 0, ac: 0, slow: 0, priv: 0 };
+const resetFO = () => { FO.n = 0; FO.ac = 0; FO.slow = 0; FO.priv = 0; };
 function candidate(st, c, detourKm, extra = {}) {
+  // 2.25: nicht öffentlich zugängliche Ladepunkte (privat, betriebsintern, Genehmigung/Lieferverkehr) erscheinen gar nicht erst in den Ergebnissen
+  const acc = accessClass(st);
+  if (acc.cls === 'private' || (acc.cls === 'restricted' && acc.kind === 'permit')) { FO.priv++; return null; }
   const o = offersFor(st, c);
   if (!o.groups.length) { FO.n++; if (st.groups.some(g => g.cur === 'ac')) FO.ac++; else FO.slow++; return null; }
   // 2.10: Leistung und Stromart des Ladepunkts, für den der bewertete Preis gilt (nicht aus anderen Ladepunkten zusammensetzen)
@@ -223,7 +226,8 @@ function candidate(st, c, detourKm, extra = {}) {
   }
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
-  const acc = accessClass(st), restricted = acc.cls === 'private' || (acc.cls === 'restricted' && (acc.kind !== 'customers' || !S.profile.customerSites)); // 2.18: Freigabe nur für Kunden-/Gästeparkplätze
+  // 2.25: Zugang ungeklärt = nie empfehlen (sichtbar, aber ohne Preisvorteil); Kunden-/Gästeparkplätze nur mit Freigabe (2.18)
+  const restricted = acc.cls === 'unknown' || (acc.cls === 'restricted' && (acc.kind !== 'customers' || !S.profile.customerSites));
   return { tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
@@ -412,7 +416,7 @@ function cfShort(cf) {
 function finish(res, { fromComfort = false } = {}) {
   res.base ||= res.cands;
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
-  res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
+  res.filteredPrivate ??= FO.priv; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
   if (reqActive()) {
     res.cands = res.base.filter(c => { const p = cfPass(c, res); if (p === null) res.cfHidden++; return p === true; });
@@ -582,6 +586,9 @@ function coverageSummary(res) {
   const b = res.base || res.cands, noPrice = b.filter(c => !c.offer).length, sup = b.filter(c => c.st.supplement).length, uns = b.filter(c => c.unsure).length;
   const parts = [];
   if (res.filteredOut) parts.push(`${res.filteredOut} weitere Station${res.filteredOut === 1 ? '' : 'en'} durch den Filter „${filterText(S.car)}“ ausgeblendet${res.filteredAc ? ` (davon ${res.filteredAc} nur AC)` : ''}`);
+  if (res.filteredPrivate) parts.push(`${res.filteredPrivate} nicht öffentlich zugängliche Ladepunkt${res.filteredPrivate === 1 ? '' : 'e'} (privat/betriebsintern/Genehmigung) ausgeschlossen`);
+  const unkAcc = b.filter(c => c.access?.cls === 'unknown').length;
+  if (unkAcc) parts.push(`${unkAcc} mit ungeklärtem Zugang – sichtbar, aber nie empfohlen`);
   if (noPrice) parts.push(`${noPrice} ohne aktuellen Preis (grau, „Preis unbekannt“${S.filt.grey ? ' – derzeit ausgeblendet' : ' – bleiben sichtbar'})`);
   if (sup) parts.push(`${sup} nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet)`);
   if (uns) parts.push(`${uns} mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt`);
@@ -1246,12 +1253,13 @@ $('#sHistAdd').onclick = () => {
 function quickSubmit() { if ($('#go').disabled) return; $('#search').requestSubmit(); }
 function setPlaceMode() { const b = document.querySelector('.seg button[data-mode=place]'); if (b && !b.classList.contains('on')) b.click(); }
 function syncQuick() {
-  const cur = $('#current')?.value; $('#tDc')?.setAttribute('aria-pressed', String(cur === 'dc')); $('#tAll')?.setAttribute('aria-pressed', String(cur === 'any'));
+  const cur = $('#current')?.value; $('#tAc')?.setAttribute('aria-pressed', String(cur === 'ac')); $('#tDc')?.setAttribute('aria-pressed', String(cur === 'dc')); $('#tAll')?.setAttribute('aria-pressed', String(cur === 'any'));
   $('#tMap')?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('showmap')));
   if ($('#tMap')) $('#tMap').textContent = document.documentElement.classList.contains('showmap') ? 'Karte ausblenden' : 'Karte anzeigen';
 }
 $('#tGps')?.addEventListener('click', () => { setPlaceMode(); $('#place').value = GPS_LABEL; quickSubmit(); });
 const setCurrent = v => { $('#current').value = v; $('#current').dispatchEvent(new Event('change')); syncQuick(); if (!last) quickSubmit(); };
+$('#tAc')?.addEventListener('click', () => setCurrent('ac'));
 $('#tDc')?.addEventListener('click', () => setCurrent('dc'));
 $('#tAll')?.addEventListener('click', () => setCurrent('any'));
 for (const n of [30, 50]) $(`#tE${n}`)?.addEventListener('click', () => { $('#energy').value = n; readForm(); quickSubmit(); });
