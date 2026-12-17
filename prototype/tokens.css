@@ -1,0 +1,56 @@
+/* OLYMP Design-Tokens 1.0 – gemeinsame Grundlage für ChargeCompare 3.0 und FinanceCompare.
+   Alle Gestaltungsentscheidungen der Oberfläche laufen über diese Variablen (austauschbar, z. B. per [data-theme]). */
+:root{
+  /* Markenfarben (freigegeben) */
+  --olymp-midnight:#090F1B; --olymp-slate:#243549; --olymp-mint:#43DFD0; --olymp-ice:#F4F7FA; --olymp-amber:#FFBC60;
+  /* abgeleitete Töne */
+  --olymp-midnight-2:#0E1726; --olymp-midnight-3:#14203A; --olymp-slate-2:#33475F; --olymp-mint-deep:#0E8F84; --olymp-ice-2:#E7EDF3; --olymp-ink:#0B1424; --olymp-mist:#8A9AB0;
+
+  /* Typografie: Systemschrift (keine externen Schriften, CSP- und offlinetauglich) */
+  --font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  --fs-xs:12px; --fs-s:13.5px; --fs-m:15.5px; --fs-l:18px; --fs-xl:24px; --fs-hero:44px;
+  --fw-regular:450; --fw-medium:560; --fw-bold:680; --track-tight:-.02em; --track-hero:-.035em;
+
+  /* Raster, Radien, Tiefe */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px; --sp-7:40px;
+  --r-s:10px; --r-m:16px; --r-l:24px; --r-xl:32px; --r-pill:999px;
+  --touch:44px;
+
+  /* Bewegung (bei reduzierter Bewegung 0) */
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.32,1.25,.4,1); --t-fast:140ms; --t-med:260ms; --t-slow:420ms;
+
+  /* Semantik – dunkel (Standard: Cockpit bei Nacht) */
+  --bg:var(--olymp-midnight); --surface:rgba(20,32,58,.72); --surface-solid:var(--olymp-midnight-2); --surface-2:var(--olymp-midnight-3);
+  --ink:var(--olymp-ice); --ink-2:#B7C3D3; --ink-3:var(--olymp-mist); --line:rgba(244,247,250,.09); --line-2:rgba(244,247,250,.16);
+  --accent:var(--olymp-mint); --accent-ink:var(--olymp-midnight); --warn:var(--olymp-amber); --warn-ink:#2A1A00; --danger:#FF7A6B;
+  --glass-blur:saturate(1.6) blur(22px); --shadow-1:0 1px 2px rgba(0,0,0,.35); --shadow-2:0 18px 48px -18px rgba(0,0,0,.65), 0 2px 8px rgba(0,0,0,.35);
+  --map-filter:invert(1) hue-rotate(195deg) brightness(.82) contrast(.9) saturate(.55);
+
+  /* Preisqualität – eine visuelle Sprache für Karte, Liste, Detail, Empfehlung */
+  --q-ok:var(--olymp-mint); --q-ok-ink:var(--olymp-midnight);
+  --q-own:var(--olymp-mint); --q-hint:#B7C3D3; --q-cap:#B7C3D3; --q-old:var(--olymp-amber); --q-unk:#5D6E86;
+  /* Preisstufen auf der Karte (Bedeutung wie 2.27: günstig/mittel/teuer, Empfehlung dunkel mit goldenem Rand) */
+  --tier-cheap:var(--olymp-mint); --tier-cheap-ink:var(--olymp-midnight); --tier-mid:#E9C48A; --tier-mid-ink:#2A1A00; --tier-dear:#FF8E7E; --tier-dear-ink:#2B0A05; --rec-bg:var(--olymp-midnight); --rec-ring:var(--olymp-amber);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme=dark]){
+    --bg:var(--olymp-ice); --surface:rgba(255,255,255,.78); --surface-solid:#FFFFFF; --surface-2:var(--olymp-ice-2);
+    --ink:var(--olymp-ink); --ink-2:#3A4B63; --ink-3:#66778E; --line:rgba(9,15,27,.08); --line-2:rgba(9,15,27,.14);
+    --accent:var(--olymp-mint-deep); --accent-ink:#FFFFFF; --warn:#B86E00; --warn-ink:#FFFFFF; --danger:#C2412F;
+    --shadow-1:0 1px 2px rgba(9,15,27,.08); --shadow-2:0 18px 44px -20px rgba(9,15,27,.35), 0 2px 6px rgba(9,15,27,.08);
+    --map-filter:saturate(.35) brightness(1.04) contrast(.96);
+    --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#55708F; --q-cap:#55708F; --q-old:#B86E00; --q-unk:#8A98AB;
+    --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284;
+  }
+}
+:root[data-theme=light]{
+  --bg:var(--olymp-ice); --surface:rgba(255,255,255,.78); --surface-solid:#FFFFFF; --surface-2:var(--olymp-ice-2);
+  --ink:var(--olymp-ink); --ink-2:#3A4B63; --ink-3:#66778E; --line:rgba(9,15,27,.08); --line-2:rgba(9,15,27,.14);
+  --accent:var(--olymp-mint-deep); --accent-ink:#FFFFFF; --warn:#B86E00; --warn-ink:#FFFFFF; --danger:#C2412F;
+  --shadow-1:0 1px 2px rgba(9,15,27,.08); --shadow-2:0 18px 44px -20px rgba(9,15,27,.35), 0 2px 6px rgba(9,15,27,.08);
+  --map-filter:saturate(.35) brightness(1.04) contrast(.96);
+  --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#55708F; --q-cap:#55708F; --q-old:#B86E00; --q-unk:#8A98AB;
+    --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284;
+}
+@media (prefers-reduced-motion: reduce){ :root{ --t-fast:0ms; --t-med:0ms; --t-slow:0ms; } }
