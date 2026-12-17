@@ -19,11 +19,10 @@ test('Zugang: privat/betriebsintern/ungeklärt werden nie als öffentlich einges
   assert.equal(accessClass(S({ src: 'afir' })).cls, 'public');
   assert.equal(accessClass(S({ src: 'kwi', isTesla: true })).cls, 'public');
 });
-test('App: private/Genehmigung ausgeschlossen, ungeklärter Zugang nie empfehlbar, Kundenparkplatz nur mit Freigabe', () => {
+test('App: Zugangsfirewall in candidate() (Version ab 2.25)', () => {
   const app = fs.readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /acc\.cls === 'private' \|\| \(acc\.cls === 'restricted' && acc\.kind === 'permit'\)\) \{ FO\.priv\+\+; return null; \}/);
-  assert.match(app, /const restricted = acc\.cls === 'unknown' \|\|/);
-  assert.match(app, /'2\.25\.0'/);
+  assert.match(app, /if \(!accessShown\(acc, S\.profile\.customerSites\)\)/);
+  assert.match(app, /VERSION = '2\.2[5-9]\./);
 });
 test('AC/DC: AC nur AC, DC nur DC, Alle beides; Mindestleistung gilt nur für DC', () => {
   const st = { groups: [G('ac', 11), G('dc', 22), G('dc', 150)] };

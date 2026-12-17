@@ -5,7 +5,7 @@ import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , ali
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { loadRegions, placeStation } from './region.js';
-import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts } from './core.js';
+import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
@@ -532,6 +532,8 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
     if (!all.some(o => o.kind === 'tesla' && o.energy != null)) all.push({ kind: 'tesla-unknown', label: 'Tesla-Fahrertarif', energy: null, status: STATUS.UNK, why: 'Für diesen Supercharger liegt kein belegter Fahrertarif vor. Der Preis für Fremdfahrzeuge wird bewusst nicht verwendet.', source: '–', payText: PAY.tesla, payStatus: STATUS.OK, methods: ['tesla'] });
   }
   const tz = stationTz(st);
+  // 2.26: auffällige/ungeklärte Preise nie bestätigt und nie als Entscheidungsgrundlage (Status UNBEKANNT = nicht rankbar); Angabe bleibt zur Transparenz sichtbar
+  for (const o of all) { const bad = priceSanity(o); if (bad) { o.sanity = bad; o.status = STATUS.UNK; o.why = `Preis nicht bestätigt: ${bad}. ${o.why || ''}`.trim(); } }
   for (const o of all) {
     const u = usability(o, st, profile); o.use = u.level; o.useText = u.text; o.payOk = u.level === 'nein' ? false : u.level === 'unklar' ? null : true; o.tz ||= tz;
     // 2.10: Zahlungsweg-Text aus denselben Daten wie die Zahlungsmatrix (kein „unbekannt“ neben „Zahlung belegt“)

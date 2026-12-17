@@ -41,7 +41,9 @@ test('Zugang: Kundenparkplatz-Freigabe nur für Kunden/Gäste – nie privat, Mi
   assert.equal(accessClass({ src: 'ocm' }).cls, 'unknown', 'unbekannt bleibt eigene Kategorie');
   assert.equal(accessClass({ src: 'ocm', usage: 'Public - Membership Required', osm: { how: 'op', x: { a: 'customers' } } }).cls, 'conflict');
   const app = fs.readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /acc\.kind !== 'customers' \|\| !S\.profile\.customerSites/, 'Freigabe in candidate() nur für kind customers');
+  assert.match(app, /accessShown\(acc, S\.profile\.customerSites\)/, 'Freigabe in candidate() über die zentrale Zugangsregel');
+  const tf = fs.readFileSync(new URL('../app/js/tariff.js', import.meta.url), 'utf8');
+  assert.match(tf, /acc\.kind === 'customers' && !!customerSites/, 'Freigabe nur für kind customers');
 });
 const car = { ...CAR_DEFAULTS, socPct: 100, reservePct: 20, targetPct: 20, minStopPct: 15, tempC: 5 };
 const mk = (id, km, price, acc) => ({ st: { id, name: id, maxKw: 150, op: id }, kmAlong: km, detourKm: 3, cur: 'dc', offer: { energy: price, status: STATUS.OK, payOk: true }, payOk: true, useOk: true, avail: { kind: 'unk' }, access: { cls: acc } });
