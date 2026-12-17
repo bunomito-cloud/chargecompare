@@ -1,0 +1,85 @@
+{
+ "at": "2026-12-17T18:50:50.339Z",
+ "res": [
+  {
+   "n": "standard: FIRMENLADEN Sigmundstr. 175/177 nicht in Karte/Liste",
+   "ok": true,
+   "d": "Stationen 277"
+  },
+  {
+   "n": "standard: kein bestätigter Preis mit Gesamtpreis > 1,60 €/kWh, keine Empfehlung mit auffälligem Preis",
+   "ok": true,
+   "d": "als nicht bestätigt markiert: 3"
+  },
+  {
+   "n": "standard: ungeklärter/widersprüchlicher Zugang nirgends",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "standard: Sprungmarken vorhanden und ≥ 44 px",
+   "ok": true,
+   "d": "[{\"vis\":true,\"h\":44,\"inW\":true},{\"vis\":true,\"h\":44,\"inW\":true},{\"vis\":false,\"h\":0,\"inW\":true},{\"vis\":false,\"h\":0,\"inW\":true}]"
+  },
+  {
+   "n": "standard: „Zur Suche“ springt nach oben ohne Neuberechnung",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "standard: „Zur Karte“ blendet Karte ein/scrollt zur Karte",
+   "ok": true,
+   "d": "{\"shown\":true,\"top\":72,\"h\":305}"
+  },
+  {
+   "n": "standard: Einstellungsdialog hat Sprungmarken",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "standard: Sprung aus dem Dialog schließt ihn",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "tesla: FIRMENLADEN Sigmundstr. 175/177 nicht in Karte/Liste",
+   "ok": true,
+   "d": "Stationen 277"
+  },
+  {
+   "n": "tesla: kein bestätigter Preis mit Gesamtpreis > 1,60 €/kWh, keine Empfehlung mit auffälligem Preis",
+   "ok": true,
+   "d": "als nicht bestätigt markiert: 3"
+  },
+  {
+   "n": "tesla: ungeklärter/widersprüchlicher Zugang nirgends",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "tesla: Sprungmarken vorhanden und ≥ 44 px",
+   "ok": true,
+   "d": "[{\"vis\":true,\"h\":52,\"inW\":true},{\"vis\":true,\"h\":52,\"inW\":true},{\"vis\":false,\"h\":0,\"inW\":true},{\"vis\":false,\"h\":0,\"inW\":true}]"
+  },
+  {
+   "n": "tesla: „Zur Suche“ springt nach oben ohne Neuberechnung",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "tesla: „Zur Karte“ blendet Karte ein/scrollt zur Karte",
+   "ok": true,
+   "d": "{\"shown\":true,\"top\":72,\"h\":305}"
+  },
+  {
+   "n": "tesla: Einstellungsdialog hat Sprungmarken",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "tesla: Sprung aus dem Dialog schließt ihn",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

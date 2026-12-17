@@ -1,12 +1,25 @@
 // Gemeinsame Hilfen für echte End-to-End-Läufe (echte Netzwerke, iPhone-Emulation, persistentes Profil)
 import { chromium, devices } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 export const BASE = process.env.CC_URL || 'http://127.0.0.1:8765/';
 export const OUT = new URL('./artifacts/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 
+// 2.27: Testvoraussetzung Ortsverzeichnis (Orts-/PLZ-Vorschläge): wird in der CI gebaut/geholt und liegt lokal nicht im Repository.
+// Fehlt es, wird der veröffentlichte Stand (gleiche Dateien wie live) einmalig geladen – ohne Konto, ohne Kosten.
+export function ensurePlaces() {
+  const dir = new URL('../app/data/places/', import.meta.url).pathname;
+  if (fs.existsSync(dir + 'places.json') && fs.existsSync(dir + 'plz.json')) return true;
+  fs.mkdirSync(dir, { recursive: true });
+  const live = process.env.PLACES_URL || 'https://bunomito-cloud.github.io/chargecompare/data/places/';
+  try { for (const f of ['places.json', 'plz.json']) execFileSync('curl', ['-sf', '--max-time', '120', live + f, '-o', dir + f]); return true; }
+  catch (e) { for (const f of ['places.json', 'plz.json']) fs.rmSync(dir + f, { force: true }); console.error('Ortsverzeichnis nicht verfügbar – Vorschlagstests nicht aussagekräftig:', e.message); return false; }
+}
+
 export async function launch(profileDir, { timezoneId = 'Europe/Berlin' } = {}) {
+  ensurePlaces();
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
   const ctx = await chromium.launchPersistentContext(profileDir, { ...devices['iPhone 13'], proxy, locale: 'de-DE', timezoneId, ignoreHTTPSErrors: false });
   const page = ctx.pages()[0] || await ctx.newPage();

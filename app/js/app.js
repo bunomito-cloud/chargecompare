@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { OPT_MODES, planMetrics, savingPerHour, pointAtKm, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { OPT_MODES, planMetrics, savingPerHour, pointAtKm, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
 import { geocode, route, roadDistances, detours, detoursDir, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
@@ -12,7 +12,7 @@ import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, s
 import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.26.0';
+export const VERSION = '2.27.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -224,6 +224,11 @@ function candidate(st, c, detourKm, extra = {}) {
       o.all[o.all.indexOf(o.best)] = b; o.best = b;
       cost = costOf(b, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond });
     }
+  }
+  // 2.27: Gesamtpreis inkl. Zeit-/Startgebühr plausibilisieren (Rohdaten-Befund 3,40*: Minutengebühr ab Minute 30 auf die ganze Ladedauer gerechnet) – nie bestätigt, nie empfohlen
+  if (o.best && cost) {
+    const bad = effSanity(effPerKWh(cost));
+    if (bad) { const b = { ...o.best, sanity: bad, status: STATUS.UNK, why: `Preis nicht bestätigt: ${bad}. ${o.best.why || ''}`.trim() }; o.all[o.all.indexOf(o.best)] = b; o.best = b; }
   }
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
@@ -921,7 +926,7 @@ function renderMap(res, { noFit = false } = {}) {
     if (ak === 'down' && !showDown) continue; // gestörte nur auf Wunsch
     const o = c.offer; const n = recIds.get(c.st.id);
     // 2.19: bei Zeit-/Startgebühren effektiver Preis je bezahlter kWh (Ladedauer nach Fahrzeug- und Stationsleistung), sonst Energiepreis
-    const eff = o && (o.minute || o.session) && c.cost?.bought > 0 ? (c.cost.energyCost + (c.cost.session || 0) + (c.cost.timeFee || 0)) / c.cost.bought : null;
+    const eff = o && (o.minute || o.session) && c.cost?.bought > 0 ? effPerKWh(c.cost) : null;
     const price = o ? (eff ?? o.energyHi ?? o.energy) : null;
     // veralteter Preis (nur Anzeige, nie im Ranking)
     const old = !o && showOld ? c.offers.filter(x => x.status === STATUS.OLD && x.energy != null).sort((a, b) => a.energy - b.energy)[0] : null;
@@ -1153,6 +1158,16 @@ if (PROTECTED) {
   addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
   btn.onclick = () => { mapEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); btn.hidden = true; };
 }
+// 2.27: „Zur Suche“ / „Zur Karte“ in allen Ansichten (Ergebnisse, Tesla-Modus, Dialoge): ohne Neuberechnung, Dialog wird geschlossen, ausgeblendete Karte wird eingeblendet
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-jump]'); if (!b) return;
+  b.closest('dialog')?.close();
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (b.dataset.jump === 'map') {
+    if (!$('#map').getClientRects().length) { document.documentElement.classList.add('showmap'); syncQuick(); }
+    setTimeout(() => { map.invalidateSize(); $('#map').scrollIntoView({ behavior, block: 'start' }); }, 30);
+  } else { scrollTo({ top: 0, behavior }); document.querySelector('#search button[role=tab].on')?.focus({ preventScroll: true }); }
+});
 $('#showOld').addEventListener('change', () => { if (last) renderMap(last); });
 $('#showDown').addEventListener('change', () => { if (last) { renderMap(last); renderAll(last); } });
 $('#autoMap').checked = S.autoMap !== false;

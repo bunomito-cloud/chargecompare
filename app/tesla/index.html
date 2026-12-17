@@ -99,6 +99,7 @@
 </form>
 
 <p id="status" class="status" role="status" aria-live="polite"></p>
+<nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
 <section id="summary" class="summary" aria-labelledby="sumTitle" aria-live="polite" hidden></section>
 <div id="map" aria-label="Karte"></div>
 <label class="chk automap"><input type="checkbox" id="autoMap" checked> Karte folgt: beim Verschieben und Zoomen Stationen im Ausschnitt nachladen</label>
@@ -125,6 +126,7 @@
 <label class="chk"><input type="checkbox" id="showOld"> veraltete Preise auf der Karte zeigen</label>
 <label class="chk"><input type="checkbox" id="showDown"> gestörte Stationen (außer Betrieb) zeigen <span id="downCnt"></span></label></details>
 
+<nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
 <section id="verdict" hidden></section>
 <section id="recs" aria-label="Empfehlungen"></section>
 <details id="allWrap" hidden><summary id="allSum">Alle Stationen</summary><ol id="all"></ol></details>
@@ -168,6 +170,7 @@
 
 <dialog id="dlgSettings">
   <form method="dialog" id="setForm">
+    <nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
     <h2>Einstellungen</h2>
     <fieldset><legend>Fahrzeug</legend>
       <label>Nutzbare Kapazität (kWh)<input id="sCap" type="number" step="0.5"></label>
@@ -223,6 +226,7 @@
 
 <dialog id="dlgPrice">
   <form method="dialog" id="priceForm">
+    <nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
     <h2 id="pTitle">Preis erfassen</h2>
     <p id="pSub" class="small"></p>
     <label>Art<select id="pKind"><option value="tesla">Tesla-Fahrertarif (Tesla-App/Fahrzeug)</option><option value="tesla-adhoc">Tesla-Fremdfahrertarif (Nicht-Tesla-Fahrzeug)</option><option value="adhoc">Ad-hoc-Preis (Säule/Karte/QR)</option><option value="operator">Direkttarif mit Betreiberkonto</option><option value="app">App-/Mitgliedschaftstarif</option><option value="roaming">Roamingtarif (Fremdanbieter-Karte)</option><option value="promo">Aktionstarif</option><option value="contract">sonstiger Vertragstarif</option></select></label>
