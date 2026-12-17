@@ -47,3 +47,14 @@
 - Ausschließlich privater Besitzerzugriff; keine öffentliche Veröffentlichung, keine Freigabe an Dritte.
 - Das zweite Artefakt „OLYMP FinanceCompare 0.1.1 – private Vorschau“ (https://claude.ai/artifact/CVehFqqqDLoEc8naRQg7z4) bleibt bis auf Weiteres unverändert.
 - Hinweis: Ein FinanceCompare-Repository liegt in dieser Umgebung nicht vor; die Regel ist deshalb hier dokumentiert.
+
+## Globale Datenqualitäts-Firewall (ab 2.26, dauerhaft, alle Länder/Quellen/Suchmodi/Oberflächen)
+Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergebnisse. Datenqualität vor Datenmenge.
+- Nur nachweislich öffentlich nutzbare Ladepunkte erscheinen in Ergebnissen, Karte, Liste, Detail und Empfehlungen. Zentrale Regel: `accessClass()` + `accessShown()` (app/js/tariff.js), einmal angewendet in `candidate()` (app/js/app.js) – nie an anderer Stelle neu entscheiden.
+- Ausgeschlossen: privat, Firmen-, Mitarbeiter-, Flotten-, Genehmigungs-/Lieferverkehr-Lader, ungeklärter Zugang (keine Angabe), widersprüchliche Angaben. Eine AFIR-/Register-Meldung allein übersteuert keine widersprüchliche Zugangsinformation (Klasse `conflict` = ausgeschlossen).
+- Kundenparkplätze (Supermarkt, Hotel …) nur mit Einstellung „Kundenparkplätze“, gekennzeichnet. Öffentliche kommunale Lader, Supermärkte, Parkhäuser und kleine Betreiber bleiben berücksichtigt: keine Betreiber-Whitelist/-Blacklist in der Zugangsregel.
+- Verlässliche öffentliche Ad-hoc-Alternativen mit Kredit-/Debitkarte bleiben ausdrücklich Teil der Empfehlungen (Rolle „Fremdanbieter ohne App/Registrierung“).
+- Preise: `priceSanity()` (app/js/core.js, Grenzen `PRICE_LIMITS`) prüft Einheit, Währung, Tarifbestandteile, Plausibilität; auffällige/ungeklärte Preise → Status UNBEKANNT (nie „bestätigt“, nie Entscheidungsgrundlage), Aktualität über `machineStatus` (VERALTET).
+- Preisstatus und Zugang in Karte, Liste, Detail, Empfehlung konsistent: ausschließlich aus dem Ergebnis von `candidate()`/`offersFor()`.
+- Regionale Praxisbefunde nur durch global wirksame Korrekturen beheben – keine lokalen Sonderregeln, keine adress-/ortsbezogenen Ausnahmen im Programmcode (Test tests/q226.test.mjs prüft das).
+- Regressionstests: tests/q225.test.mjs, tests/q226.test.mjs (CI), tests/ac225-e2e.mjs (Live).

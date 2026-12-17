@@ -1,10 +1,10 @@
 {
- "at": "2026-12-17T18:04:24.362Z",
+ "at": "2026-12-17T18:24:35.791Z",
  "res": [
   {
    "n": "standard ac: Auswahl übernommen",
    "ok": true,
-   "d": "{\"n\":258,\"ac\":246,\"dc\":0}"
+   "d": "{\"n\":246,\"ac\":243,\"dc\":0}"
   },
   {
    "n": "standard ac: keine privaten/Genehmigungs-Ladepunkte",
@@ -12,9 +12,14 @@
    "d": ""
   },
   {
-   "n": "standard ac: ungeklärter Zugang nie empfohlen",
+   "n": "standard ac: ungeklärter/widersprüchlicher Zugang nirgends sichtbar",
    "ok": true,
-   "d": "unklar sichtbar: 7"
+   "d": "ausgeschlossen: 13, privat: 0"
+  },
+  {
+   "n": "standard ac: Karte zeigt nur Listen-Stationen, keine auffälligen Preise empfohlen",
+   "ok": true,
+   "d": "Marker außerhalb: 0"
   },
   {
    "n": "standard ac: nur AC bewertet, keine DC-Empfehlung",
@@ -24,7 +29,7 @@
   {
    "n": "standard dc: Auswahl übernommen",
    "ok": true,
-   "d": "{\"n\":62,\"ac\":0,\"dc\":49}"
+   "d": "{\"n\":48,\"ac\":0,\"dc\":45}"
   },
   {
    "n": "standard dc: keine privaten/Genehmigungs-Ladepunkte",
@@ -32,9 +37,14 @@
    "d": ""
   },
   {
-   "n": "standard dc: ungeklärter Zugang nie empfohlen",
+   "n": "standard dc: ungeklärter/widersprüchlicher Zugang nirgends sichtbar",
    "ok": true,
-   "d": "unklar sichtbar: 10"
+   "d": "ausgeschlossen: 14, privat: 0"
+  },
+  {
+   "n": "standard dc: Karte zeigt nur Listen-Stationen, keine auffälligen Preise empfohlen",
+   "ok": true,
+   "d": "Marker außerhalb: 0"
   },
   {
    "n": "standard dc: nur DC bewertet",
@@ -44,7 +54,7 @@
   {
    "n": "standard any: Auswahl übernommen",
    "ok": true,
-   "d": "{\"n\":292,\"ac\":246,\"dc\":49}"
+   "d": "{\"n\":277,\"ac\":243,\"dc\":45}"
   },
   {
    "n": "standard any: keine privaten/Genehmigungs-Ladepunkte",
@@ -52,24 +62,29 @@
    "d": ""
   },
   {
-   "n": "standard any: ungeklärter Zugang nie empfohlen",
+   "n": "standard any: ungeklärter/widersprüchlicher Zugang nirgends sichtbar",
    "ok": true,
-   "d": "unklar sichtbar: 10"
+   "d": "ausgeschlossen: 13, privat: 0"
+  },
+  {
+   "n": "standard any: Karte zeigt nur Listen-Stationen, keine auffälligen Preise empfohlen",
+   "ok": true,
+   "d": "Marker außerhalb: 0"
   },
   {
    "n": "standard: Alle enthält AC trotz Mindestleistung 50 kW",
    "ok": true,
-   "d": "AC-Stationen: 246"
+   "d": "AC-Stationen: 243"
   },
   {
    "n": "standard: Alle ⊇ AC (Nahbereich)",
    "ok": true,
-   "d": "292 vs 258"
+   "d": "277 vs 246"
   },
   {
    "n": "tesla ac: Auswahl übernommen",
    "ok": true,
-   "d": "{\"n\":258,\"ac\":246,\"dc\":0}"
+   "d": "{\"n\":246,\"ac\":243,\"dc\":0}"
   },
   {
    "n": "tesla ac: keine privaten/Genehmigungs-Ladepunkte",
@@ -77,9 +92,14 @@
    "d": ""
   },
   {
-   "n": "tesla ac: ungeklärter Zugang nie empfohlen",
+   "n": "tesla ac: ungeklärter/widersprüchlicher Zugang nirgends sichtbar",
    "ok": true,
-   "d": "unklar sichtbar: 7"
+   "d": "ausgeschlossen: 13, privat: 0"
+  },
+  {
+   "n": "tesla ac: Karte zeigt nur Listen-Stationen, keine auffälligen Preise empfohlen",
+   "ok": true,
+   "d": "Marker außerhalb: 0"
   },
   {
    "n": "tesla ac: nur AC bewertet, keine DC-Empfehlung",
@@ -89,7 +109,7 @@
   {
    "n": "tesla dc: Auswahl übernommen",
    "ok": true,
-   "d": "{\"n\":62,\"ac\":0,\"dc\":49}"
+   "d": "{\"n\":48,\"ac\":0,\"dc\":45}"
   },
   {
    "n": "tesla dc: keine privaten/Genehmigungs-Ladepunkte",
@@ -97,9 +117,14 @@
    "d": ""
   },
   {
-   "n": "tesla dc: ungeklärter Zugang nie empfohlen",
+   "n": "tesla dc: ungeklärter/widersprüchlicher Zugang nirgends sichtbar",
    "ok": true,
-   "d": "unklar sichtbar: 10"
+   "d": "ausgeschlossen: 14, privat: 0"
+  },
+  {
+   "n": "tesla dc: Karte zeigt nur Listen-Stationen, keine auffälligen Preise empfohlen",
+   "ok": true,
+   "d": "Marker außerhalb: 0"
   },
   {
    "n": "tesla dc: nur DC bewertet",
@@ -109,7 +134,7 @@
   {
    "n": "tesla any: Auswahl übernommen",
    "ok": true,
-   "d": "{\"n\":292,\"ac\":246,\"dc\":49}"
+   "d": "{\"n\":277,\"ac\":243,\"dc\":45}"
   },
   {
    "n": "tesla any: keine privaten/Genehmigungs-Ladepunkte",
@@ -117,19 +142,24 @@
    "d": ""
   },
   {
-   "n": "tesla any: ungeklärter Zugang nie empfohlen",
+   "n": "tesla any: ungeklärter/widersprüchlicher Zugang nirgends sichtbar",
    "ok": true,
-   "d": "unklar sichtbar: 10"
+   "d": "ausgeschlossen: 13, privat: 0"
+  },
+  {
+   "n": "tesla any: Karte zeigt nur Listen-Stationen, keine auffälligen Preise empfohlen",
+   "ok": true,
+   "d": "Marker außerhalb: 0"
   },
   {
    "n": "tesla: Alle enthält AC trotz Mindestleistung 50 kW",
    "ok": true,
-   "d": "AC-Stationen: 246"
+   "d": "AC-Stationen: 243"
   },
   {
    "n": "tesla: Alle ⊇ AC (Nahbereich)",
    "ok": true,
-   "d": "292 vs 258"
+   "d": "277 vs 246"
   },
   {
    "n": "Standard und Tesla liefern identische Stationszahlen je Ladeart",
@@ -140,13 +170,13 @@
  "out": {
   "standard-ac": {
    "cur": "ac",
-   "n": 258,
+   "n": 246,
    "priv": 0,
    "unkRec": 0,
-   "unk": 7,
+   "unk": 0,
    "unkNotRestricted": 0,
    "badCur": 0,
-   "ac": 246,
+   "ac": 243,
    "dc": 0,
    "recsCur": [
     "ac",
@@ -154,53 +184,62 @@
     "ac",
     "ac"
    ],
-   "filteredPrivate": 0
+   "filteredPrivate": 0,
+   "filteredUnk": 13,
+   "markersBad": 0,
+   "sanityRec": 0
   },
   "standard-dc": {
    "cur": "dc",
-   "n": 62,
+   "n": 48,
    "priv": 0,
    "unkRec": 0,
-   "unk": 10,
+   "unk": 0,
    "unkNotRestricted": 0,
    "badCur": 0,
    "ac": 0,
-   "dc": 49,
+   "dc": 45,
    "recsCur": [
     "dc",
     "dc",
     "dc",
     "dc"
    ],
-   "filteredPrivate": 0
+   "filteredPrivate": 0,
+   "filteredUnk": 14,
+   "markersBad": 0,
+   "sanityRec": 0
   },
   "standard-any": {
    "cur": "any",
-   "n": 292,
+   "n": 277,
    "priv": 0,
    "unkRec": 0,
-   "unk": 10,
+   "unk": 0,
    "unkNotRestricted": 0,
    "badCur": 0,
-   "ac": 246,
-   "dc": 49,
+   "ac": 243,
+   "dc": 45,
    "recsCur": [
     "ac",
     "ac",
     "ac",
     "ac"
    ],
-   "filteredPrivate": 0
+   "filteredPrivate": 0,
+   "filteredUnk": 13,
+   "markersBad": 0,
+   "sanityRec": 0
   },
   "tesla-ac": {
    "cur": "ac",
-   "n": 258,
+   "n": 246,
    "priv": 0,
    "unkRec": 0,
-   "unk": 7,
+   "unk": 0,
    "unkNotRestricted": 0,
    "badCur": 0,
-   "ac": 246,
+   "ac": 243,
    "dc": 0,
    "recsCur": [
     "ac",
@@ -208,43 +247,52 @@
     "ac",
     "ac"
    ],
-   "filteredPrivate": 0
+   "filteredPrivate": 0,
+   "filteredUnk": 13,
+   "markersBad": 0,
+   "sanityRec": 0
   },
   "tesla-dc": {
    "cur": "dc",
-   "n": 62,
+   "n": 48,
    "priv": 0,
    "unkRec": 0,
-   "unk": 10,
+   "unk": 0,
    "unkNotRestricted": 0,
    "badCur": 0,
    "ac": 0,
-   "dc": 49,
+   "dc": 45,
    "recsCur": [
     "dc",
     "dc",
     "dc",
     "dc"
    ],
-   "filteredPrivate": 0
+   "filteredPrivate": 0,
+   "filteredUnk": 14,
+   "markersBad": 0,
+   "sanityRec": 0
   },
   "tesla-any": {
    "cur": "any",
-   "n": 292,
+   "n": 277,
    "priv": 0,
    "unkRec": 0,
-   "unk": 10,
+   "unk": 0,
    "unkNotRestricted": 0,
    "badCur": 0,
-   "ac": 246,
-   "dc": 49,
+   "ac": 243,
+   "dc": 45,
    "recsCur": [
     "ac",
     "ac",
     "ac",
     "ac"
    ],
-   "filteredPrivate": 0
+   "filteredPrivate": 0,
+   "filteredUnk": 13,
+   "markersBad": 0,
+   "sanityRec": 0
   }
  }
 }

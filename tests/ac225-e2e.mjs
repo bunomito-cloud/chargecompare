@@ -22,7 +22,8 @@ async function run(sel, place = 'Nürnberg Hauptmarkt', minKw = '50') {
     unkNotRestricted: b.filter(c => c.access?.cls === 'unknown' && !c.restricted).length,
     badCur: b.filter(c => { const cur = window.CC.settings().car.current; return cur !== 'any' && c.groups.some(g => g.cur !== cur && g.cur !== 'unk'); }).length,
     ac: b.filter(c => c.groups.some(g => g.cur === 'ac')).length, dc: b.filter(c => c.groups.some(g => g.cur === 'dc')).length,
-    recsCur: (s.recs || []).map(r => r.c.cur), filteredPrivate: s.filteredPrivate }; });
+    recsCur: (s.recs || []).map(r => r.c.cur), filteredPrivate: s.filteredPrivate, filteredUnk: s.filteredUnk,
+    markersBad: window.CC.markerInfo().filter(m => !b.some(c => c.st.id === m.id)).length, sanityRec: (s.recs || []).filter(r => r.c.offer.sanity).length }; });
 }
 const out = {};
 for (const [name, url] of [['standard', process.env.CC_URL || 'http://127.0.0.1:8765/'], ['tesla', (process.env.CC_URL || 'http://127.0.0.1:8765/') + 'tesla/']]) {
@@ -33,7 +34,8 @@ for (const [name, url] of [['standard', process.env.CC_URL || 'http://127.0.0.1:
     const r = await run(pick(v)); out[`${name}-${v}`] = r;
     ok(`${name} ${v}: Auswahl übernommen`, r.cur === v, JSON.stringify({ n: r.n, ac: r.ac, dc: r.dc }));
     ok(`${name} ${v}: keine privaten/Genehmigungs-Ladepunkte`, r.priv === 0);
-    ok(`${name} ${v}: ungeklärter Zugang nie empfohlen`, r.unkRec === 0 && r.unkNotRestricted === 0, `unklar sichtbar: ${r.unk}`);
+    ok(`${name} ${v}: ungeklärter/widersprüchlicher Zugang nirgends sichtbar`, r.unkRec === 0 && r.unk === 0, `ausgeschlossen: ${r.filteredUnk ?? 0}, privat: ${r.filteredPrivate ?? 0}`);
+    ok(`${name} ${v}: Karte zeigt nur Listen-Stationen, keine auffälligen Preise empfohlen`, r.markersBad === 0 && r.sanityRec === 0, `Marker außerhalb: ${r.markersBad}`);
     if (v === 'ac') ok(`${name} ac: nur AC bewertet, keine DC-Empfehlung`, r.badCur === 0 && r.recsCur.every(c => c === 'ac'), r.recsCur.join(','));
     if (v === 'dc') ok(`${name} dc: nur DC bewertet`, r.badCur === 0 && r.recsCur.every(c => c === 'dc'), r.recsCur.join(','));
   }

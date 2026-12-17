@@ -183,6 +183,21 @@ export function researchStatus(entry, now, at = now) {
 }
 
 export const RANKABLE = s => s === STATUS.OK || s === STATUS.HINT;
+// 2.26 Datenqualitäts-Firewall: Plausibilitätsprüfung je Preisangabe (Einheit €/kWh nach Umrechnung, Währung, Tarifbestandteile). Einheitliche Grenzen für alle Länder/Quellen.
+// Auffällig = ungewöhnliche Größenordnung (z. B. Cent statt Euro, Wh statt kWh, Minuten-/Sitzungsgebühr irrsinnig hoch): nie „bestätigt“, nie Entscheidungsgrundlage.
+export const PRICE_LIMITS = { energyMin: 0.05, energyMax: 1.3, energyHard: 2.5, minuteMax: 0.6, sessionMax: 25, currency: 'EUR' };
+export function priceSanity(o) {
+  if (!o || o.energy == null || o.userEntry || o.kind === 'average' || o.kind === 'info') return null;
+  const L = PRICE_LIMITS, hi = o.energyHi ?? o.energy;
+  if (!Number.isFinite(o.energy) || !Number.isFinite(hi)) return 'Preis keine gültige Zahl';
+  if (o.currency && o.currency !== L.currency && o.energyOrig == null) return `Währung ${o.currency} ohne Umrechnung`;
+  if (o.energy < 0 || hi > L.energyHard) return `Arbeitspreis ${hi.toFixed(2).replace('.', ',')} €/kWh außerhalb jeder plausiblen Größenordnung (Einheit/Währung prüfen)`;
+  if (hi > L.energyMax) return `Arbeitspreis ${hi.toFixed(2).replace('.', ',')} €/kWh ungewöhnlich hoch (über ${String(L.energyMax).replace('.', ',')} €/kWh)`;
+  if (o.energy > 0 && o.energy < L.energyMin) return `Arbeitspreis ${o.energy.toFixed(3).replace('.', ',')} €/kWh ungewöhnlich niedrig (Einheit prüfen: ct/kWh oder €/Wh?)`;
+  if (o.minute && Number.isFinite(o.minute.v) && o.minute.v > L.minuteMax) return `Minutenpreis ${o.minute.v.toFixed(2).replace('.', ',')} €/min unplausibel`;
+  if (o.session != null && o.session > L.sessionMax) return `Startgebühr ${o.session.toFixed(2).replace('.', ',')} € unplausibel`;
+  return null;
+}
 // 2.10: Preisqualität – eine Einstufung je Angebot bzw. Station, durchgängig für Karte, Liste, Empfehlung, Kosten, Protokoll und Statistik.
 // ok = aktuell bestätigt und mit deinem Profil nutzbar · hint = unverbindlicher Preishinweis (HINWEIS oder Zahlungsweg unklar)
 // cap = Preisobergrenze („bis zu“) · old = veraltet · unk = unbekannt

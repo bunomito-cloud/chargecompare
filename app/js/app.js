@@ -6,13 +6,13 @@ import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletA
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
-import { accessClass, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
+import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData } from './summary.js';
 import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.25.0';
+export const VERSION = '2.26.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -201,12 +201,13 @@ function ctx(when) {
 }
 
 // Zähler je Suche: durch Filter ausgeblendete Stationen (für die verständliche Unterscheidung „ausgefiltert“ vs. „Preis unbekannt“)
-const FO = { n: 0, ac: 0, slow: 0, priv: 0 };
-const resetFO = () => { FO.n = 0; FO.ac = 0; FO.slow = 0; FO.priv = 0; };
+const FO = { n: 0, ac: 0, slow: 0, priv: 0, unk: 0, cust: 0 };
+const resetFO = () => { FO.n = 0; FO.ac = 0; FO.slow = 0; FO.priv = 0; FO.unk = 0; FO.cust = 0; };
 function candidate(st, c, detourKm, extra = {}) {
-  // 2.25: nicht öffentlich zugängliche Ladepunkte (privat, betriebsintern, Genehmigung/Lieferverkehr) erscheinen gar nicht erst in den Ergebnissen
+  // 2.26 Datenqualitäts-Firewall: nur nachweislich öffentlich nutzbare Ladepunkte erreichen Ergebnisse, Karte, Liste und Empfehlungen.
+  // Privat/betriebsintern/Flotte/Mitarbeiter, ungeklärter oder widersprüchlicher Zugang (auch bei AFIR-Meldung) und Kundenparkplätze ohne Freigabe entfallen hier – für alle Länder, Quellen und Suchmodi gleich.
   const acc = accessClass(st);
-  if (acc.cls === 'private' || (acc.cls === 'restricted' && acc.kind === 'permit')) { FO.priv++; return null; }
+  if (!accessShown(acc, S.profile.customerSites)) { if (acc.cls === 'restricted' && acc.kind === 'customers') FO.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') FO.unk++; else FO.priv++; return null; }
   const o = offersFor(st, c);
   if (!o.groups.length) { FO.n++; if (st.groups.some(g => g.cur === 'ac')) FO.ac++; else FO.slow++; return null; }
   // 2.10: Leistung und Stromart des Ladepunkts, für den der bewertete Preis gilt (nicht aus anderen Ladepunkten zusammensetzen)
@@ -226,8 +227,7 @@ function candidate(st, c, detourKm, extra = {}) {
   }
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
-  // 2.25: Zugang ungeklärt = nie empfehlen (sichtbar, aber ohne Preisvorteil); Kunden-/Gästeparkplätze nur mit Freigabe (2.18)
-  const restricted = acc.cls === 'unknown' || (acc.cls === 'restricted' && (acc.kind !== 'customers' || !S.profile.customerSites));
+  const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
   return { tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, ahead: o.best?.ahead || null, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
@@ -416,7 +416,7 @@ function cfShort(cf) {
 function finish(res, { fromComfort = false } = {}) {
   res.base ||= res.cands;
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
-  res.filteredPrivate ??= FO.priv; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
+  res.filteredPrivate ??= FO.priv; res.filteredUnk ??= FO.unk; res.filteredCust ??= FO.cust; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
   if (reqActive()) {
     res.cands = res.base.filter(c => { const p = cfPass(c, res); if (p === null) res.cfHidden++; return p === true; });
@@ -586,9 +586,9 @@ function coverageSummary(res) {
   const b = res.base || res.cands, noPrice = b.filter(c => !c.offer).length, sup = b.filter(c => c.st.supplement).length, uns = b.filter(c => c.unsure).length;
   const parts = [];
   if (res.filteredOut) parts.push(`${res.filteredOut} weitere Station${res.filteredOut === 1 ? '' : 'en'} durch den Filter „${filterText(S.car)}“ ausgeblendet${res.filteredAc ? ` (davon ${res.filteredAc} nur AC)` : ''}`);
-  if (res.filteredPrivate) parts.push(`${res.filteredPrivate} nicht öffentlich zugängliche Ladepunkt${res.filteredPrivate === 1 ? '' : 'e'} (privat/betriebsintern/Genehmigung) ausgeschlossen`);
-  const unkAcc = b.filter(c => c.access?.cls === 'unknown').length;
-  if (unkAcc) parts.push(`${unkAcc} mit ungeklärtem Zugang – sichtbar, aber nie empfohlen`);
+  if (res.filteredPrivate) parts.push(`${res.filteredPrivate} nicht öffentlich zugängliche Ladepunkt${res.filteredPrivate === 1 ? '' : 'e'} (privat/betriebsintern/Flotte/Mitarbeiter/Genehmigung) ausgeschlossen`);
+  if (res.filteredUnk) parts.push(`${res.filteredUnk} mit ungeklärter oder widersprüchlicher Zugänglichkeit ausgeschlossen (nur nachweislich öffentliche Ladepunkte werden angezeigt)`);
+  if (res.filteredCust) parts.push(`${res.filteredCust} Kundenparkplätze ausgeblendet (Freigabe unter Einstellungen → Kundenparkplätze)`);
   if (noPrice) parts.push(`${noPrice} ohne aktuellen Preis (grau, „Preis unbekannt“${S.filt.grey ? ' – derzeit ausgeblendet' : ' – bleiben sichtbar'})`);
   if (sup) parts.push(`${sup} nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet)`);
   if (uns) parts.push(`${uns} mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt`);
