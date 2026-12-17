@@ -143,7 +143,7 @@ jobs:
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)
         run: |
           npx --yes esbuild@0.28.2 app/js/*.js --minify --outdir=app/js --allow-overwrite --format=esm --target=es2020 --legal-comments=none "--banner:js=/* ChargeCompare – alle Rechte vorbehalten, siehe LICENSE im Repository */"
-      - name: Praxistest 3.0 (separate, nicht verlinkte Testadresse – nicht geheim: Pfad steht im öffentlichen Repository)
+      - name: Praxistest 3.0 (separate, nicht verlinkte Testadresse, nicht geheim da Pfad im öffentlichen Repository)
         # Eigenes Unterverzeichnis mit eigenem Service Worker/Cache/Speicherbereich; verändert keine Datei der Produktivversion. Fehler hier verhindern die Veröffentlichung nicht.
         if: env.PUBLIC_APP != 'off'
         continue-on-error: true
