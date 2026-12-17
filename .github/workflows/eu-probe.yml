@@ -10,15 +10,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Quellen 2.22 b
+      - name: Quellen 2.24 a
         run: |
           set +e
-          rm -rf places222 && python3 pl/build_places.py --out places222 && for f in places222/*.json; do gzip -c -9 $f | wc -c | sed "s#^#$f gz #"; done
-          python3 -c "
-          import json;d=json.load(open('places222/places.json'));z=json.load(open('places222/plz.json'))
-          for n in ('Frensdorf','Fürth','Venedig','Prag','Mailand','Straßburg','Wien','Zürich','Bozen'):
-            print(n,[p for p in d['p'] if p[0]==n][:2])
-          print(d['admin']['DE']['02'], d['admin']['CH'].get('ZH'), d['admin']['IT'].get('17'), d['admin']['FR'].get('44'))
-          print([x for x in z['z'] if x[0]=='96158'][:3], [x for x in z['z'] if x[0]=='6020'][:2])"
-          git config user.name "probe-bot"; git config user.email "probe@users.noreply.github.com"
-          git add -A places222 && git commit -qm "Orte 2.22b" && git push -q origin HEAD:eu-probe && echo pushed
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          for u in https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung https://intercom.help/go-electra/de/articles/15180231-electra-abonnements https://intercom.help/go-electra/de/articles/13673440-belegungsgebuhren; do echo "##### $u"; curl -sL -m 40 -A "$UA" -o p.html -w "%{http_code} %{size_download}\n" $u
+            python3 -c "
+          import re,html;s=open('p.html',errors='ignore').read();s=re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>',' ',s);t=html.unescape(re.sub(r'<[^>]+>','\n',s));t=re.sub(r'[ \t]+',' ',t);t=re.sub(r'\n\s*\n+','\n',t)
+          L=[l.strip() for l in t.split('\n') if re.search(r'€|ct|kWh|Deutschland|Österreich|Monat|Minute|Essential|Smart|Gültig|Stand',l)]
+          print('\n'.join(L[:45]))"; done
