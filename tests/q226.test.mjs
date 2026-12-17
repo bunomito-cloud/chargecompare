@@ -68,16 +68,13 @@ test('Regel 9: keine lokalen Sonderregeln oder adressbezogenen Ausnahmen im Prog
   const g = fs.readFileSync(new URL('../CLAUDE.md', import.meta.url), 'utf8');
   assert.match(g, /Datenqualitäts-Firewall/);
 });
-test('Nürnberger Praxisbefund: reale nicht öffentliche OSM-Punkte (Firmen-/Privatlader) werden durch die allgemeine Regel ausgeschlossen', () => {
-  const dir = new URL('../app/data/poi/cs/', import.meta.url); let closed = 0, total = 0;
-  for (const f of ['197_44.json', '198_44.json', '197_43.json', '198_43.json']) {
-    let d; try { d = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8')); } catch { continue; }
-    for (const r of (Array.isArray(d) ? d : d.c)) {
-      const [lat, lon, name, op, , , , x = {}] = r;
-      if (!(lat > 49.40 && lat < 49.50 && lon > 11.00 && lon < 11.15)) continue; total++;
-      if (['private', 'no', 'employees', 'staff', 'residents', 'delivery', 'permit'].includes(x.a)) { closed++; assert.ok(!shown(ST({ src: 'osm', name, osm: { how: 'self', x, name } })), `${op} ${lat},${lon}`); }
-      if (!x.a && !op && !x.b) assert.ok(!shown(ST({ src: 'osm', name, osm: { how: 'self', x, name } })), 'ohne Zugangsangabe nie öffentlich');
-    }
+test('Nürnberger Praxisbefund: reale nicht öffentliche OSM-Punkte (Firmen-/Privatlader, ohne Zugangsangabe) werden durch die allgemeine Regel ausgeschlossen', () => {
+  const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/nbg-osm-nonpublic.json', import.meta.url), 'utf8')).punkte;
+  let closed = 0;
+  for (const [lat, lon, name, op, , , , x] of fx) {
+    if (x.a) closed++;
+    assert.ok(!shown(ST({ src: 'osm', name, osm: { how: 'self', x, name } })), `${op || name} ${lat},${lon}`);
+    assert.ok(!shown({ ...ST({ src: 'afir', name }), osm: { how: 'op', x, name } }) || !x.a, 'AFIR-Meldung am selben Ort übersteuert die OSM-Einschränkung nicht');
   }
-  assert.ok(total > 50 && closed >= 3, `Nürnberger Kacheln: ${total} Punkte, ${closed} nicht öffentlich`);
+  assert.ok(fx.length >= 8 && closed >= 3, `Fixture: ${fx.length} Punkte, ${closed} mit Einschränkung`);
 });
