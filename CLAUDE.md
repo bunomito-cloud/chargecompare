@@ -37,3 +37,13 @@
 - Keine externen KI-APIs, keine Tesla-Zugangsdaten/Fahrzeugzugriffe, keine Grok-App voraussetzen; Touch-Bedienung bleibt vollständig.
 - Emulation, technische Kompatibilität und im Fahrzeug nachgewiesene Funktionen stets getrennt ausweisen (TESLA.md).
 - Geografie: Deutschland, dann Nachbarländer; Venedig bleibt Abnahmestrecke; internationale Tarifrecherche nachrangig.
+
+## OLYMP FinanceCompare – fester Zugangslink (ab FinanceCompare 0.1.1, dauerhaft)
+- Fester privater Zugangslink: https://claude.ai/artifact/WHYqxBY9LkZYPfCm3wUkMD (Artefakt-Slug ed288bc7-aed2-4cdd-820d-6ed2edb1bcf8, Titel ohne Versionsnummer: „OLYMP FinanceCompare – private Vorschau“).
+- Jede freigegebene Version wird in genau dieses private Artefakt übertragen; URL bleibt dauerhaft gleich.
+- Keine zusätzlichen Versionslinks bzw. neuen Artefakte für Versionen anlegen.
+- Versionsnummer eindeutig innerhalb der Anwendung anzeigen (Kopfzeile, `<title>`).
+- Frühere Entwicklungsstände über Git und geprüfte Sicherungen erhalten (zusätzlich Versionsverlauf des Artefakts).
+- Ausschließlich privater Besitzerzugriff; keine öffentliche Veröffentlichung, keine Freigabe an Dritte.
+- Das zweite Artefakt „OLYMP FinanceCompare 0.1.1 – private Vorschau“ (https://claude.ai/artifact/CVehFqqqDLoEc8naRQg7z4) bleibt bis auf Weiteres unverändert.
+- Hinweis: Ein FinanceCompare-Repository liegt in dieser Umgebung nicht vor; die Regel ist deshalb hier dokumentiert.
