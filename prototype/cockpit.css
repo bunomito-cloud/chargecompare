@@ -768,3 +768,15 @@ html[data-ui=tesla] .ccx .ccx-hero,html[data-ui=tesla] .ccx .ccx-alt,html[data-u
 .ccx[data-form=wide] .ccx-nav button{font-size:12.5px}
 .ccx[data-form=wide] .ccx-nav button[aria-current=page]{margin:6px 6px}
 .ccx[data-form=wide] .ccx-tags{gap:8px}
+
+/* UX 09.1: kompakte Ergebnisfläche (nur Smartphone), Tippen oder Ziehen der gesamten Griffzone. */
+.ccx[data-form=phone] .ccx-grip{height:44px;grid-template-rows:10px 24px;align-content:center;gap:0;user-select:none;-webkit-user-select:none;touch-action:none}
+.ccx-grip-copy{font-size:12px;line-height:20px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ccx-compact-result{display:none}
+.ccx[data-form=phone] .ccx-sheet[data-detent=min] .ccx-grip{height:96px;grid-template-rows:10px 18px 54px;align-content:center;padding:0 16px}
+.ccx[data-form=phone] .ccx-sheet[data-detent=min] .ccx-compact-result{display:flex;width:100%;align-items:center;gap:12px;text-align:left;overflow:hidden}
+.ccx-compact-result>b{font-size:28px;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ccx-compact-result>span{display:grid;min-width:0;gap:2px;flex:1}
+.ccx-compact-result strong,.ccx-compact-result small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.ccx-compact-result strong{font-size:14px;color:var(--ink)}.ccx-compact-result small{font-size:12px;color:var(--ink)}
+.ccx[data-form=phone] .ccx-sheet[data-detent=min]:not(.drag) .ccx-body{visibility:hidden;pointer-events:none}
