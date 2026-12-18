@@ -45,14 +45,14 @@ function fill(base, add) { // Prototypwerte gewinnen; Fehlendes kommt aus der Pr
   for (const k of Object.keys(add || {})) o[k] = k in o ? (isObj(o[k]) && isObj(add[k]) ? fill(o[k], add[k]) : o[k]) : add[k]; return o;
 }
 // mode: 'replace' = Produktionswerte gewinnen (Prototyp-Felder, die es dort nicht gibt, bleiben); 'fill' = nur Fehlendes ergänzen
-export function planImport(prod, proto, { mode = 'replace', withKey = true } = {}) {
+export function planImport(prod, proto, { mode = 'replace', withKey = true, source = 'cc2' } = {}) {
   const ps = prod.settings ? { ...prod.settings } : null; if (ps && !withKey) delete ps.ocmKey;
   let settings = proto.settings;
   if (ps) {
     if (!proto.settings) settings = ps;
     else if (mode === 'replace') { settings = preserveUnknown(proto.settings, { ...ps }); if (!ps.ocmKey && proto.settings.ocmKey) settings.ocmKey = proto.settings.ocmKey; }
     else settings = fill(proto.settings, ps);
-    settings = migrate30(settings, 'cc2');
+    settings = migrate30(settings, source);
   }
   return { settings, research: mergeList(proto.research, prod.research), journal: mergeList(proto.journal, prod.journal) };
 }
@@ -92,3 +92,25 @@ export function installGuard(proto = Storage.prototype, st = localStorage) {
   };
   proto.removeItem = function (k) { if (this === st && String(k).startsWith(PROD)) { console.warn('[ccx] Löschen im Produktionsspeicher blockiert:', k); return; } return rem.call(this, k); };
 }
+
+// ---- Sicherung (Format der Produktivversion „ChargeCompare 2.0“: Einstellungen → Sicherung → Daten exportieren) lesen/schreiben
+export const BACKUP_APP = 'ChargeCompare 2.0';
+export function parseBackup(text) {
+  let j; try { j = JSON.parse(String(text || '').trim()); } catch { throw new Error('Der eingefügte Text ist keine gültige Sicherung.'); }
+  if (!isObj(j) || j.app !== BACKUP_APP) throw new Error('Das ist keine ChargeCompare-Sicherung.');
+  return { settings: isObj(j.settings) ? j.settings : null, research: Array.isArray(j.research) ? j.research : [], last: null,
+    journal: Array.isArray(j.personal?.journal) ? j.personal.journal.filter(e => e && typeof e.id === 'string' && (e.type === 'charge' || e.type === 'note')) : [], exported: j.exported || null };
+}
+export function exportBackup(st, { withKey = false, withJournal = true } = {}) {
+  const s = { ...get(st, PROTO + 'settings', {}) }; if (!withKey) delete s.ocmKey; const journal = get(st, PROTO + 'journal', []);
+  const out = { app: BACKUP_APP, exported: new Date().toISOString(), settings: s, research: get(st, PROTO + 'research', []) };
+  if (withJournal && journal.length) out.personal = { hinweis: 'PERSÖNLICHE VERLAUFSDATEN – nicht öffentlich weitergeben', journal };
+  return JSON.stringify(out, null, 1);
+}
+
+// ---- Speicherdiagnose: macht auf dem Gerät sichtbar, in welchem Speicherbereich die App läuft und ob er neu ist
+export const META = 'cc3t.meta';
+export function touch(st, now = new Date().toISOString()) {
+  const m = get(st, META, null) || { born: now, opens: 0 }; m.opens = (m.opens || 0) + 1; m.last = now; try { st.setItem(META, JSON.stringify(m)); } catch { } return m;
+}
+export const meta = st => get(st, META, null);

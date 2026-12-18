@@ -1,0 +1,86 @@
+{
+ "at": "2026-12-18T14:00:19.346Z",
+ "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
+ "res": [
+  {
+   "n": "Produktivversion 2.27.0: „Daten exportieren“ liefert Einstellungen, eigene Preise und Ladeprotokoll",
+   "ok": true,
+   "d": "1545"
+  },
+  {
+   "n": "Referenz (2.27.0): N-ERGIE-Station mit Stromkundentarif 0,42 €/kWh",
+   "ok": true,
+   "d": "[[\"chargecloud:01821510-3a90-478e-ba87-6cbdf8410e05\",\"contract\",0.52],[\"chargecloud:0467ce1e-f966-4fd5-a9ad-74a65b0d694e\",\"contract\",0.42],[\"chargecloud:1563b5f1-4d8d-4599-89d8-61f00108df57\",\"contract"
+  },
+  {
+   "n": "Erststart im leeren Speicherbereich: Karte „Deine Einstellungen aus 2.27.0 fehlen noch“ mit Aktion (keine stillschweigende Standardprofil-Nutzung)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Dialog erklärt verständlich: Produktion hier nicht sichtbar (Safari/Home-Bildschirm), Ablauf Export → Einfügen",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Ungültiger Text: verständliche Fehlermeldung, nichts geschrieben",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Vorschau der Sicherung: Fahrzeug, Karten, Vertrag, eigene Preise, Ladeprotokoll, Filter; Schlüssel nicht enthalten",
+   "ok": true,
+   "d": "Einstellungen aus 2.27.0 übernehmenAus der Sicherung gelesen:Fahrzeug: Model 3 SR LFP6 Zahlungsprofile/Ladekarten aktiv1 Energievertrag2 eigene Preise/Vergleichswerte1 Filter gesetzt1 Ladeprotokoll-Ei"
+  },
+  {
+   "n": "Nach Übernahme: Fahrzeugprofil, Ladekarten, Verträge, Filter, eigene Vergleichswerte vollständig gleich; eigener Preis und Ladeprotokoll vorhanden",
+   "ok": true,
+   "d": "{\"diff\":[],\"own\":true,\"jour\":true}"
+  },
+  {
+   "n": "Schlüssel aus dem Dialog übernommen (Platzhalter), alle übernommenen Werte weiterhin gleich",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Identische Suchdaten → identische Berechnungsergebnisse wie 2.27.0 (Empfehlungen, Kosten, Rangfolge, N-ERGIE 0,42 €/kWh)",
+   "ok": true,
+   "d": "{\"a\":[[\"cheap\",\"eround:06102174808f8d4e5365fe4ed3f7392f\",1514],[\"potential\",\"vaylens:07517364-dcaa-41a8-8a59-448dd4ab5c60\",1348]],\"b\":[[\"cheap\",\"eround:06102174808f8d4e5365fe4ed3f7392f\",1514],[\"potential\",\"vaylens:07517364-dcaa-41a8-8a59-448dd4ab5c60\",1348]],\""
+  },
+  {
+   "n": "Neuladen: Werte unverändert",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Erneutes Öffnen (Browser beendet, gleicher Speicherbereich): Werte unverändert, keine Erststart-Karte mehr",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Simuliertes Versionsupdate (Service Worker + Caches verworfen): Werte und Berechnungsergebnisse identisch",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "N-ERGIE-Stromkundentarif bleibt über alle Schritte 0,42 €/kWh (Vertrag)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Speicherdiagnose zeigt Speicherbereich, Erststart, Öffnungen, dauerhaften Speicher",
+   "ok": true,
+   "d": "Speicherbereich: Safari-Tab (oder anderer Browser) · erster Start hier 18.12.2026 · 5 Öffnungen · dauerhafter Speicher: nein (iOS kann Safar"
+  },
+  {
+   "n": "Produktivspeicher (cc2.*) der Produktivversion byte-identisch",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

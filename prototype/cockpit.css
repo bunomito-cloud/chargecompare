@@ -697,3 +697,22 @@ dialog.ccx-dlg label.ccx-chk input{border:0!important;background:transparent!imp
 dialog.ccx-dlg label.ccx-chk input::before,dialog.ccx-dlg label.ccx-chk input::after{content:none!important;display:none!important}
 dialog.ccx-dlg label.ccx-chk input{outline:none!important}dialog.ccx-dlg label.ccx-chk::before,dialog.ccx-dlg label.ccx-chk::after{content:none!important}
 dialog.ccx-dlg label.ccx-chk input:focus-visible{outline:2px solid #0A6B62!important}
+
+/* UX 08 – Übernahme: Erststart-Karte, Sicherung einfügen */
+.ccx-first{margin:2px 0 12px;padding:14px 16px;border-radius:18px;border:1px solid var(--seam-amber);background:rgba(226,177,90,.10)}
+.ccx-first p{margin:6px 0 10px;font-size:14px;line-height:1.4}
+.ccx-first .ccx-actions{display:flex;gap:10px;flex-wrap:wrap}.ccx-first .ccx-btn{min-height:48px}
+.ccx-diag{font-size:12.5px;margin-top:8px}
+dialog.ccx-dlg textarea{width:100%;box-sizing:border-box;min-height:72px;border-radius:12px;border:1px solid rgba(128,140,160,.45);background:transparent;color:inherit;font:13px/1.35 ui-monospace,monospace;padding:10px;margin-top:8px}
+dialog.ccx-dlg .ccx-howto ol{margin:6px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}
+dialog.ccx-dlg .ccx-err{color:#C0392B;font-size:13.5px}
+dialog.ccx-dlg .ccx-file{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--seam-mint);font-weight:600;flex:1 1 140px;position:relative;overflow:hidden}
+dialog.ccx-dlg .ccx-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+dialog.ccx-dlg details.ccx-alt-src{margin-top:10px}dialog.ccx-dlg details summary{min-height:44px;display:flex;align-items:center;font-weight:600}
+#ccxBk{width:100%;box-sizing:border-box;margin-top:6px;border-radius:12px}
+dialog.ccx-dlg .ccx-key{display:block;font-size:13.5px;line-height:1.35;margin:8px 0}dialog.ccx-dlg .ccx-key input{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;border-radius:12px;border:1px solid rgba(128,140,160,.45);background:transparent;color:inherit;padding:0 12px;font:15px ui-monospace,monospace}
+.ccx-first .ccx-btn{flex:1 1 150px;width:auto;height:auto;min-height:48px;padding:10px 16px;white-space:normal;text-align:center;line-height:1.2}
+dialog.ccx-dlg .ccx-actions button,dialog.ccx-dlg .ccx-file{height:auto;min-height:48px;padding:10px 14px;line-height:1.2;text-align:center;white-space:normal}
+.ccx-first .ccx-actions{display:flex!important;flex-direction:column!important;gap:8px}
+.ccx-first .ccx-actions .ccx-btn{width:100%!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;white-space:normal!important;padding:12px 16px!important;border-radius:16px}
+dialog.ccx-dlg .ccx-actions .primary,dialog.ccx-dlg .ccx-file{min-width:0}

@@ -8,7 +8,7 @@ import { lsKey } from '../app/js/config.js';
 import * as P30 from './profile30.js';
 // Speicherschutz nur auf der Testadresse (Präfix cc3t.): Produktionsspeicher nie schreiben, unbekannte Einstellungsfelder behalten, Rückfall-Sicherung beim Start.
 const DEPLOYED = lsKey('settings').startsWith('cc3t.');
-if (DEPLOYED) { try { P30.installGuard(); P30.snapshot(localStorage, 'Stand beim Öffnen'); } catch { } }
+if (DEPLOYED) { try { P30.installGuard(); P30.snapshot(localStorage, 'Stand beim Öffnen'); P30.touch(localStorage); navigator.storage?.persist?.().catch(() => { }); } catch { } }
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -20,7 +20,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 07';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 08';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -57,7 +57,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 07';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 08';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -146,7 +146,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 07 „Datensicherheit“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 08 „Speicher-Übernahme“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -201,6 +201,8 @@ function wire() {
     const lq = t.closest('[data-lq]'); if (lq) { listQ = lq.dataset.lq; renderList(); return; }
     if (t.closest('[data-act=settings]')) { $('#btnSettings').click(); return; }
     if (t.closest('[data-act=import]')) { importDialog(); return; }
+    if (t.closest('[data-act=first-dismiss]')) { try { localStorage.setItem('cc3t.firstDismissed', '1'); } catch { } renderHello(); return; }
+    if (t.closest('[data-act=copyBackup]')) { const txt = P30.exportBackup(localStorage); const b = t.closest('button'); (navigator.clipboard?.writeText(txt) || Promise.reject()).then(() => { b.firstChild.textContent = 'Sicherung kopiert – '; setTimeout(() => renderData(), 2500); }).catch(() => { $('#ccxBk').hidden = false; $('#ccxBk').value = txt; $('#ccxBk').select(); }); return; }
     const rs = t.closest('[data-restore]'); if (rs && confirm('Prototyp-Einstellungen auf diesen Stand zurücksetzen? Der aktuelle Stand wird vorher gesichert.')) { P30.restore(localStorage, +rs.dataset.restore); location.reload(); return; }
     const th = t.closest('[data-theme]'); if (th) { try { localStorage.setItem('ccx.theme', th.dataset.theme); } catch { } applyTheme(); return; }
     const sh = t.closest('[data-share]'); if (sh) { const c = findC(sh.dataset.share); if (c) share(stationFacts(c, res, S)); return; }
@@ -331,9 +333,10 @@ async function share(f) { const d = shareData(f); try { if (navigator.share) awa
 function toast(t) { const m = document.createElement('div'); m.className = 'ccx-msg'; m.textContent = t; m.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20'; document.body.append(m); setTimeout(() => m.remove(), 1800); }
 
 function renderHello() {
-  ui.p.decide.innerHTML = `<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Ort, Postleitzahl oder Strecke eingeben – ChargeCompare vergleicht Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren und zeigt, wie verlässlich jeder Preis ist.</p>
+  const fr = firstRunCard();
+  ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Ort, Postleitzahl oder Strecke eingeben – ChargeCompare vergleicht Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren und zeigt, wie verlässlich jeder Preis ist.</p>
     <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-hello="gps">Mein Standort</button><button type="button" class="ccx-btn" data-hello="focus">Ort eingeben</button></div></div>`;
-  setDetent('peek');
+  setDetent(fr ? 'half' : 'peek');
 }
 function renderBusy() {
   ui.p.decide.innerHTML = `<div class="ccx-eyebrow">${esc($('#status').textContent || 'Berechnung läuft …')}</div><div class="ccx-skel" style="width:55%;height:40px"></div><div class="ccx-skel" style="width:80%"></div><div class="ccx-skel" style="width:65%"></div>`;
@@ -527,32 +530,47 @@ function renderData() {
   const b = $('#ccxDataBody'); if (!b) return;
   if (!DEPLOYED) { b.innerHTML = '<p class="ccx-sub">Entwicklungsansicht: Speicher der Produktivversion wird gemeinsam genutzt, keine Übernahmefunktion.</p>'; return; }
   const mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)), last = P30.lastImport(localStorage), sn = P30.snapshots(localStorage);
-  const standalone = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  const mm = P30.meta(localStorage); let persisted = null; navigator.storage?.persisted?.().then(v => { persisted = v; const e = $('.ccx-diag'); if (e) e.innerHTML = e.innerHTML.replace('dauerhafter Speicher: unbekannt', `dauerhafter Speicher: ${v ? 'ja' : 'nein (iOS kann Safari-Tab-Daten nach 7 Tagen ohne Nutzung löschen; Home-Bildschirm-App ist ausgenommen)'}`); }).catch(() => { });
   b.innerHTML = `<p class="ccx-sub">Der Prototyp hat einen <b>eigenen Speicher</b> (getrennt von der Produktivversion). Updates des Prototyps ändern ihn nicht; unbekannte Felder bleiben erhalten, vor jeder Änderung liegt eine Rückfall-Sicherung.</p>
     <div class="ccx-facts">${!mine.untouched ? sumLines(mine).map(x => `<span>${x}</span>`).join('') : '<span>Noch keine eigenen Einstellungen im Prototyp (Standardprofil).</span>'}</div>
-    <p class="ccx-sub">${last ? `Übernahme aus der Produktion am ${new Date(last.at).toLocaleDateString('de-DE')}.` : 'Noch nichts aus der Produktion übernommen.'} ${standalone ? 'Home-Bildschirm-App: eigener Speicher, getrennt vom Safari-Tab.' : 'Safari-Tab: eigener Speicher, getrennt von einer Home-Bildschirm-App.'}</p>
-    <button type="button" class="ccx-link" data-act="import">Einstellungen aus der Produktion übernehmen<span>einmalig · mit Bestätigung</span></button>
+    <p class="ccx-sub">${last ? `Übernahme aus der Produktion am ${new Date(last.at).toLocaleDateString('de-DE')}.` : 'Noch nichts aus der Produktion übernommen.'}</p>
+    <button type="button" class="ccx-link" data-act="import">Einstellungen aus 2.27.0 übernehmen<span>einmalig · mit Bestätigung</span></button>
+    <button type="button" class="ccx-link" data-act="copyBackup">Meine Einstellungen sichern<span>Text kopieren</span></button><textarea id="ccxBk" rows="3" hidden readonly aria-label="Sicherungstext"></textarea>
+    <p class="ccx-sub ccx-diag">Speicherbereich: ${ctxName()} · erster Start hier ${mm ? new Date(mm.born).toLocaleDateString('de-DE') : '–'} · ${mm ? mm.opens : 0} Öffnungen · dauerhafter Speicher: ${persisted == null ? 'unbekannt' : persisted ? 'ja' : 'nein (iOS kann Safari-Tab-Daten nach 7 Tagen ohne Nutzung löschen; Home-Bildschirm-App ist ausgenommen)'}</p>
     ${sn.length ? `<details class="ccx-snaps"><summary>Rückfall-Sicherungen (${sn.length})</summary>${sn.map(x => `<div class="ccx-snap"><span>${new Date(x.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · ${esc(x.label)}<small>${x.sum.hasSettings ? sumLines(x.sum).slice(0, 3).join(' · ') : 'ohne Einstellungen'}</small></span><button type="button" data-restore="${x.i}">Wiederherstellen</button></div>`).join('')}</details>` : ''}`;
 }
+function firstRunCard() {
+  if (!DEPLOYED) return '';
+  try { const mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)); if (!mine.untouched || P30.lastImport(localStorage) || localStorage.getItem('cc3t.firstDismissed')) return ''; } catch { return ''; }
+  return `<div class="ccx-first"><b>Deine Einstellungen aus 2.27.0 fehlen noch</b><p>Eigener Speicher im Prototyp: Fahrzeug, Karten, Verträge, Preise und Filter einmalig übernehmen. Die Produktivversion bleibt unverändert.</p>
+    <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-act="import">Einstellungen übernehmen</button><button type="button" class="ccx-btn" data-act="first-dismiss">Später</button></div></div>`;
+}
+const ctxName = () => (navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 'Home-Bildschirm-App' : 'Safari-Tab (oder anderer Browser)';
 function importDialog() {
-  const prodSet = P30.readSet(localStorage, P30.PROD), sum = P30.summarize(prodSet), mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)), users = P30.protectedUsers(localStorage);
-  let d = $('#ccxImp'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'ccxImp'; d.className = 'ccx-dlg';
-  const none = P30.isEmpty(sum);
-  d.innerHTML = `<form method="dialog"><h3>Einstellungen aus der Produktion übernehmen</h3>
-    ${none ? `<p>In diesem Browser-Speicher wurden <b>keine Einstellungen der Produktivversion</b> gefunden${users ? ' (geschützte Benutzerbereiche werden nicht gelesen)' : ''}. Safari-Tab und Home-Bildschirm-App speichern getrennt: Öffnen Sie die Produktivversion im selben Modus wie den Prototyp, oder nutzen Sie dort Einstellungen → Sicherung → „Daten exportieren“ und hier Einstellungen → Sicherung → „Sicherung einspielen“.</p>
-    <div class="ccx-actions"><button value="x" class="ghost">Schließen</button></div>` : `
-    <p>Gefunden in der Produktivversion (wird nur <b>gelesen</b>, nie verändert):</p>
-    <ul class="ccx-implist">${sumLines(sum).map(x => `<li>${x}</li>`).join('')}</ul>
-    <label class="ccx-chk"><input type="checkbox" id="ccxImpKey" ${sum.key ? 'checked' : 'disabled'}> Open-Charge-Map-Zugangsschlüssel mitnehmen${sum.key ? '' : ' (keiner vorhanden)'}</label>
-    ${!mine.untouched ? `<label class="ccx-chk"><input type="checkbox" id="ccxImpRep"> Vorhandene Einstellungen im Prototyp durch die der Produktion <b>ersetzen</b> (sonst nur Fehlendes ergänzen)</label>` : ''}
+  let d = $('#ccxImp'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'ccxImp'; d.className = 'ccx-dlg'; document.body.append(d);
+  const mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)), users = P30.protectedUsers(localStorage);
+  let src = null; // { data, source: 'cc2' | 'backup', label }
+  const found = P30.readSet(localStorage, P30.PROD); if (!P30.isEmpty(P30.summarize(found))) src = { data: found, source: 'cc2', label: 'Gefunden in der Produktivversion (wird nur gelesen, nie verändert)' };
+  const preview = () => { const sum = P30.summarize(src.data); return `<p>${src.label}:</p><ul class="ccx-implist">${sumLines(sum).map(x => `<li>${x}</li>`).join('')}</ul>
+    <label class="ccx-chk"><input type="checkbox" id="ccxImpKey" ${sum.key ? 'checked' : 'disabled'}><span>Open-Charge-Map-Zugangsschlüssel mitnehmen${sum.key ? '' : ' (in dieser Quelle nicht enthalten – bleibt, wie im Prototyp eingestellt)'}</span></label>
+    ${!sum.key && !mine.key ? `<label class="ccx-key">Open-Charge-Map-Schlüssel (optional – Sicherungen enthalten ihn nie; ohne Schlüssel weichen die Treffer von 2.27.0 ab)<input id="ccxImpKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schlüssel eintragen"></label>` : ''}
+    ${!mine.untouched ? `<label class="ccx-chk"><input type="checkbox" id="ccxImpRep"><span>Vorhandene Einstellungen im Prototyp durch diese <b>ersetzen</b> (sonst nur Fehlendes ergänzen)</span></label>` : ''}
     <p class="ccx-sub">Vorher wird eine Rückfall-Sicherung des Prototyp-Stands angelegt. Eigene Preise und Ladeprotokoll werden zusammengeführt, nichts wird gelöscht.</p>
-    <div class="ccx-actions"><button value="x" class="ghost">Abbrechen</button><button type="button" id="ccxImpGo" class="primary">Jetzt übernehmen</button></div>`}</form>`;
-  document.body.append(d); d.showModal();
-  $('#ccxImpGo', d)?.addEventListener('click', () => {
-    const plan = P30.planImport(prodSet, P30.readSet(localStorage, P30.PROTO), { mode: $('#ccxImpRep', d)?.checked || mine.untouched ? 'replace' : 'fill', withKey: !!$('#ccxImpKey', d)?.checked });
-    P30.applyImport(localStorage, plan); d.close(); location.reload();
-  });
-  d.addEventListener('close', () => d.remove());
+    <div class="ccx-actions"><button value="x" class="ghost">Abbrechen</button><button type="button" id="ccxImpGo" class="primary">Jetzt übernehmen</button></div>`; };
+  const manual = () => `<div class="ccx-howto"><p><b>${src ? 'Oder aus einer Sicherung' : 'Die Produktivversion ist in diesem Speicherbereich nicht sichtbar.'}</b>${src ? '' : ` Du öffnest den Prototyp gerade in: <b>${ctxName()}</b>. iOS trennt die Speicher von Safari-Tab und Home-Bildschirm-App – die Produktivversion liegt vermutlich im anderen. Daher einmal über die Sicherung:`}</p>
+    <ol><li>Produktivversion 2.27.0 dort öffnen, wo deine Einstellungen sind → <b>Einstellungen → Sicherung → „Daten exportieren“</b> (der Text wird kopiert).</li><li>Hierher zurückkehren und <b>einfügen</b>.</li></ol>
+    <div class="ccx-actions"><button type="button" id="ccxImpPaste" class="primary">Aus Zwischenablage einfügen</button><label class="ccx-file">Datei wählen<input type="file" id="ccxImpFile" accept=".json,.txt,application/json,text/plain"></label></div>
+    <textarea id="ccxImpText" rows="3" placeholder="…oder Sicherungstext hier einfügen" aria-label="Sicherungstext"></textarea><p class="ccx-err" id="ccxImpErr" role="alert" hidden></p>
+    ${users ? '<p class="ccx-sub">Hinweis: geschützte Benutzerbereiche der Produktivversion werden nicht gelesen.</p>' : ''}</div>`;
+  const draw = () => { d.innerHTML = `<form method="dialog"><h3>Einstellungen aus 2.27.0 übernehmen</h3>${src ? preview() : ''}${src && src.source === 'cc2' ? '<details class="ccx-alt-src"><summary>Stattdessen eine Sicherung einfügen</summary>' + manual() + '</details>' : manual()}${src ? '' : '<div class="ccx-actions"><button value="x" class="ghost">Schließen</button></div>'}</form>`; wire(); };
+  const take = text => { const e = $('#ccxImpErr', d); try { src = { data: P30.parseBackup(text), source: 'backup', label: 'Aus der Sicherung gelesen' }; if (P30.isEmpty(P30.summarize(src.data))) { src = null; throw new Error('Die Sicherung enthält keine Einstellungen.'); } draw(); } catch (x) { e.textContent = x.message; e.hidden = false; } };
+  const wire = () => {
+    $('#ccxImpGo', d)?.addEventListener('click', () => { const plan = P30.planImport(src.data, P30.readSet(localStorage, P30.PROTO), { mode: $('#ccxImpRep', d)?.checked || mine.untouched ? 'replace' : 'fill', withKey: !!$('#ccxImpKey', d)?.checked, source: src.source }); const kin = ($('#ccxImpKeyIn', d)?.value || '').trim(); if (kin && plan.settings) plan.settings.ocmKey = kin; P30.applyImport(localStorage, plan); d.close(); location.reload(); });
+    $('#ccxImpPaste', d)?.addEventListener('click', async () => { try { take(await navigator.clipboard.readText()); } catch { const e = $('#ccxImpErr', d); e.textContent = 'Zwischenablage nicht lesbar – bitte den Text in das Feld einfügen (lang drücken → Einfügen).'; e.hidden = false; $('#ccxImpText', d).focus(); } });
+    $('#ccxImpText', d)?.addEventListener('input', e => { if (e.target.value.trim().length > 20) take(e.target.value); });
+    $('#ccxImpFile', d)?.addEventListener('change', async e => { const f = e.target.files[0]; if (f) take(await f.text()); });
+  };
+  draw(); d.showModal(); d.addEventListener('close', () => d.remove());
 }
 
 // ---------- Farbschema (automatisch | hell | dunkel; Tesla standardmäßig dunkel) ----------

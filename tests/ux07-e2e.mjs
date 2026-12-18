@@ -18,15 +18,15 @@ const more = async p => { await p.click('[data-nav=more]'); await p.waitForTimeo
 let b = await chromium.launchPersistentContext(tmp, { ...dev, proxy, locale: 'de-DE' });
 let p = await boot(b); await more(p);
 ok('Mehr: „Meine Daten im Prototyp“ erklärt den eigenen Speicher', await p.evaluate(() => /eigenen Speicher/.test(document.querySelector('#ccxDataBody')?.textContent || '') && /Noch keine eigenen Einstellungen/.test(document.querySelector('#ccxDataBody').textContent)));
-await p.click('[data-act=import]'); await p.waitForTimeout(300);
-ok('Ohne Produktionsdaten: verständlicher Hinweis (Safari/Home-Bildschirm getrennt, Sicherung), keine Übernahme möglich', await p.evaluate(() => /keine Einstellungen der Produktivversion/.test(document.querySelector('#ccxImp').textContent) && !document.querySelector('#ccxImpGo')));
+await p.click('#ccxDataBody [data-act=import]'); await p.waitForTimeout(300);
+ok('Ohne Produktionsdaten: verständlicher Hinweis (Safari/Home-Bildschirm getrennt, Sicherung), keine Übernahme möglich', await p.evaluate(() => /nicht sichtbar/.test(document.querySelector('#ccxImp').textContent) && !document.querySelector('#ccxImpGo')));
 await p.click('#ccxImp button[value=x]'); await p.waitForTimeout(200);
 // ---- 2 Produktionsdaten vorhanden → Vorschau, Bestätigung, Übernahme
 // Produktionsdaten legt – wie die Produktivversion – eine andere Seite desselben Ursprungs an (der Prototyp selbst darf cc2.* nicht schreiben)
 const q = await b.newPage(); await q.goto(new URL('manifest.webmanifest', URLT).href); await q.evaluate(([a, b, c]) => { localStorage.setItem('cc2.settings', a); localStorage.setItem('cc2.research', b); localStorage.setItem('cc2.journal', c); }, [J(PROD), J(RES), J(JOUR)]); await q.close();
 await p.reload(); await p.waitForFunction(() => window.CC && document.querySelector('#ccx')); await p.waitForTimeout(400); await more(p);
 const before = await p.evaluate(() => ['settings', 'research', 'journal'].map(k => localStorage.getItem('cc2.' + k)));
-await p.click('[data-act=import]'); await p.waitForTimeout(300);
+await p.click('#ccxDataBody [data-act=import]'); await p.waitForTimeout(300);
 const dlg = await p.evaluate(() => { const d = document.querySelector('#ccxImp'), r = d.getBoundingClientRect(); return { txt: d.textContent, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, btn: Math.min(...[...d.querySelectorAll('button')].map(x => x.getBoundingClientRect().height)) }; });
 ok('Vorschau nennt Fahrzeug, Karten, Vertrag, eigene Preise, Filter, Protokoll; „nur gelesen“; Dialog im Sichtbereich, Tasten ≥ 44 px', /Model 3 SR/.test(dlg.txt) && /Energievertrag/.test(dlg.txt) && /eigene Preise/.test(dlg.txt) && /Filter gesetzt/.test(dlg.txt) && /Ladeprotokoll/.test(dlg.txt) && /nur \S*gelesen/.test(dlg.txt) && dlg.inView && dlg.btn >= 44, J({ inView: dlg.inView, btn: dlg.btn }));
 ok('Nichts geschieht ohne Bestätigung (Prototypspeicher bleibt Standardprofil)', !/Model 3 SR/.test((await ls(p, 'cc3t.settings')) || ''));
