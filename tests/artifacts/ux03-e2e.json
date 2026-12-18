@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T07:50:51.886Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T12:03:38.096Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Lichtnaht-Stufe an Hauptinstrument und Tickets = Preisklasse des Rechenkerns",
@@ -18,9 +18,9 @@
    "d": ""
   },
   {
-   "n": "Lichtschweif nur am Hauptinstrument, nicht an Alternativkarten",
+   "n": "Lichtschweif (Verlauf) nur am Hauptinstrument, nicht an Alternativkarten",
    "ok": true,
-   "d": "{\"hero\":\"\\\"\\\"\",\"alt\":\"none\"}"
+   "d": "{\"hero\":\"radial-gradient(120% 90% at 0px 0px, color(srgb 0.243137 0.878431 0.772549 / 0.2), rgba(0, 0, 0, 0) 62%)\",\"alt\":\"none\"}"
   },
   {
    "n": "Hell: Lichtnaht-Farben aller Stufen mit ≥ 3:1 Kontrast zur Fläche (nichttextlich), Linienarten unverändert",
@@ -30,7 +30,7 @@
   {
    "n": "Hell: Chiptexte aller Stufen ≥ 4,5:1 (auf Chipfläche bzw. Sheet)",
    "ok": true,
-   "d": "[[\"ok\",5.2],[\"own\",5.2],[\"hint\",5.9],[\"cap\",5.9],[\"old\",4.6],[\"unk\",4.6]]"
+   "d": "[[\"ok\",4.6],[\"own\",4.6],[\"hint\",5.9],[\"cap\",5.9],[\"old\",4.6],[\"unk\",4.6]]"
   },
   {
    "n": "Fadenkarte (Ortssuche): Lichtfaden aus tatsächlicher Straßengeometrie (OSRM, viele Stützpunkte) von Standort zur Empfehlung",
@@ -63,7 +63,7 @@
    "d": "{\"total\":6,\"labelled\":5,\"cheapLabelled\":5,\"listN\":669,\"markers\":669}"
   },
   {
-   "n": "Tesla: dominantes Entscheidungsinstrument (Betrag ≥ 70 px), Aktionen ≥ 64 px und ohne Scrollen sichtbar, einzeilig bezeichnet",
+   "n": "Tesla: dominantes Entscheidungsinstrument (Betrag ≥ 64 px), Aktionen ≥ 64 px und ohne Scrollen sichtbar, einzeilig bezeichnet",
    "ok": true,
    "d": "[[\"In Google Maps\",68,true],[\"Ziel kopieren\",68,true]]"
   },

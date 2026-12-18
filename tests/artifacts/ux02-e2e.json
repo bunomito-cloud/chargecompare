@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T07:51:41.770Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T12:06:33.252Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Karte: überlappende Beschriftungen (ohne Empfehlungen, die bewusst obenauf liegen) bei hoher Dichte (Zoom 11–14) ≤ 1 je Stufe (vorher 28–42)",
@@ -25,7 +25,7 @@
   {
    "n": "Kurzinfo 430×932: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":698,\"nav\":868}"
+   "d": "{\"aBottom\":709,\"nav\":868}"
   },
   {
    "n": "Kapsel 430×932: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -35,7 +35,7 @@
   {
    "n": "Kurzinfo 390×844: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":676,\"nav\":780}"
+   "d": "{\"aBottom\":684,\"nav\":780}"
   },
   {
    "n": "Kapsel 390×844: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -45,7 +45,7 @@
   {
    "n": "Kurzinfo 360×740: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":671,\"nav\":676}"
+   "d": "{\"aBottom\":669,\"nav\":676}"
   },
   {
    "n": "Kapsel 360×740: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -55,7 +55,7 @@
   {
    "n": "Kurzinfo 320×640: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":566,\"nav\":576}"
+   "d": "{\"aBottom\":573,\"nav\":576}"
   },
   {
    "n": "Kapsel 320×640: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -85,12 +85,12 @@
   {
    "n": "hell: Kontraste Betrag ≥ 7, Qualität/Hauptaktion ≥ 4,5, Nebentext ≥ 4,5",
    "ok": true,
-   "d": "{\"total\":18.4,\"q\":5.2,\"btn\":5.2,\"sub\":4.6}"
+   "d": "{\"total\":18.4,\"q\":4.6,\"btn\":5.2,\"sub\":4.6}"
   },
   {
    "n": "dunkel: Kontraste Betrag ≥ 7, Qualität/Hauptaktion ≥ 4,5, Nebentext ≥ 4,5",
    "ok": true,
-   "d": "{\"total\":16.7,\"q\":11.6,\"btn\":11.6,\"sub\":6.3}"
+   "d": "{\"total\":16.7,\"q\":11.1,\"btn\":10.3,\"sub\":6.3}"
   },
   {
    "n": "Fahrtband: Start-SOC → Stopps (Ankunft → Abfahrt) → Ziel-SOC exakt aus dem Ladeplan des Kerns",
@@ -110,7 +110,7 @@
   {
    "n": "Tesla (HW3): kein Unschärfefilter, Karte ≥ 50 % der Breite, nur Eintrittsanimation",
    "ok": true,
-   "d": "{\"pm\":\"none\",\"mapW\":663,\"panel\":525}"
+   "d": "{\"pm\":\"none\",\"mapW\":677,\"panel\":525}"
   },
   {
    "n": "Testversion eindeutig gekennzeichnet",
@@ -150,7 +150,7 @@
    "recOv": 0,
    "cl": 138,
    "ab": 0,
-   "dots": 7,
+   "dots": 8,
    "recFull": true,
    "zl": "mid"
   },
