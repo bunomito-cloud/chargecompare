@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T19:30:32.022Z",
+ "at": "2026-12-18T04:24:51.122Z",
  "ref": "https://bunomito-cloud.github.io/chargecompare/",
  "res": [
   {
@@ -25,7 +25,7 @@
   {
    "n": "Nürnberg AC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "476 / 476 Stationen"
+   "d": "473 / 473 Stationen"
   },
   {
    "n": "Nürnberg AC: Empfehlungen (Rolle, Station, Kosten) identisch",
@@ -45,7 +45,7 @@
   {
    "n": "Fürth Alle: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "398 / 398 Stationen"
+   "d": "395 / 395 Stationen"
   },
   {
    "n": "Fürth Alle: Empfehlungen (Rolle, Station, Kosten) identisch",
@@ -161,8 +161,8 @@
    "diff": 0
   },
   "Nürnberg AC": {
-   "ref": 476,
-   "proto": 476,
+   "ref": 473,
+   "proto": 473,
    "recs": [
     "cheap",
     "potential",
@@ -174,8 +174,8 @@
    "diff": 0
   },
   "Fürth Alle": {
-   "ref": 398,
-   "proto": 398,
+   "ref": 395,
+   "proto": 395,
    "recs": [
     "cheap",
     "noapp",
