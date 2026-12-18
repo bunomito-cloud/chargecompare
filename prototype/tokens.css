@@ -4,7 +4,7 @@
   /* Markenfarben (freigegeben) */
   --olymp-midnight:#090F1B; --olymp-slate:#243549; --olymp-mint:#43DFD0; --olymp-ice:#F4F7FA; --olymp-amber:#FFBC60;
   /* abgeleitete Töne */
-  --olymp-midnight-2:#0E1726; --olymp-midnight-3:#14203A; --olymp-slate-2:#33475F; --olymp-mint-deep:#0E8F84; --olymp-ice-2:#E7EDF3; --olymp-ink:#0B1424; --olymp-mist:#8A9AB0;
+  --olymp-midnight-2:#0E1726; --olymp-midnight-3:#14203A; --olymp-slate-2:#33475F; --olymp-mint-deep:#0B7A70; --olymp-ice-2:#E7EDF3; --olymp-ink:#0B1424; --olymp-mist:#8A9AB0;
 
   /* Typografie: Systemschrift (keine externen Schriften, CSP- und offlinetauglich) */
   --font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
