@@ -487,7 +487,8 @@ html[data-ui=tesla] .ccx .leaflet-tile-pane{opacity:.9}
 @keyframes ccx-draw{to{stroke-dashoffset:0}}
 .ccx-thread.ccx-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:ccx-draw .8s var(--ease) forwards}
 @keyframes ccx-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--seam-mint) 70%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
-.pm.ccx-sel{animation:ccx-pulse .9s var(--ease) 1}
+/* UX 10: kein Puls an Marken – der Entscheidungs-Halo ist statisch */
+.pm.ccx-sel{animation:none}
 html[data-ui=tesla] .ccx-thread.ccx-draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
 html[data-ui=tesla] .pm.ccx-sel{animation:none}
 @media (prefers-reduced-motion: reduce){.ccx-thread.ccx-draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
@@ -843,3 +844,53 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:342px}
 .ccx[data-form=wide] .ccx-sheet{transition:none!important}
 .ccx[data-form=phone] .ccx-actions .ccx-btn{min-height:52px}
+
+/* ================= UX 10 (Ergänzung) – Entscheidungs-Halo, harmonisiertes Markersystem, Qualitätsinstrument, Tesla-Instrumentenblock ================= */
+/* Sprache: Mint = gesichert · Bernstein = nicht gesichert · Grau = veraltet/unbekannt · Hell/Ink = Empfehlungsrolle · Füllfarbe der Marke = Preisstufe */
+.ccx{--halo:var(--seam-mint)}
+.ccx[data-hq=ok],.ccx[data-hq=own]{--halo:var(--seam-mint)}
+.ccx[data-hq=hint],.ccx[data-hq=cap]{--halo:var(--seam-amber)}
+.ccx[data-hq=old],.ccx[data-hq=unk]{--halo:var(--seam-grey)}
+.rnum{background:var(--rec-ring);color:var(--bg)}
+/* Halo: gewählte Station – Marke, Lichtnaht des Instruments und Fadenende bilden eine Einheit (statisch, kein Puls, kein Blur) */
+.pm.ccx-sel{outline:2px solid var(--halo)!important;outline-offset:3px;box-shadow:0 0 0 8px color-mix(in srgb,var(--halo) 20%,transparent)!important}
+.ccx-hero::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--halo) 16%,transparent)}
+.ccx-halo-end{width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid var(--halo);background:color-mix(in srgb,var(--halo) 22%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--halo) 14%,transparent)}
+.ccx-halo-end[data-q=hint]{border-style:dashed}.ccx-halo-end[data-q=cap]{border-style:dotted}.ccx-halo-end[data-q=own]{border-style:double;border-width:4px}
+.ccx[data-form=phone] .ccx-sheet{background-image:radial-gradient(90% 120px at 12% 0,color-mix(in srgb,var(--halo) 12%,transparent),transparent 80%),var(--sheet-glass)}
+/* Preisqualität als Instrument: vier Stufen + Klartext, Rahmenstil wie die Lichtnaht (durchgezogen/doppelt/gestrichelt/gepunktet) */
+.qm{display:inline-flex;align-items:flex-end;gap:2px;height:14px;flex:none}
+.qm i{display:block;width:4px;border-radius:1.5px;background:color-mix(in srgb,currentColor 24%,transparent)}
+.qm i:nth-child(1){height:5px}.qm i:nth-child(2){height:8px}.qm i:nth-child(3){height:11px}.qm i:nth-child(4){height:14px}
+.qm i.on{background:currentColor}
+.ccx-q{gap:7px}
+.ccx-q.hint,.ccx-q.cap{color:var(--q-hint);--qc:var(--q-hint)}
+.ccx-q.old,.ccx-q.unk{color:var(--q-old);--qc:var(--q-old)}
+.ccx-q.unk{border-style:dotted}
+/* Tesla: Instrumentenblock – Kosten | Zeit | Preisqualität auf einen Blick, Alternativen nachgeordnet */
+.ccx[data-form=wide] .ccx-figure.ccx-cluster{display:grid;grid-template-columns:1.35fr 1fr;grid-template-areas:"cost cost" "time qual";gap:10px 18px;align-items:stretch}
+.ccx-cluster .cl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ccx-cluster .cost{grid-area:cost}.ccx-cluster .time{grid-area:time}.ccx-cluster .qual{grid-area:qual}
+.ccx-cluster .cap{font-size:12.5px;font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.ccx-cluster .time,.ccx-cluster .qual{padding:12px 16px 12px;border-radius:20px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ccx-cluster .time b{font:var(--fw-bold) 44px/1 var(--font-display);letter-spacing:-.03em;font-feature-settings:"tnum" 1}
+.ccx-cluster .time .sub{font-size:14px;color:var(--ink-2)}
+.ccx-cluster .qual .ccx-q{align-self:flex-start;margin-top:6px;min-height:44px;padding:0 16px;font-size:18px;gap:12px}
+.ccx-cluster .qual .qm{height:24px;gap:3px}.ccx-cluster .qual .qm i{width:8px}
+.ccx-cluster .qual .qm i:nth-child(1){height:9px}.ccx-cluster .qual .qm i:nth-child(2){height:14px}.ccx-cluster .qual .qm i:nth-child(3){height:19px}.ccx-cluster .qual .qm i:nth-child(4){height:24px}
+.ccx[data-form=wide] .ccx-cluster .qual[data-q]{}
+.ccx[data-form=wide] .ccx-total{font-size:92px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt{flex-basis:clamp(280px,22vw,340px);opacity:.94;background:color-mix(in srgb,var(--ink) 3%,var(--surface-solid))}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .t{font-size:26px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .n{font-size:15px}
+.ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:300px}
+.ccx[data-form=wide] .ccx-figure.ccx-cluster{grid-template-columns:1fr 1fr}
+.ccx-cluster .qual .ccx-q{max-width:100%;min-height:42px;padding:0 12px;font-size:16px;gap:9px;box-sizing:border-box}
+.ccx-cluster .qual .qm{height:22px}.ccx-cluster .qual .qm i{width:7px}
+.ccx-cluster .qual .qm i:nth-child(1){height:8px}.ccx-cluster .qual .qm i:nth-child(2){height:13px}.ccx-cluster .qual .qm i:nth-child(3){height:17px}.ccx-cluster .qual .qm i:nth-child(4){height:22px}
+.ccx-halo-end{width:20px;height:20px;box-shadow:none}
+.ccx[data-form=wide] .ccx-dock{padding:8px 12px 10px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt{padding:11px 14px 11px 24px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .ccx-q{min-height:32px;font-size:14px;padding:0 10px;gap:7px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .qm{height:12px}.ccx[data-form=wide] .ccx-dock .ccx-alt .qm i{width:3.5px}
+.ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:284px}

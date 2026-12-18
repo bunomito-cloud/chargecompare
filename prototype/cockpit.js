@@ -131,11 +131,11 @@ function build() {
     <div class="ccx-group" id="ccxData"><h3>Meine Daten im Prototyp</h3><div id="ccxDataBody"></div></div>
     <div class="ccx-group"><h3>Kartensymbole</h3><ul class="ccx-sym">
       <li><span class="pm cheap"><span>0,44</span></span><span><b>Preismarke</b> – Preis je kWh, Ring = Preisstufe (grün günstig, gelb mittel, rot teuer); Rand: durchgezogen bestätigt, gestrichelt unverbindlich, gepunktet Obergrenze; * = inkl. Zeit-/Startgebühr</span></li>
-      <li><span class="pm pmrec"><i class="rnum">1</i>0,29</span><span><b>Empfehlung</b> – die Nummer steht auch an der Empfehlungskarte; in der Stationsliste steht stattdessen die Rolle</span></li>
+      <li><span class="pm pmrec"><i class="rnum">1</i>0,29</span><span><b>Empfehlung</b> – dunkle Marke mit heller Umrandung und heller Nummer (Rolle, nicht Preisqualität); die Nummer steht auch an der Empfehlungskarte, in der Stationsliste die Rolle</span></li>
       <li><span class="ccx-cl"><b>12</b><span class="strip"><i style="flex:3;background:var(--tier-cheap)"></i><i style="flex:2;background:var(--tier-mid)"></i><i style="flex:1;background:var(--tier-dear)"></i></span></span><span><b>Gruppe</b> – Anzahl Stationen, Streifen = Verteilung der Preisstufen (kein Preis); zum Aufteilen hineinzoomen</span></li>
       <li><span class="ccx-tmark">T</span><span><b>Tesla Supercharger</b> – Preise für Tesla-Fahrer, bei unverbindlichem Stand mit Quelle und Datum gekennzeichnet</span></li>
       <li><span class="ccx-st">✓ ● ✕</span><span><b>Belegung</b> – frei, belegt, außer Betrieb (nur mit Echtzeitdaten). Ohne Symbol: Belegung unbekannt – steht im Detail unter „Belegung“</span></li>
-    </ul></div>
+    </ul><p class="ccx-sub" style="margin-top:8px"><span class="ccx-q hint" style="vertical-align:middle"><span class="qm"><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="qt">Preisqualität</span></span> Vier Stufen zeigen die Statusklasse der Preisangabe (bestätigt 4 · unverbindlich/Obergrenze 2 · veraltet 1 · unbekannt 0) – kein Prozentwert; der Klartext steht immer daneben. Farbe: Mint = gesichert, Bernstein = nicht gesichert, Grau = veraltet/unbekannt.</p></div>
     <div class="ccx-group"><h3>Preisqualität – die Lichtnaht</h3><ul class="ccx-qleg">
       <li class="seam" data-q="ok"><b>bestätigt</b><span>durchgehend mint – aktueller, bestätigter Preis, mit deinem Zahlungsprofil nutzbar</span></li>
       <li class="seam" data-q="own"><b>eigene Ablesung</b><span>doppelte Linie – von dir erfasst, nicht offiziell bestätigt</span></li>
@@ -146,7 +146,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 10 „Fluid Sheet“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 10 „Fluid Sheet + Halo“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -291,7 +291,7 @@ function dragSheet() {
     const O = s.O, proj = s.cur + v * 240, order = Object.entries(O).sort((p, q) => p[1] - q[1]);
     let best = order.reduce((m, e) => Math.abs(e[1] - proj) < Math.abs(m[1] - proj) ? e : m)[0];
     if (Math.abs(v) > .55) { const i = order.findIndex(e => e[0] === best); const base = order.findIndex(e => e[0] === detent); const want = Math.max(0, Math.min(order.length - 1, base + (v > 0 ? 1 : -1))); best = order[(v > 0 ? Math.max(i, want) : Math.min(i, want))][0]; }
-    setDetent(best);
+    setDetent(best); if (best === 'peek' || best === 'min') setTimeout(() => revealSelected(), 320);
   };
   // Touch (iPhone): nicht passiv, damit das Ziehen das Scrollen sicher übersteuert
   sh.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY); else g = null; }, { passive: true });
@@ -318,7 +318,11 @@ const distOf = c => res?.mode === 'route' ? c.kmAlong : (c.roadKm ?? c.dist);
 const distKind = c => res?.mode === 'route' ? 'Strecke' : c.roadKm != null ? 'Straße' : 'Luftlinie';
 const distTxt = c => res?.mode === 'route' ? `km ${Math.round(c.kmAlong ?? 0)}` : `${km(c.roadKm ?? c.dist)} km ${distKind(c) === 'Straße' ? 'Straße' : 'Luftlinie'}`;
 const curTxt = c => `${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${String(c.cur || '').toUpperCase()}`;
-function qChip(o) { const k = qcls(o); return `<span class="ccx-q ${k}" title="Preisqualität">${k === 'ok' || k === 'own' ? '<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m6.4 10.2 2.5 2.5 4.7-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' : k === 'old' ? '◷' : k === 'unk' ? '?' : (QMARK[k] || '').trim()} ${esc(PCLASS[k])}</span>`; }
+// Preisqualität als Instrument: vier Stufen = Statusklasse der Preisangabe (bestätigt/eigener Wert 4, unverbindlich/Obergrenze 2, veraltet 1, unbekannt 0).
+// Keine Vertrauens- oder Prozentwerte – reine Einordnung der vorhandenen Klasse; der Klartext bleibt immer daneben.
+const QSTEP = { ok: 4, own: 4, hint: 2, cap: 2, old: 1, unk: 0 };
+const qMeter = k => `<span class="qm" aria-hidden="true">${[1, 2, 3, 4].map(n => `<i${n <= (QSTEP[k] ?? 0) ? ' class="on"' : ''}></i>`).join('')}</span>`;
+function qChip(o) { const k = qcls(o); return `<span class="ccx-q ${k}" title="Preisqualität: ${esc(PCLASS[k])} – Stufe ${QSTEP[k] ?? 0} von 4 (Statusklasse der Preisangabe, kein Prozentwert)">${qMeter(k)}<span class="qt">${esc(PCLASS[k])}</span></span>`; }
 const REGSRC = { afir: 'AFIR-Register', ndw: 'NDW-Register', ch: 'BFE-Register', fr: 'IRVE-Register', mobi: 'AFIR (Mobilithek)', odh: 'Open Data Hub', kwi: 'Kilowatt Index (Tesla)' };
 function accessBasis(c) {
   const st = c.st, a = st.osm?.x?.a || '';
@@ -349,15 +353,19 @@ function tagsFor(c, noQ = false) {
 }
 function figure(c, k, E) {
   const o = c.offer, eff = o && (o.minute || o.session) && k?.bought > 0 ? effPerKWh(k) : null;
+  const unit = `<div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · ${E} kWh nutzbar${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}` : ' · Preis unbekannt'}</span></div>`;
+  if (wide()) return `<div class="ccx-figure ccx-cluster"><div class="cl cost"><span class="cap">Kosten</span><div class="ccx-total">${k ? n2(k.total) : '–'}<small>€</small></div>${unit}</div>
+    <div class="cl time"><span class="cap">Zeit</span><b>${k ? hm(k.minutes) : '–'}</b><span class="sub">Laden · ${km(c.detourKm)} km Mehrweg</span></div>
+    <div class="cl qual"><span class="cap">Preisqualität</span>${qChip(o)}</div></div>`;
   return `<div class="ccx-figure"><div class="ccx-total">${k ? n2(k.total) : '–'}<small>€</small></div>
-    <div class="ccx-fcol"><div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · ${E} kWh nutzbar${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}` : ' · Preis unbekannt'}</span></div>${qChip(o)}</div></div>`;
+    <div class="ccx-fcol">${unit}${qChip(o)}</div></div>`;
 }
 function metrics(c, k) {
   const f = stationFacts(c, res, S), route = res.mode === 'route';
   return `<div class="ccx-metrics">
     <div class="ccx-metric"><b>${route ? Math.round(c.kmAlong ?? 0) : km(f.distanceKm)}<small> km</small></b><span>${route ? 'Strecke' : esc(f.distanceKind)}</span></div>
     <div class="ccx-metric"><b>${km(c.detourKm)}<small> km</small></b><span>Mehrweg</span></div>
-    <div class="ccx-metric"><b>${k ? hm(k.minutes) : '–'}</b><span>Laden</span></div>
+    ${wide() ? '' : `<div class="ccx-metric"><b>${k ? hm(k.minutes) : '–'}</b><span>Laden</span></div>`}
     <div class="ccx-metric"><b>${c.st.maxKw ? Math.round(c.st.maxKw) : '–'}<small> kW</small></b><span>${esc(String(c.cur || '').toUpperCase())}</span></div></div>`;
 }
 const IS_APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Tesla/.test(navigator.userAgent);
@@ -373,7 +381,7 @@ function toast(t) { const m = document.createElement('div'); m.className = 'ccx-
 // Antippen des Suchfelds erweitert, nach dem Bearbeiten wird wieder verdichtet.
 function setCompact(on) {
   on = !!on && !!res; if (ui.top.classList.contains('compact') === on) return;
-  ui.top.classList.toggle('compact', on); ui.capsule?.classList.toggle('compact', on); requestAnimationFrame(layout);
+  ui.top.classList.toggle('compact', on); ui.capsule?.classList.toggle('compact', on); requestAnimationFrame(() => { layout(); if (on && res && !res.viewport && pane === 'decide') setTimeout(fit, 120); }); // Kartenausschnitt an die neue Kopfhöhe anpassen
 }
 function wireCompact() {
   const cap = ui.capsule = $('#ccxCapsule'); let t = 0;
@@ -404,7 +412,7 @@ function render(fresh = false) {
     sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; cap.classList.add('collapsed'); layout(); }
   if (res.mode !== 'route') { cap.classList.remove('collapsed'); if (fresh) setCompact(true); }
   renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore();
-  tuneMap2();
+  tuneMap2(); setTimeout(() => revealSelected(), 700);
   if (pane !== 'detail') { const hero = recsOf().find(r => !/^plan/.test(r.key)) || recsOf()[0]; drawThread(hero?.c || null); markSelected(hero?.c || null); }
   if (pane === 'detail' && sel && findC(sel)) openDetail(sel, { pan: false, keep: true });
   else if (fresh && !res.viewport) { show('decide', wide() ? detent : 'peek'); fit(); }
@@ -559,7 +567,7 @@ function renderMore() {
 function pads() {
   if (wide()) return { tl: [28, 28], br: [28, 28] };
   const top = ui.top.getBoundingClientRect().bottom + 12, sheetTop = ui.sheet.getBoundingClientRect().top;
-  return { tl: [24, top], br: [24, Math.max(24, innerHeight - (sheetTop + (offsets()[detent] - (parseFloat(getComputedStyle(ui.sheet).getPropertyValue('--off')) || 0))) + 12)] };
+  return { tl: [24, top], br: [24, Math.max(24, innerHeight - (sheetTop + (offsets()[detent] - (parseFloat(getComputedStyle(ui.sheet).getPropertyValue('--off')) || 0))) + 48)] };
 }
 function fit() {
   const pts = [];
@@ -712,14 +720,25 @@ async function drawThread(c) {
   if (!c || !res) { ui.threadNote = ''; updateNote(); return; }
   const g = await threadGeometry(c); if (my !== threadSeq) return;
   if (!g) { ui.threadNote = 'Straßenverlauf derzeit nicht verfügbar – keine Verbindungslinie'; updateNote(); return; }
-  ui.threadNote = ''; updateNote(); const col = qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '#3EE0C5' : '#E2B15A';
+  ui.threadNote = ''; updateNote(); const qk = qcls(c.offer), col = qk === 'ok' || qk === 'own' ? '#3EE0C5' : qk === 'hint' || qk === 'cap' ? '#E2B15A' : '#8793A5';
   L.polyline(g.pts, { color: col, weight: 16, opacity: .2, lineCap: 'round', interactive: false, className: 'ccx-thread-glow' }).addTo(threadLayer);
-  const core = L.polyline(g.pts, { color: col, weight: 3.6, opacity: .98, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'ccx-thread', dashArray: qcls(c.offer) === 'hint' ? '7 6' : qcls(c.offer) === 'cap' ? '1 6' : null }).addTo(threadLayer);
+  const core = L.polyline(g.pts, { color: col, weight: 3.6, opacity: .98, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'ccx-thread', dashArray: qk === 'hint' ? '7 6' : qk === 'cap' ? '1 6' : qk === 'unk' ? '1 6' : null }).addTo(threadLayer);
   const ce = core.getElement?.(); if (ce) { ce.setAttribute('data-src', g.src); if (!core.options.dashArray) { ce.setAttribute('pathLength', '1'); ce.classList.add('ccx-draw'); } }
+  const e = g.pts[g.pts.length - 1]; L.marker(e, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="ccx-halo-end" data-q="${qk}" aria-hidden="true"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(threadLayer);
   const o = g.pts[0]; L.marker(o, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: '<div class="ccx-origin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 19 20l-7-3.6L5 20z" fill="currentColor"/></svg></div>', iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(threadLayer);
 }
 // Auswahl synchronisiert Karte, Detail und Faden – ohne Neuberechnung
+// Gewählte Station bleibt über dem Sheet sichtbar (Halo, Marke und Fadenende nie verdeckt): Karte bei Bedarf minimal verschieben
+let selC = null;
+function revealSelected(c = selC) {
+  if (!c || !map || wide()) return; const pt = map.latLngToContainerPoint([c.st.lat, c.st.lon]), top = ui.top.getBoundingClientRect().bottom + 24;
+  const sh = ui.sheet.getBoundingClientRect(), bottom = sh.top - 40, size = map.getSize(); let dy = 0, dx = 0;
+  if (pt.y > bottom) dy = pt.y - bottom; else if (pt.y < top) dy = pt.y - top; if (pt.x < 56) dx = pt.x - 56; else if (pt.x > size.x - 56) dx = pt.x - (size.x - 56);
+  if (dx || dy) map.panBy([dx, dy], { animate: !RM.matches, duration: .25 });
+}
 function markSelected(c) {
+  selC = c || null;
+  if (ui.root) { if (c) ui.root.dataset.hq = qcls(c.offer); else delete ui.root.dataset.hq; }
   document.querySelectorAll('.leaflet-marker-pane .pm.ccx-sel').forEach(e => e.classList.remove('ccx-sel'));
   map.eachLayer(l => { if (l instanceof L.Marker && c && Math.abs(l.getLatLng().lat - c.st.lat) < 1e-7 && Math.abs(l.getLatLng().lng - c.st.lon) < 1e-7) l.getElement?.()?.querySelector?.('.pm')?.classList.add('ccx-sel'); });
 }
