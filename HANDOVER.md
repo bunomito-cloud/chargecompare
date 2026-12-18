@@ -67,6 +67,7 @@ Grundlage: UX 01 + Nutzerfeedback. **Der Grok-Bericht lag nicht vor** (nur erwä
 
 ## UX-Stufe 05 – Vision-2030-Feinschliff (2026-12-18) – **blockiert: Referenzbild nicht eingegangen**
 - **Bildempfang: NICHT bestätigt.** In dieser Sitzung ist kein Referenzbild angekommen (kein Anhang im Auftrag; `/mnt/attach`, `/mnt/user-data/uploads` und das übrige Dateisystem enthalten keine neue Bilddatei). Zum dritten Mal. Ein visueller Abgleich ist damit nicht möglich; es wurde **bewusst nichts „nach Gefühl“ umgestaltet**. Prototyp und Testadresse bleiben auf **UX 04**.
+- **Ablage vorbereitet (Freigabe 18.12.):** `prototype/reference/` auf Branch `design-3.0` (README mit Dateinamen). Das Bild selbst konnte Claude nicht ablegen, da es nicht vorliegt – bitte dort hochladen; Claude vergleicht danach.
 - **Nächster Schritt:** Bild erneut übergeben (z. B. als Datei in den Chat oder per Pfad im Repository `prototype/reference/`), dann: Smartphone-/Tesla-Zustände gegen das Bild vergleichen (Materialwirkung, Glas, Tiefe, Typografie), Differenzliste anlegen, gezielt feinschleifen, `ux01`–`ux04`/`proto30` erneut ausführen, Testadresse aktualisieren.
 - **Aktuelle Screenshots (UX 04, Testadresse, Emulation):** `prototype/screens/ux04-smartphone.jpg` · `ux04-smartphone-hell.jpg` · `ux04-einstellungen.jpg` · `ux04-tesla.jpg` (zuvor `ux03-*`, `smartphone.jpg`, `tesla*.jpg`).
 
