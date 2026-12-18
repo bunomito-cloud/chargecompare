@@ -1,0 +1,81 @@
+{
+ "at": "2026-12-18T07:05:02.122Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
+ "res": [
+  {
+   "n": "Lichtnaht-Stufe an Hauptinstrument und Tickets = Preisklasse des Rechenkerns",
+   "ok": true,
+   "d": "{\"n\":6,\"bad\":[]}"
+  },
+  {
+   "n": "Dunkel: alle Stufen mit richtiger Linienart/-breite/-farbe (bestätigt mint durchgehend, unverbindlich gestrichelt amber, Obergrenze gepunktet amber, eigene doppelt mint, veraltet/unbekannt grau)",
+   "ok": true,
+   "d": "[[\"ok\",\"solid\",\"2px\",\"rgb(62, 224, 197)\"],[\"own\",\"double\",\"6px\",\"rgb(62, 224, 197)\"],[\"hint\",\"dashed\",\"2px\",\"rgb(226, 177, 90)\"],[\"cap\",\"dotted\",\"2px\",\"rgb(226, 177, 90)\"],[\"old\",\"solid\",\"2px\",\"rgb(135, 147, 165)\"],[\"unk\",\"dotted\",\"2px\",\"rgb(135, 147, 165)\"]]"
+  },
+  {
+   "n": "Klartext zur Preisqualität bleibt erhalten (Legende + Chip im Instrument)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Lichtschweif nur am Hauptinstrument, nicht an Alternativkarten",
+   "ok": true,
+   "d": "{\"hero\":\"\\\"\\\"\",\"alt\":\"none\"}"
+  },
+  {
+   "n": "Hell: Lichtnaht-Farben aller Stufen mit ≥ 3:1 Kontrast zur Fläche (nichttextlich), Linienarten unverändert",
+   "ok": true,
+   "d": "[[\"ok\",5.2],[\"own\",5.2],[\"hint\",3.7],[\"cap\",3.7],[\"old\",3.6],[\"unk\",3.6]]"
+  },
+  {
+   "n": "Hell: Chiptexte aller Stufen ≥ 4,5:1 (auf Chipfläche bzw. Sheet)",
+   "ok": true,
+   "d": "[[\"ok\",5.2],[\"own\",5.2],[\"hint\",5.9],[\"cap\",5.9],[\"old\",4.6],[\"unk\",4.6]]"
+  },
+  {
+   "n": "Fadenkarte (Ortssuche): Lichtfaden aus tatsächlicher Straßengeometrie (OSRM, viele Stützpunkte) von Standort zur Empfehlung",
+   "ok": true,
+   "d": "{\"has\":true,\"n\":11,\"src\":\"OSRM\",\"glow\":true}"
+  },
+  {
+   "n": "Auswahl einer Alternative: Detail, Karte (zentriert, Marker hervorgehoben) und Faden synchron, keine Neuberechnung",
+   "ok": true,
+   "d": "{\"pane\":\"detail\",\"name\":\"ALDI Adelsdorf · Katzwanger Straße 140\",\"sel\":1,\"thr\":true,\"runsSame\":true,\"dist\":477.68330001252383,\"q\":\"hint\",\"want\":\"hint\"}"
+  },
+  {
+   "n": "Ohne Straßengeometrie: keine erfundene Linie, Hinweis sichtbar",
+   "ok": true,
+   "d": "{\"line\":false,\"note\":\"3 Stationen kompakt dargestellt – hineinzoomen oder Liste öffnen · Straßenverlauf derzeit nicht verfügbar – keine Verbindungslinie\"}"
+  },
+  {
+   "n": "Strecke: Faden besteht ausschließlich aus Punkten des berechneten Streckenverlaufs",
+   "ok": true,
+   "d": "{\"n\":608,\"inRoute\":true,\"src\":\"Streckenverlauf\"}"
+  },
+  {
+   "n": "Fahrtband gestalterisch integriert (Mint-Verbindungen)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Zoom weit: relevante (günstige/empfohlene) Preise bleiben beschriftet; alle Stationen weiter als Marker erreichbar",
+   "ok": true,
+   "d": "{\"total\":6,\"labelled\":5,\"cheapLabelled\":5,\"listN\":669,\"markers\":669}"
+  },
+  {
+   "n": "Tesla: dominantes Entscheidungsinstrument (Betrag ≥ 70 px), Aktionen ≥ 64 px und ohne Scrollen sichtbar, einzeilig bezeichnet",
+   "ok": true,
+   "d": "[[\"In Google Maps\",68,true],[\"Ziel kopieren\",68,true]]"
+  },
+  {
+   "n": "Tesla (HW3): Lichtfaden ohne Glow-Ebene, ohne Blur/Schatten; Faden vorhanden",
+   "ok": true,
+   "d": "{\"blur\":\"none\",\"shadow\":\"none\",\"glow\":\"none\"}"
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

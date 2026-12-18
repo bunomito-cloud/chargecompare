@@ -400,3 +400,69 @@ html[data-ui=tesla] .ccx .pm,html[data-ui=tesla] .ccx .ccx-cl{box-shadow:0 0 0 1
 
 .ccx-nav button[hidden]{display:none}
 @media (max-height:700px){.ccx-hero .ccx-eyebrow span:last-child{display:none}.ccx-total{font-size:38px}.ccx-metric{padding:4px 8px}.ccx-metric b{font-size:15px}.ccx-actions{margin-top:8px}.ccx-actions .ccx-btn{min-height:44px}.ccx-hero .ccx-sub{font-size:12.5px}.ccx-figure{gap:10px}}
+
+/* ================= UX 03 „Nachtinstrument“ ================= */
+/* Lichtnaht: schmale innenliegende Lichtkante, Linienart = Preisqualität (Klartext bleibt in den Chips). 2 px Grundbreite; doppelte Naht 6 px (2 + Lücke 2 + 2). */
+.seam{position:relative;--seam-c:var(--seam-grey);--seam-s:solid;--seam-w:2px}
+.seam[data-q=ok]{--seam-c:var(--seam-mint)}
+.seam[data-q=own]{--seam-c:var(--seam-mint);--seam-s:double;--seam-w:6px}
+.seam[data-q=hint]{--seam-c:var(--seam-amber);--seam-s:dashed}
+.seam[data-q=cap]{--seam-c:var(--seam-amber);--seam-s:dotted}
+.seam[data-q=old]{--seam-c:var(--seam-grey);--seam-s:solid}
+.seam[data-q=unk]{--seam-c:var(--seam-grey);--seam-s:dotted}
+.seam::before{content:"";position:absolute;left:6px;top:12px;bottom:12px;width:0;border-left:var(--seam-w) var(--seam-s) var(--seam-c);border-radius:2px;pointer-events:none}
+.ccx-row.seam::before{left:0;top:10px;bottom:10px}
+.ccx-row.seam{padding-left:12px}
+.ccx-qleg{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ccx-qleg li{padding:8px 8px 8px 24px;display:grid;gap:2px;border-radius:var(--r-s);background:var(--surface-2)}
+.ccx-qleg li b{font-size:14px}.ccx-qleg li span{font-size:12.5px;color:var(--ink-2)}
+.ccx-qleg li::before{left:8px;top:8px;bottom:8px}
+
+/* Hauptinstrument */
+.ccx-hero{background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 6%,var(--surface-solid)),var(--surface-solid) 62%);border:1px solid var(--line-2);border-radius:var(--r-l);padding:14px 14px 12px 22px;margin:0 0 12px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 9%,transparent),0 14px 30px -22px rgba(0,0,0,.7);overflow:hidden}
+.ccx-hero::before{left:9px;top:14px;bottom:14px}
+/* Lichtschweif: nur am Hauptinstrument, weich auslaufend (statisch, keine Animation) */
+.ccx-hero[data-q=ok]::after,.ccx-hero[data-q=own]::after,.ccx-hero[data-q=hint]::after,.ccx-hero[data-q=cap]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:46%;background:linear-gradient(90deg,color-mix(in srgb,var(--seam-c) 16%,transparent),transparent);pointer-events:none}
+.ccx-hero>*{position:relative;z-index:1}
+.ccx-hero .ccx-metric{background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line)}
+.ccx-detailhead{padding:10px 10px 10px 22px;margin-bottom:8px;border-radius:var(--r-l);background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 5%,var(--surface-solid)),var(--surface-solid) 70%);border:1px solid var(--line-2)}
+.ccx-detailhead::before{left:9px}
+
+/* Entscheidungstickets (Alternativen): kompakte Karte mit Perforation, Lichtnaht ohne Schweif */
+.ccx-alt{position:relative;padding:12px 12px 12px 20px;border-radius:var(--r-l);background:var(--surface-2);border:1px solid var(--line-2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden;gap:3px;-webkit-mask:radial-gradient(circle 7px at 0 54px,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 54px,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 54px,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 54px,transparent 98%,#000) right/51% 100% no-repeat}
+.ccx-alt::before{left:8px}
+.ccx-alt .t{font-size:26px}
+.ccx-alt .n{padding-top:8px;margin-top:6px;border-top:1px dashed var(--line-2)}
+.ccx-alt.on{outline:2px solid var(--accent);outline-offset:-2px}
+.ccx-alt .role{letter-spacing:.01em}
+
+/* Fadenkarte */
+.pm.ccx-sel{outline:3px solid var(--seam-mint);outline-offset:2px;z-index:900!important}
+.leaflet-overlay-pane path.ccx-thread-glow{filter:none}
+html[data-ui=tesla] .leaflet-overlay-pane path.ccx-thread-glow{display:none}
+/* Zoom „far“: günstige Preisstufe behält ihre Beschriftung (relevante Preise nie komplett ausblenden) */
+.leaflet-container[data-zl=far] .pm.cheap:not(.pmrec):not(.sel){font-size:11px!important;padding:2px 6px!important;width:auto;height:auto;border-radius:var(--r-pill)}
+.leaflet-container[data-zl=far] .pm.cheap:not(.pmrec):not(.sel) :is(b,span){display:inline!important}
+.leaflet-container[data-zl=far] .pm.cheap:not(.pmrec):not(.sel) :is(.tt,.sb,.bolt){display:none!important}
+
+/* Material: Glas nur auf schwebenden Elementen, opake Fallbacks */
+.ccx-capsule{border-color:color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:var(--shadow-2),inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.ccx-nav{box-shadow:0 -10px 30px -18px rgba(0,0,0,.6)}
+.ccx-sheet{border-color:var(--line-2)}
+@media (prefers-reduced-motion: reduce){.ccx *{animation:none!important;transition:none!important}}
+
+/* Tesla: dominantes Instrument, ruhige Karte */
+.ccx[data-form=wide] .ccx-hero{padding:22px 24px 20px 32px;border-radius:28px}
+.ccx[data-form=wide] .ccx-hero::before{left:13px;top:22px;bottom:22px}
+.ccx[data-form=wide] .ccx-total{font-size:76px}
+.ccx[data-form=wide] .ccx-alt{padding:16px 16px 16px 26px}
+.ccx[data-form=wide] .ccx-alt::before{left:11px}
+html[data-ui=tesla] .ccx .ccx-hero,html[data-ui=tesla] .ccx .ccx-alt{box-shadow:none!important}
+html[data-ui=tesla] .ccx .leaflet-tile-pane{opacity:.9}
+.ccx-band li+li::before{background:linear-gradient(90deg,color-mix(in srgb,var(--seam-mint) 25%,transparent),var(--seam-mint))}
+.ccx-band .bat .lv{background:var(--seam-mint)}
+.ccx-band .st .bat .lv,.ccx-band .ds .bat .lv{background:var(--ink-2)}
+
+.ccx[data-form=wide] .ccx-actions .ccx-btn{font-size:17px;white-space:nowrap;padding:0 14px}
+.ccx-actions .ccx-btn.primary{white-space:nowrap}
+@media (max-height:700px){.ccx-hero{padding:9px 10px 8px 18px;margin-bottom:8px}.ccx-hero::before{left:7px;top:10px;bottom:10px}.ccx-hero .ccx-sub{display:none}.ccx-hero .ccx-metric{border:0}.ccx-hero .ccx-figure{gap:8px}.ccx-hero .ccx-q{min-height:22px;font-size:12px}.ccx-hero .ccx-metrics{margin-top:5px}}

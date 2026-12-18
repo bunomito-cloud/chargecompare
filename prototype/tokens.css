@@ -28,8 +28,8 @@
   --map-filter:invert(1) hue-rotate(195deg) brightness(.82) contrast(.9) saturate(.55);
 
   /* Preisqualität – eine visuelle Sprache für Karte, Liste, Detail, Empfehlung */
-  --q-ok:var(--olymp-mint); --q-ok-ink:var(--olymp-midnight);
-  --q-own:var(--olymp-mint); --q-hint:#B7C3D3; --q-cap:#B7C3D3; --q-old:var(--olymp-amber); --q-unk:#5D6E86;
+  --q-ok:#3EE0C5; --q-ok-ink:var(--olymp-midnight); --seam-mint:#3EE0C5; --seam-amber:#E2B15A; --seam-grey:#8793A5;
+  --q-own:#3EE0C5; --q-hint:#E2B15A; --q-cap:#E2B15A; --q-old:#8793A5; --q-unk:#7C899D;
   /* Preisstufen auf der Karte (Bedeutung wie 2.27: günstig/mittel/teuer, Empfehlung dunkel mit goldenem Rand) */
   --tier-cheap:var(--olymp-mint); --tier-cheap-ink:var(--olymp-midnight); --tier-mid:#E9C48A; --tier-mid-ink:#2A1A00; --tier-dear:#FF8E7E; --tier-dear-ink:#2B0A05; --rec-bg:var(--olymp-midnight); --rec-ring:var(--olymp-amber);
 }
@@ -40,7 +40,7 @@
     --accent:var(--olymp-mint-deep); --accent-ink:#FFFFFF; --warn:#B86E00; --warn-ink:#FFFFFF; --danger:#C2412F;
     --shadow-1:0 1px 2px rgba(9,15,27,.08); --shadow-2:0 18px 44px -20px rgba(9,15,27,.35), 0 2px 6px rgba(9,15,27,.08);
     --map-filter:saturate(.35) brightness(1.04) contrast(.96);
-    --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#55708F; --q-cap:#55708F; --q-old:#B86E00; --q-unk:#8A98AB;
+    --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#8A5A00; --q-cap:#8A5A00; --q-old:#66778E; --q-unk:#66778E; --seam-mint:#0B7A70; --seam-amber:#B27A12; --seam-grey:#7A889B;
     --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284;
   }
 }
@@ -50,7 +50,7 @@
   --accent:var(--olymp-mint-deep); --accent-ink:#FFFFFF; --warn:#B86E00; --warn-ink:#FFFFFF; --danger:#C2412F;
   --shadow-1:0 1px 2px rgba(9,15,27,.08); --shadow-2:0 18px 44px -20px rgba(9,15,27,.35), 0 2px 6px rgba(9,15,27,.08);
   --map-filter:saturate(.35) brightness(1.04) contrast(.96);
-  --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#55708F; --q-cap:#55708F; --q-old:#B86E00; --q-unk:#8A98AB;
+  --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#8A5A00; --q-cap:#8A5A00; --q-old:#66778E; --q-unk:#66778E; --seam-mint:#0B7A70; --seam-amber:#B27A12; --seam-grey:#7A889B;
     --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284;
 }
 @media (prefers-reduced-motion: reduce){ :root{ --t-fast:0ms; --t-med:0ms; --t-slow:0ms; } }
