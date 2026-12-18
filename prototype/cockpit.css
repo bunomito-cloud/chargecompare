@@ -641,3 +641,32 @@ html[data-ui=tesla] .ccx-nav button[aria-current=page]::before{box-shadow:none}
 }
 @media (max-height:700px){.ccx-usub{display:none}.ccx-hero .ccx-metric{padding:0 8px}.ccx-hero .ccx-metric span{display:none}}
 .ccx[data-form=wide] .ccx-brandrow .ccx-seg button{height:52px;line-height:52px}
+
+/* ================= UX 06 – Verständlichkeit ================= */
+/* Karte: „?“ (Betriebsstatus unbekannt) nicht permanent beschriften; Nummern, Gruppen, Tesla, Qualität klar getrennt */
+.leaflet-marker-pane .pm .sb.unk,.leaflet-marker-pane .pm .sb.part{display:none!important}
+.rnum{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;margin-right:6px;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;line-height:1;background:var(--rec-ring);color:#2A1A00;vertical-align:1px}
+.pm .rnum{margin-right:5px}
+.ccx-eyebrow .role .rnum{margin-right:7px;min-width:20px;height:20px;font-size:12px}
+.ccx-alt .role .rnum{vertical-align:0}
+.ccx-sym{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ccx-sym li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:center;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.ccx-sym li>span:first-child{justify-self:start;position:relative!important;transform:none!important;margin:0!important}
+.ccx-sym b{color:var(--ink)}
+.ccx-tmark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#E31937;color:#fff;font-weight:800;font-size:14px}
+.ccx-st{font-size:15px;letter-spacing:2px;color:var(--ink-2)}
+.pm .tt,.ccx-cl .tt{font-style:normal}
+/* Stationsliste: Rollenmarke statt Rangnummer */
+.rtag{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:var(--r-pill);font-style:normal;font-size:11.5px;font-weight:var(--fw-bold);color:var(--rec-ring);border:1px solid color-mix(in srgb,var(--rec-ring) 60%,transparent);vertical-align:1px;white-space:nowrap}
+.ccx-row .n{-webkit-line-clamp:2}
+/* Tags mit Beschriftung: Preis · Zugang · Belegung · Zahlung getrennt */
+.ccx-tag.lab{gap:6px}
+.ccx-tag.lab b{font-weight:var(--fw-bold);color:var(--ink-3);font-size:11.5px;letter-spacing:.02em}
+.ccx-prov{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--seam-amber);overflow-wrap:anywhere}
+.ccx-prov b{font-weight:var(--fw-bold)}
+.ccx-orig{margin:8px 0 2px;display:grid;gap:6px;font-size:12.5px}
+.ccx-orig div{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:8px}
+.ccx-orig dt{color:var(--ink-3)}.ccx-orig dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.ccx-alt .adv{font-size:12.5px;font-weight:var(--fw-bold);color:var(--seam-mint);line-height:1.3;white-space:normal}
+.ccx-alt[data-q=hint] .adv,.ccx-alt[data-q=cap] .adv,.ccx-alt[data-q=old] .adv,.ccx-alt[data-q=unk] .adv{color:var(--seam-amber)}
+.ccx-alt .m{white-space:normal;overflow:visible}

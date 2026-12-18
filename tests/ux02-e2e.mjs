@@ -54,7 +54,7 @@ const alt = await P.evaluate(() => { const s = window.CC.state(); return [...doc
 ok('Unverbindliche Preise erscheinen nie als bestätigter Vorteil (Mint nur bei bestätigtem Preis)', alt.every(a => !(a.down && a.q !== 'ok')), JSON.stringify(alt));
 await P.locator('.ccx-hero').click({ position: { x: 20, y: 8 } }); await P.waitForTimeout(500);
 const det = await P.evaluate(() => ({ orig: document.querySelector('.ccx-orig')?.textContent || null, name: document.querySelector('[data-pane=detail] .ccx-name')?.textContent }));
-ok('Detail: Originalangabe vollständig erhalten, wenn der Anzeigename gekürzt wurde', det.orig == null ? true : /Originalangabe: /.test(det.orig), JSON.stringify(det).slice(0, 160));
+ok('Detail: Originalangabe vollständig erhalten, wenn der Anzeigename gekürzt wurde', det.orig == null ? true : /(Originalangabe: |Betreiber laut Quelle)/.test(det.orig), JSON.stringify(det).slice(0, 160));
 await P.click('[data-back]'); await P.click('[data-nav=list]'); await P.waitForTimeout(400);
 const ord = await P.evaluate(async () => { const R = { ok: 0, own: 1, hint: 2, cap: 3, old: 4, unk: 5 }; document.querySelector('[data-sort=q]').click(); await new Promise(r => setTimeout(r, 300));
   const q = [...document.querySelectorAll('.ccx-row .ccx-pill')].map(e => R[e.className.split(' ').find(c => c in R)]); const mono = q.every((x, i) => i === 0 || q[i - 1] <= x);
@@ -77,7 +77,7 @@ const tl = await T.evaluate(() => { const vis = e => e.getClientRects().length >
 ok('Tesla: keine funktionslosen Navigationselemente (Karte immer sichtbar → kein „Karte“-Eintrag)', !tl.nav.includes('Karte') && tl.nav.length === 3, tl.nav.join(','));
 ok('Tesla: Übergaben ehrlich bezeichnet (Karten-App/Kopieren, keine Tesla-Schnittstelle), Touchflächen ≥ 64 px', tl.act.some(t => /Google Maps|Apple Karten/.test(t)) && tl.act.every(t => !/Tesla/.test(t)) && tl.btn >= 64, JSON.stringify({ act: tl.act, h: tl.btn }));
 ok('Tesla (HW3): kein Unschärfefilter, Karte ≥ 50 % der Breite, nur Eintrittsanimation', tl.pm === 'none' && tl.nb === 'none' && tl.mapW >= 1280 * .5, JSON.stringify({ pm: tl.pm, mapW: Math.round(tl.mapW), panel: Math.round(tl.panel) }));
-ok('Testversion eindeutig gekennzeichnet', await T.evaluate(() => /UX 0[2-5]/.test(document.querySelector('.ccx-badge')?.textContent || '') && /UX 0[2-5]/.test(document.title)), '');
+ok('Testversion eindeutig gekennzeichnet', await T.evaluate(() => /UX 0[2-6]/.test(document.querySelector('.ccx-badge')?.textContent || '') && /UX 0[2-6]/.test(document.title)), '');
 ok('keine Skriptfehler', ![P, L, R, T].some(p => p.errs.length), [P, L, R, T].flatMap(p => p.errs).slice(0, 2).join('|'));
 fs.writeFileSync(OUT + 'ux02-e2e.json', JSON.stringify({ at: new Date().toISOString(), proto: PROTO, res, dense }, null, 1));
 console.log(res.every(x => x.ok) ? 'ALLE OK' : 'FEHLER: ' + res.filter(x => !x.ok).map(x => x.n).join('; ')); await b.close(); process.exit(res.every(x => x.ok) ? 0 : 1);

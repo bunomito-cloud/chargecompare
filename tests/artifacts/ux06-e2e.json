@@ -1,0 +1,81 @@
+{
+ "at": "2026-12-18T12:36:21.452Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
+ "res": [
+  {
+   "n": "Karte: „?“ (Betriebsstatus unbekannt) nicht mehr permanent sichtbar",
+   "ok": true,
+   "d": "{\"unk\":8,\"sichtbar\":0}"
+  },
+  {
+   "n": "Karte: Empfehlungsnummer als eigenes Abzeichen vor dem Preis; Gruppen zeigen nur die Anzahl",
+   "ok": true,
+   "d": "{\"unkVisible\":0,\"unkN\":8,\"rec\":5,\"recBadge\":5,\"recHasPrice\":5,\"sample\":[\"10,29*?\",\"30,32?\",\"2≈ 0,29?\",\"50,35?\",\"40,29*?\"],\"clustersWithCount\":18,\"cl\":18}"
+  },
+  {
+   "n": "Legende „Kartensymbole“ erklärt Preismarke, Empfehlung, Gruppe, Tesla, Belegung (inkl. fehlendes Symbol = unbekannt)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Preisqualität (Chip), Zugang, Belegung und Zahlung getrennt beschriftet; Empfehlungsnummer am Instrument",
+   "ok": true,
+   "d": "{\"chip\":true,\"tags\":[\"Zugang\",\"Belegung\",\"Zahlung\"],\"num\":\"1\"}"
+  },
+  {
+   "n": "Tickets: konkreter Vorteil („x min kürzere Ladezeit für y € mehr“ …) und sichtbar konsistente Rundung (Differenz = angezeigte Beträge)",
+   "ok": true,
+   "d": "[[13.45,\"1,9 km näher und 0,29 € günstiger\",-0.29],[14.78,\"5 min kürzere Ladezeit für 1,04 € mehr\",1.04],[14.26,\"\",0.52],[16.42,\"\",2.68],[23.17,\"14 min kürzere Ladezeit für 9,43 € mehr\",9.43]]"
+  },
+  {
+   "n": "Stationsliste: Empfehlungsrolle statt eingekreister Rangnummer",
+   "ok": true,
+   "d": "{\"rn\":0,\"rtag\":[\"Potenziell günstiger\",\"Günstigste\",\"Ohne App\",\"Schnellste\",\"Ersatz\"],\"recs\":5}"
+  },
+  {
+   "n": "Tesla (unverbindlich): nicht aufgewertet (amber/unverbindlich) und mit Quelle, Datenstand, Preisänderung, Gültigkeit sowie Hinweis zur ausgesetzten Aktualisierung",
+   "ok": true,
+   "d": "{\"q\":\"hint\",\"chip\":\"≈ unverbindlich\",\"orig\":\"Betreiber laut QuelleTesla, Inc.Standort/Bereich (OpenStreetMap)Fürth-RonhofAdresseSeeackerstraße 33, 90765 FürthZugang – GrundlageOpenStreetMap: access=yes · zusätzlich im Register als öffentlich gemeldetPreis – Herkunft und GültigkeitQuelle: Kilowatt Index · Datenstand 11.12.2026 · letzte Preisänderung 6.11.2026"
+  },
+  {
+   "n": "Name „ALDI Oberasbach“ statt „ALDI Adelsdorf“ (Verwaltungsort der Gesellschaft entfernt, Ort aus der Adresse)",
+   "ok": true,
+   "d": "[\"Potenziell günstigerALDI Fürth · Magazinstraße 61\",\"GünstigsteALDI Oberasbach · Kurt-Schumacher-Straße 2\"]"
+  },
+  {
+   "n": "Bereichsname „Gewerbegebiet …“ nie als Stationsname (Betreiber + Straße/Hausnummer)",
+   "ok": true,
+   "d": "[\"Kaufland · Rothenburger Straße 70\",\"N-ERGIE · Rothenburger Str. 453\",\"ENBW · Rothenburger Straße 26\",\"ENBW · Tucherstraße 1\",\"REWE · ENBW\",\"OBI · ENBW\"]"
+  },
+  {
+   "n": "Detail erhält alle Originalangaben (Betreiber laut Quelle, Bereich, Adresse) und nennt die Zugangsgrundlage",
+   "ok": true,
+   "d": "Betreiber laut QuelleKauflandStandort/Bereich (OpenStreetMap)Gewerbegebiet Rothenburger StraßeAdresseRothenburger Straße 70, 90522 OberasbachZugang – GrundlageAFIR-Register: als öffentlich gemeldet; OpenStreetMap ohne ZugangsangabePreis – Herkunft und GültigkeitQuelle: Mobilithek AFIR (via Ladekrone"
+  },
+  {
+   "n": "ALDI: Originalbetreiber „ALDI SE & Co. KG Adelsdorf“ bleibt im Detail erhalten",
+   "ok": true,
+   "d": "Betreiber laut QuelleALDI SE & Co. KG AdelsdorfAdresseKurt-Schumacher-Straße 2, 90522 OberasbachZugang – GrundlageAFIR-Register: als öffentlich gemeldet; keine unabhängige Gegenprobe (kein OpenStreetM"
+  },
+  {
+   "n": "Comfortcharge Hansastr. 1: öffentlicher Zugang nur laut AFIR-Register – Grundlage und fehlende Gegenprobe werden benannt",
+   "ok": true,
+   "d": "{\"orig\":\"Betreiber laut QuelleComfortcharge GmbHAdresseHansastr. 1, 90441 NürnbergZugang – GrundlageAFIR-Register: als öffentlich gemeldet; keine unabhängige Gegenprobe (kein OpenStreetMap-Eintrag)Preis – Herkunft und GültigkeitQuelle: Mobilithek AFIR (via Ladekrone) · Datenstand 18.12.2026 · letzte Preisänderung 7.12.2026 · Gültigkeitsende nicht angegeben\","
+  },
+  {
+   "n": "Tesla: Dock mit Vorteilszeilen (≤ 45 % Höhe), Empfehlungsnummer, Hauptaktion sichtbar",
+   "ok": true,
+   "d": "{\"dock\":true,\"adv\":3,\"dockH\":259.328125,\"rn\":1,\"over\":true}"
+  },
+  {
+   "n": "Kennung UX 06",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

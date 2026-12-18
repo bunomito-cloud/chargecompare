@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T12:13:17.889Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T12:38:31.448Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Karte: überlappende Beschriftungen (ohne Empfehlungen, die bewusst obenauf liegen) bei hoher Dichte (Zoom 11–14) ≤ 1 je Stufe (vorher 28–42)",
@@ -25,7 +25,7 @@
   {
    "n": "Kurzinfo 430×932: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":709,\"nav\":868}"
+   "d": "{\"aBottom\":711,\"nav\":868}"
   },
   {
    "n": "Kapsel 430×932: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -35,7 +35,7 @@
   {
    "n": "Kurzinfo 390×844: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":684,\"nav\":780}"
+   "d": "{\"aBottom\":686,\"nav\":780}"
   },
   {
    "n": "Kapsel 390×844: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -45,7 +45,7 @@
   {
    "n": "Kurzinfo 360×740: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":669,\"nav\":676}"
+   "d": "{\"aBottom\":672,\"nav\":676}"
   },
   {
    "n": "Kapsel 360×740: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -55,7 +55,7 @@
   {
    "n": "Kurzinfo 320×640: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":573,\"nav\":576}"
+   "d": "{\"aBottom\":576,\"nav\":576}"
   },
   {
    "n": "Kapsel 320×640: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -65,17 +65,17 @@
   {
    "n": "Namen lesbar aufbereitet (keine Rechtsformen in Hero/Alternativen)",
    "ok": true,
-   "d": "Fraunhofer Nürnberg · Nordostpark 84 | ALDI Adelsdorf · Katzwanger Straße 140 | E-Center Schätz · GETEC mobility solutions"
+   "d": "Fraunhofer Nürnberg · Nordostpark 84 | ALDI Nürnberg · Katzwanger Straße 140 | E-Center Schätz · GETEC mobility solutions"
   },
   {
    "n": "Unverbindliche Preise erscheinen nie als bestätigter Vorteil (Mint nur bei bestätigtem Preis)",
    "ok": true,
-   "d": "[{\"q\":\"x\",\"down\":false,\"cau\":true},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false}]"
+   "d": "[{\"q\":\"x\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false}]"
   },
   {
    "n": "Detail: Originalangabe vollständig erhalten, wenn der Anzeigename gekürzt wurde",
    "ok": true,
-   "d": "{\"orig\":\"Originalangabe: Fraunhofer Nürnberg, Nordostpark 84\",\"name\":\"Fraunhofer Nürnberg · Nordostpark 84\"}"
+   "d": "{\"orig\":\"Betreiber laut QuelleFraunhofer NürnbergAdresseNordostpark 84, 90411 NürnbergZugang – GrundlageAFIR-Register: als öffentlich gemeldet; keine unabhängig"
   },
   {
    "n": "Liste: „Bestätigt zuerst“ sortiert nach Preisqualität; Qualitätsfilter summieren sich auf alle Stationen; Sortierung benannt",

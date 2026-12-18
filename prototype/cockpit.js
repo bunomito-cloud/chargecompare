@@ -15,16 +15,30 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 05';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 06';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
 const stripLegal = t => { let o = clean(t), p; do { p = o; o = clean(o.replace(LEGAL, ' ')); } while (o !== p); return o.replace(/^[,.\s&-]+|[,.\s&-]+$/g, ''); };
+// Alltagsnamen: Rechtsform und angehängter Verwaltungsort entfernen („ALDI SE & Co. KG Adelsdorf“ → Marke + Ort aus der Adresse), Bereichsnamen
+// („Gewerbegebiet …“) nie als Stationsname, sondern Betreiber + Straße; Standortnamen mit Betrieb („McDonald's“) bleiben. Alle Originalangaben stehen im Detail.
+const AREA = /^(gewerbe(gebiet|park|hof)|industrie(gebiet|park)|ortsmitte|innenstadt|stadtteil|parkplatz|parkhaus|einkaufszentrum|rastplatz)\b/i;
+const REGIONAL = /^(.*?\b(?:SE\s*&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH|mbH|AG|KG|SE))\s+([A-ZÄÖÜ][\wäöüß.-]+(?:\s+[A-ZÄÖÜ][\wäöüß.-]+)?)$/;
+const cityOf = st => clean(String(st.addr || '').split(',').pop().replace(/^\s*\d{4,5}\s*/, '').replace(/\s+-.*$/, ''));
+const siteOf = st => st.siteName && !/^lade/i.test(st.siteName) ? clean(st.siteName.replace(/\s*(tesla\s*)?supercharger\s*/ig, ' ')) : '';
 function readableName(st) {
-  const op = clean(stripLegal(shortOp(st.op || st.name) || st.op || st.name || 'Ladestation') || st.op || st.name || 'Ladestation'), street = clean(String(st.addr || '').split(',')[0]);
-  const site = st.siteName && !/^lade/i.test(st.siteName) ? clean(st.siteName.replace(/\s*(tesla\s*)?supercharger\s*/ig, ' ')) : '';
+  const rawOp = clean(st.op || st.name || 'Ladestation'), rm = rawOp.match(REGIONAL), base = rm ? rm[1] : rawOp;
+  const brand = clean(stripLegal(shortOp(base) || base) || stripLegal(base) || base), street = clean(String(st.addr || '').split(',')[0]), city = cityOf(st), site = siteOf(st);
   if (st.isTesla && isSC(st)) return `Tesla Supercharger ${site || street || ''}`.trim();
-  return site ? `${site} · ${op}` : street && !op.toLowerCase().includes(street.toLowerCase()) ? `${op} · ${street}` : op;
+  if (site && !AREA.test(site)) return `${site} · ${brand}`;
+  const withStreet = street && !brand.toLowerCase().includes(street.toLowerCase()) ? ` · ${street}` : '';
+  if (rm && city && !brand.toLowerCase().includes(city.toLowerCase())) return `${brand} ${city}${withStreet}`;
+  return `${brand}${withStreet}`;
+}
+// Zusatzangaben für das Detail: Bereichsname, Betreiber laut Register, Adresse – nichts geht verloren
+function originals(st) {
+  const rows = [['Betreiber laut Quelle', clean(st.op || st.name)], ['Standort/Bereich (OpenStreetMap)', siteOf(st) || ''], ['Adresse', clean(st.addr)]].filter(r => r[1]);
+  return rows;
 }
 const fullName = st => clean(stationName(st));
 const ICON = {
@@ -38,7 +52,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 05';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 06';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -102,6 +116,13 @@ function build() {
       <button type="button" class="ccx-link" data-act="settings">Fahrzeug, Zahlungsprofil, Ladekarten<span>Einstellungen</span></button>
       <button type="button" class="ccx-link" data-act="settings">Eigene Preise, Ladeprotokoll, Sicherung<span>Einstellungen</span></button>
       <div id="ccxTcheck"></div></div>
+    <div class="ccx-group"><h3>Kartensymbole</h3><ul class="ccx-sym">
+      <li><span class="pm cheap"><span>0,44</span></span><span><b>Preismarke</b> – Preis je kWh, Ring = Preisstufe (grün günstig, gelb mittel, rot teuer); Rand: durchgezogen bestätigt, gestrichelt unverbindlich, gepunktet Obergrenze; * = inkl. Zeit-/Startgebühr</span></li>
+      <li><span class="pm pmrec"><i class="rnum">1</i>0,29</span><span><b>Empfehlung</b> – die Nummer steht auch an der Empfehlungskarte; in der Stationsliste steht stattdessen die Rolle</span></li>
+      <li><span class="ccx-cl"><b>12</b><span class="strip"><i style="flex:3;background:var(--tier-cheap)"></i><i style="flex:2;background:var(--tier-mid)"></i><i style="flex:1;background:var(--tier-dear)"></i></span></span><span><b>Gruppe</b> – Anzahl Stationen, Streifen = Verteilung der Preisstufen (kein Preis); zum Aufteilen hineinzoomen</span></li>
+      <li><span class="ccx-tmark">T</span><span><b>Tesla Supercharger</b> – Preise für Tesla-Fahrer, bei unverbindlichem Stand mit Quelle und Datum gekennzeichnet</span></li>
+      <li><span class="ccx-st">✓ ● ✕</span><span><b>Belegung</b> – frei, belegt, außer Betrieb (nur mit Echtzeitdaten). Ohne Symbol: Belegung unbekannt – steht im Detail unter „Belegung“</span></li>
+    </ul></div>
     <div class="ccx-group"><h3>Preisqualität – die Lichtnaht</h3><ul class="ccx-qleg">
       <li class="seam" data-q="ok"><b>bestätigt</b><span>durchgehend mint – aktueller, bestätigter Preis, mit deinem Zahlungsprofil nutzbar</span></li>
       <li class="seam" data-q="own"><b>eigene Ablesung</b><span>doppelte Linie – von dir erfasst, nicht offiziell bestätigt</span></li>
@@ -112,7 +133,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 05 „Vision 2030 Feinschliff“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 06 „Verständlichkeit“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -243,12 +264,30 @@ const distOf = c => res?.mode === 'route' ? c.kmAlong : (c.roadKm ?? c.dist);
 const distTxt = c => res?.mode === 'route' ? `km ${Math.round(c.kmAlong ?? 0)}` : `${km(c.roadKm ?? c.dist)} km`;
 const curTxt = c => `${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${String(c.cur || '').toUpperCase()}`;
 function qChip(o) { const k = qcls(o); return `<span class="ccx-q ${k}" title="Preisqualität">${k === 'ok' || k === 'own' ? '<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m6.4 10.2 2.5 2.5 4.7-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' : k === 'old' ? '◷' : k === 'unk' ? '?' : (QMARK[k] || '').trim()} ${esc(PCLASS[k])}</span>`; }
+const REGSRC = { afir: 'AFIR-Register', ndw: 'NDW-Register', ch: 'BFE-Register', fr: 'IRVE-Register', mobi: 'AFIR (Mobilithek)', odh: 'Open Data Hub', kwi: 'Kilowatt Index (Tesla)' };
+function accessBasis(c) {
+  const st = c.st, a = st.osm?.x?.a || '';
+  if (a) return `OpenStreetMap: access=${a}${REGSRC[st.src] ? ' · zusätzlich im Register als öffentlich gemeldet' : ''}`;
+  if (st.usage) return `Open Charge Map: ${st.usage}`;
+  if (REGSRC[st.src]) return `${REGSRC[st.src]}: als öffentlich gemeldet${st.osm ? '; OpenStreetMap ohne Zugangsangabe' : '; keine unabhängige Gegenprobe (kein OpenStreetMap-Eintrag)'}`;
+  return 'Quelle ohne Zugangsangabe';
+}
+const dDE = d => (d ? new Date(d).toLocaleDateString('de-DE') : null);
+// Herkunft und zeitliche Gültigkeit des Preises (nur vorhandene Angaben des Kerns); für Tesla/unverbindliche Preise immer sichtbar
+function provText(c) {
+  const f = stationFacts(c, res, S), o = c.offer; if (!o) return '';
+  const parts = [`Quelle: ${f.source || 'nicht angegeben'}`, f.sourceFetched ? `Datenstand ${f.sourceFetched}` : null, f.tariffChanged ? `letzte Preisänderung ${f.tariffChanged}` : null, f.validUntil ? `gültig bis ${f.validUntil}` : 'Gültigkeitsende nicht angegeben'].filter(Boolean);
+  if (c.st.isTesla && /kilowatt/i.test(f.source || '') && qcls(o) !== 'ok') parts.push('automatische Aktualisierung ausgesetzt – Preis kann abweichen');
+  return parts.join(' · ');
+}
+const lab = (k, v, cls = '') => `<span class="ccx-tag lab${cls ? ' ' + cls : ''}"><b>${k}</b>${v}</span>`;
+// Preisqualität (Chip), Zugang und Belegung getrennt – jeweils mit eigener Beschriftung
 function tagsFor(c, noQ = false) {
-  const t = noQ ? [] : [qChip(c.offer)];
-  t.push(c.useOk === true ? `<span class="ccx-tag">Zahlung passt</span>` : `<span class="ccx-tag warn">Zahlung ungeklärt</span>`);
-  t.push(`<span class="ccx-tag${c.avail?.kind === 'down' || c.avail?.kind === 'full' ? ' warn' : ''}">${esc(AVTXT[c.avail?.kind || 'unk'])}</span>`);
+  const t = noQ ? [] : [qChip(c.offer)], acc = c.access || {};
+  t.push(lab('Zugang', esc(acc.text || 'unbekannt'), acc.cls === 'restricted' ? 'warn' : ''));
+  t.push(lab('Belegung', esc(AVTXT[c.avail?.kind || 'unk']) + (c.avail?.kind === 'unk' ? ' (keine Echtzeitdaten)' : ''), c.avail?.kind === 'down' || c.avail?.kind === 'full' ? 'warn' : ''));
+  t.push(c.useOk === true ? lab('Zahlung', 'passt zu deinem Profil') : lab('Zahlung', 'ungeklärt', 'warn'));
   if (isSC(c.st)) t.push('<span class="ccx-tag">Tesla Supercharger</span>');
-  if (c.access?.cls === 'restricted') t.push(`<span class="ccx-tag warn">${esc(c.access.text)}</span>`);
   if (c.offer?.feesUnknown) t.push('<span class="ccx-tag warn">weitere Gebühren möglich</span>');
   if (c.unsure) t.push('<span class="ccx-tag warn">Stromart/Leistung unbestätigt</span>');
   return t.join('');
@@ -320,18 +359,19 @@ function renderDecide() {
   } else {
     const r = rest[0], c = r.c, k = r.cost || c.cost;
     h += `<article class="ccx-hero seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}">
-      <div class="ccx-eyebrow"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span><span>${nP} von ${nC} vergleichbar</span></div>
+      <div class="ccx-eyebrow"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span><span>${nP} von ${nC} vergleichbar</span></div>
       ${figure(c, k, r.E ? Math.round(r.E) : E)}
       <div class="ccx-name">${esc(readableName(c.st))}</div>
       ${metrics(c, k)}
       <div class="ccx-actions">${navLinks(c)}</div>
+      ${['ok', 'own'].includes(qcls(c.offer)) ? '' : `<p class="ccx-prov"><b>${esc(PCLASS[qcls(c.offer)])}.</b> ${esc(provText(c))}</p>`}
       <div class="ccx-tags">${tagsFor(c, true)}</div></article>
       <details class="ccx-more"><summary>Warum diese Station?</summary><p class="ccx-why">${esc(r.why || '')}</p></details>`;
   }
   const alts = plan.length ? rest : rest.slice(1), base = plan.length ? null : (rest[0].cost || rest[0].c.cost);
   // nächstgelegene Option: Referenz für die Mehrkosten = günstigste (bestätigte) Option der Empfehlungen; nicht doppelt anzeigen, wenn schon als Empfehlung/Alternative sichtbar
   const near = nearestOption(), shownIds = new Set(R.map(r => r.c.st.id)), cheapRec = R.find(r => r.key === 'cheap') || R[0];
-  const nearCard = near && !shownIds.has(near.st.id) && cheapRec ? nearestCard(near, cheapRec.cost || cheapRec.c.cost, priceClass(cheapRec.c.offer) === 'ok') : '';
+  const nearCard = near && !shownIds.has(near.st.id) && cheapRec ? nearestCard(near, cheapRec.cost || cheapRec.c.cost, priceClass(cheapRec.c.offer) === 'ok', (recsOf().find(x => !/^plan/.test(x.key)) || cheapRec).c) : '';
   const nearIsShown = near && shownIds.has(near.st.id);
   const rail = alts.map(r => altCard(r, base, nearIsShown && r.c.st.id === near.st.id)).join('') + nearCard;
   const railBlock = rail ? `<div class="ccx-h"><span>Alternativen</span><span>${alts.length + (nearCard ? 1 : 0)}</span></div><div class="ccx-rail">${rail}</div>` : '';
@@ -345,23 +385,45 @@ function renderDecide() {
 // „Nächstgelegene nutzbare Option“: gleiche Auswahlkriterien wie die Empfehlungen (comparable + Zahlungsprofil passt, Filter bestätigt); kleinste Entfernung
 // (Ortssuche: Straße bzw. Luftlinie ab Startpunkt; Strecke: kleinster Mehrweg), bei Gleichstand niedrigere Gesamtkosten. Keine Komfortgewichtung, keine eigene Preisrechnung.
 // Ersparnis nur bei bestätigtem Preis als Vorteil (Mint) darstellen; unverbindliche/veraltete Preise neutral-bernstein
+const r2 = v => Math.round(v * 100) / 100;
+const dRound = (a, b) => (Math.round(a * 100) - Math.round(b * 100)) / 100; // Differenz der ANGEZEIGTEN (gerundeten) Beträge – sichtbar konsistent
+const recNo = id => recsOf().findIndex(r => r.c.st.id === id) + 1;
+const rnum = id => { const n = recNo(id); return n ? `<i class="rnum" title="Empfehlung ${n} (Nummer auf der Karte)">${n}</i>` : ''; };
+const ROLE_SHORT = { cheap: 'Günstigste', potential: 'Potenziell günstiger', fast: 'Schnellste', noapp: 'Ohne App', backup: 'Ersatz', later: 'Später günstiger', strategic: 'Strategisch', unclear: 'Nutzbarkeit ungeklärt', comfort: 'Komfort' };
+const roleShort = id => { const r = recOf(id); return r ? (ROLE_SHORT[r.key] || r.label) : ''; };
+// konkreter Vorteil gegenüber der Referenz (Hauptempfehlung bzw. günstigste Option): Ladezeit, Nähe oder Preis – aus den Anzeigewerten des Kerns
+function advLine(c, k, refC, refK) {
+  if (!k || !refK) return '';
+  const dMin = Math.round(refK.minutes) - Math.round(k.minutes), dC = dRound(k.total, refK.total);
+  const dist = x => res.mode === 'route' ? x.detourKm : (x.roadKm ?? x.dist), dKm = Math.round(((dist(refC) ?? 0) - (dist(c) ?? 0)) * 10) / 10;
+  const cost = dC > 0.004 ? ` für ${n2(dC)} € mehr` : dC < -0.004 ? ` und ${n2(-dC)} € günstiger` : ' ohne Aufpreis';
+  if (dMin >= 5) return `${dMin} min kürzere Ladezeit${cost}`;
+  if (dKm >= 0.3) return `${km(dKm)} km ${res.mode === 'route' ? 'weniger Umweg' : 'näher'}${cost}`;
+  if (dMin <= -5 && dC < -0.004) return `${n2(-dC)} € günstiger bei ${-dMin} min längerer Ladezeit`;
+  if (dC < -0.004) return `${n2(-dC)} € günstiger`;
+  return '';
+}
 const dcls = (c, d) => (qcls(c.offer) === 'ok' || qcls(c.offer) === 'own') ? (d > 0.005 ? 'up' : 'down') : 'cau';
 function nearestOption() {
   const key = c => res.mode === 'route' ? (c.detourKm ?? 1e9) : (c.roadKm ?? c.dist ?? 1e9);
   const pool = comparable(res).filter(c => c.useOk !== false && !c.unsure);
   return pool.sort((a, b) => key(a) - key(b) || a.cost.total - b.cost.total)[0] || null;
 }
-function nearestCard(c, ref, refConfirmed) {
-  const k = c.cost, d = ref && k ? k.total - ref.total : null;
+const staleTxt = c => { const q = qcls(c.offer); const f = c.offer?.fetched || c.offer?.updated; return q !== 'ok' && q !== 'own' && f ? ` · Stand ${new Date(f).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}` : ''; };
+function nearestCard(c, ref, refConfirmed, heroC) {
+  const k = c.cost, d = ref && k ? dRound(k.total, ref.total) : null, adv = advLine(c, k, heroC, heroRefK());
   return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role">Nächstgelegene nutzbare Option</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € ${d > 0.005 ? 'mehr' : d < -0.005 ? 'weniger' : ''} als ${refConfirmed ? 'die günstigste bestätigte Option' : 'die günstigste Option'}</span>` : ''}
-    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c)} · ${k ? hm(k.minutes) : '–'}</span><span>${qChip(c.offer)}</span></button>`;
+    ${adv ? `<span class="adv">${esc(adv)}</span>` : ''}
+    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c)} · ${k ? hm(k.minutes) : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
 }
+const heroRefK = () => { const r = recsOf().find(x => !/^plan/.test(x.key)); return r ? (r.cost || r.c.cost) : null; };
 function altCard(r, base, alsoNearest = false) {
-  const c = r.c, k = r.cost || c.cost, d = base && k ? k.total - base.total : null;
-  return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
-    <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € zur Empfehlung${qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '' : ' · ' + esc(PCLASS[qcls(c.offer)])}</span>` : ''}
-    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c)} · ${k ? hm(k.minutes) : '–'}</span><span>${qChip(c.offer)}</span></button>`;
+  const c = r.c, k = r.cost || c.cost, d = base && k ? dRound(k.total, base.total) : null, hero = recsOf().find(x => !/^plan/.test(x.key)), adv = hero && hero.c !== c ? advLine(c, k, hero.c, heroRefK()) : '';
+  return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
+    <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null && !adv ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € zur Empfehlung${qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '' : ' · ' + esc(PCLASS[qcls(c.offer)])}</span>` : ''}
+    ${adv ? `<span class="adv">${esc(adv)}</span>` : ''}
+    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c)} · ${k ? hm(k.minutes) : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
 }
 // 2.27-Inhalt auf Abruf: identischer Text/HTML der Referenz (Zusammenfassung, Bilanz, Abdeckung), nur neu eingekleidet
 function legacyBlock(title, sel, open, cls = '') {
@@ -385,7 +447,7 @@ function renderList() {
     <p class="ccx-sub ccx-sortnote">Sortiert nach ${esc(sortLbl)}. Alle Preisarten bleiben abrufbar.</p>
     ${L.slice(0, 300).map(c => { const k = c.cost, q = qcls(c.offer), n = recN.get(c.st.id); return `<div class="ccx-row seam" data-q="${q}" data-id="${esc(c.st.id)}" role="button" tabindex="0">
       <span class="ccx-pill ${q}">${c.offer ? priceTxt(c.offer) : '–'}</span>
-      <span class="c"><span class="n">${n ? `<i class="rn">${n}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))} · ${esc(AVTXT[c.avail?.kind || 'unk'])}</span></span>
+      <span class="c"><span class="n">${n ? `<i class="rtag" title="Empfehlung: ${esc(recOf(c.st.id).label)}">${esc(roleShort(c.st.id))}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))} · ${esc(AVTXT[c.avail?.kind || 'unk'])}</span></span>
       <span class="r">${k ? n2(k.total) + ' €' : '–'}<small>${esc(PCLASS[q])}</small></span></div>`; }).join('')}
     ${L.length > 300 ? `<p class="ccx-sub">Weitere ${L.length - 300} Stationen: Filter oder Sortierung verwenden.</p>` : ''}`;
 }
@@ -398,10 +460,10 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   const seg = k ? [['c-e', 'Strom für nutzbare Energie', E * p], ['c-d', `Mehrweg (${n2(k.detourKWh, 1)} kWh)`, k.detourKWh * p], ['c-l', `Ladeverluste (${n2(k.lossKWh, 1)} kWh)`, k.lossKWh * p], ['c-p', `Vorkonditionierung (${n2(k.preKWh, 1)} kWh)`, k.preKWh * p], ['c-t', 'Zeitgebühr', k.timeFee], ['c-s', 'Startgebühr', k.session]].filter(x => x[2] > 0.0049) : [];
   const legacy = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
   ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(c.offer)}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
-    <div class="ccx-eyebrow">${r ? `<span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}</span>` : ''}<span>${esc(c.st.op || '')}</span></div>
+    <div class="ccx-eyebrow">${r ? `<span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}</span>` : ''}<span>${esc(c.st.op || '')}</span></div>
     ${figure(c, k, E)}
     <div class="ccx-name">${esc(readableName(c.st))}</div><div class="ccx-sub">${esc(c.st.addr || '')}</div>
-    ${fullName(c.st) !== readableName(c.st) ? `<div class="ccx-orig">Originalangabe: ${esc(fullName(c.st))}</div>` : ''}
+    <dl class="ccx-orig">${originals(c.st).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}<div><dt>Zugang – Grundlage</dt><dd>${esc(accessBasis(c))}</dd></div><div><dt>Preis – Herkunft und Gültigkeit</dt><dd>${esc(provText(c))}</dd></div></dl>
     ${metrics(c, k)}<div class="ccx-tags">${tagsFor(c, true)}</div></div>
     <div class="ccx-actions">${navLinks(c)}</div>
     ${k ? `<div class="ccx-h"><span>Woraus sich ${n2(k.total)} € zusammensetzen</span></div>
@@ -466,8 +528,16 @@ function tuneMap() {
   ui.declutterQueue = queue;
 }
 // Prioritäten: ausgewählt > Empfehlung > bestätigt günstig/mittel/teuer > übrige; kollidierende Beschriftungen werden zum Punkt verdichtet (bleiben antippbar, Liste enthält alle)
+// Empfehlungsnummer als eigenes Abzeichen (statt „1 · 0,29“); Platzhalter „?“ (Betriebsstatus unbekannt) wird per CSS ausgeblendet – die Angabe steht im Detail
+function decorateMarkers() {
+  for (const el of document.querySelectorAll('.leaflet-marker-pane .pm.pmrec:not([data-dec])')) {
+    el.dataset.dec = '1'; const tn = [...el.childNodes].find(n => n.nodeType === 3), m = tn && tn.data.match(/^(\d+)\s*·\s*(.*)$/);
+    if (m) { const i = document.createElement('i'); i.className = 'rnum'; i.textContent = m[1]; tn.data = m[2]; el.insertBefore(i, tn); }
+  }
+}
 function declutter() {
   if (!res) return;
+  decorateMarkers();
   const els = [...document.querySelectorAll('.leaflet-marker-pane .pm')]; if (!els.length) return;
   for (const e of els) e.classList.remove('ccx-dot');
   const vw = innerWidth, vh = innerHeight, items = [];
@@ -484,8 +554,8 @@ function declutter() {
   }
   ui.dotted = dotted; updateNote();
 }
-function updateNote() { const n = $('#ccxMapNote'); if (n) n.textContent = [ui.dotted ? `${ui.dotted} Stationen kompakt dargestellt – hineinzoomen oder Liste öffnen` : '', ui.threadNote || ''].filter(Boolean).join(' · '); }
-function tuneMap2() { if (clusterLayer) { try { clusterLayer.refreshClusters(); } catch { } } ui.declutterQueue?.(); }
+function updateNote() { const n = $('#ccxMapNote'); if (n) n.textContent = [ui.dotted ? `${ui.dotted} ${ui.dotted === 1 ? 'Station' : 'Stationen'} kompakt dargestellt – hineinzoomen oder Liste öffnen` : '', ui.threadNote || ''].filter(Boolean).join(' · '); }
+function tuneMap2() { decorateMarkers(); if (clusterLayer) { try { clusterLayer.refreshClusters(); } catch { } } ui.declutterQueue?.(); }
 
 // Fahrtband: Abfahrt-SOC → Ladestopps (Ankunft → Abfahrt) → Ziel-SOC; ausschließlich Werte aus res.plan (2.27 planStops) und dem eingegebenen Start-SOC
 function tripBand() {
