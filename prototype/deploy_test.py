@@ -1,12 +1,32 @@
 #!/usr/bin/env python3
 """Stellt den 3.0-Designprototyp als separate Testadresse bereit: <app>/<pfad>/ (Pfad = Repository-Variable TEST30_PATH, nicht im Repository).
-Läuft in der Pages-Pipeline NACH dem Minifizieren und VOR dem Hochladen; verändert nur das neue Unterverzeichnis – nie Dateien der Produktivversion.
+Läuft in der Pages-Pipeline NACH dem Minifizieren und VOR dem Hochladen; erzeugt das Test-Unterverzeichnis; nach Erfolg erhalten nur die beiden ausgelieferten Einstiegsseiten einen optionalen Testlink.
 - Programm- und Stildateien werden kopiert (gleicher Rechenkern wie die Produktivversion im selben Lauf); Daten kommen vom veröffentlichten Datenstand (cc-data).
 - Eigene Speicherbereiche: localStorage-Präfix cc3t., Infrastruktur-Cache cc3t-poi, Service Worker nur für dieses Verzeichnis mit Cache cc3t-shell-*.
-- Keine Schlüssel/Zugangsdaten; nicht indexierbar (noindex); keine Verlinkung/Weiterleitung aus der Produktivversion.
+- Keine Schlüssel/Zugangsdaten; nicht indexierbar (noindex); optionaler, ausdrücklich freigegebener Testlink; keine automatische Weiterleitung.
 Aufruf: python prototype/deploy_test.py <app-Verzeichnis> <pfad>"""
 import re, shutil, sys
 from pathlib import Path
+
+def add_preview_links(app: Path, slug: str) -> None:
+    # Nur die ausgelieferten HTML-Dateien ändern; Berechnung, Profile und Quellseiten bleiben unverändert.
+    # Tesla-HTML besitzt <base href="../">, daher ist derselbe relative Pfad dort korrekt.
+    originals = {}
+    replacements = {}
+    for rel, suffix in (('index.html', ''), ('tesla/index.html', '?ui=tesla')):
+        p = app / rel
+        h = p.read_text(encoding='utf-8')
+        assert h.count('<main>') == 1 and 'id="cc-preview-link"' not in h, rel
+        originals[p] = h
+        link = f'<p id="cc-preview-link" style="margin:8px 0 12px;text-align:right;font-size:14px"><a href="{slug}/{suffix}">Neues Cockpit 3.0 testen</a> <small>(Testversion)</small></p>'
+        replacements[p] = h.replace('<main>', '<main>\n' + link, 1)
+    try:
+        for p, h in replacements.items():
+            p.write_text(h, encoding='utf-8')
+    except Exception:
+        for p, h in originals.items():
+            p.write_text(h, encoding='utf-8')
+        raise
 
 def main(app: Path, slug: str) -> int:
     assert re.fullmatch(r'[a-z0-9][a-z0-9-]{9,60}', slug), 'Pfad ungültig'
@@ -29,6 +49,11 @@ def main(app: Path, slug: str) -> int:
         # Cockpit-Logik: Importpfade
         js = (proto / 'cockpit.js').read_text(encoding='utf-8'); assert js.count("'../app/js/") >= 2
         shutil.copy(proto / 'profile30.js', out / 'profile30.js')
+        # Der bestehende Rücklink zeigte im veröffentlichten Testverzeichnis auf sich selbst.
+        old = 'href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>'
+        new = 'href="${wide() ? \'../tesla/\' : \'../\'}">Stabile Version 2.27 öffnen<span>zurück</span>'
+        assert js.count(old) == 1, 'Rücklink nicht eindeutig'
+        js = js.replace(old, new, 1)
         (out / 'cockpit.js').write_text(js.replace("'../app/js/", "'./js/"), encoding='utf-8')
         # Seite aus dem erzeugten Prototyp ableiten
         h = (proto / 'index.html').read_text(encoding='utf-8')
@@ -52,6 +77,7 @@ self.addEventListener('fetch', e => {{
   e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }}).catch(() => caches.match(e.request)));
 }});
 """, encoding='utf-8')
+        add_preview_links(app, slug)
     except Exception:
         shutil.rmtree(out, ignore_errors=True); raise
     print(f'Testadresse bereitgestellt: {out} ({sum(1 for _ in out.rglob("*") if _.is_file())} Dateien)'); return 0
