@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T12:13:58.231Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T12:36:58.918Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Nürnberg Alle: kleinste Entfernung/Mehrweg unter den nutzbaren Optionen – Karte oder Kennzeichnung vorhanden",
@@ -15,12 +15,12 @@
   {
    "n": "Nürnberg Alle: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
    "ok": true,
-   "d": "Nächstgelegene nutzbare Option 23,17 €+9,43 € mehr als die günstigste bestätigte Option N-ERGIE · Augustinerstraße 110,52 €/kWh · 0,3 km · 4 h 03 bestätigt"
+   "d": "Nächstgelegene nutzbare Option 23,17 €+9,43 € mehr als die günstigste bestätigte Option 14 min kürzere Ladezeit für 9,43 € mehr N-ERGIE · Augustinerstraße 110,52 €/kWh · 0,3 km · 4 h 03 bestätigt"
   },
   {
    "n": "Nürnberg Alle: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",
    "ok": true,
-   "d": "+9,43 € mehr als die günstigste bestätigte Option (Kern 9.4301)"
+   "d": "+9,43 € mehr als die günstigste bestätigte Option (Kern 9.4300)"
   },
   {
    "n": "Fürth AC: kleinste Entfernung/Mehrweg unter den nutzbaren Optionen – Karte oder Kennzeichnung vorhanden",
@@ -35,12 +35,12 @@
   {
    "n": "Fürth AC: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
    "ok": true,
-   "d": "Nächstgelegene nutzbare Option 20,77 €+10,68 € mehr als die günstigste bestätigte Option infra fürth service · Hansastraße ggü. 180,62 €/kWh · 0,4 km · 3 h 03 bestätigt"
+   "d": "Nächstgelegene nutzbare Option 20,77 €+10,68 € mehr als die günstigste bestätigte Option 2,5 km näher für 10,68 € mehr infra fürth service · Hansastraße ggü. 180,62 €/kWh · 0,4 km · 3 h 03 bestätigt"
   },
   {
    "n": "Fürth AC: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",
    "ok": true,
-   "d": "+10,68 € mehr als die günstigste bestätigte Option (Kern 10.6774)"
+   "d": "+10,68 € mehr als die günstigste bestätigte Option (Kern 10.6800)"
   },
   {
    "n": "Strecke Nürnberg → München: kleinste Entfernung/Mehrweg unter den nutzbaren Optionen – Karte oder Kennzeichnung vorhanden",
@@ -55,12 +55,12 @@
   {
    "n": "Strecke Nürnberg → München: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
    "ok": true,
-   "d": "Nächstgelegene nutzbare Option 36,22 €+22,32 € mehr als die günstigste bestätigte Option EWE Go · Heisterstraße 10,85 €/kWh · Mehrweg 0,3 km · 26 min bestätigt"
+   "d": "Nächstgelegene nutzbare Option 36,22 €+22,33 € mehr als die günstigste bestätigte Option 2,3 km weniger Umweg für 19,88 € mehr EWE Go · Heisterstraße 10,85 €/kWh · Mehrweg 0,3 km · 26 min bestätigt"
   },
   {
    "n": "Strecke Nürnberg → München: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",
    "ok": true,
-   "d": "+22,32 € mehr als die günstigste bestätigte Option (Kern 22.3250)"
+   "d": "+22,33 € mehr als die günstigste bestätigte Option (Kern 22.3300)"
   },
   {
    "n": "Liste 320 px: 300 Zeilen ohne Überlappung/Abschneiden von Preis und Qualität",

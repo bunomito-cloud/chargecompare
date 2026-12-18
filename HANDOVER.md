@@ -121,3 +121,29 @@ Grundlage: UX 01 + Nutzerfeedback. **Der Grok-Bericht lag nicht vor** (nur erwä
 - E2E-Voraussetzungen: `ensurePlaces()` in tests/e2e-lib.mjs lädt das Ortsverzeichnis; lokaler App-Server `cd app && python3 -m http.server 8765`.
 - Pages-Workflow ignoriert Änderungen in `tests/**` und `*.md` (kein Deploy); Workflow-Dateiänderungen lösen Deploy aus. YAML: kein „: “ in unquotierten Schrittnamen.
 - Bei Pushes im Netz ggf. wiederholen (Proxy-Abbrüche); keine Force-Pushes auf Sicherungsbranches.
+
+## UX 06 „Verständlichkeit“ (Praxistest iPhone)
+Nur `prototype/` (cockpit.js/.css, build.py, Tests); Rechen-/Empfehlungslogik und Produktion 2.27.0 unverändert, keine Produktivfreigabe.
+
+### Änderungen
+1. **Kartensymbole:** „?“ (Betriebsstatus unbekannt) nicht mehr dauerhaft an Marken; erklärt in „Mehr → Kartensymbole“ (Preismarke, Empfehlung, Gruppe, Tesla-T, Belegung) und im Detail unter „Belegung (keine Echtzeitdaten)“. Empfehlungsnummer als eigenes Abzeichen vor dem Preis; Gruppen zeigen nur die Anzahl.
+2. **Unverbindliche Preise (Tesla/Kilowatt Index):** Zeile „Quelle · Datenstand · letzte Preisänderung · gültig bis / Gültigkeitsende nicht angegeben“ plus Hinweis „Aktualisierung ausgesetzt – Preis kann abweichen“; keine Aufwertung (amber).
+3. **Liste:** Rollenetikett (Günstigste, Schnellste, Ohne App …) statt eingekreister Rangnummer.
+4. **Namen:** Betreiber + Straße; Verwaltungsort der Gesellschaft (z. B. „ALDI SE & Co. KG Adelsdorf“) wird durch den Ort der Adresse ersetzt → „ALDI Oberasbach · Kurt-Schumacher-Straße 2“. Originalbetreiber bleibt im Detail („Betreiber laut Quelle“).
+5. **„Gewerbegebiet Rothenburger Straße“:** Bereichsname nie Stationsname; im Detail als „Standort/Bereich (OpenStreetMap)“ mit Adresse (z. B. Kaufland Rothenburger Str. 70, Oberasbach; ENBW Rothenburger Str. 26, Zirndorf).
+6. **Zugang/Belegung/Zahlung** als getrennt beschriftete Angaben neben dem Preisqualitäts-Chip; „Zugang – Grundlage“ im Detail.
+7. **Vorteilszeilen** an Alternativen („N min kürzere Ladezeit für X € mehr“, „x km näher …“); Differenzen aus den angezeigten, gerundeten Beträgen (vorher z. B. −0,30 statt sichtbar −0,29).
+8. Ticketleiste, feste Navigation, Lichtnaht, Glas unverändert.
+
+### Fachliche Datenbefunde (nicht geändert)
+- **Comfortcharge GmbH, Hansastr. 1, 90441 Nürnberg:** nur AFIR-Register (zwei Register-IDs, gleiche Koordinaten, zu einer Station zusammengeführt; 4×DC 200 kW), **kein OSM-Objekt** → öffentlicher Zugang ohne unabhängige Gegenprobe. Die App sagt das jetzt im Detail offen.
+- Gewerbegebiet-Bereichsnamen werden von OSM mehreren Stationen gemeinsam zugewiesen (mehrdeutig).
+- Verwaltungssitz im Betreibernamen (ALDI) weicht vom Standort ab.
+
+### Offene Entscheidungen
+- TEVI/„Kundenparkplatz“ (Firewall-Regel `conflict`) weiterhin ohne Entscheidung.
+- Soll die Namensregel (Ort aus Adresse statt Verwaltungsort) auch in 2.x übernommen werden?
+- Gerätecheck OSM-Kacheln (403) und UX 06 auf echtem iPhone/Tesla steht aus (bisher nur Emulation).
+
+### Tests
+Unit 187/187; ux01–ux04, proto30 und neu `tests/ux06-e2e.mjs` grün (Emulation). Testadresse unverändert (siehe oben).
