@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T14:08:30.030Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T17:39:21.217Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Karte: überlappende Beschriftungen (ohne Empfehlungen, die bewusst obenauf liegen) bei hoher Dichte (Zoom 11–14) ≤ 1 je Stufe (vorher 28–42)",
@@ -110,7 +110,7 @@
   {
    "n": "Tesla (HW3): kein Unschärfefilter, Karte ≥ 50 % der Breite, nur Eintrittsanimation",
    "ok": true,
-   "d": "{\"pm\":\"none\",\"mapW\":677,\"panel\":525}"
+   "d": "{\"pm\":\"none\",\"mapW\":680,\"panel\":512}"
   },
   {
    "n": "Testversion eindeutig gekennzeichnet",

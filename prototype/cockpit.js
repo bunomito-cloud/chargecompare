@@ -20,7 +20,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 08';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 09';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -57,7 +57,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 08';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 09';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -146,7 +146,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 08 „Speicher-Übernahme“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 09 „Materialität“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);

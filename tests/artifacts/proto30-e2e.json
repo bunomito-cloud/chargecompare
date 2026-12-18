@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T14:11:05.402Z",
+ "at": "2026-12-18T17:41:36.349Z",
  "ref": "https://bunomito-cloud.github.io/chargecompare/",
  "res": [
   {
@@ -145,7 +145,7 @@
   {
    "n": "Tesla: Breitbild-Cockpit, Karte sichtbar, Ziele ≥ 52 px, dunkel",
    "ok": true,
-   "d": "{\"form\":\"wide\",\"mapW\":677.203125,\"nav\":96,\"seg\":52,\"theme\":\"dark\"}"
+   "d": "{\"form\":\"wide\",\"mapW\":680,\"nav\":84,\"seg\":52,\"theme\":\"dark\"}"
   }
  ],
  "cmp": {
