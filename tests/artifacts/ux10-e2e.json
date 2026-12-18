@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T19:02:10.315Z",
- "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
+ "at": "2026-12-18T19:09:25.611Z",
+ "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
  "res": [
   {
    "n": "Adaptive Kapsel: nach der Suche kompakt (Kopfzeile eingeklappt), Suchort, AC/DC/Alle, Energie und Filter bleiben sichtbar und ≥ 44 px",
@@ -40,7 +40,7 @@
   {
    "n": "Ansicht „vollständige Details“ (full): Sheet reicht bis unter die Kapsel, Navigation bleibt fest",
    "ok": true,
-   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":438,\"sh\":884,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":456,\"sh\":884,\"ch\":375,\"drag\":false}"
   },
   {
    "n": "Im Detail scrollt vertikales Wischen den Inhalt (Sheet bleibt oben)",
