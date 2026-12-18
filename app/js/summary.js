@@ -1,6 +1,6 @@
 // 2.20: Entscheidungszusammenfassung als normaler Text (Tesla-Modus, Sprachassistenten, Barrierefreiheit).
 // Keine eigene Preis- oder Kostenlogik: alle Werte stammen aus den bereits berechneten Kandidaten (candidate/costOf/recommend).
-import { PCLASS, priceClass, isSC, RANKABLE, USABLE, stationTz, timeAt, TIME_EUR_PER_MIN } from './core.js';
+import { PCLASS, priceClass, isSC, RANKABLE, USABLE, stationTz, timeAt, TIME_EUR_PER_MIN, planMetrics } from './core.js';
 
 const eur = (v, d = 2) => (v == null || !isFinite(v) ? '–' : v.toFixed(d).replace('.', ','));
 const km = v => (v == null || !isFinite(v) ? '–' : v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v)));
@@ -21,7 +21,7 @@ export function stationName(st) {
 
 // vergleichbare, empfehlbare Kandidaten (gleiche Kriterien wie die Empfehlung)
 export function comparable(res) {
-  return (res?.cands || []).filter(c => c.offer && c.cost && RANKABLE(c.offer.status) && c.payOk !== false && !c.restricted && !c.tooFar && USABLE(c) && c.reachable !== false);
+  return (res?.cands || []).filter(c => c.offer && c.cost && RANKABLE(c.offer.status) && c.payOk !== false && c.useOk !== false && !c.unsure && !c.restricted && !c.tooFar && USABLE(c) && c.reachable !== false);
 }
 
 // alle entscheidungsrelevanten Fakten einer Station (nur aus vorhandenen Berechnungen)
@@ -70,7 +70,31 @@ export function factsSentence(f) {
 export function decisionSummary(res, S) {
   if (!res) return null;
   const pool = comparable(res).sort((a, b) => a.cost.total - b.cost.total), facts = c => stationFacts(c, res, S);
-  const best = pool[0] || null, bestOk = pool.find(c => priceClass(c.offer) === 'ok') || null;
+  // Die Hauptempfehlung kommt ausschließlich aus der bereits berechneten Auswahl.
+  // Eine separate Preisrangfolge ist nur der ausdrücklich gekennzeichnete Einzelvergleich.
+  const recs = res.recs || [];
+  const route = res.mode === 'route';
+  const primary = !route && recs.find(r => r.key === 'cheap');
+  const best = primary && pool.includes(primary.c) ? primary.c : null;
+  const potential = !route && recs.find(r => r.key === 'potential' && pool.includes(r.c));
+  const plan = route && res.plan && !res.plan.infeasible ? res.plan : null;
+  const planned = plan ? plan.stops || [] : [];
+  const noStop = route && (res.trip?.noStop === true || (plan && !planned.length));
+  const routeMinutes = route && Number.isFinite(res.routeMin) ? res.routeMin : null;
+  const tripMinutes = routeMinutes == null ? null : noStop ? routeMinutes : plan ? planMetrics([plan], routeMinutes).tripMin : null;
+  const departureMs = route && res.when != null ? +new Date(res.when) : NaN;
+  const departure = Number.isFinite(departureMs) ? new Date(departureMs).toISOString() : null;
+  const arrival = departure && Number.isFinite(tripMinutes) ? new Date(departureMs + tripMinutes * 60000).toISOString() : null;
+  const routeText = dt => new Date(dt).toLocaleString('de-DE', {dateStyle:'short',timeStyle:'short'});
+  const tripInfo = {
+    from: res.pts?.[0]?.short || res.pts?.[0]?.name || null,
+    to: res.pts?.[res.pts.length - 1]?.short || res.pts?.[res.pts.length - 1]?.name || null,
+    departure, arrival, durationMinutesEstimate: Number.isFinite(tripMinutes) ? tripMinutes : null,
+    routeKm: res.routeKm ?? null, startSocPct: res.trip ? S?.car?.socPct ?? null : null,
+    chargedKWh: noStop ? 0 : plan ? plan.energy?.chargedKWh ?? null : null,
+    paidKWh: noStop ? 0 : plan ? plan.energy?.paidKWh ?? null : null
+  };
+  const quality = c => PCLASS[priceClass(c.offer)];
   const sc = pool.filter(c => c.st.isTesla && isSC(c.st)).sort((a, b) => a.cost.total - b.cost.total)[0] || null;
   const mine = pool.filter(c => c.offer.kind === 'contract' || c.offer.mine).sort((a, b) => a.cost.total - b.cost.total)[0] || null;
   const adhoc = pool.filter(c => c.offer.kind === 'adhoc').sort((a, b) => a.cost.total - b.cost.total)[0] || null;
@@ -79,23 +103,51 @@ export function decisionSummary(res, S) {
   const tv = c => c.cost.total + ((c.cost.minutes || 0) + (c.detourKm || 0) / DRIVE_KMH * 60) * TIME_EUR_PER_MIN;
   const balanced = [...pool].sort((a, b) => tv(a) - tv(b))[0] || null;
   const A = [];
-  A.push({ q: 'Wo lade ich am günstigsten?', a: best ? factsSentence(facts(best)) : 'Keine Station mit nutzbarem Preis gefunden.' });
-  if (bestOk && best && bestOk !== best) A.push({ q: 'Günstigste bestätigte Option', a: factsSentence(facts(bestOk)) });
-  A.push({ q: 'Lohnt sich der nächste Supercharger?', a: !sc ? 'Kein Supercharger mit Preis in der Auswahl.' : sc === best ? `Ja: ${stationName(sc.st)} ist die günstigste Option (${eur(sc.cost.total)} €, Preis ${PCLASS[priceClass(sc.offer)]}).` : `${stationName(sc.st)} kostet ${eur(sc.cost.total)} € (Preis ${PCLASS[priceClass(sc.offer)]}), ${eur(sc.cost.total - best.cost.total)} € mehr als ${stationName(best.st)}.` });
+  if (route) {
+    if (noStop) A.push({ q: 'Welcher Ladeplan ist möglich?', a: 'Kein Ladestopp nötig laut aktueller Planung.' });
+    else if (!res.trip && !res.plan) A.push({ q: 'Welcher Ladeplan ist möglich?', a: 'Für den Ladeplan den Akkustand angeben. Einzelpreise sind keine Fahrtempfehlung.' });
+    else if (!plan) A.push({ q: 'Welcher Ladeplan ist möglich?', a: 'Kein vollständiger Ladeplan verfügbar. Einzelpreise sind keine Fahrtempfehlung.' });
+    else {
+      A.push({ q: 'Welcher Ladeplan ist möglich?', a: `${planned.length} ${planned.length === 1 ? 'Ladestopp' : 'Ladestopps'}, geschätzte Ladekosten ${eur(plan.total)} €; Ankunft ca. ${eur(plan.arrivePct, 0)} %.` });
+      planned.forEach((p, i) => A.push({ q: `Ladestopp ${i + 1} von ${planned.length}`, a: `${stationName(p.c.st)}, ${p.c.st.addr || 'Adresse nicht gemeldet'}, Ankunft ca. ${eur(p.arrivePct, 0)} %, ${eur(p.E, 1)} kWh laden bis ca. ${eur(p.departPct, 0)} %, geschätzte Ladezeit ${hm(p.cost.minutes)}, Kosten ${eur(p.cost.total)} €, Preis ${quality(p.c)}.` }));
+    }
+    if (departure && arrival) A.push({ q: 'Abfahrt und voraussichtliche Ankunft', a: `Abfahrt ${routeText(departure)}, Ankunft ca. ${routeText(arrival)} (Gerätezeit), ${hm(tripMinutes)} einschließlich eingeplanter Ladestopps. Keine Live-Verkehrs- oder Belegungsgarantie.` });
+    if (tripInfo.chargedKWh != null) A.push({ q: 'Energie unterwegs', a: `${eur(tripInfo.chargedKWh, 1)} kWh in den Akku laden, ${eur(tripInfo.paidKWh, 1)} kWh bezahlt.` });
+    A.push({ q: 'Einzelvergleich (keine Ladeplanung)', a: 'Die Tabelle vergleicht Stationen für die eingestellte Energiemenge; sie ersetzt den Ladeplan nicht.' });
+  } else {
+    A.push({ q: 'Wo lade ich am günstigsten?', a: best ? factsSentence(facts(best)) : 'Keine sichere Hauptempfehlung aus der aktuellen Auswahl verfügbar.' });
+    if (potential) A.push({ q: 'Potenziell günstiger – Preis vor dem Laden prüfen', a: factsSentence(facts(potential.c)) });
+  }
+  A.push({ q: 'Lohnt sich der nächste Supercharger?', a: !sc ? 'Kein Supercharger mit nutzbarem Preis in der Auswahl.' : sc === best ? `Ja: ${stationName(sc.st)} ist die Hauptempfehlung (${eur(sc.cost.total)} €, Preis ${quality(sc)}).` : `${stationName(sc.st)} kostet im Einzelvergleich ${eur(sc.cost.total)} € (Preis ${quality(sc)})${best ? `; Hauptempfehlung: ${stationName(best.st)}, ${eur(best.cost.total)} €` : ''}.` });
   A.push({ q: 'Welche Alternative ist mit meinen Ladekarten günstiger?', a: !mine ? 'Keine Station, an der eine deiner Ladekarten oder Verträge einen Preis liefert.' : !adhoc ? `${stationName(mine.st)} mit ${mine.offer.label || 'deinem Vertrag'}: ${eur(mine.cost.total)} €.` : mine.cost.total <= adhoc.cost.total ? `${stationName(mine.st)} mit ${mine.offer.label || 'deinem Vertrag'}: ${eur(mine.cost.total)} €, ${eur(adhoc.cost.total - mine.cost.total)} € günstiger als die günstigste Ad-hoc-Zahlung (${stationName(adhoc.st)}).` : `Ad-hoc ist günstiger: ${stationName(adhoc.st)} ${eur(adhoc.cost.total)} € gegenüber ${eur(mine.cost.total)} € mit Ladekarte (${stationName(mine.st)}).` });
   A.push({ q: 'Lohnt sich ein späteres Ladezeitfenster?', a: later ? `${later.f.name}: ab ${later.f.later.at} ${eur(later.f.later.energy)} € je kWh, rund ${eur(later.f.later.saving)} € Ersparnis (Preis ${later.f.priceClassText}).` : 'Kein spürbar günstigeres Zeitfenster in den nächsten 24 Stunden (Ersparnis unter 0,50 €).' });
-  A.push({ q: 'Bester Kompromiss aus Preis und Zeit', a: balanced ? `${stationName(balanced.st)}: ${eur(balanced.cost.total)} €, Laden ${hm(balanced.cost.minutes)}, Mehrweg ${km(balanced.detourKm)} km (Bewertung wie Modus „Ausgewogen“, 0,25 € je Minute).` : '–' });
-  const top = pool.slice(0, 5).map(facts);
-  return { where: res.where?.short || res.where?.name || '', mode: res.mode, energyKWh: S?.car?.energyKWh, current: S?.car?.current, radiusKm: S?.car?.radiusKm, answers: A, top, count: (res.cands || []).length, priced: pool.length };
+  A.push({ q: 'Einzelvergleich: bester Kompromiss aus Preis und Zeit', a: balanced ? `${stationName(balanced.st)}: ${eur(balanced.cost.total)} €, geschätzte Ladezeit ${hm(balanced.cost.minutes)}, Mehrweg ${km(balanced.detourKm)} km (Bewertung wie Modus „Ausgewogen“, 0,25 € je Minute).` : '–' });
+  const top = (best ? [best, ...pool.filter(c => c !== best)] : pool).slice(0, 5).map(facts);
+  // Maschinenlesbarer, rein lesender Ausschnitt derselben Entscheidung; keine Profil-ID oder neue Berechnung.
+  const entry = (c, role, cost = c.cost, energy = S?.car?.energyKWh) => {
+    const f = facts(c), point = validNavPoint(f);
+    return { role, stationId: f.id, name: f.name, address: f.address || null,
+      coordinates: point, energyKWh: energy ?? null, totalEUR: cost?.total ?? null,
+      currency: 'EUR', priceEURPerKWh: f.energyPrice, priceQuality: f.priceClass,
+      source: f.source, sourceFetched: f.sourceFetched, validUntil: f.validUntil,
+      durationMinutesEstimate: cost?.minutes ?? null };
+  };
+  const decision = { version: 1, mode: res.mode, itinerary: route ? tripInfo : null,
+    status: route ? (noStop ? 'no_stop' : plan ? 'plan' : res.trip || res.plan ? 'infeasible' : 'missing_soc') : best ? 'recommendation' : 'no_recommendation',
+    primary: best ? entry(best, 'primary') : null,
+    potential: potential ? entry(potential.c, 'potential') : null,
+    stops: planned.map(p => ({ ...entry(p.c, 'planned_stop', p.cost, p.E), arrivePct: p.arrivePct, departPct: p.departPct })),
+    routeArrivalPct: plan?.arrivePct ?? (noStop ? res.trip?.arrivePct ?? null : null), routeCostEUR: noStop ? 0 : plan?.total ?? null };
+  return { where: res.where?.short || res.where?.name || '', mode: res.mode, energyKWh: S?.car?.energyKWh, current: S?.car?.current, radiusKm: S?.car?.radiusKm, answers: A, top, decision, count: (res.cands || []).length, priced: pool.length };
 }
 
 const FACT_ROWS = [
-  ['Adresse', f => f.address || `${f.lat?.toFixed(5)}, ${f.lon?.toFixed(5)}`],
-  ['Navigation', f => `${f.lat?.toFixed(5)}, ${f.lon?.toFixed(5)}`],
+  ['Adresse', f => f.address || (validNavPoint(f) ? `${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}` : 'nicht gemeldet')],
+  ['Navigation', f => validNavPoint(f) ? `${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}` : 'Koordinaten nicht verfügbar'],
   ['Entfernung', f => `${km(f.distanceKm)} km (${f.distanceKind})`],
   ['Mehrweg', f => `${km(f.detourKm)} km – ${f.detourKind}${f.detourExact ? '' : ', geschätzt'}`],
   ['Fahrzeit Mehrweg', f => hm(f.driveMin)],
-  ['Ladezeit', f => hm(f.chargeMin)],
+  ['Ladezeit (Schätzung)', f => hm(f.chargeMin)],
   ['Energie', f => `${eur(f.usableKWh, 0)} kWh nutzbar, ${eur(f.boughtKWh, 1)} kWh bezahlt (inkl. Ladeverluste, Mehrweg${f.precondKWh ? `, Vorkonditionierung ${eur(f.precondKWh, 1)} kWh` : ''})`],
   ['Gesamtkosten', f => f.total == null ? 'unbekannt' : `${eur(f.total)} €${f.timeFee ? ` (davon Zeitgebühr ${eur(f.timeFee)} €)` : ''}${f.session ? ` (Startgebühr ${eur(f.session)} €)` : ''}${f.feesUnknown ? ' – weitere Gebühren möglich, nicht eingerechnet' : ''}`],
   ['Preis je nutzbarer kWh', f => f.perUsableKWh == null ? '–' : `${eur(f.perUsableKWh)} €`],
@@ -109,17 +161,26 @@ const FACT_ROWS = [
 ];
 
 // 2.23: Zielübergabe (Web Share → z. B. Tesla-App „An Fahrzeug senden“; Fallback Kartenlinks). Koordinaten = Navigationspunkt der Station.
+export function validNavPoint(f) {
+  const { lat, lon } = f || {};
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0)
+    ? { lat, lon } : null;
+}
 export function shareData(f) {
-  const lat = (+f.lat).toFixed(6), lon = (+f.lon).toFixed(6);
+  const point = validNavPoint(f);
+  if (!point) return null;
+  const lat = point.lat.toFixed(6), lon = point.lon.toFixed(6);
   return { title: f.name, text: [f.name, f.address, `Koordinaten: ${lat}, ${lon}`].filter(Boolean).join('\n'), url: `https://www.google.com/maps/search/?api=1&query=${lat},${lon}` };
 }
 export function mapLinks(f) {
-  const lat = (+f.lat).toFixed(6), lon = (+f.lon).toFixed(6);
+  const point = validNavPoint(f);
+  if (!point) return { google: '', apple: '' };
+  const lat = point.lat.toFixed(6), lon = point.lon.toFixed(6);
   return { google: `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`, apple: `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d` };
 }
 export function factsHtml(f) {
   if (!f) return '';
-  return `<h3 id="sumDetailTitle">${esc(f.name)}${f.tesla ? ' <span class="tt" aria-label="Tesla Supercharger">T</span>' : ''}</h3><p class="sumSentence">${esc(factsSentence(f))}</p><dl class="facts">${FACT_ROWS.map(([k, fn]) => `<dt>${k}</dt><dd>${esc(fn(f))}</dd>`).join('')}</dl><p class="acts"><button type="button" class="shareDest" data-share="${esc(f.id)}">Ziel teilen (Tesla-App)</button> <a class="nav" href="${esc(mapLinks(f).google)}" target="_blank" rel="noopener">Google Maps</a> <a class="nav" href="${esc(mapLinks(f).apple)}" target="_blank" rel="noopener">Apple Karten</a></p>`;
+  return `<h3 id="sumDetailTitle">${esc(f.name)}${f.tesla ? ' <span class="tt" aria-label="Tesla Supercharger">T</span>' : ''}</h3><p class="sumSentence">${esc(factsSentence(f))}</p><dl class="facts">${FACT_ROWS.map(([k, fn]) => `<dt>${k}</dt><dd>${esc(fn(f))}</dd>`).join('')}</dl>${validNavPoint(f) ? `<p class="acts"><button type="button" class="shareDest" data-share="${esc(f.id)}">Ziel teilen (Tesla-App)</button> <a class="nav" href="${esc(mapLinks(f).google)}" target="_blank" rel="noopener">Google Maps</a> <a class="nav" href="${esc(mapLinks(f).apple)}" target="_blank" rel="noopener">Apple Karten</a></p>` : '<p>Navigation nicht verfügbar: Koordinaten fehlen oder sind ungültig.</p>'}`;
 }
 
 export function summaryHtml(sum, { checkCode = null, selected = null } = {}) {
@@ -128,7 +189,7 @@ export function summaryHtml(sum, { checkCode = null, selected = null } = {}) {
   return `<h2 id="sumTitle">Ladeentscheidung</h2>
 <p id="sumHead">${head}</p>${checkCode ? `<p id="sumCheck">Prüfzahl: <strong>${checkCode}</strong></p>` : ''}
 ${sum.answers.map((x, i) => `<section class="sumQ" aria-labelledby="sq${i}"><h3 id="sq${i}">${esc(x.q)}</h3><p>${esc(x.a)}</p></section>`).join('')}
-${sum.top.length ? `<table class="sumTop"><caption>Die ${sum.top.length} günstigsten nutzbaren Stationen</caption><thead><tr><th scope="col">Station</th><th scope="col">Gesamt</th><th scope="col">je kWh</th><th scope="col">Mehrweg</th><th scope="col">Laden</th><th scope="col">Preis</th><th scope="col">Details</th></tr></thead><tbody>${sum.top.map((f, i) => `<tr><th scope="row">${i + 1}. ${esc(f.name)}${f.tesla ? ' <span class="tt">T</span>' : ''}</th><td data-l="Gesamt">${eur(f.total)} €</td><td data-l="je kWh">${eur(f.perUsableKWh)} €</td><td data-l="Mehrweg">${km(f.detourKm)} km</td><td data-l="Laden">${hm(f.chargeMin)}</td><td data-l="Preis">${esc(f.priceClassText)}</td><td class="sumAct"><button type="button" class="sumPick" data-id="${esc(f.id)}" aria-label="Details zu ${esc(f.name)}">Details ${i + 1}</button></td></tr>`).join('')}</tbody></table>` : ''}
+${sum.top.length ? `<table class="sumTop"><caption>${sum.decision?.primary ? 'Hauptempfehlung zuerst, danach Einzelvergleich' : 'Einzelvergleich nutzbarer Stationen'}</caption><thead><tr><th scope="col">Station</th><th scope="col">Gesamt</th><th scope="col">je kWh</th><th scope="col">Mehrweg</th><th scope="col">Laden (geschätzt)</th><th scope="col">Preis</th><th scope="col">Details</th></tr></thead><tbody>${sum.top.map((f, i) => `<tr><th scope="row">${i + 1}. ${esc(f.name)}${f.tesla ? ' <span class="tt">T</span>' : ''}</th><td data-l="Gesamt">${eur(f.total)} €</td><td data-l="je kWh">${eur(f.perUsableKWh)} €</td><td data-l="Mehrweg">${km(f.detourKm)} km</td><td data-l="Laden">${hm(f.chargeMin)}</td><td data-l="Preis">${esc(f.priceClassText)}</td><td class="sumAct"><button type="button" class="sumPick" data-id="${esc(f.id)}" aria-label="Details zu ${esc(f.name)}">Details ${i + 1}</button></td></tr>`).join('')}</tbody></table>` : ''}
 <section id="sumDetail" aria-live="polite">${selected ? factsHtml(selected) : ''}</section>`;
 }
 
