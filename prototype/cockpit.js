@@ -20,7 +20,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 09';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 09.1';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -57,7 +57,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 09';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 09.1';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -93,7 +93,7 @@ function build() {
   </header>
   <section class="ccx-sheet" id="ccxSheet" aria-label="Ladeentscheidung">
     <div class="ccx-progress" aria-hidden="true"></div>
-    <div class="ccx-grip" role="button" tabindex="0" aria-label="Bereich vergrößern oder verkleinern"></div>
+    <div class="ccx-grip" role="button" tabindex="0" aria-label="Bereich vergrößern oder verkleinern"><span class="ccx-grip-copy"></span><span class="ccx-compact-result"></span></div>
     <div class="ccx-body" id="ccxBody">
       <div class="ccx-where" id="ccxWhere"></div>
       <div class="ccx-pane on" data-pane="decide" aria-live="polite"></div>
@@ -146,7 +146,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 09 „Materialität“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 09.1 „Kompaktansicht“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -189,7 +189,7 @@ function wire() {
   $('#energy').addEventListener('change', () => { const v = $('#energy').value; const s = $('#ccxEnergy'); if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v} kWh`, v)); s.value = v; });
   // Navigation
   $('.ccx-nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav;
-    if (k === 'map') { show(pane === 'detail' || pane === 'list' ? pane : 'decide', 'min'); setNav('map'); } else show(k, k === 'decide' ? 'half' : 'full'); });
+    if (k === 'map') { show(pane === 'detail' || pane === 'list' ? pane : 'decide', 'min'); setNav('map'); } else show(k, k === 'decide' ? 'peek' : 'full'); });
   // Sheet-Inhalte
   const onClick = e => {
     const t = e.target;
@@ -255,20 +255,56 @@ function offsets() {
   const H = ui.sheet.getBoundingClientRect().height, body = ui.body.getBoundingClientRect();
   // Rastpunkt „Kurzinfo“: genau so hoch, dass Betrag, Qualität, Name, Entfernung/Ladezeit und Hauptaktion ohne Scrollen sichtbar sind
   const hero = pane === 'decide' ? (ui.p.decide.querySelector('.ccx-actions') || ui.p.decide.querySelector('.ccx-band')) : null;
-  const need = hero ? (hero.getBoundingClientRect().bottom - body.top) + ui.body.scrollTop + 26 + 14 : 300;
+  const need = hero ? (hero.getBoundingClientRect().bottom - body.top) + ui.body.scrollTop + 44 + 14 : 300;
   return { full: 0, half: Math.round(H * .25), peek: Math.max(0, Math.round(H - Math.min(H * .96, Math.max(250, need)))), min: Math.max(0, H - 96) };
 }
-function setDetent(d) { detent = d; if (wide()) { ui.sheet.style.removeProperty('--off'); return; } ui.sheet.style.setProperty('--off', `${offsets()[d] ?? 0}px`); }
+function refreshGrip(busy = false) {
+  const g = $('.ccx-grip'), compact = detent === 'min';
+  if (!g) return;
+  g.setAttribute('aria-label', compact ? 'Ergebnisbereich öffnen' : 'Ergebnisbereich minimieren');
+  g.setAttribute('aria-expanded', String(!compact));
+  $('.ccx-grip-copy', g).textContent = compact ? 'Details öffnen ↑' : 'Karte vergrößern ↓';
+  const r = pane === 'decide' && !busy ? recsOf().find(x => !/^plan/.test(x.key)) : null;
+  const c = r?.c, k = r?.cost || c?.cost;
+  $('.ccx-compact-result', g).innerHTML = c ? `<b>${k ? n2(k.total) + ' €' : '–'}</b><span><strong>${esc(readableName(c.st))}</strong><small>${esc(PCLASS[qcls(c.offer)])}</small></span>` : `<span><strong>${busy ? 'Berechnung läuft …' : pane === 'list' ? 'Stationen' : pane === 'detail' ? 'Stationsdetails' : 'Ladeentscheidung'}</strong></span>`;
+}
+function setDetent(d) {
+  detent = d; ui.sheet.dataset.detent = d;
+  if (wide()) { ui.sheet.style.removeProperty('--off'); return; }
+  ui.sheet.style.setProperty('--off', `${offsets()[d] ?? 0}px`);
+  refreshGrip($('#go').disabled);
+}
 function dragSheet() {
-  const g = $('.ccx-grip'); let y0 = 0, o0 = 0, t0 = 0, cur = 0;
-  g.addEventListener('pointerdown', e => { if (wide()) return; g.setPointerCapture(e.pointerId); y0 = e.clientY; o0 = offsets()[detent]; t0 = performance.now(); cur = o0; ui.sheet.classList.add('drag'); });
-  g.addEventListener('pointermove', e => { if (!ui.sheet.classList.contains('drag')) return; cur = Math.max(0, o0 + e.clientY - y0); ui.sheet.style.setProperty('--off', `${cur}px`); });
-  const end = e => { if (!ui.sheet.classList.contains('drag')) return; ui.sheet.classList.remove('drag'); const v = (cur - o0) / Math.max(1, performance.now() - t0), O = offsets();
-    let best = Object.entries(O).sort((a, b) => Math.abs(a[1] - (cur + v * 180)) - Math.abs(b[1] - (cur + v * 180)))[0][0];
-    if (Math.abs(cur - o0) < 4) best = detent === 'full' ? 'half' : detent === 'half' ? 'full' : 'half'; // Antippen: umschalten
-    setDetent(best); };
+  const g = $('.ccx-grip'); let y0 = 0, o0 = 0, t0 = 0, cur = 0, active = null;
+  const toggle = () => { setDetent(detent === 'min' ? 'peek' : 'min'); };
+  g.addEventListener('pointerdown', e => {
+    if (wide() || active !== null || e.button !== 0) return;
+    active = e.pointerId; g.setPointerCapture(e.pointerId);
+    y0 = e.clientY; o0 = offsets()[detent]; t0 = performance.now(); cur = o0;
+    ui.sheet.classList.add('drag');
+  });
+  g.addEventListener('pointermove', e => {
+    if (e.pointerId !== active) return;
+    cur = Math.max(0, Math.min(offsets().min, o0 + e.clientY - y0));
+    ui.sheet.style.setProperty('--off', `${cur}px`);
+  });
+  const end = e => {
+    if (e.pointerId !== active) return;
+    active = null; ui.sheet.classList.remove('drag');
+    if (e.type === 'pointercancel') { setDetent(detent); return; }
+    const dy = cur - o0, v = dy / Math.max(1, performance.now() - t0), O = offsets();
+    if (Math.abs(dy) < 6) { toggle(); return; }
+    const target = Math.max(0, Math.min(O.min, cur + v * 120));
+    let best = Object.entries(O).sort((a, b) => Math.abs(a[1] - target) - Math.abs(b[1] - target))[0][0];
+    if (best === detent && Math.abs(dy) >= 24) {
+      const next = Object.entries(O).filter(([,off]) => dy > 0 ? off > o0 : off < o0).sort((a,b) => Math.abs(a[1]-o0)-Math.abs(b[1]-o0))[0];
+      if (next) best = next[0];
+    }
+    setDetent(best);
+  };
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
-  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDetent(detent === 'full' ? 'peek' : 'full'); } });
+  g.addEventListener('lostpointercapture', e => { if (active === e.pointerId) { active = null; ui.sheet.classList.remove('drag'); setDetent(detent); } });
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
 }
 
 // ---------- Darstellung der 2.27-Ergebnisse ----------
@@ -339,6 +375,7 @@ function renderHello() {
   setDetent(fr ? 'half' : 'peek');
 }
 function renderBusy() {
+  refreshGrip(true);
   ui.p.decide.innerHTML = `<div class="ccx-eyebrow">${esc($('#status').textContent || 'Berechnung läuft …')}</div><div class="ccx-skel" style="width:55%;height:40px"></div><div class="ccx-skel" style="width:80%"></div><div class="ccx-skel" style="width:65%"></div>`;
   if (pane === 'detail' || pane === 'list') show('decide', detent === 'min' ? 'peek' : detent); // keine alten Ergebnisse als aktuell zeigen (wie 2.27)
 }
@@ -357,7 +394,8 @@ function render(fresh = false) {
   tuneMap2();
   if (pane !== 'detail') { const hero = recsOf().find(r => !/^plan/.test(r.key)) || recsOf()[0]; drawThread(hero?.c || null); markSelected(hero?.c || null); }
   if (pane === 'detail' && sel && findC(sel)) openDetail(sel, { pan: false, keep: true });
-  else if (fresh && !res.viewport) { show('decide', wide() ? detent : 'peek'); fit(); }
+  else if (fresh && !res.viewport) { show('decide', wide() ? detent : res.mode === 'place' && recsOf().length ? 'min' : 'peek'); fit(); }
+  else refreshGrip();
 }
 
 function renderDecide() {
