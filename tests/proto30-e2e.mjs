@@ -57,9 +57,9 @@ for (const s of SC) {
   const shown = await B.p.evaluate(() => { const s = window.CC.state(); const R = s.recs; const plan = R.filter(r => /^plan/.test(r.key));
     const first = (plan.length ? null : R[0]); const k = first ? (first.cost || first.c.cost) : null;
     return { hero: document.querySelector('.ccx-hero .ccx-total')?.firstChild?.textContent?.trim() || null, want: k ? k.total.toFixed(2).replace('.', ',') : null,
-      alts: document.querySelectorAll('.ccx-alt').length, wantAlts: (plan.length ? R.filter(r => !/^plan/.test(r.key)) : R.slice(1)).length,
+      alts: document.querySelectorAll('.ccx-alt:not(.ccx-nearest)').length, near: [...document.querySelectorAll('.ccx-alt .role')].filter(e => e.textContent.startsWith('Nächstgelegene')).length, wantAlts: (plan.length ? R.filter(r => !/^plan/.test(r.key)) : R.slice(1)).length,
       plan: document.querySelectorAll('.ccx-plan li').length, wantPlan: plan.length }; });
-  ok(`${s.n}: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)`, shown.hero === shown.want && shown.alts === shown.wantAlts && shown.plan === shown.wantPlan, JSON.stringify(shown));
+  ok(`${s.n}: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)`, shown.hero === shown.want && shown.alts - shown.near === shown.wantAlts && shown.near <= 1 && shown.plan === shown.wantPlan, JSON.stringify(shown));
 }
 ok('keine Skriptfehler', !A.errs.length && !B.errs.length, [...A.errs, ...B.errs].slice(0, 3).join(' | '));
 // Bedienung (Prototyp): kein Seitenscrollen, Detail ohne Neuberechnung, Liste/Sortierung, Rastpunkte, Ziele ≥ 44 px, keine Überbreite

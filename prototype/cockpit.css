@@ -155,7 +155,9 @@
 .ccx-alt .t{font:var(--fw-bold) 24px/1.05 var(--font-display);letter-spacing:var(--track-tight)}
 .ccx-alt .d{font-size:13px;font-weight:var(--fw-bold)}
 .ccx-alt .d.up{color:var(--ink-3)}.ccx-alt .d.down{color:var(--accent)}
-.ccx-alt .n{font-size:14px;font-weight:var(--fw-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccx-alt .n{font-size:14px;font-weight:var(--fw-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ccx-alt .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccx-alt .d{white-space:normal}
 .ccx-alt .m{font-size:12.5px;color:var(--ink-3)}
 
 /* Ladeplan (Strecke) als Zeitleiste */
@@ -178,9 +180,11 @@
 .ccx-pill.cap{border:2px dotted var(--q-cap);color:var(--ink)}
 .ccx-pill.old{border-color:var(--q-old);color:var(--q-old)}
 .ccx-pill.unk{background:var(--surface-2);color:var(--ink-3)}
-.ccx-row .n{font-weight:var(--fw-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ccx-row .m{font-size:12.5px;color:var(--ink-3)}
-.ccx-row .r{text-align:right;font-weight:var(--fw-bold)}
+.ccx-row .c{display:block;min-width:0;overflow:hidden}
+.ccx-row .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-weight:var(--fw-medium);line-height:1.3}
+.ccx-row .m{display:block;font-size:12.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccx-row .r{flex:none;min-width:max-content;text-align:right;font-weight:var(--fw-bold);white-space:nowrap;padding-left:4px}
+.ccx-row .ccx-pill{flex:none;white-space:nowrap}
 .ccx-row .r small{display:block;font-weight:var(--fw-regular);color:var(--ink-3);font-size:12px}
 .ccx-row .rn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--rec-bg);border:1.5px solid var(--rec-ring);color:var(--olymp-ice);font-size:11px;margin-right:6px;vertical-align:1px}
 

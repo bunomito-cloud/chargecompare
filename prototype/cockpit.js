@@ -269,7 +269,7 @@ function renderDecide() {
   } else {
     const r = rest[0], c = r.c, k = r.cost || c.cost;
     h += `<article class="ccx-hero" data-id="${esc(c.st.id)}">
-      <div class="ccx-eyebrow"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}</span><span>${nP} von ${nC} Stationen vergleichbar</span></div>
+      <div class="ccx-eyebrow"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span><span>${nP} von ${nC} Stationen vergleichbar</span></div>
       ${figure(c, k, r.E ? Math.round(r.E) : E)}
       <div class="ccx-name">${esc(stationName(c.st))}</div><div class="ccx-sub">${esc(c.st.addr || '')}</div>
       ${metrics(c, k)}<div class="ccx-tags">${tagsFor(c)}</div>
@@ -277,14 +277,32 @@ function renderDecide() {
       <details class="ccx-more"><summary>Warum diese Station?</summary><p class="ccx-why">${esc(r.why || '')}</p></details>`;
   }
   const alts = plan.length ? rest : rest.slice(1), base = plan.length ? null : (rest[0].cost || rest[0].c.cost);
-  if (alts.length) h += `<div class="ccx-h"><span>Alternativen</span><span>${alts.length}</span></div><div class="ccx-rail">${alts.map(r => altCard(r, base)).join('')}</div>`;
+  // nächstgelegene Option: Referenz für die Mehrkosten = günstigste (bestätigte) Option der Empfehlungen; nicht doppelt anzeigen, wenn schon als Empfehlung/Alternative sichtbar
+  const near = nearestOption(), shownIds = new Set(R.map(r => r.c.st.id)), cheapRec = R.find(r => r.key === 'cheap') || R[0];
+  const nearCard = near && !shownIds.has(near.st.id) && cheapRec ? nearestCard(near, cheapRec.cost || cheapRec.c.cost, priceClass(cheapRec.c.offer) === 'ok') : '';
+  const nearIsShown = near && shownIds.has(near.st.id);
+  const rail = alts.map(r => altCard(r, base, nearIsShown && r.c.st.id === near.st.id)).join('') + nearCard;
+  if (rail) h += `<div class="ccx-h"><span>Alternativen</span><span>${alts.length + (nearCard ? 1 : 0)}</span></div><div class="ccx-rail">${rail}</div>`;
   h += legacyBlock('Antworten auf die Leitfragen', '#summary', false, 'sum');
   if (!plan.length) h += legacyBlock('Datenlage und Abdeckung', '#verdict', false);
   el.innerHTML = h;
 }
-function altCard(r, base) {
+// „Nächstgelegene nutzbare Option“: gleiche Auswahlkriterien wie die Empfehlungen (comparable + Zahlungsprofil passt, Filter bestätigt); kleinste Entfernung
+// (Ortssuche: Straße bzw. Luftlinie ab Startpunkt; Strecke: kleinster Mehrweg), bei Gleichstand niedrigere Gesamtkosten. Keine Komfortgewichtung, keine eigene Preisrechnung.
+function nearestOption() {
+  const key = c => res.mode === 'route' ? (c.detourKm ?? 1e9) : (c.roadKm ?? c.dist ?? 1e9);
+  const pool = comparable(res).filter(c => c.useOk !== false && !c.unsure);
+  return pool.sort((a, b) => key(a) - key(b) || a.cost.total - b.cost.total)[0] || null;
+}
+function nearestCard(c, ref, refConfirmed) {
+  const k = c.cost, d = ref && k ? k.total - ref.total : null;
+  return `<button type="button" class="ccx-alt" data-id="${esc(c.st.id)}"><span class="role">Nächstgelegene nutzbare Option</span>
+    <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${d > 0.005 ? 'up' : 'down'}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € ${d > 0.005 ? 'mehr' : d < -0.005 ? 'weniger' : ''} als ${refConfirmed ? 'die günstigste bestätigte Option' : 'die günstigste Option'}</span>` : ''}
+    <span class="n">${esc(stationName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c)} · ${k ? hm(k.minutes) : '–'}</span><span>${qChip(c.offer)}</span></button>`;
+}
+function altCard(r, base, alsoNearest = false) {
   const c = r.c, k = r.cost || c.cost, d = base && k ? k.total - base.total : null;
-  return `<button type="button" class="ccx-alt" data-id="${esc(c.st.id)}"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}</span>
+  return `<button type="button" class="ccx-alt" data-id="${esc(c.st.id)}"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${d > 0.005 ? 'up' : 'down'}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € zur Empfehlung</span>` : ''}
     <span class="n">${esc(stationName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c)} · ${k ? hm(k.minutes) : '–'}</span><span>${qChip(c.offer)}</span></button>`;
 }
@@ -303,7 +321,7 @@ function renderList() {
     <div class="ccx-seg ccx-sort" role="group" aria-label="Sortierung"><button type="button" data-sort="cost" aria-pressed="${sort === 'cost'}">Gesamtkosten</button><button type="button" data-sort="dist" aria-pressed="${sort === 'dist'}">${res.mode === 'route' ? 'Streckenkilometer' : 'Entfernung'}</button></div>
     ${L.slice(0, 300).map(c => { const k = c.cost, q = qcls(c.offer), n = recN.get(c.st.id); return `<div class="ccx-row" data-id="${esc(c.st.id)}" role="button" tabindex="0">
       <span class="ccx-pill ${q}">${c.offer ? priceTxt(c.offer) : '–'}</span>
-      <span><span class="n">${n ? `<i class="rn">${n}</i>` : ''}${esc(stationName(c.st))}</span><br><span class="m">${distTxt(c)} · ${esc(curTxt(c))} · ${esc(AVTXT[c.avail?.kind || 'unk'])}</span></span>
+      <span class="c"><span class="n">${n ? `<i class="rn">${n}</i>` : ''}${esc(stationName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))} · ${esc(AVTXT[c.avail?.kind || 'unk'])}</span></span>
       <span class="r">${k ? n2(k.total) + ' €' : '–'}<small>${esc(PCLASS[q])}</small></span></div>`; }).join('')}
     ${L.length > 300 ? `<p class="ccx-sub">Weitere ${L.length - 300} Stationen in der Referenzansicht.</p>` : ''}`;
 }
