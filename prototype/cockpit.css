@@ -894,3 +894,4 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx[data-form=wide] .ccx-dock .ccx-alt .ccx-q{min-height:32px;font-size:14px;padding:0 10px;gap:7px}
 .ccx[data-form=wide] .ccx-dock .ccx-alt .qm{height:12px}.ccx[data-form=wide] .ccx-dock .ccx-alt .qm i{width:3.5px}
 .ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:284px}
+.ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:332px!important}

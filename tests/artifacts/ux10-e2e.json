@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T19:34:17.768Z",
- "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
+ "at": "2026-12-18T19:42:21.511Z",
+ "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
  "res": [
   {
    "n": "Adaptive Kapsel: nach der Suche kompakt (Kopfzeile eingeklappt), Suchort, AC/DC/Alle, Energie und Filter bleiben sichtbar und ≥ 44 px",
@@ -40,22 +40,22 @@
   {
    "n": "Ansicht „vollständige Details“ (full): Sheet reicht bis unter die Kapsel, Navigation bleibt fest",
    "ok": true,
-   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":338,\"sh\":883,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":318,\"sh\":883,\"ch\":375,\"drag\":false}"
   },
   {
    "n": "Im Detail scrollt vertikales Wischen den Inhalt (Sheet bleibt oben)",
    "ok": true,
-   "d": "{\"scroll\":338,\"d\":\"full\"}"
+   "d": "{\"scroll\":318,\"d\":\"full\"}"
   },
   {
    "n": "Zurückscrollen verschiebt das Sheet nicht, solange der Inhalt nicht oben ist",
    "ok": true,
-   "d": "{\"scroll\":338,\"d\":\"full\"}"
+   "d": "{\"scroll\":318,\"d\":\"full\"}"
   },
   {
    "n": "Horizontale Alternativkarten: Wischen scrollt die Karten, das Sheet bleibt unverändert",
    "ok": true,
-   "d": "{\"sl\":475,\"d\":\"full\"}"
+   "d": "{\"sl\":476,\"d\":\"full\"}"
   },
   {
    "n": "Am oberen Rand des Details zieht Herunterwischen das Sheet nach unten",
