@@ -1,0 +1,168 @@
+{
+ "at": "2026-12-18T06:40:31.615Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
+ "res": [
+  {
+   "n": "Karte: überlappende Beschriftungen (ohne Empfehlungen, die bewusst obenauf liegen) bei hoher Dichte (Zoom 11–14) ≤ 1 je Stufe (vorher 28–42)",
+   "ok": true,
+   "d": "{\"11\":[0,4],\"12\":[0,4],\"13\":[0,0],\"14\":[1,0]}"
+  },
+  {
+   "n": "Karte: keine Mindestpreisangabe („ab …“) an Stationsgruppen",
+   "ok": true,
+   "d": "[0,0,0,0]"
+  },
+  {
+   "n": "Karte: Empfehlungen nie verdichtet; Zoomstufe steuert Dichte",
+   "ok": true,
+   "d": "[\"far\",\"mid\",\"mid\",\"near\"]"
+  },
+  {
+   "n": "Erreichbarkeit: alle Stationen als Marker (außer ausgeblendete Störungen) und in der Liste (Filter/Sortierung für > 300)",
+   "ok": true,
+   "d": "{\"n\":669,\"markers\":669,\"down\":0,\"listRows\":300}"
+  },
+  {
+   "n": "Kurzinfo 430×932: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
+   "ok": true,
+   "d": "{\"aBottom\":664,\"nav\":868}"
+  },
+  {
+   "n": "Kapsel 430×932: keine abgeschnittenen Bedienelemente, keine Überbreite",
+   "ok": true,
+   "d": "{\"clipped\":0,\"sw\":[430,430]}"
+  },
+  {
+   "n": "Kurzinfo 390×844: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
+   "ok": true,
+   "d": "{\"aBottom\":661,\"nav\":780}"
+  },
+  {
+   "n": "Kapsel 390×844: keine abgeschnittenen Bedienelemente, keine Überbreite",
+   "ok": true,
+   "d": "{\"clipped\":0,\"sw\":[390,390]}"
+  },
+  {
+   "n": "Kurzinfo 360×740: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
+   "ok": true,
+   "d": "{\"aBottom\":635,\"nav\":676}"
+  },
+  {
+   "n": "Kapsel 360×740: keine abgeschnittenen Bedienelemente, keine Überbreite",
+   "ok": true,
+   "d": "{\"clipped\":0,\"sw\":[360,360]}"
+  },
+  {
+   "n": "Kurzinfo 320×640: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
+   "ok": true,
+   "d": "{\"aBottom\":567,\"nav\":576}"
+  },
+  {
+   "n": "Kapsel 320×640: keine abgeschnittenen Bedienelemente, keine Überbreite",
+   "ok": true,
+   "d": "{\"clipped\":0,\"sw\":[320,320]}"
+  },
+  {
+   "n": "Namen lesbar aufbereitet (keine Rechtsformen in Hero/Alternativen)",
+   "ok": true,
+   "d": "Fraunhofer Nürnberg · Nordostpark 84 | ALDI Adelsdorf · Katzwanger Straße 140 | E-Center Schätz · GETEC mobility solutions"
+  },
+  {
+   "n": "Unverbindliche Preise erscheinen nie als bestätigter Vorteil (Mint nur bei bestätigtem Preis)",
+   "ok": true,
+   "d": "[{\"q\":\"x\",\"down\":false,\"cau\":true},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false},{\"q\":\"ok\",\"down\":false,\"cau\":false}]"
+  },
+  {
+   "n": "Detail: Originalangabe vollständig erhalten, wenn der Anzeigename gekürzt wurde",
+   "ok": true,
+   "d": "{\"orig\":\"Originalangabe: Fraunhofer Nürnberg, Nordostpark 84\",\"name\":\"Fraunhofer Nürnberg · Nordostpark 84\"}"
+  },
+  {
+   "n": "Liste: „Bestätigt zuerst“ sortiert nach Preisqualität; Qualitätsfilter summieren sich auf alle Stationen; Sortierung benannt",
+   "ok": true,
+   "d": "{\"mono\":true,\"sum\":669,\"total\":669,\"all\":669,\"note\":true}"
+  },
+  {
+   "n": "hell: Kontraste Betrag ≥ 7, Qualität/Hauptaktion ≥ 4,5, Nebentext ≥ 4,5",
+   "ok": true,
+   "d": "{\"total\":18.4,\"q\":5.2,\"btn\":5.2,\"sub\":4.6}"
+  },
+  {
+   "n": "dunkel: Kontraste Betrag ≥ 7, Qualität/Hauptaktion ≥ 4,5, Nebentext ≥ 4,5",
+   "ok": true,
+   "d": "{\"total\":16.7,\"q\":11.6,\"btn\":11.6,\"sub\":6.3}"
+  },
+  {
+   "n": "Fahrtband: Start-SOC → Stopps (Ankunft → Abfahrt) → Ziel-SOC exakt aus dem Ladeplan des Kerns",
+   "ok": true,
+   "d": "{\"has\":true,\"items\":[\"25 %\",\"24 % → 72 %\",\"22 %\"],\"want\":[\"25 %\",\"24 % → 72 %\",\"22 %\"]}"
+  },
+  {
+   "n": "Tesla: keine funktionslosen Navigationselemente (Karte immer sichtbar → kein „Karte“-Eintrag)",
+   "ok": true,
+   "d": "Empfehlung,Stationen,Mehr"
+  },
+  {
+   "n": "Tesla: Übergaben ehrlich bezeichnet (Karten-App/Kopieren, keine Tesla-Schnittstelle), Touchflächen ≥ 64 px",
+   "ok": true,
+   "d": "{\"act\":[\"In Google Maps öffnen\",\"Ziel kopieren\"],\"h\":68}"
+  },
+  {
+   "n": "Tesla (HW3): kein Unschärfefilter, Karte ≥ 50 % der Breite, nur Eintrittsanimation",
+   "ok": true,
+   "d": "{\"pm\":\"none\",\"mapW\":663,\"panel\":525}"
+  },
+  {
+   "n": "Testversion eindeutig gekennzeichnet",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ],
+ "dense": {
+  "11": {
+   "vis": 19,
+   "ov": 0,
+   "recOv": 4,
+   "cl": 18,
+   "ab": 0,
+   "dots": 0,
+   "recFull": true,
+   "zl": "far"
+  },
+  "12": {
+   "vis": 22,
+   "ov": 0,
+   "recOv": 4,
+   "cl": 46,
+   "ab": 0,
+   "dots": 2,
+   "recFull": true,
+   "zl": "mid"
+  },
+  "13": {
+   "vis": 27,
+   "ov": 0,
+   "recOv": 0,
+   "cl": 138,
+   "ab": 0,
+   "dots": 8,
+   "recFull": true,
+   "zl": "mid"
+  },
+  "14": {
+   "vis": 14,
+   "ov": 1,
+   "recOv": 0,
+   "cl": 150,
+   "ab": 0,
+   "dots": 8,
+   "recFull": true,
+   "zl": "near"
+  }
+ }
+}

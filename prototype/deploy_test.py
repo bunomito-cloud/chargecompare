@@ -27,7 +27,7 @@ def main(app: Path, slug: str) -> int:
         cfg = (out / 'js/config.js').read_text(encoding='utf-8'); assert cfg.count('cc2.') == 2, 'config.js: lsKey-Präfix nicht eindeutig'
         sub('js/config.js', 'cc2.', 'cc3t.', 2)
         # Cockpit-Logik: Importpfade
-        js = (proto / 'cockpit.js').read_text(encoding='utf-8'); assert js.count("'../app/js/") == 2
+        js = (proto / 'cockpit.js').read_text(encoding='utf-8'); assert js.count("'../app/js/") >= 2
         (out / 'cockpit.js').write_text(js.replace("'../app/js/", "'./js/"), encoding='utf-8')
         # Seite aus dem erzeugten Prototyp ableiten
         h = (proto / 'index.html').read_text(encoding='utf-8')

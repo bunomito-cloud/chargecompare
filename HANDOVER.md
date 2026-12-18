@@ -23,6 +23,26 @@ Bestätigt und unverändert beibehalten: feste untere Navigationsleiste, horizon
   - **Zusätzlich im Prototyp:** eigener Speicher `cc3t.*` – der Vertrag „N-ERGIE-Stromkundentarif“ aus der Produktivversion ist dort nicht vorhanden und muss im Test separat gewählt werden (oder Sicherung exportieren/importieren).
   - **Entscheidung beim Nutzer:** Soll ein reiner Standortname („Kundenparkplatz“, ohne access-Tag an der Ladesäule) gegenüber „AFIR öffentlich“ als `restricted/customers` (sichtbar mit Freigabe „Kundenparkplätze“, nicht empfohlen ohne Freigabe) statt `conflict` zählen? Bis zur Entscheidung unverändert (Charakterisierungstest tests/ux01.test.mjs, Fixture tests/fixtures/praxisfall-kundenparkplatz.json).
 
+## UX-Stufe 02 – Vision 2030 (2026-12-18, Prototyp „Test 3.0 · UX 02“)
+Grundlage: UX 01 + Nutzerfeedback. **Der Grok-Bericht lag nicht vor** (nur erwähnt); geprüft wurden stattdessen die im Auftrag genannten Befunde selbst (Kartenüberladung, „ab“-Preise an Gruppen, Preisüberlappungen, Kapsel/Chips, verdeckte Aktionen, Tesla-Navigation). Rechenkern/Preislogik unverändert; nur `prototype/` + Tests.
+- **Karte** (cockpit.js `tuneMap/clusterIcon/declutter`): zoomabhängige Dichte (far <12: Einzelmarker als Punkte, mid 12–13, near ≥14; Empfehlungen/Auswahl immer voll), größere Cluster-Radien bei kleinem Zoom, **Cluster ohne Mindestpreis** – nur Anzahl + Preisstufen-Streifen (günstig/mittel/teuer/ohne) + T bei Supercharger, Tooltip mit Aufschlüsselung; Kollisionsvermeidung (Priorität Auswahl > Empfehlung > bestätigt günstig/mittel/teuer > übrige; Verlierer werden zu Punkten, bleiben antippbar); Hinweis „N Stationen kompakt dargestellt“. Alle Stationen weiter als Marker und in der Liste.
+- **Entscheidung auf einen Blick:** Betrag + Preisqualität-Chip nebeneinander, lesbarer Stationsname (Rechtsformen entfernt, Originalangabe im Detail), Entfernung/Mehrweg/Laden/kW, Hauptaktion; Rastpunkt „Kurzinfo“ wird aus der Heldenhöhe berechnet (Aktion immer über der Navigation). Alternativen (inkl. nächstgelegene) unverändert horizontal; **Ersparnis nur bei bestätigtem Preis mint, sonst bernstein mit Qualitätsangabe**.
+- **Kapsel:** Suchart-Umschalter in der Kopfzeile, Chips einzeilig (ab 320 px), Test-Kennzeichnung „Test 3.0 · UX 02“ (Titel, Badge, Mehr).
+- **Liste:** Sortierung Kosten/Entfernung/„Bestätigt zuerst“ mit Beschreibung, Qualitätsfilter (bestätigt / unverbindlich/Obergrenze / veraltet/unbekannt mit Zählern).
+- **Tesla:** „Karte“-Eintrag entfällt (Karte immer sichtbar), Karte ≥ 50 % Breite, Touchflächen ≥ 64 px, kein Blur/Schatten (HW3). **Übergaben ehrlich benannt:** „In Google Maps/Apple Karten öffnen“, „Ziel teilen“ bzw. „Ziel kopieren“ (je nach Web Share) – keine Tesla-Schnittstelle behauptet.
+- **Fahrtband** (Strecke mit Ladeplan): Start-SOC → Stopps (Ankunft → Abfahrt) → Ziel-SOC aus `res.plan` – ohne Architekturänderung umgesetzt, Werte per Test gegen den Kern geprüft.
+- **Messung (Nürnberg 15 km, Alle, 4× CPU-Drosselung, Emulation) – Beschriftungen sichtbar / überlappende Paare / DOM-Knoten Markerebene, vorher (UX 01) → nachher:**
+
+| Stufe | vorher | nachher |
+|---|---|---|
+| atSearch | 56 / 40 / 249 | 20 / 0 (+2 Empf.) / 155 |
+| afterZoom | 60 / 42 / 553 | 19 / 0 (+2 Empf.) / 365 |
+| zoom13 | 64 / 28 / 1035 | 32 / 0 (+0 Empf.) / 1058 |
+
+  Langläufer gesamt (Suche, vom Kern dominiert) ≈ gleich (8,3 s → 8,4 s), Zoomzyklus 5,5 → 4,9 s, Heap 43 → 42 MB. „ab …“-Angaben an Clustern: 40 von 50 → 0.
+- Tests: tests/ux02-e2e.mjs, tests/perf-map02.mjs; ux01/proto30 weiter grün. Kontraste hell/dunkel geprüft (Hell-Akzent auf #0B7A70 abgedunkelt).
+- **Offen/nächste Schritte:** echte Geräte (iPhone, Tesla HW3) nicht geprüft; Grok-Bericht nachreichen; Einstellungsdialog/Stationskarte/Legende noch umgefärbt statt nativ; Praxisfall Kundenparkplatz-Entscheidung (siehe oben); optionales Fahrtband mit Zeitachse; Tesla-spezifische Sprachbedienung nicht Teil des Prototyps.
+
 ## Abnahmestand Prototyp
 - `tests/proto30-e2e.mjs` (Referenz live 2.27.0 gegen Prototyp, 5 Szenarien inkl. Ladeplan, Tesla-Breitbild, 320/430 px, reduzierte Bewegung): lokal **ALLE OK**, auf der Testadresse live **ALLE OK** (2026-12-18; ein früher Fehlschlag kam nur vom Testskript – OCM-Platzhalter unter falschem Speicherschlüssel – behoben).
 - UX 01: tests/ux01-e2e.mjs und tests/ux01.test.mjs (siehe oben); tests/proto30-e2e.mjs angepasst (zählt die neue Karte getrennt).

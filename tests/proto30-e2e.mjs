@@ -84,7 +84,7 @@ ok('reduzierte Bewegung: keine Übergangsanimation', await pr.evaluate(() => get
 await ctxR.close();
 // Tesla-Breitbild: eigenes Layout, Karte sichtbar, große Ziele
 const T = await page(PROTO + '?ui=tesla', { viewport: { width: 1280, height: 800 } });
-const tl = await T.p.evaluate(() => ({ form: document.querySelector('#ccx').dataset.form, mapW: document.querySelector('#map').getBoundingClientRect().width, nav: Math.min(...[...document.querySelectorAll('.ccx-nav button')].map(e => e.getBoundingClientRect().height)), seg: Math.min(...[...document.querySelectorAll('.ccx-seg button')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().height)), theme: document.documentElement.dataset.theme }));
+const tl = await T.p.evaluate(() => ({ form: document.querySelector('#ccx').dataset.form, mapW: document.querySelector('#map').getBoundingClientRect().width, nav: Math.min(...[...document.querySelectorAll('.ccx-nav button')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().height)), seg: Math.min(...[...document.querySelectorAll('.ccx-seg button')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().height)), theme: document.documentElement.dataset.theme }));
 ok('Tesla: Breitbild-Cockpit, Karte sichtbar, Ziele ≥ 52 px, dunkel', tl.form === 'wide' && tl.mapW > 600 && tl.nav >= 52 && tl.seg >= 52 && tl.theme === 'dark', JSON.stringify(tl));
 fs.writeFileSync(OUT + 'proto30-e2e.json', JSON.stringify({ at: new Date().toISOString(), ref: REF, res, cmp }, null, 1));
 console.log(res.every(x => x.ok) ? 'ALLE OK' : 'FEHLER: ' + res.filter(x => !x.ok).map(x => x.n).join('; '));
