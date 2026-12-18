@@ -895,3 +895,87 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx[data-form=wide] .ccx-dock .ccx-alt .qm{height:12px}.ccx[data-form=wide] .ccx-dock .ccx-alt .qm i{width:3.5px}
 .ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:284px}
 .ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:332px!important}
+
+/* ================= UX 12 – Journey Cockpit / Vision 2030 =================
+   Karte als Bühne, ein Instrument. Keine Änderung der Gestenmechanik oder Speicherstruktur.
+   Bestehende breite Ortsansicht bleibt bis zum echten Fahrzeugtest unverändert. */
+.ccx[data-form=phone] .ccx-capsule{background:var(--journey-glass);border-color:var(--journey-edge);box-shadow:inset 0 1px 0 var(--edge-hi),var(--journey-elevation)}
+.ccx[data-form=phone] .ccx-nav{background:var(--journey-glass);border-color:var(--journey-edge);box-shadow:inset 0 1px 0 var(--edge-hi),var(--journey-elevation)}
+.ccx[data-form=phone] .ccx-sheet{background:radial-gradient(ellipse at 2% 0%,color-mix(in srgb,var(--halo) 12%,transparent),transparent 46%),var(--journey-material);border-color:var(--journey-edge);box-shadow:inset 0 1px 0 var(--edge-hi),var(--journey-elevation);backdrop-filter:none;-webkit-backdrop-filter:none}
+.ccx[data-form=phone] .ccx-hero{padding-left:19px}
+.ccx[data-form=phone] .ccx-hero::before{width:3px;box-shadow:none;border-left-width:3px}
+.ccx[data-form=phone] .ccx-hero[data-q=own]::before{border-left-width:6px}
+.ccx[data-form=phone] .ccx-hero .ccx-total{font-weight:680;letter-spacing:-.043em;font-size:clamp(38px,11vw,49px)}
+.ccx[data-form=phone] .ccx-hero .ccx-total small{color:var(--ink-2)}
+.ccx[data-form=phone] .ccx-alt{background:linear-gradient(145deg,var(--journey-quiet),transparent),var(--surface-solid);box-shadow:inset 0 1px 0 var(--edge-hi);border-color:var(--line)}
+/* Qualität ist nicht die Farbe der Route: die Linie markiert den Straßenverlauf, Stopps tragen ihren eigenen Status. */
+.ccx-journey-route{stroke-linecap:round;stroke-linejoin:round}
+.ccx-journey{--jq:var(--seam-grey);min-width:0}
+.ccx-journey[data-q=ok],.ccx-journey[data-q=own]{--jq:var(--seam-mint)}
+.ccx-journey[data-q=hint],.ccx-journey[data-q=cap]{--jq:var(--seam-amber)}
+.ccx-journey-main{min-width:0;padding:0 2px 6px}
+.ccx-jlabel{font-size:12px;color:var(--ink-2);font-weight:600;line-height:1.3}
+.ccx-jtitle{font:650 17px/1.18 var(--font-ui);margin:3px 0 9px;overflow-wrap:anywhere;letter-spacing:-.02em}
+.ccx-jheadline{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;border-left:3px solid var(--jq);padding-left:10px}
+.ccx-journey[data-q=hint] .ccx-jheadline{border-left-style:dashed}
+.ccx-journey[data-q=cap] .ccx-jheadline{border-left-style:dotted}
+.ccx-journey[data-q=own] .ccx-jheadline{border-left:6px double var(--jq)}
+.ccx-jcost{font:690 clamp(35px,10.8vw,48px)/1 var(--font-display);letter-spacing:-.05em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ccx-jcost small{font-size:.46em;color:var(--ink-2);letter-spacing:0}
+.ccx-jcount{text-align:right;display:grid;gap:1px;color:var(--ink-2);font-size:12px}
+.ccx-jcount b{font:650 28px/1 var(--font-display);color:var(--ink)}
+.ccx-jtimes{display:flex;justify-content:space-between;gap:5px;margin:12px 0 4px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2)}
+.ccx-jtimes span{display:grid;gap:2px;flex:1 1 0;min-width:0}
+.ccx-jtimes b{font-size:16px;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ccx-jtimes span+span{border-left:1px solid var(--line);padding-left:8px}
+.ccx-journey-band{padding:9px 5px 6px;gap:0;margin:5px 0 2px;background:transparent;overflow-x:auto;touch-action:pan-x;overscroll-behavior-x:contain;border-radius:12px}
+.ccx-journey-band li{min-width:82px;gap:3px;padding:0 4px;align-content:start;color:var(--ink-2);font-size:11px}
+.ccx-journey-band li b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ccx-journey-band li+li::before{top:5px;height:2px;background:var(--accent);opacity:.65}
+.ccx-socmark{position:relative;z-index:1;display:block;width:12px;height:12px;border:2px solid var(--accent);border-radius:50%;background:var(--surface-solid);box-sizing:border-box}
+.ccx-journey-band .ld .ccx-socmark{background:var(--accent)}
+.ccx-jreserve,.ccx-jquality{font-size:11.5px;color:var(--ink-2);line-height:1.3}
+.ccx-jquality{margin:6px 0 5px;color:var(--jq);font-weight:650}
+.ccx-jnotice{border-left:3px solid var(--line-2);padding:10px 12px;margin:12px 0;background:var(--journey-quiet);border-radius:8px;font-size:14px}
+.ccx-jstop{position:relative;background:var(--journey-quiet);border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 16px;margin:5px 0 8px}
+.ccx-jstop::before{left:5px;top:10px;bottom:10px}
+.ccx-jstophead{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:8px}
+.ccx-jindex{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line-2);border-radius:50%;font-weight:650}
+.ccx-jname{display:block;width:100%;border:0;background:none;color:var(--ink);padding:4px 0;min-height:44px;text-align:left;font:650 16px/1.2 var(--font-ui);overflow-wrap:anywhere}
+.ccx-jstopfacts{display:flex;gap:4px 9px;flex-wrap:wrap;margin:2px 0 4px;font-size:11.5px;color:var(--ink-2)}
+.ccx-jstopfacts b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ccx-jstopqual{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;font-size:11px;color:var(--ink-2)}
+.ccx-jstopqual .ccx-q{min-height:24px;font-size:11.5px;padding:0 7px}
+.ccx-jstop .ccx-actions{margin-top:7px;gap:6px}
+.ccx[data-form=phone] .ccx-jstop .ccx-actions .ccx-btn{min-height:48px;font-size:13px;border-radius:15px}
+.ccx-jremaining,.ccx-jalternatives{margin:8px 0}
+.ccx-jalternatives .ccx-rail{margin-top:7px}
+.ccx[data-form=wide][data-mode=route] .ccx-jtitle{font-size:24px}
+.ccx[data-form=wide][data-mode=route] .ccx-jlabel,.ccx[data-form=wide][data-mode=route] .ccx-jreserve,.ccx[data-form=wide][data-mode=route] .ccx-jquality{font-size:15px}
+.ccx[data-form=wide][data-mode=route] .ccx-jcost{font-size:clamp(40px,5vw,76px)}
+.ccx[data-form=wide][data-mode=route] .ccx-jcount{font-size:15px}
+.ccx[data-form=wide][data-mode=route] .ccx-jtimes b{font-size:23px}
+.ccx[data-form=wide][data-mode=route] .ccx-jtimes span{font-size:15px}
+.ccx[data-form=wide][data-mode=route] .ccx-journey-band li{min-width:100px;font-size:14px}
+.ccx[data-form=wide][data-mode=route] .ccx-journey-band li b{font-size:18px}
+.ccx[data-form=wide][data-mode=route] .ccx-jname{font-size:21px;min-height:60px}
+.ccx[data-form=wide][data-mode=route] .ccx-jstopfacts,.ccx[data-form=wide][data-mode=route] .ccx-jstopqual{font-size:14px}
+.ccx[data-form=wide][data-mode=route] .ccx-jstop .ccx-actions .ccx-btn{min-height:64px;font-size:17px}
+.ccx[data-form=wide][data-mode=route] .ccx-jstop{box-shadow:none;backdrop-filter:none}
+@media(max-width:360px){.ccx-jcost{font-size:34px}.ccx-jtimes b{font-size:14px}.ccx-jstopfacts{gap:4px 6px}.ccx-jstop .ccx-actions .ccx-btn{padding-left:8px;padding-right:8px}.ccx-jtitle{font-size:15px}}
+.ccx-jtopline{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
+.ccx-jexpand{min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font:600 13px var(--font-ui)}
+.ccx[data-form=wide] .ccx-jexpand,.ccx-sheet[data-detent=full] .ccx-jexpand{visibility:hidden}
+.ccx-route-stop{display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border:2px solid var(--seam-grey);border-radius:50%;background:var(--surface-solid);color:var(--ink);font:700 15px var(--font-ui)}
+.ccx-route-stop[data-q=ok]{border-color:var(--seam-mint)}
+.ccx-route-stop[data-q=own]{border:4px double var(--seam-mint)}
+.ccx-route-stop[data-q=hint]{border:2px dashed var(--seam-amber)}
+.ccx-route-stop[data-q=cap]{border:2px dotted var(--seam-amber)}
+.ccx-route-stop[data-current]{outline:2px solid var(--ink);outline-offset:3px}
+.ccx[data-mode=route] .leaflet-container[data-zl=far] .pm:not(.ccx-sel):not(.sel){font-size:0!important;padding:0!important;min-width:0!important;width:12px!important;height:12px!important;border-radius:50%!important;box-shadow:none!important}
+.ccx[data-mode=route] .leaflet-container[data-zl=far] .pm:not(.ccx-sel):not(.sel) :is(.rnum,.tt,.sb,.bolt,b,span,i){display:none!important}
+@media(max-height:700px){.ccx[data-form=phone] .ccx-journey-main{display:flex;flex-direction:column}.ccx[data-form=phone] .ccx-jtopline{order:0}.ccx[data-form=phone] .ccx-jtitle{order:1}.ccx[data-form=phone] .ccx-jheadline{order:2}.ccx[data-form=phone] .ccx-jtimes{order:3}.ccx[data-form=phone] .ccx-jreserve{order:7}.ccx[data-form=phone] .ccx-jquality{order:4}.ccx[data-form=phone] .ccx-jstop{order:5}.ccx[data-form=phone] .ccx-journey-band{order:6}}
+@media(max-height:700px){.ccx[data-form=phone] .ccx-jnotice{order:8}}
+/* Mark selected marker without reusing mint when a price is merely estimated. */
+.ccx[data-form=phone] .pm.ccx-sel{border-color:var(--halo)!important}
+.ccx[data-form=phone] .pm.ccx-sel::before{background:var(--halo)}

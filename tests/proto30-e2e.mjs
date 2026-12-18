@@ -54,12 +54,26 @@ for (const s of SC) {
   ok(`${s.n}: Empfehlungen (Rolle, Station, Kosten) identisch`, sameR, ra.recs.map(x => x[0]).join(','));
   ok(`${s.n}: Firewall – nur öffentliche Ladepunkte`, rb.cands.every(x => ['public', 'restricted'].includes(x[4])));
   // Anzeige im Prototyp = Werte des Kerns
-  const shown = await B.p.evaluate(() => { const s = window.CC.state(); const R = s.recs; const plan = R.filter(r => /^plan/.test(r.key));
-    const first = (plan.length ? null : R[0]); const k = first ? (first.cost || first.c.cost) : null;
-    return { hero: document.querySelector('.ccx-hero .ccx-total')?.firstChild?.textContent?.trim() || null, want: k ? k.total.toFixed(2).replace('.', ',') : null,
-      alts: document.querySelectorAll('.ccx-alt:not(.ccx-nearest)').length, near: [...document.querySelectorAll('.ccx-alt .role')].filter(e => e.textContent.startsWith('Nächstgelegene')).length, wantAlts: (plan.length ? R.filter(r => !/^plan/.test(r.key)) : R.slice(1)).length,
-      plan: document.querySelectorAll('.ccx-plan li').length, wantPlan: plan.length }; });
-  ok(`${s.n}: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)`, shown.hero === shown.want && shown.alts - shown.near === shown.wantAlts && shown.near <= 1 && shown.plan === shown.wantPlan, JSON.stringify(shown));
+  const shown = await B.p.evaluate(() => {
+    const s=window.CC.state(),R=s.recs;
+    if(s.mode==='route'){
+      const j=document.querySelector('[data-journey]'), p=s.plan, t=s.trip;
+      const expected=!t?'missing':p?.infeasible?'infeasible':!p&&t.noStop?'zero':p?.infeasible===false&&!p.accessGap?.length?'planned':'unavailable';
+      const count=j?.querySelectorAll('.ccx-jstop').length||0;
+      const want=expected==='planned'?p.stops.length:0;
+      const cost=j?.querySelector('.ccx-jcost')?.firstChild?.textContent?.trim()||null;
+      const wantCost=expected==='planned'?p.total.toFixed(2).replace('.',','):expected==='zero'?'0,00':null;
+      return {pass:j?.dataset.journey===expected&&count===want&&cost===wantCost,expected,count,want,cost,wantCost};
+    }
+    const k=R[0]?(R[0].cost||R[0].c.cost):null;
+    const hero=document.querySelector('.ccx-hero .ccx-total')?.firstChild?.textContent?.trim()||null;
+    const alts=document.querySelectorAll('.ccx-alt:not(.ccx-nearest)').length;
+    const near=[...document.querySelectorAll('.ccx-alt .role')].filter(e=>e.textContent.startsWith('Nächstgelegene')).length;
+    const want=k?k.total.toFixed(2).replace('.',','):null;
+    return {pass:hero===want&&alts-near===R.slice(1).length&&near<=1,hero,want,alts,near};
+  });
+  ok(`${s.n}: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)`,shown.pass,JSON.stringify(shown));
+
 }
 ok('keine Skriptfehler', !A.errs.length && !B.errs.length, [...A.errs, ...B.errs].slice(0, 3).join(' | '));
 // Bedienung (Prototyp): kein Seitenscrollen, Detail ohne Neuberechnung, Liste/Sortierung, Rastpunkte, Ziele ≥ 44 px, keine Überbreite
