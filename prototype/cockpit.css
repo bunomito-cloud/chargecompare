@@ -768,3 +768,78 @@ html[data-ui=tesla] .ccx .ccx-hero,html[data-ui=tesla] .ccx .ccx-alt,html[data-u
 .ccx[data-form=wide] .ccx-nav button{font-size:12.5px}
 .ccx[data-form=wide] .ccx-nav button[aria-current=page]{margin:6px 6px}
 .ccx[data-form=wide] .ccx-tags{gap:8px}
+
+/* ================= UX 10 – Fluid Sheet, adaptive Kapsel, schwebende Bedienelemente ================= */
+/* A Smartphone: Navigation und Sheet schweben als getrennte Glaselemente über der Karte (statt massiver, bündiger Flächen) */
+.ccx[data-form=phone]{--dock:calc(72px + env(safe-area-inset-bottom))}
+.ccx[data-form=phone] .ccx-nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:62px;padding:0 6px;border:1px solid var(--line-2);border-radius:28px;background:var(--nav-glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:var(--rim),var(--float)}
+.ccx[data-form=phone] .ccx-nav button{min-height:54px;border-radius:22px}
+.ccx[data-form=phone] .ccx-nav button[aria-current=page]{background:color-mix(in srgb,var(--seam-mint) 13%,transparent)}
+.ccx[data-form=phone] .ccx-nav button[aria-current=page]::before{display:none}
+.ccx[data-form=phone] .ccx-sheet{left:8px;right:8px;bottom:var(--dock);height:calc(100dvh - var(--dock) - var(--top-h,150px) - 6px);border-radius:30px;border:1px solid var(--line-2);background:var(--sheet-glass);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:var(--rim),var(--float);transition:transform 280ms cubic-bezier(.22,.9,.3,1);touch-action:pan-x}
+.ccx[data-form=phone] .ccx-sheet.drag{transition:none}
+/* Ziehfläche: großer Griff (volle Breite, 40 px hoch) + gesamte Sheet-Fläche über Touch-Gesten */
+.ccx[data-form=phone] .ccx-grip{height:40px;touch-action:none}
+.ccx[data-form=phone] .ccx-grip::before{content:"";width:46px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 34%,transparent);transition:background var(--t-fast)}
+.ccx[data-form=phone] .ccx-sheet.drag .ccx-grip::before{background:var(--seam-mint)}
+.ccx[data-form=phone] .ccx-sheet:not([data-detent=full]) .ccx-body{overflow-y:hidden}
+.ccx[data-form=phone] .ccx-sheet[data-detent=full] .ccx-body{overflow-y:auto;overscroll-behavior:contain}
+.ccx[data-form=phone] .ccx-sheet[data-detent=min] .ccx-body{pointer-events:none;-webkit-mask-image:linear-gradient(#000 55%,transparent 92%);mask-image:linear-gradient(#000 55%,transparent 92%)}
+.ccx-rail{overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain}
+/* B Hauptinstrument ohne zweite Kartenfläche: die Sheet-Fläche trägt, Lichtschein nur oben (gezielte Lichtführung) */
+.ccx[data-form=phone] .ccx-sheet{background-image:radial-gradient(90% 120px at 12% 0,color-mix(in srgb,var(--seam-mint) 12%,transparent),transparent 80%),var(--sheet-glass)}
+.ccx[data-form=phone] .ccx-hero{background:none;border:0;box-shadow:none;border-radius:0;padding:0 6px 10px 18px;margin:0 0 6px}
+.ccx[data-form=phone] .ccx-hero::before{left:4px;top:4px;bottom:14px}
+.ccx[data-form=phone] .ccx-sheet:not([data-detent=full]) .ccx-eyebrow>span:last-child{display:none}
+.ccx[data-form=phone] .ccx-metric b{font-size:19px}.ccx[data-form=phone] .ccx-metric span{font-size:11.5px}
+.ccx[data-form=phone] .ccx-alt{background:linear-gradient(165deg,color-mix(in srgb,var(--ink) 7%,transparent),color-mix(in srgb,var(--ink) 2%,transparent)),var(--surface-solid);border-radius:22px;box-shadow:var(--rim)}
+/* C Adaptive Kapsel: nach der Suche kompakt (mehr Karte), Bearbeiten erweitert */
+.ccx-top.compact .ccx-brandrow{display:none}
+.ccx-top.compact{gap:0;padding-top:calc(env(safe-area-inset-top) + 8px)}
+.ccx-capsule.compact{border-radius:24px}
+.ccx-capsule.compact #search input{min-height:44px;font-size:16px}
+.ccx-capsule.compact .ccx-seg button,.ccx-capsule.compact .ccx-chip{min-height:44px;height:44px;line-height:44px;font-size:15px}
+.ccx-capsule.compact #gpsBtn{display:none}
+.ccx-capsule.compact #go{width:44px;height:44px}
+@media (prefers-reduced-motion: reduce){.ccx[data-form=phone] .ccx-sheet{transition:none}}
+/* Feinschliff Fluid Sheet: Sheet endet sichtbar über der schwebenden Navigation (Rest wird beschnitten, nicht verdeckt) */
+.ccx[data-form=phone]{--dock:calc(80px + env(safe-area-inset-bottom))}
+.ccx[data-form=phone] .ccx-sheet{clip-path:inset(-60px -40px var(--off,0px) -40px round 30px)}
+.ccx[data-form=phone] .ccx-hero::after{display:none!important}
+.ccx[data-form=phone] .ccx-sheet{clip-path:inset(-60px 0 var(--off,0px) 0 round 0 0 30px 30px)}
+
+/* ================= UX 10 – Tesla-Cockpit eigenständig: Instrument statt Karte-in-Karte, große Zahlen, große Tasten (HW3: keine Filter, keine Schatten) ================= */
+html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD}
+.ccx[data-form=wide] .ccx-top{border-bottom:0;padding-bottom:6px}
+.ccx[data-form=wide] .ccx-top.compact{padding-top:18px}
+.ccx[data-form=wide] .ccx-sheet{background:linear-gradient(180deg,var(--surface-solid) 0,color-mix(in srgb,var(--surface-solid) 94%,var(--seam-mint)) 100%);background-image:none;border:0;border-right:1px solid var(--line-2);clip-path:none}
+.ccx[data-form=wide] .ccx-sheet .ccx-body{padding:4px 26px 28px}
+/* Instrument: eine große Fläche, Seam links, keine zweite Karte */
+.ccx[data-form=wide] .ccx-hero{background:none;border:0;box-shadow:none;border-radius:0;padding:6px 4px 6px 30px;margin:0 0 4px}
+.ccx[data-form=wide] .ccx-hero::before{left:6px;top:8px;bottom:8px;width:5px}
+.ccx[data-form=wide] .ccx-hero::after{display:none!important}
+.ccx[data-form=wide] .ccx-total{font-size:96px;letter-spacing:-.05em}
+.ccx[data-form=wide] .ccx-name{font-size:30px;line-height:1.12;margin:6px 0 8px;-webkit-line-clamp:2}
+.ccx[data-form=wide] .ccx-metric b{font-size:30px}
+.ccx[data-form=wide] .ccx-metric span{font-size:14px}
+.ccx[data-form=wide] .ccx-actions{gap:12px;margin-top:10px}
+.ccx[data-form=wide] .ccx-actions .ccx-btn{min-height:76px;font-size:20px;border-radius:24px}
+.ccx[data-form=wide] .ccx-tags{gap:8px;margin-top:12px}.ccx[data-form=wide] .ccx-tag{font-size:14px;min-height:32px}
+.ccx[data-form=wide] .ccx-eyebrow{font-size:15px}
+.ccx[data-form=wide] .ccx-q{min-height:40px;font-size:16px;padding:0 16px}
+/* Tickets am Kartenrand: größer, lesbar im Fahrzeug, ohne Unschärfe */
+.ccx[data-form=wide] .ccx-dock{padding:12px 14px 14px;border-radius:30px;background:var(--surface-solid);box-shadow:var(--rim)}
+.ccx[data-form=wide] .ccx-dock .ccx-alt{flex-basis:clamp(300px,24vw,380px);padding:14px 16px 14px 26px;border-radius:24px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .t{font-size:34px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .role{font-size:14px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .n{font-size:17px}
+.ccx[data-form=wide] .ccx-dock .ccx-alt .m,.ccx[data-form=wide] .ccx-dock .ccx-alt .adv{font-size:14px}
+/* Kartenhinweise ruhig: ein leiser Hinweis links über dem Dock, Kontext oben rechts */
+.ccx[data-form=wide][data-dock] .ccx-mapnote{top:auto;bottom:296px;left:calc(var(--rail) + var(--panel) + 16px);font-size:13px;opacity:.9}
+.ccx[data-form=wide] .ccx-mapctx{font-size:14px}
+.ccx[data-form=wide] .ccx-metrics{grid-template-columns:repeat(4,auto)!important;justify-content:space-between;column-gap:6px}
+.ccx[data-form=wide] .ccx-metric b{font-size:28px;white-space:nowrap}
+.ccx[data-form=wide] .ccx-eyebrow{flex-wrap:wrap;gap:2px 14px}.ccx[data-form=wide] .ccx-eyebrow>span:last-child{font-size:13px}
+.ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:342px}
+.ccx[data-form=wide] .ccx-sheet{transition:none!important}
+.ccx[data-form=phone] .ccx-actions .ccx-btn{min-height:52px}
