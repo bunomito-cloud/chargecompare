@@ -1,0 +1,121 @@
+{
+ "at": "2026-12-18T19:02:10.315Z",
+ "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
+ "res": [
+  {
+   "n": "Adaptive Kapsel: nach der Suche kompakt (Kopfzeile eingeklappt), Suchort, AC/DC/Alle, Energie und Filter bleiben sichtbar und ≥ 44 px",
+   "ok": true,
+   "d": "{\"compact\":true,\"h\":147,\"place\":true,\"ac\":true,\"dc\":true,\"any\":true,\"energy\":true,\"filter\":true,\"brand\":false,\"minHit\":44,\"placeTxt\":\"Nürnberg\"}"
+  },
+  {
+   "n": "Bearbeiten erweitert die Kapsel (Kopfzeile mit Ort/Strecke wieder da); die Kompaktform spart ≥ 45 px Kartenfläche (rund ein Viertel der Kopfhöhe)",
+   "ok": true,
+   "d": "{\"kompakt\":147,\"erweitert\":197}"
+  },
+  {
+   "n": "Nach dem Bearbeiten wieder kompakt",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Größere Ziehfläche: Griff ≥ 40 px hoch und über die volle Sheet-Breite",
+   "ok": true,
+   "d": "{\"h\":40,\"w\":372,\"sw\":374}"
+  },
+  {
+   "n": "Ausgangszustand „Empfehlung“ (peek): Hauptaktion sichtbar über der Navigation",
+   "ok": true,
+   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+  },
+  {
+   "n": "Fingerfolge: Sheet folgt dem Finger unmittelbar (84 px Zug → ±4 px), Übergang während des Ziehens aus",
+   "ok": true,
+   "d": "{\"dy\":84,\"tr\":\"0s\",\"drag\":true}"
+  },
+  {
+   "n": "Loslassen rastet weich auf eine der drei Ansichten ein (Übergang ≤ 0,3 s)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Ansicht „vollständige Details“ (full): Sheet reicht bis unter die Kapsel, Navigation bleibt fest",
+   "ok": true,
+   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":438,\"sh\":884,\"ch\":375,\"drag\":false}"
+  },
+  {
+   "n": "Im Detail scrollt vertikales Wischen den Inhalt (Sheet bleibt oben)",
+   "ok": true,
+   "d": "{\"scroll\":509,\"d\":\"full\"}"
+  },
+  {
+   "n": "Zurückscrollen verschiebt das Sheet nicht, solange der Inhalt nicht oben ist",
+   "ok": true,
+   "d": "{\"scroll\":509,\"d\":\"full\"}"
+  },
+  {
+   "n": "Horizontale Alternativkarten: Wischen scrollt die Karten, das Sheet bleibt unverändert",
+   "ok": true,
+   "d": "{\"sl\":476,\"d\":\"full\"}"
+  },
+  {
+   "n": "Am oberen Rand des Details zieht Herunterwischen das Sheet nach unten",
+   "ok": true,
+   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+  },
+  {
+   "n": "Ansicht „maximale Kartenfläche“ (min): Sheet nur noch als Kopfzeile, ≥ 55 % der Fläche zwischen Kapsel und Navigation sind Karte",
+   "ok": true,
+   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+  },
+  {
+   "n": "Navigation bleibt in allen Ansichten an derselben Stelle",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Antippen des Griffs: Karte → Empfehlung",
+   "ok": true,
+   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+  },
+  {
+   "n": "Navigation funktioniert unverändert (Stationen öffnen die Liste in der Detailansicht)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Schwebende Elemente: Navigation und Sheet mit Randabstand, Rundung und Glas (Unschärfe)",
+   "ok": true,
+   "d": "{\"navInset\":10,\"navGap\":10,\"sheetInset\":8,\"navR\":\"28px\",\"shR\":\"30px\",\"blur\":true}"
+  },
+  {
+   "n": "Entscheidungsinstrument: Gesamtpreis dominiert (≥ 2,4× Name), Qualität sichtbar, Hauptaktion ≥ 48 px; Alternativtickets direkt nach dem Instrument",
+   "ok": true,
+   "d": "{\"total\":40.56,\"name\":16.5,\"chip\":true,\"act\":52,\"order\":[\"ccx-hero\",\"ccx-h\",\"ccx-rail\",\"ccx-more\"]}"
+  },
+  {
+   "n": "Tesla: Entscheidung ohne Scrollen erfassbar (Preis, Qualität, Station, Hauptaktion innerhalb 800 px; Kapsel kompakt)",
+   "ok": true,
+   "d": "{\"actBottom\":610,\"compact\":true}"
+  },
+  {
+   "n": "Tesla: eigenständige Typografie (Betrag ≥ 80 px, Name ≥ 26 px) und große Tasten (Hauptaktion ≥ 72 px, Navigation ≥ 64 px)",
+   "ok": true,
+   "d": "{\"total\":96,\"name\":30,\"btn\":76,\"nav\":84}"
+  },
+  {
+   "n": "Tesla: Alternativtickets groß am Kartenrand (≥ 2 sichtbar, Breite ≥ 300 px, Dock ≤ 40 % der Höhe)",
+   "ok": true,
+   "d": "{\"n\":5,\"w\":307,\"h\":312}"
+  },
+  {
+   "n": "Tesla/HW3: keine Unschärfe-Filter, keine Schlagschatten auf Instrument/Tickets, kein Sheet-Übergang",
+   "ok": true,
+   "d": "{\"blur\":0,\"tr\":\"0s\"}"
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}
