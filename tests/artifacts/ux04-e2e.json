@@ -1,0 +1,51 @@
+{
+ "at": "2026-12-18T07:38:20.989Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
+ "res": [
+  {
+   "n": "Kacheln: Testseite sendet den Referer wie die Produktivversion (kein no-referrer – OSM-Nutzungsrichtlinie verlangt ihn)",
+   "ok": true,
+   "d": "{\"status\":{\"200\":37},\"referer\":[\"http://127.0.0.1:8766/\"],\"policy\":null}"
+  },
+  {
+   "n": "Einstellungen: Kartenblatt im Fenster, gruppierte Felder, Speichern/Abbrechen fest unten ohne Überlappung, keine abgeschnittenen Felder",
+   "ok": true,
+   "d": "{\"open\":true,\"inView\":true,\"fieldsets\":6,\"radius\":\"24px\",\"btnOverlap\":false,\"btnsVisible\":true,\"clipped\":0,\"sticky\":\"sticky\",\"anim\":\"ccx-in\"}"
+  },
+  {
+   "n": "Fadenkarte: Lichtfaden zeichnet sich dezent ein (nur durchgezogene Stufen)",
+   "ok": true,
+   "d": "{\"cls\":true,\"anim\":\"ccx-draw\"}"
+  },
+  {
+   "n": "Reduzierte Bewegung: Dialog-/Karten-/Faden-Animationen aus",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Hell: Einstellungen – Überschrift ≥ 7:1, Feldbeschriftung und Gruppentitel ≥ 4,5:1",
+   "ok": true,
+   "d": "{\"h\":18.4,\"lab\":7.5,\"lg\":5.4}"
+  },
+  {
+   "n": "Tesla: Alternativen als Tickets im Dock am Kartenrand (neben Panel und Leiste, ≤ 40 % Höhe, nichts verdeckt, kein Blur), keine Doppelung im Panel",
+   "ok": true,
+   "d": "{\"vis\":true,\"n\":5,\"wantN\":5,\"rightOfPanel\":true,\"rightOfNav\":true,\"h\":241,\"maxH\":320,\"inView\":true,\"minTouch\":199.078125,\"tailInPanel\":0,\"blur\":\"none\"}"
+  },
+  {
+   "n": "Tesla: Auswahl im Dock öffnet Detail, markiert Karte, zeichnet Faden (ohne Animation), Dock bleibt",
+   "ok": true,
+   "d": "{\"pane\":\"detail\",\"dockStill\":true,\"sel\":1,\"thr\":true,\"anim\":\"none\"}"
+  },
+  {
+   "n": "Kennung UX 04 (Titel, Abzeichen, „Mehr“)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

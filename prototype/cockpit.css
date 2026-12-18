@@ -466,3 +466,93 @@ html[data-ui=tesla] .ccx .leaflet-tile-pane{opacity:.9}
 .ccx[data-form=wide] .ccx-actions .ccx-btn{font-size:17px;white-space:nowrap;padding:0 14px}
 .ccx-actions .ccx-btn.primary{white-space:nowrap}
 @media (max-height:700px){.ccx-hero{padding:9px 10px 8px 18px;margin-bottom:8px}.ccx-hero::before{left:7px;top:10px;bottom:10px}.ccx-hero .ccx-sub{display:none}.ccx-hero .ccx-metric{border:0}.ccx-hero .ccx-figure{gap:8px}.ccx-hero .ccx-q{min-height:22px;font-size:12px}.ccx-hero .ccx-metrics{margin-top:5px}}
+
+/* ================= UX 04 „Vision 2030“ – Räumlichkeit, Typografie, durchgängige Sprache ================= */
+/* Atmosphäre: die Karte geht an den Rändern in Midnight über – Bedienelemente schweben im selben Raum */
+.ccx-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:500;background:
+  linear-gradient(180deg,color-mix(in srgb,var(--bg) 88%,transparent) 0,color-mix(in srgb,var(--bg) 40%,transparent) 120px,transparent 230px),
+  linear-gradient(0deg,color-mix(in srgb,var(--bg) 70%,transparent) 0,transparent 160px),
+  radial-gradient(120% 80% at 50% 38%,transparent 55%,color-mix(in srgb,var(--bg) 55%,transparent) 100%)}
+.ccx[data-form=wide] .ccx-stage::after{background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 85%,transparent) 0,transparent 140px),linear-gradient(0deg,color-mix(in srgb,var(--bg) 60%,transparent) 0,transparent 140px),radial-gradient(120% 90% at 50% 45%,transparent 60%,color-mix(in srgb,var(--bg) 45%,transparent) 100%)}
+.leaflet-top,.leaflet-bottom,.leaflet-control-attribution{z-index:600}
+/* Typografie: ruhige Zahlen, präzise Abstände */
+.ccx-total{font-weight:700;letter-spacing:-.045em;font-feature-settings:"tnum" 1,"ss01" 1,"cv11" 1;line-height:.95}
+.ccx-total small{font-weight:500;color:var(--seam-mint);opacity:.9;margin-left:5px}
+.ccx-hero .ccx-eyebrow .role{letter-spacing:.015em}
+.ccx-name{letter-spacing:-.018em;font-weight:650}
+.ccx-metric b{font-weight:680;letter-spacing:-.025em;font-feature-settings:"tnum" 1}
+.ccx-eyebrow,.ccx-h{letter-spacing:.01em}
+.ccx-hero::after{background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--seam-c) 20%,transparent),transparent 62%)!important;width:100%!important}
+/* Fadenkarte: Lichtfaden zeichnet sich ein, Zielmarke pulsiert einmal */
+@keyframes ccx-draw{to{stroke-dashoffset:0}}
+.ccx-thread.ccx-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:ccx-draw .8s var(--ease) forwards}
+@keyframes ccx-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--seam-mint) 70%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
+.pm.ccx-sel{animation:ccx-pulse .9s var(--ease) 1}
+html[data-ui=tesla] .ccx-thread.ccx-draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+html[data-ui=tesla] .pm.ccx-sel{animation:none}
+@media (prefers-reduced-motion: reduce){.ccx-thread.ccx-draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
+
+/* Dock (Tesla): Alternativen als Tickets am unteren Kartenrand */
+.ccx-dock{position:absolute;z-index:7;left:calc(var(--rail,92px) + var(--panel,520px) + 16px);right:16px;bottom:16px;display:none;padding:10px 12px 12px;border-radius:var(--r-xl);background:var(--surface-solid);border:1px solid var(--line-2)}
+.ccx[data-form=wide] .ccx-dock:not([hidden]){display:block}
+.ccx-dock .ccx-h{margin:2px 4px 8px}
+.ccx-dock .ccx-rail{margin:0;padding:0 2px 4px}
+.ccx-dock .ccx-alt{flex:0 0 clamp(240px,26vw,320px)}
+.ccx[data-form=wide][data-dock] .ccx-mapnote{bottom:auto;top:84px;left:calc(var(--rail) + var(--panel) + 14px)}
+.ccx[data-form=wide] .ccx-sheet .ccx-body{padding-top:10px}
+
+/* Dialoge (Einstellungen, Preis erfassen) als Karten-Blatt im Cockpit-Material */
+[data-cockpit] dialog{padding:0;border-radius:var(--r-xl);width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 24px);overflow:hidden;background:var(--surface-solid);border:1px solid var(--line-2);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+[data-cockpit] dialog[open]{animation:ccx-in var(--t-med) var(--ease)}
+[data-cockpit] dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px);overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 0;gap:10px}
+[data-cockpit] dialog h2{font:var(--fw-bold) 26px/1.05 var(--font-display);letter-spacing:-.03em;margin:2px 4px 4px}
+[data-cockpit] dialog fieldset{border:1px solid var(--line);border-radius:var(--r-l);padding:12px 14px 6px;margin:0;background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 4%,var(--surface-2)),var(--surface-2))}
+[data-cockpit] dialog legend{padding:0 6px;font-size:12.5px;font-weight:var(--fw-bold);letter-spacing:.02em;color:var(--seam-mint)}
+[data-cockpit] dialog label:not(.chk){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink-2)}
+[data-cockpit] dialog label:not(.chk):last-child{border-bottom:0}
+[data-cockpit] dialog input:not([type=checkbox]),[data-cockpit] dialog select,[data-cockpit] dialog textarea{background:color-mix(in srgb,var(--ink) 7%,var(--surface-solid));border:1px solid var(--line-2);border-radius:var(--r-s);min-height:42px;font-size:16px}
+[data-cockpit] dialog textarea{width:100%;padding:10px}
+[data-cockpit] dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+[data-cockpit] dialog form>.row:last-child{position:sticky;bottom:0;margin:8px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,color-mix(in srgb,var(--surface-solid) 0%,transparent),var(--surface-solid) 28%);justify-content:flex-end;border-top:1px solid var(--line)}
+[data-cockpit] dialog form>.row:last-child button{min-width:120px}
+[data-cockpit] dialog details.adv>summary{min-height:48px;display:flex;align-items:center;font-weight:var(--fw-bold);color:var(--ink);cursor:pointer}
+[data-cockpit] dialog .contracts,[data-cockpit] dialog .checks{display:grid;gap:2px;padding-bottom:6px}
+[data-cockpit] dialog .small{font-size:12.5px;color:var(--ink-3);line-height:1.45}
+[data-cockpit] dialog .jumpnav{margin:0 0 -2px}
+[data-cockpit] dialog .jumpnav button{min-height:36px;font-size:13px}
+[data-cockpit] dialog::backdrop{background:rgba(5,9,16,.62);backdrop-filter:blur(3px)}
+html[data-ui=tesla] [data-cockpit] dialog::backdrop,html[data-ui=tesla] dialog::backdrop{backdrop-filter:none}
+
+/* Stationsdetails („Alle Angaben“): Karten statt Textwand */
+.ccx-legacy h3{font-size:16px;letter-spacing:-.01em}
+.ccx-legacy table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13px}
+.ccx-legacy table td,.ccx-legacy table th{padding:8px 10px;background:var(--surface-2);text-align:left;vertical-align:top}
+.ccx-legacy table td:first-child,.ccx-legacy table th:first-child{border-radius:var(--r-s) 0 0 var(--r-s)}
+.ccx-legacy table td:last-child,.ccx-legacy table th:last-child{border-radius:0 var(--r-s) var(--r-s) 0}
+.ccx-legacy .facts>div,.ccx-legacy dl.facts{border-bottom:0}
+.ccx-legacy .facts>div{background:var(--surface-2);border-radius:var(--r-s);padding:9px 12px}
+.ccx-legacy dl.facts dt{padding-top:8px;font-size:12px;letter-spacing:.02em;text-transform:none}
+.ccx-legacy dl.facts dd{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ccx-legacy .pay,.ccx-legacy .pos{border-radius:var(--r-s)}
+.ccx-more>summary{letter-spacing:-.005em}
+.ccx-more{border-top:1px solid var(--line)}
+.ccx-more[open]>summary{color:var(--seam-mint)}
+
+/* Sheet: leichter Glanz an der Oberkante, ruhige Grundfläche */
+.ccx-sheet{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,var(--surface-solid)),var(--surface-solid) 90px);box-shadow:0 -22px 60px -24px rgba(0,0,0,.75),inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.ccx-nav button{transition:color var(--t-fast) var(--ease)}
+.ccx-nav button[aria-current=page]::before{content:"";position:absolute;top:0;width:28px;height:2px;border-radius:2px;background:var(--seam-mint);box-shadow:0 0 12px var(--seam-mint)}
+.ccx-nav button{position:relative}
+html[data-ui=tesla] .ccx-nav button[aria-current=page]::before{box-shadow:none}
+.ccx[data-form=wide] .ccx-nav button[aria-current=page]::before{top:auto;left:0;width:3px;height:30px}
+.ccx-segpress,.ccx-seg button[aria-pressed=true]{box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 30%,transparent) inset}
+.ccx-dock{padding:8px 10px 10px}
+.ccx-dock .ccx-alt{padding:9px 12px 9px 20px;gap:1px;flex-basis:clamp(230px,24vw,300px)}
+.ccx-dock .ccx-alt .t{font-size:24px}
+.ccx-dock .ccx-alt .n{margin-top:3px;padding-top:5px;font-size:13.5px}
+.ccx-dock .ccx-alt .m{font-size:12px}
+.ccx-dock .ccx-alt .ccx-q{min-height:22px;font-size:12px;margin-top:2px}
+.ccx-dock .ccx-h{margin:0 4px 6px;font-size:12px}
+[data-cockpit] dialog form>.row:last-child{flex-wrap:nowrap}
+[data-cockpit] dialog form>.row:last-child button{flex:1 1 0;min-width:0;width:auto}
+[data-cockpit] dialog form>.row:last-child button.primary{flex:1.6 1 0}

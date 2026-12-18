@@ -33,7 +33,7 @@ def main(app: Path, slug: str) -> int:
         h = (proto / 'index.html').read_text(encoding='utf-8')
         for a, b in [('<base href="../app/">\n', ''), ('href="../prototype/tokens.css"', 'href="tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit.css"'),
                      ('src="../prototype/cockpit.js"', 'src="cockpit.js"'),
-                     ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="referrer" content="no-referrer">\n<meta name="viewport"')]:
+                     ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:
             assert h.count(a) == 1, a; h = h.replace(a, b)
         (out / 'index.html').write_text(h, encoding='utf-8')
         (out / 'manifest.webmanifest').write_text('{"name":"ChargeCompare 3.0 Test","short_name":"CC 3.0 Test","start_url":"./","scope":"./","display":"standalone","background_color":"#090F1B","theme_color":"#090F1B","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
