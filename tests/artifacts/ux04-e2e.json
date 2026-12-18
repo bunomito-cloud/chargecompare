@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T19:04:35.787Z",
- "proto": "http://127.0.0.1:8766/prototype/",
+ "at": "2026-12-18T19:13:15.302Z",
+ "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
  "res": [
   {
    "n": "Kacheln: Testseite sendet den Referer wie die Produktivversion (kein no-referrer – OSM-Nutzungsrichtlinie verlangt ihn)",
    "ok": true,
-   "d": "{\"status\":{\"200\":32},\"referer\":[\"http://127.0.0.1:8766/\"],\"policy\":null}"
+   "d": "{\"status\":{\"200\":34},\"referer\":[\"https://bunomito-cloud.github.io/\"],\"policy\":null}"
   },
   {
    "n": "Einstellungen: Kartenblatt im Fenster, gruppierte Felder, Speichern/Abbrechen fest unten ohne Überlappung, keine abgeschnittenen Felder",
