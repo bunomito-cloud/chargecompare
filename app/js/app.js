@@ -8,7 +8,7 @@ import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contra
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
-import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData } from './summary.js';
+import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint } from './summary.js';
 import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
@@ -141,6 +141,7 @@ const testMode = () => QS.get('pruef') === '1' || !!$('#tCheck')?.checked;
 function summaryState(kind, text = '') {
   const el = $('#summary'); if (!el) return;
   el.hidden = false; el.setAttribute('aria-busy', kind === 'busy' ? 'true' : 'false');
+  delete el.dataset.check; delete el.dataset.run;
   if (kind === 'busy') { el.innerHTML = `<h2 id="sumTitle">Ladeentscheidung</h2><p id="sumHead">Berechnung läuft – vorherige Ergebnisse sind nicht mehr gültig.</p>`; sumSel = null; }
   else if (kind === 'error') { el.innerHTML = `<h2 id="sumTitle">Ladeentscheidung</h2><p id="sumHead">Keine aktuellen Ergebnisse: ${esc(text)}</p>`; checkCode = null; sumSel = null; }
 }
@@ -728,7 +729,8 @@ function statusSummary(res) {
 }
 
 function navLinks(c, res) {
-  const np = navPoint(c.st), lat = (+np.lat).toFixed(6), lon = (+np.lon).toFixed(6);
+  const np = validNavPoint(navPoint(c.st)); if (!np) return '';
+  const lat = np.lat.toFixed(6), lon = np.lon.toFixed(6);
   const apple = `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d`;
   let google = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`;
   if (res.mode === 'route') { const a = res.pts[0], b = res.pts[res.pts.length - 1]; google = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&waypoints=${lat},${lon}&travelmode=driving`; }
@@ -1279,7 +1281,7 @@ $('#tDc')?.addEventListener('click', () => setCurrent('dc'));
 $('#tAll')?.addEventListener('click', () => setCurrent('any'));
 for (const n of [30, 50]) $(`#tE${n}`)?.addEventListener('click', () => { $('#energy').value = n; readForm(); quickSubmit(); });
 $('#tMap')?.addEventListener('click', () => { document.documentElement.classList.toggle('showmap'); syncQuick(); setTimeout(() => map.invalidateSize(), 50); });
-$('#tCheck')?.addEventListener('change', () => { if (last) renderSummary(last); });
+$('#tCheck')?.addEventListener('change', () => { if (last && $('#summary')?.dataset.run) renderSummary(last); });
 $('#summary')?.addEventListener('click', e => { const b = e.target.closest('.sumPick'); if (b) showFacts(b.dataset.id); });
 $('#current')?.addEventListener('change', syncQuick);
 if (QS.get('pruef') === '1' && $('#tCheck')) $('#tCheck').checked = true;
@@ -1291,10 +1293,11 @@ for (const sel of ['#place', '#from', '#to']) attachAutocomplete($(sel));
 // 2.23: Ziel teilen – natives Teilen-Menü (iPhone: Tesla-App „An Fahrzeug senden“), sonst Text in die Zwischenablage + Kartenlinks
 export async function shareDest(f, { nav = globalThis.navigator, notify = say } = {}) {
   const d = shareData(f);
+  if (!d) { notify('Navigation nicht verfügbar: Koordinaten fehlen oder sind ungültig.'); return 'invalid'; }
   if (nav?.share && (!nav.canShare || nav.canShare(d))) {
     try { await nav.share(d); return 'shared'; } catch (e) { if (e?.name === 'AbortError') return 'aborted'; }
   }
-  try { await nav?.clipboard?.writeText(`${d.text}\n${d.url}`); notify('Teilen wird von diesem Browser nicht unterstützt – Adresse und Koordinaten wurden kopiert. Alternativ „Google Maps“ oder „Apple Karten“ öffnen.'); return 'copied'; }
+  try { if (!nav?.clipboard?.writeText) throw new Error('clipboard unavailable'); await nav.clipboard.writeText(`${d.text}\n${d.url}`); notify('Teilen wird von diesem Browser nicht unterstützt – Adresse und Koordinaten wurden kopiert. Alternativ „Google Maps“ oder „Apple Karten“ öffnen.'); return 'copied'; }
   catch { notify(`Teilen nicht möglich – Ziel: ${d.text.replace(/\n/g, ' · ')}`); return 'shown'; }
 }
 document.addEventListener('click', e => {
