@@ -21,3 +21,5 @@ Entwicklungsstand, KEINE Produktivfreigabe. Designzweig unangetastet.
 - Fahrzeug-Diagnose separat: https://bunomito-cloud.github.io/chargecompare/tesla/?pruef=1; 50→30 kWh, Prüfzahl, Hauptstation, Zieladresse; nur geparkt. Kein Grok-MCP- oder Navigationsnachweis.
 - Nächste Schritte: TECH-Test-only-Integration + Emulation; SoC/Ladezeitmodell validieren; echte Alternativroute erst mit vorhandenen Routingdaten und messbaren Kriterien; MCP nur nach Machbarkeitstest. Keine neuen Automationen/externen Kosten.
 - Rückrollweg: kein Merge der Technikbranch; Änderungen gezielt revertieren, keine Branch-Löschung und keine Historienumschreibung.
+
+- Review: https://github.com/bunomito-cloud/chargecompare/pull/2 (Draft, nicht mergen). Lokaler Browser-Smoke versucht, aber Chromium-Executable fehlt in der Umgebung; kein Browsernachweis erzielt.
