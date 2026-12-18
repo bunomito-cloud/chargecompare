@@ -171,3 +171,28 @@ Berechnung unverändert (Filter = Luftlinie `haversine ≤ Radius`; Straßenentf
 
 ### Offen
 Gerätecheck iPhone (Speicher Safari vs. Home-Bildschirm, Übernahme, OSM-Kacheln 403) und Tesla HW3; TEVI-Regelentscheidung. Screenshots: prototype/screens/ux07-*.jpg.
+
+## UX 08 „Speicher-Übernahme“ (nach Geräte-Praxistest: Einstellungen weiterhin leer)
+Nur `prototype/` (profile30.js, cockpit.js/.css) + Tests. Kern, Produktion 2.27.0 und Gestaltung unverändert; **keine Produktivfreigabe bis zur Geräteabnahme**.
+
+### Vergleich bisheriger Mechanismus ↔ Prototyp (Ursachenanalyse)
+- Produktion: Einstellungen in `localStorage` (`cc2.settings/research/journal`) des Ursprungs `bunomito-cloud.github.io`; Update = neue Dateien/Service-Worker-Cache (`cc2-shell-vX`), **gleicher Speicherbereich, gleiche Schlüssel** → bleibt erhalten (sw.js löscht nur `cc2-shell*`-Caches). Code-Pfad (`loadSettings`/`saveSettings`) ist im Prototyp identisch (gleicher Kern).
+- Prototyp: **gleicher Ursprung, aber Präfix `cc3t.`** (bewusst, Produktionsschutz) und **eigener Service Worker/Scope** (`…/praxistest-…/`).
+- Code-seitig **nicht reproduzierbar**: Neuladen, erneutes Öffnen, Service-Worker-/Cache-Wechsel, Migration v1/v2→v3 und Speichern verlieren nichts (ux07/ux08-e2e, Unit-Tests). Einzige echte Codelücke war UX 07 (unbekannte Felder), behoben.
+- **Belegte Ursache der „leeren“ Einstellungen: getrennte Speicherbereiche.** iOS speichert Safari-Tab und Home-Bildschirm-App (und jede neu hinzugefügte Home-Bildschirm-App) getrennt. Die Produktivversion liegt vermutlich in der Home-Bildschirm-App, der Prototyp wurde im Safari-Tab (oder als neue Home-Bildschirm-App) geöffnet → `cc2.*` dort nicht sichtbar, `cc3t.*` leer. Der UX-07-Dialog sagte dann nur „nichts gefunden“. Ein Browser kann Speicherbereiche anderer Container **technisch nicht** lesen (kein Workaround ohne Nutzeraktion, kein Server-Sync erlaubt/gewollt).
+- Zusätzliche Browsergrenze: Safari-Tab-Daten (localStorage/IndexedDB/Cache/Service Worker) kann iOS nach **7 Tagen ohne Nutzung** löschen (ITP); Home-Bildschirm-Apps sind ausgenommen. `navigator.storage.persist()` wird angefragt, Ergebnis in „Mehr → Meine Daten“ sichtbar (iOS gewährt es nicht verlässlich).
+
+### Behebung
+1. **Sichtbare Erststart-Karte** („Deine Einstellungen aus 2.27.0 fehlen noch“) im Entscheidungsbereich, solange das Profil unberührt ist und nie übernommen wurde; kein stilles Weiterarbeiten mit Standardprofil. „Später“ blendet aus; die Übernahme bleibt unter „Mehr“.
+2. **Übernahme-Dialog, zwei Wege:** (a) gleicher Speicherbereich: Vorschau → Bestätigen (nur Lesen von `cc2.*`); (b) **anderer Speicherbereich (Normalfall iPhone):** Anleitung „Produktivversion → Einstellungen → Sicherung → Daten exportieren“ → Prototyp: „Aus Zwischenablage einfügen“ / Datei wählen / Textfeld. Format = bestehende 2.27-Sicherung („ChargeCompare 2.0“), geprüft mit verständlichen Fehlern. Optionales Feld für den OCM-Schlüssel (Sicherungen enthalten ihn nie).
+3. Dialog erklärt, in welchem Speicherbereich der Prototyp gerade läuft; „Mehr → Meine Daten“: Speicherbereich, erster Start hier, Öffnungen, dauerhafter Speicher (macht einen neuen/geleerten Speicherbereich auf dem Gerät sofort erkennbar), „Meine Einstellungen sichern“.
+4. Weiter aktiv: Schutzhülle (unbekannte Felder bleiben, `cc2.*` nie geschrieben), Rückfall-Sicherungen, keine stille Rücksetzung, kein Überschreiben (ersetzen nur auf Wunsch/bei unberührtem Standardprofil).
+5. **Update-Garantie:** Präfix `cc3t.` ist festgeschrieben (Test `Präfix-Vertrag`); die Testadresse (Slug) darf wechseln, der Speicher hängt am Ursprung, nicht am Pfad. **Migration 3.0:** Ersetzt 3.0 später die Produktionsadresse, nutzt es dort `cc2.*` im selben Container → keine Übernahme nötig; die Marke `p30` ist vorbereitet.
+6. Bedienhinweis Home-Bildschirm: Wer den Prototyp als Home-Bildschirm-App nutzt, sollte dieselbe App dauerhaft verwenden (neue Verknüpfung = neuer leerer Speicher) und dort einmal übernehmen.
+
+### Abnahme (Emulation; getrennte Browser-Kontexte bilden getrennte iOS-Speicherbereiche nach)
+tests/ux08-e2e.mjs mit **echter Produktivversion**: Export über deren „Daten exportieren“ (Test-Kontext befüllt: Fahrzeug, 6 Karten, **N-ERGIE-Stromkundentarif `nergie: strom`**, eigener Preis, Ladeprotokoll, Filter) → Prototyp in leerem Speicherbereich → Einfügen → Vorschau → Übernahme: alle Werte deckungsgleich; Suche „Oberasbach“ 6 km: **Empfehlungen, Kosten, Rangfolge und N-ERGIE 0,42 €/kWh identisch zu 2.27.0**; ebenso nach Neuladen, Browser-Neustart und simuliertem Versionsupdate (Service Worker + Caches verworfen); Produktivspeicher byte-identisch. Unit: 198/198 (Sicherungsformat, Round-Trip, Diagnose, Präfix-Vertrag, N-ERGIE-Vertrag im echten Format `contracts.nergie`).
+**Nicht geprüft (nur Gerät):** reales iOS-Verhalten (Container-Trennung, 7-Tage-Löschung, persist()), Zwischenablage-Berechtigung („Einfügen“-Bestätigung) – Gerätecheck steht aus.
+
+### Offen
+Geräteabnahme iPhone (Ablauf: Produktivversion → „Daten exportieren“ → Prototyp → Karte „Einstellungen übernehmen“ → einfügen → Schlüssel optional → Übernehmen); TEVI-Regelentscheidung; Namensregel-Entscheidung (UX 06).
