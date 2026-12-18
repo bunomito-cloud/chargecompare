@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T04:24:51.122Z",
+ "at": "2026-12-18T05:30:56.494Z",
  "ref": "https://bunomito-cloud.github.io/chargecompare/",
  "res": [
   {
@@ -20,7 +20,7 @@
   {
    "n": "Nürnberg DC ≥ 50: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"19,59\",\"want\":\"19,59\",\"alts\":3,\"wantAlts\":3,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"hero\":\"19,59\",\"want\":\"19,59\",\"alts\":4,\"near\":1,\"wantAlts\":3,\"plan\":0,\"wantPlan\":0}"
   },
   {
    "n": "Nürnberg AC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
@@ -40,7 +40,7 @@
   {
    "n": "Nürnberg AC: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"10,56\",\"want\":\"10,56\",\"alts\":5,\"wantAlts\":5,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"hero\":\"10,56\",\"want\":\"10,56\",\"alts\":6,\"near\":1,\"wantAlts\":5,\"plan\":0,\"wantPlan\":0}"
   },
   {
    "n": "Fürth Alle: Kandidaten, Preise, Status, Kosten, Zugang identisch",
@@ -60,7 +60,7 @@
   {
    "n": "Fürth Alle: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"16,46\",\"want\":\"16,46\",\"alts\":2,\"wantAlts\":2,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"hero\":\"16,46\",\"want\":\"16,46\",\"alts\":3,\"near\":1,\"wantAlts\":2,\"plan\":0,\"wantPlan\":0}"
   },
   {
    "n": "Strecke Nürnberg → Regensburg DC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
@@ -80,7 +80,7 @@
   {
    "n": "Strecke Nürnberg → Regensburg DC: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"18,75\",\"want\":\"18,75\",\"alts\":5,\"wantAlts\":5,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"hero\":\"18,75\",\"want\":\"18,75\",\"alts\":6,\"near\":1,\"wantAlts\":5,\"plan\":0,\"wantPlan\":0}"
   },
   {
    "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Kandidaten, Preise, Status, Kosten, Zugang identisch",
@@ -100,7 +100,7 @@
   {
    "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":null,\"want\":null,\"alts\":2,\"wantAlts\":2,\"plan\":1,\"wantPlan\":1}"
+   "d": "{\"hero\":null,\"want\":null,\"alts\":3,\"near\":1,\"wantAlts\":2,\"plan\":1,\"wantPlan\":1}"
   },
   {
    "n": "keine Skriptfehler",

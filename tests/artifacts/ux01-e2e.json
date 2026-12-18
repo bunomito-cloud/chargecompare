@@ -1,0 +1,106 @@
+{
+ "at": "2026-12-18T05:27:29.049Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
+ "res": [
+  {
+   "n": "Nürnberg Alle: kleinste Entfernung/Mehrweg unter den nutzbaren Optionen – Karte oder Kennzeichnung vorhanden",
+   "ok": true,
+   "d": "{\"card\":true,\"nkey\":0.3242,\"minKey\":0.3242,\"nearestIsRec\":false,\"also\":false}"
+  },
+  {
+   "n": "Nürnberg Alle: keine Doppelanzeige identischer Alternativen",
+   "ok": true,
+   "d": "Duplikate 0"
+  },
+  {
+   "n": "Nürnberg Alle: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
+   "ok": true,
+   "d": "Nächstgelegene nutzbare Option 23,17 €+9,43 € mehr als die günstigste bestätigte Option N-ERGIE Aktiengesellschaft, Augustinerstraße 110,52 €/kWh · 0,3 km · 4 h 03● bestätigt"
+  },
+  {
+   "n": "Nürnberg Alle: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",
+   "ok": true,
+   "d": "+9,43 € mehr als die günstigste bestätigte Option (Kern 9.4301)"
+  },
+  {
+   "n": "Fürth AC: kleinste Entfernung/Mehrweg unter den nutzbaren Optionen – Karte oder Kennzeichnung vorhanden",
+   "ok": true,
+   "d": "{\"card\":true,\"nkey\":0.3645683851944651,\"minKey\":0.3645683851944651,\"nearestIsRec\":false,\"also\":false}"
+  },
+  {
+   "n": "Fürth AC: keine Doppelanzeige identischer Alternativen",
+   "ok": true,
+   "d": "Duplikate 0"
+  },
+  {
+   "n": "Fürth AC: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
+   "ok": true,
+   "d": "Nächstgelegene nutzbare Option 20,77 €+10,68 € mehr als die günstigste bestätigte Option infra fürth service gmbh, Hansastraße ggü. 180,62 €/kWh · 0,4 km · 3 h 03● bestätigt"
+  },
+  {
+   "n": "Fürth AC: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",
+   "ok": true,
+   "d": "+10,68 € mehr als die günstigste bestätigte Option (Kern 10.6774)"
+  },
+  {
+   "n": "Strecke Nürnberg → München: kleinste Entfernung/Mehrweg unter den nutzbaren Optionen – Karte oder Kennzeichnung vorhanden",
+   "ok": true,
+   "d": "{\"card\":true,\"nkey\":0.33716453536005314,\"minKey\":0.33716453536005314,\"nearestIsRec\":false,\"also\":false}"
+  },
+  {
+   "n": "Strecke Nürnberg → München: keine Doppelanzeige identischer Alternativen",
+   "ok": true,
+   "d": "Duplikate 0"
+  },
+  {
+   "n": "Strecke Nürnberg → München: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
+   "ok": true,
+   "d": "Nächstgelegene nutzbare Option 36,22 €+22,32 € mehr als die günstigste bestätigte Option EWE Go GmbH, Heisterstraße 10,85 €/kWh · Mehrweg 0,3 km · 26 min● bestätigt"
+  },
+  {
+   "n": "Strecke Nürnberg → München: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",
+   "ok": true,
+   "d": "+22,32 € mehr als die günstigste bestätigte Option (Kern 22.3250)"
+  },
+  {
+   "n": "Liste 320 px: 300 Zeilen ohne Überlappung/Abschneiden von Preis und Qualität",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Liste 360 px: 300 Zeilen ohne Überlappung/Abschneiden von Preis und Qualität",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Liste 390 px: 300 Zeilen ohne Überlappung/Abschneiden von Preis und Qualität",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Liste 430 px: 300 Zeilen ohne Überlappung/Abschneiden von Preis und Qualität",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Extremfall (sehr langer Name/Adresse, 320 px): Preis und Qualität bleiben frei und sichtbar",
+   "ok": true,
+   "d": "{\"ov\":false,\"price\":true}"
+  },
+  {
+   "n": "Liste Tesla-Breitbild: 300 Zeilen ohne Überlappung",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Tesla: Alternativenleiste vorhanden",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}
