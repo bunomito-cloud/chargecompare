@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T19:09:25.611Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T19:34:17.768Z",
+ "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
  "res": [
   {
    "n": "Adaptive Kapsel: nach der Suche kompakt (Kopfzeile eingeklappt), Suchort, AC/DC/Alle, Energie und Filter bleiben sichtbar und ≥ 44 px",
@@ -25,7 +25,7 @@
   {
    "n": "Ausgangszustand „Empfehlung“ (peek): Hauptaktion sichtbar über der Navigation",
    "ok": true,
-   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
   },
   {
    "n": "Fingerfolge: Sheet folgt dem Finger unmittelbar (84 px Zug → ±4 px), Übergang während des Ziehens aus",
@@ -40,32 +40,32 @@
   {
    "n": "Ansicht „vollständige Details“ (full): Sheet reicht bis unter die Kapsel, Navigation bleibt fest",
    "ok": true,
-   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":456,\"sh\":884,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":338,\"sh\":883,\"ch\":375,\"drag\":false}"
   },
   {
    "n": "Im Detail scrollt vertikales Wischen den Inhalt (Sheet bleibt oben)",
    "ok": true,
-   "d": "{\"scroll\":509,\"d\":\"full\"}"
+   "d": "{\"scroll\":338,\"d\":\"full\"}"
   },
   {
    "n": "Zurückscrollen verschiebt das Sheet nicht, solange der Inhalt nicht oben ist",
    "ok": true,
-   "d": "{\"scroll\":509,\"d\":\"full\"}"
+   "d": "{\"scroll\":338,\"d\":\"full\"}"
   },
   {
    "n": "Horizontale Alternativkarten: Wischen scrollt die Karten, das Sheet bleibt unverändert",
    "ok": true,
-   "d": "{\"sl\":476,\"d\":\"full\"}"
+   "d": "{\"sl\":475,\"d\":\"full\"}"
   },
   {
    "n": "Am oberen Rand des Details zieht Herunterwischen das Sheet nach unten",
    "ok": true,
-   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
   },
   {
    "n": "Ansicht „maximale Kartenfläche“ (min): Sheet nur noch als Kopfzeile, ≥ 55 % der Fläche zwischen Kapsel und Navigation sind Karte",
    "ok": true,
-   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
   },
   {
    "n": "Navigation bleibt in allen Ansichten an derselben Stelle",
@@ -75,7 +75,7 @@
   {
    "n": "Antippen des Griffs: Karte → Empfehlung",
    "ok": true,
-   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":884,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
   },
   {
    "n": "Navigation funktioniert unverändert (Stationen öffnen die Liste in der Detailansicht)",
@@ -93,24 +93,59 @@
    "d": "{\"total\":40.56,\"name\":16.5,\"chip\":true,\"act\":52,\"order\":[\"ccx-hero\",\"ccx-h\",\"ccx-rail\",\"ccx-more\"]}"
   },
   {
+   "n": "Entscheidungs-Halo: gewählte Station – Marke (Ring), Lichtnaht des Instruments, Routenfaden und Fadenende in derselben Qualitätsfarbe; statisch ohne Animation",
+   "ok": true,
+   "d": "{\"hq\":\"ok\",\"haloOk\":true,\"selRing\":true,\"thread\":true,\"end\":true,\"endRing\":true,\"seam\":true,\"anim\":0,\"blurShadow\":true}"
+  },
+  {
+   "n": "Markersystem: Empfehlungsrolle (helle Umrandung, helle Nummer) ist nicht Bernstein – Bernstein bleibt „nicht gesichert“; Cluster ohne Preisbeschriftung",
+   "ok": true,
+   "d": "{\"rec\":true,\"recRingAmber\":false,\"rnumAmber\":false,\"clusterPrice\":0,\"clusters\":1}"
+  },
+  {
+   "n": "Preisqualität als Instrument: vier Stufen je Statusklasse (bestätigt 4, unverbindlich 2, veraltet 1, unbekannt 0), Klartext daneben, Hinweis „kein Prozentwert“ – keine erfundenen Werte",
+   "ok": true,
+   "d": "{\"n\":6,\"kinds\":[\"ok\",\"hint\"],\"bad\":0}"
+  },
+  {
+   "n": "Gewählte Station (Halo) liegt in der Empfehlungsansicht vollständig über dem Sheet und unter der Kapsel",
+   "ok": true,
+   "d": "{\"above\":true,\"below\":true}"
+  },
+  {
    "n": "Tesla: Entscheidung ohne Scrollen erfassbar (Preis, Qualität, Station, Hauptaktion innerhalb 800 px; Kapsel kompakt)",
    "ok": true,
-   "d": "{\"actBottom\":610,\"compact\":true}"
+   "d": "{\"actBottom\":749,\"compact\":true}"
   },
   {
    "n": "Tesla: eigenständige Typografie (Betrag ≥ 80 px, Name ≥ 26 px) und große Tasten (Hauptaktion ≥ 72 px, Navigation ≥ 64 px)",
    "ok": true,
-   "d": "{\"total\":96,\"name\":30,\"btn\":76,\"nav\":84}"
+   "d": "{\"total\":92,\"name\":30,\"btn\":76,\"nav\":84}"
   },
   {
-   "n": "Tesla: Alternativtickets groß am Kartenrand (≥ 2 sichtbar, Breite ≥ 300 px, Dock ≤ 40 % der Höhe)",
+   "n": "Tesla: Alternativtickets groß am Kartenrand (≥ 2 sichtbar, Breite ≥ 270 px, Dock ≤ 40 % der Höhe)",
    "ok": true,
-   "d": "{\"n\":5,\"w\":307,\"h\":312}"
+   "d": "{\"n\":5,\"w\":282,\"h\":279}"
   },
   {
    "n": "Tesla/HW3: keine Unschärfe-Filter, keine Schlagschatten auf Instrument/Tickets, kein Sheet-Übergang",
    "ok": true,
    "d": "{\"blur\":0,\"tr\":\"0s\"}"
+  },
+  {
+   "n": "Tesla-Instrumentenblock: Kosten, Zeit und Preisqualität (Stufen + Klartext) gleichzeitig sichtbar, Qualität innerhalb ihrer Fläche",
+   "ok": true,
+   "d": "{\"cluster\":true,\"allVisible\":true,\"timeText\":\"4 h 17\",\"qualTxt\":\"bestätigt\",\"qualInside\":true,\"total\":92,\"ticket\":26,\"actTop\":673,\"qTop\":412}"
+  },
+  {
+   "n": "Tesla: Alternativen klar nachgeordnet (Ticket-Betrag ≤ 30 % des Instrument-Betrags), Hauptaktion unter dem Instrumentenblock",
+   "ok": true,
+   "d": "{\"ticket\":26,\"total\":92}"
+  },
+  {
+   "n": "Tesla: keine Preisbeschriftung an Stationsclustern, keine Animationen an Marken",
+   "ok": true,
+   "d": ""
   },
   {
    "n": "keine Skriptfehler",

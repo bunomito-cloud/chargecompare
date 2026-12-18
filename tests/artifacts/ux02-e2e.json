@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T19:11:57.756Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T19:29:36.374Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Karte: überlappende Beschriftungen (ohne Empfehlungen, die bewusst obenauf liegen) bei hoher Dichte (Zoom 11–14) ≤ 1 je Stufe (vorher 28–42)",
    "ok": true,
-   "d": "{\"11\":[0,4],\"12\":[0,4],\"13\":[0,0],\"14\":[1,0]}"
+   "d": "{\"11\":[0,4],\"12\":[0,3],\"13\":[0,0],\"14\":[0,0]}"
   },
   {
    "n": "Karte: keine Mindestpreisangabe („ab …“) an Stationsgruppen",
@@ -125,7 +125,7 @@
  ],
  "dense": {
   "11": {
-   "vis": 19,
+   "vis": 20,
    "ov": 0,
    "recOv": 4,
    "cl": 18,
@@ -135,32 +135,32 @@
    "zl": "far"
   },
   "12": {
-   "vis": 22,
+   "vis": 23,
    "ov": 0,
-   "recOv": 4,
+   "recOv": 3,
    "cl": 46,
    "ab": 0,
-   "dots": 2,
+   "dots": 1,
    "recFull": true,
    "zl": "mid"
   },
   "13": {
-   "vis": 27,
+   "vis": 37,
    "ov": 0,
    "recOv": 0,
    "cl": 138,
    "ab": 0,
-   "dots": 8,
+   "dots": 10,
    "recFull": true,
    "zl": "mid"
   },
   "14": {
-   "vis": 14,
-   "ov": 1,
+   "vis": 26,
+   "ov": 0,
    "recOv": 0,
    "cl": 150,
    "ab": 0,
-   "dots": 8,
+   "dots": 18,
    "recFull": true,
    "zl": "near"
   }

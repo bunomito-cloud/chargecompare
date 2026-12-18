@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T19:10:39.471Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T19:33:29.663Z",
+ "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
  "res": [
   {
    "n": "Mehr: „Meine Daten im Prototyp“ erklärt den eigenen Speicher",
@@ -65,7 +65,7 @@
   {
    "n": "Wiederherstellen stellt den früheren Stand wieder her",
    "ok": true,
-   "d": "[\"18.12.26, 19:10 · Stand beim ÖffnenFahrzeug: KAPUTT · 8 Zahlungsprofile/Ladekarten aktiv · 1 EnergievertragWiederherstellen\",\"18.12.26, 19:10 · Stand beim Öff"
+   "d": "[\"18.12.26, 19:32 · Stand beim ÖffnenFahrzeug: KAPUTT · 8 Zahlungsprofile/Ladekarten aktiv · 1 EnergievertragWiederherstellen\",\"18.12.26, 19:32 · Stand beim Öff"
   },
   {
    "n": "Suchradius ist als Luftlinie beschriftet und erklärt die Straßenentfernung",

@@ -37,7 +37,7 @@
   --q-ok:#3EE0C5; --q-ok-ink:var(--olymp-midnight); --seam-mint:#3EE0C5; --seam-amber:#E2B15A; --seam-grey:#8793A5;
   --q-own:#3EE0C5; --q-hint:#E2B15A; --q-cap:#E2B15A; --q-old:#8793A5; --q-unk:#7C899D;
   /* Preisstufen auf der Karte (Bedeutung wie 2.27: günstig/mittel/teuer, Empfehlung dunkel mit goldenem Rand) */
-  --tier-cheap:var(--olymp-mint); --tier-cheap-ink:var(--olymp-midnight); --tier-mid:#E9C48A; --tier-mid-ink:#2A1A00; --tier-dear:#FF8E7E; --tier-dear-ink:#2B0A05; --rec-bg:var(--olymp-midnight); --rec-ring:var(--olymp-amber);
+  --tier-cheap:var(--olymp-mint); --tier-cheap-ink:var(--olymp-midnight); --tier-mid:#E9C48A; --tier-mid-ink:#2A1A00; --tier-dear:#FF8E7E; --tier-dear-ink:#2B0A05; --rec-bg:var(--olymp-midnight); --rec-ring:#F4F7FA;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme=dark]){
@@ -52,7 +52,7 @@
     --glow-mint:0 0 0 1px color-mix(in srgb,var(--seam-mint) 40%,transparent),0 8px 22px -12px color-mix(in srgb,var(--seam-mint) 50%,transparent);
     --sheet-glass:linear-gradient(180deg,rgba(255,255,255,.90),rgba(246,249,252,.92)); --nav-glass:linear-gradient(180deg,rgba(255,255,255,.90),rgba(244,247,250,.92)); --float:0 26px 50px -26px rgba(9,15,27,.4),0 6px 14px -8px rgba(9,15,27,.18);
     --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#8A5A00; --q-cap:#8A5A00; --q-old:#66778E; --q-unk:#66778E; --seam-mint:#0A6B62; --seam-amber:#B27A12; --seam-grey:#7A889B;
-    --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284;
+    --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284; --rec-ring:#0B1424;
   }
 }
 :root[data-theme=light]{
@@ -67,6 +67,6 @@
   --glow-mint:0 0 0 1px color-mix(in srgb,var(--seam-mint) 40%,transparent),0 8px 22px -12px color-mix(in srgb,var(--seam-mint) 50%,transparent);
   --sheet-glass:linear-gradient(180deg,rgba(255,255,255,.90),rgba(246,249,252,.92)); --nav-glass:linear-gradient(180deg,rgba(255,255,255,.90),rgba(244,247,250,.92)); --float:0 26px 50px -26px rgba(9,15,27,.4),0 6px 14px -8px rgba(9,15,27,.18);
   --q-ok:var(--olymp-mint-deep); --q-ok-ink:#FFFFFF; --q-own:var(--olymp-mint-deep); --q-hint:#8A5A00; --q-cap:#8A5A00; --q-old:#66778E; --q-unk:#66778E; --seam-mint:#0A6B62; --seam-amber:#B27A12; --seam-grey:#7A889B;
-    --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284;
+    --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284; --rec-ring:#0B1424;
 }
 @media (prefers-reduced-motion: reduce){ :root{ --t-fast:0ms; --t-med:0ms; --t-slow:0ms; } }
