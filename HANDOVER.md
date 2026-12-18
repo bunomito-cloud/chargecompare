@@ -196,3 +196,14 @@ tests/ux08-e2e.mjs mit **echter Produktivversion**: Export über deren „Daten 
 
 ### Offen
 Geräteabnahme iPhone (Ablauf: Produktivversion → „Daten exportieren“ → Prototyp → Karte „Einstellungen übernehmen“ → einfügen → Schlüssel optional → Übernehmen); TEVI-Regelentscheidung; Namensregel-Entscheidung (UX 06).
+
+## UX 09 „Materialität“ (Vision 2030, Referenzbild `prototype/reference/vision-2030.jpg`)
+Nutzerbestätigung vorab: iPhone-Profilübernahme (UX 08) und zweimaliges erneutes Öffnen erfolgreich. Nur Gestaltung: `prototype/tokens.css` (neue Material-Tokens), `prototype/cockpit.css` (Block „UX 09“), Beschriftung. **Keine** Änderung an Rechenlogik, Speicherstruktur, Tarifdaten oder Funktionen; keine Produktivfreigabe.
+- **Material-Tokens** (Hell/Dunkel getrennt): `--glass-1/-2` (Verlaufsglas), `--edge-hi/-lo` + `--rim` (Lichtkante oben + Haarlinie), `--depth-1/-2` (Tiefe), `--glow-mint`. Alle Flächen nutzen nur diese Tokens.
+- **Harmonie:** Suchkapsel (Radius 28, Glas, Lichtkante, mintfarbener Aktionsknopf mit Schein), Hauptinstrument (Radius 28, Glas + mintfarbener Lichtschein oben links), Entscheidungstickets (Radius 24, gleiche Glasfläche, Lichtkante, Seam unverändert), Navigation (Lichtkante, aktiver Reiter mit leuchtendem Symbol), Sheet (Verlauf, Lichtkante, Radius 30). Typografie: tabellarische Ziffern/engeres Tracking an Beträgen, ruhigere Eyebrows.
+- **Karte ruhiger:** dunkle Kacheln Kontrast/Sättigung/Helligkeit gesenkt (`brightness .5 / contrast .98 / saturate .36`), Kartenhintergrund = Token (beseitigt helle Kachelnähte), gedämpfte Attribution (bleibt sichtbar), Cluster als Glas. Alle Marken, Preise, Cluster, Notizen unverändert (nur Optik).
+- **Tesla/HW3:** Schiene 88 px, Panel `min(540px,40vw)`, Hauptinstrument Radius 32 / Betrag 84 px / Name 26 px, größere Dock-Tickets (Betrag 30 px), aktiver Schienen-Reiter als Pille; **kein** `backdrop-filter`, keine Schlagschatten, keine Animationen – Material nur über Verläufe und 1-px-Kanten.
+- **Erhalten:** horizontale Alternativkarten, feste Navigation, Bedienkomfort (Zielgrößen), Lichtnaht, Erststart-/Übernahme-Dialog.
+- **Abnahme (Emulation):** Unit 198/198; ux01–ux04, ux06–ux08, proto30 grün lokal und gegen die Testadresse (Produktions-Hashes unverändert). Perf (iPhone 13, 4× CPU, Nürnberg 15 km Alle): überlappende Paare 0, Marker-DOM Zoom 11/12 = 164/374, Zoom-Zyklus 4,7 s (UX 08: 5,3–5,6 s) – keine Verschlechterung.
+- **Screenshots (Vorher | Nachher):** `prototype/screens/ux09-vorher-nachher-smartphone-dunkel.jpg`, `…-smartphone-hell.jpg`, `…-tesla.jpg`.
+- **Offen:** Geräteabnahme der Optik auf iPhone und Tesla HW3 (Lesbarkeit im Fahrzeug bei Sonne, Rendering der Verläufe auf HW3).
