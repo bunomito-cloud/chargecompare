@@ -15,7 +15,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 02';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 03';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -38,7 +38,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 02';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 03';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -100,10 +100,17 @@ function build() {
       <button type="button" class="ccx-link" data-act="settings">Fahrzeug, Zahlungsprofil, Ladekarten<span>Einstellungen</span></button>
       <button type="button" class="ccx-link" data-act="settings">Eigene Preise, Ladeprotokoll, Sicherung<span>Einstellungen</span></button>
       <div id="ccxTcheck"></div></div>
+    <div class="ccx-group"><h3>Preisqualität – die Lichtnaht</h3><ul class="ccx-qleg">
+      <li class="seam" data-q="ok"><b>bestätigt</b><span>durchgehend mint – aktueller, bestätigter Preis, mit deinem Zahlungsprofil nutzbar</span></li>
+      <li class="seam" data-q="own"><b>eigene Ablesung</b><span>doppelte Linie – von dir erfasst, nicht offiziell bestätigt</span></li>
+      <li class="seam" data-q="hint"><b>unverbindlich</b><span>gestrichelt bernstein – Hinweis aus Sekundärquelle oder Zahlungsweg unklar</span></li>
+      <li class="seam" data-q="cap"><b>Obergrenze</b><span>gepunktet bernstein – „bis zu“-Preis; gerechnet wird mit der Obergrenze</span></li>
+      <li class="seam" data-q="old"><b>veraltet</b><span>grau – nie im Vergleich, nur auf Wunsch sichtbar</span></li>
+      <li class="seam" data-q="unk"><b>unbekannt</b><span>grau gepunktet – kein aktueller Preis</span></li></ul></div>
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 02 · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 03 „Nachtinstrument“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -251,7 +258,7 @@ const IS_APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Tesla/.t
 function navLinks(c) {
   const f = stationFacts(c, res, S), l = mapLinks(f);
   // Bezeichnung nur für tatsächlich ausgeführte Übergaben: Link in die Karten-App bzw. Web Share/Kopieren der Zielkoordinaten (keine Tesla-Schnittstelle vorausgesetzt)
-  return `<a class="ccx-btn primary" href="${esc(IS_APPLE ? l.apple : l.google)}" target="_blank" rel="noopener">${IS_APPLE ? 'In Apple Karten öffnen' : 'In Google Maps öffnen'}</a><button type="button" class="ccx-btn" data-share="${esc(c.st.id)}">${navigator.share ? 'Ziel teilen' : 'Ziel kopieren'}</button>`;
+  return `<a class="ccx-btn primary" href="${esc(IS_APPLE ? l.apple : l.google)}" target="_blank" rel="noopener">${IS_APPLE ? 'In Apple Karten' : 'In Google Maps'}</a><button type="button" class="ccx-btn" data-share="${esc(c.st.id)}">${navigator.share ? 'Ziel teilen' : 'Ziel kopieren'}</button>`;
 }
 async function share(f) { const d = shareData(f); try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('Ziel kopiert – in die Navigation einfügen'); } } catch { } }
 function toast(t) { const m = document.createElement('div'); m.className = 'ccx-msg'; m.textContent = t; m.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20'; document.body.append(m); setTimeout(() => m.remove(), 1800); }
@@ -278,6 +285,7 @@ function render(fresh = false) {
   if (res.mode !== 'route') cap.classList.remove('collapsed');
   renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore();
   tuneMap2();
+  if (pane !== 'detail') { const hero = recsOf().find(r => !/^plan/.test(r.key)) || recsOf()[0]; drawThread(hero?.c || null); markSelected(hero?.c || null); }
   if (pane === 'detail' && sel && findC(sel)) openDetail(sel, { pan: false, keep: true });
   else if (fresh && !res.viewport) { show('decide', wide() ? detent : 'peek'); fit(); }
 }
@@ -299,7 +307,7 @@ function renderDecide() {
       ${legacyBlock('Streckenbilanz und Ladeplan im Detail', '#verdict', false)}`;
   } else {
     const r = rest[0], c = r.c, k = r.cost || c.cost;
-    h += `<article class="ccx-hero" data-id="${esc(c.st.id)}">
+    h += `<article class="ccx-hero seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}">
       <div class="ccx-eyebrow"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span><span>${nP} von ${nC} vergleichbar</span></div>
       ${figure(c, k, r.E ? Math.round(r.E) : E)}
       <div class="ccx-name">${esc(readableName(c.st))}</div>
@@ -330,13 +338,13 @@ function nearestOption() {
 }
 function nearestCard(c, ref, refConfirmed) {
   const k = c.cost, d = ref && k ? k.total - ref.total : null;
-  return `<button type="button" class="ccx-alt" data-id="${esc(c.st.id)}"><span class="role">Nächstgelegene nutzbare Option</span>
+  return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role">Nächstgelegene nutzbare Option</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € ${d > 0.005 ? 'mehr' : d < -0.005 ? 'weniger' : ''} als ${refConfirmed ? 'die günstigste bestätigte Option' : 'die günstigste Option'}</span>` : ''}
     <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c)} · ${k ? hm(k.minutes) : '–'}</span><span>${qChip(c.offer)}</span></button>`;
 }
 function altCard(r, base, alsoNearest = false) {
   const c = r.c, k = r.cost || c.cost, d = base && k ? k.total - base.total : null;
-  return `<button type="button" class="ccx-alt" data-id="${esc(c.st.id)}"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
+  return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € zur Empfehlung${qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '' : ' · ' + esc(PCLASS[qcls(c.offer)])}</span>` : ''}
     <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c)} · ${k ? hm(k.minutes) : '–'}</span><span>${qChip(c.offer)}</span></button>`;
 }
@@ -360,7 +368,7 @@ function renderList() {
     <div class="ccx-seg ccx-sort" role="group" aria-label="Sortierung"><button type="button" data-sort="cost" aria-pressed="${sort === 'cost'}">Kosten</button><button type="button" data-sort="dist" aria-pressed="${sort === 'dist'}">${res.mode === 'route' ? 'Strecke' : 'Entfernung'}</button><button type="button" data-sort="q" aria-pressed="${sort === 'q'}">Bestätigt zuerst</button></div>
     <div class="ccx-qf" role="group" aria-label="Preisqualität filtern"><button type="button" data-lq="all" aria-pressed="${listQ === 'all'}">Alle ${all.length}</button><button type="button" data-lq="ok" aria-pressed="${listQ === 'ok'}">bestätigt ${cnt.ok}</button><button type="button" data-lq="unsure" aria-pressed="${listQ === 'unsure'}">unverbindlich/Obergrenze ${cnt.unsure}</button><button type="button" data-lq="none" aria-pressed="${listQ === 'none'}">veraltet/unbekannt ${cnt.none}</button></div>
     <p class="ccx-sub ccx-sortnote">Sortiert nach ${esc(sortLbl)}. Alle Preisarten bleiben abrufbar.</p>
-    ${L.slice(0, 300).map(c => { const k = c.cost, q = qcls(c.offer), n = recN.get(c.st.id); return `<div class="ccx-row" data-id="${esc(c.st.id)}" role="button" tabindex="0">
+    ${L.slice(0, 300).map(c => { const k = c.cost, q = qcls(c.offer), n = recN.get(c.st.id); return `<div class="ccx-row seam" data-q="${q}" data-id="${esc(c.st.id)}" role="button" tabindex="0">
       <span class="ccx-pill ${q}">${c.offer ? priceTxt(c.offer) : '–'}</span>
       <span class="c"><span class="n">${n ? `<i class="rn">${n}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))} · ${esc(AVTXT[c.avail?.kind || 'unk'])}</span></span>
       <span class="r">${k ? n2(k.total) + ' €' : '–'}<small>${esc(PCLASS[q])}</small></span></div>`; }).join('')}
@@ -374,12 +382,12 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   const p = k ? (c.offer.energyHi ?? c.offer.energy) : 0;
   const seg = k ? [['c-e', 'Strom für nutzbare Energie', E * p], ['c-d', `Mehrweg (${n2(k.detourKWh, 1)} kWh)`, k.detourKWh * p], ['c-l', `Ladeverluste (${n2(k.lossKWh, 1)} kWh)`, k.lossKWh * p], ['c-p', `Vorkonditionierung (${n2(k.preKWh, 1)} kWh)`, k.preKWh * p], ['c-t', 'Zeitgebühr', k.timeFee], ['c-s', 'Startgebühr', k.session]].filter(x => x[2] > 0.0049) : [];
   const legacy = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
-  ui.p.detail.innerHTML = `<button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
+  ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(c.offer)}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
     <div class="ccx-eyebrow">${r ? `<span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${esc(r.label)}</span>` : ''}<span>${esc(c.st.op || '')}</span></div>
     ${figure(c, k, E)}
     <div class="ccx-name">${esc(readableName(c.st))}</div><div class="ccx-sub">${esc(c.st.addr || '')}</div>
     ${fullName(c.st) !== readableName(c.st) ? `<div class="ccx-orig">Originalangabe: ${esc(fullName(c.st))}</div>` : ''}
-    ${metrics(c, k)}<div class="ccx-tags">${tagsFor(c, true)}</div>
+    ${metrics(c, k)}<div class="ccx-tags">${tagsFor(c, true)}</div></div>
     <div class="ccx-actions">${navLinks(c)}</div>
     ${k ? `<div class="ccx-h"><span>Woraus sich ${n2(k.total)} € zusammensetzen</span></div>
       <div class="ccx-anat" role="img" aria-label="Kostenanteile">${seg.map(([cl, , v]) => `<i class="${cl}" style="width:${(v / k.total * 100).toFixed(2)}%"></i>`).join('')}</div>
@@ -391,6 +399,7 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   pane = 'detail'; setNav(ui.backTo === 'list' ? 'list' : 'decide');
   if (!keep) { setDetent(wide() ? detent : 'half'); ui.body.scrollTop = 0; }
   if (pan) focusMap(c);
+  markSelected(c); drawThread(c);
 }
 
 function renderMore() {
@@ -458,8 +467,9 @@ function declutter() {
     if (hit && it.p > 1 && !it.cluster) { it.e.classList.add('ccx-dot'); dotted++; continue; }
     kept.push(it); for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const kk = key(x, y); (grid.get(kk) || grid.set(kk, []).get(kk)).push(it.r); }
   }
-  ui.dotted = dotted; const n = $('#ccxMapNote'); if (n) n.textContent = dotted ? `${dotted} Stationen kompakt dargestellt – hineinzoomen oder Liste öffnen` : '';
+  ui.dotted = dotted; updateNote();
 }
+function updateNote() { const n = $('#ccxMapNote'); if (n) n.textContent = [ui.dotted ? `${ui.dotted} Stationen kompakt dargestellt – hineinzoomen oder Liste öffnen` : '', ui.threadNote || ''].filter(Boolean).join(' · '); }
 function tuneMap2() { if (clusterLayer) { try { clusterLayer.refreshClusters(); } catch { } } ui.declutterQueue?.(); }
 
 // Fahrtband: Abfahrt-SOC → Ladestopps (Ankunft → Abfahrt) → Ziel-SOC; ausschließlich Werte aus res.plan (2.27 planStops) und dem eingegebenen Start-SOC
@@ -471,4 +481,40 @@ function tripBand() {
   P.stops.forEach((x, i) => items.push(node('ld', `Stopp ${i + 1} · km ${Math.round(x.c.kmAlong ?? 0)}`, `${pc(x.arrivePct)} → ${pc(x.departPct)}`, [x.arrivePct, x.departPct])));
   items.push(node('ds', 'Ziel', pc(P.arrivePct), [P.arrivePct]));
   return `<ol class="ccx-band" aria-label="Fahrtband: Akkustand von Start über Ladestopps bis Ziel">${items.join('')}</ol>`;
+}
+
+// ---------- Fadenkarte: Lichtfaden Standort → ausgewählte Station entlang der tatsächlichen Straßengeometrie ----------
+// Quelle: Ortssuche = Routenabfrage (OSRM, derselbe Dienst wie die Straßenentfernungen der App; Geometrie wird unverändert gezeichnet, nur bei Auswahl, zwischengespeichert);
+// Strecke = der bereits berechnete Streckenverlauf des Kerns (res.coords) bis zur Station. Ohne Geometrie wird nichts erfunden: keine Linie, nur ein Hinweis.
+let threadLayer = null, threadSeq = 0; const threadCache = new Map();
+const hav = (a, b, c, d) => { const p = Math.PI / 180, x = Math.sin((c - a) * p / 2) ** 2 + Math.cos(a * p) * Math.cos(c * p) * Math.sin((d - b) * p / 2) ** 2; return 2 * 6371000 * Math.asin(Math.sqrt(x)); };
+async function threadGeometry(c) {
+  if (res.mode === 'route' && res.coords?.length) {
+    let bi = 0, bd = 1e12; res.coords.forEach(([lo, la], i) => { const d = hav(la, lo, c.st.lat, c.st.lon); if (d < bd) { bd = d; bi = i; } });
+    return bd < 5000 ? { pts: res.coords.slice(0, bi + 1).map(([lo, la]) => [la, lo]), src: 'Streckenverlauf' } : null;
+  }
+  const o = res.where || res.origin; if (!o) return null;
+  const key = `${o.lat.toFixed(5)},${o.lon.toFixed(5)}>${c.st.lat.toFixed(5)},${c.st.lon.toFixed(5)}`; if (threadCache.has(key)) return threadCache.get(key);
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${c.st.lon},${c.st.lat}?overview=full&geometries=geojson&steps=false`, { signal: ctl.signal });
+    const j = r.ok ? await r.json() : null, g = j?.routes?.[0]?.geometry?.coordinates;
+    const out = g?.length > 1 ? { pts: g.map(([lo, la]) => [la, lo]), src: 'OSRM' } : null; if (out) threadCache.set(key, out); return out;
+  } catch { return null; } finally { clearTimeout(to); }
+}
+async function drawThread(c) {
+  const my = ++threadSeq; threadLayer ??= L.layerGroup().addTo(map); threadLayer.clearLayers();
+  if (!c || !res) { ui.threadNote = ''; updateNote(); return; }
+  const g = await threadGeometry(c); if (my !== threadSeq) return;
+  if (!g) { ui.threadNote = 'Straßenverlauf derzeit nicht verfügbar – keine Verbindungslinie'; updateNote(); return; }
+  ui.threadNote = ''; updateNote(); const col = qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '#3EE0C5' : '#E2B15A';
+  L.polyline(g.pts, { color: col, weight: 9, opacity: .16, lineCap: 'round', interactive: false, className: 'ccx-thread-glow' }).addTo(threadLayer);
+  const core = L.polyline(g.pts, { color: col, weight: 2.5, opacity: .95, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'ccx-thread', dashArray: qcls(c.offer) === 'hint' ? '7 6' : qcls(c.offer) === 'cap' ? '1 6' : null }).addTo(threadLayer);
+  core.getElement?.()?.setAttribute('data-src', g.src);
+  const o = g.pts[0]; L.circleMarker(o, { radius: 6, color: col, weight: 2, fillColor: '#090F1B', fillOpacity: 1, interactive: false, className: 'ccx-thread-origin' }).addTo(threadLayer);
+}
+// Auswahl synchronisiert Karte, Detail und Faden – ohne Neuberechnung
+function markSelected(c) {
+  document.querySelectorAll('.leaflet-marker-pane .pm.ccx-sel').forEach(e => e.classList.remove('ccx-sel'));
+  map.eachLayer(l => { if (l instanceof L.Marker && c && Math.abs(l.getLatLng().lat - c.st.lat) < 1e-7 && Math.abs(l.getLatLng().lng - c.st.lon) < 1e-7) l.getElement?.()?.querySelector?.('.pm')?.classList.add('ccx-sel'); });
 }
