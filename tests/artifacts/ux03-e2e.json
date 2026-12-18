@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T07:14:29.610Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T07:41:16.729Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Lichtnaht-Stufe an Hauptinstrument und Tickets = Preisklasse des Rechenkerns",
@@ -25,7 +25,7 @@
   {
    "n": "Hell: Lichtnaht-Farben aller Stufen mit ≥ 3:1 Kontrast zur Fläche (nichttextlich), Linienarten unverändert",
    "ok": true,
-   "d": "[[\"ok\",5.2],[\"own\",5.2],[\"hint\",3.7],[\"cap\",3.7],[\"old\",3.6],[\"unk\",3.6]]"
+   "d": "[[\"ok\",6.4],[\"own\",6.4],[\"hint\",3.7],[\"cap\",3.7],[\"old\",3.6],[\"unk\",3.6]]"
   },
   {
    "n": "Hell: Chiptexte aller Stufen ≥ 4,5:1 (auf Chipfläche bzw. Sheet)",

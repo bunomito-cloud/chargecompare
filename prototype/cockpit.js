@@ -15,7 +15,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 03';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 04';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -38,7 +38,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 03';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 04';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -76,6 +76,7 @@ function build() {
       <div class="ccx-pane" data-pane="more"></div>
     </div>
   </section>
+  <div class="ccx-dock" id="ccxDock" hidden></div>
   <nav class="ccx-nav" aria-label="Hauptnavigation">
     <button type="button" data-nav="decide" aria-current="page">${ICON.decide}<span>Empfehlung</span></button>
     <button type="button" data-nav="list">${ICON.list}<span>Stationen</span></button>
@@ -83,7 +84,7 @@ function build() {
     <button type="button" data-nav="more">${ICON.more}<span>Mehr</span></button>
   </nav>`;
   document.body.prepend(root);
-  ui.root = root; ui.sheet = $('#ccxSheet'); ui.body = $('#ccxBody'); ui.top = $('.ccx-top', root);
+  ui.root = root; ui.dock = $('#ccxDock'); ui.sheet = $('#ccxSheet'); ui.body = $('#ccxBody'); ui.top = $('.ccx-top', root);
   ui.p = Object.fromEntries([...root.querySelectorAll('.ccx-pane')].map(p => [p.dataset.pane, p]));
   // Karte und Suchformular (2.27) umziehen
   $('.ccx-stage', root).append($('#map'));
@@ -110,7 +111,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 03 „Nachtinstrument“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 04 „Vision 2030“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -147,7 +148,7 @@ function wire() {
   $('.ccx-nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav;
     if (k === 'map') { show(pane === 'detail' || pane === 'list' ? pane : 'decide', 'min'); setNav('map'); } else show(k, k === 'decide' ? 'half' : 'full'); });
   // Sheet-Inhalte
-  ui.body.addEventListener('click', e => {
+  const onClick = e => {
     const t = e.target;
     const open = t.closest('[data-id]'); if (open && !t.closest('a,button:not([data-id]),details>summary')) { openDetail(open.dataset.id); return; }
     const pick = t.closest('.sumPick'); if (pick) { openDetail(pick.dataset.id); return; } // 2.27-Zusammenfassung: Station antippen
@@ -160,7 +161,8 @@ function wire() {
     const sh = t.closest('[data-share]'); if (sh) { const c = findC(sh.dataset.share); if (c) share(stationFacts(c, res, S)); return; }
     if (t.closest('[data-hello=gps]')) { $('#gpsBtn').click(); return; }
     if (t.closest('[data-hello=focus]')) { $('#place').focus(); }
-  });
+  };
+  ui.body.addEventListener('click', onClick); ui.dock.addEventListener('click', onClick);
   // Kartenmarke antippen → Detail im Entscheidungsbereich (statt Popup)
   map.on('popupopen', e => { const ll = e.popup.getLatLng(); const c = (res?.cands || []).find(x => Math.abs(x.st.lat - ll.lat) < 1e-7 && Math.abs(x.st.lon - ll.lng) < 1e-7); if (!c) return; map.closePopup(); openDetail(c.st.id, { pan: false }); });
   // Rastpunkte per Ziehen
@@ -187,8 +189,9 @@ function show(name, d = detent) {
   setNav(name === 'detail' ? (ui.backTo === 'list' ? 'list' : 'decide') : name === 'filter' ? 'more' : name);
   if (name === 'list') renderList();
   if (name === 'more') renderMore();
-  setDetent(d); ui.body.scrollTop = 0;
+  setDetent(d); ui.body.scrollTop = 0; syncDock();
 }
+function syncDock() { const on = wide() && ui.dock.innerHTML.trim() && (pane === 'decide' || pane === 'detail'); ui.dock.hidden = !on; ui.root.toggleAttribute('data-dock', !!on); }
 function setNav(k) { document.querySelectorAll('.ccx-nav [data-nav]').forEach(b => b.dataset.nav === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
 const wide = () => document.documentElement.dataset.ui === 'tesla' || matchMedia('(min-width: 1000px) and (min-aspect-ratio: 5/4)').matches;
 function layout() {
@@ -196,6 +199,7 @@ function layout() {
   // Suchart-Umschalter: auf dem Smartphone in der Kopfzeile, im Breitbild in der Chip-Zeile – so bleibt die Kapsel einzeilig und nichts wird abgeschnitten
   const seg = $('#ccxModeSeg'), row = $('.ccx-brandrow'), chips = $('.ccx-chips'), want = !wide() ? row : chips;
   if (seg && seg.parentElement !== want) { want === row ? row.append(seg) : chips.prepend(seg); }
+  syncDock();
   const mapBtn = ui.root.querySelector('[data-nav=map]'); if (mapBtn) mapBtn.hidden = wide(); // Breitbild: Karte ist immer sichtbar – kein funktionsloser Eintrag
   ui.root.style.setProperty('--top-h', `${Math.round(ui.top.getBoundingClientRect().height + (wide() ? 18 : 14))}px`);
   setDetent(detent); setTimeout(() => map.invalidateSize(), 60);
@@ -322,7 +326,10 @@ function renderDecide() {
   const nearCard = near && !shownIds.has(near.st.id) && cheapRec ? nearestCard(near, cheapRec.cost || cheapRec.c.cost, priceClass(cheapRec.c.offer) === 'ok') : '';
   const nearIsShown = near && shownIds.has(near.st.id);
   const rail = alts.map(r => altCard(r, base, nearIsShown && r.c.st.id === near.st.id)).join('') + nearCard;
-  if (rail) h += `<div class="ccx-h"><span>Alternativen</span><span>${alts.length + (nearCard ? 1 : 0)}</span></div><div class="ccx-rail">${rail}</div>`;
+  const railBlock = rail ? `<div class="ccx-h"><span>Alternativen</span><span>${alts.length + (nearCard ? 1 : 0)}</span></div><div class="ccx-rail">${rail}</div>` : '';
+  // Tesla-Breitbild: Alternativen als Tickets am unteren Kartenrand (Entscheidung ohne Scrollen); Smartphone: unter dem Hauptinstrument
+  if (wide()) { ui.dock.innerHTML = railBlock; h += ''; } else { ui.dock.innerHTML = ''; h += railBlock; }
+  syncDock();
   h += legacyBlock('Antworten auf die Leitfragen', '#summary', false, 'sum');
   if (!plan.length) h += legacyBlock('Datenlage und Abdeckung', '#verdict', false);
   el.innerHTML = h;
@@ -399,7 +406,7 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   pane = 'detail'; setNav(ui.backTo === 'list' ? 'list' : 'decide');
   if (!keep) { setDetent(wide() ? detent : 'half'); ui.body.scrollTop = 0; }
   if (pan) focusMap(c);
-  markSelected(c); drawThread(c);
+  markSelected(c); drawThread(c); syncDock();
 }
 
 function renderMore() {
@@ -510,7 +517,7 @@ async function drawThread(c) {
   ui.threadNote = ''; updateNote(); const col = qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '#3EE0C5' : '#E2B15A';
   L.polyline(g.pts, { color: col, weight: 9, opacity: .16, lineCap: 'round', interactive: false, className: 'ccx-thread-glow' }).addTo(threadLayer);
   const core = L.polyline(g.pts, { color: col, weight: 2.5, opacity: .95, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'ccx-thread', dashArray: qcls(c.offer) === 'hint' ? '7 6' : qcls(c.offer) === 'cap' ? '1 6' : null }).addTo(threadLayer);
-  core.getElement?.()?.setAttribute('data-src', g.src);
+  const ce = core.getElement?.(); if (ce) { ce.setAttribute('data-src', g.src); if (!core.options.dashArray) { ce.setAttribute('pathLength', '1'); ce.classList.add('ccx-draw'); } }
   const o = g.pts[0]; L.circleMarker(o, { radius: 6, color: col, weight: 2, fillColor: '#090F1B', fillOpacity: 1, interactive: false, className: 'ccx-thread-origin' }).addTo(threadLayer);
 }
 // Auswahl synchronisiert Karte, Detail und Faden – ohne Neuberechnung

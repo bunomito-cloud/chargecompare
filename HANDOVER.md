@@ -54,6 +54,17 @@ Grundlage: UX 01 + Nutzerfeedback. **Der Grok-Bericht lag nicht vor** (nur erwä
 - Tests: tests/ux03-e2e.mjs (Lichtnaht alle Stufen dunkel/hell, Faden real/ohne Geometrie/Strecke, Synchronisierung, Zoom-Beschriftung, Tesla), ux02/ux01/proto30 weiter grün (ux02 für 320×640 nachgeschärft).
 - **Offen:** echte Geräte (iPhone, Tesla HW3) und visueller Abgleich mit dem Vision-Bild; Entscheidung Kundenparkplatz-Fall; Einstellungsdialog/Stationskarte nativ gestalten; Gesamtfreigabe.
 
+## UX-Stufe 04 – „Vision 2030“ (2026-12-18, Prototyp „Test 3.0 · UX 04“)
+**Hinweis:** Auch in dieser Stufe lag das Vision-2030-Referenzbild nicht vor (weder als Anhang noch im Dateisystem gefunden). Umgesetzt nach den textlich definierten Leitlinien (Midnight/Ice/Mint/Amber, Glas, Lichtnaht, Fadenkarte). **Visueller Abgleich mit dem Bild und Anpassung steht aus – Bild bitte erneut übergeben.**
+- **OSM-Kacheln 403 (Befund):** Die Testseite sendete wegen `<meta name="referrer" content="no-referrer">` (von mir in `deploy_test.py` gesetzt) **keinen Referer**; die OSM-Kachelrichtlinie verlangt einen gültigen Referer, die Produktivversion sendet ihn. Meta entfernt (Standardpolitik wie Produktiv), Kartenanbieter unverändert. Ein 403 war in der Emulation nicht reproduzierbar (200 in beiden Varianten, Egress-IP der Umgebung); die Ursache ist daher eine begründete, nicht ausgelöste Hypothese – bitte am Gerät prüfen. Test: Referer-Header auf Kachelanfragen vorhanden, keine 403.
+- **Räumlichkeit:** Karte läuft an den Rändern in Midnight aus (Vignette), Glanzkanten an Kapsel/Sheet/Navigation, aktiver Navigationspunkt mit Lichtstrich, Typografie (enge Laufweite, tabellarische Ziffern, Mint-€), Hero mit Lichtfeld in Naht-Farbe.
+- **Fadenkarte:** Faden zeichnet sich einmal ein (nur durchgezogene Stufen), Zielmarke pulsiert einmal; beides aus bei reduzierter Bewegung und im Tesla-Modus.
+- **Durchgängige Sprache:** Einstellungen und Preiserfassung als Kartenblätter (gruppierte Felder, Zwei-Spalten-Zeilen, feste Aktionsleiste Abbrechen/Speichern, Eintrittsanimation), Stationsdetails „Alle Angaben“ als Karten/Tabellen im Cockpit-Material; hell/dunkel kontrastgeprüft.
+- **Tesla:** Alternativen als Tickets im Dock am unteren Kartenrand (Entscheidung ohne Scrollen, ≤ 40 % Höhe, kein Blur), Panel bleibt dem Instrument vorbehalten; Dock bleibt im Detail sichtbar; nav-Indikator links.
+- Tests: tests/ux04-e2e.mjs (neu), ux01–ux03/proto30 grün (ux02/ux03 Kontrastmessung auf echte Flächenfarbe umgestellt, da Sheet jetzt Verlauf hat). Unit 187/187.
+- Messung (Nürnberg 15 km Alle, 4× CPU, Emulation): Überlappungen 0, DOM Zoom 11/12 155/365, Zoomzyklus 5,6 s, Heap 43 MB (UX 03: 5,3 s / 50 MB; Streuung ±0,5 s / ±5 MB).
+- **Offen:** Referenzbild-Abgleich; echte Geräte (iPhone, Tesla HW3) inkl. 403-Beobachtung; Entscheidung Kundenparkplatz-Fall; Gesamtfreigabe.
+
 ## Abnahmestand Prototyp
 - `tests/proto30-e2e.mjs` (Referenz live 2.27.0 gegen Prototyp, 5 Szenarien inkl. Ladeplan, Tesla-Breitbild, 320/430 px, reduzierte Bewegung): lokal **ALLE OK**, auf der Testadresse live **ALLE OK** (2026-12-18; ein früher Fehlschlag kam nur vom Testskript – OCM-Platzhalter unter falschem Speicherschlüssel – behoben).
 - UX 01: tests/ux01-e2e.mjs und tests/ux01.test.mjs (siehe oben); tests/proto30-e2e.mjs angepasst (zählt die neue Karte getrennt).
