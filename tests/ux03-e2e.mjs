@@ -56,9 +56,9 @@ await run(N, DENSE); const nt = await N.evaluate(() => ({ line: !!document.query
 ok('Ohne Straßengeometrie: keine erfundene Linie, Hinweis sichtbar', !nt.line && /Straßenverlauf derzeit nicht verfügbar|kompakt/.test(nt.note), JSON.stringify(nt));
 // Strecke: Faden = Teil des vom Kern berechneten Streckenverlaufs
 const R = await open(devices['iPhone 13']); await run(R, { mode: 'route', from: 'Nürnberg', to: 'München', cur: 'dc', minKw: '50', e: '40', soc: '25' });
-const rt = await R.evaluate(() => { const st = window.CC.state(), set = new Set(st.coords.map(([lo, la]) => la.toFixed(5) + ',' + lo.toFixed(5))); let pts = []; window.CC.map().eachLayer(l => { if (l.options?.className === 'ccx-thread') pts = l.getLatLngs(); }); return { n: pts.length, inRoute: pts.length > 1 && pts.every(p => set.has(p.lat.toFixed(5) + ',' + p.lng.toFixed(5))), src: document.querySelector('path.ccx-thread')?.getAttribute('data-src') }; });
+const rt = await R.evaluate(() => { const st = window.CC.state(), set = new Set(st.coords.map(([lo, la]) => la.toFixed(5) + ',' + lo.toFixed(5))); let pts = []; window.CC.map().eachLayer(l => { if (l.options?.className === 'ccx-journey-route') pts = l.getLatLngs(); }); return { n: pts.length, inRoute: pts.length > 1 && pts.every(p => set.has(p.lat.toFixed(5) + ',' + p.lng.toFixed(5))), src: document.querySelector('path.ccx-journey-route')?.getAttribute('data-src') }; });
 ok('Strecke: Faden besteht ausschließlich aus Punkten des berechneten Streckenverlaufs', rt.inRoute && rt.src === 'Streckenverlauf', JSON.stringify(rt));
-const bandSeam = await R.evaluate(() => !!document.querySelector('.ccx-band') && getComputedStyle(document.querySelector('.ccx-band li+li'), '::before').backgroundImage.includes('62, 224, 197'));
+const bandSeam = await R.evaluate(() => !!document.querySelector('.ccx-band') && getComputedStyle(document.querySelector('.ccx-band li+li'), '::before').backgroundColor.includes('62, 224, 197'));
 ok('Fahrtband gestalterisch integriert (Mint-Verbindungen)', bandSeam);
 // ---- 3 Zoom-Beschriftung
 await P.click('[data-back]').catch(() => {}); await P.click('[data-nav=decide]'); await P.evaluate(() => window.CC.map().setZoom(11, { animate: false })); await P.waitForTimeout(1000);

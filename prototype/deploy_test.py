@@ -49,6 +49,7 @@ def main(app: Path, slug: str) -> int:
         # Cockpit-Logik: Importpfade
         js = (proto / 'cockpit.js').read_text(encoding='utf-8'); assert js.count("'../app/js/") >= 2
         shutil.copy(proto / 'profile30.js', out / 'profile30.js')
+        (out / 'journey.js').write_text((proto / 'journey.js').read_text(encoding='utf-8').replace("'../app/js/", "'./js/"), encoding='utf-8')
         # Der bestehende Rücklink zeigte im veröffentlichten Testverzeichnis auf sich selbst.
         old = 'href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>'
         new = 'href="${wide() ? \'../tesla/\' : \'../\'}">Stabile Version 2.27 öffnen<span>zurück</span>'
@@ -64,7 +65,7 @@ def main(app: Path, slug: str) -> int:
         (out / 'index.html').write_text(h, encoding='utf-8')
         (out / 'manifest.webmanifest').write_text('{"name":"ChargeCompare 3.0 Test","short_name":"CC 3.0 Test","start_url":"./","scope":"./","display":"standalone","background_color":"#090F1B","theme_color":"#090F1B","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
         # eigener Service Worker: nur dieses Verzeichnis, eigener Cache, löscht nie fremde Caches
-        shell = ['./', 'index.html', 'styles.css', 'tokens.css', 'cockpit.css', 'cockpit.js', 'profile30.js'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
+        shell = ['./', 'index.html', 'styles.css', 'tokens.css', 'cockpit.css', 'cockpit.js', 'profile30.js', 'journey.js'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
         (out / 'sw.js').write_text(f"""// ChargeCompare 3.0 Praxistest – eigener Service Worker (Geltungsbereich nur dieses Verzeichnis, eigener Cache cc3t-shell-*).
 // Netzwerk zuerst, Cache nur als Offline-Rückfall für die App-Hülle. Berührt keine Caches der Produktivversion.
 const C = 'cc3t-shell-1', P = new URL('./', self.registration.scope).pathname;

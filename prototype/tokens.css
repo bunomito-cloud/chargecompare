@@ -70,3 +70,26 @@
     --tier-cheap:#2FC4B6; --tier-mid:#F0C27E; --tier-dear:#F59284; --rec-ring:#0B1424;
 }
 @media (prefers-reduced-motion: reduce){ :root{ --t-fast:0ms; --t-med:0ms; --t-slow:0ms; } }
+
+/* UX 12 – material palette: restrained graphite, one bright edge, legible matte reading surface. */
+:root {
+  --journey-material:linear-gradient(145deg,rgba(18,39,44,.96),rgba(12,21,30,.97) 55%,rgba(13,20,29,.98));
+  --journey-glass:linear-gradient(160deg,rgba(33,50,59,.86),rgba(15,26,34,.91) 76%);
+  --journey-edge:rgba(193,233,229,.23);
+  --journey-quiet:rgba(232,250,247,.045);
+  --journey-elevation:0 12px 30px -20px rgba(0,0,0,.8);
+}
+@media (prefers-color-scheme:light) {
+  :root:not([data-theme=dark]) {
+    --journey-material:linear-gradient(145deg,#F0FAF8,#FFFFFF 58%,#F2F6F7);
+    --journey-glass:linear-gradient(160deg,rgba(255,255,255,.92),rgba(234,244,244,.94));
+    --journey-edge:rgba(9,65,58,.21);--journey-quiet:rgba(13,60,55,.055);
+    --journey-elevation:0 12px 30px -20px rgba(13,50,45,.28);
+  }
+}
+:root[data-theme=light] {
+  --journey-material:linear-gradient(145deg,#F0FAF8,#FFFFFF 58%,#F2F6F7);
+  --journey-glass:linear-gradient(160deg,rgba(255,255,255,.92),rgba(234,244,244,.94));
+  --journey-edge:rgba(9,65,58,.21);--journey-quiet:rgba(13,60,55,.055);
+  --journey-elevation:0 12px 30px -20px rgba(13,50,45,.28);
+}
