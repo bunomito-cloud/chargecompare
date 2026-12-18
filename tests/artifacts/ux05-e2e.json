@@ -1,0 +1,66 @@
+{
+ "at": "2026-12-18T12:09:40.247Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
+ "res": [
+  {
+   "n": "iPhone 13 (390): Kurzinfo zeigt Hauptinstrument und zwei Alternativtickets nebeneinander (Referenz); auf kleinen Geräten (SE) mindestens deren Kopfzeile",
+   "ok": true,
+   "d": "[[496,596,172],[496,596,172]] nav 600"
+  },
+  {
+   "n": "iPhone 13 (390): Hauptaktion nutzt die Breite (≥ 50 %, Nebenaktion daneben), kein Überlauf",
+   "ok": true,
+   "d": "192/352"
+  },
+  {
+   "n": "iPhone 13 (390): Qualitätsmarke „bestätigt“ als Umrissetikett mit Haken, Stromart gewählt = Mint",
+   "ok": true,
+   "d": "✓ bestätigt | rgb(67, 223, 208)"
+  },
+  {
+   "n": "iPhone 13 (390): Touchflächen ≥ 44 px",
+   "ok": true,
+   "d": "46,46,99,99,99,99,99"
+  },
+  {
+   "n": "iPhone 13 (390): keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "iPhone SE (375×667): Kurzinfo zeigt Hauptinstrument und zwei Alternativtickets nebeneinander (Referenz); auf kleinen Geräten (SE) mindestens deren Kopfzeile",
+   "ok": true,
+   "d": "[[488,587,137],[488,587,137]] nav 504"
+  },
+  {
+   "n": "iPhone SE (375×667): Hauptaktion nutzt die Breite (≥ 50 %, Nebenaktion daneben), kein Überlauf",
+   "ok": true,
+   "d": "148/282"
+  },
+  {
+   "n": "iPhone SE (375×667): Qualitätsmarke „bestätigt“ als Umrissetikett mit Haken, Stromart gewählt = Mint",
+   "ok": true,
+   "d": "✓ bestätigt | rgb(67, 223, 208)"
+  },
+  {
+   "n": "iPhone SE (375×667): Touchflächen ≥ 44 px",
+   "ok": true,
+   "d": "46,46,99,99,99,99,99"
+  },
+  {
+   "n": "iPhone SE (375×667): keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Tesla: Aktionen ≥ 64 px, Tickets mit Pfeil im Dock, Kennung UX 05",
+   "ok": true,
+   "d": "{\"act\":[68,64],\"chev\":5,\"tickets\":5,\"ver\":true}"
+  },
+  {
+   "n": "Tesla: keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

@@ -556,3 +556,85 @@ html[data-ui=tesla] .ccx-nav button[aria-current=page]::before{box-shadow:none}
 [data-cockpit] dialog form>.row:last-child{flex-wrap:nowrap}
 [data-cockpit] dialog form>.row:last-child button{flex:1 1 0;min-width:0;width:auto}
 [data-cockpit] dialog form>.row:last-child button.primary{flex:1.6 1 0}
+
+/* ===== UX 05 – Abgleich mit dem Vision-2030-Referenzbild (Smartphone und Fahrzeugcockpit) ===== */
+/* Segmente: gewählte Option Mint gefüllt (Referenz), Ort/Strecke bleibt neutral */
+.ccx-seg[aria-label=Stromart] button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+/* Preisblock: Betrag links, darunter €/kWh, Qualitätsmarke als Umrissetikett oben rechts */
+.ccx-figure{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:start}
+.ccx-fcol{display:contents}
+.ccx-total{grid-column:1;grid-row:1}
+.ccx-unit{grid-column:1;grid-row:2;font-size:var(--fs-m);font-weight:var(--fw-medium);color:var(--ink-2)}
+.ccx-fcol>.ccx-q{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin-top:4px}
+.ccx-q.ok{background:var(--surface-2);border-color:var(--accent);color:var(--seam-mint)}
+.ccx-q.ok::first-letter{font-weight:900}
+/* Kennzahlen leicht: keine Kacheln, vier ruhige Spalten mit Haarlinien */
+.ccx-metrics{gap:0;margin:10px 0 2px}
+.ccx-metric{background:transparent;border-radius:0;padding:2px 10px;border-left:1px solid var(--line)}
+.ccx-metric:first-child{border-left:0;padding-left:0}
+.ccx-metric b{font-size:15px}
+.ccx-metric span{font-size:11px}
+/* Hauptaktion: volle Breite, Nebenaktion als ruhige zweite Zeile */
+.ccx-actions{display:grid!important;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.ccx-actions .ccx-btn.primary{min-height:52px;font-size:16px;box-shadow:0 8px 22px -12px var(--accent)}
+.ccx-actions .ccx-btn:not(.primary){min-height:44px;background:transparent;border:0;color:var(--ink-2);font-size:14px}
+/* Alternativen: zwei kompakte Tickets nebeneinander mit farbiger Kante und Pfeil (Referenz) */
+.ccx-rail{display:flex;gap:8px;margin-top:6px}
+.ccx-alt{flex:0 0 calc(50% - 4px);min-width:0;position:relative;padding:10px 26px 10px 12px;border-radius:var(--r-m);gap:1px}
+.ccx-alt .chev{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--ink-2);line-height:1}
+.ccx-alt .role{font-size:11px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccx-alt .t{font-size:20px}
+.ccx-alt .d{font-size:11.5px}
+.ccx-alt .n,.ccx-alt .m{font-size:11px}
+.ccx-alt .ccx-q{display:none}
+.ccx[data-form=wide] .ccx-alt .ccx-q{display:inline-flex}
+.ccx[data-form=wide] .ccx-alt{padding-right:32px}
+.ccx[data-form=wide] .ccx-actions .ccx-btn:not(.primary){min-height:60px}
+.ccx[data-form=wide] .ccx-figure{grid-template-columns:minmax(0,1fr) auto}
+/* Suchkapsel kompakter (Referenz: eine ruhige Zeile) */
+.ccx-chip select::after{content:'▾'}
+.ccx-chips{gap:6px}
+.ccx-metrics{background:transparent!important;box-shadow:none}
+.ccx:not([data-form=wide]) .ccx-hero{padding-top:10px;padding-bottom:12px}
+.ccx:not([data-form=wide]) .ccx-actions .ccx-btn:not(.primary){min-height:38px}
+.ccx:not([data-form=wide]) .ccx-actions .ccx-btn.primary{min-height:50px}
+.ccx:not([data-form=wide]) .ccx-eyebrow{margin-bottom:2px}
+.ccx-tags{margin-top:8px;gap:6px}
+.ccx-tags .ccx-tag{font-size:11.5px;padding:3px 9px}
+
+.ccx[data-form=wide] .ccx-alt{flex:0 0 300px}
+.ccx-hero .ccx-metrics,.ccx-hero .ccx-metric{background:none!important;box-shadow:none!important}
+.ccx:not([data-form=wide]) .ccx-h{margin:10px 0 2px}
+/* UX 05: Kurzinfo-Raster – Hauptinstrument und Alternativen passen gemeinsam in die sichtbare Sheet-Höhe (Referenz) */
+.ccx:not([data-form=wide]) .ccx-total{font-size:clamp(34px,10vw,42px)}
+.ccx:not([data-form=wide]) .ccx-figure{row-gap:0}
+.ccx:not([data-form=wide]) .ccx-unit{font-size:14px}
+.ccx:not([data-form=wide]) .ccx-name{font-size:17px;margin:4px 0 0}
+.ccx:not([data-form=wide]) .ccx-metrics{margin:6px 0 0}
+.ccx:not([data-form=wide]) .ccx-metric{padding-top:0;padding-bottom:0}
+.ccx:not([data-form=wide]) .ccx-metric b{font-size:14.5px;line-height:1.15}
+.ccx:not([data-form=wide]) .ccx-metric span{font-size:10.5px;line-height:1.2}
+.ccx:not([data-form=wide]) .ccx-actions{margin-top:8px;gap:2px}
+.ccx:not([data-form=wide]) .ccx-actions .ccx-btn.primary{min-height:46px}
+.ccx:not([data-form=wide]) .ccx-actions .ccx-btn:not(.primary){min-height:34px;font-size:13px}
+.ccx:not([data-form=wide]) .ccx-hero{padding:8px 14px 8px}
+.ccx:not([data-form=wide]) .ccx-eyebrow{font-size:11.5px}
+.ccx:not([data-form=wide]) .ccx-alt{padding:7px 24px 7px 10px}
+.ccx:not([data-form=wide]) .ccx-alt .n{display:none}
+.ccx:not([data-form=wide]) .ccx-alt .t{font-size:18px}
+.ccx:not([data-form=wide]) .ccx-alt .d{font-size:10.5px;line-height:1.2}
+.ccx:not([data-form=wide]) .ccx-alt .m{font-size:10.5px}
+.ccx:not([data-form=wide]) .ccx-h{margin:6px 0 0;font-size:11px}
+.ccx:not([data-form=wide]) .ccx-actions{display:flex!important;gap:8px;margin-top:8px}
+.ccx:not([data-form=wide]) .ccx-actions .ccx-btn.primary{flex:1.7 1 0;min-height:46px}
+.ccx:not([data-form=wide]) .ccx-actions .ccx-btn:not(.primary){flex:1 1 0;min-height:46px;border:1px solid var(--line);color:var(--ink);font-size:13.5px;line-height:1.1}
+.ccx:not([data-form=wide]) .ccx-hero{padding:6px 14px 8px}
+.ccx:not([data-form=wide]) .ccx-metrics{margin:4px 0 0}
+.ccx:not([data-form=wide]) .ccx-h{margin:4px 0 0}
+.ccx:not([data-form=wide]) .ccx-rail{margin-top:2px}
+.ccx:not([data-form=wide]) .ccx-rail{margin:2px 0 0;padding-inline:0;scroll-padding-inline:0}
+.ccx:not([data-form=wide]) .ccx-alt{padding-left:14px}
+.ccx[data-form=wide] .ccx-actions .ccx-btn:not(.primary){min-height:64px!important}
+.ccx:not([data-form=wide]) .ccx-alt{padding-top:5px;padding-bottom:5px}
+.ccx:not([data-form=wide]) .ccx-alt .t{font-size:17px}
+.ccx:not([data-form=wide]) .ccx-alt .role{line-height:1.15}

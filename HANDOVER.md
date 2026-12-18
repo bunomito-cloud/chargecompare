@@ -65,16 +65,31 @@ Grundlage: UX 01 + Nutzerfeedback. **Der Grok-Bericht lag nicht vor** (nur erwä
 - Messung (Nürnberg 15 km Alle, 4× CPU, Emulation): Überlappungen 0, DOM Zoom 11/12 155/365, Zoomzyklus 5,6 s, Heap 43 MB (UX 03: 5,3 s / 50 MB; Streuung ±0,5 s / ±5 MB).
 - **Offen:** Referenzbild-Abgleich; echte Geräte (iPhone, Tesla HW3) inkl. 403-Beobachtung; Entscheidung Kundenparkplatz-Fall; Gesamtfreigabe.
 
-## UX-Stufe 05 – Vision-2030-Feinschliff (2026-12-18) – **blockiert: Referenzbild nicht eingegangen**
-- **Bildempfang: NICHT bestätigt.** In dieser Sitzung ist kein Referenzbild angekommen (kein Anhang im Auftrag; `/mnt/attach`, `/mnt/user-data/uploads` und das übrige Dateisystem enthalten keine neue Bilddatei). Zum dritten Mal. Ein visueller Abgleich ist damit nicht möglich; es wurde **bewusst nichts „nach Gefühl“ umgestaltet**. Prototyp und Testadresse bleiben auf **UX 04**.
-- **Ablage vorbereitet (Freigabe 18.12.):** `prototype/reference/` auf Branch `design-3.0` (README mit Dateinamen). Das Bild selbst konnte Claude nicht ablegen, da es nicht vorliegt – bitte dort hochladen; Claude vergleicht danach.
-- **Nächster Schritt:** Bild erneut übergeben (z. B. als Datei in den Chat oder per Pfad im Repository `prototype/reference/`), dann: Smartphone-/Tesla-Zustände gegen das Bild vergleichen (Materialwirkung, Glas, Tiefe, Typografie), Differenzliste anlegen, gezielt feinschleifen, `ux01`–`ux04`/`proto30` erneut ausführen, Testadresse aktualisieren.
-- **Aktuelle Screenshots (UX 04, Testadresse, Emulation):** `prototype/screens/ux04-smartphone.jpg` · `ux04-smartphone-hell.jpg` · `ux04-einstellungen.jpg` · `ux04-tesla.jpg` (zuvor `ux03-*`, `smartphone.jpg`, `tesla*.jpg`).
+## UX-Stufe 05 – Vision-2030-Feinschliff (2026-12-18, Prototyp „Test 3.0 · UX 05“)
+**Referenzbild lag vor** (`prototype/reference/vision-2030.jpg`, Branch design-3.0) und wurde Zustand für Zustand mit dem Prototyp (Smartphone iPhone 13/SE, Tesla 1280×800, Emulation) verglichen. Produktivversion 2.27.0 und Rechenkern unverändert (`git diff origin/design-3.0 -- app/ pipeline/ .github/` leer); nur `prototype/` + Tests.
 
-![Smartphone dunkel](prototype/screens/ux04-smartphone.jpg)
-![Smartphone hell](prototype/screens/ux04-smartphone-hell.jpg)
-![Einstellungen](prototype/screens/ux04-einstellungen.jpg)
-![Tesla](prototype/screens/ux04-tesla.jpg)
+**Differenzliste Referenz → Prototyp (umgesetzt):**
+| # | Referenz | UX 04 | UX 05 |
+|---|---|---|---|
+| 1 | Gewählte Stromart (DC) mint gefüllt | weiß/neutral | Mint (`--accent`), Text `--accent-ink` |
+| 2 | Qualitätsmarke „✓ Bestätigt“ als Umrissetikett oben rechts neben dem Betrag | gefüllt, neben Betrag, Punkt | Umriss, Haken, rechts oben (Grid); hell/dunkel ≥ 4,5:1 über Tokens |
+| 3 | €/kWh unter dem Betrag | rechts neben dem Betrag | unter dem Betrag |
+| 4 | Kennzahlen leicht (Zeilen mit Symbolen) | vier Kacheln | ruhige Spalten mit Haarlinien, kein Kachelhintergrund |
+| 5 | Eine breite Hauptaktion | zwei gleichrangige Buttons | Hauptaktion dominiert (≥ 50 % Breite, mint, Glow), Nebenaktion daneben als Umriss; Tesla: untereinander ≥ 64 px |
+| 6 | Zwei kompakte Tickets mit farbiger Kante und Pfeil direkt unter der Hauptaktion, sichtbar ohne Scrollen | Alternativen unter dem Fold | zwei Tickets nebeneinander (je 50 %, horizontal weiter wischbar), Pfeil, Kurzinfo-Rastpunkt reicht bis zur Ticketunterkante; Tags („Zahlung passt“ …) und „Warum diese Station?“ nach den Tickets |
+| 7 | Tickets ohne Zusatzballast | Stationsname, Marke, Differenz | Name/Marke auf dem Smartphone ausgeblendet (Differenz, €/kWh · km · Zeit bleiben); im Tesla-Dock voll |
+| 8 | Hero-Eyebrow/Abstände enger | – | Smartphone-Raster verdichtet (Betrag 34–42 px, Padding, Metriken) |
+**Bewusst abweichend/offen (mit Begründung):**
+- Suchfeld mit Lupe/✕ und Chip „40 kWh ▾“ ohne Markenzeile: Funktion (Ortssuche mit Standort/Los-Schaltflächen, Ort/Strecke, Filter) bleibt; Markenzeile/Umschalter sind noch Teil des Kopfs. Visuelle Angleichung (Lupen-Icon, Auflösen der Markenzeile) = nächster Schritt.
+- Tesla: Tickets bleiben als Dock am Kartenrand (UX-04-Vorgabe „Entscheidung ohne Scrollen“ bei 800 px Höhe); die Referenz stapelt sie im Panel – Entscheidung des Nutzers, ob umgestellt wird.
+- Kartenmarker/Preispillen der Referenz (mint Umriss mit Blitz, Preis am Marker) sind nicht angeglichen (Cluster-/Preisstufenlogik aus UX 02 bleibt).
+- Hintergrundverlauf/Glas der Referenz-Präsentation (Gerätemockup) ist kein App-Element.
+**Technik:** `cockpit.js` (nur Markup-Reihenfolge, Haken-Glyph, Chevron-Element, Kurzinfo-Raster misst Alternativen mit; keine Preis-/Kostenlogik), `cockpit.css` (Block „UX 05“), Kennung „Test 3.0 · UX 05“. Neuer Test `tests/ux05-e2e.mjs`; `ux02/ux04` Kennungs-Regex angepasst.
+**Tests (Emulation):** Unit 187/187; ux01, ux02, ux03, ux04, ux05, proto30 (Gleichwertigkeit gegen Live 2.27.0) jeweils ALLE OK. iPhone SE (667 px Höhe): Tickets nur teilweise in der Kurzinfo (Scrollen), dokumentiert im Test.
+**Offen:** echte Geräte (iPhone, Tesla HW3); Kundenparkplatz-Entscheidung; Referenz-Angleichung Kopf/Suchfeld/Marker; Gesamtfreigabe.
+
+![Smartphone UX 05](prototype/screens/ux05-smartphone.jpg)
+![Tesla UX 05](prototype/screens/ux05-tesla.jpg)
 
 ### UX-Automatisierung – Optionen (nur dokumentiert, nicht implementiert; alle kostenfrei, ohne neue Dienste)
 1. **Visuelle Regression:** Playwright-Screenshots je Zustand (Start, Ergebnis, Detail, Liste, Einstellungen, Strecke+Fahrtband) × Breite (320/390/430/Tesla 1280) × Schema (dunkel/hell) mit festen Testdaten; Pixel-/SSIM-Vergleich gegen eingecheckte Basisbilder, Toleranz an Karte/Kacheln maskiert (Live-Daten ändern sich → Zahlen und Karte maskieren oder per Fixture einfrieren).
