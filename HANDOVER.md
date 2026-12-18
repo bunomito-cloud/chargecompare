@@ -65,6 +65,28 @@ Grundlage: UX 01 + Nutzerfeedback. **Der Grok-Bericht lag nicht vor** (nur erwä
 - Messung (Nürnberg 15 km Alle, 4× CPU, Emulation): Überlappungen 0, DOM Zoom 11/12 155/365, Zoomzyklus 5,6 s, Heap 43 MB (UX 03: 5,3 s / 50 MB; Streuung ±0,5 s / ±5 MB).
 - **Offen:** Referenzbild-Abgleich; echte Geräte (iPhone, Tesla HW3) inkl. 403-Beobachtung; Entscheidung Kundenparkplatz-Fall; Gesamtfreigabe.
 
+## UX-Stufe 05 – Vision-2030-Feinschliff (2026-12-18) – **blockiert: Referenzbild nicht eingegangen**
+- **Bildempfang: NICHT bestätigt.** In dieser Sitzung ist kein Referenzbild angekommen (kein Anhang im Auftrag; `/mnt/attach`, `/mnt/user-data/uploads` und das übrige Dateisystem enthalten keine neue Bilddatei). Zum dritten Mal. Ein visueller Abgleich ist damit nicht möglich; es wurde **bewusst nichts „nach Gefühl“ umgestaltet**. Prototyp und Testadresse bleiben auf **UX 04**.
+- **Nächster Schritt:** Bild erneut übergeben (z. B. als Datei in den Chat oder per Pfad im Repository `prototype/reference/`), dann: Smartphone-/Tesla-Zustände gegen das Bild vergleichen (Materialwirkung, Glas, Tiefe, Typografie), Differenzliste anlegen, gezielt feinschleifen, `ux01`–`ux04`/`proto30` erneut ausführen, Testadresse aktualisieren.
+- **Aktuelle Screenshots (UX 04, Testadresse, Emulation):** `prototype/screens/ux04-smartphone.jpg` · `ux04-smartphone-hell.jpg` · `ux04-einstellungen.jpg` · `ux04-tesla.jpg` (zuvor `ux03-*`, `smartphone.jpg`, `tesla*.jpg`).
+
+![Smartphone dunkel](prototype/screens/ux04-smartphone.jpg)
+![Smartphone hell](prototype/screens/ux04-smartphone-hell.jpg)
+![Einstellungen](prototype/screens/ux04-einstellungen.jpg)
+![Tesla](prototype/screens/ux04-tesla.jpg)
+
+### UX-Automatisierung – Optionen (nur dokumentiert, nicht implementiert; alle kostenfrei, ohne neue Dienste)
+1. **Visuelle Regression:** Playwright-Screenshots je Zustand (Start, Ergebnis, Detail, Liste, Einstellungen, Strecke+Fahrtband) × Breite (320/390/430/Tesla 1280) × Schema (dunkel/hell) mit festen Testdaten; Pixel-/SSIM-Vergleich gegen eingecheckte Basisbilder, Toleranz an Karte/Kacheln maskiert (Live-Daten ändern sich → Zahlen und Karte maskieren oder per Fixture einfrieren).
+2. **Referenzbild-Vergleich:** sobald das Vision-Bild vorliegt, definierte Bildausschnitte (Hero, Kapsel, Navigation, Dock) per perzeptuellem Hash/SSIM bewerten und die Differenzliste automatisch erzeugen – als Orientierung, nicht als Abnahmekriterium.
+3. **Token-/Kontrast-Audit:** Skript liest `prototype/tokens.css`, berechnet alle relevanten Text-/Fläche-Paare und Naht-Kontraste für hell/dunkel (heute verstreut in ux02–ux04) und bricht bei Unterschreitung ab.
+4. **Barrierefreiheit:** axe-core (lokal installiert, MIT) über die Hauptansichten; Fokusreihenfolge, Zielgrößen ≥ 44/52 px, `aria-pressed/current` automatisch prüfen.
+5. **Performance-Budget:** `perf-map02` als Gate (Überlappungen = 0, DOM Markerebene, Langläufer, Heap) mit Schwellen und Trend in `tests/artifacts/`.
+6. **Deploy-Smoke:** nach jedem Pages-Lauf `ux01`–`ux04` + `proto30` gegen die Testadresse als eigener Workflow (workflow_dispatch/Schedule), Ergebnis als Artefakt; Hash-Vergleich der Produktivdateien als Pflichtschritt.
+7. **Kachel-Monitor:** zählt OSM-Kachelantworten (Status, Referer-Header) je Lauf; Alarm bei jedem 403 (Beobachtung vom 18.12. noch am Gerät offen).
+8. **Screenshot-Generator:** ein Skript erzeugt `prototype/screens/*.jpg` und die Bildtabelle in HANDOVER.md aus dem aktuellen Stand (keine Handarbeit, immer aktuell).
+9. **Datenfixtures:** eingefrorene AFIR-/OSM-Ausschnitte (wie `tests/fixtures/`) für deterministische UI-Tests statt Live-Daten; Live-Läufe nur als Gleichwertigkeitsprüfung.
+10. **Reale Geräte:** nicht automatisierbar ohne Kosten/Konten – manuelle Checkliste (iPhone Safari/Home-Bildschirm, Tesla-Browser HW3: Lesbarkeit, Touchflächen, Scroll/Ziehen des Sheets, Kacheln, Ladezeit) mit Ergebnisprotokoll in HANDOVER.md.
+
 ## Abnahmestand Prototyp
 - `tests/proto30-e2e.mjs` (Referenz live 2.27.0 gegen Prototyp, 5 Szenarien inkl. Ladeplan, Tesla-Breitbild, 320/430 px, reduzierte Bewegung): lokal **ALLE OK**, auf der Testadresse live **ALLE OK** (2026-12-18; ein früher Fehlschlag kam nur vom Testskript – OCM-Platzhalter unter falschem Speicherschlüssel – behoben).
 - UX 01: tests/ux01-e2e.mjs und tests/ux01.test.mjs (siehe oben); tests/proto30-e2e.mjs angepasst (zählt die neue Karte getrennt).
