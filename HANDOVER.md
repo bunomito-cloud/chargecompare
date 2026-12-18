@@ -65,16 +65,33 @@ Grundlage: UX 01 + Nutzerfeedback. **Der Grok-Bericht lag nicht vor** (nur erwä
 - Messung (Nürnberg 15 km Alle, 4× CPU, Emulation): Überlappungen 0, DOM Zoom 11/12 155/365, Zoomzyklus 5,6 s, Heap 43 MB (UX 03: 5,3 s / 50 MB; Streuung ±0,5 s / ±5 MB).
 - **Offen:** Referenzbild-Abgleich; echte Geräte (iPhone, Tesla HW3) inkl. 403-Beobachtung; Entscheidung Kundenparkplatz-Fall; Gesamtfreigabe.
 
-## UX-Stufe 05 – Vision-2030-Feinschliff (2026-12-18) – **blockiert: Referenzbild nicht eingegangen**
-- **Bildempfang: NICHT bestätigt.** In dieser Sitzung ist kein Referenzbild angekommen (kein Anhang im Auftrag; `/mnt/attach`, `/mnt/user-data/uploads` und das übrige Dateisystem enthalten keine neue Bilddatei). Zum dritten Mal. Ein visueller Abgleich ist damit nicht möglich; es wurde **bewusst nichts „nach Gefühl“ umgestaltet**. Prototyp und Testadresse bleiben auf **UX 04**.
-- **Ablage vorbereitet (Freigabe 18.12.):** `prototype/reference/` auf Branch `design-3.0` (README mit Dateinamen). Das Bild selbst konnte Claude nicht ablegen, da es nicht vorliegt – bitte dort hochladen; Claude vergleicht danach.
-- **Nächster Schritt:** Bild erneut übergeben (z. B. als Datei in den Chat oder per Pfad im Repository `prototype/reference/`), dann: Smartphone-/Tesla-Zustände gegen das Bild vergleichen (Materialwirkung, Glas, Tiefe, Typografie), Differenzliste anlegen, gezielt feinschleifen, `ux01`–`ux04`/`proto30` erneut ausführen, Testadresse aktualisieren.
-- **Aktuelle Screenshots (UX 04, Testadresse, Emulation):** `prototype/screens/ux04-smartphone.jpg` · `ux04-smartphone-hell.jpg` · `ux04-einstellungen.jpg` · `ux04-tesla.jpg` (zuvor `ux03-*`, `smartphone.jpg`, `tesla*.jpg`).
+## UX-Stufe 05 – Vision-2030-Feinschliff (2026-12-18, Prototyp „Test 3.0 · UX 05“)
+- **Bildempfang bestätigt:** `prototype/reference/vision-2030.jpg` (Branch `design-3.0`, Commit 7cff42d) liegt vor und wurde mit UX 04 verglichen. Das Bild ist Präsentations-Mockup (Gerätegehäuse, Titel); übernommen wurde nur der Inhalt der beiden Oberflächen.
+- **Vergleich Referenz → Umsetzung (UX 05):**
 
-![Smartphone dunkel](prototype/screens/ux04-smartphone.jpg)
-![Smartphone hell](prototype/screens/ux04-smartphone-hell.jpg)
-![Einstellungen](prototype/screens/ux04-einstellungen.jpg)
-![Tesla](prototype/screens/ux04-tesla.jpg)
+| Merkmal im Referenzbild | UX 04 | UX 05 |
+|---|---|---|
+| Sehr dunkle, ruhige Navy-Karte, dünne Straßen, gedämpfte Beschriftung | hell/labelreich | Kachelfilter dunkler (Helligkeit .58, blauer Farbstich); hell: eigener heller Filter |
+| Leuchtender Mint-Faden mit Start-Navigationspfeil, Ziel-Pin mit Blitz | dünner Faden, Punkt, nummerierte Marke | Faden 3,6 px + weiches Leuchten, Start als Ring mit Pfeil, gewählte Station mit Blitz-Symbol und Mint-Leuchten (Empfehlungen behalten Amber-Ring) |
+| Suche: Lupe, ✕, AC\|DC\|Alle mit Mint-Füllung, Trenner, „40 kWh ⌄“ | Ice-Füllung, kein Löschen | Lupe, Löschen-Schaltfläche, Mint-Segmente, Trenner, kWh mit Pfeil; Ort/Strecke in Kopfzeile (auch Tesla) |
+| Karte: Betrag links, „Bestätigt“-Chip (Häkchen) rechts oben, €/kWh darunter, leichte Zahlen | Chip unter Betrag, Zahlen schwer | Grid: Betrag + Chip rechts oben, €/kWh + „kWh nutzbar“ darunter, Gewicht 600 |
+| Metadaten als feine Zeile, Mint-Verlaufsbutton mit Navigationssymbol | Boxen, flacher Button | Spalten mit Haarlinien, Verlaufsbutton mit Symbol (hell: Deep-Mint) |
+| Tickets mit Pfeil, kompakt | breit | schmaler (66 %), Chevron; Lichtnaht (Qualität) bleibt statt Rollenfarbe |
+| Glas/Tiefe: blaue Navy-Verläufe, feine Lichtkante | flaches Midnight | Verläufe in Sheet/Kapsel/Navigation, Innenkante, Karte mit Vignette |
+| Navigation: aktiver Punkt mit Linie unter Beschriftung | Linie oben | Linie unter Beschriftung |
+| Tesla: Panel + Karte, keine breite Leiste | 92-px-Leiste | 78-px-Leiste (Symbole + kleine Beschriftung; Stationen/Mehr bleiben erreichbar) |
+
+- **Bewusst abweichend (fachlich/Spezifikation):** Rollenfarben Blau/Amber der Tickets nicht übernommen (Amber/Mint bedeuten bei uns Preisqualität; Lichtnaht-Spezifikation UX 03); Mint-Ton bleibt #3EE0C5 (Referenz wirkt grüner); Tesla-Dock mit Tickets statt vertikaler Liste; Mehrweg/Ladezeit bleiben sichtbar (im Bild nicht vorhanden).
+- **Korrekturen im Zuge:** Hell-Modus-Selektoren (`[data-cockpit][data-theme=light]`), Kurzinfo-Höhe (Preiszeile mit „kWh nutzbar“ zusammengelegt, Kompaktregeln ≤ 800/700 px), Chip-Kontrast hell (`--seam-mint`), Tesla-Touchziele ≥ 52 px; Tests ux02/ux03 messen Flächenfarben jetzt mit Alpha-/Verlaufsauflösung (Messfehler, kein Produktfehler).
+- **Tests:** Unit 187/187; ux01–ux04 und proto30 lokal und auf der Testadresse grün (Emulation). Keine Prüfung auf echten Geräten.
+- **Screenshots (Testadresse, UX 05):** `prototype/screens/ux05-smartphone.jpg`, `ux05-smartphone-hell.jpg`, `ux05-tesla.jpg`, `ux05-einstellungen.jpg`.
+
+![Smartphone dunkel](prototype/screens/ux05-smartphone.jpg)
+![Smartphone hell](prototype/screens/ux05-smartphone-hell.jpg)
+![Einstellungen](prototype/screens/ux05-einstellungen.jpg)
+![Tesla](prototype/screens/ux05-tesla.jpg)
+
+- **Offen:** echte Geräte (iPhone, Tesla HW3, 403-Beobachtung), Entscheidung Kundenparkplatz-Fall, Detailabgleich Hell-Modus gegen eigenes Referenzbild (Bild zeigt nur dunkel), Gesamtfreigabe.
 
 ### UX-Automatisierung – Optionen (nur dokumentiert, nicht implementiert; alle kostenfrei, ohne neue Dienste)
 1. **Visuelle Regression:** Playwright-Screenshots je Zustand (Start, Ergebnis, Detail, Liste, Einstellungen, Strecke+Fahrtband) × Breite (320/390/430/Tesla 1280) × Schema (dunkel/hell) mit festen Testdaten; Pixel-/SSIM-Vergleich gegen eingecheckte Basisbilder, Toleranz an Karte/Kacheln maskiert (Live-Daten ändern sich → Zahlen und Karte maskieren oder per Fixture einfrieren).
