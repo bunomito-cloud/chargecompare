@@ -21,7 +21,7 @@ async function page(url, dev) {
   const ctx = await b.newContext({ ...dev, locale: 'de-DE', timezoneId: 'Europe/Berlin' }); const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto(url); await p.waitForFunction(() => window.CC);
-  await p.evaluate(() => { const s = window.CC.settings(); s.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(s)); });
+  await p.evaluate(() => { const s = window.CC.settings(); s.ocmKey = 'proxy-injected'; for (const k of ['cc2.settings', 'cc3t.settings']) { if (k === 'cc3t.settings' && !location.pathname.includes('praxistest')) continue; localStorage.setItem(k, JSON.stringify(s)); } });
   await p.goto(url); await p.waitForFunction(() => window.CC && window.CC.map); await p.waitForTimeout(500);
   return { ctx, p, errs };
 }
