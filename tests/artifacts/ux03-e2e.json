@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T07:05:02.122Z",
- "proto": "http://127.0.0.1:8766/prototype/",
+ "at": "2026-12-18T07:14:29.610Z",
+ "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
  "res": [
   {
    "n": "Lichtnaht-Stufe an Hauptinstrument und Tickets = Preisklasse des Rechenkerns",
@@ -45,7 +45,7 @@
   {
    "n": "Ohne Straßengeometrie: keine erfundene Linie, Hinweis sichtbar",
    "ok": true,
-   "d": "{\"line\":false,\"note\":\"3 Stationen kompakt dargestellt – hineinzoomen oder Liste öffnen · Straßenverlauf derzeit nicht verfügbar – keine Verbindungslinie\"}"
+   "d": "{\"line\":false,\"note\":\"Straßenverlauf derzeit nicht verfügbar – keine Verbindungslinie\"}"
   },
   {
    "n": "Strecke: Faden besteht ausschließlich aus Punkten des berechneten Streckenverlaufs",
