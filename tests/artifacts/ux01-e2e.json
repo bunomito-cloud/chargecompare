@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T12:36:58.918Z",
+ "at": "2026-12-18T13:03:41.588Z",
  "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
@@ -15,7 +15,7 @@
   {
    "n": "Nürnberg Alle: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
    "ok": true,
-   "d": "Nächstgelegene nutzbare Option 23,17 €+9,43 € mehr als die günstigste bestätigte Option 14 min kürzere Ladezeit für 9,43 € mehr N-ERGIE · Augustinerstraße 110,52 €/kWh · 0,3 km · 4 h 03 bestätigt"
+   "d": "Nächstgelegene nutzbare Option 23,17 €+9,43 € mehr als die günstigste bestätigte Option 14 min kürzere Ladezeit für 9,43 € mehr N-ERGIE · Augustinerstraße 110,52 €/kWh · 0,3 km Straße · 4 h 03 bestäti"
   },
   {
    "n": "Nürnberg Alle: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",
@@ -35,7 +35,7 @@
   {
    "n": "Fürth AC: Karte zeigt Gesamtkosten, Entfernung, Ladezeit, Mehrkosten, Preisqualität",
    "ok": true,
-   "d": "Nächstgelegene nutzbare Option 20,77 €+10,68 € mehr als die günstigste bestätigte Option 2,5 km näher für 10,68 € mehr infra fürth service · Hansastraße ggü. 180,62 €/kWh · 0,4 km · 3 h 03 bestätigt"
+   "d": "Nächstgelegene nutzbare Option 20,77 €+10,68 € mehr als die günstigste bestätigte Option 2,5 km näher für 10,68 € mehr infra fürth service · Hansastraße ggü. 180,62 €/kWh · 0,4 km Luftlinie · 3 h 03 b"
   },
   {
    "n": "Fürth AC: Mehrkosten = Gesamtkosten − günstigste (bestätigte) Option des Kerns",

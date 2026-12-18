@@ -51,7 +51,7 @@ ok('Tesla: Alternativen als Tickets im Dock am Kartenrand (neben Panel und Leist
 await T.locator('.ccx-dock .ccx-alt').nth(1).click(); await T.waitForTimeout(1500);
 const sy = await T.evaluate(() => ({ pane: document.querySelector('.ccx-pane.on')?.dataset.pane, dockStill: !document.querySelector('#ccxDock').hidden, sel: document.querySelectorAll('.pm.ccx-sel').length, thr: !!document.querySelector('path.ccx-thread'), anim: getComputedStyle(document.querySelector('path.ccx-thread')).animationName }));
 ok('Tesla: Auswahl im Dock öffnet Detail, markiert Karte, zeichnet Faden (ohne Animation), Dock bleibt', sy.pane === 'detail' && sy.dockStill && sy.sel === 1 && sy.thr && sy.anim === 'none', JSON.stringify(sy));
-ok('Kennung UX 04 (Titel, Abzeichen, „Mehr“)', await T.evaluate(() => /UX 0[4-6]/.test(document.title) && /UX 0[4-6]/.test(document.querySelector('.ccx-badge').textContent)) && await P.evaluate(() => /UX 0[4-6]/.test(document.querySelector('#ccxVer')?.textContent || '')), '');
+ok('Kennung UX 04 (Titel, Abzeichen, „Mehr“)', await T.evaluate(() => /UX 0[4-7]/.test(document.title) && /UX 0[4-7]/.test(document.querySelector('.ccx-badge').textContent)) && await P.evaluate(() => /UX 0[4-7]/.test(document.querySelector('#ccxVer')?.textContent || '')), '');
 ok('keine Skriptfehler', ![P, L, T].some(p => p.errs.length), [P, L, T].flatMap(p => p.errs).slice(0, 2).join('|'));
 fs.writeFileSync(OUT + 'ux04-e2e.json', JSON.stringify({ at: new Date().toISOString(), proto: PROTO, res }, null, 1));
 console.log(res.every(x => x.ok) ? 'ALLE OK' : 'FEHLER: ' + res.filter(x => !x.ok).map(x => x.n).join('; ')); await b.close(); process.exit(res.every(x => x.ok) ? 0 : 1);

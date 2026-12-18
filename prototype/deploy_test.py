@@ -28,6 +28,7 @@ def main(app: Path, slug: str) -> int:
         sub('js/config.js', 'cc2.', 'cc3t.', 2)
         # Cockpit-Logik: Importpfade
         js = (proto / 'cockpit.js').read_text(encoding='utf-8'); assert js.count("'../app/js/") >= 2
+        shutil.copy(proto / 'profile30.js', out / 'profile30.js')
         (out / 'cockpit.js').write_text(js.replace("'../app/js/", "'./js/"), encoding='utf-8')
         # Seite aus dem erzeugten Prototyp ableiten
         h = (proto / 'index.html').read_text(encoding='utf-8')
@@ -38,7 +39,7 @@ def main(app: Path, slug: str) -> int:
         (out / 'index.html').write_text(h, encoding='utf-8')
         (out / 'manifest.webmanifest').write_text('{"name":"ChargeCompare 3.0 Test","short_name":"CC 3.0 Test","start_url":"./","scope":"./","display":"standalone","background_color":"#090F1B","theme_color":"#090F1B","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
         # eigener Service Worker: nur dieses Verzeichnis, eigener Cache, löscht nie fremde Caches
-        shell = ['./', 'index.html', 'styles.css', 'tokens.css', 'cockpit.css', 'cockpit.js'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
+        shell = ['./', 'index.html', 'styles.css', 'tokens.css', 'cockpit.css', 'cockpit.js', 'profile30.js'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
         (out / 'sw.js').write_text(f"""// ChargeCompare 3.0 Praxistest – eigener Service Worker (Geltungsbereich nur dieses Verzeichnis, eigener Cache cc3t-shell-*).
 // Netzwerk zuerst, Cache nur als Offline-Rückfall für die App-Hülle. Berührt keine Caches der Produktivversion.
 const C = 'cc3t-shell-1', P = new URL('./', self.registration.scope).pathname;

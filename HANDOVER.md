@@ -147,3 +147,27 @@ Nur `prototype/` (cockpit.js/.css, build.py, Tests); Rechen-/Empfehlungslogik un
 
 ### Tests
 Unit 187/187; ux01–ux04, proto30 und neu `tests/ux06-e2e.mjs` grün (Emulation). Testadresse unverändert (siehe oben).
+
+## UX 07 „Datensicherheit“ (Einstellungen, Suchradius, TEVI)
+Nur `prototype/` (profile30.js neu, cockpit.js/.css, deploy_test.py, build.py) + Tests. Kern, Produktion 2.27.0, Premium-Gestaltung unverändert; keine Produktivfreigabe.
+
+### Priorität 1 – Einstellungsverlust: Befund und Ursachen (reproduziert gegen die Testadresse)
+- **Nicht** reproduzierbar: Verlust durch Neuladen, Service-Worker-/Cache-Update oder erneutes Öffnen – `cc3t.*` bleibt erhalten (ux07-e2e: Update-Simulation und Neustart des Browsers mit demselben Profil).
+- **Ursache 1 (wahrscheinlichste Praxisursache):** Der Prototyp nutzt bewusst einen eigenen Speicher (`cc3t.*`, getrennt von `cc2.*` der Produktion). Beim ersten Öffnen ist er leer → Fahrzeug, Karten, Verträge, eigene Preise, Filter und Schlüssel „fehlen“. Zusätzlich speichern Safari-Tab und Home-Bildschirm-App auf dem iPhone getrennt (und iOS kann Website-Daten ohne Nutzung löschen).
+- **Ursache 2 (echter Fehler, behoben):** Der unveränderte Kern (`loadSettings`) kennt nur bekannte Felder; beim ersten Speichern gingen unbekannte Felder (z. B. neue 3.0-Felder, Marken) verloren. Reproduziert: Testfeld `futureField` weg nach einer Suche.
+- **Behebung:** Schutzhülle um `localStorage.setItem` (nur Testadresse): `cc3t.settings` behält unbekannte Felder; `cc2.*` wird nie geschrieben/gelöscht; Rückfall-Sicherung (max. 5, ohne Dubletten) beim Öffnen und vor jeder Übernahme; „Mehr → Meine Daten im Prototyp“ mit Speicherstatus, Wiederherstellen.
+- **Einmalige, bestätigte Übernahme** („Einstellungen aus der Produktion übernehmen“): liest `cc2.*` nur, Vorschau (Fahrzeug, Zahlungsprofile/Ladekarten, Energieverträge, eigene Preise, Filter, Ladeprotokoll), OCM-Schlüssel optional, „ersetzen“ nur auf Wunsch (bei unberührtem Standardprofil automatisch), sonst „nur Ergänzen“; Listen werden zusammengeführt, nichts gelöscht. Findet sich nichts (anderer Speicherbereich, z. B. Home-Bildschirm-App) → Hinweis auf Export/„Sicherung einspielen“.
+- **Migration 3.0 vorbereitet:** Marke `p30 {schema, from}` in den Einstellungen; ältere Stufen (v1/v2) migriert der unveränderte Kern beim Laden (Test: Reserve 15 → 20 %, Verluste 0 → Standard, eigene Werte bleiben). Geschützte Benutzerbereiche (`cc2.u.<id>.*`) werden nicht gelesen.
+- Tests: tests/profile30.test.mjs (8 Unit), tests/ux07-e2e.mjs (Übernahme, Produktion byte-identisch, Schutzhülle, Update-Simulation, Neustart, Wiederherstellen, Dialog 360 px).
+- **Grenze (nicht prüfbar in Emulation):** Verhalten von iOS-Speicherbereinigung und Home-Bildschirm-App – Gerätecheck offen.
+
+### Priorität 2 – Suchradius
+Berechnung unverändert (Filter = Luftlinie `haversine ≤ Radius`; Straßenentfernung per OSRM nur für Nächste/Günstigste). Anzeige: Feld „Suchradius (km, Luftlinie)“ mit Erklärung; Entfernungen in Liste/Karten nennen immer „km Straße“ oder „km Luftlinie“ (je nach `roadKm`).
+
+### Priorität 3 – TEVI getrennt geprüft (kein Eingriff in die Zugangsregel)
+- **(A) Tarifprofil:** Vertrag „N-ERGIE-Stromkundentarif“ (0,42 €/kWh, Regel ^N-ERGIE ≤ 50 kW) wird korrekt zugeordnet, sobald er im Profil steht; ohne Vertrag nur Ad-hoc 0,52. Im Prototyp fehlte er wegen des getrennten Speichers → durch die Übernahme behoben (Test: Profil aus Produktion → 0,42).
+- **(B) Zugang:** AFIR „öffentlich“ gegen OSM-Standortname „Kundenparkplatz Tevi“ = `conflict` → ausgeschlossen (auch mit Freigabe „Kundenparkplätze“). Unverändert; Test belegt: harte OSM-Einschränkung bleibt Konflikt, nur der Standortname ohne Kundenhinweis wäre `public`.
+- **Offene Entscheidung (fachlich):** Soll ein reiner Standortname „Kundenparkplatz“ (ohne access-Tag an der Ladesäule) gegen „AFIR öffentlich“ als `restricted/customers` (sichtbar nur mit Freigabe, nicht empfohlen) zählen? Das wäre eine globale Regeländerung in `accessClass()` (keine Ortsregel) und nur mit Ihrer Freigabe.
+
+### Offen
+Gerätecheck iPhone (Speicher Safari vs. Home-Bildschirm, Übernahme, OSM-Kacheln 403) und Tesla HW3; TEVI-Regelentscheidung. Screenshots: prototype/screens/ux07-*.jpg.

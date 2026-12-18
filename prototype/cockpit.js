@@ -4,6 +4,11 @@
 import { stationName, stationFacts, comparable, mapLinks, shareData, factsHtml } from '../app/js/summary.js';
 import { priceClass, PCLASS, isSC, effPerKWh } from '../app/js/core.js';
 import { shortOp } from '../app/js/sites.js';
+import { lsKey } from '../app/js/config.js';
+import * as P30 from './profile30.js';
+// Speicherschutz nur auf der Testadresse (Präfix cc3t.): Produktionsspeicher nie schreiben, unbekannte Einstellungsfelder behalten, Rückfall-Sicherung beim Start.
+const DEPLOYED = lsKey('settings').startsWith('cc3t.');
+if (DEPLOYED) { try { P30.installGuard(); P30.snapshot(localStorage, 'Stand beim Öffnen'); } catch { } }
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -15,7 +20,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 06';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 07';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -52,16 +57,23 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 06';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 07';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
   CC = window.CC; S = CC.settings(); map = CC.map();
   applyTheme(); build(); wire(); tuneMap(); layout();
+  radiusLabel();
   const r = CC.state(); if (r) { res = r; seenRuns = CC.runs; render(); } else renderHello();
 }
 
 // ---------- Aufbau: 2.27-Bausteine in die neue Bühne übernehmen (nicht kopieren – gleiche Elemente, gleiche Ereignisse) ----------
+// Suchradius: Luftlinie um den Suchpunkt; Straßenentfernung nur für berechnete Stationen (Kern unverändert)
+function radiusLabel() {
+  const l = $('#radius')?.closest('label'); if (!l || l.dataset.ccx) return; l.dataset.ccx = '1';
+  l.firstChild.textContent = 'Suchradius (km, Luftlinie)';
+  l.insertAdjacentHTML('beforeend', '<small class="ccx-hint">Filtert nach Luftlinie. Die Straßenentfernung („km Straße“) wird für die nächsten und günstigsten Treffer berechnet und kann größer sein.</small>');
+}
 function build() {
   const root = document.createElement('div'); root.className = 'ccx'; root.id = 'ccx';
   root.innerHTML = `
@@ -116,6 +128,7 @@ function build() {
       <button type="button" class="ccx-link" data-act="settings">Fahrzeug, Zahlungsprofil, Ladekarten<span>Einstellungen</span></button>
       <button type="button" class="ccx-link" data-act="settings">Eigene Preise, Ladeprotokoll, Sicherung<span>Einstellungen</span></button>
       <div id="ccxTcheck"></div></div>
+    <div class="ccx-group" id="ccxData"><h3>Meine Daten im Prototyp</h3><div id="ccxDataBody"></div></div>
     <div class="ccx-group"><h3>Kartensymbole</h3><ul class="ccx-sym">
       <li><span class="pm cheap"><span>0,44</span></span><span><b>Preismarke</b> – Preis je kWh, Ring = Preisstufe (grün günstig, gelb mittel, rot teuer); Rand: durchgezogen bestätigt, gestrichelt unverbindlich, gepunktet Obergrenze; * = inkl. Zeit-/Startgebühr</span></li>
       <li><span class="pm pmrec"><i class="rnum">1</i>0,29</span><span><b>Empfehlung</b> – die Nummer steht auch an der Empfehlungskarte; in der Stationsliste steht stattdessen die Rolle</span></li>
@@ -133,7 +146,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 06 „Verständlichkeit“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 07 „Datensicherheit“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -187,6 +200,8 @@ function wire() {
     const so = t.closest('[data-sort]'); if (so) { sort = so.dataset.sort; renderList(); return; }
     const lq = t.closest('[data-lq]'); if (lq) { listQ = lq.dataset.lq; renderList(); return; }
     if (t.closest('[data-act=settings]')) { $('#btnSettings').click(); return; }
+    if (t.closest('[data-act=import]')) { importDialog(); return; }
+    const rs = t.closest('[data-restore]'); if (rs && confirm('Prototyp-Einstellungen auf diesen Stand zurücksetzen? Der aktuelle Stand wird vorher gesichert.')) { P30.restore(localStorage, +rs.dataset.restore); location.reload(); return; }
     const th = t.closest('[data-theme]'); if (th) { try { localStorage.setItem('ccx.theme', th.dataset.theme); } catch { } applyTheme(); return; }
     const sh = t.closest('[data-share]'); if (sh) { const c = findC(sh.dataset.share); if (c) share(stationFacts(c, res, S)); return; }
     if (t.closest('[data-hello=gps]')) { $('#gpsBtn').click(); return; }
@@ -261,7 +276,8 @@ const recOf = id => recsOf().find(r => r.c.st.id === id);
 const qcls = o => o ? priceClass(o) : 'unk';
 const priceTxt = o => o ? `${QMARK[priceClass(o)] || ''}${n2(o.energyHi ?? o.energy)}` : '–';
 const distOf = c => res?.mode === 'route' ? c.kmAlong : (c.roadKm ?? c.dist);
-const distTxt = c => res?.mode === 'route' ? `km ${Math.round(c.kmAlong ?? 0)}` : `${km(c.roadKm ?? c.dist)} km`;
+const distKind = c => res?.mode === 'route' ? 'Strecke' : c.roadKm != null ? 'Straße' : 'Luftlinie';
+const distTxt = c => res?.mode === 'route' ? `km ${Math.round(c.kmAlong ?? 0)}` : `${km(c.roadKm ?? c.dist)} km ${distKind(c) === 'Straße' ? 'Straße' : 'Luftlinie'}`;
 const curTxt = c => `${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${String(c.cur || '').toUpperCase()}`;
 function qChip(o) { const k = qcls(o); return `<span class="ccx-q ${k}" title="Preisqualität">${k === 'ok' || k === 'own' ? '<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m6.4 10.2 2.5 2.5 4.7-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' : k === 'old' ? '◷' : k === 'unk' ? '?' : (QMARK[k] || '').trim()} ${esc(PCLASS[k])}</span>`; }
 const REGSRC = { afir: 'AFIR-Register', ndw: 'NDW-Register', ch: 'BFE-Register', fr: 'IRVE-Register', mobi: 'AFIR (Mobilithek)', odh: 'Open Data Hub', kwi: 'Kilowatt Index (Tesla)' };
@@ -482,6 +498,7 @@ function openDetail(id, { pan = true, keep = false } = {}) {
 function renderMore() {
   const s = $('#ccxSources'); if (!s) return;
   s.innerHTML = res?.sources?.length ? `<div class="facts">${res.sources.map(x => `<div><span>${x.ok ? 'OK' : 'FEHLER'}</span><b style="font-weight:var(--fw-medium)">${esc(x.name)}<br><small class="ccx-sub">${esc(x.info || '')}</small></b></div>`).join('')}</div>` : '<p class="ccx-sub">Noch keine Suche.</p>';
+  renderData();
   const t = currentTheme(); document.querySelectorAll('#ccxTheme [data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
 }
 
@@ -501,6 +518,41 @@ function fit() {
 function focusMap(c) {
   setTimeout(() => { const p = pads(), H = map.getSize().y, yVis = (p.tl[1] + (H - p.br[1])) / 2;
     map.setView([c.st.lat, c.st.lon], Math.max(map.getZoom(), 14), { animate: false }); map.panBy([0, H / 2 - yVis], { animate: !RM.matches }); }, 60);
+}
+
+// ---------- Meine Daten im Prototyp: Speicherstatus, einmalige bestätigte Übernahme aus der Produktion, Rückfall-Sicherung ----------
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const sumLines = s => [s.vehicle ? `Fahrzeug: ${esc(s.vehicle)}` : '', plural(s.cards, 'Zahlungsprofil/Ladekarte aktiv', 'Zahlungsprofile/Ladekarten aktiv'), plural(s.contracts, 'Energievertrag', 'Energieverträge'), plural(s.own + s.hist, 'eigener Preis/Vergleichswert', 'eigene Preise/Vergleichswerte'), plural(s.filters, 'Filter gesetzt', 'Filter gesetzt'), plural(s.journal, 'Ladeprotokoll-Eintrag', 'Ladeprotokoll-Einträge')].filter(Boolean);
+function renderData() {
+  const b = $('#ccxDataBody'); if (!b) return;
+  if (!DEPLOYED) { b.innerHTML = '<p class="ccx-sub">Entwicklungsansicht: Speicher der Produktivversion wird gemeinsam genutzt, keine Übernahmefunktion.</p>'; return; }
+  const mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)), last = P30.lastImport(localStorage), sn = P30.snapshots(localStorage);
+  const standalone = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  b.innerHTML = `<p class="ccx-sub">Der Prototyp hat einen <b>eigenen Speicher</b> (getrennt von der Produktivversion). Updates des Prototyps ändern ihn nicht; unbekannte Felder bleiben erhalten, vor jeder Änderung liegt eine Rückfall-Sicherung.</p>
+    <div class="ccx-facts">${!mine.untouched ? sumLines(mine).map(x => `<span>${x}</span>`).join('') : '<span>Noch keine eigenen Einstellungen im Prototyp (Standardprofil).</span>'}</div>
+    <p class="ccx-sub">${last ? `Übernahme aus der Produktion am ${new Date(last.at).toLocaleDateString('de-DE')}.` : 'Noch nichts aus der Produktion übernommen.'} ${standalone ? 'Home-Bildschirm-App: eigener Speicher, getrennt vom Safari-Tab.' : 'Safari-Tab: eigener Speicher, getrennt von einer Home-Bildschirm-App.'}</p>
+    <button type="button" class="ccx-link" data-act="import">Einstellungen aus der Produktion übernehmen<span>einmalig · mit Bestätigung</span></button>
+    ${sn.length ? `<details class="ccx-snaps"><summary>Rückfall-Sicherungen (${sn.length})</summary>${sn.map(x => `<div class="ccx-snap"><span>${new Date(x.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · ${esc(x.label)}<small>${x.sum.hasSettings ? sumLines(x.sum).slice(0, 3).join(' · ') : 'ohne Einstellungen'}</small></span><button type="button" data-restore="${x.i}">Wiederherstellen</button></div>`).join('')}</details>` : ''}`;
+}
+function importDialog() {
+  const prodSet = P30.readSet(localStorage, P30.PROD), sum = P30.summarize(prodSet), mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)), users = P30.protectedUsers(localStorage);
+  let d = $('#ccxImp'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'ccxImp'; d.className = 'ccx-dlg';
+  const none = P30.isEmpty(sum);
+  d.innerHTML = `<form method="dialog"><h3>Einstellungen aus der Produktion übernehmen</h3>
+    ${none ? `<p>In diesem Browser-Speicher wurden <b>keine Einstellungen der Produktivversion</b> gefunden${users ? ' (geschützte Benutzerbereiche werden nicht gelesen)' : ''}. Safari-Tab und Home-Bildschirm-App speichern getrennt: Öffnen Sie die Produktivversion im selben Modus wie den Prototyp, oder nutzen Sie dort Einstellungen → Sicherung → „Daten exportieren“ und hier Einstellungen → Sicherung → „Sicherung einspielen“.</p>
+    <div class="ccx-actions"><button value="x" class="ghost">Schließen</button></div>` : `
+    <p>Gefunden in der Produktivversion (wird nur <b>gelesen</b>, nie verändert):</p>
+    <ul class="ccx-implist">${sumLines(sum).map(x => `<li>${x}</li>`).join('')}</ul>
+    <label class="ccx-chk"><input type="checkbox" id="ccxImpKey" ${sum.key ? 'checked' : 'disabled'}> Open-Charge-Map-Zugangsschlüssel mitnehmen${sum.key ? '' : ' (keiner vorhanden)'}</label>
+    ${!mine.untouched ? `<label class="ccx-chk"><input type="checkbox" id="ccxImpRep"> Vorhandene Einstellungen im Prototyp durch die der Produktion <b>ersetzen</b> (sonst nur Fehlendes ergänzen)</label>` : ''}
+    <p class="ccx-sub">Vorher wird eine Rückfall-Sicherung des Prototyp-Stands angelegt. Eigene Preise und Ladeprotokoll werden zusammengeführt, nichts wird gelöscht.</p>
+    <div class="ccx-actions"><button value="x" class="ghost">Abbrechen</button><button type="button" id="ccxImpGo" class="primary">Jetzt übernehmen</button></div>`}</form>`;
+  document.body.append(d); d.showModal();
+  $('#ccxImpGo', d)?.addEventListener('click', () => {
+    const plan = P30.planImport(prodSet, P30.readSet(localStorage, P30.PROTO), { mode: $('#ccxImpRep', d)?.checked || mine.untouched ? 'replace' : 'fill', withKey: !!$('#ccxImpKey', d)?.checked });
+    P30.applyImport(localStorage, plan); d.close(); location.reload();
+  });
+  d.addEventListener('close', () => d.remove());
 }
 
 // ---------- Farbschema (automatisch | hell | dunkel; Tesla standardmäßig dunkel) ----------
