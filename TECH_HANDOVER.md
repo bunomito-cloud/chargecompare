@@ -10,7 +10,7 @@ Entwicklungsstand, KEINE Produktivfreigabe. Designzweig unangetastet.
 - Ladezeiten als Schätzung gekennzeichnet. Die generische Kurve / 65%-Annahme bleibt unverändert, bis SoC-Nutzung und Messdaten geklärt sind. Keine Änderung an Zugang, Tarifen, Rechenkern, Design oder CI-Workflow.
 
 ## Tests, tatsächlicher Nachweis
-- Lokal über GitHub-Connector rekonstruierte relevante Quell-/Testdateien; Node 24.24: die 29 JS-Testdateien aus dem bestehenden Pages-Workflow einschließlich über q220 importierter neuer TECH-Tests **195/195 grün**. 11 neue Tests, gezielte Teilmenge 59/59. `python pipeline/make_tesla_page.py --check` grün; Syntaxprüfung app.js/summary.js grün.
+- Lokal über GitHub-Connector rekonstruierte relevante Quell-/Testdateien; Node 24.24: die 30 JS-Testdateien aus dem bestehenden Pages-Workflow einschließlich über q220 importierter neuer TECH-Tests **195/195 grün**. 11 neue Tests, gezielte Teilmenge 59/59. `python pipeline/make_tesla_page.py --check` grün; Syntaxprüfung app.js/summary.js grün.
 - Kein Browser-/Fahrzeugtest, kein vollständiger Python-Datensatzbuild, keine Live-Regression. Bestehende CI wird bei branchseitigem Push nicht automatisch als Pages-Deployment ausgeführt.
 - Geänderte Dateien: app/js/summary.js, app/js/app.js, tests/q220.test.mjs, tests/tech301.test.mjs. Kern core.js unverändert (Blob 4a7834d144a06cb7eeba8008e7388ac0ae6dab5a).
 
