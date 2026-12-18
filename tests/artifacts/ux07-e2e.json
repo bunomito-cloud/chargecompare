@@ -1,0 +1,91 @@
+{
+ "at": "2026-12-18T13:02:58.149Z",
+ "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
+ "res": [
+  {
+   "n": "Mehr: „Meine Daten im Prototyp“ erklärt den eigenen Speicher",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Ohne Produktionsdaten: verständlicher Hinweis (Safari/Home-Bildschirm getrennt, Sicherung), keine Übernahme möglich",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Vorschau nennt Fahrzeug, Karten, Vertrag, eigene Preise, Filter, Protokoll; „nur gelesen“; Dialog im Sichtbereich, Tasten ≥ 44 px",
+   "ok": true,
+   "d": "{\"inView\":true,\"btn\":48}"
+  },
+  {
+   "n": "Nichts geschieht ohne Bestätigung (Prototypspeicher bleibt Standardprofil)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Übernahme: Fahrzeug, Zahlungsprofil, Vertrag, Filter, eigene Preise, Schlüssel, unbekanntes Feld im Prototypspeicher",
+   "ok": true,
+   "d": "{\"v\":3,\"ocmKey\":\"proxy-injected\",\"car\":{\"name\":\"Model 3 SR\",\"capacityKWh\":57,\"radiusKm\":12,\"energyKWh\":33},\"profile\":{\"visa\":true,\"tesla\":true,\"paypal\":true},\"contracts\":{\"mine\":{\"n-ergie\":\"strom\"}},\""
+  },
+  {
+   "n": "Produktionsspeicher byte-identisch (nur gelesen)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Eigene Preise und Ladeprotokoll übernommen; Zustand „Übernahme am …“ sichtbar",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Prototyp kann Produktionsspeicher weder überschreiben noch löschen (Schutzhülle)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Update (Service Worker und Caches verworfen, Neuladen): Einstellungen unverändert",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Speichern durch die App behält unbekannte Felder und alle übernommenen Daten (vorher: unbekannte Felder gingen verloren)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Erneutes Öffnen nach Schließen des Browsers: Einstellungen vorhanden und unverändert",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Rückfall-Sicherungen werden angeboten",
+   "ok": true,
+   "d": "3"
+  },
+  {
+   "n": "Wiederherstellen stellt den früheren Stand wieder her",
+   "ok": true,
+   "d": "[\"18.12.26, 13:02 · Stand beim ÖffnenFahrzeug: KAPUTT · 8 Zahlungsprofile/Ladekarten aktiv · 1 EnergievertragWiederherstellen\",\"18.12.26, 13:02 · Stand beim Öff"
+  },
+  {
+   "n": "Suchradius ist als Luftlinie beschriftet und erklärt die Straßenentfernung",
+   "ok": true,
+   "d": "Suchradius (km, Luftlinie)Filtert nach Luftlinie. Die Straßenentfernung („km Straße“) wird für die nächsten und günstigs"
+  },
+  {
+   "n": "Entfernungen in der Liste nennen immer die Art (Straße oder Luftlinie)",
+   "ok": true,
+   "d": "{\"n\":300,\"bare\":[],\"s\":[\"5,4 km Straße · 22 kW AC · Status unbekannt\",\"7,2 km Straße · 22 kW AC · Status unbekannt\"]}"
+  },
+  {
+   "n": "Entfernungsart entspricht dem Rechenstand (Straße nur mit berechneter Straßenentfernung)",
+   "ok": true,
+   "d": "{\"road\":90,\"air\":284}"
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}
