@@ -4,7 +4,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
 import { decisionSummary, stationFacts, factsSentence, summaryHtml, nextCheckCode, stationName } from '../app/js/summary.js';
 import { ocmDuplicate } from '../app/js/sites.js';
-import { STATUS } from '../app/js/core.js';
+import { STATUS, recommend } from '../app/js/core.js';
 const S = { car: { energyKWh: 50, current: 'any', radiusKm: 10 } };
 const mk = (id, op, total, o = {}, x = {}) => ({ st: { id, op, name: op, addr: `${id}str. 1, 90762 Fürth`, lat: 49.47, lon: 10.99, groups: [{ cur: 'dc', kw: 150 }], ...x.st },
   offer: { energy: 0.4, status: STATUS.OK, payOk: true, kind: 'adhoc', source: 'AFIR', updated: '2026-11-01', fetched: '2026-12-16', ...o }, payOk: o.payOk ?? true, cost: { total, minutes: 40, bought: 55, preKWh: 0, timeFee: 0, session: 0 },
@@ -16,10 +16,11 @@ const res = { mode: 'place', where: { short: 'Fürth' }, cands: [
   mk('own', 'Tesla, Inc.', 22.00, { kind: 'tesla', userEntry: true }, { st: { isTesla: true, siteName: 'Erlangen' } }),
   mk('pv', 'Privat', 10, {}, { c: { restricted: true } }),
 ] };
+res.recs = recommend(res.cands, { mode: res.mode, car: S.car });
 test('Zusammenfassung übernimmt Kosten unverändert, nennt Preisqualität und Zeitfenster; gesperrte Stationen nie', () => {
   const sum = decisionSummary(res, S);
   assert.equal(sum.priced, 4, 'eingeschränkte Station nicht vergleichbar');
-  assert.deepEqual(sum.top.map(f => f.total), [22, 25.71, 28.52, 29.1]);
+  assert.deepEqual(sum.top.map(f => f.total), [28.52, 22, 25.71, 29.1]);
   const sc = stationFacts(res.cands[0], res, S);
   assert.equal(sc.detourKind, 'Hin- und Rückfahrt ab Startpunkt'); assert.equal(sc.detourKm, 7.9);
   assert.ok(Math.abs(sc.savingVsRef - (28.52 - 25.71)) < 1e-9, 'Ersparnis gegen günstigste bestätigte Alternative');
@@ -29,7 +30,9 @@ test('Zusammenfassung übernimmt Kosten unverändert, nennt Preisqualität und Z
   assert.match(factsSentence(stationFacts(res.cands[3], res, S)), /eigenen Ablesung und ist nicht offiziell bestätigt/);
   const ans = Object.fromEntries(sum.answers.map(a => [a.q, a.a]));
   assert.match(ans['Welche Alternative ist mit meinen Ladekarten günstiger?'], /LadeVerbundPlus: 28,52 €, 0,58 € günstiger als die günstigste Ad-hoc-Zahlung/);
-  assert.match(ans['Lohnt sich der nächste Supercharger?'], /Ja: Tesla Supercharger Erlangen/);
+  assert.match(ans['Wo lade ich am günstigsten?'], /N-ERGIE.*28,52 €/);
+  assert.match(ans['Potenziell günstiger – Preis vor dem Laden prüfen'], /Tesla Supercharger Erlangen/);
+  assert.match(ans['Lohnt sich der nächste Supercharger?'], /Tesla Supercharger Erlangen kostet im Einzelvergleich 22,00 €.*Hauptempfehlung: N-ERGIE/);
 });
 test('Streckenplanung: nur tatsächlicher Zusatzweg, keine Hin- und Rückfahrt', () => {
   const r = { ...res, mode: 'route' }; const f = stationFacts({ ...res.cands[2], detourKm: 1.2 }, r, S);
@@ -65,3 +68,6 @@ test('Stationsname eindeutig: Supercharger mit Standort, sonst Standort + Betrei
   assert.equal(stationName({ op: 'ALDI SE & Co. KG', addr: 'Hauptstr. 5, 91074 Herzogenaurach' }), 'ALDI SE & Co. KG, Hauptstr. 5');
   assert.equal(stationName({ isTesla: true, siteName: 'Fürth-Ronhof Supercharger', groups: [{ cur: 'dc', kw: 250 }] }), 'Tesla Supercharger Fürth-Ronhof');
 });
+
+// TECH 01: bestehende CI führt auch die neuen Paritäts- und Navigationsregressionen aus.
+import "./tech301.test.mjs";
