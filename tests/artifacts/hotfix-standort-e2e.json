@@ -1,6 +1,6 @@
 {
- "at": "2026-12-22T17:35:18.145Z",
- "base": "http://127.0.0.1:8771/techtest-0000000000/",
+ "at": "2026-12-22T17:44:56.305Z",
+ "base": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
  "res": [
   {
    "n": "[iPhone] Autovervollständigung: gewählter Ort bleibt im Feld (auch nach nachlaufendem Eingabe-/Autokorrektur-Ereignis)",
