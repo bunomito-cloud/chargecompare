@@ -232,3 +232,22 @@ test('TECH02-5 Isolierte Fahrzeug-Testversion: nur neues Unterverzeichnis (Smart
   assert.equal(spawnSync('python3', [new URL('../prototype/deploy_tech.py', import.meta.url).pathname, app, 'kurz'], { encoding: 'utf8' }).status !== 0, true);
   fs.rmSync(tmp, { recursive: true, force: true });
 });
+
+// ================= HOTFIX Standort mobil =================
+import { locate } from '../app/js/geo.js';
+import { pickedPlace, setFieldValue } from '../app/js/places.js';
+const withGeo = async (impl, fn) => { const had = Object.getOwnPropertyDescriptor(globalThis.navigator, 'geolocation'); Object.defineProperty(globalThis.navigator, 'geolocation', { value: { getCurrentPosition: impl }, configurable: true }); try { return await fn(); } finally { if (had) Object.defineProperty(globalThis.navigator, 'geolocation', had); else delete globalThis.navigator.geolocation; } };
+const okPos = { coords: { latitude: 49.45214, longitude: 11.07672, accuracy: 25 }, timestamp: 1 };
+test('HOTFIX locate: Zeitüberschreitung/nicht verfügbar → ein zweiter Versuch ohne Hochgenauigkeit; verweigert → kein Wiederholen; beide scheitern → ursprünglicher Fehler', async () => {
+  const calls = []; const impl = (script) => (ok, err, o) => { calls.push(o.enableHighAccuracy); const r = script[calls.length - 1]; r === 'ok' ? ok(okPos) : err({ code: r }); };
+  for (const first of [3, 2]) { calls.length = 0; const p = await withGeo(impl([first, 'ok']), () => locate()); assert.deepEqual(calls, [true, false]); assert.equal(p.lat, 49.4521); }
+  calls.length = 0; await withGeo(impl([1]), async () => { await assert.rejects(locate(), e => e.code === 1); }); assert.deepEqual(calls, [true]);
+  calls.length = 0; await withGeo(impl([3, 2]), async () => { await assert.rejects(locate(), e => e.code === 3); }); assert.deepEqual(calls, [true, false]);
+});
+test('HOTFIX pickedPlace/setFieldValue: Auswahl überlebt Ereignisse ohne Textänderung; Wert wird gesetzt und nach dem nächsten Bild bestätigt', async () => {
+  const el = { value: '', dataset: {}, blur() { this.blurred = true; } }; globalThis.requestAnimationFrame = f => setTimeout(f, 0);
+  setFieldValue(el, 'Bamberg, Bayern, Deutschland'); el.dataset.ac = JSON.stringify({ label: el.value, lat: 49.9, lon: 10.9, short: 'Bamberg', name: 'Bamberg', cc: 'DE' });
+  assert.equal(pickedPlace('Bamberg, Bayern, Deutschland', [el]).short, 'Bamberg'); assert.equal(pickedPlace('Bamb', [el]), null);
+  el.value = 'Bamb'; await new Promise(r => setTimeout(r, 5)); assert.equal(el.value, 'Bamberg, Bayern, Deutschland', 'nachlaufendes Überschreiben im selben Bild wird zurückgesetzt');
+  el.value = 'Fürth'; await new Promise(r => setTimeout(r, 5)); assert.equal(el.value, 'Fürth', 'spätere Nutzereingabe wird nie überschrieben'); assert.equal(el.blurred, undefined);
+});

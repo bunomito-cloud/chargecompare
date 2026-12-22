@@ -9,7 +9,7 @@ import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEn
 import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
-import { attachAutocomplete, pickedPlace } from './places.js';
+import { attachAutocomplete, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
 export const VERSION = '2.27.0';
@@ -531,7 +531,7 @@ function tollText(charge) {
 // 2.13.1: Startpunkt der Berechnung auf die Kartenmitte verlegen (Angebot bei weit entferntem Kartenausschnitt)
 document.addEventListener('click', e => {
   if (e.target?.id !== 'vpRebase' || !last?.farFrom || $('#go').disabled) return;
-  const { mid } = last.farFrom; $('#place').value = `${mid.lat.toFixed(5)}, ${mid.lon.toFixed(5)}`;
+  const { mid } = last.farFrom; setFieldValue($('#place'), `${mid.lat.toFixed(5)}, ${mid.lon.toFixed(5)}`);
   if (mode !== 'place') $('.seg button[data-mode=place]')?.click();
   $('#search').requestSubmit();
 });
@@ -1106,6 +1106,22 @@ $('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = load
 window.addEventListener('storage', e => { if (e.key === lsKey('settings') || e.key === null) S = loadSettings(); });
 window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); });
 
+// ---------- Eingabe-Entwurf (nur Sitzung) ----------
+// Ort/Start/Ziel bleiben bei Neuladen derselben Sitzung (z. B. nach Rückkehr aus den iPhone-Einstellungen oder Service-Worker-Update) erhalten; vor „letzte Suche“.
+const DRAFT = lsKey('draft'), DRAFT_IDS = ['#place', '#from', '#to'];
+function saveDraft() {
+  try { sessionStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), mode, f: DRAFT_IDS.map(s => [s, $(s).value, $(s).dataset.ac || null]) })); } catch { }
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (!d || Date.now() - d.t > 6 * 3600e3) return false;
+    for (const [s, v, ac] of d.f) { if (!v) continue; $(s).value = v; if (ac) $(s).dataset.ac = ac; }
+    if (d.mode === 'route') setMode('route'); return d.f.some(x => x[1]);
+  } catch { return false; }
+}
+for (const s of DRAFT_IDS) $(s).addEventListener('input', saveDraft);
+document.addEventListener('ccpick', saveDraft);
+
 // ---------- Start ----------
 (async () => {
   fillForm();
@@ -1113,6 +1129,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); 
   const l = loadLast();
   if (l?.mode === 'route') { setMode('route'); $('#from').value = l.from || ''; $('#to').value = l.to || ''; (l.vias || []).forEach(addVia); }
   else if (l?.place) $('#place').value = l.place;
+  restoreDraft(); // Sitzungsentwurf hat Vorrang vor der letzten Suche
   try { shipped = (await (await fetch(dataUrl('data/research/tariffs.json'), { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
   catalog = await loadCatalog();
   try { const f = await (await fetch(dataUrl('data/fx.json'), { cache: 'no-cache' })).json(); fxAuto = { ...f.rates, _src: f.source || 'EZB-Referenzkurs', _date: f.date }; } catch { fxAuto = {}; }
@@ -1237,12 +1254,12 @@ async function gpsSearch() {
   try {
     say('Standort wird bestimmt …');
     gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos);
-    setMode('place'); $('#place').value = GPS_LABEL; $('#search').requestSubmit();
+    setMode('place'); setFieldValue($('#place'), GPS_LABEL); saveDraft(); $('#search').requestSubmit();
   } catch (e) { say(errText(e), true); }
 }
 $('#gpsBtn').onclick = gpsSearch;
 $('#gpsFrom').onclick = async () => {
-  try { say('Standort wird bestimmt …'); gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos); $('#from').value = GPS_LABEL; say(`Start: aktueller Standort (±${gpsPos.acc} m) – Ziel eingeben und berechnen.`); }
+  try { say('Standort wird bestimmt …'); gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos); setFieldValue($('#from'), GPS_LABEL); saveDraft(); say(`Start: aktueller Standort (±${gpsPos.acc} m) – Ziel eingeben und berechnen.`); }
   catch (e) { say(errText(e), true); }
 };
 // Mitführen: nur Punkt aktualisieren – Karte springt nicht, keine neue Suche, keine Speicherung
@@ -1276,7 +1293,7 @@ function syncQuick() {
   $('#tMap')?.setAttribute('aria-pressed', String(document.documentElement.classList.contains('showmap')));
   if ($('#tMap')) $('#tMap').textContent = document.documentElement.classList.contains('showmap') ? 'Karte ausblenden' : 'Karte anzeigen';
 }
-$('#tGps')?.addEventListener('click', () => { setPlaceMode(); $('#place').value = GPS_LABEL; quickSubmit(); });
+$('#tGps')?.addEventListener('click', () => { setPlaceMode(); setFieldValue($('#place'), GPS_LABEL); saveDraft(); quickSubmit(); });
 const setCurrent = v => { $('#current').value = v; $('#current').dispatchEvent(new Event('change')); syncQuick(); if (!last) quickSubmit(); };
 $('#tAc')?.addEventListener('click', () => setCurrent('ac'));
 $('#tDc')?.addEventListener('click', () => setCurrent('dc'));

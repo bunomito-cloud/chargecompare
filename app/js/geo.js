@@ -16,10 +16,12 @@ export function errText(e) {
 const toPos = p => ({ lat: round4(p.coords.latitude), lon: round4(p.coords.longitude), acc: Math.round(p.coords.accuracy || 0), at: p.timestamp || Date.now() });
 
 export function locate({ timeout = 15000, maxAge = 60000 } = {}) {
-  return new Promise((res, rej) => {
-    if (!geoAvailable()) return rej({ code: 0 });
-    navigator.geolocation.getCurrentPosition(p => res(toPos(p)), rej, { enableHighAccuracy: true, timeout, maximumAge: maxAge });
-  });
+  if (!geoAvailable()) return Promise.reject({ code: 0 });
+  const once = o => new Promise((res, rej) => navigator.geolocation.getCurrentPosition(p => res(toPos(p)), rej, o));
+  // HOTFIX: iPhone – genaue Ortung (GPS) kann in Gebäuden/nach der Freigabe-Abfrage ausbleiben: einmal mit Netzwerk-/WLAN-Ortung und längerem Zeitlimit nachfassen
+  // (nicht bei verweigerter Freigabe). Der Standort wird nur auf Anforderung bestimmt; nichts wird gespeichert.
+  return once({ enableHighAccuracy: true, timeout, maximumAge: maxAge })
+    .catch(e => (e?.code === 2 || e?.code === 3) ? once({ enableHighAccuracy: false, timeout: Math.max(timeout, 20000), maximumAge: Math.max(maxAge, 120000) }).catch(() => Promise.reject(e)) : Promise.reject(e));
 }
 
 // Mitführen nur bei geöffneter App (watchPosition endet beim Schließen/Pausieren); Rückgabe: Stopp-Funktion
