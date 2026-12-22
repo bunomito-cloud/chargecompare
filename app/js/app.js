@@ -8,7 +8,7 @@ import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contra
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
-import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint } from './summary.js';
+import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { attachAutocomplete, pickedPlace } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
@@ -32,7 +32,7 @@ let catalog = null; // 2.8: Tarifkatalog Ladekarten/Verträge
 let fxAuto = {}; // 2.9: EZB-Referenzkurse (automatisch, täglich); eigene Kurse in den Einstellungen haben Vorrang
 let mode = 'place';
 let last = null; // letztes Ergebnis
-const app = window.CC = { state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail, sc: !!m.options.sc, html: m.options.icon?.options?.html || '' })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
+const app = window.CC = { result: null, state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail, sc: !!m.options.sc, html: m.options.icon?.options?.html || '' })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
   cardOf: id => { const c = last?.cands.find(x => x.st.id === id); return c && c.offer && c.cost ? card({ c, label: 'Prüfansicht', why: '' }, 0, last) : ''; },
   isSC: st => isSC(st), term: id => { const c = last?.cands.find(x => x.st.id === id); return c ? termOf(c) : null; }, gps: () => gpsPos, opIds: st => catalog ? operatorIds(st, catalog.operators) : [], tariffOps: (kind = 'all') => catalog ? [...new Set(catalog.providers.flatMap(p => p.plans.filter(pl => kind === 'all' || (kind === 'adhoc' ? pl.type === 'adhoc' : pl.type !== 'adhoc')).flatMap(pl => (pl.rules || []).flatMap(r => r.opIds || []))))] : [], replan: () => { if (last) { finish(last); } return last; } }; // Prüfhilfe: Karte einer beliebigen Station
 
@@ -142,6 +142,7 @@ function summaryState(kind, text = '') {
   const el = $('#summary'); if (!el) return;
   el.hidden = false; el.setAttribute('aria-busy', kind === 'busy' ? 'true' : 'false');
   delete el.dataset.check; delete el.dataset.run;
+  app.result = staleResult(kind === 'busy' ? 'Berechnung läuft' : `Fehler: ${text}`, { runId: app.runs }); // keine unmarkierten Altergebnisse
   if (kind === 'busy') { el.innerHTML = `<h2 id="sumTitle">Ladeentscheidung</h2><p id="sumHead">Berechnung läuft – vorherige Ergebnisse sind nicht mehr gültig.</p>`; sumSel = null; }
   else if (kind === 'error') { el.innerHTML = `<h2 id="sumTitle">Ladeentscheidung</h2><p id="sumHead">Keine aktuellen Ergebnisse: ${esc(text)}</p>`; checkCode = null; sumSel = null; }
 }
@@ -504,6 +505,7 @@ function finish(res, { fromComfort = false } = {}) {
   const recKey = r => r.recs.map(x => x.c.st.id).join('|') + '#' + r.cands.length;
   const mapSame = fromComfort && res._mapKey === recKey(res);
   last = res; if (!fromComfort) app.runs++;
+  app.result = canonicalResult(res, S, { runId: app.runs });
   if (!fromComfort) renderSummary(res); else if (sumSel) showFacts(sumSel);
   renderVerdict(res); renderRecs(res); renderAll(res); if (!mapSame) renderMap(res, { noFit: fromComfort }); renderSources(res);
   res._mapKey = recKey(res);

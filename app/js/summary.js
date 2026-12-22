@@ -198,3 +198,59 @@ export function nextCheckCode(prev, rnd = () => (globalThis.crypto?.getRandomVal
   const n = 1000 + Math.floor(Math.min(0.999999, Math.max(0, rnd())) * 9000);
   return String(String(n) === prev ? (n === 9999 ? 1000 : n + 1) : n); // nie gleich der vorigen, ohne Schleife
 }
+
+// ---------- TECH 01: kanonisches, versioniertes Read-only-Ergebnisobjekt ----------
+// Einzige Quelle: res.recs (Reihenfolge und Rollen des Kerns, keine zweite Rangfolge). Werte kommen aus candidate/costOf/offersFor (stationFacts);
+// fehlende Werte sind null, nie undefined/NaN. Ladezeiten sind Schätzungen. Referenzen (ref) sind stabile Faktenanker für den späteren Intelligence Core.
+export const RESULT_SCHEMA = 1;
+const deepFreeze = o => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o)) deepFreeze(v); } return o; };
+const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+const num = v => (Number.isFinite(v) ? v : null);
+export function canonicalResult(res, S, { now = new Date(), runId = null } = {}) {
+  if (!res) return null;
+  const pool = new Set(comparable(res)), energy = num(S?.car?.energyKWh);
+  const items = (res.recs || []).map((r, i) => {
+    const c = r.c, f = stationFacts(c, res, S), cost = r.cost || c.cost || null, k = f.priceClass;
+    return {
+      ref: `stn:${f.id}|${r.key}`, order: i + 1, role: r.key, roleLabel: r.label || null,
+      stationId: f.id, name: f.name || null, address: f.address || null, coordinates: validNavPoint(f),
+      energyKWh: num(r.E) ?? energy, priceEURPerKWh: num(f.energyPrice), totalEUR: num(cost?.total), currency: 'EUR',
+      durationMinutes: num(cost?.minutes), durationIsEstimate: true,
+      priceQuality: k, priceQualityText: f.priceClassText || null, confirmed: k === 'ok',
+      source: f.source || null, sourceFetched: f.sourceFetched || null, validUntil: f.validUntil || null,
+      recommendable: pool.has(c) || /^plan/.test(r.key),
+    };
+  });
+  const facts = items.flatMap(it => [
+    [`${it.ref}#total`, it.totalEUR, 'EUR', 'costOf'], [`${it.ref}#price`, it.priceEURPerKWh, 'EUR/kWh', 'offersFor'], [`${it.ref}#duration`, it.durationMinutes, 'min (Schätzung)', 'costOf'],
+  ].filter(x => x[1] != null).map(([ref, value, unit, origin]) => ({ ref, value, unit, origin })));
+  const route = res.mode === 'route', primary = !route && items.find(x => x.role === 'cheap') || null;
+  const status = route ? (items.some(x => /^plan/.test(x.role)) ? 'plan' : 'no_plan') : primary ? 'recommendation' : 'no_recommendation';
+  const body = { schemaVersion: RESULT_SCHEMA, mode: res.mode || 'place', energyKWh: energy, status, primaryRef: primary?.ref ?? null, items, facts };
+  return deepFreeze({ ...body, resultId: `res-${fnv(JSON.stringify([body.mode, energy, items.map(x => [x.ref, x.totalEUR, x.priceQuality])]))}`, runId, generatedAt: now.toISOString(), stale: false, reason: null,
+    note: 'Reihenfolge und Rollen = res.recs des Rechenkerns; Ladezeiten sind Schätzungen.' });
+}
+// Nach neuer, laufender oder fehlgeschlagener Suche: markierter Platzhalter statt alter Ergebnisse
+export function staleResult(reason, { now = new Date(), runId = null } = {}) {
+  return deepFreeze({ schemaVersion: RESULT_SCHEMA, mode: null, energyKWh: null, status: 'stale', primaryRef: null, items: [], facts: [], resultId: null, runId, generatedAt: now.toISOString(), stale: true, reason: String(reason || 'ungültig'), note: null });
+}
+// Prüfung (Verification-Gateway-Vorstufe): Schema, Typen, Koordinaten, null statt undefined, Schätzkennzeichnung
+export function validateResult(r) {
+  const e = [];
+  if (!r || typeof r !== 'object') return ['kein Objekt'];
+  if (r.schemaVersion !== RESULT_SCHEMA) e.push('schemaVersion');
+  if (r.stale) { if (r.items?.length || r.primaryRef || r.resultId) e.push('veraltetes Ergebnis enthält Daten'); return e; }
+  if (!/^res-[0-9a-f]{8}$/.test(r.resultId || '')) e.push('resultId');
+  const seen = new Set();
+  for (const it of r.items || []) {
+    for (const k of ['ref', 'order', 'role', 'stationId', 'name', 'address', 'coordinates', 'energyKWh', 'priceEURPerKWh', 'totalEUR', 'currency', 'durationMinutes', 'durationIsEstimate', 'priceQuality', 'confirmed', 'source', 'sourceFetched', 'validUntil']) if (!(k in it) || it[k] === undefined) e.push(`${it.ref}: ${k} fehlt`);
+    if (seen.has(it.ref)) e.push(`${it.ref}: doppelt`); seen.add(it.ref);
+    if (it.coordinates && !validNavPoint(it.coordinates)) e.push(`${it.ref}: Koordinaten`);
+    if (it.durationIsEstimate !== true) e.push(`${it.ref}: Ladezeit nicht als Schätzung`);
+    for (const k of ['totalEUR', 'priceEURPerKWh', 'durationMinutes', 'energyKWh']) if (it[k] != null && !Number.isFinite(it[k])) e.push(`${it.ref}: ${k} nicht endlich`);
+    if (it.confirmed && it.priceQuality !== 'ok') e.push(`${it.ref}: confirmed ohne bestätigten Preis`);
+  }
+  for (const f of r.facts || []) if (!seen.has(f.ref.split('#')[0])) e.push(`${f.ref}: Faktenanker ohne Eintrag`);
+  if (r.primaryRef && !seen.has(r.primaryRef)) e.push('primaryRef');
+  return e;
+}

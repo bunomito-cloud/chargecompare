@@ -377,10 +377,11 @@ function metrics(c, k) {
 const IS_APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Tesla/.test(navigator.userAgent);
 function navLinks(c) {
   const f = stationFacts(c, res, S), l = mapLinks(f);
+  if (!l.google) return '<p class="ccx-sub">Navigation nicht verfügbar: Koordinaten fehlen oder sind ungültig.</p>'; // TECH 01: nie ein Ziel ohne gültige Koordinaten
   // Bezeichnung nur für tatsächlich ausgeführte Übergaben: Link in die Karten-App bzw. Web Share/Kopieren der Zielkoordinaten (keine Tesla-Schnittstelle vorausgesetzt)
   return `<a class="ccx-btn primary" href="${esc(IS_APPLE ? l.apple : l.google)}" target="_blank" rel="noopener">${IS_APPLE ? 'In Apple Karten' : 'In Google Maps'}</a><button type="button" class="ccx-btn" data-share="${esc(c.st.id)}">${navigator.share ? 'Ziel teilen' : 'Ziel kopieren'}</button>`;
 }
-async function share(f) { const d = shareData(f); try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('Ziel kopiert – in die Navigation einfügen'); } } catch { } }
+async function share(f) { const d = shareData(f); if (!d) { toast('Navigation nicht verfügbar: Koordinaten fehlen oder sind ungültig'); return; } try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + '\n' + d.url); toast('Ziel kopiert – in die Navigation einfügen'); } } catch { } }
 function toast(t) { const m = document.createElement('div'); m.className = 'ccx-msg'; m.textContent = t; m.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20'; document.body.append(m); setTimeout(() => m.remove(), 1800); }
 
 // Adaptive Suchkapsel: nach abgeschlossener Suche kompakt (Kopfzeile ausgeblendet, engere Zeilen) – Suchort, AC/DC/Alle, Energie und Filter bleiben direkt erreichbar;
@@ -418,7 +419,7 @@ function render(fresh = false) {
   if (res.mode === 'route' && fresh) { if (!sum) { sum = document.createElement('button'); sum.type = 'button'; sum.id = 'ccxRouteSum'; sum.className = 'ccx-routesum'; cap.prepend(sum); sum.addEventListener('click', () => { cap.classList.remove('collapsed'); layout(); $('#from').focus(); }); }
     sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; cap.classList.add('collapsed'); layout(); }
   if (res.mode !== 'route') { cap.classList.remove('collapsed'); if (fresh) setCompact(true); }
-  ui.root.dataset.mode = res.mode; renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore();
+  ui.root.dataset.mode = res.mode; ui.root.dataset.resultId = CC.result?.resultId || ''; renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore();
   tuneMap2(); setTimeout(() => revealSelected(), 700);
   if (pane !== 'detail' && !(fresh && !res.viewport && res.mode==='route')) { const j = journeyView(res, S.car); const c = j ? j.stops[0]?.c : recsOf()[0]?.c; drawThread(c || null); markSelected(c || null); }
   if (pane === 'detail' && sel && findC(sel)) openDetail(sel, { pan: false, keep: true });
