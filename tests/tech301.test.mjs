@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recommend, STATUS, CAR_DEFAULTS } from '../app/js/core.js';
 import { decisionSummary, comparable, validNavPoint, shareData, mapLinks, summaryHtml, factsHtml, stationFacts, canonicalResult, staleResult, validateResult, RESULT_SCHEMA } from '../app/js/summary.js';
-import fs from 'node:fs';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+import { buildContext, validateContext, personalContext, INTELLIGENCE_CORE, ITEM_FIELDS, CONTEXT_SCHEMA } from '../app/js/context.js';
+import { normTile, offersFor } from '../app/js/data.js'; import { accessClass, accessShown } from '../app/js/tariff.js';
 
 const S = { car: { ...CAR_DEFAULTS, energyKWh: 40 } };
 const c = (id, total, status=STATUS.OK, extra={}) => ({
@@ -155,4 +157,78 @@ test('Anbindung: app.js setzt das Ergebnis nach jeder Berechnung und markiert es
   const app = fs.readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8'), cock = fs.readFileSync(new URL('../prototype/cockpit.js', import.meta.url), 'utf8');
   assert.match(app, /app\.result = canonicalResult\(res, S/); assert.match(app, /app\.result = staleResult\(kind === 'busy'/); assert.match(app, /window\.CC = \{ result: null/);
   assert.match(cock, /resultId = CC\.result\?\.resultId/); assert.match(cock, /if \(!l\.google\) return/); assert.match(cock, /const d = shareData\(f\); if \(!d\)/);
+});
+
+// ================= TECH 02 =================
+test('TECH02-1 Koordinaten: Station ohne numerische Koordinaten löst in recommend() keinen Fehler mehr aus und wird nie empfohlen; Ranking gültiger Stationen unverändert', () => {
+  const good = [c('A', 20), c('B', 25), c('C', 31, STATUS.HINT)];
+  const base = recommend(good, { mode: 'place', car: S.car });
+  for (const [lat, lon] of [[undefined, 11], [49, undefined], [NaN, 11], [null, null], ['49', '11']]) {
+    const bad = c('Bad', 5); bad.st.lat = lat; bad.st.lon = lon;
+    let recs; assert.doesNotThrow(() => { recs = recommend([bad, ...good], { mode: 'place', car: S.car }); }, `${lat},${lon}`);
+    assert.deepEqual(recs.map(r => [r.key, r.c.st.id]), base.map(r => [r.key, r.c.st.id]), 'Ranking/Rollen unverändert');
+    assert.ok(!recs.some(r => r.c.st.id === 'Bad'));
+  }
+});
+test('TECH02-3 Context: Whitelist, Datenminimierung (keine Adresse/Quelle/Schlüssel), Aktualität, Faktenreferenzen, Determinismus, eingefroren', () => {
+  const r = result([c('A', 20), c('H', 15, STATUS.HINT), c('Z', 33)]), S2 = { car: { ...CAR_DEFAULTS, energyKWh: 40 }, ocmKey: 'GEHEIM', contracts: { nergie: 'strom' }, profile: { visa: true }, hist: [{ label: 'x' }] };
+  const k = canonicalResult(r, S2, { now: NOW, runId: 7 }), ctx = buildContext(k, S2, { now: new Date(NOW.getTime() + 60000) });
+  assert.deepEqual(validateContext(ctx), []);
+  assert.equal(ctx.contextSchemaVersion, CONTEXT_SCHEMA); assert.equal(ctx.freshness.state, 'current'); assert.equal(ctx.freshness.ageSeconds, 60);
+  for (const it of ctx.items) { assert.deepEqual(Object.keys(it).sort(), [...ITEM_FIELDS].sort()); assert.ok(!('address' in it) && !('source' in it)); }
+  assert.ok(!JSON.stringify(ctx).includes('GEHEIM') && !/Straße 1/.test(JSON.stringify(ctx)) && ctx.personal === null);
+  assert.deepEqual(ctx.items.map(x => x.ref), k.items.map(x => x.ref)); assert.equal(ctx.primaryRef, k.primaryRef);
+  assert.ok(ctx.facts.length > 0 && ctx.facts.every(f => ctx.items.some(i => i.ref === f.ref.split('#')[0])));
+  assert.equal(JSON.stringify(ctx), JSON.stringify(buildContext(k, S2, { now: new Date(NOW.getTime() + 60000) })));
+  assert.throws(() => { ctx.items[0].totalEUR = 1; }, TypeError);
+  assert.equal(ctx.items[0].coordinates.lat, 49);
+});
+test('TECH02-3 Context: persönliche Daten nur mit Opt-in und nur Whitelist-Felder (nie Schlüssel, Verträge im Klartext, Historie); Adresse/Quelle nur auf Wunsch', () => {
+  const S2 = { car: { ...CAR_DEFAULTS, energyKWh: 40, socPct: 25 }, ocmKey: 'GEHEIM', contracts: { nergie: 'strom' }, profile: { visa: true, paypal: false, tesla: true }, hist: [{ label: 'x' }], journal: [1] };
+  const k = canonicalResult(result([c('A', 20)]), S2, { now: NOW });
+  const ctx = buildContext(k, S2, { now: NOW, includePersonal: true, includeAddress: true, includeSource: true });
+  assert.deepEqual(validateContext(ctx), []); assert.equal(ctx.privacy.personalIncluded, true);
+  assert.deepEqual(ctx.personal.payment, { methodsActive: ['tesla', 'visa'], contractCount: 1 }); assert.equal(ctx.personal.vehicle.socPct, 25);
+  const s = JSON.stringify(ctx); assert.ok(!s.includes('GEHEIM') && !s.includes('strom') && !/hist|journal/i.test(Object.keys(ctx.personal).join()));
+  assert.match(ctx.items[0].address, /Straße 1/); assert.equal(ctx.items[0].source, 'Fixture');
+  const tampered = JSON.parse(JSON.stringify(ctx)); tampered.personal.vehicle.ocmKey = 'x'; tampered.items[0].internal = 1; tampered.privacy.personalIncluded = false;
+  const e = validateContext(tampered); assert.ok(e.some(x => /ocmKey/.test(x)) && e.some(x => /internal/.test(x)) && e.some(x => /Opt-in/.test(x)));
+  assert.deepEqual(Object.keys(personalContext(S2)), ['vehicle', 'payment']);
+});
+test('TECH02-3 Context: veraltete/fehlende/abgelaufene Ergebnisse liefern keine Daten; Budget kürzt gekennzeichnet; externe KI gesperrt bis zur GTA-Pilotvalidierung', () => {
+  const S2 = S, k = canonicalResult(result([c('A', 20), c('B', 25), c('C', 30)]), S2, { now: NOW });
+  const stale = buildContext(staleResult('Berechnung läuft', { now: NOW }), S2, { now: NOW }), old = buildContext(k, S2, { now: new Date(NOW.getTime() + 3600e3) }), none = buildContext(null, S2, { now: NOW });
+  for (const [x, st] of [[stale, 'stale'], [old, 'expired'], [none, 'missing']]) { assert.equal(x.freshness.state, st); assert.equal(x.items.length, 0); assert.equal(x.primaryRef, null); assert.deepEqual(x.facts, []); assert.deepEqual(validateContext(x), []); }
+  const small = buildContext(k, S2, { now: NOW, maxItems: 2 }); assert.equal(small.items.length, 2); assert.equal(small.limits.truncated, true); assert.deepEqual(validateContext(small), []);
+  assert.equal(INTELLIGENCE_CORE.gtaPilotValidated, false); assert.equal(INTELLIGENCE_CORE.externalAI, false);
+  assert.throws(() => buildContext(k, S2, { purpose: 'external-ai' }), /GTA-Pilotvalidierung/);
+  const src = fs.readFileSync(new URL('../app/js/context.js', import.meta.url), 'utf8'); assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(src), 'keine Netzwerkaufrufe im Context-Builder');
+});
+test('TECH02-4 TEVI/Firmenlader (Befund, keine Regel-/Tarifänderung): Zugangskonflikt und nicht öffentliche Lader erreichen nie die Empfehlung, auch wenn sie am günstigsten sind; Tarifprofil ist davon unabhängig', () => {
+  const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/praxisfall-kundenparkplatz.json', import.meta.url), 'utf8')), cat = JSON.parse(fs.readFileSync(new URL('../app/data/contracts/catalog.json', import.meta.url), 'utf8'));
+  const tevi = { ...normTile(fx.stationen[0], 'afir'), cc: 'DE', gen: '2026-12-17T17:00:00+00:00', siteName: fx.osmSite, osm: { how: 'op', x: {} } };
+  const firm = JSON.parse(fs.readFileSync(new URL('./fixtures/nbg-osm-nonpublic.json', import.meta.url), 'utf8')).punkte.find(p => p[7]?.a);
+  const firmSt = { src: 'osm', name: firm[2] || 'Firmenlader', op: firm[3] || '', lat: firm[0], lon: firm[1], osm: { how: 'self', x: firm[7], name: firm[2] }, groups: [{ cur: 'dc', kw: 50 }] };
+  assert.equal(accessClass(tevi).cls, 'conflict'); assert.ok(!accessShown(accessClass(tevi), true)); assert.ok(!accessShown(accessClass(firmSt), true), 'Firmenlader mit Zugangsbeschränkung ausgeschlossen');
+  const mk = (st, total) => ({ ...c('x', total), st: { ...c('x', total).st, ...st, id: st.id || st.name, lat: 49, lon: 11 } });
+  const cands = [mk({ ...tevi, id: 'TEVI', lat: 49, lon: 11 }, 8), mk({ ...firmSt, id: 'FIRMA' }, 7), (() => { const p = c('PUBLIC', 25); p.st.src = 'afir'; return p; })()].filter(x => accessShown(accessClass(x.st), false));
+  const rs = recommend(cands, { mode: 'place', car: S.car }); assert.deepEqual(rs.map(r => r.c.st.id), ['PUBLIC']);
+  const pid = cat.providers.find(p => /n-?ergie/i.test(p.name)).id, ctx = m => ({ date: new Date('2026-12-18T10:00'), now: new Date('2026-12-18T10:00'), filters: { current: 'any', minKw: 0, ccsOnly: true }, research: [], profile: { visa: true, mastercard: true, girocard: true, apps: true }, fxRates: {}, tariffMode: 'all', contracts: { catalog: cat, mine: m } });
+  assert.equal(offersFor(tevi, ctx({ [pid]: 'strom' })).best.energy, 0.42); assert.equal(offersFor(tevi, ctx({})).best.energy, 0.52, 'Tarif unabhängig vom Zugang – keine Tarifänderung');
+});
+test('TECH02-5 Isolierte Fahrzeug-Testversion: nur neues Unterverzeichnis (Smartphone + /tesla/), eigener Speicher/Service Worker, bestehende Dateien und Links unverändert, kein Überschreiben', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tech02-')), app = path.join(tmp, 'app'); fs.cpSync(new URL('../app', import.meta.url).pathname, app, { recursive: true });
+  const idx0 = fs.readFileSync(path.join(app, 'index.html'), 'utf8'), tes0 = fs.readFileSync(path.join(app, 'tesla/index.html'), 'utf8');
+  const run = () => spawnSync('python3', [new URL('../prototype/deploy_tech.py', import.meta.url).pathname, app, 'techtest-1234567890'], { encoding: 'utf8' });
+  const r = run(); assert.equal(r.status, 0, r.stderr + r.stdout);
+  const out = path.join(app, 'techtest-1234567890'), rd = f => fs.readFileSync(path.join(out, f), 'utf8');
+  assert.equal(fs.readFileSync(path.join(app, 'index.html'), 'utf8'), idx0); assert.equal(fs.readFileSync(path.join(app, 'tesla/index.html'), 'utf8'), tes0);
+  assert.ok(!/techtest-1234567890/.test(idx0 + tes0), 'kein Link/Verweis in bestehenden Seiten');
+  assert.match(rd('js/config.js'), /cc4t\./); assert.ok(!/cc2\./.test(rd('js/config.js'))); assert.match(rd('js/poi.js'), /cc4t-poi/);
+  for (const f of ['index.html', 'tesla/index.html']) { assert.match(rd(f), /noindex/); assert.match(rd(f), /cc-data" content="https:\/\/bunomito-cloud\.github\.io\/chargecompare\//); assert.match(rd(f), /nicht freigegeben/); }
+  assert.match(rd('sw.js'), /cc4t-shell/); assert.ok(!/cc2-shell/.test(rd('sw.js'))); assert.match(rd('manifest.webmanifest'), /"scope":"\.\/"/);
+  assert.match(rd('js/summary.js'), /canonicalResult/);
+  const again = run(); assert.notEqual(again.status, 0, 'vorhandenes Verzeichnis wird nicht überschrieben');
+  assert.equal(spawnSync('python3', [new URL('../prototype/deploy_tech.py', import.meta.url).pathname, app, 'kurz'], { encoding: 'utf8' }).status !== 0, true);
+  fs.rmSync(tmp, { recursive: true, force: true });
 });

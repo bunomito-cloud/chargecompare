@@ -372,7 +372,8 @@ export function withFullAlt(recs, pool, now = Date.now()) {
   return recs;
 }
 export function recommend(cands, { mode, routeKm, car }) {
-  const ranked = cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.cost && !c.tooFar && !c.restricted && c.reachable !== false && c.payOk !== false && USABLE(c));
+  // TECH 02: Stationen ohne numerische Koordinaten sind nie empfehlbar (vorher TypeError in site()); gültige Stationen: Ranking unverändert
+  const ranked = cands.filter(c => Number.isFinite(c.st?.lat) && Number.isFinite(c.st?.lon) && c.offer && RANKABLE(c.offer.status) && c.cost && !c.tooFar && !c.restricted && c.reachable !== false && c.payOk !== false && USABLE(c));
   const recs = [], used = new Set();
   const site = c => `${(c.st.op || '').toLowerCase().slice(0, 12)}|${c.st.lat.toFixed(3)}|${c.st.lon.toFixed(3)}`;
   const usedSites = new Set();

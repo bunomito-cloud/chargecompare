@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""TECH 02 – isolierte Fahrzeug-/Praxis-Testversion des Technikzweigs (Standardoberfläche + Tesla-Modus mit canonicalResult/TECH-Absicherungen).
+Erzeugt NUR das neue Unterverzeichnis <app>/<pfad>/ (Smartphone: <pfad>/, Tesla: <pfad>/tesla/). Ändert keine bestehende Datei, keinen bestehenden Link
+(auch nicht die Einstiegsseiten der Produktivversion oder der UX-Testadresse) und leitet nicht weiter. Prüft das selbst per Hash-Vergleich.
+- Eigene Speicherbereiche: localStorage-Präfix cc4t., Infrastruktur-Cache cc4t-poi, eigener Service Worker (nur dieses Verzeichnis, Cache cc4t-shell-*).
+- Daten vom veröffentlichten Datenstand (cc-data); keine Schlüssel; noindex; sichtbares Kennzeichen „nicht freigegeben“.
+- Einbindung in die Pages-Pipeline und Veröffentlichung sind NICHT Teil dieses Skripts (Workflow-/main-Änderung = gesonderte Freigabe).
+Aufruf: python prototype/deploy_tech.py <app-Verzeichnis> <pfad>"""
+import hashlib, re, shutil, sys
+from pathlib import Path
+
+DATA = 'https://bunomito-cloud.github.io/chargecompare/'
+
+def tree_hash(root: Path, skip: Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted(root.rglob('*')):
+        if p.is_file() and skip not in p.parents:
+            h.update(str(p.relative_to(root)).encode()); h.update(p.read_bytes())
+    return h.hexdigest()
+
+def main(app: Path, slug: str) -> int:
+    assert re.fullmatch(r'[a-z0-9][a-z0-9-]{9,60}', slug), 'Pfad ungültig'
+    assert (app / 'index.html').is_file() and (app / 'tesla' / 'index.html').is_file(), 'app-Verzeichnis unvollständig'
+    out = app / slug
+    assert not out.exists(), 'Zielverzeichnis existiert bereits – nichts überschrieben'
+    before = tree_hash(app, out)
+    try:
+        (out / 'js').mkdir(parents=True); (out / 'tesla').mkdir()
+        for f in (app / 'js').glob('*.js'): shutil.copy(f, out / 'js' / f.name)
+        shutil.copytree(app / 'vendor', out / 'vendor')
+        for f in ('styles.css', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
+        def sub(rel: str, old: str, new: str, n: int):
+            p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
+            p.write_text(t.replace(old, new), encoding='utf-8')
+        sub('js/config.js', 'cc2.', 'cc4t.', 2); sub('js/poi.js', 'cc2-poi', 'cc4t-poi', 1)
+        badge = '<div id="cc-tech-badge" style="margin:6px 0;padding:6px 10px;border:1px dashed #b86e00;border-radius:10px;font:600 13px system-ui">TECH-Testversion (nicht freigegeben, eigener Speicher)</div>'
+        for rel in ('index.html', 'tesla/index.html'):
+            h = (app / rel).read_text(encoding='utf-8')
+            for a, b in [('<meta name="cc-data" content="">', f'<meta name="cc-data" content="{DATA}">'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"'), ('<main>', '<main>\n' + badge)]:
+                assert h.count(a) == 1, f'{rel}: {a}'; h = h.replace(a, b)
+            (out / rel).write_text(h, encoding='utf-8')
+        (out / 'manifest.webmanifest').write_text('{"name":"ChargeCompare TECH Fahrzeugtest","short_name":"CC TECH Test","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#0b5d63","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
+        shell = ['./', 'index.html', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
+        (out / 'sw.js').write_text(f"""// ChargeCompare TECH-Fahrzeugtest – eigener Service Worker (nur dieses Verzeichnis, eigener Cache cc4t-shell-*), Netzwerk zuerst, berührt keine fremden Caches.
+const C = 'cc4t-shell-1', P = new URL('./', self.registration.scope).pathname;
+const SHELL = {shell!r};
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.allSettled(SHELL.map(u => fetch(new Request(u, {{ cache: 'no-cache' }})).then(r => {{ if (r.ok && !r.redirected) return c.put(u, r); }})))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc4t-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {{
+  const u = new URL(e.request.url);
+  if (u.origin !== location.origin || !u.pathname.startsWith(P) || e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok && !r.redirected) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }}).catch(() => caches.match(e.request)));
+}});
+""", encoding='utf-8')
+        assert tree_hash(app, out) == before, 'bestehende Dateien wurden verändert'
+    except Exception:
+        shutil.rmtree(out, ignore_errors=True); raise
+    print(f'TECH-Testversion bereitgestellt: {out} ({sum(1 for _ in out.rglob("*") if _.is_file())} Dateien); bestehende Dateien unverändert'); return 0
+
+if __name__ == '__main__':
+    raise SystemExit(main(Path(sys.argv[1]), sys.argv[2]))
