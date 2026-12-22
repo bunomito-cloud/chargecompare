@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T19:44:51.042Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T20:21:13.117Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Karte: überlappende Beschriftungen (ohne Empfehlungen, die bewusst obenauf liegen) bei hoher Dichte (Zoom 11–14) ≤ 1 je Stufe (vorher 28–42)",
    "ok": true,
-   "d": "{\"11\":[0,4],\"12\":[0,3],\"13\":[0,0],\"14\":[0,0]}"
+   "d": "{\"11\":[0,1],\"12\":[0,2],\"13\":[0,1],\"14\":[0,1]}"
   },
   {
    "n": "Karte: keine Mindestpreisangabe („ab …“) an Stationsgruppen",
@@ -25,7 +25,7 @@
   {
    "n": "Kurzinfo 430×932: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":847,\"nav\":860}"
+   "d": "{\"aBottom\":824,\"nav\":860}"
   },
   {
    "n": "Kapsel 430×932: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -35,7 +35,7 @@
   {
    "n": "Kurzinfo 390×844: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":765,\"nav\":772}"
+   "d": "{\"aBottom\":742,\"nav\":772}"
   },
   {
    "n": "Kapsel 390×844: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -45,7 +45,7 @@
   {
    "n": "Kurzinfo 360×740: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":661,\"nav\":668}"
+   "d": "{\"aBottom\":638,\"nav\":668}"
   },
   {
    "n": "Kapsel 360×740: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -55,7 +55,7 @@
   {
    "n": "Kurzinfo 320×640: Betrag, Qualität, Name, Entfernung/Ladedauer und Hauptaktion ohne Scrollen sichtbar",
    "ok": true,
-   "d": "{\"aBottom\":561,\"nav\":568}"
+   "d": "{\"aBottom\":538,\"nav\":568}"
   },
   {
    "n": "Kapsel 320×640: keine abgeschnittenen Bedienelemente, keine Überbreite",
@@ -85,12 +85,12 @@
   {
    "n": "hell: Kontraste Betrag ≥ 7, Qualität/Hauptaktion ≥ 4,5, Nebentext ≥ 4,5",
    "ok": true,
-   "d": "{\"total\":18.4,\"q\":4.6,\"btn\":5.2,\"sub\":4.6}"
+   "d": "{\"total\":18.4,\"q\":4.6,\"btn\":10.4,\"sub\":4.6}"
   },
   {
    "n": "dunkel: Kontraste Betrag ≥ 7, Qualität/Hauptaktion ≥ 4,5, Nebentext ≥ 4,5",
    "ok": true,
-   "d": "{\"total\":16.7,\"q\":11.1,\"btn\":10.3,\"sub\":6.3}"
+   "d": "{\"total\":16.7,\"q\":11.1,\"btn\":10.4,\"sub\":6.3}"
   },
   {
    "n": "Fahrtband: Start-SOC → Stopps (Ankunft → Abfahrt) → Ziel-SOC exakt aus dem Ladeplan des Kerns",
@@ -127,7 +127,7 @@
   "11": {
    "vis": 20,
    "ov": 0,
-   "recOv": 4,
+   "recOv": 1,
    "cl": 18,
    "ab": 0,
    "dots": 0,
@@ -135,32 +135,32 @@
    "zl": "far"
   },
   "12": {
-   "vis": 23,
+   "vis": 22,
    "ov": 0,
-   "recOv": 3,
+   "recOv": 2,
    "cl": 46,
    "ab": 0,
-   "dots": 1,
+   "dots": 2,
    "recFull": true,
    "zl": "mid"
   },
   "13": {
-   "vis": 37,
+   "vis": 42,
    "ov": 0,
-   "recOv": 0,
+   "recOv": 1,
    "cl": 138,
    "ab": 0,
-   "dots": 10,
+   "dots": 8,
    "recFull": true,
    "zl": "mid"
   },
   "14": {
-   "vis": 26,
+   "vis": 24,
    "ov": 0,
-   "recOv": 0,
+   "recOv": 1,
    "cl": 150,
    "ab": 0,
-   "dots": 18,
+   "dots": 16,
    "recFull": true,
    "zl": "near"
   }

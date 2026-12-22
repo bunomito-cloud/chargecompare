@@ -1,0 +1,281 @@
+{
+ "at": "2026-12-18T20:26:44.855Z",
+ "proto": "http://127.0.0.1:8767/praxistest-lokal0000/",
+ "res": [
+  {
+   "n": "[320×568 dunkel] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[320×568 dunkel] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[320×568 dunkel] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[320×568 dunkel] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":6}"
+  },
+  {
+   "n": "[320×568 dunkel] Kartenposition: ungestörte Kartenfläche ≥ 44 % der App-Höhe",
+   "ok": true,
+   "d": "46.1 %"
+  },
+  {
+   "n": "[360×640 dunkel] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[360×640 dunkel] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[360×640 dunkel] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[360×640 dunkel] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":6}"
+  },
+  {
+   "n": "[360×640 dunkel] Kartenposition: ungestörte Kartenfläche ≥ 50 % der App-Höhe",
+   "ok": true,
+   "d": "52.2 %"
+  },
+  {
+   "n": "[375×667 dunkel] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[375×667 dunkel] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[375×667 dunkel] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[375×667 dunkel] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":6}"
+  },
+  {
+   "n": "[375×667 dunkel] Kartenposition: ungestörte Kartenfläche ≥ 50 % der App-Höhe",
+   "ok": true,
+   "d": "54.1 %"
+  },
+  {
+   "n": "[390×664 dunkel] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[390×664 dunkel] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[390×664 dunkel] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[390×664 dunkel] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":6}"
+  },
+  {
+   "n": "[390×664 dunkel] Kartenposition: ungestörte Kartenfläche ≥ 50 % der App-Höhe",
+   "ok": true,
+   "d": "53.9 %"
+  },
+  {
+   "n": "[393×852 dunkel] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[393×852 dunkel] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[393×852 dunkel] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[393×852 dunkel] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":7}"
+  },
+  {
+   "n": "[393×852 dunkel] Kartenposition: ungestörte Kartenfläche ≥ 50 % der App-Höhe",
+   "ok": true,
+   "d": "64.1 %"
+  },
+  {
+   "n": "[430×932 dunkel] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[430×932 dunkel] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[430×932 dunkel] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[430×932 dunkel] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":6}"
+  },
+  {
+   "n": "[430×932 dunkel] Kartenposition: ungestörte Kartenfläche ≥ 50 % der App-Höhe",
+   "ok": true,
+   "d": "67.2 %"
+  },
+  {
+   "n": "[320×568 hell] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[320×568 hell] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[320×568 hell] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[320×568 hell] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":6}"
+  },
+  {
+   "n": "[320×568 hell] Kartenposition: ungestörte Kartenfläche ≥ 44 % der App-Höhe",
+   "ok": true,
+   "d": "46.1 %"
+  },
+  {
+   "n": "[390×664 hell] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[390×664 hell] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[390×664 hell] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[390×664 hell] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":6}"
+  },
+  {
+   "n": "[390×664 hell] Kartenposition: ungestörte Kartenfläche ≥ 50 % der App-Höhe",
+   "ok": true,
+   "d": "53.9 %"
+  },
+  {
+   "n": "[430×932 hell] Empfehlung (peek): Gesamtkosten, Station, Preisqualität und Hauptaktion ohne Scrollen sichtbar, Aktion über der Navigation",
+   "ok": true,
+   "d": "{\"total\":true,\"name\":true,\"chip\":true,\"act\":true}"
+  },
+  {
+   "n": "[430×932 hell] nichts abgeschnitten/überlaufend (Betrag, Name, Chip, Kennzahlen, Tasten), kein horizontales Scrollen",
+   "ok": true,
+   "d": "{\"cut\":[],\"hs\":false,\"ov\":0}"
+  },
+  {
+   "n": "[430×932 hell] kompakte Kapsel einzeilig (Suchort, AC/DC/Alle, Energie, Filter in einer Reihe, im Rahmen)",
+   "ok": true,
+   "d": "Höhe 124"
+  },
+  {
+   "n": "[430×932 hell] keine überlappenden Preismarken",
+   "ok": true,
+   "d": "{\"over\":0,\"n\":7}"
+  },
+  {
+   "n": "[430×932 hell] Kartenposition: ungestörte Kartenfläche ≥ 50 % der App-Höhe",
+   "ok": true,
+   "d": "67.2 %"
+  },
+  {
+   "n": "Kontrast dunkel (Pixelmessung, WCAG AA 4,5:1): Instrument, Station, Etiketten, Tasten, Navigation, Kapsel",
+   "ok": true,
+   "d": "[14.42,15.68,14.24,9.41,9.94,7,9.18,14.06,10.13,7.43,15.95,8.59]"
+  },
+  {
+   "n": "Kontrast hell (Pixelmessung, WCAG AA 4,5:1): Instrument, Station, Etiketten, Tasten, Navigation, Kapsel",
+   "ok": true,
+   "d": "[17.47,16.97,17.47,8.26,8.16,4.75,9.18,14.69,8.18,4.87,17.6,7.01]"
+  },
+  {
+   "n": "Unverbindliche Preise werden nie aufgewertet: €-Zeichen nicht Mint, Qualitäts-Chip nicht Mint, Stufen ≤ 2, Klartext vorhanden",
+   "ok": true,
+   "d": "{\"q\":\"hint\",\"qColor\":\"rgb(226, 177, 90)\",\"eurColor\":\"rgb(226, 177, 90)\",\"amber\":\"rgb(226, 177, 90)\",\"mint\":\"rgb(62, 224, 197)\",\"seam\":\"hint\",\"label\":\"unverbindlich\",\"steps\":2}"
+  },
+  {
+   "n": "Strecke: Eingabe nach der Berechnung verdichtet (Kopfzeile eingeklappt), Ladeplan im Sheet, kein horizontales Scrollen, nichts überlappt",
+   "ok": true,
+   "d": "{\"top\":{\"compact\":true,\"brand\":0,\"band\":true,\"plan\":1},\"over\":0,\"hs\":false}"
+  },
+  {
+   "n": "Strecke, Kartenposition: ungestörte Kartenfläche ≥ 50 %",
+   "ok": true,
+   "d": "54.5 %"
+  },
+  {
+   "n": "Reduced Motion: kein Sheet-Übergang, keine laufenden Animationen, kein Fadenzeichnen",
+   "ok": true,
+   "d": "{\"tr\":\"0s\",\"run\":0,\"thread\":\"none\"}"
+  },
+  {
+   "n": "Gestenleistung unter 4× CPU-Drosselung nicht schlechter als UX 10 (p50 ≤ 20 ms, p95 ≤ 40 ms)",
+   "ok": true,
+   "d": "{\"frames\":372,\"p50\":16.7,\"p95\":16.8}"
+  },
+  {
+   "n": "Dynamische Browserhöhe: Layout passt sich an (Navigation am unteren Rand, Aktion sichtbar) in beiden Höhen",
+   "ok": true,
+   "d": "{\"a\":[678,670,true,\"peek\"],\"c\":[592,584,true,\"peek\"]}"
+  },
+  {
+   "n": "Tesla-Ansicht unverändert gegenüber UX 10 (Stil-Fingerabdruck von 29 Kernelementen: Schrift, Farben, Verläufe, Radien, Schatten, Maße, Filter, Übergänge)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

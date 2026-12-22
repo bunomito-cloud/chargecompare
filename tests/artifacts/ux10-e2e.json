@@ -1,16 +1,16 @@
 {
- "at": "2026-12-18T19:42:21.511Z",
- "proto": "https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/",
+ "at": "2026-12-18T20:19:48.146Z",
+ "proto": "http://127.0.0.1:8766/prototype/",
  "res": [
   {
    "n": "Adaptive Kapsel: nach der Suche kompakt (Kopfzeile eingeklappt), Suchort, AC/DC/Alle, Energie und Filter bleiben sichtbar und ≥ 44 px",
    "ok": true,
-   "d": "{\"compact\":true,\"h\":147,\"place\":true,\"ac\":true,\"dc\":true,\"any\":true,\"energy\":true,\"filter\":true,\"brand\":false,\"minHit\":44,\"placeTxt\":\"Nürnberg\"}"
+   "d": "{\"compact\":true,\"h\":130,\"place\":true,\"ac\":true,\"dc\":true,\"any\":true,\"energy\":true,\"filter\":true,\"brand\":false,\"minHit\":44,\"placeTxt\":\"Nürnberg\"}"
   },
   {
    "n": "Bearbeiten erweitert die Kapsel (Kopfzeile mit Ort/Strecke wieder da); die Kompaktform spart ≥ 45 px Kartenfläche (rund ein Viertel der Kopfhöhe)",
    "ok": true,
-   "d": "{\"kompakt\":147,\"erweitert\":197}"
+   "d": "{\"kompakt\":130,\"erweitert\":188}"
   },
   {
    "n": "Nach dem Bearbeiten wieder kompakt",
@@ -20,12 +20,12 @@
   {
    "n": "Größere Ziehfläche: Griff ≥ 40 px hoch und über die volle Sheet-Breite",
    "ok": true,
-   "d": "{\"h\":40,\"w\":372,\"sw\":374}"
+   "d": "{\"h\":40,\"w\":374,\"sw\":374}"
   },
   {
    "n": "Ausgangszustand „Empfehlung“ (peek): Hauptaktion sichtbar über der Navigation",
    "ok": true,
-   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"peek\",\"top\":244,\"vbot\":584,\"navTop\":592,\"topBot\":130,\"scroll\":0,\"sh\":936,\"ch\":394,\"drag\":false}"
   },
   {
    "n": "Fingerfolge: Sheet folgt dem Finger unmittelbar (84 px Zug → ±4 px), Übergang während des Ziehens aus",
@@ -40,32 +40,32 @@
   {
    "n": "Ansicht „vollständige Details“ (full): Sheet reicht bis unter die Kapsel, Navigation bleibt fest",
    "ok": true,
-   "d": "{\"d\":\"full\",\"top\":167,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":318,\"sh\":883,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"full\",\"top\":150,\"vbot\":584,\"navTop\":592,\"topBot\":130,\"scroll\":323,\"sh\":936,\"ch\":394,\"drag\":false}"
   },
   {
    "n": "Im Detail scrollt vertikales Wischen den Inhalt (Sheet bleibt oben)",
    "ok": true,
-   "d": "{\"scroll\":318,\"d\":\"full\"}"
+   "d": "{\"scroll\":323,\"d\":\"full\"}"
   },
   {
    "n": "Zurückscrollen verschiebt das Sheet nicht, solange der Inhalt nicht oben ist",
    "ok": true,
-   "d": "{\"scroll\":318,\"d\":\"full\"}"
+   "d": "{\"scroll\":70,\"d\":\"full\"}"
   },
   {
    "n": "Horizontale Alternativkarten: Wischen scrollt die Karten, das Sheet bleibt unverändert",
    "ok": true,
-   "d": "{\"sl\":476,\"d\":\"full\"}"
+   "d": "{\"sl\":477,\"d\":\"full\"}"
   },
   {
    "n": "Am oberen Rand des Details zieht Herunterwischen das Sheet nach unten",
    "ok": true,
-   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"min\",\"top\":488,\"vbot\":584,\"navTop\":592,\"topBot\":130,\"scroll\":0,\"sh\":936,\"ch\":394,\"drag\":false}"
   },
   {
    "n": "Ansicht „maximale Kartenfläche“ (min): Sheet nur noch als Kopfzeile, ≥ 55 % der Fläche zwischen Kapsel und Navigation sind Karte",
    "ok": true,
-   "d": "{\"d\":\"min\",\"top\":472,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"min\",\"top\":488,\"vbot\":584,\"navTop\":592,\"topBot\":130,\"scroll\":0,\"sh\":936,\"ch\":394,\"drag\":false}"
   },
   {
    "n": "Navigation bleibt in allen Ansichten an derselben Stelle",
@@ -75,7 +75,7 @@
   {
    "n": "Antippen des Griffs: Karte → Empfehlung",
    "ok": true,
-   "d": "{\"d\":\"peek\",\"top\":334,\"vbot\":584,\"navTop\":592,\"topBot\":147,\"scroll\":0,\"sh\":883,\"ch\":375,\"drag\":false}"
+   "d": "{\"d\":\"peek\",\"top\":244,\"vbot\":584,\"navTop\":592,\"topBot\":130,\"scroll\":0,\"sh\":936,\"ch\":394,\"drag\":false}"
   },
   {
    "n": "Navigation funktioniert unverändert (Stationen öffnen die Liste in der Detailansicht)",
@@ -90,12 +90,12 @@
   {
    "n": "Entscheidungsinstrument: Gesamtpreis dominiert (≥ 2,4× Name), Qualität sichtbar, Hauptaktion ≥ 48 px; Alternativtickets direkt nach dem Instrument",
    "ok": true,
-   "d": "{\"total\":40.56,\"name\":16.5,\"chip\":true,\"act\":52,\"order\":[\"ccx-hero\",\"ccx-h\",\"ccx-rail\",\"ccx-more\"]}"
+   "d": "{\"total\":60,\"name\":19,\"chip\":true,\"act\":52,\"order\":[\"ccx-hero\",\"ccx-h\",\"ccx-rail\",\"ccx-more\"]}"
   },
   {
    "n": "Entscheidungs-Halo: gewählte Station – Marke (Ring), Lichtnaht des Instruments, Routenfaden und Fadenende in derselben Qualitätsfarbe; statisch ohne Animation",
    "ok": true,
-   "d": "{\"hq\":\"ok\",\"haloOk\":true,\"selRing\":true,\"thread\":true,\"end\":true,\"endRing\":true,\"seam\":true,\"anim\":0,\"blurShadow\":true}"
+   "d": "{\"hq\":\"ok\",\"haloOk\":true,\"selRing\":true,\"thread\":true,\"end\":true,\"endRing\":true,\"seam\":true,\"anim\":0,\"blurShadow\":false}"
   },
   {
    "n": "Markersystem: Empfehlungsrolle (helle Umrandung, helle Nummer) ist nicht Bernstein – Bernstein bleibt „nicht gesichert“; Cluster ohne Preisbeschriftung",

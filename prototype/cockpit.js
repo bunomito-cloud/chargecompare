@@ -20,7 +20,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 10';
+const TESTLABEL = '<span class="lg">Test 3.0 · </span>UX 11';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -57,7 +57,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.0 – Praxistest UX 10';
+document.title = 'ChargeCompare 3.0 – Praxistest UX 11';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -130,7 +130,7 @@ function build() {
       <div id="ccxTcheck"></div></div>
     <div class="ccx-group" id="ccxData"><h3>Meine Daten im Prototyp</h3><div id="ccxDataBody"></div></div>
     <div class="ccx-group"><h3>Kartensymbole</h3><ul class="ccx-sym">
-      <li><span class="pm cheap"><span>0,44</span></span><span><b>Preismarke</b> – Preis je kWh, Ring = Preisstufe (grün günstig, gelb mittel, rot teuer); Rand: durchgezogen bestätigt, gestrichelt unverbindlich, gepunktet Obergrenze; * = inkl. Zeit-/Startgebühr</span></li>
+      <li><span class="pm cheap"><span>0,44</span></span><span><b>Preismarke</b> – Preis je kWh, farbige Leiste unten = Preisstufe (grün günstig, gelb mittel, rot teuer); Rand: durchgezogen bestätigt, gestrichelt unverbindlich (bernstein), gepunktet Obergrenze; * = inkl. Zeit-/Startgebühr</span></li>
       <li><span class="pm pmrec"><i class="rnum">1</i>0,29</span><span><b>Empfehlung</b> – dunkle Marke mit heller Umrandung und heller Nummer (Rolle, nicht Preisqualität); die Nummer steht auch an der Empfehlungskarte, in der Stationsliste die Rolle</span></li>
       <li><span class="ccx-cl"><b>12</b><span class="strip"><i style="flex:3;background:var(--tier-cheap)"></i><i style="flex:2;background:var(--tier-mid)"></i><i style="flex:1;background:var(--tier-dear)"></i></span></span><span><b>Gruppe</b> – Anzahl Stationen, Streifen = Verteilung der Preisstufen (kein Preis); zum Aufteilen hineinzoomen</span></li>
       <li><span class="ccx-tmark">T</span><span><b>Tesla Supercharger</b> – Preise für Tesla-Fahrer, bei unverbindlichem Stand mit Quelle und Datum gekennzeichnet</span></li>
@@ -146,7 +146,7 @@ function build() {
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
     <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 10 „Fluid Sheet + Halo“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = `Praxistest 3.0 · Stufe UX 11 „Premium iOS Cockpit“ · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -258,10 +258,10 @@ function offsets() {
   // (Geometrie wird unabhängig von der aktuellen Verschiebung gemessen: getBoundingClientRect bleibt relativ zum Body)
   const act = pane === 'decide' ? (ui.p.decide.querySelector('.ccx-actions') || ui.p.decide.querySelector('.ccx-band')) : null;
   const rail = pane === 'decide' && !wide() ? ui.p.decide.querySelector('.ccx-rail') : null;
-  const rel = el => (el.getBoundingClientRect().bottom - body.top) + ui.body.scrollTop;
-  let need = act ? rel(act) + 26 + 14 : 300; const withRail = rail ? rel(rail) + 14 : 0; if (withRail && withRail <= H * .9) need = Math.max(need, withRail);
+  const sr = ui.sheet.getBoundingClientRect(), rel = el => (el.getBoundingClientRect().bottom - sr.top) + ui.body.scrollTop; // relativ zur Sheet-Oberkante (unabhängig von der Verschiebung)
+  let need = act ? rel(act) + 22 : 300; const withRail = rail ? rel(rail) + 14 : 0; if (withRail && withRail <= H * .9) need = Math.max(need, withRail);
   void off0;
-  return { full: 0, peek: Math.max(0, Math.round(H - Math.min(H * .96, Math.max(250, need)))), min: Math.max(0, Math.round(H - 112)) };
+  return { full: 0, peek: Math.max(0, Math.round(H - Math.min(H * .98, Math.max(250, need)))), min: Math.max(0, Math.round(H - 96)) };
 }
 function setDetent(d) { if (d === 'half') d = 'full'; detent = d; ui.sheet.dataset.detent = d; if (wide()) { ui.sheet.style.removeProperty('--off'); return; } ui.sheet.style.setProperty('--off', `${offsets()[d] ?? 0}px`); }
 // Flüssiges Sheet: Ziehen auf der gesamten Fläche (Griff, Kopf, Inhalt), Achsenerkennung gegen Konflikte mit vertikalem Scrollen
@@ -408,8 +408,8 @@ function render(fresh = false) {
   $('#ccxCtx').textContent = ctx; $('.ccx-mapctx').textContent = ctx; $('#ccxWhere').textContent = wide() ? '' : ctx;
   // Strecke: nach der Berechnung Eingabe zu einer Zeile verdichten (antippen = bearbeiten), damit Karte und Ladeplan Raum haben
   const cap = $('#ccxCapsule'); let sum = $('#ccxRouteSum');
-  if (res.mode === 'route' && fresh) { if (!sum) { sum = document.createElement('button'); sum.type = 'button'; sum.id = 'ccxRouteSum'; sum.className = 'ccx-routesum'; cap.prepend(sum); sum.addEventListener('click', () => { cap.classList.remove('collapsed'); layout(); $('#from').focus(); }); }
-    sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; cap.classList.add('collapsed'); layout(); }
+  if (res.mode === 'route' && fresh) { if (!sum) { sum = document.createElement('button'); sum.type = 'button'; sum.id = 'ccxRouteSum'; sum.className = 'ccx-routesum'; cap.prepend(sum); sum.addEventListener('click', () => { cap.classList.remove('collapsed'); setCompact(false); layout(); $('#from').focus(); }); }
+    sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; cap.classList.add('collapsed'); setCompact(true); layout(); }
   if (res.mode !== 'route') { cap.classList.remove('collapsed'); if (fresh) setCompact(true); }
   renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore();
   tuneMap2(); setTimeout(() => revealSelected(), 700);
@@ -667,7 +667,7 @@ function declutter() {
   if (!res) return;
   decorateMarkers();
   const els = [...document.querySelectorAll('.leaflet-marker-pane .pm')]; if (!els.length) return;
-  for (const e of els) e.classList.remove('ccx-dot');
+  for (const e of els) { e.classList.remove('ccx-dot'); e.style.transform = ''; }
   const vw = innerWidth, vh = innerHeight, items = [];
   for (const e of els) { const r = e.getBoundingClientRect(); if (r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20) items.push({ e, r, p: e.classList.contains('sel') ? 0 : e.classList.contains('pmrec') ? 1 : e.classList.contains('cheap') && !e.classList.contains('hint') ? 2 : e.classList.contains('mid') && !e.classList.contains('hint') ? 3 : e.classList.contains('dear') && !e.classList.contains('hint') ? 4 : /\b(cheap|mid|dear)\b/.test(e.className) ? 5 : 6 }); }
   // Cluster-Symbole sind feste Hindernisse (höchste Priorität): Einzelmarker, die sie überdecken würden, werden zum Punkt verdichtet
@@ -678,7 +678,12 @@ function declutter() {
     const { left, right, top, bottom } = it.r, x0 = Math.floor(left / cell), x1 = Math.floor(right / cell), y0 = Math.floor(top / cell), y1 = Math.floor(bottom / cell); let hit = false;
     for (let x = x0; x <= x1 && !hit; x++) for (let y = y0; y <= y1 && !hit; y++) for (const k of grid.get(key(x, y)) || []) if (left < k.right + 3 && k.left < right + 3 && top < k.bottom + 3 && k.top < bottom + 3) { hit = true; break; }
     if (hit && it.p > 1 && !it.cluster) { it.e.classList.add('ccx-dot'); dotted++; continue; }
-    kept.push(it); for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const kk = key(x, y); (grid.get(kk) || grid.set(kk, []).get(kk)).push(it.r); }
+    if (hit && it.p <= 1 && !it.cluster) { // Empfehlungen/Auswahl überlagern sich nie gegenseitig: minimal senkrecht versetzen (Nummer verbindet mit Karte/Liste)
+      const h = it.r.height + 4, others = kept.filter(k => !k.cluster); let moved = false;
+      for (const dy of [h, -h, 2 * h, -2 * h]) { const r = { left: it.r.left, right: it.r.right, top: it.r.top + dy, bottom: it.r.bottom + dy }; if (!others.some(k => r.left < k.r.right + 3 && k.r.left < r.right + 3 && r.top < k.r.bottom + 3 && k.r.top < r.bottom + 3)) { it.e.style.transform = `translateY(${dy}px)`; it.r = r; moved = true; break; } }
+      void moved;
+    }
+    kept.push(it); { const R = it.r, X0 = Math.floor(R.left / cell), X1 = Math.floor(R.right / cell), Y0 = Math.floor(R.top / cell), Y1 = Math.floor(R.bottom / cell); for (let x = X0; x <= X1; x++) for (let y = Y0; y <= Y1; y++) { const kk = key(x, y); (grid.get(kk) || grid.set(kk, []).get(kk)).push(R); } }
   }
   ui.dotted = dotted; updateNote();
 }
@@ -733,7 +738,7 @@ let selC = null;
 function revealSelected(c = selC) {
   if (!c || !map || wide()) return; const pt = map.latLngToContainerPoint([c.st.lat, c.st.lon]), top = ui.top.getBoundingClientRect().bottom + 24;
   const sh = ui.sheet.getBoundingClientRect(), bottom = sh.top - 40, size = map.getSize(); let dy = 0, dx = 0;
-  if (pt.y > bottom) dy = pt.y - bottom; else if (pt.y < top) dy = pt.y - top; if (pt.x < 56) dx = pt.x - 56; else if (pt.x > size.x - 56) dx = pt.x - (size.x - 56);
+  if (pt.y > bottom) dy = pt.y - bottom; else if (pt.y < top) dy = pt.y - top; if (pt.x < 56) dx = pt.x - 56; else if (pt.x > size.x - 120) dx = pt.x - (size.x - 120); // rechts Platz für Ortungsknopf
   if (dx || dy) map.panBy([dx, dy], { animate: !RM.matches, duration: .25 });
 }
 function markSelected(c) {
