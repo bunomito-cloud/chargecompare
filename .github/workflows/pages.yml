@@ -155,7 +155,7 @@ jobs:
         if: env.PUBLIC_APP != 'off' && vars.TECH_TEST != 'off'
         continue-on-error: true
         env:
-          TECH_COMMIT: 4a627a71312f6df0d6bbe8fecde987d3cce2bf77
+          TECH_COMMIT: 21eb68bc1aa07c8b7d045d7cbf2779470da072c3
           TECH_PATH: techtest-470f809d0359
         run: |
           set -euo pipefail
@@ -168,7 +168,7 @@ jobs:
           python3 "$src/prototype/deploy_tech.py" "$src/app" "$TECH_PATH"
           short="${TECH_COMMIT:0:7}"
           for f in index.html tesla/index.html; do
-            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.0 · TECH 02 · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
+            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.0 · TECH 02 + Hotfix Standort · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
             grep -q "$short" "$src/app/$TECH_PATH/$f"
           done
           cp -r "$src/app/$TECH_PATH" "app/$TECH_PATH"
