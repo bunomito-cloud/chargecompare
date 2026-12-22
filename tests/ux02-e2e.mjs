@@ -68,7 +68,7 @@ const th = async (p, tag) => { const c = await p.evaluate(() => {
 await th(L, 'hell'); await th(P, 'dunkel');
 // ---- 5 Strecke: Fahrtband
 const R = await open(devices['iPhone 13']); await run(R, { mode: 'route', from: 'Nürnberg', to: 'München', cur: 'dc', minKw: '50', e: '40', soc: '25' });
-const band = await R.evaluate(() => { const P = window.CC.state().plan, items = [...document.querySelectorAll('.ccx-band li')].map(li => li.querySelector('span:not(.bat)')?.textContent.trim()); return { has: !!document.querySelector('.ccx-band'), items, want: P ? [`${Math.round(window.CC.settings().car.socPct)} %`, ...P.stops.map(s => `${Math.round(s.arrivePct)} % → ${Math.round(s.departPct)} %`), `${Math.round(P.arrivePct)} %`] : null }; });
+const band = await R.evaluate(() => { const P = window.CC.state().plan, items = [...document.querySelectorAll('.ccx-band li')].map(li => li.querySelector('b')?.textContent.trim().replace(/^≈ /,'')); return { has: !!document.querySelector('.ccx-band'), items, want: P ? [`${Math.round(window.CC.settings().car.socPct)} %`, ...P.stops.map(s => `${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %`), `${Math.round(P.arrivePct)} %`] : null }; });
 ok('Fahrtband: Start-SOC → Stopps (Ankunft → Abfahrt) → Ziel-SOC exakt aus dem Ladeplan des Kerns', band.has && JSON.stringify(band.items) === JSON.stringify(band.want), JSON.stringify(band));
 // ---- 6 Tesla
 const T = await open({ viewport: { width: 1280, height: 800 } }, 'dark', PROTO + '?ui=tesla'); await run(T, DENSE);
@@ -77,7 +77,7 @@ const tl = await T.evaluate(() => { const vis = e => e.getClientRects().length >
 ok('Tesla: keine funktionslosen Navigationselemente (Karte immer sichtbar → kein „Karte“-Eintrag)', !tl.nav.includes('Karte') && tl.nav.length === 3, tl.nav.join(','));
 ok('Tesla: Übergaben ehrlich bezeichnet (Karten-App/Kopieren, keine Tesla-Schnittstelle), Touchflächen ≥ 64 px', tl.act.some(t => /Google Maps|Apple Karten/.test(t)) && tl.act.every(t => !/Tesla/.test(t)) && tl.btn >= 64, JSON.stringify({ act: tl.act, h: tl.btn }));
 ok('Tesla (HW3): kein Unschärfefilter, Karte ≥ 50 % der Breite, nur Eintrittsanimation', tl.pm === 'none' && tl.nb === 'none' && tl.mapW >= 1280 * .5, JSON.stringify({ pm: tl.pm, mapW: Math.round(tl.mapW), panel: Math.round(tl.panel) }));
-ok('Testversion eindeutig gekennzeichnet', await T.evaluate(() => /UX (0[2-9]|10)/.test(document.querySelector('.ccx-badge')?.textContent || '') && /UX (0[2-9]|10)/.test(document.title)), '');
+ok('Testversion eindeutig gekennzeichnet', await T.evaluate(() => /UX (0[2-9]|1[012])/.test(document.querySelector('.ccx-badge')?.textContent || '') && /UX (0[2-9]|1[012])/.test(document.title)), '');
 ok('keine Skriptfehler', ![P, L, R, T].some(p => p.errs.length), [P, L, R, T].flatMap(p => p.errs).slice(0, 2).join('|'));
 fs.writeFileSync(OUT + 'ux02-e2e.json', JSON.stringify({ at: new Date().toISOString(), proto: PROTO, res, dense }, null, 1));
 console.log(res.every(x => x.ok) ? 'ALLE OK' : 'FEHLER: ' + res.filter(x => !x.ok).map(x => x.n).join('; ')); await b.close(); process.exit(res.every(x => x.ok) ? 0 : 1);

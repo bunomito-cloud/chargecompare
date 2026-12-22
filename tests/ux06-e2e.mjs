@@ -63,7 +63,7 @@ ok('Comfortcharge Hansastr. 1: öffentlicher Zugang nur laut AFIR-Register – G
 const T = await open({ viewport: { width: 1280, height: 800 } }, PROTO + '?ui=tesla'); await run(T, { q: 'Nürnberg' });
 const tl = await T.evaluate(() => ({ dock: !document.querySelector('#ccxDock').hidden, adv: [...document.querySelectorAll('#ccxDock .adv')].length, dockH: document.querySelector('#ccxDock').getBoundingClientRect().height, rn: document.querySelectorAll('.ccx-hero .role .rnum').length, over: (() => { const a = document.querySelector('.ccx-hero .ccx-actions').getBoundingClientRect(); return a.bottom <= innerHeight; })() }));
 ok('Tesla: Dock mit Vorteilszeilen (≤ 45 % Höhe), Empfehlungsnummer, Hauptaktion sichtbar', tl.dock && tl.adv >= 1 && tl.dockH <= 800 * .45 && tl.rn === 1 && tl.over, JSON.stringify(tl));
-ok('Kennung UX 06', await T.evaluate(() => /UX (0[6-9]|10)/.test(document.title) && /UX (0[6-9]|10)/.test(document.querySelector('.ccx-badge').textContent)));
+ok('Kennung UX 06', await T.evaluate(() => /UX (0[6-9]|1[012])/.test(document.title) && /UX (0[6-9]|1[012])/.test(document.querySelector('.ccx-badge').textContent)));
 ok('keine Skriptfehler', ![P, O, H, T].some(p => p.errs.length), [P, O, H, T].flatMap(p => p.errs).slice(0, 2).join('|'));
 fs.writeFileSync(OUT + 'ux06-e2e.json', JSON.stringify({ at: new Date().toISOString(), proto: PROTO, res }, null, 1));
 console.log(res.every(x => x.ok) ? 'ALLE OK' : 'FEHLER: ' + res.filter(x => !x.ok).map(x => x.n).join('; ')); await b.close(); process.exit(res.every(x => x.ok) ? 0 : 1);
