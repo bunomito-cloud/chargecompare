@@ -148,6 +148,30 @@ jobs:
         if: env.PUBLIC_APP != 'off'
         continue-on-error: true
         run: python3 prototype/deploy_test.py app praxistest-da2e5430a1a7
+      - name: "TECH-Fahrzeugtest (isolierte Testversion, fest gepinnter Technik-Commit; Smartphone und Tesla)"
+        # Eigenes Unterverzeichnis mit eigenem Speicher (cc4t.), Service Worker und Cache; deploy_tech.py prüft per Hash, dass keine bestehende Datei
+        # (Produktivversion, 3.0-Praxistest) verändert wird. Quelle ist ausschließlich der feste Commit (kein Merge des Technikzweigs in main).
+        # Fehler hier verhindern die Veröffentlichung nicht. Rückbau: Repository-Variable TECH_TEST=off setzen oder diesen Schritt entfernen.
+        if: env.PUBLIC_APP != 'off' && vars.TECH_TEST != 'off'
+        continue-on-error: true
+        env:
+          TECH_COMMIT: 4a627a71312f6df0d6bbe8fecde987d3cce2bf77
+          TECH_PATH: techtest-470f809d0359
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/tech-src"
+          git init -q "$src"
+          git -C "$src" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$src" fetch -q --depth=1 origin "$TECH_COMMIT"
+          git -C "$src" checkout -q FETCH_HEAD
+          [ "$(git -C "$src" rev-parse HEAD)" = "$TECH_COMMIT" ]
+          python3 "$src/prototype/deploy_tech.py" "$src/app" "$TECH_PATH"
+          short="${TECH_COMMIT:0:7}"
+          for f in index.html tesla/index.html; do
+            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.0 · TECH 02 · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
+            grep -q "$short" "$src/app/$TECH_PATH/$f"
+          done
+          cp -r "$src/app/$TECH_PATH" "app/$TECH_PATH"
       - name: Öffentliche App-Oberfläche entfernen (nur wenn PUBLIC_APP=off)
         if: env.PUBLIC_APP == 'off'
         run: |
