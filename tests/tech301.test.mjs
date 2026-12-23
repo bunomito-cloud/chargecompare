@@ -340,3 +340,35 @@ test('TECH03 Kern unverändert: advice.js enthält keine Planungsschleife über 
   const src = fs.readFileSync(new URL('../app/js/advice.js', import.meta.url), 'utf8'); assert.doesNotMatch(src, /planStops\(|dpPlan|chargeMinutes\(/);
   const r = routeRes(STN, carR, 700), snap = JSON.stringify(r.plan.stops.map(s => [s.c.st.id, s.E, s.cost.total, s.arrivePct])); stopAdvice(r, { car: carR }); assert.equal(JSON.stringify(r.plan.stops.map(s => [s.c.st.id, s.E, s.cost.total, s.arrivePct])), snap);
 });
+
+// ---- Journey-Planner-Abschluss: Alternative Straßenroute + abgesicherte Alternativenbewertung ----
+import { altRouteInfo } from '../app/js/summary.js';
+test('JP Alternative Straßenroute: Differenz Strecke/Zeit, nur mit echter Geometrie; ohne Alternative keine Aussage; im kanonischen Ergebnis', () => {
+  assert.equal(altRouteInfo({ routeKm: 100, routeMin: 60 }), null);
+  const ai = altRouteInfo({ routeKm: 100, routeMin: 60, altRoute: { km: 112, min: 55, coords: [[0, 0], [1, 1]] } });
+  assert.equal(Math.round(ai.deltaKm), 12); assert.equal(Math.round(ai.deltaMin), -5); assert.match(ai.text, /\+12 km und −5 min.*Ladeplan.*Hauptroute/);
+  const r = routeRes(STN, carR, 700); r.routeMin = 420; r.altRoute = { km: 712, min: 430, coords: [[0, 0], [1, 1]] };
+  const d = decisionSummary(r, { car: carR }); assert.equal(Math.round(d.decision.itinerary.routeAlternative.deltaKm), 12); assert.deepEqual(validateResult(canonicalResult(r, { car: carR }, { now: NOW })), []);
+  assert.ok(decisionSummary(r, { car: carR }).answers.some(a => a.q === 'Alternative Straßenroute'));
+});
+test('JP route(): alternatives=true angefragt; Alternative nur bei deutlichem Unterschied und plausibler Länge; Hauptroute bleibt Primärroute', async () => {
+  const { route } = await import('../app/js/data.js'); const g = n => ({ coordinates: Array.from({ length: n }, (_, i) => [11 + i * .01, 49]) });
+  const mk = alts => async url => { mk.url = url; return { ok: true, status: 200, json: async () => ({ code: 'Ok', routes: [{ distance: 100000, duration: 3600, geometry: g(5) }, ...alts] }) }; };
+  const old = globalThis.fetch;
+  try {
+    globalThis.fetch = mk([{ distance: 112000, duration: 3500, geometry: g(4) }]); let r = await route([{ lat: 49, lon: 11 }, { lat: 50, lon: 12 }], { probe: false });
+    assert.match(mk.url, /alternatives=true/); assert.equal(r.km, 100); assert.equal(Math.round(r.alt.km), 112);
+    globalThis.fetch = mk([{ distance: 100500, duration: 3620, geometry: g(4) }]); r = await route([{ lat: 49, lon: 11 }, { lat: 50, lon: 12 }], { probe: false }); assert.equal(r.alt, null, 'kaum anders → keine Alternative');
+    globalThis.fetch = mk([{ distance: 400000, duration: 9000, geometry: g(4) }]); r = await route([{ lat: 49, lon: 11 }, { lat: 50, lon: 12 }], { probe: false }); assert.equal(r.alt, null, 'unplausibel lang → keine Alternative');
+  } finally { globalThis.fetch = old; }
+});
+test('JP Alternativenbewertung: nie hinter dem Folgestopp; Risikoaufschlag/Richtungsprüfung wirken auf Empfehlung und Alternative gleich; SoC-Kette gültig', () => {
+  const st = [mkS('A1', 230, 0.45), mkS('A2', 236, 0.40), mkS('A3', 300, 0.30), mkS('B1', 470, 0.44), mkS('B2', 440, 0.40)];
+  const r = routeRes(st, carR, 700), a = stopAdvice(r, { car: carR });
+  a.stops.forEach((s, i) => { const nxt = a.stops[i + 1], x = s.alternative; if (x && nxt) assert.ok(x.kmAlong < nxt.kmAlong - 5, `Alternative ${x.name} (km ${x.kmAlong}) hinter Folgestopp ${nxt.kmAlong}`); if (x) { assert.ok(x.arrivePct >= 10 - 1e-6 && x.departPct <= 100 + 1e-6); if (nxt) assert.ok(x.departPct >= s.departPct - 40); } });
+  const hintCheap = [mkS('P', 240, 0.45), mkS('Q', 244, 0.44, false), mkS('B1', 470, 0.44)], a2 = stopAdvice(routeRes(hintCheap, carR, 700), { car: carR });
+  const s1 = a2.stops.find(s => s.stationId === 'P' || s.stationId === 'Q'); assert.ok(s1);
+  if (s1.alternative) assert.ok(s1.reasons.join(' ').includes('Aufschlag für unverbindliche Preise'), 'Bewertungsgrundlage genannt');
+  const un = mkS('U', 244, 0.30); un.detourDir = false; un.detourKm = 8; const r3 = routeRes([mkS('P', 240, 0.45), un, mkS('B1', 470, 0.44)], carR, 700), a3 = stopAdvice(r3, { car: carR });
+  assert.ok(a3.stops.every(s => s.alternative?.stationId !== 'U' || s.stationId !== 'P' || /ungeprüften Umweg/.test(s.reasons.join(' '))));
+});

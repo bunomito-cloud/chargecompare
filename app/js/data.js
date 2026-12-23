@@ -139,9 +139,11 @@ export async function route(points, { backoffMs = 700, budgetMs = 110000, probe 
     for (let n = 0; n < s.tries; n++) {
       const left = budgetMs - (Date.now() - t0); if (left < 5000) break;
       try {
-        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false`, Math.min(attemptMs, left), s);
+        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false&alternatives=true`, Math.min(attemptMs, left), s);
         const rt = r.routes[0]; if (!rt.geometry?.coordinates?.length) throw new RouteError('server', '', { service: s.id });
-        return { coords: rt.geometry.coordinates, km: rt.distance / 1000, min: rt.duration / 60, service: s.id };
+        // Alternative Straßenroute desselben Dienstes (echte Straßengeometrie); nur wenn deutlich anders (≥ 2 km oder ≥ 3 min Unterschied) und plausibel – sonst keine
+        const a = r.routes.slice(1).find(x => x?.geometry?.coordinates?.length > 1 && x.distance > 0 && (Math.abs(x.distance - rt.distance) >= 2000 || Math.abs(x.duration - rt.duration) >= 180) && x.distance < rt.distance * 1.5 + 5000);
+        return { coords: rt.geometry.coordinates, km: rt.distance / 1000, min: rt.duration / 60, service: s.id, alt: a ? { coords: a.geometry.coordinates, km: a.distance / 1000, min: a.duration / 60 } : null };
       } catch (e) {
         if (!(e instanceof RouteError)) throw e; last = e;
         if (!RETRY_KINDS.has(e.kind)) { e.message = routeErrorText(e); throw e; } // keine Wiederholung bei Anwendungs-/Streckenfehler

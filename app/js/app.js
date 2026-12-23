@@ -8,7 +8,7 @@ import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contra
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
-import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
+import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult, altRouteInfo } from './summary.js';
 import { stopAdvice } from './advice.js';
 import { attachAutocomplete, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
@@ -355,7 +355,7 @@ async function runRoute(pts, when) {
   }
   const elevSamples = await elevP;
   if (!elevSamples) sources.push({ name: 'Höhenprofil (AWS Terrain Tiles)', ok: false, info: 'nicht abrufbar – Planung ohne Höhenkorrektur' });
-  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, prof, reprice, back, elevSamples });
+  finish({ mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, altRoute: r.alt || null, prof, reprice, back, elevSamples });
 }
 
 // ---------- Darstellung ----------
@@ -569,7 +569,7 @@ function renderVerdict(res) {
   const t = res.trip;
   const pct = x => `${Math.round(x)} %`;
   if (res.mode === 'route') {
-    const head = `${Math.round(res.routeKm)} km · ca. ${Math.floor(res.routeMin / 60)} h ${Math.round(res.routeMin % 60)} min Fahrzeit`;
+    const head = `${Math.round(res.routeKm)} km · ca. ${Math.floor(res.routeMin / 60)} h ${Math.round(res.routeMin % 60)} min Fahrzeit${altRouteInfo(res) ? ' · ' + altRouteInfo(res).text : ''}`;
     if (!t) v.innerHTML = `<b>${esc(head)}</b>Ohne Akkustand keine Reichweitenaussage – Empfehlungen als Szenario für ${S.car.energyKWh} kWh. Akkustand unter „Filter &amp; Fahrzeug“ eintragen.`;
     else if (t.noStop) v.innerHTML = `<b>Kein Ladestopp nötig</b>${esc(head)}. Szenario: Ankunft mit ≈ ${pct(t.arrivePct)} (Reserve ${S.car.reservePct} %, ${eur(t.cons * 100, 1)} kWh/100 km${S.car.tempC != null ? ', ' + S.car.tempC + ' °C' : ''}). Keine Garantie – Verbrauch hängt von Tempo, Wetter und Zuladung ab. Die Optionen unten sind nur für Laden am Ziel.${tollText(0)}`;
     else {
@@ -931,6 +931,7 @@ function renderMap(res, { noFit = false } = {}) {
   layer.clearLayers(); cluster.clearLayers(); markers.clear();
   const recIds = new Map(res.recs.map((r, i) => [r.c.st.id, i + 1]));
   const bounds = [];
+  if (res.altRoute) L.polyline(res.altRoute.coords.map(([lo, la]) => [la, lo]), { color: '#8a6d1d', weight: 4, opacity: .7, dashArray: '8 8' }).bindTooltip('Alternative Straßenroute').addTo(layer);
   if (res.coords) { const ll = res.coords.map(([lo, la]) => [la, lo]); L.polyline(ll, { color: '#0b5d63', weight: 5, opacity: .8 }).addTo(layer); bounds.push(...ll); }
   if (res.where) { const ci = L.circle([res.where.lat, res.where.lon], { radius: S.car.radiusKm * 1000, color: '#0b5d63', weight: 1, fillOpacity: .03 }).addTo(layer); bounds.push([res.where.lat, res.where.lon]); if (!res.recs.length) { const b = ci.getBounds(); bounds.push([b.getSouth(), b.getWest()], [b.getNorth(), b.getEast()]); } }
   // Preisstufen: Drittel der aktuellen (rangfähigen) Preise im Ergebnis – günstig / mittel / teuer

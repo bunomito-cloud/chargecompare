@@ -90,7 +90,7 @@ export function decisionSummary(res, S, advice = null) {
     from: res.pts?.[0]?.short || res.pts?.[0]?.name || null,
     to: res.pts?.[res.pts.length - 1]?.short || res.pts?.[res.pts.length - 1]?.name || null,
     departure, arrival, durationMinutesEstimate: Number.isFinite(tripMinutes) ? tripMinutes : null,
-    routeKm: res.routeKm ?? null, startSocPct: res.trip ? S?.car?.socPct ?? null : null,
+    routeAlternative: (({ km, min, deltaKm, deltaMin }) => ({ km, min, deltaKm, deltaMin }))(altRouteInfo(res) || {}), startSocPct: res.trip ? S?.car?.socPct ?? null : null,
     chargedKWh: noStop ? 0 : plan ? plan.energy?.chargedKWh ?? null : null,
     paidKWh: noStop ? 0 : plan ? plan.energy?.paidKWh ?? null : null
   };
@@ -111,6 +111,7 @@ export function decisionSummary(res, S, advice = null) {
       A.push({ q: 'Welcher Ladeplan ist möglich?', a: `${planned.length} ${planned.length === 1 ? 'Ladestopp' : 'Ladestopps'}, geschätzte Ladekosten ${eur(plan.total)} €; Ankunft ca. ${eur(plan.arrivePct, 0)} %.` });
       planned.forEach((p, i) => A.push({ q: `Ladestopp ${i + 1} von ${planned.length}`, a: `${stationName(p.c.st)}, ${p.c.st.addr || 'Adresse nicht gemeldet'}, Ankunft ca. ${eur(p.arrivePct, 0)} %, ${eur(p.E, 1)} kWh laden bis ca. ${eur(p.departPct, 0)} %, geschätzte Ladezeit ${hm(p.cost.minutes)}, Kosten ${eur(p.cost.total)} €, Preis ${quality(p.c)}.${stopExtra(advice, i)}` }));
     }
+    { const ai = altRouteInfo(res); if (ai) A.push({ q: 'Alternative Straßenroute', a: ai.text }); }
     if (departure && arrival) A.push({ q: 'Abfahrt und voraussichtliche Ankunft', a: `Abfahrt ${routeText(departure)}, Ankunft ca. ${routeText(arrival)} (Gerätezeit), ${hm(tripMinutes)} einschließlich eingeplanter Ladestopps. Keine Live-Verkehrs- oder Belegungsgarantie.` });
     if (tripInfo.chargedKWh != null) A.push({ q: 'Energie unterwegs', a: `${eur(tripInfo.chargedKWh, 1)} kWh in den Akku laden, ${eur(tripInfo.paidKWh, 1)} kWh bezahlt.` });
     A.push({ q: 'Einzelvergleich (keine Ladeplanung)', a: 'Die Tabelle vergleicht Stationen für die eingestellte Energiemenge; sie ersetzt den Ladeplan nicht.' });
@@ -247,6 +248,12 @@ export function staleResult(reason, { now = new Date(), runId = null } = {}) {
   return deepFreeze({ schemaVersion: RESULT_SCHEMA, mode: null, energyKWh: null, status: 'stale', primaryRef: null, items: [], facts: [], resultId: null, runId, generatedAt: now.toISOString(), stale: true, reason: String(reason || 'ungültig'), note: null });
 }
 // Prüfung (Verification-Gateway-Vorstufe): Schema, Typen, Koordinaten, null statt undefined, Schätzkennzeichnung
+// Alternative Straßenroute (echte Straßengeometrie desselben Routingdienstes). Nur Vergleich Strecke/Fahrzeit – der Ladeplan gilt für die Hauptroute.
+export function altRouteInfo(res) {
+  const a = res?.altRoute; if (!a || !Number.isFinite(a.km) || !Number.isFinite(a.min) || !Number.isFinite(res.routeKm) || !Number.isFinite(res.routeMin)) return null;
+  const dKm = a.km - res.routeKm, dMin = a.min - res.routeMin, s = (v, u) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(Math.round(v))} ${u}`;
+  return { km: a.km, min: a.min, deltaKm: dKm, deltaMin: dMin, text: `Alternative Straßenroute: ${Math.round(a.km)} km, ${s(dKm, 'km')} und ${s(dMin, 'min')} Fahrzeit gegenüber der Hauptroute (Ladeplan und Kosten gelten für die Hauptroute; bei Wahl der Alternative Plan neu berechnen).` };
+}
 export function validateResult(r) {
   const e = [];
   if (!r || typeof r !== 'object') return ['kein Objekt'];

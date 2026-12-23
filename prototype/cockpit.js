@@ -1,7 +1,7 @@
 // ChargeCompare 3.0 – Cockpit (Designprototyp). Reine Darstellungs- und Bedienebene über dem unveränderten 2.27-Kern.
 // Grundsatz: keine eigene Preis-, Kosten-, Zugangs- oder Rangfolgelogik. Alle Werte stammen aus window.CC.state()
 // (candidate/offersFor/costOf/recommend von 2.27) und den 2.27-Modulen summary.js/core.js (gleiche Modulinstanzen).
-import { stationName, stationFacts, comparable, mapLinks, shareData, factsHtml } from '../app/js/summary.js';
+import { stationName, stationFacts, comparable, mapLinks, shareData, factsHtml, altRouteInfo } from '../app/js/summary.js';
 import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, isSC, effPerKWh } from '../app/js/core.js';
 import { shortOp } from '../app/js/sites.js';
@@ -726,7 +726,7 @@ function renderJourney() {
       <div class="ccx-jtopline"><div class="ccx-jlabel">Hinfahrt · ${j.km==null?'–':Math.round(j.km)+' km'}</div><button type="button" class="ccx-jexpand" data-act="journey-full">Details</button></div><h2 class="ccx-jtitle">${esc(title)}</h2>
       ${good?`<div class="ccx-jheadline"><div><span class="ccx-jlabel">Unterwegs laden · geschätzt</span><div class="ccx-jcost">${n2(j.cost)} <small>€</small></div></div><div class="ccx-jcount"><b>${zero?'Kein':j.stops.length}</b><span>${j.stops.length===1||zero?'Ladestopp':'Ladestopps'}</span></div></div>
       <div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt</span><span><b>${hm(j.chargeMin)}</b> Laden</span><span><b>${hm(j.totalMin)}</b> gesamt</span></div>
-      ${tripBand(j)}${j.target==null?'':`<div class="ccx-jreserve">Zielreserve ${j.target} % · Prognose, keine Reichweitengarantie</div>`}
+      ${tripBand(j)}${altRouteInfo(res)?`<div class="ccx-jnotice ccx-jaltroute" role="status">${esc(altRouteInfo(res).text)}</div>`:''}${j.target==null?'':`<div class="ccx-jreserve">Zielreserve ${j.target} % · Prognose, keine Reichweitengarantie</div>`}
       ${zero?'<div class="ccx-jnotice">Kein Ladestopp erforderlich. Ladekosten unterwegs: 0 €.</div>':`<div class="ccx-jquality" data-q="${j.quality}">${esc(j.qualityText)}</div>${journeyStop(j.stops[0],0)}`}`
       :`<div class="ccx-jnotice" role="status">${esc(msg[j.state])}${j.atKm==null?'':` Ab km ${Math.round(j.atKm)} prüfen.`}</div><div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt ohne Ladestopps</span></div>`}</div>
     ${j.stops.length>1?`<details class="ccx-more ccx-jremaining"><summary>Weitere Ladestopps · ${j.stops.length-1}</summary>${j.stops.slice(1).map((s,i)=>journeyStop(s,i+1)).join('')}</details>`:''}</section>`;
@@ -763,6 +763,7 @@ async function drawThread(c) {
       const line=L.polyline(pts,{color:'#3EE0C5',weight:4,opacity:.9,lineCap:'round',interactive:false,className:'ccx-journey-route'}).addTo(threadLayer);
       line.getElement?.()?.setAttribute('data-src','Streckenverlauf');
     }
+    if (res.altRoute?.coords?.length>1) L.polyline(res.altRoute.coords.map(([lo,la])=>[la,lo]),{color:'#E8B84A',weight:3,opacity:.8,dashArray:'7 8',interactive:false,className:'ccx-journey-alt'}).addTo(threadLayer); // echte Straßengeometrie des Routingdienstes
     const j=journeyView(res,S.car);
     j.stops.forEach((s,i)=>{
       const st=s.c.st, q=qcls(s.c.offer);

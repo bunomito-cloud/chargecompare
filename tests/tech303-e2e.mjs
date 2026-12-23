@@ -15,6 +15,8 @@ for (const [name, url, sel] of [['Standard-UI (app/)', BASE + 'app/', '#recs'], 
   ok(`${name}: Langstrecke mit Ladeplan, kanonisches Ergebnis enthält je Stopp Empfehlungsdetails`, R.mode === 'route' && R.plan.length >= 1 && R.plan.every(x => x.a && x.reasons >= 3 && x.unc >= 1) && !R.stale, JSON.stringify(R.plan));
   ok(`${name}: Anzeige nennt Begründung, Folge-SoC und Unsicherheit je Stopp`, /Begründung/.test(R.text) && /danach|Danach/i.test(R.text) && /Unsicher/.test(R.text) && /nicht mehr als nötig/.test(R.text), '');
   ok(`${name}: höchstens eine Alternative je Stopp (Anzeige)`, R.altEls <= R.plan.length, String(R.altEls));
+  const AL = await p.evaluate(() => ({ has: !!window.CC.state().altRoute, shown: /Alternative Straßenroute: \d+ km/.test(document.body.textContent) }));
+  ok(`${name}: alternative Straßenroute (falls vom Dienst geliefert) wird mit Differenz angezeigt, sonst keine Scheinroute`, AL.has === AL.shown, JSON.stringify(AL));
   await p.screenshot({ path: process.env.SHOT ? `${process.env.SHOT}-${name.slice(0, 3)}.png` : '/dev/null' }).catch(() => {});
   await ctx.close();
 }
