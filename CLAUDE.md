@@ -52,3 +52,4 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 
 ## Reiseplaner (ab 3.0, technik-3.0)
 - Planung ausschließlich über `planRoute()` (app/js/planner.js) und `core.planStops`; Anzeige für alle Oberflächen aus `tripview.js`. Unbekannte Kosten sind `null`, nie 0. Gespeicherte Tesla-Preise und Rechenannahmen gelten nur in der Reiseplanung (Details TECH_HANDOVER.md, Abschnitt NEXT LEVEL).
+- Projektstand für andere KIs: intelligence/stand.json (bei jedem freigegebenen Stand mitpflegen; keine persönlichen Daten, öffentliches Repository).

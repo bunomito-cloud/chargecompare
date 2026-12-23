@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "kind": "chargecompare.project-state",
+  "asOf": "2026-12-23",
+  "project": "ChargeCompare",
+  "state": {
+    "branch": "technik-3.0",
+    "testedCommit": "7e37c6a21b763688f98e651771315d4d5b28a38a",
+    "deployPinCommit": "1cef36e",
+    "deployPinBranch": "main",
+    "rollbackCommit": "c2f1adff9fa376a9dbcf4e67bfad991fc29e1498",
+    "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
+    "views": ["", "tesla/", "cockpit/", "cockpit/?ui=tesla"],
+    "productionChanged": false,
+    "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender"
+  },
+  "boundaries": [
+    "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
+    "OLYMP Intelligence: projektübergreifendes Wissen, Kontext, Auftragskoordination",
+    "Keine Intelligence-Plattform in ChargeCompare; keine Änderung am Intelligence-Repository ohne Freigabe"
+  ],
+  "decisions": [
+    "Unbekannte Kosten sind null, nie 0",
+    "Gespeicherte Tesla-Preise und Rechenannahmen nur in der Reiseplanung; Karte, Liste, Rangfolge bleiben streng",
+    "Produktivversion nur nach ausdrücklicher Freigabe ändern",
+    "Keine neuen Kosten oder Dienste ohne Freigabe"
+  ],
+  "findings": [
+    "Zeitzonenformatierung (Intl) kostete zwei Drittel der Planungszeit: Versatz je UTC-Stunde zwischenspeichern",
+    "DP-Folgestationen hängen nur vom Abfahrtsstand ab: je Abfahrtsstand einmal weiterrechnen (20–50× schneller)",
+    "Ausweich-Routingdienst braucht ein reserviertes Zeitbudget, sonst wird er bei Zeitüberschreitungen nie erreicht",
+    "Gespeicherte Preisdaten altern: eine Schwelle kann eine ganze Anbietergruppe aus der Planung werfen"
+  ],
+  "sources": {
+    "details": "TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
+    "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
+  },
+  "tests": {
+    "unit": "node --test tests/*.test.mjs (314/314 am 2026-12-23, Commit 7e37c6a)",
+    "browserEmulation": ["tests/venedig-e2e.mjs", "tests/trip30-e2e.mjs", "tests/proto30-e2e.mjs", "tests/tech302-e2e.mjs", "tests/tech303-e2e.mjs", "tests/routing-fallback-e2e.mjs", "tests/hotfix-standort-e2e.mjs"],
+    "realDevices": "nicht ausgeführt"
+  },
+  "reusable": [
+    { "module": "app/js/planner.js", "use": "Plan je Route, Szenarien, Kosten mit Datenstatus (ohne Oberfläche/Netz)" },
+    { "module": "app/js/tolls.js", "use": "Maut/Vignetten aus befahrenen Straßen" },
+    { "module": "app/js/routes.js", "use": "Straßenalternativen ohne erfundene Strecken" },
+    { "module": "app/js/context.js", "use": "Datenminimierter Entscheidungskontext; nur lokal, keine externe Übertragung" }
+  ],
+  "open": [
+    "Gerätetest iPhone und HW3",
+    "Rückfahrt nur auf derselben Straße; Standverbrauch am Ziel nicht modelliert",
+    "Mautbeträge nur AT, IT, CH, SI; Tesla-Preisstand 09./10.12."
+  ]
+}
