@@ -20,7 +20,7 @@ const done = p => p.waitForFunction(() => !document.querySelector('#go').disable
 const submit = async p => { const r0 = await p.evaluate(() => window.CC.runs); await p.evaluate(() => document.querySelector('#search').requestSubmit()); await p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: 240000 }); await p.waitForTimeout(400); };
 const where = p => p.evaluate(() => { const w = window.CC.state()?.where; return w ? { short: w.short, lat: +w.lat.toFixed(2), gps: !!w.gps } : null; });
 async function pick(p, sel, typed, expectStart) {
-  await p.tap(sel); await p.fill(sel, ''); await p.keyboard.type(typed, { delay: 70 }); const li = `${sel} + ul.acList li`; await p.waitForSelector(li, { timeout: 20000 });
+  await p.tap(sel); await p.fill(sel, ''); await p.keyboard.type(typed, { delay: 70 }); const li = `${sel} + ul.acList li`; await p.waitForFunction(([s, q]) => { const e = document.querySelector(s + ' + ul.acList li'); return e && e.textContent.toLowerCase().startsWith(q.toLowerCase()); }, [sel, typed], { timeout: 30000 }); // erst tippen, wenn die Vorschläge zur Eingabe passen (nicht die der vorigen)
   const text = await p.$eval(li, e => e.textContent); const bb = await (await p.$(li)).boundingBox(); await p.tap(li); return { text, bb };
 }
 for (const [name, base, dev] of [['iPhone', B, devices['iPhone 13']], ['Tesla-Modus', B + 'tesla/', { viewport: { width: 1280, height: 800 }, hasTouch: true }]]) {
