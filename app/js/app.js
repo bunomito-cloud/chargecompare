@@ -9,6 +9,7 @@ import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEn
 import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
+import { stopAdvice } from './advice.js';
 import { attachAutocomplete, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
@@ -148,7 +149,7 @@ function summaryState(kind, text = '') {
 }
 function renderSummary(res) {
   const el = $('#summary'); if (!el) return;
-  const sum = decisionSummary(res, S);
+  const sum = decisionSummary(res, S, stopAdvice(res, S));
   if (testMode()) checkCode = nextCheckCode(checkCode); else checkCode = null;
   const sel = sumSel && (res.cands || []).find(c => c.st.id === sumSel);
   el.innerHTML = summaryHtml(sum, { checkCode, selected: sel ? stationFacts(sel, res, S) : null });
@@ -511,7 +512,7 @@ function finish(res, { fromComfort = false } = {}) {
   const recKey = r => r.recs.map(x => x.c.st.id).join('|') + '#' + r.cands.length;
   const mapSame = fromComfort && res._mapKey === recKey(res);
   last = res; if (!fromComfort) app.runs++;
-  app.result = canonicalResult(res, S, { runId: app.runs });
+  app.result = canonicalResult(res, S, { runId: app.runs, advice: stopAdvice(res, S) });
   if (!fromComfort) renderSummary(res); else if (sumSel) showFacts(sumSel);
   renderVerdict(res); renderRecs(res); renderAll(res); if (!mapSame) renderMap(res, { noFit: fromComfort }); renderSources(res);
   res._mapKey = recKey(res);
@@ -819,6 +820,12 @@ function histFor(c) {
 }
 
 const snapData = new Map(); // Karten-Inhalte für „Prognose speichern“ (Momentaufnahme genau der angezeigten Werte)
+// TECH 03: Begründung, eine Alternative und Unsicherheiten je Ladestopp (nur Text aus advice.js)
+function adviceBlock(r, res) {
+  const m = /^plan(\d+)$/.exec(r.key), a = m && stopAdvice(res, S), s = a?.status === 'stops' ? a.stops[+m[1]] : null; if (!s) return '';
+  const sg = v => `${v > 0.004 ? '+' : v < -0.004 ? '−' : '±'}${eur(Math.abs(v))}`;
+  return `<details class="small advice"><summary><b>Begründung${s.alternative ? ' und Alternative' : ''}</b> · danach ≈ ${Math.round(s.afterPct)} % bei ${esc(s.afterLabel)}</summary><ul>${s.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${s.alternative ? `<p><b>Alternative:</b> ${esc(s.alternative.name)} – ${sg(s.alternative.deltaCostEUR)} € Ladekosten, ${s.alternative.deltaMinutes > 0.5 ? '+' : s.alternative.deltaMinutes < -0.5 ? '−' : '±'}${Math.round(Math.abs(s.alternative.deltaMinutes))} min (Ankunft ≈ ${Math.round(s.alternative.arrivePct)} % → Abfahrt ≈ ${Math.round(s.alternative.departPct)} %, Preis ${esc(PCLASS[s.alternative.priceQuality])}).</p>` : ''}<p class="warn"><b>Unsicher:</b> ${s.uncertainties.map(esc).join(' ')}</p></details>`;
+}
 function card(r, i, res) {
   const c = r.c, o = c.offer, k = r.cost || c.cost, E = r.E ? Math.round(r.E) : S.car.energyKWh;
   snapData.set(c.st.id, { c, o, k, r, when: c.eta || res.when || new Date() });
@@ -830,7 +837,7 @@ function card(r, i, res) {
     <div class="lab"><span class="num">${i + 1}</span>${esc(r.label)}</div>
     <h3>${esc(stTitle(c.st))}</h3><div class="addr">${esc(c.st.addr)}</div>
     <div class="price"><span class="big">${priceMark(o)} €/kWh</span>${qBadge(o)}<span class="tot">≈ <b>${eur(k.total)} €</b> für ${r.E ? Math.round(r.E) + ' kWh Ladung (inkl. Umweg)' : E + ' kWh nutzbar'}</span></div>
-    <p class="why">${esc(r.why)}</p>
+    <p class="why">${esc(r.why)}</p>${adviceBlock(r, res)}
     <div class="facts">
       <div><span>Tarif · Zeitfenster</span>${o.mine ? `<b>Dein Tarif: ${esc(o.provider)}</b> (${esc(o.plan)})` : esc(kindLabel(o))} · ${esc(windowInfo(o, c.eta || res.when || new Date()).short)}</div>
       ${savingLine(c, k)}

@@ -294,3 +294,49 @@ test('ROUTING: Einbindung – Wiederholen-Angebot in Standardoberfläche und Coc
   for (const f of ['../app/index.html', '../app/tesla/index.html']) { const h = fs.readFileSync(new URL(f, import.meta.url), 'utf8'); assert.match(h, /connect-src[^;]*router\.project-osrm\.org/); assert.match(h, /connect-src[^;]*routing\.openstreetmap\.de/); }
   const data = fs.readFileSync(new URL('../app/js/data.js', import.meta.url), 'utf8'); assert.doesNotMatch(data.slice(data.indexOf('export async function route('), data.indexOf('// Straßen-Distanzen')), /haversine|Luftlinie/);
 });
+
+// ================= TECH 03 – Ladeempfehlung je Stopp =================
+import { planStops, tripModel, priceClass } from '../app/js/core.js';
+import { stopAdvice } from '../app/js/advice.js';
+const carR = { ...CAR_DEFAULTS, socPct: 90, reservePct: 20, targetPct: 20, minStopPct: 10, tempC: 15 };
+const mkS = (id, km, price, ok = true, kw = 150, detour = 2) => ({ st: { id, op: id, maxKw: kw, lat: 49 + km / 1000, lon: 11, addr: id + ' Str. 1' }, kmAlong: km, detourKm: detour, detourDir: true, cur: 'dc', offer: { energy: price, status: ok ? STATUS.OK : STATUS.HINT, payOk: true, kind: 'adhoc', source: 'Fixture' }, payOk: true, useOk: true, access: { cls: 'public' }, avail: { kind: 'free' } });
+const STN = [mkS('A1', 230, 0.45), mkS('A2', 240, 0.47), mkS('A3', 255, 0.40, false), mkS('B1', 470, 0.44), mkS('B2', 480, 0.46), mkS('B3', 455, 0.62)];
+const routeRes = (cands, car, km) => ({ mode: 'route', routeKm: km, cands, plan: planStops(cands, car, km), trip: tripModel(car, km), elev: null, recs: [], pts: [{ short: 'Start' }, { short: 'Ziel' }] });
+test('TECH03 ohne Stopp / ohne SoC: keine Ladeempfehlung, klare Meldung', () => {
+  const a = stopAdvice(routeRes(STN, carR, 120), { car: carR }); assert.equal(a.status, 'no_stop'); assert.equal(a.stops.length, 0); assert.match(a.notes[0], /Kein Ladestopp nötig.*Reserve 20 %/);
+  const c2 = { ...carR, socPct: null }, b = stopAdvice(routeRes(STN, c2, 600), { car: c2 }); assert.equal(b.status, 'missing_soc'); assert.match(b.notes[0], /Akkustand beim Start fehlt/);
+});
+test('TECH03 je Stopp genau eine Empfehlung mit Ankunft → Abfahrt → danach; Werte unverändert aus dem Ladeplan (keine zweite Rechnung)', () => {
+  const r = routeRes(STN, carR, 700), S = { car: carR }, a = stopAdvice(r, S);
+  assert.equal(a.status, 'stops'); assert.ok(a.stops.length >= 2, `Stopps: ${a.stops.length}`);
+  a.stops.forEach((s, i) => { const p = r.plan.stops[i]; assert.equal(s.stationId, p.c.st.id); assert.equal(s.costEUR, p.cost.total); assert.equal(s.chargeKWh, p.E); assert.equal(s.arrivePct, p.arrivePct); assert.equal(s.departPct, p.departPct); assert.equal(s.of, a.stops.length); assert.ok(s.departPct > s.arrivePct); assert.equal(s.afterPct, i + 1 < a.stops.length ? r.plan.stops[i + 1].arrivePct : r.plan.arrivePct); assert.equal(s.afterLabel, i + 1 < a.stops.length ? 'dem nächsten Ladestopp' : 'dem Ziel'); assert.ok(s.reasons.length >= 3); assert.match(s.reasons[0], /Laden auf \d+ %.*nicht mehr als nötig/); });
+  assert.equal(a.totalCostEUR, r.plan.total); assert.ok(a.arrivePct >= 19.5);
+  assert.equal(stopAdvice(r, S), a, 'gleiches Objekt bei gleicher Eingabe'); assert.notEqual(stopAdvice(r, { car: { ...carR, socPct: 85 } }), a, 'neu berechnet bei geändertem Akkustand');
+});
+test('TECH03 Alternative: höchstens eine je Stopp, andere Station, gleicher Folgeplan (SoC-Kette bleibt gültig), Differenz nachvollziehbar; unsinnige Alternativen entfallen', () => {
+  const r = routeRes(STN, carR, 700), a = stopAdvice(r, { car: carR }), withAlt = a.stops.filter(s => s.alternative);
+  assert.ok(withAlt.length >= 1);
+  for (const s of withAlt) { const x = s.alternative; assert.notEqual(x.stationId, s.stationId); assert.ok(Math.abs(x.kmAlong - s.kmAlong) <= 40); assert.ok(x.departPct <= 100 && x.arrivePct >= 10 && x.departPct > x.arrivePct); assert.ok(Math.abs(x.deltaCostEUR - (x.costEUR - s.costEUR)) < 1e-9); assert.match(s.reasons.join(' '), /Gegenüber „/); assert.ok(!('alternatives' in s)); }
+  const far = [mkS('A1', 230, 0.45), mkS('X', 240, 2.5), mkS('B1', 470, 0.44), mkS('Y', 480, 2.6)], r2 = routeRes(far, carR, 700), a2 = stopAdvice(r2, { car: carR });
+  assert.ok(a2.stops.every(s => s.alternative === null)); assert.ok(a2.stops.every(s => /keine sinnvolle Alternative|keinen weiteren nutzbaren Lader/.test(s.reasons.at(-1))));
+});
+test('TECH03 Unsicherheiten: unverbindlicher Preis, ungeprüfte Richtung, unbekannte Belegung und die Zeitschätzung werden je Stopp ausgewiesen; bestätigter Preis nie als unsicher', () => {
+  const hint = [mkS('H1', 240, 0.30, false), mkS('B1', 470, 0.44)]; hint[1].detourDir = false; hint[1].avail = { kind: 'unk' };
+  const a = stopAdvice(routeRes(hint, carR, 700), { car: carR }), byId = Object.fromEntries(a.stops.map(s => [s.stationId, s]));
+  assert.ok(a.stops.every(s => s.uncertainties.some(u => /Ladezeit ist eine Schätzung/.test(u))));
+  if (byId.H1) assert.ok(byId.H1.uncertainties.some(u => /unverbindlich/.test(u))); if (byId.B1) { assert.ok(byId.B1.uncertainties.some(u => /Belegung unbekannt/.test(u))); assert.ok(byId.B1.uncertainties.some(u => /Fahrtrichtung/.test(u))); assert.ok(!byId.B1.uncertainties.some(u => /Preis bestätigt/.test(u))); }
+  const ok = stopAdvice(routeRes(STN.filter(s => priceClass(s.offer) === 'ok'), carR, 700), { car: carR }); assert.ok(ok.stops.every(s => !s.uncertainties.some(u => /^Preis /.test(u))));
+});
+test('TECH03 Einbindung: kanonisches Ergebnis enthält ALLE Ladestopps (nicht nur 3) mit Empfehlungsdetails; Sprachzusammenfassung nennt Folge-SoC, Alternative und Unsicherheit', () => {
+  const r = routeRes(STN, carR, 700), S = { car: carR }, adv = stopAdvice(r, S);
+  r.recs = r.plan.stops.slice(0, 2).map((p, i) => ({ key: 'plan' + i, label: 'x', c: p.c, E: p.E, cost: p.cost }));
+  const k = canonicalResult(r, S, { now: NOW, advice: adv }), pi = k.items.filter(x => /^plan/.test(x.role));
+  assert.equal(pi.length, r.plan.stops.length); assert.deepEqual(validateResult(k), []); assert.ok(pi.every((x, i) => x.advice && x.advice.departPct === adv.stops[i].departPct && Array.isArray(x.advice.reasons) && x.durationIsEstimate === true));
+  const d = decisionSummary(r, S, adv), stopAns = d.answers.filter(a => /^Ladestopp \d+ von/.test(a.q));
+  assert.equal(stopAns.length, adv.stops.length); assert.ok(stopAns.every(a => /Danach ca\. \d+ % bei dem/.test(a.a) && /Unsicher:/.test(a.a))); assert.ok(stopAns.some(a => /Alternative:/.test(a.a)));
+  assert.match(decisionSummary(r, S).answers.find(a => /^Ladestopp 1 von/.test(a.q)).a, /Kosten .* €, Preis/); // ohne Advice unverändertes Verhalten
+});
+test('TECH03 Kern unverändert: advice.js enthält keine Planungsschleife über Ladezustände und ändert res/plan nie', () => {
+  const src = fs.readFileSync(new URL('../app/js/advice.js', import.meta.url), 'utf8'); assert.doesNotMatch(src, /planStops\(|dpPlan|chargeMinutes\(/);
+  const r = routeRes(STN, carR, 700), snap = JSON.stringify(r.plan.stops.map(s => [s.c.st.id, s.E, s.cost.total, s.arrivePct])); stopAdvice(r, { car: carR }); assert.equal(JSON.stringify(r.plan.stops.map(s => [s.c.st.id, s.E, s.cost.total, s.arrivePct])), snap);
+});

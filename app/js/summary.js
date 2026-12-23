@@ -67,7 +67,7 @@ export function factsSentence(f) {
 }
 
 // Antworten auf die Leitfragen (null = nicht beantwortbar, mit Grund)
-export function decisionSummary(res, S) {
+export function decisionSummary(res, S, advice = null) {
   if (!res) return null;
   const pool = comparable(res).sort((a, b) => a.cost.total - b.cost.total), facts = c => stationFacts(c, res, S);
   // Die Hauptempfehlung kommt ausschließlich aus der bereits berechneten Auswahl.
@@ -109,7 +109,7 @@ export function decisionSummary(res, S) {
     else if (!plan) A.push({ q: 'Welcher Ladeplan ist möglich?', a: 'Kein vollständiger Ladeplan verfügbar. Einzelpreise sind keine Fahrtempfehlung.' });
     else {
       A.push({ q: 'Welcher Ladeplan ist möglich?', a: `${planned.length} ${planned.length === 1 ? 'Ladestopp' : 'Ladestopps'}, geschätzte Ladekosten ${eur(plan.total)} €; Ankunft ca. ${eur(plan.arrivePct, 0)} %.` });
-      planned.forEach((p, i) => A.push({ q: `Ladestopp ${i + 1} von ${planned.length}`, a: `${stationName(p.c.st)}, ${p.c.st.addr || 'Adresse nicht gemeldet'}, Ankunft ca. ${eur(p.arrivePct, 0)} %, ${eur(p.E, 1)} kWh laden bis ca. ${eur(p.departPct, 0)} %, geschätzte Ladezeit ${hm(p.cost.minutes)}, Kosten ${eur(p.cost.total)} €, Preis ${quality(p.c)}.` }));
+      planned.forEach((p, i) => A.push({ q: `Ladestopp ${i + 1} von ${planned.length}`, a: `${stationName(p.c.st)}, ${p.c.st.addr || 'Adresse nicht gemeldet'}, Ankunft ca. ${eur(p.arrivePct, 0)} %, ${eur(p.E, 1)} kWh laden bis ca. ${eur(p.departPct, 0)} %, geschätzte Ladezeit ${hm(p.cost.minutes)}, Kosten ${eur(p.cost.total)} €, Preis ${quality(p.c)}.${stopExtra(advice, i)}` }));
     }
     if (departure && arrival) A.push({ q: 'Abfahrt und voraussichtliche Ankunft', a: `Abfahrt ${routeText(departure)}, Ankunft ca. ${routeText(arrival)} (Gerätezeit), ${hm(tripMinutes)} einschließlich eingeplanter Ladestopps. Keine Live-Verkehrs- oder Belegungsgarantie.` });
     if (tripInfo.chargedKWh != null) A.push({ q: 'Energie unterwegs', a: `${eur(tripInfo.chargedKWh, 1)} kWh in den Akku laden, ${eur(tripInfo.paidKWh, 1)} kWh bezahlt.` });
@@ -199,6 +199,13 @@ export function nextCheckCode(prev, rnd = () => (globalThis.crypto?.getRandomVal
   return String(String(n) === prev ? (n === 9999 ? 1000 : n + 1) : n); // nie gleich der vorigen, ohne Schleife
 }
 
+// TECH 03: Zusatz je Ladestopp (Folge-SoC, Begründung, eine Alternative, Unsicherheiten) – nur Text aus advice.js, keine eigene Berechnung
+function stopExtra(adv, i) {
+  const s = adv?.status === 'stops' ? adv.stops?.[i] : null; if (!s) return '';
+  const sg = v => `${v > 0.004 ? '+' : v < -0.004 ? '−' : '±'}${eur(Math.abs(v))}`;
+  return ` Danach ca. ${eur(s.afterPct, 0)} % bei ${s.afterLabel}. ${s.reasons.slice(1, 3).join(' ')}${s.alternative ? ` Alternative: ${s.alternative.name} (${sg(s.alternative.deltaCostEUR)} € Ladekosten, ${s.alternative.deltaMinutes > 0.5 ? '+' : s.alternative.deltaMinutes < -0.5 ? '−' : '±'}${Math.round(Math.abs(s.alternative.deltaMinutes))} min).` : ''} Unsicher: ${s.uncertainties.join(' ')}`;
+}
+
 // ---------- TECH 01: kanonisches, versioniertes Read-only-Ergebnisobjekt ----------
 // Einzige Quelle: res.recs (Reihenfolge und Rollen des Kerns, keine zweite Rangfolge). Werte kommen aus candidate/costOf/offersFor (stationFacts);
 // fehlende Werte sind null, nie undefined/NaN. Ladezeiten sind Schätzungen. Referenzen (ref) sind stabile Faktenanker für den späteren Intelligence Core.
@@ -206,11 +213,15 @@ export const RESULT_SCHEMA = 1;
 const deepFreeze = o => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o)) deepFreeze(v); } return o; };
 const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const num = v => (Number.isFinite(v) ? v : null);
-export function canonicalResult(res, S, { now = new Date(), runId = null } = {}) {
+export function canonicalResult(res, S, { now = new Date(), runId = null, advice = null } = {}) {
   if (!res) return null;
   const pool = new Set(comparable(res)), energy = num(S?.car?.energyKWh);
-  const items = (res.recs || []).map((r, i) => {
-    const c = r.c, f = stationFacts(c, res, S), cost = r.cost || c.cost || null, k = f.priceClass;
+  // Route: alle Ladestopps des Plans (die Empfehlungsliste zeigt höchstens 3), danach die übrigen Empfehlungen in Kern-Reihenfolge
+  const nP = res.mode === 'route' && res.plan && !res.plan.infeasible ? res.plan.stops?.length || 0 : 0;
+  const planRecs = nP ? res.plan.stops.map((p, i) => ({ key: 'plan' + i, label: nP > 1 ? `Ladestopp ${i + 1} von ${nP}` : 'Strategischer Ladestopp', c: p.c, E: p.E, cost: p.cost })) : null;
+  const allRecs = planRecs ? [...planRecs, ...(res.recs || []).filter(r => !/^plan/.test(r.key))] : (res.recs || []);
+  const items = allRecs.map((r, i) => {
+    const c = r.c, f = stationFacts(c, res, S), cost = r.cost || c.cost || null, k = f.priceClass, pm = /^plan(\d+)$/.exec(r.key), as = pm && advice?.status === 'stops' ? advice.stops[+pm[1]] : null;
     return {
       ref: `stn:${f.id}|${r.key}`, order: i + 1, role: r.key, roleLabel: r.label || null,
       stationId: f.id, name: f.name || null, address: f.address || null, coordinates: validNavPoint(f),
@@ -219,6 +230,7 @@ export function canonicalResult(res, S, { now = new Date(), runId = null } = {})
       priceQuality: k, priceQualityText: f.priceClassText || null, confirmed: k === 'ok',
       source: f.source || null, sourceFetched: f.sourceFetched || null, validUntil: f.validUntil || null,
       recommendable: pool.has(c) || /^plan/.test(r.key),
+      advice: as ? { arrivePct: as.arrivePct, departPct: as.departPct, afterPct: as.afterPct, afterLabel: as.afterLabel, chargeKWh: as.chargeKWh, chargeMinutesEstimate: as.chargeMinutesEstimate, costEUR: as.costEUR, reasons: as.reasons, uncertainties: as.uncertainties, alternative: as.alternative ? { stationId: as.alternative.stationId, name: as.alternative.name, deltaCostEUR: as.alternative.deltaCostEUR, deltaMinutes: as.alternative.deltaMinutes, departPct: as.alternative.departPct, priceQuality: as.alternative.priceQuality, coordinates: as.alternative.coordinates } : null } : null,
     };
   });
   const facts = items.flatMap(it => [

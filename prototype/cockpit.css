@@ -979,3 +979,8 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 /* Mark selected marker without reusing mint when a price is merely estimated. */
 .ccx[data-form=phone] .pm.ccx-sel{border-color:var(--halo)!important}
 .ccx[data-form=phone] .pm.ccx-sel::before{background:var(--halo)}
+/* TECH 03: Ladeempfehlung je Stopp – Begründung/Alternative (nur Text, vorhandene Bausteine) */
+.ccx-jwhy{margin:6px 0 2px;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.ccx-jadv ul{margin:6px 0 6px 18px;padding:0;font-size:13px;line-height:1.4}
+.ccx-jalt{margin:6px 0;padding:8px 10px;border-radius:12px;border:1px dashed var(--line-2);font-size:13px}.ccx-jalt span{color:var(--ink-2)}
+.ccx-junc{margin:6px 0 2px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}

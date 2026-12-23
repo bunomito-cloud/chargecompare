@@ -2,6 +2,7 @@
 // Grundsatz: keine eigene Preis-, Kosten-, Zugangs- oder Rangfolgelogik. Alle Werte stammen aus window.CC.state()
 // (candidate/offersFor/costOf/recommend von 2.27) und den 2.27-Modulen summary.js/core.js (gleiche Modulinstanzen).
 import { stationName, stationFacts, comparable, mapLinks, shareData, factsHtml } from '../app/js/summary.js';
+import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, isSC, effPerKWh } from '../app/js/core.js';
 import { shortOp } from '../app/js/sites.js';
 import { lsKey } from '../app/js/config.js';
@@ -695,16 +696,26 @@ function tripBand(j) {
     ${j.stops.map((s,i)=>node('ld',`Stopp ${i+1}`,`${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %`)).join('')}
     ${node('ds','Ziel',pc(j.arrive))}</ol>`;
 }
+let JADV = null;
+const sgn2 = v => `${v > 0.004 ? '+' : v < -0.004 ? '−' : '±'}${n2(Math.abs(v))}`;
+// TECH 03: Begründung, eine Alternative, Unsicherheiten (Text aus advice.js)
+function adviceHtml(i) {
+  const a = JADV?.status === 'stops' ? JADV.stops[i] : null; if (!a) return '';
+  const alt = a.alternative;
+  return `<p class="ccx-jwhy">${esc(a.reasons[0])}</p><details class="ccx-more ccx-jadv"><summary>Begründung${alt ? ' und Alternative' : ''}</summary><ul>${a.reasons.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${alt ? `<div class="ccx-jalt"><b>Alternative</b> · ${esc(alt.name)}<br><span>${sgn2(alt.deltaCostEUR)} € Ladekosten · ${alt.deltaMinutes > 0.5 ? '+' : alt.deltaMinutes < -0.5 ? '−' : '±'}${Math.round(Math.abs(alt.deltaMinutes))} min · ${Math.round(alt.arrivePct)} → ${Math.round(alt.departPct)} % · Preis ${esc(PCLASS[alt.priceQuality])}</span></div>` : ''}<p class="ccx-junc"><b>Unsicher:</b> ${a.uncertainties.map(esc).join(' ')}</p></details>`;
+}
 function journeyStop(s, i) {
   const c=s.c, k=s.cost;
   return `<article class="ccx-jstop seam" data-q="${qcls(c.offer)}">
     <div class="ccx-jstophead"><span class="ccx-jindex">${i+1}</span><div><span class="ccx-jlabel">${i===0?'Nächster Ladestopp':`Ladestopp ${i+1}`} · km ${c.kmAlong == null?'–':Math.round(c.kmAlong)}</span>
     <button class="ccx-jname" type="button" data-id="${esc(c.st.id)}">${esc(readableName(c.st))}</button></div></div>
     <div class="ccx-jstopfacts"><span><b>${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %</b> Akku</span><span><b>${n2(s.E,1)} kWh</b> laden</span><span><b>${hm(k.minutes)}</b></span><span><b>${n2(k.total)} €</b></span></div>
+    ${adviceHtml(i)}
     <div class="ccx-jstopqual">${qChip(c.offer)}<span>${priceTxt(c.offer)} €/kWh · ${c.detourKm==null?'Mehrweg unbekannt':km(c.detourKm)+' km Mehrweg'+(c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':'')}${c.wrongSide?' · Gegenrichtung prüfen':''}</span></div>
     ${i===0?`<div class="ccx-actions">${navLinks(c)}</div>`:''}</article>`;
 }
 function renderJourney() {
+  JADV = stopAdvice(res, S);
   const el=ui.p.decide, j=journeyView(res,S.car), good=j.state==='planned'||j.state==='zero', zero=j.state==='zero';
   const title=j.from&&j.to?`${j.from} → ${j.to}`:'Strecke';
   const msg={ missing:'Start-Akkustand angeben, um einen Ladeplan zu berechnen.', infeasible:'Kein lückenloser Ladeplan möglich.', unavailable:'Kein vollständiger, nutzbarer Ladeplan verfügbar.' };
