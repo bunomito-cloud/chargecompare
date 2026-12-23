@@ -46,7 +46,7 @@ Schritte nach Freigabe (Variante A):
   ```
   git fetch origin
   git checkout main
-  git revert --no-edit 4fa5779..HEAD   # 4fa5779 = Stand der Sicherung   # Änderungen rückgängig, Historie bleibt
+  git revert --no-edit 1b14ff1..HEAD   # 1b14ff1 = Stand der Sicherung   # Änderungen rückgängig, Historie bleibt
   git push origin main                                             # Action veröffentlicht automatisch
   ```
   Alternativ auf GitHub: den Branch `backup/2.3-20261212` öffnen → „Contribute“ → Pull Request nach `main` mit den Dateien des Sicherungsstands.
