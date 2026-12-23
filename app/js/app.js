@@ -174,6 +174,12 @@ async function place(q) {
   return r[0];
 }
 
+// Wiederholen nach vorübergehendem Routingfehler (Netz/Zeit/Auslastung): gleiche Eingaben, keine alten Ergebnisse
+function retryOffer() {
+  const el = $('#summary'); if (!el || el.querySelector('#retryRoute')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'retryRoute'; b.className = 'link'; b.textContent = 'Erneut versuchen';
+  b.onclick = () => { b.disabled = true; if (!$('#go').disabled) $('#search').requestSubmit(); }; el.append(b);
+}
 // ---------- Suche ----------
 $('#search').addEventListener('submit', async e => {
   e.preventDefault(); readForm();
@@ -193,7 +199,7 @@ $('#search').addEventListener('submit', async e => {
       await runRoute(pts, when);
       saveLast({ mode, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
     }
-  } catch (err) { console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); }
+  } catch (err) { console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); if (err.retryable) retryOffer(); }
   finally { btn.disabled = false; }
 });
 

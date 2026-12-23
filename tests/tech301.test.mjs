@@ -251,3 +251,46 @@ test('HOTFIX pickedPlace/setFieldValue: Auswahl überlebt Ereignisse ohne Textä
   el.value = 'Bamb'; await new Promise(r => setTimeout(r, 5)); assert.equal(el.value, 'Bamberg, Bayern, Deutschland', 'nachlaufendes Überschreiben im selben Bild wird zurückgesetzt');
   el.value = 'Fürth'; await new Promise(r => setTimeout(r, 5)); assert.equal(el.value, 'Fürth', 'spätere Nutzereingabe wird nie überschrieben'); assert.equal(el.blurred, undefined);
 });
+
+// ================= Routing-Fehlerdiagnose =================
+import { route, probeRouters, RouteError, ROUTERS, routeErrorText } from '../app/js/data.js';
+const PTS = [{ lat: 49.4521, lon: 11.0767 }, { lat: 48.8566, lon: 2.3522 }];
+const okBody = { code: 'Ok', routes: [{ distance: 760000, duration: 27600, geometry: { coordinates: [[11.07, 49.45], [2.35, 48.85]] } }] };
+const resp = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => { if (body === undefined) throw new SyntaxError('x'); return body; } });
+const withFetch = async (impl, fn) => { const o = globalThis.fetch; const calls = []; globalThis.fetch = async (u, init) => { calls.push(String(u)); return impl(String(u), calls.length, init); }; try { return await fn(calls); } finally { globalThis.fetch = o; } };
+const netErr = () => { throw new TypeError('Failed to fetch'); };
+test('ROUTING: Erfolg beim ersten Dienst; keine Wiederholung nötig; Geometrie/Distanz aus dem Dienst', async () => {
+  await withFetch(() => resp(200, okBody), async calls => { const r = await route(PTS, { backoffMs: 0 }); assert.equal(r.service, 'osrm'); assert.equal(r.km, 760); assert.equal(calls.length, 1); assert.match(calls[0], /router\.project-osrm\.org\/route\/v1\/driving\/11\.07670,49\.45210;2\.35220,48\.85660/); });
+});
+test('ROUTING: Netzwerkfehler → 2. Versuch → Rückfall auf zweiten Dienst; Antwort stammt vom Dienst (service=fossgis), keine Luftlinie', async () => {
+  await withFetch((u, n) => /router\.project-osrm/.test(u) ? netErr() : resp(200, okBody), async calls => { const r = await route(PTS, { backoffMs: 0 }); assert.equal(r.service, 'fossgis'); assert.equal(calls.filter(u => /osrm/.test(u)).length, 2); assert.match(calls.at(-1), /routing\.openstreetmap\.de\/routed-car\/route\/v1\/driving/); });
+  await withFetch((u, n) => n === 1 ? resp(503, {}) : resp(200, okBody), async () => { assert.equal((await route(PTS, { backoffMs: 0 })).service, 'osrm'); }); // vorübergehend: Wiederholung beim selben Dienst
+});
+test('ROUTING: beide Dienste ausgefallen → klare Meldung nach Ursache, Selbsttest, „Erneut versuchen“, retryable, keine Luftlinie', async () => {
+  await withFetch(netErr, async () => { await assert.rejects(route(PTS, { backoffMs: 0 }), e => { assert.ok(e instanceof RouteError); assert.equal(e.kind, 'network'); assert.equal(e.retryable, true); assert.match(e.message, /nicht erreichbar \(Netzwerkfehler\)/); assert.match(e.message, /Selbsttest: kein Routingdienst erreichbar/); assert.match(e.message, /keine Luftlinie/); assert.match(e.message, /Erneut versuchen/); assert.deepEqual(e.probe, { osrm: 'network', fossgis: 'network' }); return true; }); });
+  await withFetch(() => resp(429, {}), async () => { await assert.rejects(route(PTS, { backoffMs: 0, probe: false }), e => e.kind === 'busy' && /ausgelastet/.test(e.message)); });
+  await withFetch(() => resp(502, {}), async () => { await assert.rejects(route(PTS, { backoffMs: 0, probe: false }), e => e.kind === 'server' && /HTTP 502/.test(e.message)); });
+});
+test('ROUTING: Dienst erreichbar, aber Anfrage fehlgeschlagen → Selbsttest trennt Serverausfall von Strecken-/Anwendungsfehler', async () => {
+  await withFetch(u => /overview=false/.test(u) ? resp(200, okBody) : netErr(), async () => { await assert.rejects(route(PTS, { backoffMs: 0 }), e => /OSRM \(router\.project-osrm\.org\) und OSM-Deutschland-Routing \(routing\.openstreetmap\.de\) sind erreichbar – nur die Anfrage für diese Strecke/.test(e.message)); });
+  assert.deepEqual(await withFetch(() => resp(200, okBody), () => probeRouters()), { osrm: 'ok', fossgis: 'ok' });
+});
+test('ROUTING: keine Straßenverbindung / ungültige Anfrage = kein Serverausfall, keine Wiederholung, kein zweiter Dienst, nicht „retryable“', async () => {
+  await withFetch(() => resp(200, { code: 'NoRoute' }), async calls => { await assert.rejects(route(PTS, { backoffMs: 0 }), e => e.kind === 'noroute' && e.retryable === false && /kein Serverausfall/.test(e.message)); assert.equal(calls.length, 1); });
+  await withFetch(() => resp(400, { code: 'InvalidQuery' }), async calls => { await assert.rejects(route(PTS, { backoffMs: 0 }), e => e.kind === 'request' && !e.retryable && /Anwendungsfehler/.test(e.message)); assert.equal(calls.length, 1); });
+});
+test('ROUTING: Zeitüberschreitung (lange Strecke bekommt mehr Zeit als kurze), offline wird erkannt', async () => {
+  const seen = []; const slow = (u, n, init) => new Promise((_, rej) => { seen.push(init.signal); init.signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))); });
+  const short = [{ lat: 49.45, lon: 11.07 }, { lat: 49.60, lon: 11.0 }]; const t0 = Date.now();
+  await withFetch(slow, async () => { await assert.rejects(route(short, { backoffMs: 0, budgetMs: 5200, probe: false }), e => e.kind === 'timeout' && /nicht rechtzeitig/.test(e.message)); });
+  assert.ok(Date.now() - t0 < 8000);
+  const o = Object.getOwnPropertyDescriptor(globalThis.navigator, 'onLine'); Object.defineProperty(globalThis.navigator, 'onLine', { value: false, configurable: true });
+  try { await withFetch(netErr, async () => { await assert.rejects(route(PTS, { backoffMs: 0, probe: false }), e => e.kind === 'offline' && /keine Internetverbindung/.test(e.message)); }); } finally { o ? Object.defineProperty(globalThis.navigator, 'onLine', o) : delete globalThis.navigator.onLine; }
+  assert.equal(ROUTERS.length, 2); assert.ok(routeErrorText(new RouteError('timeout')).length > 20);
+});
+test('ROUTING: Einbindung – Wiederholen-Angebot in Standardoberfläche und Cockpit; CSP erlaubt beide Dienste; Luftlinien-Rückfall nur als „geschätzt“ beim Umweg (nie als Route)', () => {
+  const app = fs.readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8'), cock = fs.readFileSync(new URL('../prototype/cockpit.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(err\.retryable\) retryOffer\(\)/); assert.match(cock, /Erneut versuchen/);
+  for (const f of ['../app/index.html', '../app/tesla/index.html']) { const h = fs.readFileSync(new URL(f, import.meta.url), 'utf8'); assert.match(h, /connect-src[^;]*router\.project-osrm\.org/); assert.match(h, /connect-src[^;]*routing\.openstreetmap\.de/); }
+  const data = fs.readFileSync(new URL('../app/js/data.js', import.meta.url), 'utf8'); assert.doesNotMatch(data.slice(data.indexOf('export async function route('), data.indexOf('// Straßen-Distanzen')), /haversine|Luftlinie/);
+});

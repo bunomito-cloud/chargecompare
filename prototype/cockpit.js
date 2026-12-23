@@ -408,7 +408,7 @@ function renderBusy() {
   ui.p.decide.innerHTML = `<div class="ccx-eyebrow">${esc($('#status').textContent || 'Berechnung läuft …')}</div><div class="ccx-skel" style="width:55%;height:40px"></div><div class="ccx-skel" style="width:80%"></div><div class="ccx-skel" style="width:65%"></div>`;
   if (pane === 'detail' || pane === 'list') show('decide', detent === 'min' ? 'peek' : detent); // keine alten Ergebnisse als aktuell zeigen (wie 2.27)
 }
-function renderError(t) { res=null; ui.root.removeAttribute("data-mode"); ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null); ui.p.decide.innerHTML = `<div class="ccx-msg err">${esc(t)}</div>`; pane='decide'; for(const [k,e] of Object.entries(ui.p))e.classList.toggle('on',k==='decide'); setNav('decide'); setDetent('peek'); }
+function renderError(t) { res=null; ui.root.removeAttribute("data-mode"); ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null); ui.p.decide.innerHTML = `<div class="ccx-msg err">${esc(t)}</div>${/Erneut versuchen/.test(t) ? '<div class="ccx-actions"><button type="button" class="ccx-btn primary" data-go>Erneut versuchen</button></div>' : ''}`; pane='decide'; for(const [k,e] of Object.entries(ui.p))e.classList.toggle('on',k==='decide'); setNav('decide'); setDetent('peek'); }
 
 function render(fresh = false) {
   if (!res) return renderHello();

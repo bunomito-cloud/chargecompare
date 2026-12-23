@@ -79,13 +79,79 @@ async function nominatim(q) {
   return res.map(r => ({ lat: +r.lat, lon: +r.lon, label: r.display_name, type: r.addresstype, short: [r.address?.city || r.address?.town || r.address?.village || r.address?.county || r.name, r.address?.postcode, r.address?.country_code?.toUpperCase()].filter(Boolean).join(' · '), cc: r.address?.country_code?.toUpperCase() }));
 }
 
-// ---------- Routing (OSRM) ----------
-export async function route(points) {
+// ---------- Routing (OSRM, Rückfall FOSSGIS/OSM Deutschland) ----------
+// Straßenroute NUR von einem Routingdienst – nie eine Luftlinie als Straßenroute. Fehler werden nach Ursache getrennt (Netz/Zeit/Auslastung/Serverfehler/keine Verbindung/ungültige Anfrage),
+// vorübergehende Fehler werden wiederholt und danach auf den zweiten freien Dienst (routing.openstreetmap.de, bereits für Fußwege genutzt) umgeleitet.
+export const ROUTERS = [
+  { id: 'osrm', name: 'OSRM', host: 'router.project-osrm.org', base: 'https://router.project-osrm.org/route/v1/driving', tries: 2 },
+  { id: 'fossgis', name: 'OSM Deutschland (FOSSGIS)', host: 'routing.openstreetmap.de', base: 'https://routing.openstreetmap.de/routed-car/route/v1/driving', tries: 1 },
+];
+export class RouteError extends Error {
+  constructor(kind, message, extra = {}) { super(message); this.name = 'RouteError'; this.kind = kind; this.retryable = ['network', 'timeout', 'busy', 'server', 'offline'].includes(kind); Object.assign(this, extra); }
+}
+const RETRY_KINDS = new Set(['network', 'timeout', 'busy', 'server']);
+async function routeRequest(url, ms, svc) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    let r;
+    try { r = await globalThis.fetch(url, { signal: ctl.signal }); }
+    catch { // fetch wirft nur bei Netz-/Blockier-/CORS-Fehlern oder Abbruch – ohne Antwort ist keine feinere Unterscheidung möglich
+      throw new RouteError(ctl.signal.aborted ? 'timeout' : (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'network', '', { service: svc.id, ms });
+    }
+    if (r.status === 429) throw new RouteError('busy', '', { service: svc.id, status: 429 });
+    if (r.status >= 500) throw new RouteError('server', '', { service: svc.id, status: r.status });
+    let j; try { j = await r.json(); } catch { throw new RouteError(r.ok ? 'server' : 'request', '', { service: svc.id, status: r.status }); }
+    if (j?.code === 'Ok' && j.routes?.[0]) return j;
+    if (j?.code === 'NoRoute' || j?.code === 'NoSegment') throw new RouteError('noroute', '', { service: svc.id });
+    if (!r.ok || ['InvalidQuery', 'InvalidValue', 'InvalidUrl', 'InvalidService', 'InvalidVersion'].includes(j?.code)) throw new RouteError('request', '', { service: svc.id, status: r.status, code: j?.code });
+    throw new RouteError('server', '', { service: svc.id, status: r.status, code: j?.code });
+  } finally { clearTimeout(t); }
+}
+// Kurzer Selbsttest der Dienste (sehr kurze Strecke): trennt „Dienst/Netz nicht erreichbar“ von „Anfrage für diese Strecke fehlgeschlagen“
+export async function probeRouters({ ms = 6000 } = {}) {
+  const out = {};
+  await Promise.all(ROUTERS.map(async s => { try { await routeRequest(`${s.base}/11.0767,49.4521;11.0900,49.4600?overview=false`, ms, s); out[s.id] = 'ok'; } catch (e) { out[s.id] = e.kind || 'network'; } }));
+  return out;
+}
+const KM = (a, b) => { const R = 6371, d = Math.PI / 180, x = (b.lat - a.lat) * d, y = (b.lon - a.lon) * d, h = Math.sin(x / 2) ** 2 + Math.cos(a.lat * d) * Math.cos(b.lat * d) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const SVC = { osrm: 'OSRM (router.project-osrm.org)', fossgis: 'OSM-Deutschland-Routing (routing.openstreetmap.de)' };
+export function routeErrorText(err, probe = null, tried = []) {
+  const k = err.kind, lead = { noroute: '', request: '' }[k] ?? 'Routenberechnung nicht möglich – ';
+  const body = {
+    offline: 'keine Internetverbindung. Bitte Verbindung prüfen und erneut versuchen.',
+    network: 'der Routingdienst ist von diesem Gerät/Browser aus gerade nicht erreichbar (Netzwerkfehler).',
+    timeout: 'der Routingdienst antwortet nicht rechtzeitig (bei langen Strecken kann das länger dauern).',
+    busy: 'der Routingdienst ist ausgelastet (zu viele Anfragen).',
+    server: `der Routingdienst meldet einen Fehler${err.status ? ` (HTTP ${err.status})` : ''}.`,
+    noroute: 'Zwischen Start und Ziel wurde keine befahrbare Straßenverbindung gefunden (kein Serverausfall). Bitte Start, Ziel und Zwischenziele prüfen.',
+    request: `Die Anfrage wurde vom Routingdienst als ungültig abgewiesen${err.status ? ` (HTTP ${err.status})` : ''} – Start/Ziel prüfen (Anwendungsfehler, kein Serverausfall).`,
+  }[k] || 'unbekannter Fehler.';
+  let diag = '';
+  if (probe && RETRY_KINDS.has(k) || probe && k === 'offline') { const up = Object.entries(probe).filter(([, v]) => v === 'ok').map(([id]) => SVC[id]); diag = up.length ? ` Selbsttest: ${up.join(' und ')} ${up.length > 1 ? 'sind' : 'ist'} erreichbar – nur die Anfrage für diese Strecke ist fehlgeschlagen; erneut versuchen.` : ' Selbsttest: kein Routingdienst erreichbar – vermutlich Netz-/Dienststörung, nicht die App.'; }
+  return `${lead}${body}${diag}${RETRY_KINDS.has(k) || k === 'offline' ? ' Es wurde keine Luftlinie als Straßenroute verwendet. „Erneut versuchen“ wiederholt die Berechnung.' : ''}`.trim();
+}
+export async function route(points, { backoffMs = 700, budgetMs = 110000, probe = true } = {}) {
   const c = points.map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
-  const r = await getJSON(`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson&steps=false`, {}, 40000);
-  if (!r || r.code !== 'Ok') throw new Error('Route nicht gefunden');
-  const rt = r.routes[0];
-  return { coords: rt.geometry.coordinates, km: rt.distance / 1000, min: rt.duration / 60 };
+  let straight = 0; for (let i = 1; i < points.length; i++) straight += KM(points[i - 1], points[i]);
+  const attemptMs = Math.min(75000, Math.round(25000 + straight * 60)); // kurze Strecken: 25 s, lange: bis 75 s
+  const t0 = Date.now(); let last = null;
+  for (const s of ROUTERS) {
+    for (let n = 0; n < s.tries; n++) {
+      const left = budgetMs - (Date.now() - t0); if (left < 5000) break;
+      try {
+        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false`, Math.min(attemptMs, left), s);
+        const rt = r.routes[0]; if (!rt.geometry?.coordinates?.length) throw new RouteError('server', '', { service: s.id });
+        return { coords: rt.geometry.coordinates, km: rt.distance / 1000, min: rt.duration / 60, service: s.id };
+      } catch (e) {
+        if (!(e instanceof RouteError)) throw e; last = e;
+        if (!RETRY_KINDS.has(e.kind)) { e.message = routeErrorText(e); throw e; } // keine Wiederholung bei Anwendungs-/Streckenfehler
+        if (n + 1 < s.tries && backoffMs) await new Promise(r => setTimeout(r, backoffMs * (e.kind === 'busy' ? 3 : 1)));
+      }
+    }
+  }
+  last ??= new RouteError('timeout', '', {});
+  const pr = probe && last.kind !== 'offline' ? await probeRouters({ ms: 6000 }).catch(() => null) : null;
+  last.probe = pr; last.message = routeErrorText(last, pr); throw last;
 }
 
 // Straßen-Distanzen ab einem Punkt zu vielen Zielen (OSRM table), km
