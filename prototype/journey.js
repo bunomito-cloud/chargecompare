@@ -39,7 +39,7 @@ export function journeyView(res, car) {
   const qualityText = quality === 'ok' ? 'Alle Ladepreise bestätigt' :
     quality === 'own' ? 'Enthält eigene Ablesungen' :
     quality === 'hint' || quality === 'cap' ? 'Enthält unverbindliche Preise / Obergrenzen' :
-    'Preisstand unvollständig oder veraltet';
+    quality === 'old' ? 'Enthält gespeicherte ältere Preise – vor dem Laden prüfen' : 'Preis an mindestens einem Stopp unbekannt';
   // Bestehende Zeitbilanz umfasst Fahrt inkl. Umwegen, Ladezeit und Stopp-Aufwand.
   const metrics = base.driveMin === null ? null : planMetrics([p], base.driveMin);
   return { ...base, state: 'planned', stops: p.stops, arrive, cost: p.total, chargeMin: p.minutes,

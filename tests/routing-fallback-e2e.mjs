@@ -18,7 +18,7 @@ const finish = (p, r0, ms = 280000) => p.waitForFunction(n => window.CC.runs > n
 // A: erster Dienst nicht erreichbar → zweiter Dienst liefert die Straßenroute
 let p = await open('osrmDown'); let r0 = await go(p, 'Nürnberg', 'München'); await finish(p, r0);
 const A = await p.evaluate(() => ({ mode: window.CC.state().mode, km: Math.round(window.CC.state().routeKm), coords: window.CC.state().coords?.length, stops: window.CC.result?.items?.length }));
-ok('Rückfall: OSRM nicht erreichbar → Straßenroute über zweiten Dienst (Nürnberg → München), Ladeplan/Ergebnis vorhanden', A.mode === 'route' && A.km > 150 && A.km < 200 && A.coords > 100 && p.hits.osrm >= 2 && p.hits.fossgis === 1, JSON.stringify({ ...A, hits: p.hits }));
+ok('Rückfall: OSRM nicht erreichbar → Straßenroute über zweiten Dienst (Nürnberg → München), Ladeplan/Ergebnis vorhanden', A.mode === 'route' && A.km > 150 && A.km < 200 && A.coords > 100 && p.hits.osrm >= 2 && p.hits.fossgis >= 1, JSON.stringify({ ...A, hits: p.hits }));
 await p.ctx.close();
 // B: beide Dienste nicht erreichbar → verständliche Meldung, Selbsttest, Wiederholen; nach Behebung funktioniert dieselbe Eingabe
 p = await open('bothDown'); r0 = await go(p, 'Nürnberg', 'Fürth'); await p.waitForFunction(() => /nicht erreichbar/.test(document.querySelector('#status')?.textContent || '') && !document.querySelector('#go').disabled, null, { timeout: 200000 }); await p.waitForTimeout(800);

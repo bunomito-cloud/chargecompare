@@ -1,7 +1,9 @@
 // ChargeCompare 3.0 – Cockpit (Designprototyp). Reine Darstellungs- und Bedienebene über dem unveränderten 2.27-Kern.
 // Grundsatz: keine eigene Preis-, Kosten-, Zugangs- oder Rangfolgelogik. Alle Werte stammen aus window.CC.state()
 // (candidate/offersFor/costOf/recommend von 2.27) und den 2.27-Modulen summary.js/core.js (gleiche Modulinstanzen).
-import { stationName, stationFacts, comparable, mapLinks, shareData, factsHtml, altRouteInfo } from '../app/js/summary.js';
+import { stationName, stationFacts, comparable, mapLinks, shareData, factsHtml } from '../app/js/summary.js';
+import { tripHtml } from '../app/js/tripview.js';
+import { isFav } from '../app/js/planner.js';
 import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, isSC, effPerKWh } from '../app/js/core.js';
 import { shortOp } from '../app/js/sites.js';
@@ -121,7 +123,7 @@ function build() {
   // Filterbereich: Datum/Energie, alle 2.27-Filter, Karten-Schalter, Legende
   const f = ui.p.filter;
   f.innerHTML = `<div class="ccx-h" style="margin-top:6px"><span>Suche &amp; Fahrzeug</span><button type="button" data-go>Neu berechnen</button></div><div id="ccxF1"></div><div class="ccx-group"><h3>Karte</h3><div id="ccxF2"></div></div>`;
-  const opts = $('#search details.opts'); $('#ccxF1', f).append($('#search .row'), opts); opts.open = true;
+  const opts = $('#search details.opts'); const trip = $('#tripOpts'); $('#ccxF1', f).append($('#search .row'), trip, opts); opts.open = true; trip.open = true;
   $('#ccxF2', f).append($('label.automap'), $('#legend'));
   // Mehr
   const m = ui.p.more;
@@ -180,6 +182,8 @@ function wire() {
   // 2.27 gibt Empfehlungen auch ohne neuen Lauf neu aus (z. B. nach Nachladen der Standortinfrastruktur) – immer dem aktuellen Stand folgen
   new MutationObserver(() => obs(true)).observe($('#recs'), { childList: true });
   form.addEventListener('submit', () => { document.activeElement?.blur?.(); });
+  // Straßenalternativen treffen nach dem Hauptergebnis ein: nur diesen Bereich erneuern (Scrollposition und geöffnete Details bleiben)
+  document.addEventListener('cc:trip', () => { const b = $('#ccxTrip'); if (!b || CC.state() !== res) return; const o = new Map([...b.querySelectorAll('details[data-tp]')].map(d => [d.dataset.tp, d.open])); b.innerHTML = tripBox(); b.querySelectorAll('details[data-tp]').forEach(d => { if (o.has(d.dataset.tp)) d.open = o.get(d.dataset.tp); }); if (pane === 'decide') { const c = journeyView(res, S.car).stops[0]?.c || null; drawThread(c); } });
   // Chips
   ui.top.addEventListener('click', e => {
     const m = e.target.closest('.ccx-seg [data-mode]'); if (m) { $('#ccxCapsule').classList.remove('collapsed'); $(`#search .seg button[data-mode=${m.dataset.mode}]`).click(); syncChips(); return; }
@@ -187,6 +191,7 @@ function wire() {
     const o = e.target.closest('[data-open]'); if (o) show(o.dataset.open, 'full');
   });
   $('#current').addEventListener('change', syncChips);
+  new MutationObserver(syncChips).observe($('#search .seg'), { subtree: true, attributes: true, attributeFilter: ['class'] }); // Suchart kann auch aus der letzten Sitzung stammen
   $('#ccxEnergy').addEventListener('change', e => { $('#energy').value = e.target.value; $('#energy').dispatchEvent(new Event('change', { bubbles: true })); if (CC.state() && !$('#go').disabled) form.requestSubmit(); });
   $('#energy').addEventListener('change', () => { const v = $('#energy').value; const s = $('#ccxEnergy'); if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v} kWh`, v)); s.value = v; });
   // Navigation
@@ -195,6 +200,8 @@ function wire() {
   // Sheet-Inhalte
   const onClick = e => {
     const t = e.target;
+    if (CC.tripAction?.(t)) return; // Stopp auslassen, Option übernehmen (Kern plant neu)
+    const ts = t.closest('[data-tp-station]'); if (ts) { openDetail(ts.dataset.tpStation); return; }
     const open = t.closest('[data-id]'); if (open && !t.closest('a,button:not([data-id]),details>summary')) { openDetail(open.dataset.id); return; }
     const pick = t.closest('.sumPick'); if (pick) { openDetail(pick.dataset.id); return; } // 2.27-Zusammenfassung: Station antippen
     if (t.closest('[data-back]')) { show(ui.backTo || 'decide', detent === 'min' ? 'peek' : detent); return; }
@@ -697,6 +704,8 @@ function tripBand(j) {
     ${node('ds','Ziel',pc(j.arrive))}</ol>`;
 }
 let JADV = null;
+// 3.0: Reiseoptionen, Kosten, Ziel & Rückfahrt – gleiche Ansicht wie im Standard (tripview.js); ausgelassene Stopps stammen aus dem Kern
+const tripBox = () => tripHtml(res, S, { head: false, stops: false, skipped: [...(res.skip || [])] });
 const sgn2 = v => `${v > 0.004 ? '+' : v < -0.004 ? '−' : '±'}${n2(Math.abs(v))}`;
 // TECH 03: Begründung, eine Alternative, Unsicherheiten (Text aus advice.js)
 function adviceHtml(i) {
@@ -709,10 +718,10 @@ function journeyStop(s, i) {
   return `<article class="ccx-jstop seam" data-q="${qcls(c.offer)}">
     <div class="ccx-jstophead"><span class="ccx-jindex">${i+1}</span><div><span class="ccx-jlabel">${i===0?'Nächster Ladestopp':`Ladestopp ${i+1}`} · km ${c.kmAlong == null?'–':Math.round(c.kmAlong)}</span>
     <button class="ccx-jname" type="button" data-id="${esc(c.st.id)}">${esc(readableName(c.st))}</button></div></div>
-    <div class="ccx-jstopfacts"><span><b>${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %</b> Akku</span><span><b>${n2(s.E,1)} kWh</b> laden</span><span><b>${hm(k.minutes)}</b></span><span><b>${n2(k.total)} €</b></span></div>
+    <div class="ccx-jstopfacts"><span><b>${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %</b> Akku</span><span><b>${n2(s.E,1)} kWh</b> laden</span><span><b>${hm(k.minutes)}</b></span><span><b>${c.offer.assumed?'Preis unbekannt':n2(k.total)+' €'}</b></span></div>
     ${adviceHtml(i)}
     <div class="ccx-jstopqual">${qChip(c.offer)}<span>${priceTxt(c.offer)} €/kWh · ${c.detourKm==null?'Mehrweg unbekannt':km(c.detourKm)+' km Mehrweg'+(c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':'')}${c.wrongSide?' · Gegenrichtung prüfen':''}</span></div>
-    ${i===0?`<div class="ccx-actions">${navLinks(c)}</div>`:''}</article>`;
+    <div class="ccx-actions">${i===0?navLinks(c):''}<button type="button" class="ccx-btn" data-tp-skip="${esc(c.st.id)}">Stopp auslassen</button><button type="button" class="ccx-btn" data-tp-fav="${esc(c.st.id)}" aria-pressed="${isFav(S,c.st)}">${isFav(S,c.st)?'★ gemerkt':'☆ merken'}</button></div></article>`;
 }
 function renderJourney() {
   JADV = stopAdvice(res, S);
@@ -726,10 +735,11 @@ function renderJourney() {
       <div class="ccx-jtopline"><div class="ccx-jlabel">Hinfahrt · ${j.km==null?'–':Math.round(j.km)+' km'}</div><button type="button" class="ccx-jexpand" data-act="journey-full">Details</button></div><h2 class="ccx-jtitle">${esc(title)}</h2>
       ${good?`<div class="ccx-jheadline"><div><span class="ccx-jlabel">Unterwegs laden · geschätzt</span><div class="ccx-jcost">${n2(j.cost)} <small>€</small></div></div><div class="ccx-jcount"><b>${zero?'Kein':j.stops.length}</b><span>${j.stops.length===1||zero?'Ladestopp':'Ladestopps'}</span></div></div>
       <div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt</span><span><b>${hm(j.chargeMin)}</b> Laden</span><span><b>${hm(j.totalMin)}</b> gesamt</span></div>
-      ${tripBand(j)}${altRouteInfo(res)?`<div class="ccx-jnotice ccx-jaltroute" role="status">${esc(altRouteInfo(res).text)}</div>`:''}${j.target==null?'':`<div class="ccx-jreserve">Zielreserve ${j.target} % · Prognose, keine Reichweitengarantie</div>`}
+      ${tripBand(j)}${j.target==null?'':`<div class="ccx-jreserve">Zielreserve ${j.target} % · Prognose, keine Reichweitengarantie</div>`}
       ${zero?'<div class="ccx-jnotice">Kein Ladestopp erforderlich. Ladekosten unterwegs: 0 €.</div>':`<div class="ccx-jquality" data-q="${j.quality}">${esc(j.qualityText)}</div>${journeyStop(j.stops[0],0)}`}`
       :`<div class="ccx-jnotice" role="status">${esc(msg[j.state])}${j.atKm==null?'':` Ab km ${Math.round(j.atKm)} prüfen.`}</div><div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt ohne Ladestopps</span></div>`}</div>
     ${j.stops.length>1?`<details class="ccx-more ccx-jremaining"><summary>Weitere Ladestopps · ${j.stops.length-1}</summary>${j.stops.slice(1).map((s,i)=>journeyStop(s,i+1)).join('')}</details>`:''}</section>`;
+  h+=`<div class="trip ccx-trip" id="ccxTrip">${tripBox()}</div>`;
   // Kein Ersatzplan behauptet: Alternativen sind Einzelstations-Vergleiche mit der eingestellten Energiemenge.
   if (alternatives.length) h+=`<details class="ccx-more ccx-jalternatives"><summary>${zero?'Laden am Ziel / Stationsvergleich':'Alternative Stationen · Einzelvergleich'} (${alternatives.length})</summary><p class="ccx-sub">Kein neu berechneter Ladeplan. Vergleich für ${esc(S.car.energyKWh)} kWh; Reichweite und Reststrecke separat prüfen.</p><div class="ccx-rail">${alternatives.map(r=>`<button type="button" class="ccx-alt seam" data-id="${esc(r.c.st.id)}" data-q="${qcls(r.c.offer)}"><span class="role">${esc(r.label)}</span><span class="t">${n2((r.cost||r.c.cost)?.total)} €</span><span class="n">${esc(readableName(r.c.st))}</span><span class="m">${priceTxt(r.c.offer)} €/kWh · ${distTxt(r.c)}</span>${qChip(r.c.offer)}</button>`).join('')}</div></details>`;
   h+=legacyBlock('Streckenbilanz und Ladeplan im Detail','#verdict',false)+legacyBlock('Antworten auf die Leitfragen','#summary',false,'sum');
@@ -763,7 +773,7 @@ async function drawThread(c) {
       const line=L.polyline(pts,{color:'#3EE0C5',weight:4,opacity:.9,lineCap:'round',interactive:false,className:'ccx-journey-route'}).addTo(threadLayer);
       line.getElement?.()?.setAttribute('data-src','Streckenverlauf');
     }
-    if (res.altRoute?.coords?.length>1) L.polyline(res.altRoute.coords.map(([lo,la])=>[la,lo]),{color:'#E8B84A',weight:3,opacity:.8,dashArray:'7 8',interactive:false,className:'ccx-journey-alt'}).addTo(threadLayer); // echte Straßengeometrie des Routingdienstes
+    for (const r of (res.optSet?.routes||[]).filter(x=>x!==res&&x.coords?.length>1)) L.polyline(r.coords.map(([lo,la])=>[la,lo]),{color:'#E8B84A',weight:3,opacity:.8,dashArray:'7 8',interactive:false,className:'ccx-journey-alt'}).addTo(threadLayer); // echte Straßengeometrie des Routingdienstes
     const j=journeyView(res,S.car);
     j.stops.forEach((s,i)=>{
       const st=s.c.st, q=qcls(s.c.offer);

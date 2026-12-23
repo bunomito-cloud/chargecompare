@@ -130,16 +130,21 @@ export function routeErrorText(err, probe = null, tried = []) {
   if (probe && RETRY_KINDS.has(k) || probe && k === 'offline') { const up = Object.entries(probe).filter(([, v]) => v === 'ok').map(([id]) => SVC[id]); diag = up.length ? ` Selbsttest: ${up.join(' und ')} ${up.length > 1 ? 'sind' : 'ist'} erreichbar – nur die Anfrage für diese Strecke ist fehlgeschlagen; erneut versuchen.` : ' Selbsttest: kein Routingdienst erreichbar – vermutlich Netz-/Dienststörung, nicht die App.'; }
   return `${lead}${body}${diag}${RETRY_KINDS.has(k) || k === 'offline' ? ' Es wurde keine Luftlinie als Straßenroute verwendet. „Erneut versuchen“ wiederholt die Berechnung.' : ''}`.trim();
 }
-export async function route(points, { backoffMs = 700, budgetMs = 110000, probe = true } = {}) {
+// Fahrtrichtung für Stützpunkte auf Autobahnen (sonst rastet der Punkt evtl. auf der Gegenfahrbahn ein)
+const bearingsOf = points => points.some(p => p.bearing != null) ? '&bearings=' + points.map(p => p.bearing != null ? `${p.bearing},50` : '').join(';') : '';
+export async function route(points, { backoffMs = 700, budgetMs = 110000, probe = true, prefer = null } = {}) {
   const c = points.map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
   let straight = 0; for (let i = 1; i < points.length; i++) straight += KM(points[i - 1], points[i]);
   const attemptMs = Math.min(75000, Math.round(25000 + straight * 60)); // kurze Strecken: 25 s, lange: bis 75 s
   const t0 = Date.now(); let last = null;
-  for (const s of ROUTERS) {
+  // 3.0: Für den Ausweichdienst bleibt immer Zeit reserviert – sonst verbrauchten zwei lange Zeitüberschreitungen des ersten Dienstes das ganze Budget
+  const order = prefer ? [...ROUTERS].sort((a, b) => (b.id === prefer) - (a.id === prefer)) : ROUTERS;
+  for (const [i, s] of order.entries()) {
+    const reserve = i < order.length - 1 ? Math.min(attemptMs, budgetMs * 0.35) : 0;
     for (let n = 0; n < s.tries; n++) {
-      const left = budgetMs - (Date.now() - t0); if (left < 5000) break;
+      const left = budgetMs - reserve - (Date.now() - t0); if (left < Math.min(5000, budgetMs * 0.05)) break;
       try {
-        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false&alternatives=true`, Math.min(attemptMs, left), s);
+        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false&alternatives=true${bearingsOf(points)}`, Math.min(attemptMs, left), s);
         const rt = r.routes[0]; if (!rt.geometry?.coordinates?.length) throw new RouteError('server', '', { service: s.id });
         // Alternative Straßenroute desselben Dienstes (echte Straßengeometrie); nur wenn deutlich anders (≥ 2 km oder ≥ 3 min Unterschied) und plausibel – sonst keine
         const a = r.routes.slice(1).find(x => x?.geometry?.coordinates?.length > 1 && x.distance > 0 && (Math.abs(x.distance - rt.distance) >= 2000 || Math.abs(x.duration - rt.duration) >= 180) && x.distance < rt.distance * 1.5 + 5000);
@@ -147,6 +152,7 @@ export async function route(points, { backoffMs = 700, budgetMs = 110000, probe 
       } catch (e) {
         if (!(e instanceof RouteError)) throw e; last = e;
         if (!RETRY_KINDS.has(e.kind)) { e.message = routeErrorText(e); throw e; } // keine Wiederholung bei Anwendungs-/Streckenfehler
+        if (e.kind === 'timeout') break; // langsamer Dienst: nicht erneut warten, sondern Ausweichdienst
         if (n + 1 < s.tries && backoffMs) await new Promise(r => setTimeout(r, backoffMs * (e.kind === 'busy' ? 3 : 1)));
       }
     }
@@ -156,6 +162,23 @@ export async function route(points, { backoffMs = 700, budgetMs = 110000, probe 
   last.probe = pr; last.message = routeErrorText(last, pr); throw last;
 }
 
+// 3.0: Straßennummern der berechneten Route (für Maut/Vignette und Routennamen). Unkritisch: bei Fehler null → Maut „unbekannt“, Route bleibt gültig.
+export async function roadSteps(points, service = 'osrm', { ms = 25000, pick = 0 } = {}) {
+  const c = points.map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
+  for (const s of [...ROUTERS].sort((a, b) => (b.id === service) - (a.id === service))) {
+    try { const j = await routeRequest(`${s.base}/${c}?overview=false&geometries=polyline&steps=true${pick ? '&alternatives=true' : ''}${bearingsOf(points)}`, ms, s), r = j.routes[pick];
+      if (r?.legs) return { km: r.distance / 1000, steps: r.legs.flatMap(l => l.steps || []).map(x => ({ ref: x.ref || '', km: (x.distance || 0) / 1000 })) }; } catch { /* nächster Dienst */ }
+  }
+  return null;
+}
+// Entfernungstabellen: erster Dienst, bei Ausfall derselbe Abruf beim Ausweichdienst (10 min gemerkt) – sonst wären alle Umwege nur grob geschätzt
+const TABLES = ['https://router.project-osrm.org/table/v1/driving', 'https://routing.openstreetmap.de/routed-car/table/v1/driving'];
+let tableDown = 0;
+async function table(query, ms = 30000) {
+  if (Date.now() - tableDown > 6e5) { try { const r = await getJSON(`${TABLES[0]}/${query}`, {}, ms); if (r?.distances) return r; } catch { } tableDown = Date.now(); }
+  return getJSON(`${TABLES[1]}/${query}`, {}, ms);
+}
+
 // Straßen-Distanzen ab einem Punkt zu vielen Zielen (OSRM table), km
 export async function roadDistances(from, dests) {
   const out = new Array(dests.length).fill(null);
@@ -163,7 +186,7 @@ export async function roadDistances(from, dests) {
     const chunk = dests.slice(i, i + 90);
     const c = [from, ...chunk].map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
     try {
-      const r = await getJSON(`https://router.project-osrm.org/table/v1/driving/${c}?sources=0&annotations=distance`, {}, 30000);
+      const r = await table(`${c}?sources=0&annotations=distance`);
       r?.distances?.[0]?.slice(1).forEach((d, j) => { out[i + j] = d == null ? null : d / 1000; });
     } catch { /* Luftlinie-Fallback */ }
   }
@@ -180,7 +203,7 @@ export async function detoursDir(items) {
     const c1 = ch.flatMap(x => [x.a, x.st]).map(f).join(';'), c2 = ch.flatMap(x => [x.st, x.b]).map(f).join(';');
     const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
     try {
-      const [r1, r2] = await Promise.all([getJSON(`https://router.project-osrm.org/table/v1/driving/${c1}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000), getJSON(`https://router.project-osrm.org/table/v1/driving/${c2}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000)]);
+      const [r1, r2] = await Promise.all([table(`${c1}?sources=${src}&destinations=${dst}&annotations=distance`), table(`${c2}?sources=${src}&destinations=${dst}&annotations=distance`)]);
       ch.forEach((x, j) => { const d1 = r1?.distances?.[j]?.[j], d2 = r2?.distances?.[j]?.[j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
     } catch { }
   }
@@ -193,7 +216,7 @@ export async function detours(pairs) {
     const coords = ch.flatMap(p => [p.from, p.to]).map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
     const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
     try {
-      const r = await getJSON(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000);
+      const r = await table(`${coords}?sources=${src}&destinations=${dst}&annotations=distance`);
       ch.forEach((_, j) => { const d = r?.distances?.[j]?.[j]; out[i + j] = d == null ? null : 2 * d / 1000; });
     } catch { }
   }
@@ -249,12 +272,7 @@ function kwiStation(x) {
 }
 
 // Stundenpreise (24 Werte, Ortszeit der Station). 7 Reihen = je Wochentag (Mo..So), 1 Reihe = jeden Tag gleich.
-const tzFmt = new Map();
-function hourIn(tz, date) {
-  if (!tzFmt.has(tz)) tzFmt.set(tz, new Intl.DateTimeFormat('en-GB', { timeZone: tz || 'Europe/Berlin', hour: '2-digit', weekday: 'short', hourCycle: 'h23' }));
-  const p = Object.fromEntries(tzFmt.get(tz).formatToParts(date).map(x => [x.type, x.value]));
-  return { h: +p.hour % 24, wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) };
-}
+function hourIn(tz, date) { const p = localParts(date, tz || 'Europe/Berlin'); return { h: +p.hm.slice(0, 2), wd: p.wd }; }
 export function kwiPrice(rows, tz, date) {
   if (!rows || !rows.length) return null;
   const { h, wd } = hourIn(tz, date);

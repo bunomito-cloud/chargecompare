@@ -6,7 +6,7 @@ Erzeugt NUR das neue Unterverzeichnis <app>/<pfad>/ (Smartphone: <pfad>/, Tesla:
 - Daten vom veröffentlichten Datenstand (cc-data); keine Schlüssel; noindex; sichtbares Kennzeichen „nicht freigegeben“.
 - Einbindung in die Pages-Pipeline und Veröffentlichung sind NICHT Teil dieses Skripts (Workflow-/main-Änderung = gesonderte Freigabe).
 Aufruf: python prototype/deploy_tech.py <app-Verzeichnis> <pfad>"""
-import hashlib, re, shutil, sys
+import hashlib, re, shutil, subprocess, sys
 from pathlib import Path
 
 DATA = 'https://bunomito-cloud.github.io/chargecompare/'
@@ -40,7 +40,21 @@ def main(app: Path, slug: str) -> int:
                 assert h.count(a) == 1, f'{rel}: {a}'; h = h.replace(a, b)
             (out / rel).write_text(h, encoding='utf-8')
         (out / 'manifest.webmanifest').write_text('{"name":"ChargeCompare TECH Fahrzeugtest","short_name":"CC TECH Test","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#0b5d63","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
-        shell = ['./', 'index.html', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
+        # 3.0: Cockpit-Ansicht (cockpit/) – gleiche Module, gleicher Speicher (cc4t.), gleiche Rechenlogik; Tesla: cockpit/?ui=tesla
+        proto = Path(__file__).resolve().parent; ck = out / 'cockpit'; ck.mkdir()
+        try: short = subprocess.run(['git', '-C', str(proto), 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+        except Exception: short = 'unbekannt'
+        for f in ('tokens.css', 'cockpit.css'): shutil.copy(proto / f, ck / f)
+        for f in ('cockpit.js', 'journey.js', 'profile30.js'):
+            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.0 · </span>UX 12', f'Test 3.0 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
+            assert '../app/' not in js, f; (ck / f).write_text(js, encoding='utf-8')
+        h = (proto / 'index.html').read_text(encoding='utf-8')
+        for a, b in [('<base href="../app/">', '<base href="../">'), ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'), ('Praxistest</title>', f'Testversion {short}</title>'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:
+            assert h.count(a) == 1, a; h = h.replace(a, b)
+        (ck / 'index.html').write_text(h, encoding='utf-8')
+        for rel, to in (('index.html', 'cockpit/'), ('tesla/index.html', 'cockpit/?ui=tesla')): # Wechsel zwischen den Ansichten derselben Testversion
+            sub(rel, '</div>\n<form id="search"', f' · <a href="{to}" style="color:inherit">Cockpit-Ansicht</a></div>\n<form id="search"', 1)
+        shell = ['./', 'index.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
         (out / 'sw.js').write_text(f"""// ChargeCompare TECH-Fahrzeugtest – eigener Service Worker (nur dieses Verzeichnis, eigener Cache cc4t-shell-*), Netzwerk zuerst, berührt keine fremden Caches.
 const C = 'cc4t-shell-1', P = new URL('./', self.registration.scope).pathname;
 const SHELL = {shell!r};

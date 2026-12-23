@@ -3,7 +3,7 @@
 // Neu: (1) transparente Darstellung je Stopp (Ankunft → Abfahrt, danach), (2) Begründung aus den tatsächlichen Entscheidungsgrößen,
 // (3) genau EINE dezente Alternative je Stopp – bewertet mit denselben Kernfunktionen (costOf/Ladekurve) bei gleichem Folgeplan,
 // (4) Kennzeichnung von Unsicherheiten/fehlenden Daten. Ohne Stopp (ausreichende Reichweite): keine Empfehlung.
-import { costOf, tempFactor, elevAt, priceClass, PCLASS, RANKABLE, USABLE, TIME_EUR_PER_MIN, MAX_DETOUR_KM, RISK_EUR_KWH, UNSURE_DETOUR_EUR, OPT_MODES } from './core.js';
+import { costOf, tempFactor, elevAt, priceClass, PCLASS, RANKABLE, USABLE, timeRate, MAX_DETOUR_KM, RISK_EUR_KWH, UNSURE_DETOUR_EUR, OPT_MODES } from './core.js';
 import { stationName, validNavPoint } from './summary.js';
 
 export const ADVICE_SCHEMA = 1;
@@ -16,7 +16,7 @@ const memo = new WeakMap();
 
 export function stopAdvice(res, S) {
   if (!res || res.mode !== 'route') return null;
-  const car = S?.car || {}, sig = JSON.stringify([car.socPct, car.capacityKWh, car.consumption, car.tempC, car.reservePct, car.targetPct, car.maxChargePct, car.minStopPct, car.optMode, car.dcMaxKw]);
+  const car = S?.car || {}, sig = JSON.stringify([car.socPct, car.capacityKWh, car.consumption, car.tempC, car.reservePct, car.targetPct, car.maxChargePct, car.minStopPct, car.optMode, car.dcMaxKw, car.timeEurH, res.planRev || 0]);
   const m = memo.get(res); if (m && m.sig === sig) return m.v;
   const v = build(res, car); memo.set(res, { sig, v }); return v;
 }
@@ -37,10 +37,10 @@ function build(res, car) {
   const stops = plan.stops, n = stops.length, notes = [];
   if (!elev) notes.push('Höhenprofil nicht berücksichtigt (nicht verfügbar) – Verbrauch geschätzt.');
   const precondOf = c => c.cur === 'dc' && car.tempC != null && car.tempC < 10;
-  const eligible = c => c.offer && !c.restricted && RANKABLE(c.offer.status) && c.payOk !== false && c.useOk !== false && !c.unsure && USABLE(c) && !c.tooFar && c.kmAlong != null && c.kmAlong > 1 && c.kmAlong < routeKm && (c.detourKm || 0) <= MAX_DETOUR_KM && c.access?.cls !== 'conflict';
+  const eligible = c => !res.skip?.has(c.st.id) && c.offer && !c.restricted && RANKABLE(c.offer.status) && c.payOk !== false && c.useOk !== false && !c.unsure && USABLE(c) && !c.tooFar && c.kmAlong != null && c.kmAlong > 1 && c.kmAlong < routeKm && (c.detourKm || 0) <= MAX_DETOUR_KM && c.access?.cls !== 'conflict';
   // Einheitliche Bewertung für Empfehlung UND Alternative (wie die Planung): Kosten + Zeitwert + Risikoaufschlag unverbindlicher Preise + Aufschlag für nicht in Fahrtrichtung geprüften Umweg
-  const risky = (OPT_MODES[car.optMode || 'balanced'] || OPT_MODES.balanced).risk;
-  const assess = (c, cost, E, detMin) => cost.total + (cost.minutes + detMin) * TIME_EUR_PER_MIN + (risky ? E * (RISK_EUR_KWH[priceClass(c.offer)] || 0) : 0) + (c.detourKm > 0.5 && !c.detourDir ? UNSURE_DETOUR_EUR : 0);
+  const rate = timeRate(car), risky = (OPT_MODES[car.optMode || 'balanced'] || OPT_MODES.balanced).risk;
+  const assess = (c, cost, E, detMin) => cost.total + (cost.minutes + detMin) * rate + (risky ? E * (RISK_EUR_KWH[priceClass(c.offer)] || 0) : 0) + (c.detourKm > 0.5 && !c.detourDir ? UNSURE_DETOUR_EUR : 0);
   const evalAt = (c, i, socBeforeKWh, kmBefore) => { // Ladung an c bei unverändertem Folgeplan (nächster Stopp bzw. Ziel mit gleichem SoC)
     const arrive = socBeforeKWh - use(kmBefore, c.kmAlong) - half(c); if (arrive < cap * minPct / 100 - 1e-6) return null;
     const nxt = stops[i + 1];
@@ -57,18 +57,18 @@ function build(res, car) {
     const primary = { c, arrivePct: p.arrivePct, departPct: p.departPct, E: p.E, cost: p.cost, detMin: (c.detourKm || 0) * MIN_PER_DETOUR_KM };
     primary.score = assess(c, p.cost, p.E, primary.detMin);
     // genau eine Alternative: bestes Gesamtergebnis (Kosten + Zeitwert) im Umfeld, andere Station, gleicher Folgeplan
-    const cand = (res.cands || []).filter(x => x.st.id !== c.st.id && eligible(x) && Math.abs(x.kmAlong - c.kmAlong) <= ALT_WINDOW_KM && (x.kmAlong - kmBefore) > 5).map(x => evalAt(x, i, socBefore, kmBefore)).filter(Boolean);
+    const cand = (res.planCands || res.cands || []).filter(x => x.st.id !== c.st.id && eligible(x) && Math.abs(x.kmAlong - c.kmAlong) <= ALT_WINDOW_KM && (x.kmAlong - kmBefore) > 5).map(x => evalAt(x, i, socBefore, kmBefore)).filter(Boolean);
     const considered = cand.length + 1;
     const best = cand.sort((a, b) => a.score - b.score)[0];
     const alt = best && best.score - primary.score <= ALT_MAX_EXTRA_EUR ? best : null;
     const after = nxt ? nxt.arrivePct : plan.arrivePct, afterLabel = nxt ? 'dem nächsten Ladestopp' : 'dem Ziel';
     const reasons = [`Laden auf ${Math.round(p.departPct)} % (${eur(p.E, 1)} kWh, ca. ${Math.round(p.cost.minutes)} min): Damit kommst du ${nxt ? 'am nächsten Ladestopp' : 'am Ziel'} mit ca. ${Math.round(after)} % an${nxt ? '' : ` (Reserve ${Math.round(targetPct)} %)`} – nicht mehr als nötig.`];
-    reasons.push(`${o.mine || o.kind === 'contract' ? 'Preis nach deinem Tarif' : o.kind === 'tesla' || o.kind === 'tesla-adhoc' ? 'Tesla-Preis' : 'Ad-hoc-Preis'}: ${eur(o.energyHi ?? o.energy)} €/kWh (${PCLASS[k]}), Ladekosten ${eur(p.cost.total)} €; ${c.detourKm > 0.5 ? `${eur(c.detourKm, 1)} km Mehrweg (≈ ${Math.round(primary.detMin)} min)` : 'direkt an der Route'}.`);
-    if (alt) reasons.push(`Gegenüber „${stationName(alt.c.st)}“: ${sgn(alt.cost.total - p.cost.total)} € Ladekosten, ${sgn((alt.cost.minutes + alt.detMin) - (p.cost.minutes + primary.detMin), 0)} min – im Gesamtergebnis (Kosten + Zeit mit ${eur(TIME_EUR_PER_MIN * 60, 0)} €/h + Aufschlag für unverbindliche Preise bzw. ungeprüften Umweg bewertet) ist die Empfehlung ${alt.score - primary.score >= 0.01 ? 'um ' + eur(alt.score - primary.score) + ' € besser' : 'gleichwertig'}.`);
+    reasons.push(`${o.mine || o.kind === 'contract' ? 'Preis nach deinem Tarif' : o.kind === 'tesla' || o.kind === 'tesla-adhoc' ? 'Tesla-Preis' : 'Ad-hoc-Preis'}: ${o.assumed ? `unbekannt (Rechenannahme ${eur(o.energy)} €/kWh)` : `${eur(o.energyHi ?? o.energy)} €/kWh (${o.aged ? 'gespeichert, Stand ' + new Date(o.fetched).toLocaleDateString('de-DE') : PCLASS[k]}), Ladekosten ${eur(p.cost.total)} €`}; ${c.detourKm > 0.5 ? `${eur(c.detourKm, 1)} km Mehrweg (≈ ${Math.round(primary.detMin)} min)` : 'direkt an der Route'}.`);
+    if (alt) reasons.push(`Gegenüber „${stationName(alt.c.st)}“: ${sgn(alt.cost.total - p.cost.total)} € Ladekosten, ${sgn((alt.cost.minutes + alt.detMin) - (p.cost.minutes + primary.detMin), 0)} min – im Gesamtergebnis (Kosten + Zeit mit ${eur(rate * 60, 0)} €/h + Aufschlag für unverbindliche Preise bzw. ungeprüften Umweg bewertet) ist die Empfehlung ${alt.score - primary.score >= 0.01 ? 'um ' + eur(alt.score - primary.score) + ' € besser' : 'gleichwertig'}.`);
     else if (considered > 1) reasons.push(`${considered - 1} weitere passende Lader im Umfeld (±${ALT_WINDOW_KM} km) geprüft – keine sinnvolle Alternative mit vergleichbarem Gesamtergebnis.`);
     else reasons.push('Im Umfeld (±' + ALT_WINDOW_KM + ' km) gibt es keinen weiteren nutzbaren Lader.');
     const unc = [];
-    if (k !== 'ok') unc.push(`Preis ${PCLASS[k]} – vor dem Laden in der App/am Terminal prüfen.`);
+    if (k !== 'ok') unc.push(`Preis ${o.aged ? 'gespeichert (nicht aktuell bestätigt)' : PCLASS[k]} – vor dem Laden in der App/am Terminal prüfen.`);
     if (c.detourKm > 0.5 && !c.detourDir) unc.push('Umweg nicht in Fahrtrichtung geprüft.');
     if (!c.avail || c.avail.kind === 'unk' || c.avail.kind === undefined) unc.push('Belegung unbekannt (keine Echtzeitdaten).');
     if (c.useOk === undefined && !c.payOk) unc.push('Zahlungsweg nicht belegt.');

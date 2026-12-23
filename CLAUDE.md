@@ -49,3 +49,6 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 - Regionale Praxisbefunde nur durch global wirksame Korrekturen beheben – keine lokalen Sonderregeln, keine adress-/ortsbezogenen Ausnahmen im Programmcode (Test tests/q226.test.mjs prüft das).
 - Regressionstests: tests/q225.test.mjs, tests/q226.test.mjs (CI), tests/ac225-e2e.mjs (Live).
 - 2.27 Nachträge: Zugangsprüfung wertet auch Betreiber-/Standortnamen aus (z. B. „Firmenladen“, Mitarbeiter, Fuhrpark); Gesamtpreis inkl. Zeit-/Startgebühr wird mit `effSanity()` geprüft (Grenze `PRICE_LIMITS.effMax`, Rohdaten-Befund 3,40*: Minutengebühr ab Minute 30 auf die ganze Ladedauer gerechnet) – auffällig = UNBEKANNT, nie bestätigt/empfohlen; „Zur Suche“/„Zur Karte“ (`data-jump`) in Ergebnisansicht, Tesla-Modus und Dialogen. Testvoraussetzung Ortsverzeichnis: `ensurePlaces()` in tests/e2e-lib.mjs (lädt den veröffentlichten Stand, nicht eingecheckt). Tests: tests/q227.test.mjs (CI), tests/ac227-e2e.mjs.
+
+## Reiseplaner (ab 3.0, technik-3.0)
+- Planung ausschließlich über `planRoute()` (app/js/planner.js) und `core.planStops`; Anzeige für alle Oberflächen aus `tripview.js`. Unbekannte Kosten sind `null`, nie 0. Gespeicherte Tesla-Preise und Rechenannahmen gelten nur in der Reiseplanung (Details TECH_HANDOVER.md, Abschnitt NEXT LEVEL).
