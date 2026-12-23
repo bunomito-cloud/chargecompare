@@ -5,14 +5,20 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "7e37c6a21b763688f98e651771315d4d5b28a38a",
-    "deployPinCommit": "1cef36e",
+    "testedCommit": "d824b216c383493479c5e3a54bcbe6d47d544d6a",
     "deployPinBranch": "main",
-    "rollbackCommit": "c2f1adff9fa376a9dbcf4e67bfad991fc29e1498",
+    "rollbackCommit": "7acb4adc90bbe1e82960f162e33f3ebec63534b3",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
-    "views": ["", "tesla/", "cockpit/", "cockpit/?ui=tesla"],
+    "views": [
+      "",
+      "tesla/",
+      "cockpit/",
+      "cockpit/?ui=tesla"
+    ],
     "productionChanged": false,
-    "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender"
+    "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
+    "olderRollbackCommit": "83d329f790b2b225d7de6cbbeb0327e543f88805",
+    "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -36,15 +42,35 @@
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (314/314 am 2026-12-23, Commit 7e37c6a)",
-    "browserEmulation": ["tests/venedig-e2e.mjs", "tests/trip30-e2e.mjs", "tests/proto30-e2e.mjs", "tests/tech302-e2e.mjs", "tests/tech303-e2e.mjs", "tests/routing-fallback-e2e.mjs", "tests/hotfix-standort-e2e.mjs"],
+    "unit": "node --test tests/*.test.mjs (315/315)",
+    "browserEmulation": [
+      "tests/venedig-e2e.mjs",
+      "tests/trip30-e2e.mjs",
+      "tests/proto30-e2e.mjs",
+      "tests/tech302-e2e.mjs",
+      "tests/tech303-e2e.mjs",
+      "tests/routing-fallback-e2e.mjs",
+      "tests/hotfix-standort-e2e.mjs"
+    ],
     "realDevices": "nicht ausgeführt"
   },
   "reusable": [
-    { "module": "app/js/planner.js", "use": "Plan je Route, Szenarien, Kosten mit Datenstatus (ohne Oberfläche/Netz)" },
-    { "module": "app/js/tolls.js", "use": "Maut/Vignetten aus befahrenen Straßen" },
-    { "module": "app/js/routes.js", "use": "Straßenalternativen ohne erfundene Strecken" },
-    { "module": "app/js/context.js", "use": "Datenminimierter Entscheidungskontext; nur lokal, keine externe Übertragung" }
+    {
+      "module": "app/js/planner.js",
+      "use": "Plan je Route, Szenarien, Kosten mit Datenstatus (ohne Oberfläche/Netz)"
+    },
+    {
+      "module": "app/js/tolls.js",
+      "use": "Maut/Vignetten aus befahrenen Straßen"
+    },
+    {
+      "module": "app/js/routes.js",
+      "use": "Straßenalternativen ohne erfundene Strecken"
+    },
+    {
+      "module": "app/js/context.js",
+      "use": "Datenminimierter Entscheidungskontext; nur lokal, keine externe Übertragung"
+    }
   ],
   "open": [
     "Gerätetest iPhone und HW3",

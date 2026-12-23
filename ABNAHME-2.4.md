@@ -187,7 +187,7 @@ Tests gegen die Live-Seite:
   - Mogliano Veneto (Tesla, erste Empfehlung im Raum Venedig): 0 Einträge, angezeigt als „keine Einträge – kann unvollständig sein“.
   - Madrid: „keine Daten für dieses Gebiet“.
   - Der OCM-Schlüssel bleibt erhalten: nach Neustart, nach Service-Worker-Update und bei einem zweiten Fenster.
-- resilience: Der erste Live-Lauf fand einen Fehler. Spät nachgeladene Infrastruktur der vorherigen Suche überschrieb die Meldung „Ortssuche nicht erreichbar“. Behoben in 2f6c39e und neu veröffentlicht. Danach resilience live ohne Fehler, acceptance24 und storage live erneut ohne Fehler.
+- resilience: Der erste Live-Lauf fand einen Fehler. Spät nachgeladene Infrastruktur der vorherigen Suche überschrieb die Meldung „Ortssuche nicht erreichbar“. Behoben in 5a3624b und neu veröffentlicht. Danach resilience live ohne Fehler, acceptance24 und storage live erneut ohne Fehler.
 - storage: Einmal brach der Test durch eine Zeitüberschreitung bei der ersten Suche ab (Netz). Die Wiederholung war ohne Fehler.
 
 ## Verbleibende Einschränkungen

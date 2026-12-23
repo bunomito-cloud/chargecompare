@@ -62,7 +62,7 @@ Der Nutzer hat bestätigt, dass der Link https://bunomito-cloud.github.io/charge
 
 | 2.0-Anforderung | Stand | Hindernis / Beleg |
 |---|---|---|
-| Machbarkeit vor App-Bau | erfüllt | Commit `65af286` „Machbarkeitsprüfung Datenquellen“ (10:59 UTC) vor dem ersten App-Commit `ea348cf` (11:09 UTC) |
+| Machbarkeit vor App-Bau | erfüllt | Commit `4740a73` „Machbarkeitsprüfung Datenquellen“ (10:59 UTC) vor dem ersten App-Commit `4d34e9c` (11:09 UTC) |
 | Reale E2E-Tests aller Orte und Strecken | erfüllt | 22 Fälle gegen GitHub Pages bestanden (Tabelle oben) |
 | Rechercheworkflow real getestet | erfüllt | Abschnitt 4 |
 | Zahlungsart je Säule eindeutig | **unlösbar mit zulässigen Quellen** | AFIR-DE, NDW und OCM melden keine Zahlungsart je Säule, Kilowatt Index nur für Supercharger (Tesla-Konto). Die App zeigt den belegten Zahlungsweg (Tesla-Konto, Recherche-Eintrag) als BESTÄTIGT, sonst als HINWEIS |
