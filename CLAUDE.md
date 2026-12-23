@@ -53,3 +53,7 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 ## Reiseplaner (ab 3.0, technik-3.0)
 - Planung ausschließlich über `planRoute()` (app/js/planner.js) und `core.planStops`; Anzeige für alle Oberflächen aus `tripview.js`. Unbekannte Kosten sind `null`, nie 0. Gespeicherte Tesla-Preise und Rechenannahmen gelten nur in der Reiseplanung (Details TECH_HANDOVER.md, Abschnitt NEXT LEVEL).
 - Projektstand für andere KIs: intelligence/stand.json (bei jedem freigegebenen Stand mitpflegen; keine persönlichen Daten, öffentliches Repository).
+
+## Datenschutz in öffentlichen Artefakten (dauerhaft, dieses Repository ist öffentlich)
+- Tests, Fixtures, Testergebnisse, Screenshots, Dokumentation, Übergaben und Commit-Texte nur mit synthetischen oder anonymisierten Daten: keine realen Reisetermine oder Abwesenheiten, Unterkünfte/Zieladressen, Wohnumfeld, persönlichen Vorlieben, Konten oder E-Mail-Adressen.
+- Reale Angaben aus Aufträgen nur lokal verwenden (außerhalb des Repositorys). Vor jedem Commit Testeingaben und Bildschirmfotos darauf prüfen.
