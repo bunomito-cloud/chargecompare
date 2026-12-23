@@ -32,10 +32,16 @@ export function planCand(c, { saved = true, assume = false } = {}) {
   else if (assume && c.cur && c.st?.maxKw > 0 && !(c.offers || []).some(o => o.payOk === false && o.energy != null)) v = { ...c, offer: { kind: 'assumed', assumed: true, energy: ASSUMED_EUR, session: 0, minute: null, status: STATUS.HINT, payOk: null, why: 'Preis unbekannt – nur als Rechenannahme berücksichtigt, weil sonst kein lückenloser Plan möglich ist', source: 'keine' }, payOk: null, useOk: false, unsure: c.unsure };
   if (saved) m.set(c, v); return v;
 }
+// 3.1: Ohne Temperaturangabe rechnet die Strecke mit einem gerundeten Monatsmittel (Deutschland) – Annahme, sichtbar und änderbar; sonst wären Winterreichweiten zu optimistisch
+export const SEASON_C = [1, 2, 5, 9, 13, 16, 18, 18, 14, 9, 5, 2];
+export const seasonTemp = when => SEASON_C[new Date(when || Date.now()).getMonth()];
 export const pauseSpec = car => +car?.pauseEveryMin > 0 && +car?.pauseMin > 0 ? { everyMin: +car.pauseEveryMin, min: +car.pauseMin } : null;
 
 // Plant eine Route (Hinfahrt, optional Rückfahrt mit Zielladen-Szenarien, Zielvergleich). Schreibt das Ergebnis in res – wie zuvor finish() – und verändert keine Kandidaten.
-export function planRoute(res, S) {
+export function planRoute(res, S) { planMain(res, S); return planRest(res, S); }
+// 3.1: zuerst nur der Plan, der gezeigt wird (Hinfahrt, bei Rückfahrt samt Ziel-Szenarien) …
+export function planMain(res, S) {
+  res._rest = null;
   res.planRev = (res.planRev || 0) + 1;
   Object.assign(res, { plan: null, planPot: null, backPlan: null, rtSum: null, cmp: null, dest: null, prefInfo: [], stress: null, balNote: null, tradeoff: null, pauseInfo: null });
   if (!res.trip || res.mode !== 'route') return res;
@@ -48,14 +54,16 @@ export function planRoute(res, S) {
   const spec = prefSpec(S), pref = prefBonus(spec), pause = pauseSpec(car), minPerKm = res.routeKm > 0 && res.routeMin > 0 ? res.routeMin / res.routeKm : 0.6;
   const w0 = { saved: S.trip?.saved !== false }; let w = w0;
   const wrap = l => l.map(c => planCand(c, w)), rp = (f, key) => { if (!f) return null; const memo = (res._prices ||= {})[key] ||= new Map(); return (x, d) => { const q = Math.round(d / 10) * 10, k = x.st.id + '|' + q; let v = memo.get(k); if (v === undefined) memo.set(k, v = f(x, q)); return planCand(v, w); }; }; // Preise zur verschobenen Ankunft in 10-Minuten-Schritten, je Station nur einmal
-  let cands = wrap(free(res.cands)), backCands = res.back ? wrap(free(res.back.cands)) : null; res.assumed = false; const reOut = rp(res.reprice, 'out'), reBack = rp(res.back?.reprice, 'back');
+  // 3.1: Unterwegs nur Schnelllader (DC). AC-Säulen sind keine Autobahnstopps – sie bleiben für das Laden am Ziel und in der Stationsliste.
+  const dcOnly = l => { const d = l.filter(c => c.cur === 'dc'); return d.length ? d : l; };
+  let cands = dcOnly(wrap(free(res.cands))), backCands = res.back ? dcOnly(wrap(free(res.back.cands))) : null; res.assumed = false; const reOut = rp(res.reprice, 'out'), reBack = rp(res.back?.reprice, 'back');
   const extra = { pref, pause, minPerKm };
   const out = (o = {}, c = car) => planStops(cands, c, res.routeKm, { reprice: reOut, elev: res.elev, ...extra, ...o });
   const back = (soc, o = {}) => planStops(backCands, { ...car, socPct: soc, targetPct: car.reservePct }, res.routeKm, { reprice: reBack, elev: res.elevBack, ...extra, ...o });
   // trip.noStop beruht auf der Grundrechnung ohne Höhenprofil; mit Höhenprofil entscheidet die genauere Bilanz
   let base = out();
   if (base.infeasible || (res.back && back(Math.min(100, Math.max(S.rt?.soc ?? 80, 80))).infeasible)) { // Rückfallebene: Stationen ohne bekannten Preis zulassen (Kosten bleiben „unbekannt“)
-    w = { ...w0, assume: true }; cands = wrap(free(res.cands)); backCands = res.back ? wrap(free(res.back.cands)) : null; res.assumed = true; base = out();
+    w = { ...w0, assume: true }; cands = dcOnly(wrap(free(res.cands))); backCands = res.back ? dcOnly(wrap(free(res.back.cands))) : null; res.assumed = true; base = out();
   }
   res.planCands = cands;
   res.outPlan = base; const noOut = !base.infeasible && !base.stops.length;
@@ -68,6 +76,13 @@ export function planRoute(res, S) {
   if (res.trip.noStop && res.plan) res.trip = { ...res.trip, noStop: false }; else if (!res.plan) res.trip = { ...res.trip, noStop: true, arrivePct: base.arrivePct };
   const P = res.outPlan, B = res.backPlan;
   if (res.back) res.rtSum = !P.infeasible && !B.infeasible ? roundTrip(P, B, car, { returnSocPct: res.dest.startSoc, destKm: S.rt.destKm || 0, destPrice: res.dest.chosen?.kind === 'no' ? 0 : car.destPrice, homePrice: car.homePrice }) : null;
+  res._rest = { out, back, cur, car, P, spec, pause, minPerKm, cands };
+  if (P && !P.infeasible && res.plan) { res.stress = stressPlan(res.plan, car, res.routeKm, res.elev); res.pauseInfo = pauseInfo(res.plan, pause, minPerKm, res.routeKm); }
+  return res;
+}
+// … danach Zielvergleich, Preis-Hinweis, Belastungsprobe und Wunschstationen (gleiche Daten und Annahmen)
+export function planRest(res, S) {
+  const R = res._rest; if (!R) return res; const { out, back, cur, car, P, spec, pause, minPerKm, cands } = R; res._rest = null;
   if (res.plan) {
     // 2.14: zum Vergleich der potenziell günstigste Plan ohne Risikoaufschlag für unverbindliche Preise (nur Hinweis)
     const cT = res.dest?.chosen?.kind === 'no' ? { ...car, targetPct: res.dest.chosen.target } : car, pot = out({ riskFree: true }, cT);
@@ -87,7 +102,7 @@ function compareModes(res, S, cur, out, back) {
   if (!res.plan && !res.backPlan) return;
   const eur = v => v == null ? '–' : eurT(v), car = S.car, d = res.dest?.chosen, cT = d?.kind === 'no' ? { ...car, targetPct: d.target } : car, startB = res.dest?.startSoc;
   res.cmp = ['price', 'balanced', 'time', 'confirmed'].map(m => {
-    const o = m === cur ? res.outPlan : out({ mode: m }, cT), soB = d?.kind === 'no' && !o.infeasible ? Math.max(1, o.arrivePct - (S.rt.destKm || 0) * consOf(car) / car.capacityKWh * 100) : startB;
+    const o = m === cur ? res.outPlan : out({ mode: m }, cT), soB = d?.kind === 'no' && !o.infeasible ? Math.max(1, o.arrivePct - (res.dest.localPct || 0)) : startB;
     const b = res.back ? (m === cur ? res.backPlan : back(soB, { mode: m })) : null;
     return { mode: m, label: OPT_MODES[m].label, plans: [o, b], ...planMetrics([o, b], (res.routeMin || 0) * (b ? 2 : 1)) };
   });
@@ -117,8 +132,8 @@ const consOf = car => car.consumption * tempFactor(car.tempC) / 100;
 const effort = (p, car) => p.infeasible ? Infinity : p.total + (p.minutes + p.stops.length * STOP_OVERHEAD_MIN) * timeRate(car) + p.stops.length * STOP_PENALTY_EUR;
 // Laden am Ziel. rt.dest: 'soc' = Akkustand bei Rückfahrt fest vorgegeben · 'yes' = Laden möglich · 'no' = nicht möglich · 'unk' = unbekannt → beide Szenarien, geplant wird das ohne Ladezusage
 export function destScenarios(res, S, base, out, back) {
-  const car = S.car, rt = S.rt || {}, mode = ['soc', 'yes', 'no', 'unk'].includes(rt.dest) ? rt.dest : 'unk', cap = car.capacityKWh, cons = consOf(car), localPct = (+rt.destKm || 0) * cons / cap * 100, want = Math.min(100, Math.max(10, rt.soc ?? 80));
-  const tm = planMetrics([base], res.routeMin || 0).tripMin, stayH = res.back.when ? Math.max(0, (new Date(res.back.when) - new Date(res.when) - tm * 6e4) / 36e5) : null, kw = +rt.kw > 0 ? +rt.kw : null, cur = kw && kw > 22 ? 'dc' : 'ac', loss = 1 - lossFor(car, cur) / 100;
+  const car = S.car, rt = S.rt || {}, mode = ['soc', 'yes', 'no', 'unk'].includes(rt.dest) ? rt.dest : 'unk', cap = car.capacityKWh, cons = consOf(car), localPct0 = (+rt.destKm || 0) * cons / cap * 100, want = Math.min(100, Math.max(10, rt.soc ?? 80));
+  const tm = planMetrics([base], res.routeMin || 0).tripMin, stayH = res.back.when ? Math.max(0, (new Date(res.back.when) - new Date(res.when) - tm * 6e4) / 36e5) : null, localPct = localPct0 + (+rt.idlePct > 0 && stayH ? +rt.idlePct * stayH / 24 : 0), kw = +rt.kw > 0 ? +rt.kw : null, cur = kw && kw > 22 ? 'dc' : 'ac', loss = 1 - lossFor(car, cur) / 100;
   const D = { mode, stayH, kw, want, localPct, assumedSoc: want, startSoc: want, yes: null, no: null, chosen: null };
   if (base.infeasible) return D;
   if (mode !== 'no') { // Laden am Ziel: normale Zielreserve auf der Hinfahrt, danach auf Wunsch-SoC (begrenzt durch Leistung × Standzeit, falls angegeben)

@@ -5,7 +5,7 @@ import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , ali
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { loadRegions, placeStation } from './region.js';
-import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
+import { nearestOnRoute, tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
@@ -19,6 +19,9 @@ export const SRC = {
   kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: dataUrl('data/tesla/sites.json'), info: 'https://kilowattindex.com/about/' },
 };
 
+// Hauptthread kurz freigeben (Eingaben, Anzeige), wenn seit der letzten Pause länger gerechnet wurde
+let lastBreath = 0;
+export async function breathe(ms = 24) { const t = performance.now(); if (t - lastBreath < ms) return; await new Promise(r => { if (typeof MessageChannel === 'undefined') return setTimeout(r, 0); const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); lastBreath = performance.now(); }
 async function getJSON(url, opts = {}, ms = 25000) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try {
@@ -63,7 +66,9 @@ async function photon(q) {
   return f.map(x => { const p = x.properties, [lon, lat] = x.geometry.coordinates;
     return { lat, lon, label: [p.name, p.street && `${p.street} ${p.housenumber || ''}`.trim(), p.postcode, p.city, p.country].filter(Boolean).join(', '), type: p.type, short: [p.city || p.name, p.postcode, p.countrycode].filter(Boolean).join(' · '), cc: p.countrycode, via: 'photon' }; });
 }
+let lastNom = 0;
 async function nominatim(q) {
+  { const w = lastNom + 1100 - Date.now(); lastNom = Date.now() + Math.max(0, w); if (w > 0) await new Promise(r => setTimeout(r, w)); } // höchstens 1 Anfrage je Sekunde – nur, wenn wirklich abgefragt wird
   const u = new URL('https://nominatim.openstreetmap.org/search');
   const plz = /^\s*\d{4,5}\s*$/.test(q);
   u.search = new URLSearchParams({ q: q.trim(), format: 'jsonv2', limit: '6', addressdetails: '1', 'accept-language': 'de', ...(plz ? { countrycodes: EU } : {}) });
@@ -197,16 +202,18 @@ export async function roadDistances(from, dests) {
 // 2.15: richtungsgebundener Umweg: Route-Punkt A (vor der Station) → Station → Route-Punkt B (danach), minus Strecke A→B entlang der Route.
 // A/B liegen auf der befahrenen Richtungsfahrbahn (OSRM-Geometrie) – Rastanlagen der Gegenrichtung erhalten so ihren echten Umweg.
 export async function detoursDir(items) {
-  const out = new Array(items.length).fill(null);
-  for (let i = 0; i < items.length; i += 40) {
-    const ch = items.slice(i, i + 40), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
+  const out = new Array(items.length).fill(null), jobs = [];
+  for (let i = 0; i < items.length; i += 48) jobs.push(async () => {
+    const ch = items.slice(i, i + 48), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
     const c1 = ch.flatMap(x => [x.a, x.st]).map(f).join(';'), c2 = ch.flatMap(x => [x.st, x.b]).map(f).join(';');
     const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
     try {
       const [r1, r2] = await Promise.all([table(`${c1}?sources=${src}&destinations=${dst}&annotations=distance`), table(`${c2}?sources=${src}&destinations=${dst}&annotations=distance`)]);
       ch.forEach((x, j) => { const d1 = r1?.distances?.[j]?.[j], d2 = r2?.distances?.[j]?.[j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
     } catch { }
-  }
+  });
+  const work = async () => { for (let j; (j = jobs.shift());) await j(); };
+  await Promise.all([work(), work()]); // höchstens zwei Pakete gleichzeitig (freier Dienst)
   return out;
 }
 export async function detours(pairs) {
@@ -265,6 +272,8 @@ async function teslaSites(tiles) {
   const want = new Set(tiles);
   return { meta: kwiHit.d.meta, sites: kwiHit.d.sites.filter(x => want.has(`${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`)).map(x => ({ ...x, _fx: kwiHit.d.meta.fx || {}, _gen: kwiHit.d.meta.generated })) };
 }
+// 3.1: große, selten geänderte Dateien in Ruhezeiten vorladen – die erste Planung wartet dann nicht darauf
+export function warmUp() { loadRegions().catch(() => { }); teslaSites([]).catch(() => { }); qwelloPrices(); }
 function kwiStation(x) {
   return { id: 'kwi:' + x.u, src: 'kwi', op: 'Tesla', name: `Tesla Supercharger ${x.name || ''}`.trim(), addr: [x.street, x.city].filter(Boolean).join(', '), lat: x.la, lon: x.lo, cc: x.cc,
     groups: [{ cur: 'dc', kw: x.kw || 250, conn: ['ccs'], n: x.stalls || 0, r: [] }], rates: [], extra: [], isTesla: true,
@@ -290,22 +299,22 @@ function kwiOffer(x, which, date, now, fxRates) {
   let why = `Von Kilowatt Index ${x.checked ? 'am ' + new Date(x.checked).toLocaleString('de-DE') : ''} geprüfter Supercharger-Preis${x.lm ? ', letzte Preisänderung ' + new Date(x.lm).toLocaleDateString('de-DE') : ''}`;
   if (x.model === 'dynamic' && status === STATUS.OK) { status = STATUS.HINT; why += '; dynamischer Preis (abhängig von der Auslastung)'; }
   if (conv == null) { status = STATUS.UNK; why = `Kein Wechselkurs für ${x.cur}`; }
-  // nächste Preisänderung / günstigste Zeit in den nächsten 24 h
-  let next = null, ahead = null;
-  for (let m = 60; m <= 24 * 60; m += 60) {
-    const t = new Date(date.getTime() + m * 6e4); const pv = kwiPrice(rows, x.tz, t);
-    if (pv == null) continue;
-    if (!next && pv !== v) next = { at: new Date(Math.floor(t.getTime() / 36e5) * 36e5), energy: fx(pv, x.cur, rates) };
-    if (pv < v - 1e-9 && (!ahead || fx(pv, x.cur, rates) < ahead.energy - 1e-9)) ahead = { at: new Date(Math.floor(t.getTime() / 36e5) * 36e5), energy: fx(pv, x.cur, rates) };
-  }
+  // nächste Preisänderung / günstigste Zeit in den nächsten 24 h – erst bei Anzeige (lazyTimes)
+  let times = null; const scan = () => { if (times) return times; let next = null, ahead = null;
+    for (let m = 60; m <= 24 * 60; m += 60) {
+      const t = new Date(date.getTime() + m * 6e4), pv = kwiPrice(rows, x.tz, t); if (pv == null) continue;
+      const at = new Date(Math.floor(t.getTime() / 36e5) * 36e5);
+      if (!next && pv !== v) next = { at, energy: fx(pv, x.cur, rates) };
+      if (pv < v - 1e-9 && (!ahead || fx(pv, x.cur, rates) < ahead.energy - 1e-9)) ahead = { at, energy: fx(pv, x.cur, rates) };
+    } return times = { next, ahead }; };
   const tesla = which === 'T';
-  return {
+  return lazyTimes({
     kind: tesla ? 'tesla' : 'tesla-adhoc', label: tesla ? 'Tesla-Fahrertarif' : 'Preis für Fremdfahrzeuge (nur Vergleich)',
     energy: conv, energyOrig: v, currency: x.cur || 'EUR', minute: null, session: 0, status, why,
     source: 'Kilowatt Index', sourceUrl: x.u, updated: x.lm || null, fetched: x.checked || x._gen,
     methods: tesla ? ['tesla'] : ['app'], payText: tesla ? PAY.tesla : 'Tesla-App (Fremdfahrzeug)', payStatus: tesla ? STATUS.OK : STATUS.HINT,
-    next, ahead, model: x.model, kwiRows: rows, priceAt: t => fx(kwiPrice(rows, x.tz, t), x.cur, rates), idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
-  };
+    model: x.model, kwiRows: rows, priceAt: t => fx(kwiPrice(rows, x.tz, t), x.cur, rates), idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
+  }, () => scan().next, () => scan().ahead);
 }
 
 // OCM CurrentTypeID: 10 = AC einphasig, 20 = AC dreiphasig, 30 = DC
@@ -424,9 +433,13 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     ).catch(e => { err(SRC.ocm.name)(e); return []; }),
     teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
   ]);
-  if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
-  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${frx.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise aus dem QualiCharge-Tarifregister je Ladepunkt, sonst nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
+  // 3.1: Strecke – nur Stationen in Routennähe weiterverarbeiten (Korridor + 3 km Rand für Zusammenführungen); die Quellenangaben nennen weiter alle geladenen Stationen
+  const cnt = { de: de.stations.length, frx: frx.stations.length, nl: nl.stations.length, ch: ch.stations.length };
+  if (profile) { const m = corridorKm + 3, nearR = (la, lo) => nearestOnRoute(profile, { lat: la, lon: lo }, m).d <= m; for (const s of [de, nl, ch, frx]) s.stations = s.stations.filter(x => nearR(x.la, x.lo)); }
+  if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${cnt.de} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
+  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${cnt.frx} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise aus dem QualiCharge-Tarifregister je Ladepunkt, sonst nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
   const odh = await odhP, mobi = await mobiP, qw = await qwP;
+  if (profile) { const m = corridorKm + 3; for (const s of [odh, mobi]) s.stations = s.stations.filter(x => nearestOnRoute(profile, { lat: x.la, lon: x.lo }, m).d <= m); }
   const nQw = enrichQwello([...de.stations, ...mobi.stations], qw);
   if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
   // 2.12: eigener Mobilithek-Bezug (falls eingerichtet) ersetzt für dieselben Betreiber den Ladekrone-Stand – keine Doppelungen
@@ -436,8 +449,8 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     sources.push({ name: SRC.mobi.name, ok: true, info: `${mobi.stations.length} Stationen (${mobi.meta.offers?.length || 0} Datenangebote), Stand ${new Date(mobi.meta.generated).toLocaleString('de-DE')}`, generated: mobi.meta.generated, url: SRC.mobi.info });
   }
   if (odh.meta && !odh.partial && odh.stations.length) sources.push({ name: SRC.odh.name, ok: true, info: `${odh.stations.length} Stationen (Standorte, Leistung, Belegung; keine Preise), Stand ${new Date(odh.meta.generated).toLocaleString('de-DE')}`, generated: odh.meta.generated, url: SRC.odh.info });
-  if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${ch.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)`, generated: ch.meta.generated, url: SRC.ch.info });
-  if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
+  if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${cnt.ch} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)`, generated: ch.meta.generated, url: SRC.ch.info });
+  if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${cnt.nl} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
   const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...mobi.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch')), ...frx.stations.map(s => normTile(s, 'fr')), ...odh.stations.map(s => normTile(s, 'odh'))]);
@@ -493,7 +506,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
   // 2.10: Land/Region aus Koordinaten (fehlende oder widersprüchliche Community-Länderangaben)
   const geo = await loadRegions();
-  if (geo) for (const st of all) placeStation(geo, st);
+  if (geo) for (const [i, st] of all.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
 }
 
@@ -542,6 +555,11 @@ function payTextFrom(pm) {
   return parts.length ? `${parts.join(', ')} – laut ${src.join(', ')}` : PAY.unknown;
 }
 const EU_AFIR = c => c !== 'CH'; // AFIR-Pflicht zur Ad-hoc-Kartenzahlung gilt in der EU, nicht in der Schweiz
+// 3.1: „nächste Preisänderung“ und „günstigste Zeit in 24 h“ werden erst bei Anzeige berechnet (je Angebot bis zu 192 Tarifauswertungen) – Werte unverändert
+export function lazyTimes(o, next, ahead) {
+  const def = (k, f) => Object.defineProperty(o, k, { enumerable: true, configurable: true, get() { const v = f(); Object.defineProperty(o, k, { value: v, enumerable: true, configurable: true, writable: true }); return v; }, set(v) { Object.defineProperty(o, k, { value: v, enumerable: true, configurable: true, writable: true }); } });
+  def('next', next); def('ahead', ahead); return o;
+}
 function machineOffers(st, groups, date, now, fxRates = {}) {
   const out = [];
   const idx = new Set(groups.flatMap(g => g.r)), tz = stationTz(st);
@@ -557,14 +575,14 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
     if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
     const q = machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;
-    const nc = nextChange(rate, date, tz), ah = cheapestAhead(rate, date, tz);
-    out.push({
+    const nx = () => { const nc = nextChange(rate, date, tz); return nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc; }, ahd = () => { const ah = cheapestAhead(rate, date, tz), a2 = ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah; return a2 && a2.energy != null && a2.energy < p.energy ? a2 : null; };
+    out.push(lazyTimes({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
       status: q.status, why: (rate.q === 'qwello' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizieller Direktpreis des Betreibers (Qwello-Preissuche)') : rate.q === 'qc' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizielle Betreibermeldung im französischen QualiCharge-Register') : q.why) + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.q === 'qwello' ? ` · Direktpreis laut offizieller Qwello-Preissuche (Energiepreis + Infrastruktur-Nutzungsgebühr; Zuordnung über Straße, Hausnummer, PLZ) · Infrastrukturgebühr läuft laut Qwello, solange das Fahrzeug verbunden ist – Gesamtkosten gelten bei Abstecken direkt nach Ladeende · ${(rate.p || []).some(c => c.t === 'min' && c.cap != null) ? 'Nachtdeckelung laut Tarif dieser Station' : 'ohne Nachtdeckelung (z. B. Berlin)'}${rate.mix ? ' – an dieser Adresse unterschiedliche Säulentarife, höherer Wert' : ''}` : '') + (rate.q === 'qc' ? ` · Tarif aus dem staatlichen QualiCharge-Register (OCPI je Ladepunkt, Licence Ouverte 2.0)${rate.vq === 'unklar' ? ' – MwSt-Ausweis nicht eindeutig, Obergrenze inkl. 20 % MwSt.' : ''}${rate.alt ? ` · „${rate.alt.slice(0, 120)}“` : ''}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: rate.q === 'qwello' ? 'Qwello – offizielle Preissuche' : rate.q === 'qc' ? 'QualiCharge-Tarifregister (Frankreich)' : SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: rate.q === 'qwello' ? 'https://qwello.de/de/preise' : rate.q === 'qc' ? 'https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes' : SRC[MSRC[st.src] || 'ndw'].info,
       vatIncl: rate.vq === 'unklar' ? null : true, updated: rate.u, fetched: st.gen, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
-      next: nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc, ahead: (a2 => a2 && a2.energy != null && a2.energy < p.energy ? a2 : null)(ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah), alt: rate.alt || null, rate, tz, grp: grpOf(gs), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
-    });
+      alt: rate.alt || null, rate, tz, grp: grpOf(gs), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
+    }, nx, ahd));
   }
   return out;
 }

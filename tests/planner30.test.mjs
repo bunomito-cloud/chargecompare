@@ -21,10 +21,10 @@ test('Optimierung = vollständige Suche (unabhängige Gegenrechnung über alle S
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, G = 2.5, c = { ...car, consumption: 20 }, km = 420;
   for (let t = 0; t < 40; t++) {
     const st = [80, 140, 190, 260, 330].map((k, i) => mk('S' + i, k + Math.round(rnd() * 20), 0.3 + Math.round(rnd() * 40) / 100, { kw: [50, 150, 250][Math.floor(rnd() * 3)] }));
-    const W = 0.25, stopEur = 15, use = d => d * 0.2; let best = Infinity;
+    const W = 0.25, stopEur = 5, use = d => d * 0.2; let best = Infinity;
     const minutes = (a, d, kw) => { let s = 0; for (let x = a; x < d - 1e-9; x += 0.5) s += chargeMinutes(c, x, x + 0.5, kw, 'dc'); return s; };
     const go = (i, arrPct, cost) => { if (cost >= best) return; const s = st[i], a = Math.floor(arrPct / G + 1e-9); if (a < 4) return;
-      for (let d = a + 1; d <= 36; d++) { const E = (d - a) * G / 100 * 50, tot = cost + E * s.offer.energy + (minutes(a * G, d * G, s.st.maxKw) + 10) * W + stopEur, dep = d * G / 2; if (dep - use(km - s.kmAlong) >= 5 - 1e-6) { best = Math.min(best, tot); break; } for (let j = i + 1; j < st.length; j++) if (st[j].kmAlong - s.kmAlong >= 5) go(j, (dep - use(st[j].kmAlong - s.kmAlong)) * 2, tot); } };
+      for (let d = a + 1; d <= 36; d++) { const E = (d - a) * G / 100 * 50, tot = cost + E * s.offer.energy + (minutes(a * G, d * G, s.st.maxKw) + 10) * W + stopEur + (s.st.maxKw >= 150 ? 0 : 3) + Math.max(0, a * G - 30) * 0.12, dep = d * G / 2; if (dep - use(km - s.kmAlong) >= 5 - 1e-6) { best = Math.min(best, tot); break; } for (let j = i + 1; j < st.length; j++) if (st[j].kmAlong - s.kmAlong >= 5) go(j, (dep - use(st[j].kmAlong - s.kmAlong)) * 2, tot); } };
     for (let i = 0; i < st.length; i++) go(i, (50 - use(st[i].kmAlong)) * 2, 0);
     const p = planStops(st, { ...c, maxChargePct: 90 }, km, { noAlt: true, maxPct: 90 }); assert.ok(!p.infeasible); near(p.obj, best, 0.02, `Fall ${t}`); conserved(p); assert.ok(p.stops.every(s => s.arrivePct >= 10 - 1e-6 && s.departPct <= 90 + 2.1));
   }

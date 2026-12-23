@@ -60,6 +60,12 @@ function build(res, car) {
     const cand = (res.planCands || res.cands || []).filter(x => x.st.id !== c.st.id && eligible(x) && Math.abs(x.kmAlong - c.kmAlong) <= ALT_WINDOW_KM && (x.kmAlong - kmBefore) > 5).map(x => evalAt(x, i, socBefore, kmBefore)).filter(Boolean);
     const considered = cand.length + 1;
     const best = cand.sort((a, b) => a.score - b.score)[0];
+    // 3.1: Kurzbegründung und – nur bei echtem Vorteil – EINE sichtbare Alternative (günstiger bei vergleichbarer Zeit oder deutlich schneller), anbieterübergreifend
+    const tm = x => x.cost.minutes + x.detMin, dC = x => x.cost.total - p.cost.total, dT = x => tm(x) - tm(primary), good = cand.filter(x => !x.c.offer.assumed);
+    const cheap = good.filter(x => dC(x) <= -0.8 && dT(x) <= 8).sort((a, b) => dC(a) - dC(b))[0], fastA = good.filter(x => dT(x) <= -4 && dC(x) <= 6).sort((a, b) => dT(a) - dT(b))[0], adv = cheap || fastA;
+    const minC = good.length ? Math.min(...good.map(dC)) : 0, minT = good.length ? Math.min(...good.map(dT)) : 0, isC = minC >= -0.3, isT = minT >= -1.5, kwT = c.st.maxKw ? `${Math.round(c.st.maxKw)} kW` : '';
+    const short = !good.length ? 'Einziger passender Schnelllader in diesem Abschnitt' : isC && isT ? `Günstigste und schnellste Wahl unter ${good.length + 1} Schnellladern (±${ALT_WINDOW_KM} km)` : isC ? `Günstigste Wahl unter ${good.length + 1} Schnellladern (±${ALT_WINDOW_KM} km)` : isT ? `Schnellste Wahl${kwT ? ` (${kwT})` : ''}, ${eur(-minC)} € über dem günstigsten Lader` : `Bester Kompromiss aus Preis, Zeit und Lage unter ${good.length + 1} Schnellladern`;
+    const benefit = adv && { stationId: adv.c.st.id, name: stationName(adv.c.st), kind: adv === cheap ? 'cheaper' : 'faster', deltaCostEUR: num(dC(adv)), deltaMinutes: num(dT(adv)), departPct: num(adv.departPct), text: `${adv === cheap ? 'Günstiger' : 'Schneller'}: ${stationName(adv.c.st)} (${sgn(dC(adv))} €, ${sgn(dT(adv), 0)} min)` };
     const alt = best && best.score - primary.score <= ALT_MAX_EXTRA_EUR ? best : null;
     const after = nxt ? nxt.arrivePct : plan.arrivePct, afterLabel = nxt ? 'dem nächsten Ladestopp' : 'dem Ziel';
     const reasons = [`Laden auf ${Math.round(p.departPct)} % (${eur(p.E, 1)} kWh, ca. ${Math.round(p.cost.minutes)} min): Damit kommst du ${nxt ? 'am nächsten Ladestopp' : 'am Ziel'} mit ca. ${Math.round(after)} % an${nxt ? '' : ` (Reserve ${Math.round(targetPct)} %)`} – nicht mehr als nötig.`];
@@ -78,7 +84,7 @@ function build(res, car) {
       text: `${stationName(alt.c.st)}: ${sgn(alt.cost.total - p.cost.total)} € · ${sgn((alt.cost.minutes + alt.detMin) - (p.cost.minutes + primary.detMin), 0)} min` };
     const row = { index: i + 1, of: n, stationId: c.st.id, name: stationName(c.st), address: c.st.addr || null, coordinates: validNavPoint({ lat: c.st.nav?.lat ?? c.st.lat, lon: c.st.nav?.lon ?? c.st.lon }), kmAlong: num(c.kmAlong), detourKm: num(c.detourKm), kw: num(c.st.maxKw), current: c.cur || null,
       arrivePct: num(p.arrivePct), departPct: num(p.departPct), afterPct: num(after), afterLabel, chargeKWh: num(p.E), chargeMinutesEstimate: num(p.cost.minutes), costEUR: num(p.cost.total), priceEURPerKWh: num(o.energyHi ?? o.energy), priceQuality: k, personalTariff: !!(o.mine || o.kind === 'contract'),
-      reasons, uncertainties: unc, alternative, candidatesConsidered: considered };
+      short, benefit: benefit || null, reasons, uncertainties: unc, alternative, candidatesConsidered: considered };
     socBefore = p.departPct / 100 * cap - half(c); kmBefore = c.kmAlong; void i;
     return row;
   });

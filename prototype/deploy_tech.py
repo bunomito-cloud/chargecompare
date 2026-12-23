@@ -46,7 +46,7 @@ def main(app: Path, slug: str) -> int:
         except Exception: short = 'unbekannt'
         for f in ('tokens.css', 'cockpit.css'): shutil.copy(proto / f, ck / f)
         for f in ('cockpit.js', 'journey.js', 'profile30.js'):
-            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.0 · </span>UX 12', f'Test 3.0 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
+            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.1 · </span>Vorschau', f'Test 3.1 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
             assert '../app/' not in js, f; (ck / f).write_text(js, encoding='utf-8')
         h = (proto / 'index.html').read_text(encoding='utf-8')
         for a, b in [('<base href="../app/">', '<base href="../">'), ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'), ('Praxistest</title>', f'Testversion {short}</title>'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:

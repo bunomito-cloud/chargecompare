@@ -990,3 +990,49 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx .ccx-trip a{color:var(--accent)}
 .ccx-pane[data-pane=filter] #tripOpts h3{font-size:15px;margin:16px 0 4px}
 .ccx .ccx-trip button{font-size:15px}.ccx .ccx-trip .tp-name{font-size:15px}
+
+/* ==================== 3.1 Quick-Planung und reaktive Bedienfelder ==================== */
+.ccx .ccx-capsule #search .mode-route{grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center}.ccx .ccx-capsule #search .mode-route>#vias,.ccx .ccx-capsule #search .mode-route>.socline,.ccx .ccx-capsule #search .mode-route>.assume{grid-column:1/-1}
+.ccx .ccx-capsule #search .mode-route label{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;font-size:13px!important;color:var(--ink-3)!important;border-bottom:1px solid var(--line)}
+.ccx .ccx-capsule .mode-route .acList{grid-column:1/-1}
+.ccx .ccx-capsule #search .mode-route #gpsFrom,.ccx .ccx-capsule #search .mode-route #addVia{width:44px;height:44px;min-height:44px;padding:0;margin:0 2px;border-radius:50%;font-size:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent);position:relative}
+.ccx .ccx-capsule .mode-route #gpsFrom::before,.ccx .ccx-capsule .mode-route #addVia::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:var(--accent);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.ccx .ccx-capsule .mode-route #gpsFrom::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l18-8-8 18-2-8z'/%3E%3C/svg%3E")}
+.ccx .ccx-capsule .mode-route #addVia::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.ccx .ccx-capsule .socline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:4px 10px 0 0;margin:0}
+.ccx .ccx-capsule #search .mode-route .socline label{grid-template-columns:72px 58px auto;border:0;gap:0;white-space:nowrap}.ccx .ccx-capsule #search .socline #socR{padding:0 4px;text-align:right;font-weight:var(--fw-bold);font-size:20px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.ccx .ccx-capsule #search .socline label b{font-size:17px;color:var(--ink);padding-left:5px}
+.ccx .ccx-capsule #search .socline input[type=range]{min-height:var(--touch);padding:0;border-radius:0}
+.ccx input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--soc,80%),var(--line-2) var(--soc,80%))}.ccx input[type=range]::-webkit-slider-thumb{border-color:var(--accent)}
+.ccx .ccx-capsule #search .assume{width:100%;height:auto;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink-3);padding:6px 10px;min-height:var(--touch);font-size:12.5px;cursor:pointer}.ccx .assume b{color:var(--ink-2)}.ccx .assume u{color:var(--accent);font-weight:var(--fw-bold);text-decoration:none}
+.ccx[data-smode=route] .ccx-capsule #search{grid-template-columns:minmax(0,1fr)!important}.ccx[data-smode=route] .ccx-capsule #search>#go{grid-column:1!important;grid-row:2!important;width:100%;min-height:50px;height:50px;font-size:16px!important}
+.ccx[data-smode=route] .ccx-chips{display:none}
+.ccx[data-smode=route] .ccx-capsule.collapsed .assume{display:none}
+.ccx .ccx-routesum{width:100%}.ccx .ccx-routesum b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ccx .ccx-routesum span{flex:none}
+.ccx #cancelRun{display:none!important}.ccx .ccx-textbtn{margin-left:auto;min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font-weight:var(--fw-bold);font-size:14px;cursor:pointer}
+/* Vollbild (Einstellungen, Listen, Details): Kapsel weicht, Kopfzeile bleibt */
+.ccx[data-form=phone][data-focus] .ccx-capsule{display:none}
+.ccx[data-form=phone][data-typing] .ccx-sheet{visibility:hidden}.ccx[data-form=phone][data-typing] .ccx-capsule{max-height:calc(100dvh - 120px);overflow-y:auto}
+.ccx-panehead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -18px 4px;padding:4px 18px 8px;background:var(--surface-solid);border-bottom:1px solid var(--line);font-size:18px}.ccx-done{flex:none;min-width:96px;min-height:var(--touch);padding:0 18px;border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:var(--fw-bold);cursor:pointer}
+.ccx-pane[data-pane=filter] details.opts{border-bottom:1px solid var(--line)}.ccx-pane[data-pane=filter] details.opts>summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-height:54px;font-weight:var(--fw-bold);font-size:16px;cursor:pointer;color:var(--ink)}.ccx-pane[data-pane=filter] details.opts>summary span{flex-basis:100%;order:3;font-size:12.5px;font-weight:var(--fw-regular);color:var(--ink-3)}.ccx-pane[data-pane=filter] details.opts>summary::after{content:"▾";margin-left:auto;order:2}.ccx-pane[data-pane=filter] details.opts[open]>summary::after{content:"▴"}
+.ccx-pane[data-pane=filter] .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 14px!important;padding-bottom:10px}
+.ccx-pane[data-pane=filter] .grid label:not(.chk){display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:4px;border:0;padding:4px 0;font-size:13px;line-height:1.25}
+.ccx-pane[data-pane=filter] .grid label.chk{grid-column:1/-1}.ccx-pane[data-pane=filter] .grid input:not([type=checkbox]),.ccx-pane[data-pane=filter] .grid select{width:100%;text-align:left;text-overflow:ellipsis}
+.ccx-pane[data-pane=filter] .grp{border-top:1px solid var(--line)}.ccx-pane[data-pane=filter] .grp>summary{font-weight:var(--fw-medium);color:var(--ink)}
+.ccx[data-form=wide] .ccx-pane[data-pane=filter] .grid label:not(.chk){font-size:14px}
+/* Reiseergebnis */
+.ccx .ccx-jtimes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ccx .ccx-jtimes>span{border:0;padding:0;font-size:12px}.ccx .ccx-jtimes b{display:block;font-size:17px;white-space:nowrap}
+.ccx-jsoc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0 8px;font-variant-numeric:tabular-nums;font-size:16px}
+.ccx .tp-bar{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.ccx .tp-bar i{background:color-mix(in srgb,var(--accent) 42%,transparent)}.ccx .tp-bar i.ch{background:var(--accent)}
+.ccx .ccx-jstopfacts{display:flex;flex-wrap:wrap;gap:4px 18px}.ccx .ccx-jwhy:empty{display:none}.ccx-jben{margin:6px 0;padding:6px 10px;border-left:3px solid var(--accent);font-size:13.5px;color:var(--ink)}
+.ccx .tp-card button,.ccx .tp-skip,.ccx .tp-chip{min-height:var(--touch)}
+.ccx[data-form=phone][data-empty] .ccx-sheet{visibility:hidden}
+.ccx .ccx-capsule .assume>span{flex:1 1 0;min-width:0}.ccx .ccx-capsule .assume u,.ccx .ccx-textbtn{flex:none}.ccx .ccx-eyebrow{min-width:0}
+.ccx .ccx-jstopfacts,.ccx .ccx-jstopfacts span{font-size:14px}.ccx .ccx-jstopfacts b{font-size:16px}
+/* Schwache Browser: deckende Flächen statt Glas, keine Schatten */
+html[data-fx=low] .ccx{--glass-blur:none;--surface:var(--surface-solid);--sheet-glass:var(--surface-solid);--nav-glass:var(--surface-solid);--journey-material:var(--surface-solid)}
+html[data-fx=low] .ccx *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;transition:none!important;animation:none!important}
+html[data-fx=low] .ccx .pm,html[data-fx=low] .ccx .ccx-cl{box-shadow:0 0 0 1px rgba(0,0,0,.4)!important}
+.ccx .ccx-jstop .ccx-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ccx .ccx-jstop .ccx-actions .ccx-btn{width:100%;min-width:0;white-space:nowrap;min-height:48px;font-size:15px;padding:0 8px}.ccx[data-form=wide][data-mode=route] .ccx-jstop .ccx-actions .ccx-btn{min-height:56px;font-size:16px}
+/* Reiseverlauf: Start, alle Stopps und Ziel immer vollständig sichtbar */
+.ccx .ccx-journey-band{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:hidden}.ccx .ccx-journey-band li{min-width:0!important;padding-left:1px!important;padding-right:1px!important}.ccx .ccx-journey-band b{font-size:clamp(11px,3.1vw,14px);letter-spacing:-.02em;white-space:nowrap}
+.ccx .ccx-journey-band:has(li:nth-child(6)) b{white-space:normal;line-height:1.15}
