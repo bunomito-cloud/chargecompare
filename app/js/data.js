@@ -453,6 +453,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${cnt.nl} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
+  if (profile) await breathe();
   const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...mobi.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch')), ...frx.stations.map(s => normTile(s, 'fr')), ...odh.stations.map(s => normTile(s, 'odh'))]);
   // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
   const grid = new Map();
@@ -475,16 +476,19 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     let attached = 0;
     for (const x of ts.sites) {
       let best = null, bd = 0.4;
-      for (const st of all) if (st.isTesla && !st.kwi) { const d = haversine(st, { lat: x.la, lon: x.lo }); if (d < bd) { bd = d; best = st; } }
+      for (const st of all) if (st.isTesla && !st.kwi && Math.abs(st.lat - x.la) < 0.0037) { const d = haversine(st, { lat: x.la, lon: x.lo }); if (d < bd) { bd = d; best = st; } }
       if (best) { best.kwi = x; attached++; } else all.push(kwiStation(x));
     }
     sources.push({ name: SRC.kwi.name, ok: true, info: `${ts.sites.length} Supercharger mit Fahrertarif (${attached} zugeordnet), Stand ${new Date(ts.meta.generated).toLocaleString('de-DE')}${KWI_PAUSED ? ' · ' + KWI_PAUSED : ''}`, generated: ts.meta.generated, url: SRC.kwi.info });
   }
   const cs = await csP;
-  const os = attachOSM(all, cs.tiles, cs.ok, cs.failedKeys);
+  // Strecke: in Paketen, damit die Oberfläche dazwischen reagiert (Ergebnis identisch, jede Station wird einzeln abgeglichen)
+  const os = { checked: 0, matched: 0, named: 0, byAddr: 0, moved: 0 };
+  for (let i = 0; i < all.length; i += profile ? 120 : Math.max(1, all.length)) { if (profile) await breathe(); const o = attachOSM(profile ? all.slice(i, i + 120) : all, cs.tiles, cs.ok, cs.failedKeys); for (const k in os) os[k] += o[k] || 0; }
+  if (profile) await breathe();
   // 2.7: OSM-Ladestationen ohne Gegenstück in den Primärquellen als gekennzeichnete Ergänzung (nur bei vollständigem OSM-Abgleich)
   // 2.11: Registereinträge ohne Stromart/Leistung verdrängen auch keine OSM-Station mit Steckerangaben
-  let sup = cs.ok ? osmSupplements(all.filter(st => !unkOnly(st)), cs.tiles, tiles.filter(t => cs.tiles.has(t))) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
+  let sup = cs.ok ? osmSupplements(all.filter(st => !unkOnly(st)), cs.tiles, tiles.filter(t => cs.tiles.has(t)), profile ? (la, lo) => nearestOnRoute(profile, { lat: la, lon: lo }, corridorKm + 3).d <= corridorKm + 3 : null) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
   // … und werden mit dieser OSM-Station zusammengeführt (eine Station; Belegung aus dem Register bleibt erhalten)
   {
     // OCM- oder OSM-Station mit Stromart/Leistung am selben Standort übernimmt die Registerbelegung; der leere Registereintrag entfällt

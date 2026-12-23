@@ -60,9 +60,9 @@ export function distToPoly(pt, flat) {
 export const ONSITE_M = 75; // „direkt am Ladestandort“: ≤ 75 m Luftlinie vom Ladeplatz oder gleiche Adresse wie die Ladestation
 const addrKey = a => { const m = String(a || '').split(',')[0].toLowerCase().replace(/ß/g, 'ss').replace(/strasse/g, 'str').replace(/str\./g, 'str').replace(/\s+/g, ' ').trim().match(/^(.*?)\s*(\d+\s*[a-z]?)$/); return m ? m[1].replace(/[^a-z0-9äöü]/g, '') + '|' + m[2].replace(/\s/g, '') : ''; };
 export function comfortOf(st, recs, radiusM, date, cc = st.cc || 'DE') {
-  const seen = new Set(), items = [], p0 = st.nav || st, stAddr = addrKey(st.addr);
+  const dLat = radiusM / 111000 + 1e-6, seen = new Set(), items = [], p0 = st.nav || st, stAddr = addrKey(st.addr);
   for (const r of recs) {
-    const x = r[6] || {};
+    const x = r[6] || {}; if (!Array.isArray(x.p) && Math.abs(r[2] - p0.lat) > dLat) continue; // außerhalb des Umkreises (Breitengrad) – ohne Entfernungsrechnung
     const key = x.id || `${r[0]}${r[2]},${r[3]}`; if (seen.has(key)) continue; seen.add(key);
     const d = Array.isArray(x.p) ? distToPoly(p0, x.p) : haversine(p0, { lat: r[2], lon: r[3] }) * 1000;
     if (d > radiusM) continue;
@@ -164,10 +164,9 @@ export async function loadTiles(keys, onProgress, dir = 't') {
     mem.set(mk, p); return p;
   };
   const list = [...new Set(keys)], out = new Map(); let miss = [];
-  for (let i = 0; i < list.length; i += 6) {
-    await Promise.all(list.slice(i, i + 6).map(k => one(k).then(v => out.set(k, v)).catch(() => { miss.push(k); })));
-    done = Math.min(list.length, i + 6); onProgress?.(done, list.length);
-  }
+  // 3.1: gleitend bis zu 16 Abrufe gleichzeitig (gleicher Host, HTTP/2) statt Sechserpakete, die jeweils auf die langsamste Kachel warten
+  let next = 0; const work = async () => { while (next < list.length) { const k = list[next++]; await one(k).then(v => out.set(k, v)).catch(() => { miss.push(k); }); done++; if (done % 6 === 0 || done === list.length) onProgress?.(done, list.length); } };
+  await Promise.all(Array.from({ length: Math.min(16, list.length) }, work));
   // 2.7.1: Einzelausfälle (Mobilfunk) einmal nach kurzer Pause erneut laden
   if (miss.length) { await new Promise(r => setTimeout(r, 800)); const again = miss; miss = []; await Promise.all(again.map(k => one(k).then(v => out.set(k, v)).catch(() => { miss.push(k); }))); }
   if (cache && !meta.offline) pruneOld(cache, g);

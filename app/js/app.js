@@ -110,7 +110,7 @@ function summarize() {
 // Annahmen der Reiseplanung in einer Zeile – sichtbar und mit einem Tipp änderbar
 function assumeLine() {
   const f = v => String(v).replace('.', ','), cons = +String($('#cons').value).replace(',', '.') || S.car.consumption, tRaw = $('#temp').value.trim(), t = tRaw === '' ? seasonTemp($('#when').value) : +tRaw, eff = cons * tempF(t), std = /^Standardprofil/.test(S.car.name || 'Standardprofil');
-  const el = $('#assume'); const html = `<span><b>${std ? 'Fahrzeug: Standardwerte' : esc(S.car.name)}</b> · ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(eff.toFixed(1))} kWh/100 km bei ${t} °C${tRaw === '' ? ' (Annahme)' : ''} · Reserve ${esc($('#reserve').value || 20)} %</span><u>ändern</u>`; if (el && el._h !== html) { el._h = html; el.innerHTML = html; } // nur bei Änderung – sonst ginge ein Tipp verloren, der das Eingabefeld verlässt
+  const el = $('#assume'); const html = `<span><b>${std ? 'Fahrzeug: Standardwerte' : esc(S.car.name)}</b> · ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(eff.toFixed(1))} kWh/100 km bei ${t} °C${tRaw === '' ? ' (Annahme)' : ''} · Reserve\u00a0${esc($('#reserve').value || 20)}\u00a0%</span><u>ändern</u>`; if (el && el._h !== html) { el._h = html; el.innerHTML = html; } // nur bei Änderung – sonst ginge ein Tipp verloren, der das Eingabefeld verlässt
   const cs = $('#carSummary'); if (cs) cs.textContent = `· ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(cons)} kWh/100 km`;
 }
 $('#assume')?.addEventListener('click', () => { if (!document.dispatchEvent(new CustomEvent('cc:options', { cancelable: true, detail: 'carOpts' }))) return; const d = $('#carOpts'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -575,10 +575,10 @@ function prepare(res, { stage = null } = {}) {
 }
 // 3.1: Erstes Streckenergebnis in Schritten – Hauptplan sofort sichtbar, danach Vergleich der Ziele, Texte, zuletzt Karte und Listen. Dazwischen bleibt die Oberfläche bedienbar.
 async function finishStaged(res, alive = () => true) {
-  let t = performance.now(); prepare(res, { stage: 'main' }); showRoute(res); last = res; res.partial = true; renderTrip(res);
+  let t = performance.now(); prepare(res, { stage: 'main' }); await breathe(0); if (!alive()) return; showRoute(res); last = res; res.partial = true; renderTrip(res);
   mark('Hauptplan', 'Rechnen', t); perf.first = Math.round(performance.now() - perf.t0); $('#trip').scrollIntoView({ behavior: 'smooth', block: 'start' }); document.dispatchEvent(new CustomEvent('cc:early'));
   await breathe(0); if (!alive()) return; t = performance.now();
-  prepare(res, { stage: 'rest' }); res.partial = false; res._rerun = true; finish(res, { planned: true, staged: true }); mark('Vergleich und Texte', 'Rechnen', t);
+  prepare(res, { stage: 'rest' }); await breathe(0); if (!alive()) return; res.partial = false; res._rerun = true; finish(res, { planned: true, staged: true }); mark('Vergleich und Texte', 'Rechnen', t);
 }
 const showRoute = res => { if (document.body.dataset.view !== res.mode) { document.body.dataset.view = res.mode; document.querySelectorAll('details.sec').forEach(d => { d.open = res.mode !== 'route'; }); } }; // Strecke: Reiseplan zuerst, Einzelheiten aufklappbar
 let lateSeq = 0;

@@ -1036,3 +1036,5 @@ html[data-fx=low] .ccx .pm,html[data-fx=low] .ccx .ccx-cl{box-shadow:0 0 0 1px r
 /* Reiseverlauf: Start, alle Stopps und Ziel immer vollständig sichtbar */
 .ccx .ccx-journey-band{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:hidden}.ccx .ccx-journey-band li{min-width:0!important;padding-left:1px!important;padding-right:1px!important}.ccx .ccx-journey-band b{font-size:clamp(11px,3.1vw,14px);letter-spacing:-.02em;white-space:nowrap}
 .ccx .ccx-journey-band:has(li:nth-child(6)) b{white-space:normal;line-height:1.15}
+.ccx .ccx-panehead .ccx-done{color:var(--accent-ink)!important;background:var(--accent)!important}
+.ccx[data-form=wide][data-mode=route] .ccx-journey-band b{font-size:14.5px!important}.ccx[data-form=wide][data-mode=route] .ccx-journey-band:has(li:nth-child(6)) b{font-size:13px!important;white-space:normal}

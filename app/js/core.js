@@ -65,7 +65,8 @@ function routeIndex(profile) {
 }
 export function nearestOnRoute(profile, p, maxKm = null) {
   let best = null, bi = -1;
-  const test = i => { const q = profile.pts[i], d = haversine(q, p); if (!best || d < best.d || (d === best.d && i < bi)) { best = { d, km: q.km, lat: q.lat, lon: q.lon }; bi = i; } };
+  const KD = 111.19; let lim = maxKm != null && maxKm < 100 ? maxKm : Infinity; // Breitengradabstand ist eine sichere Untergrenze der Entfernung
+  const test = i => { const q = profile.pts[i]; if (Math.abs(q.lat - p.lat) * KD > lim + 1e-6) return; const d = haversine(q, p); if (!best || d < best.d || (d === best.d && i < bi)) { best = { d, km: q.km, lat: q.lat, lon: q.lon }; bi = i; if (d < lim) lim = d; } };
   if (maxKm != null && maxKm < 100) { // größere/unbegrenzte Suche: vollständig
     const g = routeIndex(profile), dy = Math.ceil(maxKm / (111.2 * RG)), dx = Math.ceil(maxKm / (111.2 * RG * Math.max(0.1, Math.cos(p.lat * Math.PI / 180)))), y = Math.floor(p.lat / RG), x = Math.floor(p.lon / RG);
     for (let a = -dy; a <= dy; a++) for (let b = -dx; b <= dx; b++) { const l = g.get((y + a) * 10000 + x + b); if (l) for (const i of l) test(i); }
