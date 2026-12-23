@@ -5,7 +5,7 @@
  "project": "ChargeCompare",
  "state": {
   "branch": "technik-3.0",
-  "testedCommit": "d824b216c383493479c5e3a54bcbe6d47d544d6a",
+  "testedCommit": "441a9ebfe86abad5800a2db31943f9e6c54ac9f5",
   "deployPinBranch": "main",
   "rollbackCommit": "d824b216c383493479c5e3a54bcbe6d47d544d6a",
   "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
