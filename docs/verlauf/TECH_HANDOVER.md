@@ -173,3 +173,12 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - *Vergleichstabelle:* Unter „Ausgewogen“ steht der tatsächlich gewählte Plan, auch wenn er durch einen günstigeren ersetzt wurde.
 - *Akkukurve:* Start- und Zielwert überdecken keine Stoppnummer mehr.
 - *Tests:* `tests/maut343.test.mjs`, `tests/core.test.mjs` (Erwartung berichtigt). *Rückroll:* `5aec5a1995dd196c99f1cab09616cc1820fae114` (3.4.2).
+
+## 3.4.4 – Standort ohne iOS-Freigabe (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Anlass:** Der Standort blieb auf dem echten iPhone trotz 3.4.1 bis 3.4.3 gesperrt. Ob in Safari oder über das Symbol, ist nicht bekannt.
+- **Neubewertung (WebKit-Quelltext `WKWebGeolocationPolicyDecider.mm`, nicht am Gerät gemessen):** Wo Safari nicht selbst entscheidet, zählt WebKit Ablehnungen je Hostname. Ab zwei lehnt es 24 Stunden lang ohne Nachfrage ab, und jeder weitere Versuch beginnt diese Frist neu. „Noch einmal antippen“, das automatische Abfragen beim Start und das Mitführen hielten die Sperre also selbst aufrecht. Produktion und Testversion teilen sich den Hostnamen und damit den Zähler.
+- **Korrektur:** `geo.js` merkt sich die letzte Ablehnung (Zeit, Umgebung, Anzahl; keine Position). Kam sie in unter 500 ms und nicht in Safari, fragt die App bis zum Ablauf nicht mehr, außer über „Trotzdem abfragen“. Nach jeder Ablehnung entfallen ungefragte Abfragen. Die Sperre wird nicht umgangen.
+- **Weg ohne Freigabe:** „Auf Karte wählen“ auf der Startfläche und in jeder Standortmeldung; gilt für Umkreissuche und Streckenstart. Der letzte Punkt bleibt nur auf dem Gerät.
+- **Symbol:** Das Manifest der Testversion öffnet `cockpit/`, vorhandene Symbole werden dorthin geleitet (`js/symbol.js`; klassische Ansicht mit `?ansicht=klassisch`). Die Praxistest-Adresse leitet nicht mehr um und bleibt damit in ihrem Geltungsbereich. Ob das Verlassen des Geltungsbereichs zur Ablehnung beitrug, ist eine Vermutung.
+- **Start ohne Netz:** Die Kartenbibliothek fehlte im Cache der Testversion, die Oberfläche startete nach dem ersten Besuch ohne Netz nicht. Jetzt enthalten.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`, `tests/hotfix-standort-e2e.mjs`. Nur Emulation und WebKitGTK. *Rückroll:* `d8a6f91500b726dacc5cffb4d250a338d81a5aed` (3.4.3).
