@@ -6,7 +6,7 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.4.0** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 24.12.2026 freigegeben; Reiseplaner-Oberfläche, Speicher `cc2.` wie bisher |
-| **Testversion 3.4.1** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Standortkorrektur, Commit laut `build.json`, eigener Speicher `cc4t.` |
+| **Testversion 3.4.1** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Standortkorrektur, Commit `12fb4271`, eigener Speicher `cc4t.` |
 | **Entwicklung** | Branch `technik-3.0` | 3.4 in `main` zusammengeführt; 3.4.1 (Standortkorrektur) noch nicht in der Produktion |
 
 - **Rückweg der Produktion:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
