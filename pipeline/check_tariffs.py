@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""2.8: Vertragstarife automatisch gegen die offizielle Tarifseite des Anbieters prüfen (eine Seite je Tarif, täglich).
+"""2.8: Vertragstarife automatisch gegen die offizielle Tarifseite des Anbieters prüfen (eine Seite je Tarif, etwa alle sechs Stunden).
 
 Für jeden Tarif mit `verify` im Katalog wird die Seite einmal abgerufen und geprüft, ob alle erwarteten Preisangaben
 (z. B. „0,52“) im Seitentext stehen. Ergebnis: app/data/contracts/status.json {plans: {"anbieter/tarif": {ok, at, missing}}}.
 - ok=true  -> App zeigt den Tarif als BESTÄTIGT (amtliche Seite, ≤ 10 Tage)
 - ok=false -> App nimmt den Tarif aus dem Vergleich (Preis vermutlich geändert)
-- nicht abrufbar -> kein Eintrag (App bleibt bei HINWEIS mit Prüfdatum des Katalogs)
+- nicht abrufbar -> letzte Prüfung derselben Angaben bleibt mit ihrem damaligen Datum (--prev, höchstens 10 Tage), sonst kein Eintrag
+  (App bleibt bei HINWEIS mit Prüfdatum des Katalogs)
 Keine Massenabrufe, keine App-Schnittstellen, keine Anmeldung.
 """
-import argparse, gzip, html, json, re, shutil, subprocess, sys, urllib.request
+import argparse, gzip, hashlib, html, json, re, shutil, subprocess, sys, urllib.request
 from datetime import datetime, timezone
 
 UA = 'ChargeCompare-Tarifpruefung (+https://github.com/bunomito-cloud/chargecompare)'
@@ -155,11 +156,29 @@ def verify_items(v, cache):
     return out, bool(toks) or bool(v.get('csv'))
 
 
+def spec_sig(vs):
+    return hashlib.sha256(json.dumps(vs, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def carry(prev, vs, now):
+    """Seite nicht abrufbar: frühere Prüfung unverändert (mit altem Datum) weiterführen, wenn sie dieselben Angaben betraf und höchstens 10 Tage alt ist."""
+    if not prev or prev.get('sig') != spec_sig(vs): return None
+    age = now - datetime.fromisoformat(prev['at'].replace('Z', '+00:00'))
+    return {**prev, 'carried': True} if age.total_seconds() <= 10 * 86400 else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--catalog', default='app/data/contracts/catalog.json')
     ap.add_argument('--out', default='app/data/contracts/status.json')
+    ap.add_argument('--prev', help='bisheriger Stand (Datei oder https-Adresse)')
     a = ap.parse_args()
+    before = {}
+    if a.prev:
+        try:
+            before = (json.load(urllib.request.urlopen(a.prev, timeout=30)) if a.prev.startswith('https://') else json.load(open(a.prev, encoding='utf-8'))).get('plans', {})
+        except Exception as ex:
+            print(f'bisheriger Stand nicht lesbar ({type(ex).__name__})')
     cat = json.load(open(a.catalog, encoding='utf-8'))
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     plans, cache = {}, {}
@@ -178,10 +197,12 @@ def main():
                     print(f'{key}: keine Preise im Seiten-HTML (vermutlich nachgeladen) – nicht prüfbar'); continue
                 failed = sorted({i for ok, _, r in items if not ok for i in r})
                 confirmed = sorted({i for ok, _, r in items if ok for i in r} - set(failed))
-                plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': vs[0]['url'], 'rules': confirmed, 'failedRules': failed}
+                plans[key] = {'ok': not miss, 'at': now, 'missing': miss, 'url': vs[0]['url'], 'rules': confirmed, 'failedRules': failed, 'sig': spec_sig(vs)}
                 print(f"{key}: {'alle Prüfangaben bestätigt' if not miss else 'ABWEICHUNG: ' + '; '.join(miss)} · bestätigte Regeln {confirmed} · abweichende Regeln {failed}")
             except Exception as ex:  # nicht abrufbar -> kein Urteil
-                print(f'{key}: nicht abrufbar ({type(ex).__name__})')
+                old = carry(before.get(key), vs, datetime.now(timezone.utc))
+                if old: plans[key] = old
+                print(f"{key}: nicht abrufbar ({type(ex).__name__}){' – Prüfung vom ' + old['at'] + ' bleibt' if old else ''}")
     json.dump({'checked': now, 'plans': plans}, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return 0
 

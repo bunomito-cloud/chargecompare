@@ -1,7 +1,8 @@
 name: App + Daten bereitstellen
 # Baut die NL-Daten (NDW, inkl. Ladepunkt-Status) neu und veröffentlicht die App auf GitHub Pages.
-# Täglich: kompletter Lauf inkl. Tesla-Fahrertarife. Stündlich: nur Preise+Status NL neu (Status-Aktualität),
-# Tesla-Daten werden dann unverändert vom veröffentlichten Stand übernommen. Kein Polling im Browser.
+# Etwa stündlich (GitHub startet geplante Läufe teils verspätet oder lässt sie aus): NL, Schweiz, Südtirol, Wechselkurse neu.
+# Alle sechs Stunden (Alter des Stands, pipeline/due.py): Frankreich, Qwello, Prüfung der Vertragstarife; ausgefallene Abrufe holt der nächste Lauf nach.
+# Tesla-Fahrertarife: Abruf ausgesetzt (siehe KWI_FETCH), der letzte Stand wird unverändert übernommen.
 # DE-Preise kommen stündlich direkt aus dem Ladekrone-Feed (Mobilithek/AFIR), AT/IT/HR/ES live aus Open Charge Map.
 # Infrastruktur (Toiletten, Gastronomie, Einkauf …): eigener Workflow poi.yml (wöchentlich, Geofabrik DE/AT/IT/NL), hier nur aus dem Actions-Cache.
 on:
@@ -37,7 +38,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs tests/tesla213.test.mjs tests/energy214.test.mjs tests/opt215.test.mjs tests/catalog215.test.mjs tests/catalog216.test.mjs tests/cmp216.test.mjs tests/catalog217.test.mjs tests/tesla217.test.mjs tests/access217.test.mjs tests/region217.test.mjs tests/q218.test.mjs tests/q219.test.mjs tests/q220.test.mjs tests/q221.test.mjs tests/q222.test.mjs tests/q224.test.mjs tests/q225.test.mjs tests/q226.test.mjs tests/q227.test.mjs tests/ux12.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py && python pipeline/test_qwello.py && python pipeline/make_tesla_page.py --check
+        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs tests/tesla213.test.mjs tests/energy214.test.mjs tests/opt215.test.mjs tests/catalog215.test.mjs tests/catalog216.test.mjs tests/cmp216.test.mjs tests/catalog217.test.mjs tests/tesla217.test.mjs tests/access217.test.mjs tests/region217.test.mjs tests/q218.test.mjs tests/q219.test.mjs tests/q220.test.mjs tests/q221.test.mjs tests/q222.test.mjs tests/q224.test.mjs tests/q225.test.mjs tests/q226.test.mjs tests/q227.test.mjs tests/ux12.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py && python pipeline/test_qwello.py && python pipeline/test_due.py && python pipeline/make_tesla_page.py --check
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
@@ -68,9 +69,14 @@ jobs:
           path: app/data/fr
           key: fr-v1-latest
           restore-keys: fr-v1-
-      - name: Frankreich-Daten neu aufbereiten (IRVE, täglich und bei Änderungen; stündlich nur Cache)
+      - name: Fälligkeit der Sechs-Stunden-Quellen (nach Alter des Stands)
+        id: due
+        run: |
+          LIVE=https://bunomito-cloud.github.io/chargecompare/data
+          python pipeline/due.py fr=app/data/fr/meta.json qwello=$LIVE/qwello/de.json tariffs=$LIVE/contracts/status.json#checked ${{ github.event_name != 'schedule' && '--force' || '' }} >> "$GITHUB_OUTPUT"
+      - name: Frankreich-Daten neu aufbereiten (IRVE und QualiCharge-Tarife, alle sechs Stunden und bei Änderungen; sonst Cache)
         id: frbuild
-        if: github.event.schedule != '47 * * * *'
+        if: steps.due.outputs.fr == '1'
         run: |
           if python pipeline/build_fr.py --out /tmp/fr; then rm -rf app/data/fr && mv /tmp/fr app/data/fr && echo "built=1" >> "$GITHUB_OUTPUT"; else echo "::warning::IRVE-Abruf fehlgeschlagen – letzter Stand bleibt"; fi
       - name: Frankreich-Daten im Cache sichern
@@ -79,10 +85,10 @@ jobs:
         with:
           path: app/data/fr
           key: fr-v1-${{ github.run_id }}
-      - name: Qwello-Direktpreise (offizielle Preissuche; täglich, sonst letzter Stand; abschaltbar über QWELLO_FEED=paused)
+      - name: Qwello-Direktpreise (offizielle Preissuche; alle sechs Stunden, sonst letzter Stand; abschaltbar über QWELLO_FEED=paused)
         run: |
           mkdir -p app/data/qwello
-          if [ "${QWELLO_FEED:-on}" = "on" ] && [ "${{ github.event.schedule }}" != "47 * * * *" ] && python pipeline/build_qwello.py --out app/data/qwello/de.json; then echo ok
+          if [ "${QWELLO_FEED:-on}" = "on" ] && [ "${{ steps.due.outputs.qwello }}" = "1" ] && python pipeline/build_qwello.py --out app/data/qwello/de.json; then echo ok
           else curl -sf https://bunomito-cloud.github.io/chargecompare/data/qwello/de.json -o app/data/qwello/de.json || echo "::warning::keine Qwello-Preise – Stationen bleiben ohne Preis"; fi
         env:
           QWELLO_FEED: ${{ vars.QWELLO_FEED }}
@@ -130,13 +136,13 @@ jobs:
       - name: Open Charge Map zentral – Kacheln bereitstellen (ohne Gesamtdatei)
         if: vars.OCM_CENTRAL == 'on'
         run: if [ -f /tmp/ocm-prev/meta.json ]; then mkdir -p app/data/ocm && cp -r /tmp/ocm-prev/meta.json /tmp/ocm-prev/tiles app/data/ocm/; fi
-      - name: Vertragstarife gegen offizielle Tarifseiten prüfen (täglich/bei Änderung; stündlich letzter Stand)
+      - name: Vertragstarife gegen offizielle Tarifseiten prüfen (alle sechs Stunden/bei Änderung; sonst letzter Stand)
         run: |
-          if [ "${{ github.event.schedule }}" = "47 * * * *" ]; then
+          if [ "${{ steps.due.outputs.tariffs }}" != "1" ]; then
             curl -sf https://bunomito-cloud.github.io/chargecompare/data/contracts/status.json -o app/data/contracts/status.json || echo '{"plans":{}}' > app/data/contracts/status.json
           else
             command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
-            python pipeline/check_tariffs.py || echo '{"plans":{}}' > app/data/contracts/status.json
+            python pipeline/check_tariffs.py --prev https://bunomito-cloud.github.io/chargecompare/data/contracts/status.json || curl -sf https://bunomito-cloud.github.io/chargecompare/data/contracts/status.json -o app/data/contracts/status.json || echo '{"plans":{}}' > app/data/contracts/status.json
           fi
       - name: Kompatibilität Programm ↔ Infrastruktur-Datenformat prüfen
         run: python pipeline/check_poi.py app/data/poi
@@ -155,7 +161,7 @@ jobs:
         if: env.PUBLIC_APP != 'off' && vars.TECH_TEST != 'off'
         continue-on-error: true
         env:
-          TECH_COMMIT: afae1cef991fbb5d546ba76d8b44876f2ba5a10d
+          TECH_COMMIT: c680a91fef0a0d151238f3df2bf8f3a9e3e40d74
           TECH_PATH: techtest-470f809d0359
         run: |
           set -euo pipefail
@@ -168,7 +174,7 @@ jobs:
           python3 "$src/prototype/deploy_tech.py" "$src/app" "$TECH_PATH"
           short="${TECH_COMMIT:0:7}"
           for f in index.html tesla/index.html; do
-            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.2 · Reiseplaner 3.2 · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
+            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.3 · Reiseplaner 3.3 · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
             grep -q "$short" "$src/app/$TECH_PATH/$f"
           done
           # Cache-Frische und eindeutige Kennung: Service-Worker-Cache je Commit (alter Cache wird beim Aktivieren verworfen), build.json mit vollständigem Commit
