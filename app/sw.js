@@ -1,5 +1,5 @@
 // Netzwerk zuerst, Cache nur als Offline-Rückfall für die App-Hülle (keine Preisdaten aus dem Cache als „aktuell“).
-const C = 'cc2-shell-v3.4.5'; // bei jeder Version erhöhen (3.4.5: Standort ohne iOS-Freigabe)
+const C = 'cc2-shell-v3.4.6'; // bei jeder Version erhöhen (3.4.6: Standort ohne iOS-Freigabe)
 const OPT = { cache: 'no-cache' }; // immer beim Server nachfragen (ETag), nie veraltete App-Dateien aus dem HTTP-Cache
 const SHELL = ['./', 'index.html', 'tesla/', 'tesla/index.html', 'styles.css', 'geo.html', 'js/app.js', 'js/summary.js', 'js/places.js', 'js/core.js', 'js/data.js', 'js/store.js', 'js/poi.js', 'js/sites.js', 'js/oh.js', 'js/tariff.js', 'js/journal.js', 'js/geo.js', 'js/contracts.js', 'js/config.js', 'js/elevation.js', 'js/region.js', 'js/advice.js', 'js/context.js', 'js/planner.js', 'js/routes.js', 'js/tolls.js', 'js/tripview.js', 'js/vehicle.js', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'data/geo/regions.json', 'data/contracts/catalog.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/leaflet.markercluster.js', 'vendor/MarkerCluster.css', 'data/tesla/sites.json', 'manifest.webmanifest', 'data/research/tariffs.json'];
 // 2.13: einzeln und fehlertolerant zwischenspeichern (geschützte Version: Daten liegen auf einem anderen Ursprung)

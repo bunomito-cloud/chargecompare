@@ -189,3 +189,8 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - **Korrektur:** Ablehnung in unter 500 ms in Safari nennt sofort die zuständigen Schalter statt „noch einmal antippen“. Meldet `permissions.query` „granted“, wird nur der iOS-Schalter genannt. Diagnose zusätzlich mit „Seite gesperrt“, falls die Seite selbst nicht fragen darf.
 - *Anzeige:* Überschrift und Knöpfe stehen über dem Text, damit „Auf Karte wählen“ auch auf dem iPhone SE ohne Scrollen sichtbar ist.
 - *Tests:* wie 3.4.4. *Rückroll:* `524e4d60abf5066650b215a578c17527e666896d` (3.4.4).
+
+## 3.4.6 – Kartenwahl als Streckenstart (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Fehler in 3.4.4 und 3.4.5:** Nach „Hier bin ich“ blieb in der Strecke die rote Ablehnungsmeldung stehen, obwohl der Start gesetzt war. Jetzt „Start gesetzt“, das Zielfeld ist als Nächstes aktiv.
+- Weit herausgezoomt heißt der Knopf „Näher heran“, danach „Hier bin ich“.
+- *Tests:* `tests/standort344-e2e.mjs` (auch Reiseplan ab Kartenpunkt). *Rückroll:* `f86f28945047c8a2464ffd317df41a516f098894` (3.4.5).
