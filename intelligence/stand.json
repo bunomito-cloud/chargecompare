@@ -5,9 +5,9 @@
  "project": "ChargeCompare",
  "state": {
   "branch": "technik-3.0",
-  "testedCommit": "5aec5a1995dd196c99f1cab09616cc1820fae114",
+  "testedCommit": "d8a6f91500b726dacc5cffb4d250a338d81a5aed",
   "deployPinBranch": "main",
-  "rollbackCommit": "12fb42710836f425f33eea1a8144137f51426b32",
+  "rollbackCommit": "5aec5a1995dd196c99f1cab09616cc1820fae114",
   "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
   "views": [
    "",
@@ -21,7 +21,7 @@
   "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
   "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
   "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-  "testVersion": "3.4.2"
+  "testVersion": "3.4.3"
  },
  "boundaries": [
   "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -58,7 +58,7 @@
   "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
  },
  "tests": {
-  "unit": "node --test tests/*.test.mjs (351/351)",
+  "unit": "node --test tests/*.test.mjs (355/355)",
   "browserEmulation": [
    "tests/venedig-e2e.mjs",
    "tests/trip30-e2e.mjs",
