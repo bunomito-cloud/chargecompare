@@ -9,8 +9,9 @@ from pathlib import Path
 
 def main(app: Path) -> int:
     proto = Path(__file__).resolve().parent
-    ver = re.search(r"VERSION = '(\d+\.\d+\.\d+)'", (proto.parent / 'app/js/app.js').read_text(encoding='utf-8')).group(1)
-    assert f'cc2-shell-v{ver}' in (app / 'sw.js').read_text(encoding='utf-8'), 'Service Worker und Version stimmen nicht überein'
+    # Version aus dem Service Worker (wird nicht minifiziert); sie muss auch im – ggf. minifizierten – Programm stehen
+    ver = re.search(r"'cc2-shell-v(\d+\.\d+\.\d+)'", (app / 'sw.js').read_text(encoding='utf-8')).group(1)
+    assert re.search(rf'''["']{re.escape(ver)}["']''', (app / 'js/app.js').read_text(encoding='utf-8')), 'Service Worker und Version stimmen nicht überein'
     files = {}
     for f in ('tokens.css', 'cockpit.css'): files[f'cockpit/{f}'] = (proto / f).read_text(encoding='utf-8')
     for f in ('cockpit.js', 'journey.js', 'profile30.js'):

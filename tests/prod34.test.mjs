@@ -17,6 +17,7 @@ test('Umstieg: ohne eigene Produktivwerte werden Fahrzeug und Listen aus der Tes
 });
 test('Auslieferung: Startseite und /tesla/ mit neuer Oberfläche, ohne Testkennzeichen, Produktivspeicher, alle Dateien der App-Hülle vorhanden', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prod34-')), app = path.join(tmp, 'app'); fs.cpSync(root + 'app', app, { recursive: true });
+  const js = path.join(app, 'js/app.js'), src = fs.readFileSync(js, 'utf8'), mini = src.replace(/VERSION = '(3[\d.]+)'/, 'VERSION="$1"'); assert.notEqual(mini, src); fs.writeFileSync(js, mini); // Schreibweise nach dem Minifizieren im Workflow
   const r = spawnSync('python3', [root + 'prototype/deploy_prod.py', app], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); const rd = f => fs.readFileSync(path.join(app, f), 'utf8');
   for (const f of ['index.html', 'tesla/index.html']) { const h = rd(f), dir = f === 'index.html' ? app : path.join(app, 'tesla', '..'); assert.match(h, /data-release="3\.4\.0"/); assert.match(h, /cc-data" content=""/); assert.ok(!/noindex|Praxistest|Testversion|prototype/i.test(h), f); assert.equal(/<base href="\.\.\/">/.test(h), f !== 'index.html'); assert.equal(/data-ui="tesla"/.test(h), f !== 'index.html'); for (const [, u] of h.matchAll(/(?:src|<link[^>]*href)="([^"#:]+)"/g)) assert.ok(fs.existsSync(path.join(dir, u)), `${f}: ${u}`); }
   assert.match(rd('js/config.js'), /cc2\./); const shell = rd('sw.js').match(/const SHELL = \[(.*?)\]/s)[1].match(/'[^']+'/g).map(x => x.slice(1, -1));
