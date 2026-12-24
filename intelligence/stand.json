@@ -5,9 +5,9 @@
  "project": "ChargeCompare",
  "state": {
   "branch": "technik-3.0",
-  "testedCommit": "f86f28945047c8a2464ffd317df41a516f098894",
+  "testedCommit": "fdd9ba8855c734ede893f24eae835ae96cfd6137",
   "deployPinBranch": "main",
-  "rollbackCommit": "524e4d60abf5066650b215a578c17527e666896d",
+  "rollbackCommit": "f86f28945047c8a2464ffd317df41a516f098894",
   "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
   "views": [
    "",
@@ -21,7 +21,7 @@
   "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
   "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
   "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-  "testVersion": "3.4.5"
+  "testVersion": "3.4.6"
  },
  "boundaries": [
   "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
