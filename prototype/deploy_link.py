@@ -1,45 +1,31 @@
 #!/usr/bin/env python3
-"""Dauerhafter Testzugang: ersetzt den ausgelieferten Praxistest <app>/<alt>/ durch eine Weiterleitung auf die isolierte Testversion <app>/<ziel>/cockpit/.
-Der Zielpfad ist fest, sein Inhalt folgt dem freigegebenen TECH_COMMIT – bei neuen Testversionen ist hier nichts anzupassen.
-- <alt>/ → <ziel>/cockpit/ (Parameter und #-Teil bleiben, also auch ?ui=tesla); <alt>/tesla/ → <ziel>/cockpit/?ui=tesla.
-- sw.js (gleiche Adresse wie bisher) löst den alten Praxistest-Service-Worker ab, löscht nur dessen Cache (cc3t-shell-*) und hält allein die Weiterleitung offline bereit.
-- Fehlt die Testversion, wird nichts geändert: der bisherige Praxistest bleibt erreichbar. Andere Dateien (Produktivversion) werden nicht berührt.
+"""Dauerhafter Testzugang: <app>/<alt>/ zeigt die isolierte Testversion <app>/<ziel>/cockpit/ direkt unter der bisherigen Adresse.
+Bis 3.4.3 war das eine Weiterleitung. Als Symbol auf dem Home-Bildschirm verließ die App damit ihren Geltungsbereich (Manifest scope); iOS behandelt solche Seiten anders.
+- <alt>/ = Startseite der Testversion mit <base href="../<ziel>/">: gleiche Programmdateien, gleicher Speicher (cc4t.); Parameter wie ?ui=tesla gelten unverändert.
+- <alt>/tesla/ führt innerhalb des Geltungsbereichs zu <alt>/?ui=tesla.
+- sw.js (gleiche Adresse wie bisher) ist der Service Worker der Testversion mit erweitertem Bereich: Netzwerk zuerst, ohne Netz der zuletzt geladene Stand.
+- Der Inhalt folgt dem freigegebenen TECH_COMMIT; fehlt die Testversion, wird nichts geändert. Andere Dateien (Produktivversion) werden nicht berührt.
 Aufruf: python prototype/deploy_link.py <app-Verzeichnis> <alt> <ziel>"""
 import re, shutil, sys
 from pathlib import Path
 
-PAGE = """<!DOCTYPE html>
+TESLA = """<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090F1B">
 <title>ChargeCompare – aktuelle Testversion</title>
-<link rel="manifest" href="{up}manifest.webmanifest">
-<link rel="apple-touch-icon" href="{up}icon-180.png">
-<style>body{{margin:0;padding:32px;background:#090F1B;color:#E8EEF7;font:20px system-ui,sans-serif}}a{{color:#4FE3C8}}</style>
 <script>
-(function () {{
-  var u = new URL('{to}', location.href), q = new URLSearchParams(location.search);
-  {force}u.search = q.toString(); u.hash = location.hash;
-  location.replace(u.href);
-}})();
+(function () { var q = new URLSearchParams(location.search); q.set('ui', 'tesla'); location.replace(new URL('../?' + q.toString() + location.hash, location.href).href); })();
 </script>
 </head>
-<body><p>Die aktuelle Testversion wird geöffnet …</p><p><a href="{to}{qs}">Hier tippen, falls nichts passiert</a></p></body>
+<body><p>Die aktuelle Testversion wird geöffnet …</p><p><a href="../?ui=tesla">Hier tippen, falls nichts passiert</a></p></body>
 </html>
 """
-SW = """// ChargeCompare Testzugang – löst den bisherigen Praxistest-Service-Worker ab. Immer Netzwerk zuerst; Cache nur für die Weiterleitung ohne Netz.
-const C = 'cc3t-shell-weiterleitung-1', R = new URL('./', self.registration.scope).href, PAGES = [R, R + 'tesla/'];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.allSettled(PAGES.map(u => fetch(u, { cache: 'no-cache' }).then(r => { if (r.ok && !r.redirected) return c.put(u, r); })))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc3t-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => {
-  if (e.request.mode !== 'navigate') return;
-  const page = new URL(e.request.url).href.startsWith(PAGES[1]) ? PAGES[1] : PAGES[0];
-  e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).catch(() => caches.open(C).then(c => c.match(page)).then(r => r || Response.error())));
-});
-"""
+
+def swap(t: str, a: str, b: str) -> str:
+    assert t.count(a) == 1, f'{a!r}: {t.count(a)}x'; return t.replace(a, b)
 
 def main(app: Path, old: str, new: str) -> int:
     for s in (old, new): assert re.fullmatch(r'[a-z0-9][a-z0-9-]{9,60}', s), 'Pfad ungültig'
@@ -49,16 +35,26 @@ def main(app: Path, old: str, new: str) -> int:
         print('::warning::Testversion nicht vorhanden – bisheriger Praxistest bleibt unverändert'); return 0
     shutil.rmtree(tmp, ignore_errors=True); (tmp / 'tesla').mkdir(parents=True)
     try:
-        (tmp / 'index.html').write_text(PAGE.format(up='', to=f'../{new}/cockpit/', force='', qs=''), encoding='utf-8')
-        (tmp / 'tesla/index.html').write_text(PAGE.format(up='../', to=f'../../{new}/cockpit/', force="q.set('ui', 'tesla'); ", qs='?ui=tesla'), encoding='utf-8')
-        (tmp / 'sw.js').write_text(SW, encoding='utf-8')
+        h = (app / new / 'cockpit/index.html').read_text(encoding='utf-8')
+        h = swap(h, '<base href="../">', f'<base href="../{new}/">')
+        h = swap(h, '<link rel="manifest" href="manifest.webmanifest">', f'<link rel="manifest" href="../{old}/manifest.webmanifest">\n<script src="../{old}/start.js" defer></script>')
+        (tmp / 'index.html').write_text(h, encoding='utf-8')
+        (tmp / 'start.js').write_text(f"if ('serviceWorker' in navigator) navigator.serviceWorker.register('../{old}/sw.js', {{ updateViaCache: 'none' }}).catch(function () {{ }});\n", encoding='utf-8')
+        (tmp / 'tesla/index.html').write_text(TESLA, encoding='utf-8')
+        sw = (app / new / 'sw.js').read_text(encoding='utf-8')
+        sw = swap(sw, "P = new URL('./', self.registration.scope).pathname;", f"OWN = new URL('./', self.registration.scope).pathname, P = new URL('../{new}/', self.registration.scope).pathname;")
+        sw = swap(sw, 'SHELL.map(u =>', 'SHELL.map(u => P + u).concat(OWN).map(u =>')
+        sw = swap(sw, "k.startsWith('cc4t-shell') && k !== C", "(k.startsWith('cc4t-shell') || k.startsWith('cc3t-shell')) && k !== C")
+        sw = swap(sw, '!u.pathname.startsWith(P)', '!(u.pathname.startsWith(P) || u.pathname.startsWith(OWN))')
+        sw = swap(sw, '.catch(() => caches.match(e.request))', ".catch(() => caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match(e.request, { ignoreSearch: true }) : null)).then(r => r || Response.error()))")
+        (tmp / 'sw.js').write_text(sw, encoding='utf-8')
         for f in ('icon-180.png', 'icon-512.png'): shutil.copy(app / f, tmp / f)
         (tmp / 'manifest.webmanifest').write_text('{"name":"ChargeCompare Test","short_name":"CC Test","start_url":"./","scope":"./","display":"standalone","background_color":"#090F1B","theme_color":"#090F1B","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
     except Exception:
         shutil.rmtree(tmp, ignore_errors=True); raise
     if out.exists(): shutil.rmtree(out)
     tmp.rename(out)
-    print(f'Testzugang {old}/ führt zu {new}/cockpit/'); return 0
+    print(f'Testzugang {old}/ zeigt {new}/cockpit/ unter eigener Adresse'); return 0
 
 if __name__ == '__main__':
     raise SystemExit(main(Path(sys.argv[1]), sys.argv[2], sys.argv[3]))
