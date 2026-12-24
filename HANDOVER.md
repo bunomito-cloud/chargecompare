@@ -6,16 +6,18 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 2.27.0** | `main`, https://bunomito-cloud.github.io/chargecompare/ | unverändert, Sicherung `sicherung-2.27-stabil` |
-| **Testversion Reiseplaner 3.3** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit `c680a91f`, nicht freigegeben, nicht verlinkt, aber öffentlich erreichbar |
+| **Testversion Reiseplaner 3.4** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit `45932491`, nicht freigegeben, nicht verlinkt, aber öffentlich erreichbar |
 | **Entwicklung** | Branch `technik-3.0` | kein Merge nach `main` |
 
 - **Testversion erneuern:** nur `TECH_COMMIT` in `.github/workflows/pages.yml` auf `main` ändern, nach Freigabe. Danach `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse führt dorthin.
-- **Rückweg:** `TECH_COMMIT` zurück auf `afae1cef991fbb5d546ba76d8b44876f2ba5a10d` (3.2; davor `441a9ebfe86abad5800a2db31943f9e6c54ac9f5`) oder Variable `TECH_TEST=off`.
+- **Rückweg:** `TECH_COMMIT` zurück auf `c680a91fef0a0d151238f3df2bf8f3a9e3e40d74` (3.3; davor `afae1cef991fbb5d546ba76d8b44876f2ba5a10d`, 3.2) oder Variable `TECH_TEST=off`.
 
 ## Aufbau des Reiseplaners
 `app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Die Testversion entsteht mit `prototype/deploy_tech.py`.
 
 ## Was man wissen muss
+- **Seit 3.4:** Bessere Straßenroute steht oben mit „Übernehmen“, Akkukurve und alle Stopps in einer Ansicht, Route wird bei festem Start und Ziel vorab geladen. Einzelheiten: `docs/verlauf/TECH_HANDOVER.md`, Abschnitt 3.4.
+- **Vor dem Setzen von `TECH_COMMIT`** prüfen, dass der Commit auf GitHub liegt.
 - **Eigener Speicher der Testversion** (`cc4t.`): Werte werden beim ersten Start einmalig aus `cc3t.` oder `cc2.` übernommen, nur lesend. Eigene Werte der Testversion gewinnen immer.
 - **Pflichtangaben** werden vor der Berechnung am Feld gemeldet. Ein Akkustand älter als 3 Stunden gilt nicht mehr als „jetzt“.
 - **Mindestakku am Ladestopp 15 %.** Mit 10 % waren 32 von 36 nachgerechneten Fällen bei 12 % Mehrverbrauch riskant, mit 15 % keiner.
@@ -33,7 +35,7 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Offen
 | Punkt | Wartet auf |
 |---|---|
-| Abnahme der Testversion 3.3 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
+| Abnahme der Testversion 3.4 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
 | Übernahme von 3.x in die Produktion | ausdrückliche Freigabe |
 | Tesla-Preise automatisch erneuern | Erlaubnis des Kilowatt-Index-Betreibers |
 | Tesla-Schnittstelle (`TESLA-API.md`, nichts eingerichtet) | Entscheidung über Kosten und Zugang |
