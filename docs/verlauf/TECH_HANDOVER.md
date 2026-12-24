@@ -182,3 +182,10 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - **Symbol:** Das Manifest der Testversion öffnet `cockpit/`, vorhandene Symbole werden dorthin geleitet (`js/symbol.js`; klassische Ansicht mit `?ansicht=klassisch`). Die Praxistest-Adresse leitet nicht mehr um und bleibt damit in ihrem Geltungsbereich. Ob das Verlassen des Geltungsbereichs zur Ablehnung beitrug, ist eine Vermutung.
 - **Start ohne Netz:** Die Kartenbibliothek fehlte im Cache der Testversion, die Oberfläche startete nach dem ersten Besuch ohne Netz nicht. Jetzt enthalten.
 - *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`, `tests/hotfix-standort-e2e.mjs`. Nur Emulation und WebKitGTK. *Rückroll:* `d8a6f91500b726dacc5cffb4d250a338d81a5aed` (3.4.3).
+
+## 3.4.5 – Safari lehnt ohne Nachfrage ab (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Neue Angabe:** Die App wird direkt in Safari geöffnet, es erscheint keine Nachfrage, sofort „blockiert“. Die Sperre des Symbols (3.4.4) erklärt diesen Fall nicht.
+- **Befund (WebKit-Quelltext `WKGeolocationProviderIOS.mm`, `CoreLocationGeolocationProvider.mm`; nicht am Gerät gemessen):** Schritt 1 ist CoreLocation. Lehnen die Ortungsdienste ab, endet die Anfrage sofort mit Code 1; Safari und die Website-Einstellung werden nicht mehr gefragt. In der App kein Auslöser gefunden: sicherer Kontext, keine Permissions-Policy, erste Abfrage im Hauptdokument, iframe erst nach einer Ablehnung, Service Worker unbeteiligt.
+- **Korrektur:** Ablehnung in unter 500 ms in Safari nennt sofort die zuständigen Schalter statt „noch einmal antippen“. Meldet `permissions.query` „granted“, wird nur der iOS-Schalter genannt. Diagnose zusätzlich mit „Seite gesperrt“, falls die Seite selbst nicht fragen darf.
+- *Anzeige:* Überschrift und Knöpfe stehen über dem Text, damit „Auf Karte wählen“ auch auf dem iPhone SE ohne Scrollen sichtbar ist.
+- *Tests:* wie 3.4.4. *Rückroll:* `524e4d60abf5066650b215a578c17527e666896d` (3.4.4).

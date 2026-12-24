@@ -26,16 +26,21 @@ export function lockedUntil(now = Date.now()) { const d = denial(), c = geoConte
 function noteDenial(e) { const n = (denial()?.n || 0) + 1; setDenial({ at: Date.now(), n, silent: e.ms < SILENT_MS, ctx: geoContext() }); e.n = n; e.until = lockedUntil(); }
 const lockError = until => ({ code: 1, fresh: true, locked: true, until, n: denial()?.n || 0 });
 const CTX = { tesla: 'Tesla', safari: 'Safari', homescreen: 'Home-Bildschirm-App', browser: 'Browser-App', inapp: 'in anderer App', other: 'Browser' };
+// 3.4.5 Safari: Vor der Website-Einstellung entscheiden die iOS-Ortungsdienste (WKGeolocationProviderIOS „Step 1“: CoreLocation; bei Ablehnung ohne Nachfrage sofort Code 1).
+// Eine Ablehnung in unter 0,5 s hat deshalb niemand angetippt: Dann hilft kein erneutes Antippen, sondern nur einer der beiden Schalter. Erlaubt die Website (perm), ist es der von iOS.
+const safariSteps = perm => { const ios = 'iOS-Einstellungen › Datenschutz & Sicherheit › Ortungsdienste: einschalten, darunter „Safari-Websites“ auf „Beim Verwenden der App“', site = 'In Safari Seitenmenü neben der Adresse › Website-Einstellungen › Standort: „Erlauben“';
+  return perm === 'granted' ? `Safari erlaubt diese Website, aber iOS lehnt den Standort ohne Nachfrage ab. Dieser Schalter entscheidet zuerst:\n${ios}.` : `Der Standort wurde ohne Nachfrage abgelehnt. Beide Schalter müssen erlauben:\n1. ${ios}.\n2. ${site}.`; };
 // Erste Ablehnung: nur erneutes Antippen nötig. Hinweise auf Einstellungen erst, wenn der Browser bei einer nachweislich neuen Anfrage wieder abgelehnt hat.
 export function errText(e) {
   if (!geoAvailable()) return 'Standortbestimmung wird von diesem Browser nicht unterstützt – bitte Ort manuell eingeben.';
-  const c = geoContext(), diag = e?.code ? ` (Diagnose: G${e.code}${e.fresh ? 'n' : ''} · ${CTX[c]}${e.ms != null ? ` · ${e.ms} ms` : ''}${e.perm ? ` · ${e.perm}` : ''}${e.n > 1 ? ` · ${e.n}× abgelehnt` : ''}${e.locked ? ' · nicht erneut gefragt' : ''}${globalThis.CC?.version ? ` · v${globalThis.CC.version}` : ''})` : '';
+  const c = geoContext(), diag = e?.code ? ` (Diagnose: G${e.code}${e.fresh ? 'n' : ''} · ${CTX[c]}${e.ms != null ? ` · ${e.ms} ms` : ''}${e.perm ? ` · ${e.perm}` : ''}${/Origin does not/.test(e.message || '') ? ' · Seite gesperrt' : ''}${e.n > 1 ? ` · ${e.n}× abgelehnt` : ''}${e.locked ? ' · nicht erneut gefragt' : ''}${globalThis.CC?.version ? ` · v${globalThis.CC.version}` : ''})` : '';
   if (e?.code === 1) {
     if (c === 'tesla') return 'Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Erneutes Antippen fragt neu; Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben.' + diag;
     if (e.until) {
       const d = new Date(e.until), at = `${d.toLocaleDateString('de-DE', { weekday: 'long' })}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`;
       return `iOS lehnt die Standortabfrage hier ohne Nachfrage ab${c === 'homescreen' ? ' (das Symbol hat eine eigene Freigabe, unabhängig von Safari)' : ''}. Jeder weitere Versuch verlängert diese Sperre um 24 Stunden. ChargeCompare fragt deshalb bis ${at} nicht mehr. Ohne Freigabe geht es sofort weiter: Standort auf der Karte wählen.` + diag;
     }
+    if (c === 'safari' && e.ms < SILENT_MS) return `${safariSteps(e.perm)}\nSofort ohne Freigabe: Standort auf der Karte wählen.` + diag;
     if (!e.fresh) return 'Standort wurde nicht freigegeben. Bitte noch einmal antippen – ChargeCompare fragt dann neu. Die Suche nach Ort oder PLZ funktioniert unverändert.' + diag;
     const why = c === 'homescreen' ? 'iOS führt die Freigabe für das Symbol auf dem Home-Bildschirm getrennt von Safari. In Safari geöffnet gilt deren eigene Freigabe.'
       : c === 'inapp' ? 'Die Seite läuft gerade innerhalb einer anderen App; dort gilt deren Standortfreigabe, nicht die von Safari. Bitte die Adresse in Safari öffnen.'

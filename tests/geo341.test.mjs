@@ -24,7 +24,7 @@ test('Doppeltes Antippen: eine Anfrage; Seite im Hintergrund: Anfrage erst bei S
   doc.visibilityState = 'hidden'; let done = false; const w = locate().then(() => { done = true; }); await new Promise(r => setTimeout(r, 20)); assert.equal(done, false); assert.equal(prompts, n + 1); doc.visibilityState = 'visible'; for (const f of doc.L) f(); await w; assert.equal(prompts, n + 2);
 });
 test('Meldungen: Einstellungen werden erst nach erneut abgelehnter Anfrage genannt; Umgebungen getrennt', () => {
-  assert.doesNotMatch(errText({ code: 1 }), /Einstellung/); assert.match(errText({ code: 1 }), /noch einmal antippen/); assert.match(errText({ code: 1, fresh: true, ms: 12 }), /Safari-Websites.*Diagnose: G1n · Safari · 12 ms/);
+  assert.doesNotMatch(errText({ code: 1 }), /Einstellung/); assert.match(errText({ code: 1 }), /noch einmal antippen/); assert.match(errText({ code: 1, fresh: true, ms: 12 }), /Safari-Websites.*Diagnose: G1n · Safari · 12 ms/s);
   nav.standalone = true; const h = errText({ code: 1, fresh: true }); nav.standalone = false; assert.match(h, /Home-Bildschirm getrennt von Safari/); assert.doesNotMatch(h, /Ortungsdienste/);
   const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
   assert.equal(geoContext({ userAgent: ua, standalone: true }, doc), 'homescreen'); assert.equal(geoContext({ userAgent: ua }, doc), 'inapp'); assert.equal(geoContext(nav, doc), 'safari'); assert.equal(geoContext({ userAgent: 'X11; Linux' }, doc), 'other');
@@ -43,4 +43,9 @@ test('3.4.4 Symbol auf dem Home-Bildschirm: Ablehnung ohne Nachfrage → bis 24 
 test('3.4.4 Vom Nutzer selbst abgelehnte Nachfrage gilt nicht als stille Sperre', async () => {
   store.clear(); nav.standalone = true; nav.geolocation = { getCurrentPosition: (ok, err) => setTimeout(() => err({ code: 1 }), 650) }; const g = await import('../app/js/geo.js?344b');
   await assert.rejects(g.locate(), e => e.code === 1 && !e.until); assert.equal(g.lockedUntil(), 0); assert.equal(g.lastDenied(), true); nav.standalone = false; store.clear();
+});
+test('3.4.5 Safari ohne Nachfrage abgelehnt: nennt den zuständigen Schalter statt „noch einmal antippen“', () => {
+  const g = errText({ code: 1, ms: 12, perm: 'granted' }), d = errText({ code: 1, fresh: true, ms: 12, perm: 'denied' });
+  assert.match(g, /Safari erlaubt diese Website, aber iOS lehnt/); assert.match(g, /Ortungsdienste.*Safari-Websites/); assert.doesNotMatch(g, /noch einmal antippen|Website-Einstellungen/); assert.match(d, /1\. .*Safari-Websites.*\n2\. .*Website-Einstellungen/); for (const x of [g, d]) assert.match(x, /auf der Karte wählen/);
+  assert.match(errText({ code: 1, ms: 2400 }), /noch einmal antippen/, 'vom Nutzer selbst abgelehnt'); assert.match(errText({ code: 1, ms: 1, message: 'Origin does not have permission to use Geolocation service' }), /Seite gesperrt/);
 });

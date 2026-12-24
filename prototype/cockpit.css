@@ -1166,3 +1166,5 @@ html:root .ccx #ccxPick .bar .ccx-btn{min-height:54px;height:auto;margin:0;align
 .ccx-picking[data-form=wide] .ccx-top,.ccx-picking[data-form=wide] .ccx-sheet{opacity:.35;pointer-events:none}
 .ccx .ccx-btn.primary.nogo::before{display:none}
 .ccx-geomore{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}.ccx .ccx-geomore .ccx-textbtn{margin-left:0;text-align:left}
+.ccx .ccx-msg{white-space:pre-line}
+.ccx-geo h2{margin:0 0 10px;font-size:20px}.ccx .ccx-geo .ccx-actions{margin:0 0 12px}.ccx-geo .ccx-actions .ccx-btn{margin:0;align-self:stretch}

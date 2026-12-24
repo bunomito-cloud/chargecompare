@@ -27,7 +27,7 @@ const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.4.4<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.4.5<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -64,7 +64,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.4.4 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.4.5 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -467,8 +467,10 @@ function dropPreview() { ui.preview?.lay.remove(); ui.preview = null; }
 function geoActions(t) {
   const m = t.match(/\(Diagnose: G(\d)(n?) · ([^·)]+)/); if (!m) return '';
   const btn = (k, x, p) => `<button type="button" class="ccx-btn${p ? ' primary nogo' : ''}" data-geo${k}>${x}</button>`, map = p => btn('-map', 'Auf Karte wählen', p), again = p => btn('', 'Erneut abfragen', p), safari = btn('-safari', 'In Safari öffnen'), home = /Home/.test(m[3]);
-  const row = (h, x = '') => `<div class="ccx-actions">${h}</div><div class="ccx-geomore">${x}<button type="button" class="ccx-textbtn" data-geo-copy>Diagnose kopieren</button></div>`;
+  const row = (h, x = '') => `<div class="ccx-geo"><h2>${m[1] === '1' ? 'Standort nicht freigegeben' : 'Standort nicht verfügbar'}</h2><div class="ccx-actions">${h}</div><div class="ccx-msg err">${esc(t)}</div></div><div class="ccx-geomore">${x}<button type="button" class="ccx-textbtn" data-geo-copy>Diagnose kopieren</button></div>`;
   if (lockedUntil()) return row(map(true) + (home ? safari : ''), '<button type="button" class="ccx-textbtn" data-geo-force>Trotzdem abfragen</button>');
+  const silent = /Safari/.test(m[3]) && +(t.match(/· (\d+) ms/)?.[1] ?? 1e4) < 500; // ohne Nachfrage abgelehnt: erneutes Antippen ist nicht der nächste Schritt
+  if (m[1] === '1' && silent) return row(map(true) + (m[2] ? btn('-reload', 'Neu laden') : again(false)));
   if (m[1] !== '1' || !m[2]) return row(again(true) + map());
   if (home) return row(map(true) + safari, '<button type="button" class="ccx-textbtn" data-geo>Erneut abfragen</button>');
   return row(btn('-reload', 'Neu laden', true) + map());
@@ -485,7 +487,7 @@ function startPick() {
 }
 // Home-Bildschirm-App → Safari: iOS reicht nur x-safari-https an Safari weiter (nicht dokumentiert); bleibt die App sichtbar, normaler neuer Tab
 function openSafari() { const u = location.href.split('#')[0]; location.href = u.replace(/^http/, 'x-safari-http'); setTimeout(() => { if (document.visibilityState === 'visible') open(u, '_blank'); }, 1500); }
-function renderError(t) { dropPreview(); ui.root.removeAttribute('data-empty'); res=null; ui.root.removeAttribute("data-mode"); ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null); ui.p.decide.innerHTML = `<div class="ccx-msg err">${esc(t)}</div>${/erneut versuchen\.?$|Erneut versuchen/.test(t) && !/Diagnose/.test(t) ? '<div class="ccx-actions"><button type="button" class="ccx-btn primary" data-go>Erneut versuchen</button></div>' : geoActions(t)}`; pane='decide'; for(const [k,e] of Object.entries(ui.p))e.classList.toggle('on',k==='decide'); setNav('decide'); setDetent('peek'); }
+function renderError(t) { dropPreview(); ui.root.removeAttribute('data-empty'); res=null; ui.root.removeAttribute("data-mode"); ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null); const geo = geoActions(t); ui.p.decide.innerHTML = geo || `<div class="ccx-msg err">${esc(t)}</div>${/erneut versuchen\.?$|Erneut versuchen/.test(t) && !/Diagnose/.test(t) ? '<div class="ccx-actions"><button type="button" class="ccx-btn primary" data-go>Erneut versuchen</button></div>' : ''}`; pane='decide'; for(const [k,e] of Object.entries(ui.p))e.classList.toggle('on',k==='decide'); setNav('decide'); setDetent('peek'); }
 
 function render(fresh = false) {
   dropPreview(); if (!res) return renderHello();
