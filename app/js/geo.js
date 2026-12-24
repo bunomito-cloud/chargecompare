@@ -6,29 +6,91 @@ const round4 = v => Math.round(v * 1e4) / 1e4;
 
 export function geoAvailable() { return typeof navigator !== 'undefined' && !!navigator.geolocation; }
 
+// Umgebung: iOS führt Standortfreigaben für Safari, Home-Bildschirm-App und Seiten innerhalb anderer Apps getrennt
+export function geoContext(nav = globalThis.navigator, doc = globalThis.document) {
+  if (doc?.documentElement?.dataset?.ui === 'tesla') return 'tesla';
+  const ua = nav?.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav?.maxTouchPoints > 1);
+  if (!ios) return 'other';
+  if (nav.standalone) return 'homescreen';
+  return /Version\/[\d.]+.*Safari\//.test(ua) ? 'safari' : /CriOS|FxiOS|EdgiOS|OPT\//.test(ua) ? 'browser' : 'inapp';
+}
+const CTX = { tesla: 'Tesla', safari: 'Safari', homescreen: 'Home-Bildschirm-App', browser: 'Browser-App', inapp: 'in anderer App', other: 'Browser' };
+// Erste Ablehnung: nur erneutes Antippen nötig. Hinweise auf Einstellungen erst, wenn der Browser bei einer nachweislich neuen Anfrage wieder abgelehnt hat.
 export function errText(e) {
   if (!geoAvailable()) return 'Standortbestimmung wird von diesem Browser nicht unterstützt – bitte Ort manuell eingeben.';
-  if (e?.code === 1) return (typeof document !== 'undefined' && document.documentElement.dataset.ui === 'tesla') ? 'Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben.' : 'Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. in iOS-Einstellungen › Datenschutz › Ortungsdienste › Safari bzw. für die Web-App erlauben.';
-  if (e?.code === 3) return 'Standort konnte nicht rechtzeitig bestimmt werden – bitte erneut versuchen oder Ort eingeben.';
-  return 'Standort nicht verfügbar – bitte Ort eingeben.';
+  const c = geoContext(), diag = e?.code ? ` (Diagnose: G${e.code}${e.fresh ? 'n' : ''} · ${CTX[c]}${e.ms != null ? ` · ${e.ms} ms` : ''}${e.perm ? ` · ${e.perm}` : ''})` : '';
+  if (e?.code === 1) {
+    if (c === 'tesla') return 'Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Erneutes Antippen fragt neu; Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben.' + diag;
+    if (!e.fresh) return 'Standort wurde nicht freigegeben. Bitte noch einmal antippen – ChargeCompare fragt dann neu. Die Suche nach Ort oder PLZ funktioniert unverändert.' + diag;
+    const why = c === 'homescreen' ? 'iOS führt die Freigabe für das Symbol auf dem Home-Bildschirm getrennt von Safari und kann sie ohne Nachfrage ablehnen, nach mehreren Ablehnungen bis zu 24 Stunden lang. Die Safari-Einstellung hilft hier nicht. Sofort nutzbar: ChargeCompare direkt in Safari öffnen.'
+      : c === 'inapp' ? 'Die Seite läuft gerade innerhalb einer anderen App; dort gilt deren Standortfreigabe, nicht die von Safari. Bitte die Adresse in Safari öffnen.'
+        : c === 'safari' ? 'Neben der Website-Einstellung gibt es einen zweiten Schalter: iOS-Einstellungen › Datenschutz & Sicherheit › Ortungsdienste › Safari-Websites.'
+          : 'Bitte die Standortfreigabe für diesen Browser prüfen.';
+    return `Der Browser hat auch eine neue Standortanfrage abgelehnt. ${why} Die Suche nach Ort oder PLZ funktioniert unverändert.` + diag;
+  }
+  if (e?.code === 3) return 'Standort konnte nicht rechtzeitig bestimmt werden – bitte erneut versuchen oder Ort eingeben.' + diag;
+  return 'Standort nicht verfügbar – bitte erneut versuchen oder Ort eingeben.' + diag;
 }
 
 const toPos = p => ({ lat: round4(p.coords.latitude), lon: round4(p.coords.longitude), acc: Math.round(p.coords.accuracy || 0), at: p.timestamp || Date.now() });
 
+// 3.4.1: WebKit (Safari, alle iOS-Browser) merkt sich eine Ablehnung für die gesamte Lebensdauer der geladenen Seite: Danach meldet jede weitere Abfrage sofort
+// „verweigert“, ohne den Browser zu fragen – auch wenn die Freigabe inzwischen erteilt ist (WebCore Geolocation::startRequest, isDenied()). ChargeCompare bleibt oft
+// tagelang geladen. Nach einer Ablehnung fragt deshalb ein frisches, unsichtbares Dokument derselben Adresse (geo.html); der Browser entscheidet dann wirklich neu.
+// Pro Antippen höchstens eine neue Freigabe-Anfrage, kein automatisches Wiederholen: iOS kann wiederholte Ablehnungen 24 Stunden sperren, jede Anfrage verlängert das.
+let blocked = false, frame = null, running = null;
+const dropFrame = () => { frame?.remove(); frame = null; };
+globalThis.addEventListener?.('pageshow', e => { if (e.persisted) { blocked = false; dropFrame(); } }); // Rückkehr aus dem Seitenzwischenspeicher: WebKit setzt den Vermerk zurück
+async function source() {
+  if (!blocked || typeof document === 'undefined' || !document.body) return navigator.geolocation;
+  if (!frame) {
+    const f = document.createElement('iframe'); f.src = 'geo.html'; f.title = 'Standortabfrage'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.allow = 'geolocation';
+    f.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    const ready = await new Promise(r => { f.onload = () => r(true); f.onerror = () => r(false); setTimeout(() => r(false), 6000); document.body.append(f); });
+    let ok = false; try { ok = ready && !!f.contentWindow.navigator.geolocation; } catch { }
+    if (!ok) { f.remove(); return navigator.geolocation; }
+    frame = f;
+  }
+  return frame.contentWindow.navigator.geolocation;
+}
+const isFresh = g => !!frame && g !== navigator.geolocation;
+const permState = async () => { try { return (await navigator.permissions.query({ name: 'geolocation' })).state; } catch { return null; } };
+// Anfragen aus dem Hintergrund (Start, Rückkehr) gehen auf dem iPhone verloren oder gelten als abgelehnt: warten, bis die Seite sichtbar ist
+const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden' ? Promise.resolve() : new Promise(r => { const f = () => { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
+const failure = (e, fresh, t0) => ({ code: e?.code || 2, message: e?.message || '', fresh, ms: Math.round(performance.now() - t0) });
+function refused(fresh) { if (fresh) dropFrame(); else blocked = true; } // nächstes Antippen: neues Dokument
+
+async function ask({ timeout, maxAge }) {
+  await visible(); const g = await source(), fresh = isFresh(g), t0 = performance.now();
+  const once = o => new Promise((res, rej) => {
+    const guard = setTimeout(() => rej({ code: 3, message: 'keine Antwort des Browsers' }), 60000 + o.timeout); guard.unref?.(); // unbeantwortete Freigabe-Abfrage: nicht endlos „wird bestimmt“
+    g.getCurrentPosition(p => { clearTimeout(guard); res(toPos(p)); }, e => { clearTimeout(guard); rej(failure(e, fresh, t0)); }, o);
+  });
+  try {
+    // HOTFIX: iPhone – genaue Ortung (GPS) kann in Gebäuden/nach der Freigabe-Abfrage ausbleiben: einmal mit Netzwerk-/WLAN-Ortung und längerem Zeitlimit nachfassen (nicht bei verweigerter Freigabe)
+    return await once({ enableHighAccuracy: true, timeout, maximumAge: maxAge }).catch(async e => {
+      if (e.code === 1) throw e;
+      if (e.code === 2) await new Promise(r => setTimeout(r, 700)); // „noch keine Position“ direkt nach der Freigabe: kurz warten
+      return once({ enableHighAccuracy: false, timeout: Math.max(timeout, 20000), maximumAge: Math.max(maxAge, 120000) }).catch(x => Promise.reject(x.code === 1 ? x : e));
+    });
+  } catch (e) { if (e.code === 1) { refused(fresh); e.perm = await permState(); } throw e; }
+}
+// Der Standort wird nur auf Anforderung bestimmt; nichts wird gespeichert. Doppeltes Antippen: eine gemeinsame Anfrage.
 export function locate({ timeout = 15000, maxAge = 60000 } = {}) {
   if (!geoAvailable()) return Promise.reject({ code: 0 });
-  const once = o => new Promise((res, rej) => navigator.geolocation.getCurrentPosition(p => res(toPos(p)), rej, o));
-  // HOTFIX: iPhone – genaue Ortung (GPS) kann in Gebäuden/nach der Freigabe-Abfrage ausbleiben: einmal mit Netzwerk-/WLAN-Ortung und längerem Zeitlimit nachfassen
-  // (nicht bei verweigerter Freigabe). Der Standort wird nur auf Anforderung bestimmt; nichts wird gespeichert.
-  return once({ enableHighAccuracy: true, timeout, maximumAge: maxAge })
-    .catch(e => (e?.code === 2 || e?.code === 3) ? once({ enableHighAccuracy: false, timeout: Math.max(timeout, 20000), maximumAge: Math.max(maxAge, 120000) }).catch(() => Promise.reject(e)) : Promise.reject(e));
+  return running ??= ask({ timeout, maxAge }).finally(() => { running = null; });
 }
 
 // Mitführen nur bei geöffneter App (watchPosition endet beim Schließen/Pausieren); Rückgabe: Stopp-Funktion
 export function follow(onPos, onErr) {
   if (!geoAvailable()) { onErr?.({ code: 0 }); return () => { }; }
-  const id = navigator.geolocation.watchPosition(p => onPos(toPos(p)), e => onErr?.(e), { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
-  return () => navigator.geolocation.clearWatch(id);
+  let stopped = false, stop = () => { };
+  visible().then(source).then(g => {
+    if (stopped) return; const fresh = isFresh(g), t0 = performance.now();
+    const id = g.watchPosition(p => onPos(toPos(p)), e => { const x = failure(e, fresh, t0); if (x.code === 1) refused(fresh); if (!stopped) onErr?.(x); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+    stop = () => { try { g.clearWatch(id); } catch { } };
+  });
+  return () => { stopped = true; stop(); };
 }
 
 export function asPlace(pos) {

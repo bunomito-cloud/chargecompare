@@ -28,7 +28,7 @@ def main(app: Path, slug: str) -> int:
         (out / 'js').mkdir(parents=True); (out / 'tesla').mkdir()
         for f in (app / 'js').glob('*.js'): shutil.copy(f, out / 'js' / f.name)
         shutil.copytree(app / 'vendor', out / 'vendor')
-        for f in ('styles.css', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
+        for f in ('styles.css', 'geo.html', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
         def sub(rel: str, old: str, new: str, n: int):
             p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
             p.write_text(t.replace(old, new), encoding='utf-8')
@@ -46,7 +46,7 @@ def main(app: Path, slug: str) -> int:
         except Exception: short = 'unbekannt'
         for f in ('tokens.css', 'cockpit.css'): shutil.copy(proto / f, ck / f)
         for f in ('cockpit.js', 'journey.js', 'profile30.js'):
-            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.4 · </span>Vorschau', f'Test 3.4 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
+            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.4.1 · </span>Vorschau', f'Test 3.4.1 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
             assert '../app/' not in js, f; (ck / f).write_text(js, encoding='utf-8')
         h = (proto / 'index.html').read_text(encoding='utf-8')
         for a, b in [('<base href="../app/">', '<base href="../">'), ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'), ('Praxistest</title>', f'Testversion {short}</title>'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:
@@ -54,7 +54,7 @@ def main(app: Path, slug: str) -> int:
         (ck / 'index.html').write_text(h, encoding='utf-8')
         for rel, to in (('index.html', 'cockpit/'), ('tesla/index.html', 'cockpit/?ui=tesla')): # Wechsel zwischen den Ansichten derselben Testversion
             sub(rel, '</div>\n<form id="search"', f' · <a href="{to}" style="color:inherit">Cockpit-Ansicht</a></div>\n<form id="search"', 1)
-        shell = ['./', 'index.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
+        shell = ['./', 'index.html', 'geo.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
         (out / 'sw.js').write_text(f"""// ChargeCompare TECH-Fahrzeugtest – eigener Service Worker (nur dieses Verzeichnis, eigener Cache cc4t-shell-*), Netzwerk zuerst, berührt keine fremden Caches.
 const C = 'cc4t-shell-1', P = new URL('./', self.registration.scope).pathname;
 const SHELL = {shell!r};

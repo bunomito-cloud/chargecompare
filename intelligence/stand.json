@@ -7,7 +7,7 @@
   "branch": "technik-3.0",
   "testedCommit": "45932491da0d968bfc3cf4e08537622816c6983f",
   "deployPinBranch": "main",
-  "rollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
+  "rollbackCommit": "45932491da0d968bfc3cf4e08537622816c6983f",
   "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
   "views": [
    "",
@@ -19,8 +19,9 @@
   "productionVersion": "3.4.0",
   "productionRollbackBranch": "sicherung-2.27-vor-3.4",
   "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
-  "olderRollbackCommit": "afae1cef991fbb5d546ba76d8b44876f2ba5a10d",
-  "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)"
+  "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
+  "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
+  "testVersion": "3.4.1"
  },
  "boundaries": [
   "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -49,7 +50,8 @@
   "Kilowatt Index untersagt massenhaftes automatisiertes Kopieren: Abruf bleibt bis zu einer Erlaubnis ausgesetzt",
   "Eine selbst berechnete bessere Straßenroute gehört an den Anfang der Empfehlung, nicht unter die Stopps",
   "Stehen Start und Ziel fest, verkürzt Vorabladen genau dieser Route die Wartezeit stärker als weitere Rechenoptimierung; Netzdienste dominieren",
-  "Vor dem Setzen eines Bereitstellungs-Pins prüfen, ob der Commit auf GitHub liegt; Fehler von git push nie hinter einer Pipe verschlucken"
+  "Vor dem Setzen eines Bereitstellungs-Pins prüfen, ob der Commit auf GitHub liegt; Fehler von git push nie hinter einer Pipe verschlucken",
+  "WebKit merkt sich eine Standort-Ablehnung für die geladene Seite: neue Anfrage nur über ein frisches Dokument; Home-Bildschirm-App und Safari haben getrennte Freigaben"
  ],
  "sources": {
   "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
