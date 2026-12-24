@@ -232,16 +232,29 @@ export async function detours(pairs) {
 
 // ---------- Kachelquellen ----------
 const tileCache = new Map();
+// 3.3: Preisdaten bedarfsgerecht: Datenstand je Quelle höchstens 15 min alt, gemeinsam genutzt und schon während der Routenberechnung abgefragt.
+// Neuer Datenstand => Kacheln verwerfen. Ausfall => zuletzt geladener Stand bleibt nutzbar (mit seinem echten Zeitstempel) und wird als solcher ausgewiesen.
+const META_MS = 9e5, metas = new Map();
+function metaOf(base) {
+  const h = metas.get(base); if (h && (h.busy || Date.now() - h.t < META_MS)) return h.p;
+  const e = { t: Date.now(), busy: true, meta: h?.meta || null }; metas.set(base, e);
+  e.p = getJSON(`${base}/meta.json`, { cache: 'no-cache' }, e.meta ? 8000 : 25000).then(m => {
+    if (m && e.meta && e.meta.generated !== m.generated) for (const k of [...tileCache.keys()]) if (k.startsWith(base)) tileCache.delete(k);
+    e.meta = m || e.meta; e.busy = false; return { meta: e.meta };
+  }, error => { e.busy = false; e.t = 0; return { meta: e.meta, error }; });
+  return e.p;
+}
+// Angekündigter Aktualisierungstakt je Preisquelle und Alter (h), ab dem die Aktualisierung als ausgefallen gilt
+export const FEEDS = { afir: ['stündlich durch die Quelle', 6], ndw: ['etwa stündlich', 6], ch: ['etwa stündlich', 6], odh: ['etwa stündlich', 6], mobi: ['etwa stündlich', 6], fr: ['alle 6 Stunden', 14], qwello: ['alle 6 Stunden', 14], tariffs: ['alle 6 Stunden', 14] };
+export function feedNote(key, generated, now = Date.now()) {
+  const f = FEEDS[key], h = generated ? (now - new Date(generated)) / 36e5 : NaN; if (!f || !Number.isFinite(h)) return '';
+  return ` · automatisch ${f[0]}${h > f[1] ? ` · Aktualisierung überfällig – Bestandsdaten, ${h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' Tage'} alt` : ''}`;
+}
+// Beim Öffnen, bei der Rückkehr und zu Beginn einer Planung: Datenstände im Hintergrund erneuern (nur kleine Statusdateien; unverändert = kein neuer Download)
+export function freshenPrices() { return Promise.all([...['afir', 'ndw', 'ch', 'fr', 'odh', 'mobi'].map(k => metaOf(SRC[k].url)), teslaSites([]).catch(() => null), qwelloPrices()]).then(() => priceStamp()); }
+export const priceStamp = () => ['afir', 'ndw', 'ch', 'fr'].map(k => metas.get(SRC[k].url)?.meta?.generated || '').join('|');
 async function tileSource(key, base, tiles, onErr, current = 'dc') {
-  // Metadaten max. 15 min zwischenspeichern; neuer Datenstand => Kachel-Cache verwerfen
-  let hit = tileCache.get(base + 'meta');
-  if (!hit || Date.now() - hit.t > 9e5) {
-    const meta = await getJSON(`${base}/meta.json`, { cache: 'no-cache' }).catch(e => { onErr(e); return null; });
-    if (meta && hit && hit.meta.generated !== meta.generated) for (const k of [...tileCache.keys()]) if (k.startsWith(base)) tileCache.delete(k);
-    hit = meta ? { t: Date.now(), meta } : null;
-    if (hit) tileCache.set(base + 'meta', hit);
-  }
-  const meta = hit?.meta;
+  const { meta, error } = await metaOf(base); if (error && !meta) onErr(error);
   if (!meta) return { meta: null, stations: [] };
   const have = new Set(meta.tiles);
   const want = tiles.filter(t => have.has(t));
@@ -265,7 +278,7 @@ export const KWI_PAUSED = 'automatische Aktualisierung ausgesetzt (Nutzungsbedin
 let kwiHit = null;
 async function teslaSites(tiles) {
   if (!kwiHit || Date.now() - kwiHit.t > 18e5) {
-    const d = await getJSON(SRC.kwi.url, { cache: 'no-cache' });
+    const d = await getJSON(SRC.kwi.url, { cache: 'no-cache' }).catch(e => { if (kwiHit) return kwiHit.d; throw e; }); // Ausfall: geladener Bestand bleibt
     if (!d || !d.sites) throw new Error('Tesla-Preisdaten nicht verfügbar');
     kwiHit = { t: Date.now(), d };
   }
@@ -273,7 +286,7 @@ async function teslaSites(tiles) {
   return { meta: kwiHit.d.meta, sites: kwiHit.d.sites.filter(x => want.has(`${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`)).map(x => ({ ...x, _fx: kwiHit.d.meta.fx || {}, _gen: kwiHit.d.meta.generated })) };
 }
 // 3.1: große, selten geänderte Dateien in Ruhezeiten vorladen – die erste Planung wartet dann nicht darauf
-export function warmUp() { loadRegions().catch(() => { }); teslaSites([]).catch(() => { }); qwelloPrices(); }
+export function warmUp() { loadRegions().catch(() => { }); freshenPrices(); }
 function kwiStation(x) {
   return { id: 'kwi:' + x.u, src: 'kwi', op: 'Tesla', name: `Tesla Supercharger ${x.name || ''}`.trim(), addr: [x.street, x.city].filter(Boolean).join(', '), lat: x.la, lon: x.lo, cc: x.cc,
     groups: [{ cur: 'dc', kw: x.kw || 250, conn: ['ccs'], n: x.stalls || 0, r: [] }], rates: [], extra: [], isTesla: true,
@@ -315,6 +328,25 @@ function kwiOffer(x, which, date, now, fxRates) {
     methods: tesla ? ['tesla'] : ['app'], payText: tesla ? PAY.tesla : 'Tesla-App (Fremdfahrzeug)', payStatus: tesla ? STATUS.OK : STATUS.HINT,
     model: x.model, kwiRows: rows, priceAt: t => fx(kwiPrice(rows, x.tz, t), x.cur, rates), idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
   }, () => scan().next, () => scan().ahead);
+}
+
+// 3.3: Der Tesla-Fahrertarif hat keine zulässige automatische Quelle. Tesla selbst meldet aber den Preis für Fremdfahrzeuge laufend an die amtlichen Register
+// (DE AFIR/CC0, NL, FR). Er ersetzt den Fahrertarif nie; weicht er vom gleichzeitig gespeicherten Fremdfahrzeugpreis ab, hat Tesla dort seither Preise geändert.
+// → { state: 'same' | 'changed', at } oder null (kein eindeutiger Vergleich möglich). Nur bei Anzeige berechnet.
+const tcMemo = new WeakMap();
+export function teslaCheck(st, now = new Date()) {
+  const k = st?.kwi, days = d => (now - new Date(d)) / 864e5; if (!k?.N || !st.gen || !(days(st.gen) <= 2) || !k.checked) return null;
+  if (tcMemo.has(k)) return tcMemo.get(k);
+  const h0 = Math.floor(now / 36e5) * 36e5, tz = k.tz || stationTz(st), hours = [...Array(24).keys()].map(i => new Date(h0 + i * 36e5));
+  const rates = [...new Set((st.groups || []).flatMap(g => g.r || []))].map(i => st.rates?.[i]).filter(Boolean), res = [];
+  for (const r of rates) { let n = 0, bad = 0; for (const t of hours) { const a = evalRate(r, t, tz)?.energy, b = kwiPrice(k.N, tz, t); if (a == null || b == null) continue; n++; if (Math.abs(a - b) > 0.0051) bad++; } if (n >= 20) res.push({ bad, later: !!r.u && new Date(r.u) > new Date(k.checked) }); }
+  const out = res.some(x => !x.bad) ? { state: 'same', at: st.gen } : res.length && res.every(x => x.bad > 1) && res.some(x => x.later) ? { state: 'changed', at: st.gen } : null;
+  tcMemo.set(k, out); return out;
+}
+export function teslaCheckText(st, long = false) {
+  const c = teslaCheck(st); if (!c) return ''; const d = new Date(c.at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  if (c.state === 'same') return long ? `Teslas amtliche Registermeldung (${d}, Preis für Fremdfahrzeuge) ist seit diesem Stand unverändert – kein Hinweis auf eine Preisänderung, aber keine Bestätigung des Fahrertarifs` : `Register ${d}: keine Preisänderung gemeldet`;
+  return long ? `Tesla hat laut amtlicher Registermeldung (${d}) seit diesem Stand Preise geändert – gespeicherter Fahrertarif vermutlich überholt, bitte in der Tesla-App prüfen` : `Tesla hat seither Preise geändert – vermutlich überholt`;
 }
 
 // OCM CurrentTypeID: 10 = AC einphasig, 20 = AC dreiphasig, 30 = DC
@@ -394,10 +426,11 @@ export function afirAddrKey(a) {
   const zip = String(a || '').match(/\b(\d{5})\b/)?.[1], m = String(a || '').split(',')[0].match(/^(.*?\D)\s*(\d+\s*[a-zA-Z]?)(?=\s|$)/);
   return zip && m ? addrKey(m[1].trim(), m[2].replace(/\s+/g, ''), zip) : null;
 }
-let qwelloP = null;
+let qwelloP = null, qwelloT = 0;
 export function qwelloPrices() {
-  qwelloP ??= getJSON(dataUrl('data/qwello/de.json')).then(d => ({ meta: d, map: new Map((d.entries || []).map(e => [e.k, e.r])) })).catch(() => null);
-  return qwelloP;
+  if (qwelloP && Date.now() - qwelloT < 2 * META_MS) return qwelloP;
+  const old = qwelloP; qwelloT = Date.now();
+  return qwelloP = getJSON(dataUrl('data/qwello/de.json'), { cache: 'no-cache' }).then(d => ({ meta: d, map: new Map((d.entries || []).map(e => [e.k, e.r])) })).catch(() => { qwelloT = 0; return old; });
 }
 export function enrichQwello(stations, q) {
   if (!q) return 0;
@@ -436,21 +469,21 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   // 3.1: Strecke – nur Stationen in Routennähe weiterverarbeiten (Korridor + 3 km Rand für Zusammenführungen); die Quellenangaben nennen weiter alle geladenen Stationen
   const cnt = { de: de.stations.length, frx: frx.stations.length, nl: nl.stations.length, ch: ch.stations.length };
   if (profile) { const m = corridorKm + 3, nearR = (la, lo) => nearestOnRoute(profile, { lat: la, lon: lo }, m).d <= m; for (const s of [de, nl, ch, frx]) s.stations = s.stations.filter(x => nearR(x.la, x.lo)); }
-  if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${cnt.de} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
-  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${cnt.frx} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise aus dem QualiCharge-Tarifregister je Ladepunkt, sonst nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
+  if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${cnt.de} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}${feedNote('afir', de.meta.generated)}`, generated: de.meta.generated, url: SRC.afir.info });
+  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${cnt.frx} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise aus dem QualiCharge-Tarifregister je Ladepunkt, sonst nur aus eindeutig lesbarem Freitext der Betreiber)${feedNote('fr', frx.meta.generated)}`, generated: frx.meta.generated, url: SRC.fr.info });
   const odh = await odhP, mobi = await mobiP, qw = await qwP;
   if (profile) { const m = corridorKm + 3; for (const s of [odh, mobi]) s.stations = s.stations.filter(x => nearestOnRoute(profile, { lat: x.la, lon: x.lo }, m).d <= m); }
   const nQw = enrichQwello([...de.stations, ...mobi.stations], qw);
-  if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
+  if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}${feedNote('qwello', qw.meta.generated)}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
   // 2.12: eigener Mobilithek-Bezug (falls eingerichtet) ersetzt für dieselben Betreiber den Ladekrone-Stand – keine Doppelungen
   if (mobi.meta?.operators?.length) {
     const mops = new Set(mobi.meta.operators);
     de.stations = de.stations.filter(s => !mops.has(s.o));
     sources.push({ name: SRC.mobi.name, ok: true, info: `${mobi.stations.length} Stationen (${mobi.meta.offers?.length || 0} Datenangebote), Stand ${new Date(mobi.meta.generated).toLocaleString('de-DE')}`, generated: mobi.meta.generated, url: SRC.mobi.info });
   }
-  if (odh.meta && !odh.partial && odh.stations.length) sources.push({ name: SRC.odh.name, ok: true, info: `${odh.stations.length} Stationen (Standorte, Leistung, Belegung; keine Preise), Stand ${new Date(odh.meta.generated).toLocaleString('de-DE')}`, generated: odh.meta.generated, url: SRC.odh.info });
-  if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${cnt.ch} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)`, generated: ch.meta.generated, url: SRC.ch.info });
-  if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${cnt.nl} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
+  if (odh.meta && !odh.partial && odh.stations.length) sources.push({ name: SRC.odh.name, ok: true, info: `${odh.stations.length} Stationen (Standorte, Leistung, Belegung; keine Preise), Stand ${new Date(odh.meta.generated).toLocaleString('de-DE')}${feedNote('odh', odh.meta.generated)}`, generated: odh.meta.generated, url: SRC.odh.info });
+  if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${cnt.ch} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)${feedNote('ch', ch.meta.generated)}`, generated: ch.meta.generated, url: SRC.ch.info });
+  if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${cnt.nl} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}${feedNote('ndw', nl.meta.generated)}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
   if (profile) await breathe();

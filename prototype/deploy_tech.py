@@ -46,7 +46,7 @@ def main(app: Path, slug: str) -> int:
         except Exception: short = 'unbekannt'
         for f in ('tokens.css', 'cockpit.css'): shutil.copy(proto / f, ck / f)
         for f in ('cockpit.js', 'journey.js', 'profile30.js'):
-            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.2 · </span>Vorschau', f'Test 3.2 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
+            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.3 · </span>Vorschau', f'Test 3.3 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
             assert '../app/' not in js, f; (ck / f).write_text(js, encoding='utf-8')
         h = (proto / 'index.html').read_text(encoding='utf-8')
         for a, b in [('<base href="../app/">', '<base href="../">'), ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'), ('Praxistest</title>', f'Testversion {short}</title>'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:
@@ -58,10 +58,20 @@ def main(app: Path, slug: str) -> int:
         (out / 'sw.js').write_text(f"""// ChargeCompare TECH-Fahrzeugtest – eigener Service Worker (nur dieses Verzeichnis, eigener Cache cc4t-shell-*), Netzwerk zuerst, berührt keine fremden Caches.
 const C = 'cc4t-shell-1', P = new URL('./', self.registration.scope).pathname;
 const SHELL = {shell!r};
+// 3.3: Preisdaten: immer zuerst aktuell aus dem Netz; nur bei Ausfall (Fehler, Serverstörung, keine Antwort in 12 s) der zuletzt auf diesem Gerät geladene Stand. Die Zeitstempel in den Daten bleiben unverändert, die App kennzeichnet das Alter.
+const D = 'cc4t-preise', MAX = 500; let puts = 0;
+const isPrice = u => (u.origin === 'https://uekala.github.io' && u.pathname.startsWith('/ladekrone/')) || (u.origin === location.origin && /\\/data\\/(nl|ch|fr|odh|mobi|qwello|tesla|contracts|research|fx\\.json)/.test(u.pathname));
+async function price(req, u, e) {{
+  const key = u.origin + u.pathname, old = async r => (await (await caches.open(D)).match(key)) || r || Response.error();
+  const net = fetch(req).then(r => {{ if (r.ok) {{ const cp = r.clone(); e.waitUntil(caches.open(D).then(async c => {{ await c.put(key, cp); if (++puts % 100 === 0) {{ const ks = await c.keys(); await Promise.all(ks.slice(0, Math.max(0, ks.length - MAX)).map(k => c.delete(k))); }} }}).catch(() => {{ }})); }} return r.status >= 500 || r.status === 429 ? old(r) : r; }}, () => old());
+  let t; const late = new Promise(f => {{ t = setTimeout(async () => {{ const c = await (await caches.open(D)).match(key); if (c) f(c); }}, 12000); }});
+  return Promise.race([net, late]).finally(() => clearTimeout(t));
+}}
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.allSettled(SHELL.map(u => fetch(new Request(u, {{ cache: 'no-cache' }})).then(r => {{ if (r.ok && !r.redirected) return c.put(u, r); }})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc4t-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {{
   const u = new URL(e.request.url);
+  if (e.request.method === 'GET' && isPrice(u)) return e.respondWith(price(e.request, u, e));
   if (u.origin !== location.origin || !u.pathname.startsWith(P) || e.request.method !== 'GET') return;
   e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok && !r.redirected) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }}).catch(() => caches.match(e.request)));
 }});

@@ -4,6 +4,7 @@ import { stopAdvice } from './advice.js';
 import { DSTAT, tripOptions, tripCosts, isFav } from './planner.js';
 import { routeLabel } from './routes.js';
 import { stationName, mapLinks } from './summary.js';
+import { teslaCheckText } from './data.js';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const n = (v, d = 2) => v == null || !Number.isFinite(v) ? '–' : v.toFixed(d).replace('.', ',');
 const hm = m => { if (m == null || !Number.isFinite(m)) return '–'; const t = Math.round(m); return t < 60 ? `${t} min` : `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}`; };
@@ -64,7 +65,7 @@ const priceOf = o => o.assumed ? 'Preis unbekannt' : `${o.energyHi != null ? '�
 // Akkuverlauf eines Stopps als Balken: vorhanden | geladen | frei (reine Farbflächen, keine Effekte)
 export const socBar = (a, d) => `<span class="tp-bar" role="img" aria-label="Akku ${Math.round(a)} auf ${Math.round(d)} Prozent"><i style="width:${Math.max(0, Math.min(100, a)).toFixed(1)}%"></i><i class="ch" style="width:${Math.max(0, Math.min(100, d) - Math.max(0, a)).toFixed(1)}%"></i></span>`;
 function stopRow(s, i, res, { back = false, fav = false, at = null, adv = null, wish = false } = {}) {
-  const o = s.c.offer, st = s.c.st, nav = !back && i === 0 ? mapLinks({ lat: st.nav?.lat ?? st.lat, lon: st.nav?.lon ?? st.lon }) : null, stamp = o.aged ? ` <span class="tp-old">Preisstand ${new Date(o.fetched).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</span>` : o.assumed ? '' : o.status && priceClass(o) !== 'ok' ? ` <span class="tp-old">${esc(PCLASS[priceClass(o)])}</span>` : '';
+  const o = s.c.offer, st = s.c.st, nav = !back && i === 0 ? mapLinks({ lat: st.nav?.lat ?? st.lat, lon: st.nav?.lon ?? st.lon }) : null, stamp = o.aged ? ` <span class="tp-old">Preisstand ${new Date(o.fetched).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</span>${(t => t ? ` · ${esc(t)}` : '')(teslaCheckText(st))}` : o.assumed ? '' : o.status && priceClass(o) !== 'ok' ? ` <span class="tp-old">${esc(PCLASS[priceClass(o)])}</span>` : '';
   const why = wish ? 'Deine Wunschstation' : adv?.short || '', hi = s.departPct > 90.5 ? ' · über 90 %, weil das insgesamt einen Ladestopp bzw. Umweg spart' : '';
   return `<li><span class="tp-i">${i + 1}</span><div class="tp-body"><button type="button" class="tp-name" data-tp-station="${esc(st.id)}">${esc(nameOf(st))}</button>
     <small>${at ? `<b>${hhmm(at)}</b> · ` : ''}km ${Math.round(s.c.kmAlong)}${s.c.detourKm > 0.5 ? ` · ${n(s.c.detourKm, 1)} km Umweg` : ''}${st.maxKw ? ` · ${Math.round(st.maxKw)} kW` : ''}</small>
