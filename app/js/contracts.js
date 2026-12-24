@@ -7,12 +7,13 @@ import { dataUrl } from './config.js';
 import { STATUS, localParts, stationTz } from './core.js';
 const grpOf = gs => gs.length ? { kw: Math.max(0, ...gs.map(g => g.kw || 0)) || null, cur: gs.some(g => g.cur === 'dc') ? 'dc' : gs.every(g => g.cur === 'ac') ? 'ac' : null } : null;
 
-let catP = null, statusP = null;
+let catP = null, statusP = null, catT = 0, catV = null;
+const CAT_MS = 18e5; // 3.3: höchstens 30 min alt (unverändert = kein neuer Download); schlägt die Erneuerung fehl, bleibt der geladene Stand mit seinem Prüfdatum
 export function loadCatalog() {
   // 2.15: Fehlschlag nicht für die ganze Sitzung merken – beim nächsten Aufruf erneut laden
-  catP ||= fetch(dataUrl('data/contracts/catalog.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(c => { if (!c) catP = null; return c; });
-  statusP ||= fetch(dataUrl('data/contracts/status.json'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(x => { if (!x) statusP = null; return x; });
-  return Promise.all([catP, statusP]).then(([c, s]) => c && { ...c, status: s?.plans || {}, statusAt: s?.checked || null });
+  const fresh = Date.now() - catT < CAT_MS, get = (u, old) => fetch(dataUrl(u), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(x => { if (!x) catT = 0; return x || old; });
+  if (!fresh || !catP || !statusP) { catT = Date.now(); const c0 = catP, s0 = statusP; catP = get('data/contracts/catalog.json', c0); statusP = get('data/contracts/status.json', s0); }
+  return Promise.all([catP, statusP]).then(([c, s]) => { if (!c) return null; if (catV?.c !== c || catV.s !== s) catV = { c, s, v: { ...c, status: s?.plans || {}, statusAt: s?.checked || null } }; return catV.v; }); // unveränderter Stand = dasselbe Objekt
 }
 
 // Tarifmodelle verständlich unterscheiden

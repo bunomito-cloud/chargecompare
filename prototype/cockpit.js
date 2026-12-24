@@ -7,6 +7,7 @@ import { isFav } from '../app/js/planner.js';
 import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, isSC, effPerKWh } from '../app/js/core.js';
 import { shortOp } from '../app/js/sites.js';
+import { teslaCheckText } from '../app/js/data.js';
 import { lsKey } from '../app/js/config.js';
 import * as P30 from './profile30.js';
 import { journeyView } from './journey.js';
@@ -24,7 +25,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.2 · </span>Vorschau';
+const TESTLABEL = '<span class="lg">Test 3.3 · </span>Vorschau';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -195,6 +196,7 @@ function wire() {
   $('#ccxEnergy').addEventListener('change', e => { $('#energy').value = e.target.value; $('#energy').dispatchEvent(new Event('change', { bubbles: true })); if (CC.state() && !$('#go').disabled) form.requestSubmit(); });
   $('#energy').addEventListener('change', () => { const v = $('#energy').value; const s = $('#ccxEnergy'); if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v} kWh`, v)); s.value = v; });
   // 3.1: Bedienfelder reagieren aufeinander – Eingabe: Ergebnisfläche weicht; Einstellungen/Details: Suchkapsel weicht; danach zurück zum Ergebnis
+  document.addEventListener('cc:prices', e => toast(e.detail));
   document.addEventListener('cc:missing', e => { if (e.detail === 'options') openOptions(); else { setCompact(false); if (pane === 'more') show('decide', 'peek'); } });
   document.addEventListener('cc:options', e => { e.preventDefault(); openOptions(e.detail); });
   document.addEventListener('cc:early', () => { if (!CC.state()) return; res = CC.state(); ui.early = true; render(true); });
@@ -370,7 +372,7 @@ const dDE = d => (d ? new Date(d).toLocaleDateString('de-DE') : null);
 function provText(c) {
   const f = stationFacts(c, res, S), o = c.offer; if (!o) return '';
   const parts = [`Quelle: ${f.source || 'nicht angegeben'}`, f.sourceFetched ? `Datenstand ${f.sourceFetched}` : null, f.tariffChanged ? `letzte Preisänderung ${f.tariffChanged}` : null, f.validUntil ? `gültig bis ${f.validUntil}` : 'Gültigkeitsende nicht angegeben'].filter(Boolean);
-  if (c.st.isTesla && /kilowatt/i.test(f.source || '') && qcls(o) !== 'ok') parts.push('automatische Aktualisierung ausgesetzt – Preis kann abweichen');
+  if (c.st.isTesla && /kilowatt/i.test(f.source || '') && qcls(o) !== 'ok') parts.push('automatische Aktualisierung ausgesetzt – Preis kann abweichen', ...[teslaCheckText(c.st, true)].filter(Boolean));
   return parts.join(' · ');
 }
 const lab = (k, v, cls = '') => `<span class="ccx-tag lab${cls ? ' ' + cls : ''}"><b>${k}</b>${v}</span>`;
@@ -747,7 +749,7 @@ function journeyStop(s, i, at) {
     <div class="ccx-jsoc"><b>${Math.round(s.arrivePct)} %</b>${socBar(s.arrivePct, s.departPct)}<b>${Math.round(s.departPct)} %</b></div>
     <div class="ccx-jstopfacts"><span><b>${hm(k.minutes)}</b> laden</span><span><b>${n2(s.E,0)} kWh</b></span><span><b>${c.offer.assumed?'Preis unbekannt':n2(k.total)+' €'}</b></span></div>
     <p class="ccx-jwhy">${esc((wish ? 'Deine Wunschstation' : a?.short || '') + hi)}</p>${a?.benefit ? `<p class="ccx-jben">${esc(a.benefit.text)}</p>` : ''}
-    <div class="ccx-jstopqual">${qChip(c.offer)}<span>${c.offer.assumed?'':priceTxt(c.offer)+' €/kWh · '}${c.detourKm==null?'Mehrweg unbekannt':km(c.detourKm)+' km Mehrweg'+(c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':'')}${c.offer.aged?' · Preisstand '+new Date(c.offer.fetched).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):''}${c.wrongSide?' · Gegenrichtung prüfen':''}</span></div>
+    <div class="ccx-jstopqual">${qChip(c.offer)}<span>${c.offer.assumed?'':priceTxt(c.offer)+' €/kWh · '}${c.detourKm==null?'Mehrweg unbekannt':km(c.detourKm)+' km Mehrweg'+(c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':'')}${c.offer.aged?' · Preisstand '+new Date(c.offer.fetched).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+(t=>t?' · '+t:'')(teslaCheckText(c.st)):''}${c.wrongSide?' · Gegenrichtung prüfen':''}</span></div>
     <div class="ccx-actions">${i===0?navLinks(c):''}<button type="button" class="ccx-btn" data-tp-skip="${esc(c.st.id)}">Auslassen</button><button type="button" class="ccx-btn" data-tp-fav="${esc(c.st.id)}" aria-pressed="${isFav(S,c.st)}">${isFav(S,c.st)?'★ gemerkt':'☆ merken'}</button></div>
     ${adviceHtml(i)}</article>`;
 }

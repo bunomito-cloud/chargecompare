@@ -1,7 +1,7 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
 import { OPT_MODES, planMetrics, savingPerHour, pointAtKm, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
-import { breathe, warmUp, geocode, route, roadSteps, roadDistances, detours, detoursDir, loadStations, offersFor } from './data.js';
+import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheckText, geocode, route, roadSteps, roadDistances, detours, detoursDir, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
@@ -37,7 +37,7 @@ const adopted = adoptSettings(); // Testversion: einmalige Übernahme vorhandene
 let S = loadSettings();
 let shipped = [];
 let catalog = null; // 2.8: Tarifkatalog Ladekarten/Verträge
-let fxAuto = {}; // 2.9: EZB-Referenzkurse (automatisch, täglich); eigene Kurse in den Einstellungen haben Vorrang
+let fxT = 0, fxAuto = {}; // 2.9: EZB-Referenzkurse (automatisch, täglich); eigene Kurse in den Einstellungen haben Vorrang
 let mode = 'place';
 let last = null; // letztes Ergebnis
 const app = window.CC = { result: null, state: () => last, settings: () => S, tilesReady: false, runs: 0, version: VERSION, map: () => map, markerInfo: () => [...markers].map(([id, m]) => ({ id, price: m.options.price, avail: m.options.avail, sc: !!m.options.sc, html: m.options.icon?.options?.html || '' })), poiStats: () => ({ ...poiStats }), comfort: id => { const c = last?.base?.find(x => x.st.id === id) || last?.cands.find(x => x.st.id === id); return c ? cfOf(c, last) : undefined; }, cfLoads: 0,
@@ -280,9 +280,19 @@ const mark = (name, kind, t) => { perf.steps.push({ name, kind, ms: Math.round(p
 const timed = async (name, kind, p) => { const t = performance.now(); try { return await p; } finally { mark(name, kind, t); } };
 if (typeof PerformanceObserver !== 'undefined') try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (perf.t0 && e.startTime >= perf.t0) perf.block = Math.max(perf.block || 0, Math.round(e.duration)); }).observe({ entryTypes: ['longtask'] }); } catch { }
 // ---------- Suche ----------
+// 3.3: Preisdaten bedarfsgerecht erneuern – parallel zu Ortssuche und Route, die Berechnung wartet höchstens kurz darauf; schlägt es fehl, gilt der geladene Stand mit seinem Datum weiter
+async function loadFx() { if (fxT && Date.now() - fxT < 36e5) return; try { const f = await (await fetch(dataUrl('data/fx.json'), { cache: 'no-cache' })).json(); fxAuto = { ...f.rates, _src: f.source || 'EZB-Referenzkurs', _date: f.date }; fxT = Date.now(); } catch { } }
+let jit = null;
+function freshen() { return jit ||= Promise.all([freshenPrices(), loadCatalog().then(c => { if (c) catalog = c; }), loadFx()]).catch(() => { }).finally(() => { jit = null; }); }
+const freshSoon = (ms = 1500) => Promise.race([jit || Promise.resolve(), new Promise(r => setTimeout(r, ms))]);
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; } if (!hiddenAt || Date.now() - hiddenAt < 9e5 || $('#go').disabled) return; // Rückkehr nach mindestens 15 min
+  const was = last?.stamp; freshen().then(() => { if (was && last?.stamp === was && priceStamp() !== was && Date.now() - last.at > 36e5) { const m = 'Neue Preisdaten verfügbar – für den aktuellen Stand neu berechnen.'; say(m); document.dispatchEvent(new CustomEvent('cc:prices', { detail: m })); } });
+});
 let runSeq = 0; const CANCEL = Symbol('abgebrochen');
 $('#search').addEventListener('submit', async e => {
-  e.preventDefault(); readForm(); perf.steps = []; perf.t0 = performance.now(); perf.block = 0; perf.first = null; perf.all = null;
+  e.preventDefault(); readForm(); freshen(); perf.steps = []; perf.t0 = performance.now(); perf.block = 0; perf.first = null; perf.all = null;
   const btn = $('#go'), my = ++runSeq; optSeq++; dirty = false; btn.disabled = true; summaryState('busy'); $('#cancelRun').hidden = false;
   const stage = t => { if (my !== runSeq) throw CANCEL; say(t); };
   try {
@@ -358,6 +368,7 @@ async function runPlace(p, when) {
   say(`Ladestationen um ${p.short} werden geladen …`);
   const c = ctx(when);
   const { stations, sources } = await loadStations({ center: p, radiusKm: S.car.radiusKm, ocmKey: S.ocmKey, current: S.car.current });
+  await freshSoon();
   let cands = stations.map(st => ({ st, d: haversine(p, st) })).filter(x => x.d <= S.car.radiusKm && x.st.operational !== false)
     .map(x => candidate(x.st, c, 2 * x.d * 1.3, { dist: x.d })).filter(Boolean);
   // echte Straßen-Mehrwege für die aussichtsreichsten Kandidaten
@@ -443,6 +454,7 @@ async function buildRoute(r, pts, when, say) {
   const corridor = S.corridorKm;
   const elevP = elevationProfile(prof); // 2.14: parallel zum Stationsabruf; bei Fehler ohne Höhenkorrektur
   const { stations, sources } = await timed('Stationsdaten', 'Netz+Rechnen', loadStations({ profile: prof, corridorKm: corridor, ocmKey: S.ocmKey, current: 'dc' }));
+  await freshSoon();
   const tc = performance.now(); let cands = [];
   for (const st of stations) {
     if (st.operational === false) continue;
@@ -574,6 +586,8 @@ function cfShort(cf) {
 function prepare(res, { stage = null } = {}) {
   if (stage === 'rest') { planRest(res, S); res.costs = tripCosts(res, S); return; }
   res.base ||= res.cands;
+  if (!res.stamp) { res.stamp = priceStamp(); res.at = Date.now(); }
+  if (catalog && !res.sources.some(x => /^(Tarifkatalog|Betreiber- und Vertragstarife)$/.test(x.name))) { const v = Object.values(catalog.status || {}), ab = v.filter(x => x.ok === false).length; res.sources.push({ name: 'Betreiber- und Vertragstarife', ok: true, info: catalog.statusAt ? `${v.length} Tarife mit den offiziellen Tarifseiten abgeglichen am ${new Date(catalog.statusAt).toLocaleString('de-DE')}${ab ? `, davon ${ab} abweichend und deshalb nicht verwendet` : ''}${feedNote('tariffs', catalog.statusAt)}; übrige Tarife mit Prüfdatum je Preis` : 'Abgleich mit den Tarifseiten derzeit nicht verfügbar – Prüfdatum je Preis beachten' }); }
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
   res.filteredPrivate ??= FO.priv; res.filteredUnk ??= FO.unk; res.filteredCust ??= FO.cust; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
@@ -904,7 +918,7 @@ function tariffDetails(o, c, k, res, when, r = null) {
   </div>`;
 }
 
-function offerLine(o, at) {
+function offerLine(o, at, st = null) {
   const val = o.energy == null ? (o.freeText ? `„${esc(o.freeText)}“` : 'kein Preis') : `${eur(o.energy)}${o.energyHi ? '–' + eur(o.energyHi) : ''} €/kWh${o.currency && o.currency !== 'EUR' ? ` (${eur(o.energyOrig)} ${esc(o.currency)})` : ''}`;
   const fees = [o.idleNote ? esc(o.idleNote) : '', o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
   const kw = o.source === 'Kilowatt Index';
@@ -914,7 +928,7 @@ function offerLine(o, at) {
   const tw = windowInfo(o, at || new Date());
   return `<li>${qBadge(o)} ${useBadge(o)} <b>${esc(o.label)}</b>${o.label !== kindLabel(o) ? ` <span class="small">(${esc(kindLabel(o))})</span>` : ''}: ${val}${fees ? ' ' + fees : ''}${next}<br>
     <span class="src">Preis für Ladebeginn ${at ? timeAt(at, o.tz) : '–'}${at && clockDiffers(at, o.tz) ? '' : ' Uhr'} · Zeitfenster: ${esc(tw.short)} · ${esc(tw.vat)}<br>Zahlung: ${esc(o.payText || 'unbekannt')}${o.payOk === false ? ' – <b>nicht im Zahlungsprofil</b>' : ''}<br>
-    ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${safeUrl(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
+    ${o.scope ? 'Geltung: ' + esc(o.scope) + ' · ' : ''}Quelle: ${o.sourceUrl ? `<a href="${safeUrl(o.sourceUrl)}" target="_blank" rel="noopener">${esc(o.source)}</a>` : esc(o.source || '–')}${when ? ' · ' + when : ''}${fetched ? ' · ' + fetched : ''}<br>${esc(o.why || '')}${kw && o.kind === 'tesla' && st ? (t => t ? ' · ' + esc(t) : '')(teslaCheckText(st, true)) : ''}${o.alt ? ' · Quelltext: „' + esc(o.alt) + '“' : ''}</span></li>`;
 }
 
 // ---------- Betriebsstatus & Belegung (getrennt vom Preis, eigener Datenstand) ----------
@@ -977,7 +991,7 @@ function card(r, i, res) {
     <details class="tdd"><summary class="small">Tarif, Zahlungswege &amp; Voraussetzungen</summary>${tariffDetails(o, c, k, res, c.eta || res.when || new Date(), r)}</details>
     <details class="cfd"><summary class="small">Infrastruktur im Umkreis${cfOf(c, res) ? ` (${cfOf(c, res).items.length})` : ''}</summary>${cfDetails(c, res)}</details>
     <details class="xck"><summary class="small">Datenabgleich der Quellen</summary>${xcheckHtml(c)}</details>
-    <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(x => offerLine(x, c.eta || res.when)).join('')}${histFor(c)}</ul></details>
+    <details><summary class="small">Alle Preisangaben &amp; Quellen (${c.offers.length})</summary><ul class="offers">${c.offers.map(x => offerLine(x, c.eta || res.when, c.st)).join('')}${histFor(c)}</ul></details>
     <div class="acts">${navLinks(c, res)}<button type="button" class="shareDest" data-share="${esc(c.st.id)}">Ziel teilen (Tesla-App)</button><button type="button" data-price="${esc(c.st.id)}">Preis erfassen</button><button type="button" data-snap="${esc(c.st.id)}">Prognose speichern</button></div>
   </article>`;
 }
@@ -1278,7 +1292,7 @@ document.addEventListener('ccpick', saveDraft);
   if (veh) { $('#socR').value = veh.socPct; $('#socR').dispatchEvent(new Event('input', { bubbles: true })); if (l?.mode !== 'place') setMode('route'); history.replaceState(null, '', location.pathname + location.search); say(`Akkustand ${veh.socPct} % aus dem Link übernommen.`); }
   try { shipped = (await (await fetch(dataUrl('data/research/tariffs.json'), { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
   catalog = await loadCatalog();
-  try { const f = await (await fetch(dataUrl('data/fx.json'), { cache: 'no-cache' })).json(); fxAuto = { ...f.rates, _src: f.source || 'EZB-Referenzkurs', _date: f.date }; } catch { fxAuto = {}; }
+  await loadFx();
   renderResearch();
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => warmUp());

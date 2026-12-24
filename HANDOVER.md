@@ -6,11 +6,11 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 2.27.0** | `main`, https://bunomito-cloud.github.io/chargecompare/ | unverändert, Sicherung `sicherung-2.27-stabil` |
-| **Testversion Reiseplaner 3.2** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit `afae1cef`, nicht freigegeben, nicht verlinkt, aber öffentlich erreichbar |
+| **Testversion Reiseplaner 3.3** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit `c680a91f`, nicht freigegeben, nicht verlinkt, aber öffentlich erreichbar |
 | **Entwicklung** | Branch `technik-3.0` | kein Merge nach `main` |
 
 - **Testversion erneuern:** nur `TECH_COMMIT` in `.github/workflows/pages.yml` auf `main` ändern, nach Freigabe. Danach `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse führt dorthin.
-- **Rückweg:** `TECH_COMMIT` zurück auf `441a9ebfe86abad5800a2db31943f9e6c54ac9f5` (davor `d824b216c383493479c5e3a54bcbe6d47d544d6a`) oder Variable `TECH_TEST=off`.
+- **Rückweg:** `TECH_COMMIT` zurück auf `afae1cef991fbb5d546ba76d8b44876f2ba5a10d` (3.2; davor `441a9ebfe86abad5800a2db31943f9e6c54ac9f5`) oder Variable `TECH_TEST=off`.
 
 ## Aufbau des Reiseplaners
 `app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Die Testversion entsteht mit `prototype/deploy_tech.py`.
@@ -24,10 +24,16 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 - Routingdienste sind öffentliche Dienste ohne Zusage; der Ausweichdienst hat ein reserviertes Zeitbudget und höchstens eine Anfrage je Sekunde.
 - Lokal bauen: `python3 prototype/build.py`; Server `cd app && python3 -m http.server 8765`.
 
+## Preisdaten (seit 3.3)
+- **Automatik auf `main` in `pages.yml`:** Niederlande, Schweiz, Südtirol und Kurse etwa stündlich; Frankreich, Qwello und Vertragstarife ab 5,5 Stunden Alter (Fälligkeitsprüfung `due.py`, nur auf `main`). Deutschland und Open Charge Map lädt die App bei Bedarf (`freshen()`).
+- **Tesla-Fahrertarif ausgesetzt** (`KWI_FETCH: paused`, Stand 09.–11.12.2026): Der Kilowatt Index untersagt massenhaftes automatisches Kopieren. Die amtlichen Register melden nur den Preis für Fremdfahrzeuge; er dient als Änderungsmelder und nie als Fahrertarif.
+- **Bei Ausfall** liefert die Testversion die zuletzt geladenen Preise mit echtem Zeitstempel.
+- GitHub schaltet geplante Läufe nach 60 Tagen ohne Aktivität ab; dann unter „Actions“ wieder einschalten.
+
 ## Offen
 | Punkt | Wartet auf |
 |---|---|
-| Abnahme der Testversion 3.2 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
+| Abnahme der Testversion 3.3 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
 | Übernahme von 3.x in die Produktion | ausdrückliche Freigabe |
 | Tesla-Preise automatisch erneuern | Erlaubnis des Kilowatt-Index-Betreibers |
 | Tesla-Schnittstelle (`TESLA-API.md`, nichts eingerichtet) | Entscheidung über Kosten und Zugang |

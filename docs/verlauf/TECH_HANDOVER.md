@@ -124,3 +124,20 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 **Prüfung:** `tests/reise32.test.mjs`, `tests/reise32-e2e.mjs` (gebaute Testversion, vier Ansichten) sowie alle bisherigen Tests. Nur Emulation, keine echten Geräte.
 **Ausgeliefert:** isolierte Testversion `afae1cef` (Pin auf main, nur Workflow-Datei).
 **Rückroll:** `TECH_COMMIT` auf main zurück auf `441a9ebfe86abad5800a2db31943f9e6c54ac9f5` (davor `d824b216`).
+
+## 3.3 – Selbstständige Preisaktualisierung (24.12.2026, Branch `technik-3.0`; Automatik im Workflow auf `main`)
+| Quelle | Takt | Auslöser |
+|---|---|---|
+| Deutschland (AFIR/Mobilithek über Ladekrone) | stündlich durch die Quelle, App lädt bei Bedarf direkt | Quelle |
+| Niederlande, Schweiz, Südtirol, Wechselkurse | etwa stündlich | `pages.yml` |
+| Frankreich, Qwello, Prüfung der Vertragstarife | ab 5,5 h Alter beim nächsten Lauf (`pipeline/due.py`) | `pages.yml` |
+| Open Charge Map | live je Suche mit eigenem Schlüssel | App |
+| Tesla-Fahrertarif | **ausgesetzt**, Stand 09.–11.12.2026 | – |
+
+- *Tesla:* Der Kilowatt Index untersagt in seinen Nutzungsbedingungen (24.12.2026 erneut gelesen) das massenhafte automatisierte Kopieren; der frühere Abruf holte mehrere Tausend Seiten. `KWI_FETCH: paused` bleibt bis zu einer Erlaubnis. Tesla meldet an AFIR (CC0), NDW und QualiCharge nur den Preis für Fremdfahrzeuge (Stundenvergleich mit dem Bestand: DE 332 von 332, NL 55 von 56 Standorten genau dieser Tarif). Er wird nie als Fahrertarif verwendet, sondern nur als Änderungsmelder (`data.teslaCheck`): unverändert, geändert oder keine Aussage.
+- *Bedarfsabruf:* `freshen()` beim Öffnen, bei Rückkehr nach 15 min und parallel zu jeder Suche; Datenstände höchstens 15 min, Tarifkatalog und Qwello 30 min, Kurse 1 h alt. Die Berechnung wartet nach dem Laden der Stationen höchstens 1,5 s darauf.
+- *Ausfall:* Der Service Worker der Testversion hält zuletzt geladene Preisdaten (`cc4t-preise`, höchstens rund 500 Dateien) und liefert sie nur bei Netzfehler, Serverstörung oder nach 12 s ohne Antwort. Zeitstempel bleiben echt; `machineStatus` stuft ab 2 bzw. 7 Tagen herab, die Quellenliste nennt überfällige Aktualisierungen. Bei der Tarifprüfung bleibt die letzte Prüfung derselben Angaben höchstens 10 Tage mit ihrem Datum gültig.
+- *Grenze:* GitHub schaltet geplante Läufe in öffentlichen Repositorys nach 60 Tagen ohne Repository-Aktivität ab (dann im Reiter „Actions“ wieder einschalten).
+- *Prüfung:* `tests/preise33.test.mjs`, `tests/preise33-e2e.mjs`, auf `main` `pipeline/test_due.py`. Nur Emulation.
+- *Ausgeliefert:* isolierte Testversion `c680a91f`, Automatik `18690b58` auf `main`.
+- *Rückroll:* `TECH_COMMIT` auf `afae1cef991fbb5d546ba76d8b44876f2ba5a10d` (3.2); Automatik: Commit „Preisautomatik“ auf `main` zurücknehmen.
