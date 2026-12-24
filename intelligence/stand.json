@@ -47,7 +47,7 @@
   "Kilowatt Index untersagt massenhaftes automatisiertes Kopieren: Abruf bleibt bis zu einer Erlaubnis ausgesetzt"
  ],
  "sources": {
-  "details": "TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
+  "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
   "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
  },
  "tests": {

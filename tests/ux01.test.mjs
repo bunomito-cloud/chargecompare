@@ -1,6 +1,6 @@
 // UX 01 / Praxisfall „Ladestation an einem Kundenparkplatz“ (AFIR „öffentlich“, OSM-Standortname „Kundenparkplatz …“, Tarif des Betreibers für berechtigte Kunden).
 // Charakterisierung des Verhaltens von 2.27.0 (unverändert): Tarif wird korrekt zugeordnet, die Station fällt aber durch die Zugangsregel (Klasse conflict) aus den Ergebnissen.
-// Ob ein Standortname allein („Kundenparkplatz“) als Zugangsbeschränkung der Ladesäule gelten soll, ist eine fachliche Entscheidung (siehe HANDOVER.md) – bis dahin kein Eingriff.
+// Ob ein Standortname allein („Kundenparkplatz“) als Zugangsbeschränkung der Ladesäule gelten soll, ist eine fachliche Entscheidung (siehe docs/verlauf/HANDOVER.md) – bis dahin kein Eingriff.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { normTile, offersFor } from '../app/js/data.js';
