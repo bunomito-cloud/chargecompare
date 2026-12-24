@@ -13,7 +13,7 @@ async function open(mode) { // mode: 'ok' | 'osrmDown' | 'bothDown'
   await p.goto(U); await p.waitForFunction(() => window.CC); await p.evaluate(() => { const s = window.CC.settings(); s.ocmKey = 'proxy-injected'; localStorage.setItem('cc2.settings', JSON.stringify(s)); });
   await p.goto(U); await p.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 120000 }); return p;
 }
-const go = async (p, from, to) => { await p.evaluate(([f, t]) => { const set = (id, v) => { document.getElementById(id).value = v; }; document.querySelector('#search .seg button[data-mode=route]').click(); set('current', 'dc'); set('minKw', '50'); set('energy', '40'); set('soc', '30'); set('when', '2026-12-18T10:00'); set('from', f); set('to', t); }, [from, to]); const r0 = await p.evaluate(() => window.CC.runs); await p.evaluate(() => document.querySelector('#search').requestSubmit()); return r0; };
+const go = async (p, from, to) => { await p.evaluate(([f, t]) => { const set = (id, v) => { document.getElementById(id).value = v; }; document.querySelector('#search .seg button[data-mode=route]').click(); set('current', 'dc'); set('minKw', '50'); set('energy', '40'); set('soc', '30'); set('socR', '30'); set('when', '2026-12-18T10:00'); set('from', f); set('to', t); }, [from, to]); const r0 = await p.evaluate(() => window.CC.runs); await p.evaluate(() => document.querySelector('#search').requestSubmit()); return r0; };
 const finish = (p, r0, ms = 280000) => p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: ms });
 // A: erster Dienst nicht erreichbar → zweiter Dienst liefert die Straßenroute
 let p = await open('osrmDown'); let r0 = await go(p, 'Nürnberg', 'München'); await finish(p, r0);

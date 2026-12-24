@@ -62,6 +62,8 @@ export function planMain(res, S) {
   const back = (soc, o = {}) => planStops(backCands, { ...car, socPct: soc, targetPct: car.reservePct }, res.routeKm, { reprice: reBack, elev: res.elevBack, ...extra, ...o });
   // trip.noStop beruht auf der Grundrechnung ohne Höhenprofil; mit Höhenprofil entscheidet die genauere Bilanz
   let base = out();
+  // 3.2: Sicherheitsabstand am Lader (über 10 %) nur dann verringern, wenn sonst gar kein Plan mit bekannten Preisen möglich ist – die Belastungsprobe weist das Risiko aus
+  if (base.infeasible && (car.minStopPct ?? 10) > 10) { extra.minPct = 10; const low = out(); if (low.infeasible) delete extra.minPct; else base = low; }
   if (base.infeasible || (res.back && back(Math.min(100, Math.max(S.rt?.soc ?? 80, 80))).infeasible)) { // Rückfallebene: Stationen ohne bekannten Preis zulassen (Kosten bleiben „unbekannt“)
     w = { ...w0, assume: true }; cands = dcOnly(wrap(free(res.cands))); backCands = res.back ? dcOnly(wrap(free(res.back.cands))) : null; res.assumed = true; base = out();
   }

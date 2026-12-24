@@ -268,7 +268,7 @@ input[type=range][data-unset]{opacity:.55}
 .assume{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;font-size:13px;line-height:1.35;text-align:left;color:var(--mute);background:transparent}.assume b{color:var(--ink)}.assume u{color:var(--teal2);white-space:nowrap}
 body[data-smode=route] .only-place,body[data-smode=route] #tquick #tAc,body[data-smode=route] #tquick #tDc,body[data-smode=route] #tquick #tAll,body[data-smode=route] #tquick #tE30,body[data-smode=route] #tquick #tE50{display:none!important}body[data-smode=route] #search>.row{grid-template-columns:1fr}
 .grp{border-top:1px solid var(--line)}.grp>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14.5px}.grp>summary::after{content:"▾";margin-left:auto}.grp[open]>summary::after{content:"▴"}
-#cancelRun[hidden]{display:none}
+#cancelRun[hidden]{display:none}.miss{margin:6px 0;padding:8px 10px;border-radius:10px;font-weight:600;font-size:15px;color:#b3261e;background:color-mix(in srgb,#d93025 12%,transparent)}.miss[hidden]{display:none}html[data-ui=tesla] .miss{color:#ffb4ab;font-size:18px}
 /* Ladestopps: Akkuverlauf als Balken, Kennzahlen, ein Grund */
 .tp-stops li{align-items:flex-start}.tp-body{flex:1;min-width:0}.tp-i{margin-top:2px}
 .tp-soc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0 4px;font-variant-numeric:tabular-nums;font-size:15px}

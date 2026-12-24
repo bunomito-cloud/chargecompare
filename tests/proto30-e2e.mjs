@@ -31,12 +31,12 @@ async function run(p, s, proto) {
     const set = (id, v) => { const e = document.getElementById(id); e.value = v; };
     document.querySelector(`#search .seg button[data-mode=${s.mode}]`).click();
     set('current', s.cur); // ohne change-Ereignis: sonst startet 2.27 sofort eine Neuberechnung mit den alten Eingaben
-    set('minKw', s.minKw); set('energy', s.e); set('when', '2026-12-18T10:00'); set('radius', '10'); set('corridor', '5'); set('soc', s.soc || ''); set('temp', '12'); // 3.1: ohne Angabe gilt auf Strecken eine Jahreszeit-Annahme – für den Vergleich fester Wert
+    set('minKw', s.minKw); set('energy', s.e); set('when', '2026-12-18T10:00'); set('radius', '10'); set('corridor', '5'); set('soc', s.soc || ''); if (document.getElementById('socR')) set('socR', s.soc || ''); set('temp', '12'); // 3.1: ohne Angabe gilt auf Strecken eine Jahreszeit-Annahme – für den Vergleich fester Wert
     if (s.mode === 'place') set('place', s.q); else { set('from', s.from); set('to', s.to); }
   }, [s]);
   await p.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 240000 });
   const r0 = await p.evaluate(() => window.CC.runs);
-  await p.evaluate(() => document.querySelector('#search').requestSubmit()); // gleicher Auslöser in beiden Oberflächen
+  await p.evaluate(() => { const f = document.querySelector('#search'), m = document.querySelector('#miss'); f.requestSubmit(); if (m && !m.hidden) f.requestSubmit(); }); // gleicher Auslöser; 3.2: Strecke ohne Akkustand erst nach zweitem Tipp (nur Preisvergleich) in beiden Oberflächen
   await p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: 240000 });
   await p.waitForTimeout(1200);
   return p.evaluate(() => { const s = window.CC.state(), r6 = v => v == null ? null : Math.round(v * 1e6) / 1e6;

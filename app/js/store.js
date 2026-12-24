@@ -1,6 +1,6 @@
 import { lsKey } from './config.js';
 // Persistenz (localStorage) + KI-Rechercheworkflow (Prompt erzeugen, Antwort validiert übernehmen)
-import { CAR_DEFAULTS } from './core.js';
+import { CAR_DEFAULTS, ownCar } from './core.js';
 
 const K = { settings: lsKey('settings'), research: lsKey('research'), last: lsKey('last'), log: lsKey('log') };
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
@@ -9,13 +9,37 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 export const PROFILE_DEFAULTS = { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, googlepay: false, paypal: false, apps: true, rfid: false };
 // 2.9: persönliche historische Vergleichswerte nur noch lokal (Einstellungen), keine öffentlichen Standardwerte
 
+// 3.2: Die Testversion hat einen eigenen Speicher. Beim ersten Start übernimmt sie einmalig und nur lesend die auf diesem Gerät gespeicherten Werte –
+// zuerst aus dem bisherigen Praxistest (cc3t.), sonst aus der Produktivversion (cc2.). Eigene Werte der Testversion werden nie überschrieben.
+const has = o => !!o && typeof o === 'object' && Object.keys(o).length > 0;
+export function adoptSettings(st = localStorage, key = lsKey) {
+  if (key('settings').startsWith('cc2.')) return null; // Produktivversion: nichts zu tun
+  const get = (k, d) => { try { return JSON.parse(st.getItem(k)) ?? d; } catch { return d; } };
+  const T = get(key('settings'), null); if (T?.adopted) return null;
+  const src = ['cc3t.', 'cc2.'].map(p => ({ p, s: get(p + 'settings', null) })).filter(x => has(x.s));
+  const V = src.find(x => ownCar(x.s.car)), used = s => ownCar(s.car) || has(s.contracts) || !!s.ocmKey || !!s.hist?.length, G = src.find(x => used(x.s)), keepCar = ownCar(T?.car);
+  const lists = ['research', 'journal'].filter(k => !get(key(k), []).length).map(k => [k, src.map(x => get(x.p + k, [])).find(l => Array.isArray(l) && l.length)]).filter(x => x[1]);
+  if (!G && !lists.length) return null;
+  const g = G?.s || {}, o = T && used(T) ? { ...T } : { ...g, ...(keepCar ? { car: T.car } : {}) };
+  for (const k of ['ocmKey', 'contracts', 'hist', 'pref', 'toll', 'fx']) if (!(typeof o[k] === 'object' ? has(o[k]) : o[k]) && g[k]) o[k] = g[k];
+  if (!keepCar && V) { o.car = { ...V.s.car }; o.v = Math.min(V.s.v || 1, o.v || 9); }
+  if (has(o.car)) o.car = { ...o.car, ...(keepCar ? {} : { socPct: null, socAt: null, tempC: null, tempAuto: true }) }; // Akkustand und Temperatur gehören zur einzelnen Fahrt
+  if (!T) { o.rt = { ...(o.rt || {}), on: false, when: '' }; if (o.trip) o.trip = { ...o.trip, consBase: null }; }
+  o.adopted = { at: new Date().toISOString(), from: (keepCar ? G : V || G)?.p || src[0].p };
+  try { if (T) st.setItem(key('vorUebernahme'), JSON.stringify(T)); st.setItem(key('settings'), JSON.stringify(o)); for (const [k, l] of lists) st.setItem(key(k), JSON.stringify(l)); } catch { return null; }
+  return { from: o.adopted.from, car: !keepCar && !!V };
+}
+const SOC_MAX_AGE = 3 * 36e5; // älterer Akkustand gilt nicht mehr als „jetzt“
 export function loadSettings() {
   const s = read(K.settings, {});
   // Migration 2.1: alte Standardreserve 15 % -> neue Standardreserve 20 % (individuelle Werte bleiben)
   if ((s.v || 1) < 2) { if (s.car && s.car.reservePct === 15) s.car.reservePct = 20; s.v = 2; write(K.settings, s); }
   // Migration 2.14: früherer Standard „Ladeverluste 0 %“ → neue getrennte Annahmen (DC 6 %, AC 10 %); eigene Werte ≠ 0 bleiben
   if ((s.v || 1) < 3) { if (s.car && (s.car.lossPct === 0 || s.car.lossPct === '0')) s.car.lossPct = null; s.v = 3; write(K.settings, s); }
-  return { v: 3, pref: { st: '', nets: '', avoid: '', ...(s.pref || {}), fav: Array.isArray(s.pref?.fav) ? s.pref.fav : [] }, trip: { ...(s.trip || {}) }, rt: s.rt || { on: false, when: '', soc: 80, destKm: 0 }, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) }, gps: { onStart: false, follow: false, ...(s.gps || {}) }, filt: { sc: false, term: false, ...(s.filt || {}) }, hist: Array.isArray(s.hist) ? s.hist.filter(h => h && typeof h.label === 'string' && Number.isFinite(+h.energy)).slice(0, 20) : [], contracts: { ...(s.contracts || {}) }, tariffMode: ['all', 'mine', 'adhoc'].includes(s.tariffMode) ? s.tariffMode : 'all' };
+  // 3.2: früherer Standard „mindestens 10 % am Ladestopp“ → 15 % (andere Werte bleiben)
+  if ((s.v || 1) < 4) { if (s.car && +s.car.minStopPct === 10) s.car.minStopPct = 15; s.v = 4; write(K.settings, s); }
+  if (s.car && s.car.socPct != null && !(Date.now() - s.car.socAt < SOC_MAX_AGE)) s.car.socPct = null;
+  return { v: 4, adopted: s.adopted, pref: { st: '', nets: '', avoid: '', ...(s.pref || {}), fav: Array.isArray(s.pref?.fav) ? s.pref.fav : [] }, trip: { ...(s.trip || {}) }, rt: s.rt || { on: false, when: '', soc: 80, destKm: 0 }, car: { ...CAR_DEFAULTS, ...(s.car || {}) }, profile: { ...PROFILE_DEFAULTS, ...(s.profile || {}) }, ocmKey: s.ocmKey || '', fx: s.fx || {}, corridorKm: s.corridorKm ?? 5, toll: s.toll || '', autoMap: s.autoMap ?? true, comfortM: [100, 250, 500, 1000].includes(s.comfortM) ? s.comfortM : 500, comfortReq: { t: false, f: false, s: false, ...(s.comfortReq || {}) }, gps: { onStart: false, follow: false, ...(s.gps || {}) }, filt: { sc: false, term: false, ...(s.filt || {}) }, hist: Array.isArray(s.hist) ? s.hist.filter(h => h && typeof h.label === 'string' && Number.isFinite(+h.energy)).slice(0, 20) : [], contracts: { ...(s.contracts || {}) }, tariffMode: ['all', 'mine', 'adhoc'].includes(s.tariffMode) ? s.tariffMode : 'all' };
 }
 // Der OCM-Schlüssel wird nur über den Einstellungsdialog geändert (setKey). Jede andere Speicherung übernimmt den
 // gespeicherten Schlüssel – ein zweites, älteres App-Fenster kann ihn so nicht mehr mit seinem alten Stand löschen.

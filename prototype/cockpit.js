@@ -24,7 +24,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
-const TESTLABEL = '<span class="lg">Test 3.1 · </span>Vorschau';
+const TESTLABEL = '<span class="lg">Test 3.2 · </span>Vorschau';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -195,6 +195,7 @@ function wire() {
   $('#ccxEnergy').addEventListener('change', e => { $('#energy').value = e.target.value; $('#energy').dispatchEvent(new Event('change', { bubbles: true })); if (CC.state() && !$('#go').disabled) form.requestSubmit(); });
   $('#energy').addEventListener('change', () => { const v = $('#energy').value; const s = $('#ccxEnergy'); if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v} kWh`, v)); s.value = v; });
   // 3.1: Bedienfelder reagieren aufeinander – Eingabe: Ergebnisfläche weicht; Einstellungen/Details: Suchkapsel weicht; danach zurück zum Ergebnis
+  document.addEventListener('cc:missing', e => { if (e.detail === 'options') openOptions(); else { setCompact(false); if (pane === 'more') show('decide', 'peek'); } });
   document.addEventListener('cc:options', e => { e.preventDefault(); openOptions(e.detail); });
   document.addEventListener('cc:early', () => { if (!CC.state()) return; res = CC.state(); ui.early = true; render(true); });
   document.addEventListener('cc:mapfit', () => { if (res?.mode === 'route' && pane === 'decide') fit(); }); // Karte wird nachgelagert gezeichnet – Ausschnitt danach an die Bedienflächen anpassen
@@ -632,8 +633,8 @@ function renderData() {
 }
 function firstRunCard() {
   if (!DEPLOYED) return '';
-  try { const mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)); if (!mine.untouched || P30.lastImport(localStorage) || localStorage.getItem('cc3t.firstDismissed')) return ''; } catch { return ''; }
-  return `<div class="ccx-first"><b>Deine Einstellungen aus 2.27.0 fehlen noch</b><p>Eigener Speicher im Prototyp: Fahrzeug, Karten, Verträge, Preise und Filter einmalig übernehmen. Die Produktivversion bleibt unverändert.</p>
+  try { const mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)); if (!mine.untouched || P30.lastImport(localStorage) || localStorage.getItem('cc3t.firstDismissed') || !navigator.standalone) return ''; } catch { return ''; }
+  return `<div class="ccx-first"><b>Einstellungen aus Safari übernehmen?</b><p>Die Home-Bildschirm-App hat einen eigenen Speicher und findet dort keine Fahrzeugwerte.</p>
     <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-act="import">Einstellungen übernehmen</button><button type="button" class="ccx-btn" data-act="first-dismiss">Später</button></div></div>`;
 }
 const ctxName = () => (navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 'Home-Bildschirm-App' : 'Safari-Tab (oder anderer Browser)';

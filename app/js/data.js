@@ -494,7 +494,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     // OCM- oder OSM-Station mit Stromart/Leistung am selben Standort übernimmt die Registerbelegung; der leere Registereintrag entfällt
     const drop = new Set(), rich = [...all.filter(x => x.src === 'ocm'), ...sup];
     for (const st of all) if (unkOnly(st)) {
-      const m = rich.find(x => x.groups.some(g => g.cur !== 'unk') && (haversine(x, st) * 1000 <= 60 || (haversine(x, st) * 1000 <= 200 && sameOperator(x.op || '', st.op || ''))));
+      const m = rich.find(x => Math.abs(x.lat - st.lat) < 0.002 && x.groups.some(g => g.cur !== 'unk') && (haversine(x, st) * 1000 <= 60 || (haversine(x, st) * 1000 <= 200 && sameOperator(x.op || '', st.op || ''))));
       if (m) { if (st.status) m.status = st.status; m.mergedFrom = st.id; m.op ||= st.op; drop.add(st); } // Registerbelegung ist aktueller als Community-Status
     }
     if (drop.size) for (let i = all.length - 1; i >= 0; i--) if (drop.has(all[i])) all.splice(i, 1);

@@ -112,3 +112,14 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 **CPU ÷6 (Näherung, kein HW3-Nachweis), ≈ 730 km, gleiche Messung vorher/nachher:** erster Plan 20,9 → 7,8 s, alles 41,8 → 16,7 s, längste Blockade 10,4 → 1,3 s; ungedrosselt 7,5 → 3,3 s.
 **Grenzen:** keine Verkehrslage; öffentliche Routingdienste ohne Zusage; Tesla-Preisstand 09./10.12. (ab ≈ 8.2. älter als 60 Tage und damit nicht mehr nutzbar, `KWI_FETCH` pausiert); echte Geräte nicht geprüft.
 **Ausgeliefert:** isolierte Testversion `441a9eb` (Pin auf main, nur Workflow-Datei). Rückroll: `TECH_COMMIT` zurück auf `d824b216c383493479c5e3a54bcbe6d47d544d6a` (davor `7acb4ad`, `83d329f`) oder den Pin-Commit revertieren.
+
+## 3.2 – Praktische Fertigstellung (24.12.2026, Branch `technik-3.0`)
+**Behobene Ursachen:**
+- *Fahrzeugwerte verloren:* Die Testversion hat einen eigenen Speicher (`cc4t.`) und rechnete ohne Rückfrage mit Standardwerten. `store.adoptSettings` übernimmt beim ersten Start einmalig und nur lesend: zuerst `cc3t.` (bisheriger Praxistest), sonst `cc2.` (Produktivversion). Eigene Werte der Testversion gewinnen immer; Akkustand und Temperatur werden nicht übernommen; Rückfallkopie unter `cc4t.vorUebernahme`. Ob Werte „eigene“ sind, entscheidet `core.ownCar` nach den Werten, nicht nach dem Profilnamen.
+- *Akkustand:* älter als 3 h gilt nicht mehr als „jetzt“ (`car.socAt`). Fehlt er auf einer Strecke, meldet die App das sofort am Feld (`#miss`) statt nach der Berechnung; ein zweiter Tipp rechnet bewusst nur den Preisvergleich.
+- *Energieplan zu knapp:* Mindestakku am Ladestopp 15 % statt 10 %. Mit 10 % waren 32 von 36 nachgerechneten Fällen (rund 730 km) bei 12 % Mehrverbrauch riskant (niedrigster Wert 0,1 %), mit 15 % keiner (5,9 %); Mehraufwand im Mittel rund 5 min. Gespeicherte 10 % (bisheriger Standard) werden einmalig auf 15 % gehoben. Gibt es damit keinen Plan, rechnet `planMain` mit 10 % und weist das Risiko aus. Über 90 % wird nur geladen, wenn der Reiseplan mindestens 5 € (Zeit eingerechnet) besser ist.
+- *Krumme Eingaben:* In der Standardansicht verhinderte die Schrittweite der Zahlenfelder (z. B. 17,3 kWh/100 km bei Schritt 0,5) das Absenden; jetzt `step="any"`.
+- *Rechenzeit:* Länderzuordnung je 0,1°-Zelle ohne Grenze in der Nähe nur einmal (exakt gleich, Zufallstest mit 6000 Punkten).
+
+**Prüfung:** `tests/reise32.test.mjs`, `tests/reise32-e2e.mjs` (gebaute Testversion, vier Ansichten) sowie alle bisherigen Tests. Nur Emulation, keine echten Geräte.
+**Rückroll:** `TECH_COMMIT` auf main zurück auf `441a9ebfe86abad5800a2db31943f9e6c54ac9f5` (davor `d824b216`).

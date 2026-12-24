@@ -1,0 +1,20 @@
+// 3.2 Anwendersicht auf der gebauten Testversion (Emulation, keine echten Geräte): Übernahme gespeicherter Fahrzeugwerte, fehlender Akkustand, krumme Verbrauchswerte.
+// Aufruf: BASE=<Wurzel der Testversion mit /> node tests/reise32-e2e.mjs
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright');
+const BASE = process.env.BASE, b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } } : {}); let bad = 0;
+const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK  ' : 'FAIL', n, c ? '' : x); };
+const OLD = JSON.stringify({ v: 3, ocmKey: 'proxy-injected', car: { name: 'Standardprofil (änderbar)', capacityKWh: 52.5, consumption: 17.3, socPct: 88, minStopPct: 10 } }), PROD = JSON.stringify({ v: 3, car: { capacityKWh: 60, consumption: 18 } });
+await Promise.all([['Cockpit Tesla', 'cockpit/?ui=tesla', 1280, 800], ['Cockpit iPhone', 'cockpit/', 390, 844], ['Standard iPhone', '', 390, 844], ['Standard Tesla', 'tesla/', 1280, 800]].map(async ([n, u, width, height]) => {
+  const c = await b.newContext({ viewport: { width, height }, locale: 'de-DE', timezoneId: 'Europe/Berlin' }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message));
+  await p.route('**/seed.html', r => r.fulfill({ contentType: 'text/html', body: 'x' })); await p.goto(BASE + 'seed.html'); await p.evaluate(([a, z]) => { localStorage.setItem('cc3t.settings', a); localStorage.setItem('cc2.settings', z); }, [OLD, PROD]);
+  const open = async () => { await p.goto(BASE + u); await p.waitForFunction(() => window.CC && !document.querySelector('#go').disabled); await p.waitForTimeout(700); }, car = () => p.evaluate(() => { const c = window.CC.settings().car; return [c.capacityKWh, c.consumption, c.socPct, c.minStopPct].join('/'); });
+  await open(); ok(`${n}: Fahrzeugwerte ohne Zutun übernommen, alter Akkustand nicht`, await car() === '52.5/17.3//15', await car()); ok(`${n}: Übernahme wird genannt`, /Fahrzeugwerte übernommen: 52,5 kWh/.test(await p.textContent('#status')));
+  ok(`${n}: alte Speicher unverändert`, await p.evaluate(([a, z]) => localStorage.getItem('cc3t.settings') === a && localStorage.getItem('cc2.settings') === z, [OLD, PROD])); ok(`${n}: kein Übernahme-Dialog nötig`, await p.locator('.ccx-first').count() === 0);
+  await p.evaluate(() => document.querySelector('#search .seg button[data-mode=route]').click()); await p.fill('#from', '49.4521, 11.0767'); await p.fill('#to', '49.0134, 12.1016'); await p.locator('#go').click(); await p.waitForTimeout(400);
+  const m = await p.evaluate(() => { const e = document.querySelector('#miss'), r = e.getBoundingClientRect(); return { t: e.textContent, seen: !e.hidden && e.contains(document.elementFromPoint(r.x + 20, r.y + r.height / 2)), runs: window.CC.runs, busy: document.querySelector('#go').disabled, f: document.activeElement.id }; });
+  ok(`${n}: fehlender Akkustand sofort und sichtbar am Feld gemeldet, keine Berechnung`, /Akkustand fehlt/.test(m.t) && m.seen && !m.runs && !m.busy && m.f === 'socR', JSON.stringify(m));
+  await p.fill('#socR', '60'); ok(`${n}: Hinweis verschwindet bei Eingabe`, await p.locator('#miss').isHidden()); await p.locator('#go').click();
+  await p.waitForFunction(() => window.CC.runs > 0 && !document.querySelector('#go').disabled, null, { timeout: 60000 }).catch(() => { }); const r = await p.evaluate(() => ({ runs: window.CC.runs, plan: !!window.CC.state()?.outPlan, cap: window.CC.settings().car.capacityKWh, cons: window.CC.settings().car.consumption, st: document.querySelector('#status').textContent }));
+  ok(`${n}: Plan mit krummem Verbrauch 17,3 berechnet`, r.runs > 0 && r.plan && r.cap === 52.5 && r.cons === 17.3, JSON.stringify(r));
+  await open(); ok(`${n}: nach Neuladen Fahrzeug und frischer Akkustand noch da`, await car() === '52.5/17.3/60/15', await car()); ok(`${n}: keine Skriptfehler`, !err.length, err.join(' | ')); await c.close();
+})); await b.close(); console.log(bad ? `${bad} FEHLER` : 'ALLE OK'); process.exit(bad ? 1 : 0);

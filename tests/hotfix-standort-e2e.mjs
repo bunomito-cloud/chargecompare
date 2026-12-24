@@ -17,7 +17,7 @@ async function open(url, dev, geoOpts) {
   await p.goto(url); await p.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 120000 }); return p;
 }
 const done = p => p.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 240000 });
-const submit = async p => { const r0 = await p.evaluate(() => window.CC.runs); await p.evaluate(() => document.querySelector('#search').requestSubmit()); await p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: 240000 }); await p.waitForTimeout(400); };
+const submit = async p => { const r0 = await p.evaluate(() => window.CC.runs); await p.evaluate(() => { const f = document.querySelector('#search'), m = document.querySelector('#miss'); f.requestSubmit(); if (m && !m.hidden) f.requestSubmit(); }); await p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: 240000 }); await p.waitForTimeout(400); };
 const where = p => p.evaluate(() => { const w = window.CC.state()?.where; return w ? { short: w.short, lat: +w.lat.toFixed(2), gps: !!w.gps } : null; });
 async function pick(p, sel, typed, expectStart) {
   await p.tap(sel); await p.fill(sel, ''); await p.keyboard.type(typed, { delay: 70 }); const li = `${sel} + ul.acList li`; await p.waitForFunction(([s, q]) => { const e = document.querySelector(s + ' + ul.acList li'); return e && e.textContent.toLowerCase().startsWith(q.toLowerCase()); }, [sel, typed], { timeout: 30000 }); // erst tippen, wenn die Vorschläge zur Eingabe passen (nicht die der vorigen)

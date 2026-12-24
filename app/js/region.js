@@ -27,8 +27,18 @@ function around(lat, lon, km) {
   return [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [.7, -.7], [-.7, .7], [-.7, -.7]].map(([a, b]) => [lat + a * dLat, lon + b * dLon]);
 }
 // Land eindeutig? -> 'IT' | null (grenznah, außerhalb, mehrdeutig). Meer (kein Land) an Prüfpunkten ist zulässig.
+// 3.2: Zellen (0,1°), in deren Umgebung (Zelle + Prüfabstand) keine Grenzlinie verläuft, haben überall dieselbe Antwort – einmal je Zelle bestimmen (exakt, keine Näherung)
+const CELL = 0.1;
+function openCell(g, lat, lon, margin) {
+  const y = Math.floor(lat / CELL), x = Math.floor(lon / CELL), k = `${margin}|${y}|${x}`, m = g._cells ||= new Map(); let v = m.get(k); if (v !== undefined) return v;
+  const dy = margin / 111.2 + 1e-6, dx = margin / (111.2 * Math.cos(Math.min(89, Math.abs(lat) + CELL) * Math.PI / 180)) + 1e-6, s = y * CELL - dy, n = (y + 1) * CELL + dy, w = x * CELL - dx, e = (x + 1) * CELL + dx;
+  const border = g.countries.some(c => c.rings.some(({ r, bb }) => { if (bb[0] > e || bb[2] < w || bb[1] > n || bb[3] < s) return false;
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1]; if (!((xi < w && xj < w) || (xi > e && xj > e) || (yi < s && yj < s) || (yi > n && yj > n))) return true; } return false; }));
+  v = border ? null : { cc: rawCountry(g, lat, lon) }; m.set(k, v); return v;
+}
 export function countryAt(g, lat, lon, margin = 2.5) {
   if (!g) return null;
+  const cell = openCell(g, lat, lon, margin); if (cell) return cell.cc && cell.cc !== '?' ? cell.cc : null;
   const c = rawCountry(g, lat, lon); if (!c || c === '?') return null;
   for (const [a, b] of around(lat, lon, margin)) { const o = rawCountry(g, a, b); if (o && o !== c) return null; }
   return c;

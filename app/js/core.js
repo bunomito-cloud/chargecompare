@@ -271,8 +271,11 @@ export const CAR_DEFAULTS = {
   // 2.14: getrennte Ladeverluste (Annahme, keine Herstellerangabe; änderbar). lossPct (Zahl) übersteuert beide.
   lossDcPct: 6, lossAcPct: 10,
   // 2.14: Planungsgrenzen – Ankunft am Ziel (Standard = Reserve), Mindest-SoC an Ladestopps, max. Lade-SoC unterwegs
-  targetPct: null, minStopPct: 10, maxChargePct: 90,
+  targetPct: null, minStopPct: 15, maxChargePct: 90, // 3.2: 15 % statt 10 % – mit 10 % fielen fast alle Winterpläne durch die eigene Belastungsprobe (+12 % Verbrauch); Mehraufwand auf 730 km im Mittel 5 min
 };
+// Hat jemand eigene Fahrzeugwerte hinterlegt? Entscheidend sind die Werte, nicht der Name (die Kapazität lässt sich ändern, ohne das Profil umzubenennen).
+const CAR_STD = { ...CAR_DEFAULTS, massKg: 1900, regenPct: 60, optMode: 'balanced' }, CAR_OWN = ['capacityKWh', 'consumption', 'consHi', 'dcMaxKw', 'acMaxKw', 'lossPct', 'lossDcPct', 'lossAcPct', 'maxChargePct', 'targetPct', 'reservePct', 'massKg', 'regenPct', 'timeEurH', 'homePrice', 'destPrice'];
+export const ownCar = c => !!c && ((!!c.name && !/^Standardprofil/.test(c.name)) || CAR_OWN.some(k => c[k] != null && c[k] !== '' && +c[k] !== +(CAR_STD[k] ?? NaN)));
 // 2.14: Batterievarianten (nutzbare Kapazität) – nicht bestätigt; nur Auswahlhilfe, Fahrzeugzuordnung erfolgt durch den Nutzer
 export const CAP_NOTE = 'Nutzbare Kapazität ist eine Annahme bzw. Nutzereingabe – Hersteller veröffentlichen sie meist nicht. Eigenen Wert z. B. aus Verbrauchsanzeige (kWh je % Akku × 100) ermitteln.';
 
@@ -492,7 +495,7 @@ export const STOP_OVERHEAD_MIN = 10, TIME_EUR_PER_MIN = 0.25, MAX_DETOUR_KM = 20
 // Auswahlbewertung (nicht in ausgewiesenen Kosten): jeder Stopp = STOP_PENALTY_EUR Aufwand; unverbindliche Preise + RISK_EUR_KWH
 // 3.1: Stoppaufwand 5 € statt 15 € (zusätzlich zu 10 min An-/Abfahrt): 15 € entsprachen bei 15 €/h einer vollen Stunde je Stopp und trieben Ladungen auf 95–100 %.
 // Referenzprüfung (Fixture, 52,5 kWh LFP): 100 % statt 80 % spart einen Stopp, aber nur ≈ 4 min – bei 14 min mehr Ladezeit im unsicheren oberen Bereich.
-export const HIGH_SOC_GAIN_EUR = 2; // über die Ladegrenze (90 %) nur, wenn der ganze Reiseplan mindestens so viel besser ist
+export const HIGH_SOC_GAIN_EUR = 5; // über die Ladegrenze (90 %) nur, wenn der ganze Reiseplan deutlich besser ist (≈ 20 min); darunter ist der Vorteil kleiner als die Unsicherheit der Ladezeit im oberen Bereich
 // Eignung für die Langstrecke (nur Auswahl, nie in ausgewiesenen Kosten): Lader < 150 kW und Standorte mit nur einem Ladepunkt sind störanfälliger/langsamer; HPC ab 150 kW ohne Aufschlag
 export const siteEffort = c => ((c.st?.maxKw || 0) >= 150 ? 0 : (c.st?.maxKw || 0) >= 100 ? 1 : 3) + (c.points === 1 ? 2 : 0);
 // Unnötig früh laden: Ankunft mit noch viel Akku kostet Zeit (flachere Ladekurve) und Flexibilität – Auswahlaufschlag je Prozentpunkt über 30 % Ankunftsstand

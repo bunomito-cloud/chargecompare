@@ -21,7 +21,7 @@ export function notesOf(res, S) {
     const u = `${n(x.consPer100, 1)} kWh/100 km${x.given ? '' : ' (+12 %)'}`, where = x.minAt < res.plan.stops.length ? `am Ladestopp ${x.minAt + 1}` : 'am Ziel', v = Math.round(x.minPct);
     out.push(x.state === 'fail' ? { k: 'bad', t: `Bei ungünstigem Verbrauch (${u}) reicht dieser Plan nicht bis ${where.replace('am ', 'zum ')} – vorsichtiger planen.` }
       : x.state === 'risk' ? { k: 'bad', t: `Bei ungünstigem Verbrauch (${u}) kämst du ${where} nur mit ≈ ${v} % an – Verbrauch beobachten oder vorsichtiger planen.` }
-        : x.state === 'tight' ? { k: 'warn', t: `Bei ungünstigem Verbrauch (${u}): Ankunft ${where} ≈ ${v} % – unter deinem Mindest-Akku von ${car.minStopPct ?? 10} %, aber erreichbar.` }
+        : x.state === 'tight' ? { k: 'ok', t: `Auch bei ungünstigem Verbrauch (${u}) erreichbar: niedrigster Akkustand ≈ ${v} % ${where}.` }
           : { k: 'ok', t: `Auch bei ungünstigem Verbrauch (${u}) tragfähig: niedrigster Akkustand ≈ ${v} % ${where}.` });
   }
   if (x && (x.state === 'fail' || x.state === 'risk')) out[0].act = ['safe', 'on', `Vorsichtig planen (mit ${n(x.consPer100, 1)} kWh/100 km)`];

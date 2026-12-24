@@ -2,6 +2,7 @@
 // Grundsätze: (1) Produktionsspeicher (cc2.*) wird nie geschrieben, nur auf ausdrücklichen Wunsch gelesen.
 // (2) Eigene Daten des Prototyps (cc3t.*) überstehen Updates: unbekannte Felder bleiben erhalten, vor jeder Änderung gibt es eine Rückfall-Sicherung.
 // (3) Übernahme aus der Produktion ist einmalig, bestätigt und umkehrbar (Sicherung vorher).
+import { ownCar } from '../app/js/core.js';
 export const PROD = 'cc2.', PROTO = 'cc3t.', SNAP = 'cc3t.snapshots', LOGKEY = 'cc3t.import', SCHEMA = 1;
 const parse = (s, d) => { try { const v = JSON.parse(s); return v ?? d; } catch { return d; } };
 const get = (st, k, d) => parse(st.getItem(k), d);
@@ -21,7 +22,7 @@ export function summarize(d) {
   const cnt = o => isObj(o) ? Object.values(o).filter(v => v && (typeof v !== 'object' || Object.keys(v).length)).length : 0;
   return {
     hasSettings: !!d.settings,
-    vehicle: car.name || (car.capacityKWh ? `${car.capacityKWh} kWh` : null),
+    vehicle: car.name && !/^Standardprofil/.test(car.name) ? car.name : car.capacityKWh ? `${String(car.capacityKWh).replace('.', ',')} kWh${car.consumption ? ` · ${String(car.consumption).replace('.', ',')} kWh/100 km` : ''}` : car.name || null,
     cards: Object.values(profile).filter(v => v === true).length,
     contracts: cnt(contracts),
     own: d.research.filter(r => r && r.origin === 'user').length,
@@ -31,7 +32,7 @@ export function summarize(d) {
     journal: d.journal.length,
     key: !!s.ocmKey,
     // „unberührt“: die App legt beim ersten Start Standardwerte an – das zählt nicht als eigene Einstellung
-    untouched: !d.settings || (/^Standardprofil/.test(String(car.name || 'Standardprofil')) && !cnt(contracts) && !(Array.isArray(s.hist) && s.hist.length) && !d.research.some(r => r && r.origin === 'user') && !d.journal.length),
+    untouched: !d.settings || (!ownCar(car) && !cnt(contracts) && !(Array.isArray(s.hist) && s.hist.length) && !d.research.some(r => r && r.origin === 'user') && !d.journal.length),
   };
 }
 export const isEmpty = sum => !sum.hasSettings && !sum.research && !sum.journal;
