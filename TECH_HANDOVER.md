@@ -122,4 +122,5 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - *Rechenzeit:* Länderzuordnung je 0,1°-Zelle ohne Grenze in der Nähe nur einmal (exakt gleich, Zufallstest mit 6000 Punkten).
 
 **Prüfung:** `tests/reise32.test.mjs`, `tests/reise32-e2e.mjs` (gebaute Testversion, vier Ansichten) sowie alle bisherigen Tests. Nur Emulation, keine echten Geräte.
+**Ausgeliefert:** isolierte Testversion `afae1cef` (Pin auf main, nur Workflow-Datei).
 **Rückroll:** `TECH_COMMIT` auf main zurück auf `441a9ebfe86abad5800a2db31943f9e6c54ac9f5` (davor `d824b216`).
