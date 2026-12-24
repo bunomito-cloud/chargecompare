@@ -157,3 +157,12 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - **Zweiter Fehler (ebenfalls 3.4.0):** Bei festem Farbschema „Hell“/„Dunkel“ (im Tesla Voreinstellung) traf `closest('[data-theme]')` in `prototype/cockpit.js` das `html`-Element. „Mein Standort“ auf der Startfläche und „Teilen“ blieben dadurch ohne Wirkung. Jetzt nur noch `button[data-theme]`.
 - **Außerhalb der App:** Home-Bildschirm-Apps haben eine eigene Freigabe. Laut Entwicklerberichten lehnt iOS 26 dort teils ohne Nachfrage ab, während Safari erlaubt. WebKit selbst lehnt nach zwei Ablehnungen 24 Stunden lang ohne Nachfrage ab, gerechnet ab dem letzten Versuch. Symbol nicht löschen und neu anlegen empfehlen: Dabei gehen die Einstellungen auf dem Gerät verloren.
 - **Offen:** Prüfung auf einem echten iPhone.
+
+## 3.4.2 – Abschlusskorrekturen (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- *Standort:* Lehnt der Browser auch die neue Anfrage ab, bietet die Meldung den nächsten Schritt an: in Safari und im Tesla „Neu laden“ (Eingaben bleiben, Abfrage läuft danach von selbst), in der Home-Bildschirm-App „In Safari öffnen“ (`x-safari-https`, von Apple nicht dokumentiert; Ersatz nach 1,5 s: neuer Tab).
+- *Ortssuche:* Fällt der Ortsdienst aus oder antwortet er 4 s nicht, gilt ein genau passender Ort oder eine genau passende PLZ aus dem lokalen Verzeichnis (`places.exactPlace`). Ähnliche Namen werden nie stillschweigend übernommen.
+- *iPhone-Reiseansicht:* erster Ladestopp und Navigationsknopf ohne Scrollen sichtbar, mindestens 108 px Karte bleiben frei.
+- *Anzeige:* geplanter Stopp nur einmal auf der Karte, kein Dauerhinweis über der Karte, Schalter und Filterzeile im Tesla unverzerrt, „Kreisfreie Stadt“ entfällt im Ortsnamen, „Testversion“ statt „Prototyp“.
+- *Tempo:* Stationsliste in Schritten zu 20 Zeilen. Vierfach gedrosselter Prozessor: erstes Öffnen der Liste 129 ms (vorher 952 ms); der Hauptplan blieb mit 5,8 s gleich (vorher 5,5 s).
+- *Tests:* `tests/ort342.test.mjs`, `tests/geo341.test.mjs`, `tests/hotfix-standort-e2e.mjs`, `tests/quick31-e2e.mjs`. Nur Emulation und WebKitGTK, kein echtes Gerät.
+- *Rückroll:* `TECH_COMMIT` auf `12fb42710836f425f33eea1a8144137f51426b32` (3.4.1).

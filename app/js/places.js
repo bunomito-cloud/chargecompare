@@ -86,6 +86,13 @@ const fetchJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(`Ortsverz
 export function loadIndex() { idxP ??= fetchJSON(dataUrl('data/places/places.json')).then(buildIndex).catch(e => { idxP = null; throw e; }); return idxP; }
 export function loadZips(idx) { zipP ??= fetchJSON(dataUrl('data/places/plz.json')).then(d => addZips(idx, d)).catch(e => { zipP = null; throw e; }); return zipP; }
 
+// Ort aus dem lokalen Verzeichnis, nur bei genau passendem Namen bzw. genau passender PLZ (Rückfall, wenn der Ortsdienst ausfällt oder zu lange braucht)
+export function exactPlace(idx, q) {
+  const raw = String(q || '').trim(), x = suggest(idx, raw.split(',')[0], 5).find(y => (y.plz ? y.plz === raw.split(',')[0].trim() : norm(y.name) === norm(raw.split(',')[0])) && (!raw.includes(',') || norm(y.label) === norm(raw)));
+  return x ? { lat: x.lat, lon: x.lon, short: x.short, name: x.plz ? `${x.plz} ${x.name}` : x.name, cc: x.cc, label: x.label, via: 'geonames' } : null;
+}
+export async function localExact(q) { const idx = await loadIndex(); if (/^\d{3,5}$/.test(String(q).trim()) && !idx.zips) await loadZips(idx); return exactPlace(idx, q); }
+
 // ---------- Eingabefeld (ARIA-Combobox, Touch und Tastatur) ----------
 let uid = 0;
 // HOTFIX Standort mobil: Auswahl/Standort darf nie durch nachlaufende Browser-Ereignisse (iOS: Autokorrektur-/Texteingabe-Abschluss beim Verlassen des Feldes,

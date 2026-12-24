@@ -385,7 +385,6 @@ html[data-ui=tesla] .ccx .pm,html[data-ui=tesla] .ccx .ccx-cl{box-shadow:0 0 0 1
 .ccx-ctx{display:none!important}
 
 .ccx-badge{white-space:nowrap}
-@media (max-width:399px){.ccx-badge .lg{display:none}}
 @media (max-height:700px){.ccx-name{-webkit-line-clamp:1;line-clamp:1;font-size:16px}.ccx-hero .ccx-eyebrow{margin:0 0 2px}.ccx-metrics{margin-top:6px}}
 @media (max-width:359px){
   .ccx-brand{font-size:14px;gap:6px}
@@ -1146,3 +1145,13 @@ html:root .ccx .ccx-more>summary,html:root .ccx details>summary{color:var(--ink)
 .ccx[data-mode=route][data-view=decide] path.app-route{display:none}
 html:root .ccx .tp-bar i{background:color-mix(in srgb,var(--energy) 42%,transparent)}html:root .ccx .tp-bar i.ch{background:var(--energy)}
 .ccx-jstop .sub em{font-style:normal;color:var(--warn)}
+
+/* 3.4.2: Reiseansicht auf dem Smartphone: Ladestopp und Navigation ohne Scrollen sichtbar */
+.ccx[data-form=phone] .ccx-jkpi{margin:7px 0 4px}.ccx[data-form=phone] .ccx-soc{height:52px;margin-top:10px}.ccx[data-form=phone] .ccx-socx{margin-bottom:0}.ccx[data-form=phone] .ccx-nextact{margin:8px 0 2px}.ccx[data-form=phone] .ccx-jstop>summary{min-height:54px;padding:5px 0}
+/* Tesla: Schalter behalten ihre Form; Filterzeile bleibt einzeilig */
+html[data-ui=tesla] .ccx input[type=checkbox],html[data-ui=tesla][data-cockpit] dialog input[type=checkbox]{min-height:0}
+.ccx[data-form=wide] .ccx-chips{flex-wrap:nowrap;gap:5px}.ccx[data-form=wide] .ccx-chips .ccx-seg button{min-width:0;flex:1 1 auto;padding:0 13px;font-size:16px}.ccx[data-form=wide] .ccx-chips .ccx-chip{padding:0 12px;font-size:15px}
+.ccx-hello .ccx-actions .ccx-btn,.ccx-msg+.ccx-actions .ccx-btn{margin:0;align-self:stretch}
+.ccx .leaflet-marker-pane .pm.ccx-dup{display:none!important}
+.ccx-badge .ccx-build{display:none}
+.ccx[data-form=phone] .ccx-journey-main .ccx-jtitle{-webkit-line-clamp:1;word-break:break-all}

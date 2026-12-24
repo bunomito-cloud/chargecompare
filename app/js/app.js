@@ -7,7 +7,7 @@ import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js'
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
-import { locate, follow, asPlace, errText, GPS_LABEL } from './geo.js';
+import { locate, follow, asPlace, errText, GPS_LABEL, afterReload } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
 import { seasonTemp, planRoute, planMain, planRest, isFav, prefSpec, prefBonus, tollsFor, tripCosts } from './planner.js';
@@ -16,10 +16,10 @@ import { corridorCandidates, relevantRoutes, corridorOf } from './routes.js';
 import { tripHtml } from './tripview.js';
 import { fromHash } from './vehicle.js';
 import { loadRegions, countryAt } from './region.js';
-import { attachAutocomplete, pickedPlace, setFieldValue, guardNow } from './places.js';
+import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.4.1';
+export const VERSION = '3.4.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -267,7 +267,10 @@ async function place(q) {
     return asPlace(gpsPos);
   }
   const known = localPlace(q); if (known) return known;
-  const r = await geocode(q);
+  // Ortsdienst gestört oder nach 4 s ohne Antwort: genau passender Ort aus dem lokalen Verzeichnis statt Fehlermeldung
+  const near = () => localExact(q).catch(() => null), net = geocode(q); net.catch(() => { });
+  let r = await Promise.race([net, new Promise(f => setTimeout(f, 4000, null))]).catch(() => null);
+  if (!r) { const l = await near(); r = l ? [l] : await net.catch(e => { throw new Error(`„${q}“ konnte gerade nicht gesucht werden (${e.message}). Bitte einen Ort aus der Vorschlagsliste wählen oder erneut versuchen.`); }); }
   if (!r.length) throw new Error(`„${q}“ nicht gefunden`);
   return r[0];
 }
@@ -1065,13 +1068,17 @@ function stLine(c, res) {
     <div class="l2">${avBadge(c)}${cfIcons(c, res)} ${esc(c.st.addr)}${c.st.supplement ? ` <span class="gapb">${c.st.src === 'osm' ? 'nur OSM' : 'nur OCM'}</span>` : ''} · ${c.unsure ? 'Leistung unbekannt' : c.st.maxKw ? Math.round(c.st.maxKw) + ' kW' : 'Leistung unbekannt'} · ${pos}${c.tooFar ? ' · <b>zu weit vom Startpunkt – keine Ladeempfehlung</b>' : c.cost ? ' · ≈ ' + eur(c.cost.total) + ' €' : ''}${c.st.isTesla && o?.kind === 'tesla-bound' ? ' · Fahrertarif unbekannt (Obergrenze)' : ''}</div></li>`;
 }
 
+let allSeq = 0;
 function renderAll(res) {
   const showDown = $('#showDown')?.checked, nDown = res.cands.filter(c => avKind(c) === 'down').length;
   const list = res.cands.filter(c => showDown || avKind(c) !== 'down').sort((a, b) => (a.cost?.total ?? 1e9) - (b.cost?.total ?? 1e9) || (a.kmAlong ?? a.dist) - (b.kmAlong ?? b.dist));
   $('#allWrap').hidden = !list.length;
   $('#allSum').textContent = `Alle ${list.length} Stationen (nach Gesamtkosten)${nDown ? ` · ${nDown} außer Betrieb ${showDown ? 'eingeblendet' : 'ausgeblendet'}` : ''}`;
   $('#downCnt').textContent = nDown ? `(${nDown} im Ergebnis)` : '(keine im Ergebnis)';
-  $('#all').innerHTML = list.slice(0, 300).map(c => stLine(c, res)).join('');
+  // Strecke: in kleinen Schritten, damit die Bedienung auf langsamen Fahrzeugbrowsern nicht stockt
+  const rows = list.slice(0, 300), step = res.mode === 'route' ? 20 : 300, seq = ++allSeq, part = i => rows.slice(i, i + step).map(c => stLine(c, res)).join('');
+  $('#all').innerHTML = part(0);
+  const more = i => { if (i >= rows.length || seq !== allSeq) return; $('#all').insertAdjacentHTML('beforeend', part(i)); setTimeout(more, 0, i + step); }; setTimeout(more, 0, step);
 }
 
 let mapStale = false;
@@ -1449,7 +1456,10 @@ function setFollow(on) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopFollow) { stopFollow(); stopFollow = null; } } else if (S.gps.follow) setFollow(true); });
 if (S.gps.follow) setFollow(true);
-if (S.gps.onStart) gpsSearch();
+// Neu geladen, um den Standort erneut abzufragen (letzter Schritt nach wiederholter Ablehnung): Abfrage fortsetzen, Eingaben stehen im Entwurf
+let geoAgain = null; try { geoAgain = sessionStorage.getItem(lsKey('geo')); sessionStorage.removeItem(lsKey('geo')); } catch { }
+app.geoReload = () => { saveDraft(); try { sessionStorage.setItem(lsKey('geo'), mode); } catch { } location.reload(); };
+if (geoAgain) { afterReload(); setTimeout(() => $(geoAgain === 'route' ? '#gpsFrom' : '#gpsBtn').click(), 300); } else if (S.gps.onStart) gpsSearch();
 
 // ---------- 2.9: OCM-Schlüssel nur auf bewusste Aktion anzeigen/kopieren; eigene historische Vergleichswerte (lokal) ----------
 $('#sOcmShow').onclick = () => { const i = $('#sOcm'); i.type = i.type === 'password' ? 'text' : 'password'; $('#sOcmShow').textContent = i.type === 'password' ? 'Anzeigen' : 'Verbergen'; };

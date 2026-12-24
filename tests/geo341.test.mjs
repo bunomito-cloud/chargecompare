@@ -28,3 +28,6 @@ test('Meldungen: Einstellungen werden erst nach erneut abgelehnter Anfrage genan
   const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
   assert.equal(geoContext({ userAgent: ua, standalone: true }, doc), 'homescreen'); assert.equal(geoContext({ userAgent: ua }, doc), 'inapp'); assert.equal(geoContext(nav, doc), 'safari'); assert.equal(geoContext({ userAgent: 'X11; Linux' }, doc), 'other');
 });
+test('3.4.2 Nach dem Neuladen für die Standortabfrage zählt eine Ablehnung sofort als neue Entscheidung', async () => {
+  allowed = false; nav.geolocation = geolocation(); const g = await import('../app/js/geo.js?342'); g.afterReload(); await assert.rejects(g.locate(), e => e.code === 1 && e.fresh === true); allowed = true; assert.equal((await g.locate()).lat, 49.4521);
+});

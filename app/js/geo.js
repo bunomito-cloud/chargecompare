@@ -22,7 +22,7 @@ export function errText(e) {
   if (e?.code === 1) {
     if (c === 'tesla') return 'Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Erneutes Antippen fragt neu; Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben.' + diag;
     if (!e.fresh) return 'Standort wurde nicht freigegeben. Bitte noch einmal antippen – ChargeCompare fragt dann neu. Die Suche nach Ort oder PLZ funktioniert unverändert.' + diag;
-    const why = c === 'homescreen' ? 'iOS führt die Freigabe für das Symbol auf dem Home-Bildschirm getrennt von Safari und kann sie ohne Nachfrage ablehnen, nach mehreren Ablehnungen bis zu 24 Stunden lang. Die Safari-Einstellung hilft hier nicht. Sofort nutzbar: ChargeCompare direkt in Safari öffnen.'
+    const why = c === 'homescreen' ? 'iOS führt die Freigabe für das Symbol auf dem Home-Bildschirm getrennt von Safari und kann sie ohne Nachfrage ablehnen, nach mehreren Ablehnungen bis zu 24 Stunden lang. Die Safari-Einstellung hilft hier nicht. In Safari geöffnet gilt deren eigene Freigabe.'
       : c === 'inapp' ? 'Die Seite läuft gerade innerhalb einer anderen App; dort gilt deren Standortfreigabe, nicht die von Safari. Bitte die Adresse in Safari öffnen.'
         : c === 'safari' ? 'Neben der Website-Einstellung gibt es einen zweiten Schalter: iOS-Einstellungen › Datenschutz & Sicherheit › Ortungsdienste › Safari-Websites.'
           : 'Bitte die Standortfreigabe für diesen Browser prüfen.';
@@ -38,7 +38,8 @@ const toPos = p => ({ lat: round4(p.coords.latitude), lon: round4(p.coords.longi
 // „verweigert“, ohne den Browser zu fragen – auch wenn die Freigabe inzwischen erteilt ist (WebCore Geolocation::startRequest, isDenied()). ChargeCompare bleibt oft
 // tagelang geladen. Nach einer Ablehnung fragt deshalb ein frisches, unsichtbares Dokument derselben Adresse (geo.html); der Browser entscheidet dann wirklich neu.
 // Pro Antippen höchstens eine neue Freigabe-Anfrage, kein automatisches Wiederholen: iOS kann wiederholte Ablehnungen 24 Stunden sperren, jede Anfrage verlängert das.
-let blocked = false, frame = null, running = null;
+let blocked = false, frame = null, running = null, reloaded = false;
+export const afterReload = () => { reloaded = true; }; // Seite wurde für die Abfrage neu geladen: eine Ablehnung ist dann bereits eine neue Entscheidung
 const dropFrame = () => { frame?.remove(); frame = null; };
 globalThis.addEventListener?.('pageshow', e => { if (e.persisted) { blocked = false; dropFrame(); } }); // Rückkehr aus dem Seitenzwischenspeicher: WebKit setzt den Vermerk zurück
 async function source() {
@@ -53,12 +54,12 @@ async function source() {
   }
   return frame.contentWindow.navigator.geolocation;
 }
-const isFresh = g => !!frame && g !== navigator.geolocation;
+const isFresh = g => reloaded || (!!frame && g !== navigator.geolocation);
 const permState = async () => { try { return (await navigator.permissions.query({ name: 'geolocation' })).state; } catch { return null; } };
 // Anfragen aus dem Hintergrund (Start, Rückkehr) gehen auf dem iPhone verloren oder gelten als abgelehnt: warten, bis die Seite sichtbar ist
 const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden' ? Promise.resolve() : new Promise(r => { const f = () => { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
 const failure = (e, fresh, t0) => ({ code: e?.code || 2, message: e?.message || '', fresh, ms: Math.round(performance.now() - t0) });
-function refused(fresh) { if (fresh) dropFrame(); else blocked = true; } // nächstes Antippen: neues Dokument
+function refused() { dropFrame(); blocked = true; } // nächstes Antippen: neues Dokument
 
 async function ask({ timeout, maxAge }) {
   await visible(); const g = await source(), fresh = isFresh(g), t0 = performance.now();
@@ -73,7 +74,7 @@ async function ask({ timeout, maxAge }) {
       if (e.code === 2) await new Promise(r => setTimeout(r, 700)); // „noch keine Position“ direkt nach der Freigabe: kurz warten
       return once({ enableHighAccuracy: false, timeout: Math.max(timeout, 20000), maximumAge: Math.max(maxAge, 120000) }).catch(x => Promise.reject(x.code === 1 ? x : e));
     });
-  } catch (e) { if (e.code === 1) { refused(fresh); e.perm = await permState(); } throw e; }
+  } catch (e) { if (e.code === 1) { refused(); e.perm = await permState(); } throw e; }
 }
 // Der Standort wird nur auf Anforderung bestimmt; nichts wird gespeichert. Doppeltes Antippen: eine gemeinsame Anfrage.
 export function locate({ timeout = 15000, maxAge = 60000 } = {}) {
@@ -87,7 +88,7 @@ export function follow(onPos, onErr) {
   let stopped = false, stop = () => { };
   visible().then(source).then(g => {
     if (stopped) return; const fresh = isFresh(g), t0 = performance.now();
-    const id = g.watchPosition(p => onPos(toPos(p)), e => { const x = failure(e, fresh, t0); if (x.code === 1) refused(fresh); if (!stopped) onErr?.(x); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+    const id = g.watchPosition(p => onPos(toPos(p)), e => { const x = failure(e, fresh, t0); if (x.code === 1) refused(); if (!stopped) onErr?.(x); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
     stop = () => { try { g.clearWatch(id); } catch { } };
   });
   return () => { stopped = true; stop(); };

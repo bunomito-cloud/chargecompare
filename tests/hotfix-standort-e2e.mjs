@@ -66,6 +66,15 @@ if (process.env.CK !== '-') for (const [name, u, theme, dev] of [['iPhone, dunke
   if (btn) await p.evaluate(() => document.querySelector('[data-geo]').click()); const got = await p.waitForFunction(() => window.CC.gps(), null, { timeout: 15000 }).then(() => true, () => false);
   ok(`[Cockpit ${name}] „Mein Standort“ fragt ab, nach Ablehnung liefert „Standort erneut abfragen“ den Standort`, btn && one === 1 && got, JSON.stringify({ btn, one, got })); await p.ctx.close();
 }
+// ---- 4c (3.4.2) Dauerhafte Ablehnung: Safari → neu laden und automatisch abfragen (Eingaben bleiben); Home-Bildschirm-App → Weg nach Safari
+if (process.env.CK !== '-') for (const home of [false, true]) {
+  const p = await open(B + 'cockpit/', devices['iPhone 13'], {}); await p.addInitScript(h => { if (h) Object.defineProperty(Navigator.prototype, 'standalone', { value: true, configurable: true }); if (!localStorage.getItem('geoOk')) navigator.geolocation.getCurrentPosition = (ok, err) => err({ code: 1 }); }, home); await p.reload(); await p.waitForFunction(() => !document.querySelector('#go').disabled && document.querySelector('.ccx-nav'), null, { timeout: 120000 });
+  await p.evaluate(() => { document.querySelector('#search .seg button[data-mode=route]').click(); const e = document.querySelector('#to'); e.value = 'Kassel'; e.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#gpsFrom').click(); }); await p.waitForSelector('[data-geo]', { state: 'attached', timeout: 8000 });
+  await p.evaluate(() => document.querySelector('[data-geo]').click()); const sel = home ? '[data-geo-safari]' : '[data-geo-reload]', there = await p.waitForSelector(sel, { state: 'attached', timeout: 8000 }).then(() => true, () => false), msg = await p.$eval('.ccx-msg', e => e.textContent).catch(() => '');
+  if (home) ok('[Home-Bildschirm-App] wiederholte Ablehnung: Meldung nennt die getrennte Freigabe, Knopf „In Safari öffnen“', there && /getrennt von Safari/.test(msg) && !/Ortungsdienste/.test(msg), msg.slice(0, 90));
+  else { await p.evaluate(() => { localStorage.setItem('geoOk', '1'); document.querySelector('[data-geo-reload]')?.click(); }); const got = await p.waitForFunction(() => window.CC?.gps() && document.querySelector('#from').value.includes('Standort'), null, { timeout: 30000 }).then(() => true, () => false); ok('[Safari] wiederholte Ablehnung: „Neu laden“ lädt neu, fragt selbst ab, Ziel bleibt erhalten', there && got && (await p.$eval('#to', e => e.value)) === 'Kassel'); }
+  await p.ctx.close();
+}
 // ---- 5 Strecke: Start/Ziel per Auswahl, nach Neuladen erhalten
 {
   const p = await open(B, devices['iPhone 13']); await p.evaluate(() => document.querySelector('#search .seg button[data-mode=route]').click());
