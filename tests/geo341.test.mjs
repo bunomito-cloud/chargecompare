@@ -7,7 +7,8 @@ let allowed = false, prompts = 0, frames = 0, live = 0;
 const geolocation = () => { let denied = false; const run = (ok, err) => { if (denied) return err({ code: 1 }); prompts++; if (!allowed) { denied = true; return err({ code: 1 }); } ok(POS); }; return { getCurrentPosition: run, watchPosition: (ok, err) => { run(ok, err); return 1; }, clearWatch() { } }; };
 const nav = { geolocation: geolocation(), userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1', permissions: { query: async () => ({ state: allowed ? 'granted' : 'denied' }) } };
 Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true });
-const doc = { visibilityState: 'visible', documentElement: { dataset: {} }, L: new Set(), addEventListener(n, f) { this.L.add(f); }, removeEventListener(n, f) { this.L.delete(f); }, body: { append(f) { live++; setTimeout(() => f.onload(), 0); } },
+const store = new Map(); globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+const doc = { querySelector: () => null, visibilityState: 'visible', documentElement: { dataset: {} }, L: new Set(), addEventListener(n, f) { this.L.add(f); }, removeEventListener(n, f) { this.L.delete(f); }, body: { append(f) { live++; setTimeout(() => f.onload(), 0); } },
   createElement() { frames++; return { style: {}, setAttribute() { }, remove() { live--; }, contentWindow: { navigator: { geolocation: geolocation() } } }; } };
 globalThis.document = doc;
 const { locate, follow, errText, geoContext } = await import('../app/js/geo.js?341');
@@ -30,4 +31,16 @@ test('Meldungen: Einstellungen werden erst nach erneut abgelehnter Anfrage genan
 });
 test('3.4.2 Nach dem Neuladen für die Standortabfrage zählt eine Ablehnung sofort als neue Entscheidung', async () => {
   allowed = false; nav.geolocation = geolocation(); const g = await import('../app/js/geo.js?342'); g.afterReload(); await assert.rejects(g.locate(), e => e.code === 1 && e.fresh === true); allowed = true; assert.equal((await g.locate()).lat, 49.4521);
+});
+test('3.4.4 Symbol auf dem Home-Bildschirm: Ablehnung ohne Nachfrage → bis 24 h keine weitere Anfrage, die iOS-Sperre wird nicht verlängert', async () => {
+  allowed = false; nav.geolocation = geolocation(); store.clear(); nav.standalone = true; const g = await import('../app/js/geo.js?344'), n0 = prompts;
+  await assert.rejects(g.locate(), e => e.code === 1 && e.until > Date.now() + 23.9 * 36e5 && /Jeder weitere Versuch verlängert.*auf der Karte wählen/s.test(g.errText(e))); assert.equal(prompts, n0 + 1); assert.equal(g.lastDenied(), true);
+  for (let i = 0; i < 3; i++) await assert.rejects(g.locate(), e => e.locked === true && /nicht erneut gefragt/.test(g.errText(e))); let err = null; g.follow(() => { }, e => { err = e; }); assert.equal(err.locked, true); assert.equal(prompts, n0 + 1, 'keine weitere Anfrage an iOS');
+  await assert.rejects(g.locate({ force: true }), e => !e.locked); assert.equal(prompts, n0 + 2, 'nur auf ausdrücklichen Wunsch');
+  assert.equal(g.lockedUntil(Date.now() + 24.1 * 36e5), 0, 'nach 24 h wieder frei'); nav.standalone = false; assert.equal(g.lockedUntil(), 0, 'Safari hat keine solche Sperre');
+  nav.standalone = true; allowed = true; assert.equal((await g.locate({ force: true })).lat, 49.4521); assert.equal(g.lastDenied(), false); assert.equal(g.lockedUntil(), 0); nav.standalone = false;
+});
+test('3.4.4 Vom Nutzer selbst abgelehnte Nachfrage gilt nicht als stille Sperre', async () => {
+  store.clear(); nav.standalone = true; nav.geolocation = { getCurrentPosition: (ok, err) => setTimeout(() => err({ code: 1 }), 650) }; const g = await import('../app/js/geo.js?344b');
+  await assert.rejects(g.locate(), e => e.code === 1 && !e.until); assert.equal(g.lockedUntil(), 0); assert.equal(g.lastDenied(), true); nav.standalone = false; store.clear();
 });

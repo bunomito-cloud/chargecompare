@@ -9,6 +9,7 @@ import { priceClass, PCLASS, isSC, effPerKWh } from '../app/js/core.js';
 import { shortOp } from '../app/js/sites.js';
 import { teslaCheckText } from '../app/js/data.js';
 import { lsKey } from '../app/js/config.js';
+import { lockedUntil } from '../app/js/geo.js';
 import * as P30 from './profile30.js';
 import { journeyView, socSeries } from './journey.js';
 // Speicherschutz nur auf der Testadresse (Präfix cc3t.): Produktionsspeicher nie schreiben, unbekannte Einstellungsfelder behalten, Rückfall-Sicherung beim Start.
@@ -26,7 +27,7 @@ const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.4.3<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.4.4<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -63,7 +64,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.4.3 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.4.4 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -150,7 +151,7 @@ function build() {
       <li class="seam" data-q="old"><b>veraltet</b><span>grau – nie im Vergleich, nur auf Wunsch sichtbar</span></li>
       <li class="seam" data-q="unk"><b>unbekannt</b><span>grau gepunktet – kein aktueller Preis</span></li></ul></div>
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
-    <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p>${REL ? '' : `<a class="ccx-link" href="./" target="_blank" rel="noopener">Klassische Ansicht öffnen<span>neues Fenster</span></a>`}</div>`;
+    <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p>${REL ? '' : `<a class="ccx-link" href="./?ansicht=klassisch" target="_blank" rel="noopener">Klassische Ansicht öffnen<span>neues Fenster</span></a>`}</div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
   $('#ccxVer', m).textContent = REL ? `ChargeCompare ${CC.version}` : `Testversion ${CC.version}${$('.ccx-build')?.textContent || ''} · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
@@ -238,6 +239,9 @@ function wire() {
     const rs = t.closest('[data-restore]'); if (rs && confirm('Einstellungen der Testversion auf diesen Stand zurücksetzen? Der aktuelle Stand wird vorher gesichert.')) { P30.restore(localStorage, +rs.dataset.restore); location.reload(); return; }
     const th = t.closest('button[data-theme]'); if (th) { try { localStorage.setItem('ccx.theme', th.dataset.theme); } catch { } applyTheme(); return; }
     const sh = t.closest('[data-share]'); if (sh) { const c = findC(sh.dataset.share); if (c) share(stationFacts(c, res, S)); return; }
+    if (t.closest('[data-geo-map]')) { startPick(); return; }
+    if (t.closest('[data-geo-force]')) { CC.geoForce(); return; }
+    if (t.closest('[data-geo-copy]')) { const b = t.closest('[data-geo-copy]'), x = `${(ui.p.decide.querySelector('.ccx-msg')?.textContent.match(/\(Diagnose:[^)]*\)/) || [''])[0]} ${navigator.userAgent}`; Promise.resolve(navigator.clipboard?.writeText(x)).then(() => { b.textContent = 'Kopiert ✓'; }, () => { b.textContent = 'Kopieren nicht möglich'; }); return; }
     if (t.closest('[data-geo-safari]')) { openSafari(); return; }
     if (t.closest('[data-geo-reload]')) { CC.geoReload(); return; }
     if (t.closest('[data-geo]')) { $($('#search .seg button.on')?.dataset.mode === 'route' ? '#gpsFrom' : '#gpsBtn').click(); return; }
@@ -300,7 +304,7 @@ function offsets() {
   const H = ui.sheet.getBoundingClientRect().height, body = ui.body.getBoundingClientRect(), off0 = parseFloat(getComputedStyle(ui.sheet).getPropertyValue('--off')) || 0;
   // Ansicht „Empfehlung“: so hoch, dass Betrag, Qualität, Name, Kennzahlen, Hauptaktion und – wenn es passt – die Alternativtickets ohne Scrollen sichtbar sind
   // (Geometrie wird unabhängig von der aktuellen Verschiebung gemessen: getBoundingClientRect bleibt relativ zum Body)
-  const act = pane === 'decide' ? (ui.p.decide.querySelector('.ccx-nextact') || ui.p.decide.querySelector('.ccx-journey-main') || ui.p.decide.querySelector('.ccx-actions') || ui.p.decide.querySelector('.ccx-band')) : null;
+  const act = pane === 'decide' ? (ui.p.decide.querySelector('.ccx-geomore') || ui.p.decide.querySelector('.ccx-nextact') || ui.p.decide.querySelector('.ccx-journey-main') || ui.p.decide.querySelector('.ccx-actions') || ui.p.decide.querySelector('.ccx-band')) : null;
   const rail = pane === 'decide' && !wide() ? ui.p.decide.querySelector('.ccx-rail') : null;
   const rel = el => (el.getBoundingClientRect().bottom - body.top) + ui.body.scrollTop;
   let need = act ? rel(act) + 26 + 14 : 300; const withRail = rail ? rel(rail) + 14 : 0; if (withRail && withRail <= H * .9) need = Math.max(need, withRail);
@@ -447,7 +451,7 @@ function renderHello() {
   if (sm === 'route') { ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wohin geht die Reise?</h2><p>Start, Ziel und Akkustand genügen. Du bekommst einen konkreten Ladeplan: wo, wie lange, wie viel und was es kostet – anbieterübergreifend.</p></div>`; ui.root.toggleAttribute('data-empty', !fr && !wide()); setDetent('peek'); return; }
   ui.root.removeAttribute('data-empty');
   ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Ort, Postleitzahl oder Strecke eingeben – ChargeCompare vergleicht Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren und zeigt, wie verlässlich jeder Preis ist.</p>
-    <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-hello="gps">Mein Standort</button><button type="button" class="ccx-btn" data-hello="focus">Ort eingeben</button></div></div>`;
+    <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-hello="gps">Mein Standort</button><button type="button" class="ccx-btn" data-geo-map>Auf Karte wählen</button></div></div>`;
   setDetent('peek');
 }
 function renderBusy() {
@@ -462,11 +466,22 @@ function dropPreview() { ui.preview?.lay.remove(); ui.preview = null; }
 // Standort abgelehnt: der jeweils nächste sinnvolle Schritt. iOS trennt Home-Bildschirm-App und Safari; Neuladen verwirft alles, was sich Safari für diese Seite gemerkt hat.
 function geoActions(t) {
   const m = t.match(/\(Diagnose: G(\d)(n?) · ([^·)]+)/); if (!m) return '';
-  const again = p => `<button type="button" class="ccx-btn${p ? ' primary' : ''}" data-geo>Standort erneut abfragen</button>`, manual = '<button type="button" class="ccx-btn" data-hello="focus">Ort eingeben</button>';
-  const row = h => `<div class="ccx-actions">${h}</div>`;
-  if (m[1] !== '1' || !m[2]) return row(again(true) + manual);
-  if (/Home/.test(m[3])) return row(`<button type="button" class="ccx-btn primary" data-geo-safari>In Safari öffnen</button>${again(false)}`);
-  return row(`<button type="button" class="ccx-btn primary" data-geo-reload>Neu laden</button>${manual}`);
+  const btn = (k, x, p) => `<button type="button" class="ccx-btn${p ? ' primary nogo' : ''}" data-geo${k}>${x}</button>`, map = p => btn('-map', 'Auf Karte wählen', p), again = p => btn('', 'Erneut abfragen', p), safari = btn('-safari', 'In Safari öffnen'), home = /Home/.test(m[3]);
+  const row = (h, x = '') => `<div class="ccx-actions">${h}</div><div class="ccx-geomore">${x}<button type="button" class="ccx-textbtn" data-geo-copy>Diagnose kopieren</button></div>`;
+  if (lockedUntil()) return row(map(true) + (home ? safari : ''), '<button type="button" class="ccx-textbtn" data-geo-force>Trotzdem abfragen</button>');
+  if (m[1] !== '1' || !m[2]) return row(again(true) + map());
+  if (home) return row(map(true) + safari, '<button type="button" class="ccx-textbtn" data-geo>Erneut abfragen</button>');
+  return row(btn('-reload', 'Neu laden', true) + map());
+}
+// 3.4.4: Standort ohne Browser-Freigabe wählen: Karte unter das feste Kreuz schieben, bestätigen. Gilt für Umkreissuche und Start der Strecke.
+function startPick() {
+  if (CC.picking) return; const box = $('.ccx-stage', ui.root), el = document.createElement('div'), old = { c: map.getCenter(), z: map.getZoom() }; CC.picking = true; ui.root.classList.add('ccx-picking');
+  el.id = 'ccxPick'; el.innerHTML = '<i class="cross" aria-hidden="true"></i><p class="hint">Karte verschieben, bis das Kreuz auf deinem Standort liegt</p><div class="bar"><button type="button" class="ccx-btn" data-x>Abbrechen</button><button type="button" class="ccx-btn primary nogo" data-ok>Hier bin ich</button></div>';
+  box.append(el); L.DomEvent.disableClickPropagation(el.querySelector('.bar'));
+  const p = CC.lastPick?.(), g = CC.gps?.(); setTimeout(() => { map.invalidateSize({ animate: false }); if (g) map.setView([g.lat, g.lon], 15, { animate: false }); else if (p) map.setView(p, 14, { animate: false }); }, 60);
+  const end = () => { el.remove(); ui.root.classList.remove('ccx-picking'); setTimeout(() => { CC.picking = false; layout(); }, 80); };
+  el.querySelector('[data-x]').onclick = () => { map.setView(old.c, old.z, { animate: false }); end(); };
+  el.querySelector('[data-ok]').onclick = () => { const c = map.getCenter().wrap(); if (map.getZoom() < 10) { el.querySelector('.hint').textContent = 'Bitte näher heranzoomen, damit der Standort genau genug ist'; map.setZoom(Math.min(map.getZoom() + 3, 12)); return; } end(); show('decide', 'peek'); CC.pickHere(c); };
 }
 // Home-Bildschirm-App → Safari: iOS reicht nur x-safari-https an Safari weiter (nicht dokumentiert); bleibt die App sichtbar, normaler neuer Tab
 function openSafari() { const u = location.href.split('#')[0]; location.href = u.replace(/^http/, 'x-safari-http'); setTimeout(() => { if (document.visibilityState === 'visible') open(u, '_blank'); }, 1500); }

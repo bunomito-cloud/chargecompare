@@ -7,7 +7,7 @@ import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js'
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
-import { locate, follow, asPlace, errText, GPS_LABEL, afterReload } from './geo.js';
+import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
 import { seasonTemp, planRoute, planMain, planRest, isFav, prefSpec, prefBonus, tollsFor, tripCosts } from './planner.js';
@@ -19,7 +19,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.4.3';
+export const VERSION = '3.4.4';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -67,6 +67,7 @@ map.on('movestart', () => clearTimeout(vpTimer));
 // 2.7.3: Verschieben durch das Öffnen eines Detailfensters (autoPan) ist keine Nutzergeste – sonst lädt der Ausschnitt neu und schließt das Fenster
 map.on('autopanstart', () => { userAct = 0; clearTimeout(vpTimer); });
 map.on('moveend', () => {
+  if (app.picking) return; // Standort wird gerade auf der Karte gewählt
   if (Date.now() < quietUntil) { if (quietOnce) { quietUntil = 0; quietOnce = false; } return; }
   if (Date.now() - userAct > 4000 || S.autoMap === false || !last || last.mode !== 'place') return;
   clearTimeout(vpTimer); vpTimer = setTimeout(loadViewport, 450); // erst nach Ende der Bewegung
@@ -1437,16 +1438,25 @@ const GpsCtl = L.Control.extend({ options: { position: 'topleft' }, onAdd() {
   const b = L.DomUtil.create('button', 'gpsctl'); b.type = 'button'; b.title = 'Auf aktuellen Standort zentrieren'; b.setAttribute('aria-label', b.title); b.textContent = '◎';
   L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', () => centerOnGps()); return b; } });
 new GpsCtl().addTo(map);
+let geoForce = false; const forced = () => { const f = geoForce; geoForce = false; return f; }; // nur auf ausdrücklichen Wunsch trotz bekannter iOS-Sperre
+app.geoForce = () => { geoForce = true; $(mode === 'route' ? '#gpsFrom' : '#gpsBtn').click(); };
+// 3.4.4: Standort ohne Browser-Freigabe – auf der Karte gewählter Punkt für Umkreissuche bzw. Start der Strecke; der letzte Punkt bleibt nur auf diesem Gerät
+app.lastPick = () => { try { return JSON.parse(localStorage.getItem(lsKey('geo.pick'))); } catch { return null; } };
+app.pickHere = c => {
+  const v = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`; try { localStorage.setItem(lsKey('geo.pick'), JSON.stringify([+c.lat.toFixed(4), +c.lng.toFixed(4)])); } catch { }
+  if (mode === 'route') { setFieldValue($('#from'), v); delete $('#from').dataset.ac; saveDraft(); say('Start: gewählter Kartenpunkt – Ziel eingeben und berechnen.'); return; }
+  setFieldValue($('#place'), v); delete $('#place').dataset.ac; saveDraft(); $('#search').requestSubmit();
+};
 async function gpsSearch() {
   try {
     say('Standort wird bestimmt …');
-    gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos);
+    gpsPos = await locate({ maxAge: 15000, force: forced() }); showGps(gpsPos);
     setMode('place'); setFieldValue($('#place'), GPS_LABEL); saveDraft(); $('#search').requestSubmit();
   } catch (e) { say(errText(e), true); }
 }
 $('#gpsBtn').onclick = gpsSearch;
 $('#gpsFrom').onclick = async () => {
-  try { say('Standort wird bestimmt …'); gpsPos = await locate({ maxAge: 15000 }); showGps(gpsPos); setFieldValue($('#from'), GPS_LABEL); saveDraft(); say(`Start: aktueller Standort (±${gpsPos.acc} m) – Ziel eingeben und berechnen.`); }
+  try { say('Standort wird bestimmt …'); gpsPos = await locate({ maxAge: 15000, force: forced() }); showGps(gpsPos); setFieldValue($('#from'), GPS_LABEL); saveDraft(); say(`Start: aktueller Standort (±${gpsPos.acc} m) – Ziel eingeben und berechnen.`); }
   catch (e) { say(errText(e), true); }
 };
 // Mitführen: nur Punkt aktualisieren – Karte springt nicht, keine neue Suche, keine Speicherung
@@ -1454,12 +1464,13 @@ function setFollow(on) {
   if (stopFollow) { stopFollow(); stopFollow = null; }
   if (on) stopFollow = follow(p => { gpsPos = p; showGps(p); }, e => { say(errText(e), true); $('#gpsFollow').checked = false; S.gps.follow = false; saveSettings(S); });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopFollow) { stopFollow(); stopFollow = null; } } else if (S.gps.follow) setFollow(true); });
-if (S.gps.follow) setFollow(true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopFollow) { stopFollow(); stopFollow = null; } } else if (S.gps.follow && !lastDenied()) setFollow(true); });
+// Nach einer Ablehnung nie von selbst fragen (Start, Mitführen, Rückkehr): iOS wertet jede Anfrage als neuen Versuch
+if (S.gps.follow && !lastDenied()) setFollow(true);
 // Neu geladen, um den Standort erneut abzufragen (letzter Schritt nach wiederholter Ablehnung): Abfrage fortsetzen, Eingaben stehen im Entwurf
 let geoAgain = null; try { geoAgain = sessionStorage.getItem(lsKey('geo')); sessionStorage.removeItem(lsKey('geo')); } catch { }
 app.geoReload = () => { saveDraft(); try { sessionStorage.setItem(lsKey('geo'), mode); } catch { } location.reload(); };
-if (geoAgain) { afterReload(); setTimeout(() => $(geoAgain === 'route' ? '#gpsFrom' : '#gpsBtn').click(), 300); } else if (S.gps.onStart) gpsSearch();
+if (geoAgain) { afterReload(); setTimeout(() => $(geoAgain === 'route' ? '#gpsFrom' : '#gpsBtn').click(), 300); } else if (S.gps.onStart && !lastDenied()) gpsSearch();
 
 // ---------- 2.9: OCM-Schlüssel nur auf bewusste Aktion anzeigen/kopieren; eigene historische Vergleichswerte (lokal) ----------
 $('#sOcmShow').onclick = () => { const i = $('#sOcm'); i.type = i.type === 'password' ? 'text' : 'password'; $('#sOcmShow').textContent = i.type === 'password' ? 'Anzeigen' : 'Verbergen'; };
