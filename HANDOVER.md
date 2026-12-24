@@ -5,6 +5,7 @@ Maßgeblich für Wiederaufnahme. Regeln: CLAUDE.md. (UEBERGABE.md ist ein veralt
 ## Zustand
 - **Produktiv: 2.27.0** (main, unverändert seit Commit 2deb52a; Sicherung Branch `sicherung-2.27-stabil`, weitere `sicherung-2.17 … 2.26`). Live-Dateien (index, tesla, sw, app/core/data/tariff.js, styles, manifest) nach dem Praxistest-Deploy hashgleich zu vorher.
 - **Designprototyp 3.0 „Cockpit“**: Branch `design-3.0` = main (Commit 84b34fd). Dateien: `prototype/` (tokens.css, cockpit.css, cockpit.js, build.py, deploy_test.py, DESIGN.md, screens/). Reine Darstellungsebene über dem unveränderten 2.27-Kern. Noch **keine** Design- oder Produktivfreigabe.
+- **Dauerhafter Testzugang (24.12.2026):** Die Praxistest-Adressen unten führen automatisch zur aktuellen isolierten Testversion (`techtest-470f809d0359/cockpit/`, Tesla `?ui=tesla`; auch `…/tesla/`). Erzeugt durch `prototype/deploy_link.py` nach dem TECH-Schritt; neue Testversion = nur `TECH_COMMIT` ändern, Favoriten bleiben gültig. Fehlt die Testversion, bleibt UX 12 stehen. Rückbau: Workflow-Schritt entfernen.
 - **Praxistest-Adresse (nur persönliche Erprobung, nicht verlinkt, nicht geheim – Pfad steht im öffentlichen Repository):**
   - Smartphone: https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/
   - Tesla: https://bunomito-cloud.github.io/chargecompare/praxistest-da2e5430a1a7/?ui=tesla

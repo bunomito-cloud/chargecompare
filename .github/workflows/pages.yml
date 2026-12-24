@@ -176,6 +176,12 @@ jobs:
           grep -q "cc4t-shell-${short}" "$src/app/$TECH_PATH/sw.js"
           printf '{"commit":"%s","short":"%s","label":"TECH-Testversion (nicht freigegeben)","built":"%s"}\n' "$TECH_COMMIT" "$short" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$src/app/$TECH_PATH/build.json"
           cp -r "$src/app/$TECH_PATH" "app/$TECH_PATH"
+      - name: "Dauerhafter Testzugang (Praxistest-Adresse führt zur aktuellen isolierten Testversion)"
+        # Gespeicherte Favoriten bleiben gültig; Zielpfad ist fest, Inhalt folgt TECH_COMMIT. Fehlt die Testversion (TECH_TEST=off oder Fehler), bleibt der bisherige Praxistest stehen.
+        # Rückbau: diesen Schritt entfernen.
+        if: env.PUBLIC_APP != 'off'
+        continue-on-error: true
+        run: python3 prototype/deploy_link.py app praxistest-da2e5430a1a7 techtest-470f809d0359
       - name: Öffentliche App-Oberfläche entfernen (nur wenn PUBLIC_APP=off)
         if: env.PUBLIC_APP == 'off'
         run: |
