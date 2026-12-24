@@ -5,9 +5,9 @@
  "project": "ChargeCompare",
  "state": {
   "branch": "technik-3.0",
-  "testedCommit": "afae1cef991fbb5d546ba76d8b44876f2ba5a10d",
+  "testedCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
   "deployPinBranch": "main",
-  "rollbackCommit": "441a9ebfe86abad5800a2db31943f9e6c54ac9f5",
+  "rollbackCommit": "afae1cef991fbb5d546ba76d8b44876f2ba5a10d",
   "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
   "views": [
    "",
@@ -17,7 +17,7 @@
   ],
   "productionChanged": false,
   "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
-  "olderRollbackCommit": "d824b216c383493479c5e3a54bcbe6d47d544d6a",
+  "olderRollbackCommit": "441a9ebfe86abad5800a2db31943f9e6c54ac9f5",
   "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)"
  },
  "boundaries": [
@@ -41,14 +41,17 @@
   "Umkreissuchen über Raster- bzw. Breitengradindex statt paarweiser Entfernungen",
   "Getrennter Testspeicher braucht eine automatische, nur lesende Übernahme vorhandener Werte; ein Hinweis allein führt zu Plänen mit falschem Fahrzeug",
   "Sicherheitsabstand am Ladestopp muss zur eigenen Belastungsprobe passen: 10 % reichen bei 12 % Mehrverbrauch nicht, 15 % schon (rund 5 min auf 730 km)",
-  "Pflichtangaben vor der Berechnung am Feld prüfen, nicht danach melden"
+  "Pflichtangaben vor der Berechnung am Feld prüfen, nicht danach melden",
+  "Geplante GitHub-Läufe fallen aus oder starten verspätet: Fälligkeit nach Alter des Stands statt nach Uhrzeit",
+  "Tesla meldet an die amtlichen Register (AFIR, NDW, QualiCharge) nur den Preis für Fremdfahrzeuge: kein Ersatz für den Fahrertarif, aber geeignet als Änderungsmelder",
+  "Kilowatt Index untersagt massenhaftes automatisiertes Kopieren: Abruf bleibt bis zu einer Erlaubnis ausgesetzt"
  ],
  "sources": {
   "details": "TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
   "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
  },
  "tests": {
-  "unit": "node --test tests/*.test.mjs (333/333)",
+  "unit": "node --test tests/*.test.mjs (337/337)",
   "browserEmulation": [
    "tests/venedig-e2e.mjs",
    "tests/trip30-e2e.mjs",
@@ -58,7 +61,8 @@
    "tests/routing-fallback-e2e.mjs",
    "tests/hotfix-standort-e2e.mjs",
    "tests/quick31-e2e.mjs",
-   "tests/reise32-e2e.mjs"
+   "tests/reise32-e2e.mjs",
+   "tests/preise33-e2e.mjs"
   ],
   "realDevices": "nicht ausgeführt"
  },

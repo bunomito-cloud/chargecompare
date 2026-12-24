@@ -139,4 +139,5 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - *Ausfall:* Der Service Worker der Testversion hält zuletzt geladene Preisdaten (`cc4t-preise`, höchstens rund 500 Dateien) und liefert sie nur bei Netzfehler, Serverstörung oder nach 12 s ohne Antwort. Zeitstempel bleiben echt; `machineStatus` stuft ab 2 bzw. 7 Tagen herab, die Quellenliste nennt überfällige Aktualisierungen. Bei der Tarifprüfung bleibt die letzte Prüfung derselben Angaben höchstens 10 Tage mit ihrem Datum gültig.
 - *Grenze:* GitHub schaltet geplante Läufe in öffentlichen Repositorys nach 60 Tagen ohne Repository-Aktivität ab (dann im Reiter „Actions“ wieder einschalten).
 - *Prüfung:* `tests/preise33.test.mjs`, `tests/preise33-e2e.mjs`, auf `main` `pipeline/test_due.py`. Nur Emulation.
+- *Ausgeliefert:* isolierte Testversion `c680a91f`, Automatik `18690b58` auf `main`.
 - *Rückroll:* `TECH_COMMIT` auf `afae1cef991fbb5d546ba76d8b44876f2ba5a10d` (3.2); Automatik: Commit „Preisautomatik“ auf `main` zurücknehmen.
