@@ -5,7 +5,7 @@ import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , ali
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { loadRegions, placeStation } from './region.js';
-import { tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
+import { nearestOnRoute, tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
@@ -19,6 +19,9 @@ export const SRC = {
   kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: dataUrl('data/tesla/sites.json'), info: 'https://kilowattindex.com/about/' },
 };
 
+// Hauptthread kurz freigeben (Eingaben, Anzeige), wenn seit der letzten Pause länger gerechnet wurde
+let lastBreath = 0;
+export async function breathe(ms = 24) { const t = performance.now(); if (t - lastBreath < ms) return; await new Promise(r => { if (typeof MessageChannel === 'undefined') return setTimeout(r, 0); const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); lastBreath = performance.now(); }
 async function getJSON(url, opts = {}, ms = 25000) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try {
@@ -63,7 +66,9 @@ async function photon(q) {
   return f.map(x => { const p = x.properties, [lon, lat] = x.geometry.coordinates;
     return { lat, lon, label: [p.name, p.street && `${p.street} ${p.housenumber || ''}`.trim(), p.postcode, p.city, p.country].filter(Boolean).join(', '), type: p.type, short: [p.city || p.name, p.postcode, p.countrycode].filter(Boolean).join(' · '), cc: p.countrycode, via: 'photon' }; });
 }
+let lastNom = 0;
 async function nominatim(q) {
+  { const w = lastNom + 1100 - Date.now(); lastNom = Date.now() + Math.max(0, w); if (w > 0) await new Promise(r => setTimeout(r, w)); } // höchstens 1 Anfrage je Sekunde – nur, wenn wirklich abgefragt wird
   const u = new URL('https://nominatim.openstreetmap.org/search');
   const plz = /^\s*\d{4,5}\s*$/.test(q);
   u.search = new URLSearchParams({ q: q.trim(), format: 'jsonv2', limit: '6', addressdetails: '1', 'accept-language': 'de', ...(plz ? { countrycodes: EU } : {}) });
@@ -79,13 +84,104 @@ async function nominatim(q) {
   return res.map(r => ({ lat: +r.lat, lon: +r.lon, label: r.display_name, type: r.addresstype, short: [r.address?.city || r.address?.town || r.address?.village || r.address?.county || r.name, r.address?.postcode, r.address?.country_code?.toUpperCase()].filter(Boolean).join(' · '), cc: r.address?.country_code?.toUpperCase() }));
 }
 
-// ---------- Routing (OSRM) ----------
-export async function route(points) {
+// ---------- Routing (OSRM, Rückfall FOSSGIS/OSM Deutschland) ----------
+// Straßenroute NUR von einem Routingdienst – nie eine Luftlinie als Straßenroute. Fehler werden nach Ursache getrennt (Netz/Zeit/Auslastung/Serverfehler/keine Verbindung/ungültige Anfrage),
+// vorübergehende Fehler werden wiederholt und danach auf den zweiten freien Dienst (routing.openstreetmap.de, bereits für Fußwege genutzt) umgeleitet.
+export const ROUTERS = [
+  { id: 'osrm', name: 'OSRM', host: 'router.project-osrm.org', base: 'https://router.project-osrm.org/route/v1/driving', tries: 2 },
+  { id: 'fossgis', name: 'OSM Deutschland (FOSSGIS)', host: 'routing.openstreetmap.de', base: 'https://routing.openstreetmap.de/routed-car/route/v1/driving', tries: 1 },
+];
+export class RouteError extends Error {
+  constructor(kind, message, extra = {}) { super(message); this.name = 'RouteError'; this.kind = kind; this.retryable = ['network', 'timeout', 'busy', 'server', 'offline'].includes(kind); Object.assign(this, extra); }
+}
+const RETRY_KINDS = new Set(['network', 'timeout', 'busy', 'server']);
+async function routeRequest(url, ms, svc) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    let r;
+    try { r = await globalThis.fetch(url, { signal: ctl.signal }); }
+    catch { // fetch wirft nur bei Netz-/Blockier-/CORS-Fehlern oder Abbruch – ohne Antwort ist keine feinere Unterscheidung möglich
+      throw new RouteError(ctl.signal.aborted ? 'timeout' : (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'network', '', { service: svc.id, ms });
+    }
+    if (r.status === 429) throw new RouteError('busy', '', { service: svc.id, status: 429 });
+    if (r.status >= 500) throw new RouteError('server', '', { service: svc.id, status: r.status });
+    let j; try { j = await r.json(); } catch { throw new RouteError(r.ok ? 'server' : 'request', '', { service: svc.id, status: r.status }); }
+    if (j?.code === 'Ok' && j.routes?.[0]) return j;
+    if (j?.code === 'NoRoute' || j?.code === 'NoSegment') throw new RouteError('noroute', '', { service: svc.id });
+    if (!r.ok || ['InvalidQuery', 'InvalidValue', 'InvalidUrl', 'InvalidService', 'InvalidVersion'].includes(j?.code)) throw new RouteError('request', '', { service: svc.id, status: r.status, code: j?.code });
+    throw new RouteError('server', '', { service: svc.id, status: r.status, code: j?.code });
+  } finally { clearTimeout(t); }
+}
+// Kurzer Selbsttest der Dienste (sehr kurze Strecke): trennt „Dienst/Netz nicht erreichbar“ von „Anfrage für diese Strecke fehlgeschlagen“
+export async function probeRouters({ ms = 6000 } = {}) {
+  const out = {};
+  await Promise.all(ROUTERS.map(async s => { try { await routeRequest(`${s.base}/11.0767,49.4521;11.0900,49.4600?overview=false`, ms, s); out[s.id] = 'ok'; } catch (e) { out[s.id] = e.kind || 'network'; } }));
+  return out;
+}
+const KM = (a, b) => { const R = 6371, d = Math.PI / 180, x = (b.lat - a.lat) * d, y = (b.lon - a.lon) * d, h = Math.sin(x / 2) ** 2 + Math.cos(a.lat * d) * Math.cos(b.lat * d) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const SVC = { osrm: 'OSRM (router.project-osrm.org)', fossgis: 'OSM-Deutschland-Routing (routing.openstreetmap.de)' };
+export function routeErrorText(err, probe = null, tried = []) {
+  const k = err.kind, lead = { noroute: '', request: '' }[k] ?? 'Routenberechnung nicht möglich – ';
+  const body = {
+    offline: 'keine Internetverbindung. Bitte Verbindung prüfen und erneut versuchen.',
+    network: 'der Routingdienst ist von diesem Gerät/Browser aus gerade nicht erreichbar (Netzwerkfehler).',
+    timeout: 'der Routingdienst antwortet nicht rechtzeitig (bei langen Strecken kann das länger dauern).',
+    busy: 'der Routingdienst ist ausgelastet (zu viele Anfragen).',
+    server: `der Routingdienst meldet einen Fehler${err.status ? ` (HTTP ${err.status})` : ''}.`,
+    noroute: 'Zwischen Start und Ziel wurde keine befahrbare Straßenverbindung gefunden (kein Serverausfall). Bitte Start, Ziel und Zwischenziele prüfen.',
+    request: `Die Anfrage wurde vom Routingdienst als ungültig abgewiesen${err.status ? ` (HTTP ${err.status})` : ''} – Start/Ziel prüfen (Anwendungsfehler, kein Serverausfall).`,
+  }[k] || 'unbekannter Fehler.';
+  let diag = '';
+  if (probe && RETRY_KINDS.has(k) || probe && k === 'offline') { const up = Object.entries(probe).filter(([, v]) => v === 'ok').map(([id]) => SVC[id]); diag = up.length ? ` Selbsttest: ${up.join(' und ')} ${up.length > 1 ? 'sind' : 'ist'} erreichbar – nur die Anfrage für diese Strecke ist fehlgeschlagen; erneut versuchen.` : ' Selbsttest: kein Routingdienst erreichbar – vermutlich Netz-/Dienststörung, nicht die App.'; }
+  return `${lead}${body}${diag}${RETRY_KINDS.has(k) || k === 'offline' ? ' Es wurde keine Luftlinie als Straßenroute verwendet. „Erneut versuchen“ wiederholt die Berechnung.' : ''}`.trim();
+}
+// Fahrtrichtung für Stützpunkte auf Autobahnen (sonst rastet der Punkt evtl. auf der Gegenfahrbahn ein)
+const bearingsOf = points => points.some(p => p.bearing != null) ? '&bearings=' + points.map(p => p.bearing != null ? `${p.bearing},50` : '').join(';') : '';
+export async function route(points, { backoffMs = 700, budgetMs = 110000, probe = true, prefer = null } = {}) {
   const c = points.map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
-  const r = await getJSON(`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson&steps=false`, {}, 40000);
-  if (!r || r.code !== 'Ok') throw new Error('Route nicht gefunden');
-  const rt = r.routes[0];
-  return { coords: rt.geometry.coordinates, km: rt.distance / 1000, min: rt.duration / 60 };
+  let straight = 0; for (let i = 1; i < points.length; i++) straight += KM(points[i - 1], points[i]);
+  const attemptMs = Math.min(75000, Math.round(25000 + straight * 60)); // kurze Strecken: 25 s, lange: bis 75 s
+  const t0 = Date.now(); let last = null;
+  // 3.0: Für den Ausweichdienst bleibt immer Zeit reserviert – sonst verbrauchten zwei lange Zeitüberschreitungen des ersten Dienstes das ganze Budget
+  const order = prefer ? [...ROUTERS].sort((a, b) => (b.id === prefer) - (a.id === prefer)) : ROUTERS;
+  for (const [i, s] of order.entries()) {
+    const reserve = i < order.length - 1 ? Math.min(attemptMs, budgetMs * 0.35) : 0;
+    for (let n = 0; n < s.tries; n++) {
+      const left = budgetMs - reserve - (Date.now() - t0); if (left < Math.min(5000, budgetMs * 0.05)) break;
+      try {
+        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false&alternatives=true${bearingsOf(points)}`, Math.min(attemptMs, left), s);
+        const rt = r.routes[0]; if (!rt.geometry?.coordinates?.length) throw new RouteError('server', '', { service: s.id });
+        // Alternative Straßenroute desselben Dienstes (echte Straßengeometrie); nur wenn deutlich anders (≥ 2 km oder ≥ 3 min Unterschied) und plausibel – sonst keine
+        const a = r.routes.slice(1).find(x => x?.geometry?.coordinates?.length > 1 && x.distance > 0 && (Math.abs(x.distance - rt.distance) >= 2000 || Math.abs(x.duration - rt.duration) >= 180) && x.distance < rt.distance * 1.5 + 5000);
+        return { coords: rt.geometry.coordinates, km: rt.distance / 1000, min: rt.duration / 60, service: s.id, alt: a ? { coords: a.geometry.coordinates, km: a.distance / 1000, min: a.duration / 60 } : null };
+      } catch (e) {
+        if (!(e instanceof RouteError)) throw e; last = e;
+        if (!RETRY_KINDS.has(e.kind)) { e.message = routeErrorText(e); throw e; } // keine Wiederholung bei Anwendungs-/Streckenfehler
+        if (e.kind === 'timeout') break; // langsamer Dienst: nicht erneut warten, sondern Ausweichdienst
+        if (n + 1 < s.tries && backoffMs) await new Promise(r => setTimeout(r, backoffMs * (e.kind === 'busy' ? 3 : 1)));
+      }
+    }
+  }
+  last ??= new RouteError('timeout', '', {});
+  const pr = probe && last.kind !== 'offline' ? await probeRouters({ ms: 6000 }).catch(() => null) : null;
+  last.probe = pr; last.message = routeErrorText(last, pr); throw last;
+}
+
+// 3.0: Straßennummern der berechneten Route (für Maut/Vignette und Routennamen). Unkritisch: bei Fehler null → Maut „unbekannt“, Route bleibt gültig.
+export async function roadSteps(points, service = 'osrm', { ms = 25000, pick = 0 } = {}) {
+  const c = points.map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
+  for (const s of [...ROUTERS].sort((a, b) => (b.id === service) - (a.id === service))) {
+    try { const j = await routeRequest(`${s.base}/${c}?overview=false&geometries=polyline&steps=true${pick ? '&alternatives=true' : ''}${bearingsOf(points)}`, ms, s), r = j.routes[pick];
+      if (r?.legs) return { km: r.distance / 1000, steps: r.legs.flatMap(l => l.steps || []).map(x => ({ ref: x.ref || '', km: (x.distance || 0) / 1000 })) }; } catch { /* nächster Dienst */ }
+  }
+  return null;
+}
+// Entfernungstabellen: erster Dienst, bei Ausfall derselbe Abruf beim Ausweichdienst (10 min gemerkt) – sonst wären alle Umwege nur grob geschätzt
+const TABLES = ['https://router.project-osrm.org/table/v1/driving', 'https://routing.openstreetmap.de/routed-car/table/v1/driving'];
+let tableDown = 0;
+async function table(query, ms = 30000) {
+  if (Date.now() - tableDown > 6e5) { try { const r = await getJSON(`${TABLES[0]}/${query}`, {}, ms); if (r?.distances) return r; } catch { } tableDown = Date.now(); }
+  return getJSON(`${TABLES[1]}/${query}`, {}, ms);
 }
 
 // Straßen-Distanzen ab einem Punkt zu vielen Zielen (OSRM table), km
@@ -95,7 +191,7 @@ export async function roadDistances(from, dests) {
     const chunk = dests.slice(i, i + 90);
     const c = [from, ...chunk].map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
     try {
-      const r = await getJSON(`https://router.project-osrm.org/table/v1/driving/${c}?sources=0&annotations=distance`, {}, 30000);
+      const r = await table(`${c}?sources=0&annotations=distance`);
       r?.distances?.[0]?.slice(1).forEach((d, j) => { out[i + j] = d == null ? null : d / 1000; });
     } catch { /* Luftlinie-Fallback */ }
   }
@@ -106,16 +202,18 @@ export async function roadDistances(from, dests) {
 // 2.15: richtungsgebundener Umweg: Route-Punkt A (vor der Station) → Station → Route-Punkt B (danach), minus Strecke A→B entlang der Route.
 // A/B liegen auf der befahrenen Richtungsfahrbahn (OSRM-Geometrie) – Rastanlagen der Gegenrichtung erhalten so ihren echten Umweg.
 export async function detoursDir(items) {
-  const out = new Array(items.length).fill(null);
-  for (let i = 0; i < items.length; i += 40) {
-    const ch = items.slice(i, i + 40), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
+  const out = new Array(items.length).fill(null), jobs = [];
+  for (let i = 0; i < items.length; i += 48) jobs.push(async () => {
+    const ch = items.slice(i, i + 48), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
     const c1 = ch.flatMap(x => [x.a, x.st]).map(f).join(';'), c2 = ch.flatMap(x => [x.st, x.b]).map(f).join(';');
     const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
     try {
-      const [r1, r2] = await Promise.all([getJSON(`https://router.project-osrm.org/table/v1/driving/${c1}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000), getJSON(`https://router.project-osrm.org/table/v1/driving/${c2}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000)]);
+      const [r1, r2] = await Promise.all([table(`${c1}?sources=${src}&destinations=${dst}&annotations=distance`), table(`${c2}?sources=${src}&destinations=${dst}&annotations=distance`)]);
       ch.forEach((x, j) => { const d1 = r1?.distances?.[j]?.[j], d2 = r2?.distances?.[j]?.[j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
     } catch { }
-  }
+  });
+  const work = async () => { for (let j; (j = jobs.shift());) await j(); };
+  await Promise.all([work(), work()]); // höchstens zwei Pakete gleichzeitig (freier Dienst)
   return out;
 }
 export async function detours(pairs) {
@@ -125,7 +223,7 @@ export async function detours(pairs) {
     const coords = ch.flatMap(p => [p.from, p.to]).map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
     const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
     try {
-      const r = await getJSON(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=${src}&destinations=${dst}&annotations=distance`, {}, 30000);
+      const r = await table(`${coords}?sources=${src}&destinations=${dst}&annotations=distance`);
       ch.forEach((_, j) => { const d = r?.distances?.[j]?.[j]; out[i + j] = d == null ? null : 2 * d / 1000; });
     } catch { }
   }
@@ -134,16 +232,29 @@ export async function detours(pairs) {
 
 // ---------- Kachelquellen ----------
 const tileCache = new Map();
+// 3.3: Preisdaten bedarfsgerecht: Datenstand je Quelle höchstens 15 min alt, gemeinsam genutzt und schon während der Routenberechnung abgefragt.
+// Neuer Datenstand => Kacheln verwerfen. Ausfall => zuletzt geladener Stand bleibt nutzbar (mit seinem echten Zeitstempel) und wird als solcher ausgewiesen.
+const META_MS = 9e5, metas = new Map();
+function metaOf(base) {
+  const h = metas.get(base); if (h && (h.busy || Date.now() - h.t < META_MS)) return h.p;
+  const e = { t: Date.now(), busy: true, meta: h?.meta || null }; metas.set(base, e);
+  e.p = getJSON(`${base}/meta.json`, { cache: 'no-cache' }, e.meta ? 8000 : 25000).then(m => {
+    if (m && e.meta && e.meta.generated !== m.generated) for (const k of [...tileCache.keys()]) if (k.startsWith(base)) tileCache.delete(k);
+    e.meta = m || e.meta; e.busy = false; return { meta: e.meta };
+  }, error => { e.busy = false; e.t = 0; return { meta: e.meta, error }; });
+  return e.p;
+}
+// Angekündigter Aktualisierungstakt je Preisquelle und Alter (h), ab dem die Aktualisierung als ausgefallen gilt
+export const FEEDS = { afir: ['stündlich durch die Quelle', 6], ndw: ['etwa stündlich', 6], ch: ['etwa stündlich', 6], odh: ['etwa stündlich', 6], mobi: ['etwa stündlich', 6], fr: ['alle 6 Stunden', 14], qwello: ['alle 6 Stunden', 14], tariffs: ['alle 6 Stunden', 14] };
+export function feedNote(key, generated, now = Date.now()) {
+  const f = FEEDS[key], h = generated ? (now - new Date(generated)) / 36e5 : NaN; if (!f || !Number.isFinite(h)) return '';
+  return ` · automatisch ${f[0]}${h > f[1] ? ` · Aktualisierung überfällig – Bestandsdaten, ${h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' Tage'} alt` : ''}`;
+}
+// Beim Öffnen, bei der Rückkehr und zu Beginn einer Planung: Datenstände im Hintergrund erneuern (nur kleine Statusdateien; unverändert = kein neuer Download)
+export function freshenPrices() { return Promise.all([...['afir', 'ndw', 'ch', 'fr', 'odh', 'mobi'].map(k => metaOf(SRC[k].url)), teslaSites([]).catch(() => null), qwelloPrices()]).then(() => priceStamp()); }
+export const priceStamp = () => ['afir', 'ndw', 'ch', 'fr'].map(k => metas.get(SRC[k].url)?.meta?.generated || '').join('|');
 async function tileSource(key, base, tiles, onErr, current = 'dc') {
-  // Metadaten max. 15 min zwischenspeichern; neuer Datenstand => Kachel-Cache verwerfen
-  let hit = tileCache.get(base + 'meta');
-  if (!hit || Date.now() - hit.t > 9e5) {
-    const meta = await getJSON(`${base}/meta.json`, { cache: 'no-cache' }).catch(e => { onErr(e); return null; });
-    if (meta && hit && hit.meta.generated !== meta.generated) for (const k of [...tileCache.keys()]) if (k.startsWith(base)) tileCache.delete(k);
-    hit = meta ? { t: Date.now(), meta } : null;
-    if (hit) tileCache.set(base + 'meta', hit);
-  }
-  const meta = hit?.meta;
+  const { meta, error } = await metaOf(base); if (error && !meta) onErr(error);
   if (!meta) return { meta: null, stations: [] };
   const have = new Set(meta.tiles);
   const want = tiles.filter(t => have.has(t));
@@ -167,13 +278,15 @@ export const KWI_PAUSED = 'automatische Aktualisierung ausgesetzt (Nutzungsbedin
 let kwiHit = null;
 async function teslaSites(tiles) {
   if (!kwiHit || Date.now() - kwiHit.t > 18e5) {
-    const d = await getJSON(SRC.kwi.url, { cache: 'no-cache' });
+    const d = await getJSON(SRC.kwi.url, { cache: 'no-cache' }).catch(e => { if (kwiHit) return kwiHit.d; throw e; }); // Ausfall: geladener Bestand bleibt
     if (!d || !d.sites) throw new Error('Tesla-Preisdaten nicht verfügbar');
     kwiHit = { t: Date.now(), d };
   }
   const want = new Set(tiles);
   return { meta: kwiHit.d.meta, sites: kwiHit.d.sites.filter(x => want.has(`${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`)).map(x => ({ ...x, _fx: kwiHit.d.meta.fx || {}, _gen: kwiHit.d.meta.generated })) };
 }
+// 3.1: große, selten geänderte Dateien in Ruhezeiten vorladen – die erste Planung wartet dann nicht darauf
+export function warmUp() { loadRegions().catch(() => { }); freshenPrices(); }
 function kwiStation(x) {
   return { id: 'kwi:' + x.u, src: 'kwi', op: 'Tesla', name: `Tesla Supercharger ${x.name || ''}`.trim(), addr: [x.street, x.city].filter(Boolean).join(', '), lat: x.la, lon: x.lo, cc: x.cc,
     groups: [{ cur: 'dc', kw: x.kw || 250, conn: ['ccs'], n: x.stalls || 0, r: [] }], rates: [], extra: [], isTesla: true,
@@ -181,12 +294,7 @@ function kwiStation(x) {
 }
 
 // Stundenpreise (24 Werte, Ortszeit der Station). 7 Reihen = je Wochentag (Mo..So), 1 Reihe = jeden Tag gleich.
-const tzFmt = new Map();
-function hourIn(tz, date) {
-  if (!tzFmt.has(tz)) tzFmt.set(tz, new Intl.DateTimeFormat('en-GB', { timeZone: tz || 'Europe/Berlin', hour: '2-digit', weekday: 'short', hourCycle: 'h23' }));
-  const p = Object.fromEntries(tzFmt.get(tz).formatToParts(date).map(x => [x.type, x.value]));
-  return { h: +p.hour % 24, wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) };
-}
+function hourIn(tz, date) { const p = localParts(date, tz || 'Europe/Berlin'); return { h: +p.hm.slice(0, 2), wd: p.wd }; }
 export function kwiPrice(rows, tz, date) {
   if (!rows || !rows.length) return null;
   const { h, wd } = hourIn(tz, date);
@@ -204,22 +312,41 @@ function kwiOffer(x, which, date, now, fxRates) {
   let why = `Von Kilowatt Index ${x.checked ? 'am ' + new Date(x.checked).toLocaleString('de-DE') : ''} geprüfter Supercharger-Preis${x.lm ? ', letzte Preisänderung ' + new Date(x.lm).toLocaleDateString('de-DE') : ''}`;
   if (x.model === 'dynamic' && status === STATUS.OK) { status = STATUS.HINT; why += '; dynamischer Preis (abhängig von der Auslastung)'; }
   if (conv == null) { status = STATUS.UNK; why = `Kein Wechselkurs für ${x.cur}`; }
-  // nächste Preisänderung / günstigste Zeit in den nächsten 24 h
-  let next = null, ahead = null;
-  for (let m = 60; m <= 24 * 60; m += 60) {
-    const t = new Date(date.getTime() + m * 6e4); const pv = kwiPrice(rows, x.tz, t);
-    if (pv == null) continue;
-    if (!next && pv !== v) next = { at: new Date(Math.floor(t.getTime() / 36e5) * 36e5), energy: fx(pv, x.cur, rates) };
-    if (pv < v - 1e-9 && (!ahead || fx(pv, x.cur, rates) < ahead.energy - 1e-9)) ahead = { at: new Date(Math.floor(t.getTime() / 36e5) * 36e5), energy: fx(pv, x.cur, rates) };
-  }
+  // nächste Preisänderung / günstigste Zeit in den nächsten 24 h – erst bei Anzeige (lazyTimes)
+  let times = null; const scan = () => { if (times) return times; let next = null, ahead = null;
+    for (let m = 60; m <= 24 * 60; m += 60) {
+      const t = new Date(date.getTime() + m * 6e4), pv = kwiPrice(rows, x.tz, t); if (pv == null) continue;
+      const at = new Date(Math.floor(t.getTime() / 36e5) * 36e5);
+      if (!next && pv !== v) next = { at, energy: fx(pv, x.cur, rates) };
+      if (pv < v - 1e-9 && (!ahead || fx(pv, x.cur, rates) < ahead.energy - 1e-9)) ahead = { at, energy: fx(pv, x.cur, rates) };
+    } return times = { next, ahead }; };
   const tesla = which === 'T';
-  return {
+  return lazyTimes({
     kind: tesla ? 'tesla' : 'tesla-adhoc', label: tesla ? 'Tesla-Fahrertarif' : 'Preis für Fremdfahrzeuge (nur Vergleich)',
     energy: conv, energyOrig: v, currency: x.cur || 'EUR', minute: null, session: 0, status, why,
     source: 'Kilowatt Index', sourceUrl: x.u, updated: x.lm || null, fetched: x.checked || x._gen,
     methods: tesla ? ['tesla'] : ['app'], payText: tesla ? PAY.tesla : 'Tesla-App (Fremdfahrzeug)', payStatus: tesla ? STATUS.OK : STATUS.HINT,
-    next, ahead, model: x.model, kwiRows: rows, priceAt: t => fx(kwiPrice(rows, x.tz, t), x.cur, rates), idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
-  };
+    model: x.model, kwiRows: rows, priceAt: t => fx(kwiPrice(rows, x.tz, t), x.cur, rates), idleNote: x.idle ? `Blockiergebühr bis ${String(x.idle).replace('.', ',')} ${x.cur === 'EUR' ? '€' : x.cur}/min bei Auslastung` : null,
+  }, () => scan().next, () => scan().ahead);
+}
+
+// 3.3: Der Tesla-Fahrertarif hat keine zulässige automatische Quelle. Tesla selbst meldet aber den Preis für Fremdfahrzeuge laufend an die amtlichen Register
+// (DE AFIR/CC0, NL, FR). Er ersetzt den Fahrertarif nie; weicht er vom gleichzeitig gespeicherten Fremdfahrzeugpreis ab, hat Tesla dort seither Preise geändert.
+// → { state: 'same' | 'changed', at } oder null (kein eindeutiger Vergleich möglich). Nur bei Anzeige berechnet.
+const tcMemo = new WeakMap();
+export function teslaCheck(st, now = new Date()) {
+  const k = st?.kwi, days = d => (now - new Date(d)) / 864e5; if (!k?.N || !st.gen || !(days(st.gen) <= 2) || !k.checked) return null;
+  if (tcMemo.has(k)) return tcMemo.get(k);
+  const h0 = Math.floor(now / 36e5) * 36e5, tz = k.tz || stationTz(st), hours = [...Array(24).keys()].map(i => new Date(h0 + i * 36e5));
+  const rates = [...new Set((st.groups || []).flatMap(g => g.r || []))].map(i => st.rates?.[i]).filter(Boolean), res = [];
+  for (const r of rates) { let n = 0, bad = 0; for (const t of hours) { const a = evalRate(r, t, tz)?.energy, b = kwiPrice(k.N, tz, t); if (a == null || b == null) continue; n++; if (Math.abs(a - b) > 0.0051) bad++; } if (n >= 20) res.push({ bad, later: !!r.u && new Date(r.u) > new Date(k.checked) }); }
+  const out = res.some(x => !x.bad) ? { state: 'same', at: st.gen } : res.length && res.every(x => x.bad > 1) && res.some(x => x.later) ? { state: 'changed', at: st.gen } : null;
+  tcMemo.set(k, out); return out;
+}
+export function teslaCheckText(st, long = false) {
+  const c = teslaCheck(st); if (!c) return ''; const d = new Date(c.at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  if (c.state === 'same') return long ? `Teslas amtliche Registermeldung (${d}, Preis für Fremdfahrzeuge) ist seit diesem Stand unverändert – kein Hinweis auf eine Preisänderung, aber keine Bestätigung des Fahrertarifs` : `Register ${d}: keine Preisänderung gemeldet`;
+  return long ? `Tesla hat laut amtlicher Registermeldung (${d}) seit diesem Stand Preise geändert – gespeicherter Fahrertarif vermutlich überholt, bitte in der Tesla-App prüfen` : `Tesla hat seither Preise geändert – vermutlich überholt`;
 }
 
 // OCM CurrentTypeID: 10 = AC einphasig, 20 = AC dreiphasig, 30 = DC
@@ -299,10 +426,11 @@ export function afirAddrKey(a) {
   const zip = String(a || '').match(/\b(\d{5})\b/)?.[1], m = String(a || '').split(',')[0].match(/^(.*?\D)\s*(\d+\s*[a-zA-Z]?)(?=\s|$)/);
   return zip && m ? addrKey(m[1].trim(), m[2].replace(/\s+/g, ''), zip) : null;
 }
-let qwelloP = null;
+let qwelloP = null, qwelloT = 0;
 export function qwelloPrices() {
-  qwelloP ??= getJSON(dataUrl('data/qwello/de.json')).then(d => ({ meta: d, map: new Map((d.entries || []).map(e => [e.k, e.r])) })).catch(() => null);
-  return qwelloP;
+  if (qwelloP && Date.now() - qwelloT < 2 * META_MS) return qwelloP;
+  const old = qwelloP; qwelloT = Date.now();
+  return qwelloP = getJSON(dataUrl('data/qwello/de.json'), { cache: 'no-cache' }).then(d => ({ meta: d, map: new Map((d.entries || []).map(e => [e.k, e.r])) })).catch(() => { qwelloT = 0; return old; });
 }
 export function enrichQwello(stations, q) {
   if (!q) return 0;
@@ -316,6 +444,11 @@ export function enrichQwello(stations, q) {
   return n;
 }
 
+// 3.4: Kacheln einer bekannten Route vorab in den Speicher holen (dieselben Dateien, die die Planung gleich braucht; kein zusätzlicher Dienst, keine Auswertung)
+export async function warmTiles(profile, corridorKm) {
+  const tiles = tilesForRoute(profile, corridorKm), no = () => { };
+  await Promise.all([loadPoiTiles(tiles, null, 'cs').catch(no), qwelloPrices(), teslaSites(tiles).catch(no), ...['afir', 'ndw', 'ch', 'fr', 'odh', 'mobi'].map(k => tileSource(k, SRC[k].url, tiles, no).catch(no))]);
+}
 // Stationen für Umkreis, Kartenausschnitt (bounds {s,w,n,e}) oder Route laden. Liefert {stations, sources:[{name, ok, info}]}
 export async function loadStations({ center, radiusKm, bounds, profile, corridorKm, ocmKey, current }) {
   const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);
@@ -338,22 +471,27 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     ).catch(e => { err(SRC.ocm.name)(e); return []; }),
     teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
   ]);
-  if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${de.stations.length} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}`, generated: de.meta.generated, url: SRC.afir.info });
-  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${frx.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise aus dem QualiCharge-Tarifregister je Ladepunkt, sonst nur aus eindeutig lesbarem Freitext der Betreiber)`, generated: frx.meta.generated, url: SRC.fr.info });
+  // 3.1: Strecke – nur Stationen in Routennähe weiterverarbeiten (Korridor + 3 km Rand für Zusammenführungen); die Quellenangaben nennen weiter alle geladenen Stationen
+  const cnt = { de: de.stations.length, frx: frx.stations.length, nl: nl.stations.length, ch: ch.stations.length };
+  if (profile) { const m = corridorKm + 3, nearR = (la, lo) => nearestOnRoute(profile, { lat: la, lon: lo }, m).d <= m; for (const s of [de, nl, ch, frx]) s.stations = s.stations.filter(x => nearR(x.la, x.lo)); }
+  if (de.meta && !de.partial) sources.push({ name: SRC.afir.name, ok: true, info: `${cnt.de} Stationen, Stand ${new Date(de.meta.generated).toLocaleString('de-DE')}${feedNote('afir', de.meta.generated)}`, generated: de.meta.generated, url: SRC.afir.info });
+  if (frx.meta && !frx.partial) sources.push({ name: SRC.fr.name, ok: true, info: `${cnt.frx} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(frx.meta.generated).toLocaleString('de-DE')} (Preise aus dem QualiCharge-Tarifregister je Ladepunkt, sonst nur aus eindeutig lesbarem Freitext der Betreiber)${feedNote('fr', frx.meta.generated)}`, generated: frx.meta.generated, url: SRC.fr.info });
   const odh = await odhP, mobi = await mobiP, qw = await qwP;
+  if (profile) { const m = corridorKm + 3; for (const s of [odh, mobi]) s.stations = s.stations.filter(x => nearestOnRoute(profile, { lat: x.la, lon: x.lo }, m).d <= m); }
   const nQw = enrichQwello([...de.stations, ...mobi.stations], qw);
-  if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
+  if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}${feedNote('qwello', qw.meta.generated)}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
   // 2.12: eigener Mobilithek-Bezug (falls eingerichtet) ersetzt für dieselben Betreiber den Ladekrone-Stand – keine Doppelungen
   if (mobi.meta?.operators?.length) {
     const mops = new Set(mobi.meta.operators);
     de.stations = de.stations.filter(s => !mops.has(s.o));
     sources.push({ name: SRC.mobi.name, ok: true, info: `${mobi.stations.length} Stationen (${mobi.meta.offers?.length || 0} Datenangebote), Stand ${new Date(mobi.meta.generated).toLocaleString('de-DE')}`, generated: mobi.meta.generated, url: SRC.mobi.info });
   }
-  if (odh.meta && !odh.partial && odh.stations.length) sources.push({ name: SRC.odh.name, ok: true, info: `${odh.stations.length} Stationen (Standorte, Leistung, Belegung; keine Preise), Stand ${new Date(odh.meta.generated).toLocaleString('de-DE')}`, generated: odh.meta.generated, url: SRC.odh.info });
-  if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${ch.stations.length} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)`, generated: ch.meta.generated, url: SRC.ch.info });
-  if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${nl.stations.length} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}`, generated: nl.meta.generated, url: SRC.ndw.info });
+  if (odh.meta && !odh.partial && odh.stations.length) sources.push({ name: SRC.odh.name, ok: true, info: `${odh.stations.length} Stationen (Standorte, Leistung, Belegung; keine Preise), Stand ${new Date(odh.meta.generated).toLocaleString('de-DE')}${feedNote('odh', odh.meta.generated)}`, generated: odh.meta.generated, url: SRC.odh.info });
+  if (ch.meta && !ch.partial) sources.push({ name: SRC.ch.name, ok: true, info: `${cnt.ch} ${current === 'dc' ? 'DC-' : ''}Stationen, Stand ${new Date(ch.meta.generated).toLocaleString('de-DE')} (Preise in CHF, umgerechnet mit EZB-Referenzkurs)${feedNote('ch', ch.meta.generated)}`, generated: ch.meta.generated, url: SRC.ch.info });
+  if (nl.meta && !nl.partial) sources.push({ name: SRC.ndw.name, ok: true, info: `${cnt.nl} DC-Stationen, Stand ${new Date(nl.meta.generated).toLocaleString('de-DE')}${feedNote('ndw', nl.meta.generated)}`, generated: nl.meta.generated, url: SRC.ndw.info });
   if (ocmKey && !sources.some(x => x.name === SRC.ocm.name && !x.ok)) sources.push({ name: SRC.ocm.name, ok: true, info: `${oc.length} Stationen (Live-Abfrage ${new Date().toLocaleTimeString('de-DE')})`, url: SRC.ocm.info });
   // Meldungen desselben Betreibers am selben Standort zusammenführen (sites.js)
+  if (profile) await breathe();
   const machine = groupSites([...de.stations.map(s => normTile(s, 'afir')), ...mobi.stations.map(s => normTile(s, 'afir')), ...nl.stations.map(s => normTile(s, 'ndw')), ...ch.stations.map(s => normTile(s, 'ch')), ...frx.stations.map(s => normTile(s, 'fr')), ...odh.stations.map(s => normTile(s, 'odh'))]);
   // OCM nur, wo keine Maschinendaten-Station dieselbe Ladestation beschreibt (gleicher/unbekannter Betreiber ≤ 80 m, jeder ≤ 25 m)
   const grid = new Map();
@@ -376,22 +514,25 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     let attached = 0;
     for (const x of ts.sites) {
       let best = null, bd = 0.4;
-      for (const st of all) if (st.isTesla && !st.kwi) { const d = haversine(st, { lat: x.la, lon: x.lo }); if (d < bd) { bd = d; best = st; } }
+      for (const st of all) if (st.isTesla && !st.kwi && Math.abs(st.lat - x.la) < 0.0037) { const d = haversine(st, { lat: x.la, lon: x.lo }); if (d < bd) { bd = d; best = st; } }
       if (best) { best.kwi = x; attached++; } else all.push(kwiStation(x));
     }
     sources.push({ name: SRC.kwi.name, ok: true, info: `${ts.sites.length} Supercharger mit Fahrertarif (${attached} zugeordnet), Stand ${new Date(ts.meta.generated).toLocaleString('de-DE')}${KWI_PAUSED ? ' · ' + KWI_PAUSED : ''}`, generated: ts.meta.generated, url: SRC.kwi.info });
   }
   const cs = await csP;
-  const os = attachOSM(all, cs.tiles, cs.ok, cs.failedKeys);
+  // Strecke: in Paketen, damit die Oberfläche dazwischen reagiert (Ergebnis identisch, jede Station wird einzeln abgeglichen)
+  const os = { checked: 0, matched: 0, named: 0, byAddr: 0, moved: 0 };
+  for (let i = 0; i < all.length; i += profile ? 120 : Math.max(1, all.length)) { if (profile) await breathe(); const o = attachOSM(profile ? all.slice(i, i + 120) : all, cs.tiles, cs.ok, cs.failedKeys); for (const k in os) os[k] += o[k] || 0; }
+  if (profile) await breathe();
   // 2.7: OSM-Ladestationen ohne Gegenstück in den Primärquellen als gekennzeichnete Ergänzung (nur bei vollständigem OSM-Abgleich)
   // 2.11: Registereinträge ohne Stromart/Leistung verdrängen auch keine OSM-Station mit Steckerangaben
-  let sup = cs.ok ? osmSupplements(all.filter(st => !unkOnly(st)), cs.tiles, tiles.filter(t => cs.tiles.has(t))) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
+  let sup = cs.ok ? osmSupplements(all.filter(st => !unkOnly(st)), cs.tiles, tiles.filter(t => cs.tiles.has(t)), profile ? (la, lo) => nearestOnRoute(profile, { lat: la, lon: lo }, corridorKm + 3).d <= corridorKm + 3 : null) : []; // nur geladene Kacheln; Ausfälle einzelner Kacheln betreffen nur ihr Gebiet
   // … und werden mit dieser OSM-Station zusammengeführt (eine Station; Belegung aus dem Register bleibt erhalten)
   {
     // OCM- oder OSM-Station mit Stromart/Leistung am selben Standort übernimmt die Registerbelegung; der leere Registereintrag entfällt
     const drop = new Set(), rich = [...all.filter(x => x.src === 'ocm'), ...sup];
     for (const st of all) if (unkOnly(st)) {
-      const m = rich.find(x => x.groups.some(g => g.cur !== 'unk') && (haversine(x, st) * 1000 <= 60 || (haversine(x, st) * 1000 <= 200 && sameOperator(x.op || '', st.op || ''))));
+      const m = rich.find(x => Math.abs(x.lat - st.lat) < 0.002 && x.groups.some(g => g.cur !== 'unk') && (haversine(x, st) * 1000 <= 60 || (haversine(x, st) * 1000 <= 200 && sameOperator(x.op || '', st.op || ''))));
       if (m) { if (st.status) m.status = st.status; m.mergedFrom = st.id; m.op ||= st.op; drop.add(st); } // Registerbelegung ist aktueller als Community-Status
     }
     if (drop.size) for (let i = all.length - 1; i >= 0; i--) if (drop.has(all[i])) all.splice(i, 1);
@@ -407,7 +548,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
     : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
   // 2.10: Land/Region aus Koordinaten (fehlende oder widersprüchliche Community-Länderangaben)
   const geo = await loadRegions();
-  if (geo) for (const st of all) placeStation(geo, st);
+  if (geo) for (const [i, st] of all.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
 }
 
@@ -456,6 +597,11 @@ function payTextFrom(pm) {
   return parts.length ? `${parts.join(', ')} – laut ${src.join(', ')}` : PAY.unknown;
 }
 const EU_AFIR = c => c !== 'CH'; // AFIR-Pflicht zur Ad-hoc-Kartenzahlung gilt in der EU, nicht in der Schweiz
+// 3.1: „nächste Preisänderung“ und „günstigste Zeit in 24 h“ werden erst bei Anzeige berechnet (je Angebot bis zu 192 Tarifauswertungen) – Werte unverändert
+export function lazyTimes(o, next, ahead) {
+  const def = (k, f) => Object.defineProperty(o, k, { enumerable: true, configurable: true, get() { const v = f(); Object.defineProperty(o, k, { value: v, enumerable: true, configurable: true, writable: true }); return v; }, set(v) { Object.defineProperty(o, k, { value: v, enumerable: true, configurable: true, writable: true }); } });
+  def('next', next); def('ahead', ahead); return o;
+}
 function machineOffers(st, groups, date, now, fxRates = {}) {
   const out = [];
   const idx = new Set(groups.flatMap(g => g.r)), tz = stationTz(st);
@@ -471,14 +617,14 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
     if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
     const q = machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;
-    const nc = nextChange(rate, date, tz), ah = cheapestAhead(rate, date, tz);
-    out.push({
+    const nx = () => { const nc = nextChange(rate, date, tz); return nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc; }, ahd = () => { const ah = cheapestAhead(rate, date, tz), a2 = ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah; return a2 && a2.energy != null && a2.energy < p.energy ? a2 : null; };
+    out.push(lazyTimes({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
       status: q.status, why: (rate.q === 'qwello' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizieller Direktpreis des Betreibers (Qwello-Preissuche)') : rate.q === 'qc' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizielle Betreibermeldung im französischen QualiCharge-Register') : q.why) + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.q === 'qwello' ? ` · Direktpreis laut offizieller Qwello-Preissuche (Energiepreis + Infrastruktur-Nutzungsgebühr; Zuordnung über Straße, Hausnummer, PLZ) · Infrastrukturgebühr läuft laut Qwello, solange das Fahrzeug verbunden ist – Gesamtkosten gelten bei Abstecken direkt nach Ladeende · ${(rate.p || []).some(c => c.t === 'min' && c.cap != null) ? 'Nachtdeckelung laut Tarif dieser Station' : 'ohne Nachtdeckelung (z. B. Berlin)'}${rate.mix ? ' – an dieser Adresse unterschiedliche Säulentarife, höherer Wert' : ''}` : '') + (rate.q === 'qc' ? ` · Tarif aus dem staatlichen QualiCharge-Register (OCPI je Ladepunkt, Licence Ouverte 2.0)${rate.vq === 'unklar' ? ' – MwSt-Ausweis nicht eindeutig, Obergrenze inkl. 20 % MwSt.' : ''}${rate.alt ? ` · „${rate.alt.slice(0, 120)}“` : ''}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: rate.q === 'qwello' ? 'Qwello – offizielle Preissuche' : rate.q === 'qc' ? 'QualiCharge-Tarifregister (Frankreich)' : SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: rate.q === 'qwello' ? 'https://qwello.de/de/preise' : rate.q === 'qc' ? 'https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes' : SRC[MSRC[st.src] || 'ndw'].info,
       vatIncl: rate.vq === 'unklar' ? null : true, updated: rate.u, fetched: st.gen, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
-      next: nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc, ahead: (a2 => a2 && a2.energy != null && a2.energy < p.energy ? a2 : null)(ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah), alt: rate.alt || null, rate, tz, grp: grpOf(gs), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
-    });
+      alt: rate.alt || null, rate, tz, grp: grpOf(gs), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
+    }, nx, ahd));
   }
   return out;
 }

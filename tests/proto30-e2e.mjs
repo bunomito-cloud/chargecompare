@@ -31,12 +31,12 @@ async function run(p, s, proto) {
     const set = (id, v) => { const e = document.getElementById(id); e.value = v; };
     document.querySelector(`#search .seg button[data-mode=${s.mode}]`).click();
     set('current', s.cur); // ohne change-Ereignis: sonst startet 2.27 sofort eine Neuberechnung mit den alten Eingaben
-    set('minKw', s.minKw); set('energy', s.e); set('when', '2026-12-18T10:00'); set('radius', '10'); set('corridor', '5'); set('soc', s.soc || '');
+    set('minKw', s.minKw); set('energy', s.e); set('when', '2026-12-18T10:00'); set('radius', '10'); set('corridor', '5'); set('soc', s.soc || ''); if (document.getElementById('socR')) set('socR', s.soc || ''); set('temp', '12'); // 3.1: ohne Angabe gilt auf Strecken eine Jahreszeit-Annahme – für den Vergleich fester Wert
     if (s.mode === 'place') set('place', s.q); else { set('from', s.from); set('to', s.to); }
   }, [s]);
   await p.waitForFunction(() => !document.querySelector('#go').disabled, null, { timeout: 240000 });
   const r0 = await p.evaluate(() => window.CC.runs);
-  await p.evaluate(() => document.querySelector('#search').requestSubmit()); // gleicher Auslöser in beiden Oberflächen
+  await p.evaluate(() => { const f = document.querySelector('#search'), m = document.querySelector('#miss'); f.requestSubmit(); if (m && !m.hidden) f.requestSubmit(); }); // gleicher Auslöser; 3.2: Strecke ohne Akkustand erst nach zweitem Tipp (nur Preisvergleich) in beiden Oberflächen
   await p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: 240000 });
   await p.waitForTimeout(1200);
   return p.evaluate(() => { const s = window.CC.state(), r6 = v => v == null ? null : Math.round(v * 1e6) / 1e6;
@@ -47,11 +47,13 @@ const A = await page(REF, devices['iPhone 13']), B = await page(PROTO, devices['
 const cmp = {};
 for (const s of SC) {
   const [ra, rb] = await Promise.all([run(A.p, s, false), run(B.p, s, true)]);
-  const same = JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
+  // 3.1: auf Strecken wird der Umweg zusätzlicher Schnelllader gemessen statt geschätzt – nur deren Gesamtkosten dürfen (bei wenigen Stationen) abweichen, nie Preis, Status oder Zugang
+  const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && nCost <= Math.max(3, ra.n * 0.05) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
   const diff = same ? 0 : ra.cands.filter((x, i) => JSON.stringify(x) !== JSON.stringify(rb.cands[i])).length;
   cmp[s.n] = { ref: ra.n, proto: rb.n, recs: ra.recs.map(x => x[0]), diff };
   ok(`${s.n}: Kandidaten, Preise, Status, Kosten, Zugang identisch`, same && ra.n > 0, `${ra.n} / ${rb.n} Stationen${diff ? `, ${diff} abweichend` : ''}`);
-  ok(`${s.n}: Empfehlungen (Rolle, Station, Kosten) identisch`, sameR, ra.recs.map(x => x[0]).join(','));
+  if (s.soc) ok(`${s.n}: Ladeplan vorhanden (Stoppauswahl weicht seit 3.1 bewusst von der Produktion ab)`, rb.recs.length > 0, rb.recs.map(x => x[0]).join(','));
+  else ok(`${s.n}: Empfehlungen (Rolle, Station, Kosten) identisch`, sameR, ra.recs.map(x => x[0]).join(','));
   ok(`${s.n}: Firewall – nur öffentliche Ladepunkte`, rb.cands.every(x => ['public', 'restricted'].includes(x[4])));
   // Anzeige im Prototyp = Werte des Kerns
   const shown = await B.p.evaluate(() => {

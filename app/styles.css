@@ -235,3 +235,49 @@ html[data-ui=tesla] .acList li[aria-selected=true]{background:#1b2a33}
 .jumpnav button{box-sizing:border-box;min-height:44px;max-width:100%;padding:8px 13px;border:1px solid #0b5d63;border-radius:12px;background:#fff;color:#0b5d63;font:inherit;font-weight:600;cursor:pointer;white-space:normal;overflow-wrap:break-word}
 .jumpnav button:focus-visible{outline:3px solid #dc8e00;outline-offset:2px}
 .small{overflow-wrap:anywhere;min-width:0}
+
+/* 3.0 Reiseansicht (Standard, Tesla-Modus, Cockpit) */
+.trip{margin:0 0 14px;padding:14px 16px;border:1px solid var(--tp-line,var(--line));border-radius:16px;background:var(--tp-card,var(--card));color:var(--tp-ink,var(--ink))}
+.tp-h{margin:0 0 10px;font-size:20px;line-height:1.25}.tp-h small{display:block;font-size:13px;font-weight:500;color:var(--tp-mute,var(--mute))}
+.tp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px 14px;margin:0 0 12px}.tp-kpi span{font-size:12.5px;line-height:1.3;color:var(--tp-mute,var(--mute))}.tp-kpi b{display:block;font-size:20px;line-height:1.25;color:var(--tp-ink,var(--ink));font-variant-numeric:tabular-nums}
+.tp-stops{list-style:none;margin:0 0 10px;padding:0}.tp-stops li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--tp-line,var(--line))}.tp-stops li>div{flex:1}
+.tp-i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--tp-accent,var(--teal2));font-size:13px;font-weight:700}
+.trip .tp-name,.ccx .tp-name{display:block;min-height:0;padding:0;border:0;background:none;color:inherit;font-weight:650;font-size:15px;text-align:left}.tp-stops small{display:block;font-size:13px;color:var(--tp-mute,var(--mute));font-variant-numeric:tabular-nums}
+.tp-skip,.tp-chip,.tp-card button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--tp-line,var(--line));background:transparent;color:var(--tp-accent,var(--teal2));font-size:14px;font-weight:600}
+.tp-notes{list-style:none;margin:0 0 12px;padding:0;font-size:13.5px;line-height:1.4}.tp-notes li{padding:6px 0 6px 14px;border-left:3px solid var(--tp-mute,var(--mute));margin:4px 0}.tp-notes [data-k=ok]{border-color:var(--tp-accent,var(--teal2))}.tp-notes [data-k=warn]{border-color:#c98a1b}.tp-notes [data-k=bad],.tp-bad{border-color:#d9544a}
+.tp-bad{border-left:3px solid #d9544a;padding:6px 0 6px 14px}
+.tp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 10px}
+.tp-card{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--tp-line,var(--line));border-radius:14px}.tp-card.on{border-color:var(--tp-accent,var(--teal2));box-shadow:inset 0 0 0 1px var(--tp-accent,var(--teal2))}
+.tp-t{font-size:12px;font-weight:700;color:var(--tp-accent,var(--teal2))}.tp-v{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}.tp-card small,.tp-s{font-size:13px;line-height:1.4;color:var(--tp-mute,var(--mute))}.tp-card button{margin-top:6px}.tp-on{margin-top:auto;font-size:13px;font-weight:600;color:var(--tp-accent,var(--teal2))}
+.tp-more{border-top:1px solid var(--tp-line,var(--line));padding:2px 0}.tp-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;font-size:15px}.tp-more>summary::after{content:"▾";margin-left:auto}.tp-more[open]>summary::after{content:"▴"}
+.tp-tab{width:100%;border-collapse:collapse;font-size:14px}.tp-tab td,.tp-tab th{padding:7px 4px;border-top:1px solid var(--tp-line,var(--line));vertical-align:top;text-align:left}.tp-tab .r{text-align:right;font-variant-numeric:tabular-nums}.tp-tab small{display:block;font-size:12px;color:var(--tp-mute,var(--mute))}.tp-tab .on td{font-weight:650}.tp-tab .sum td{font-weight:700}.tp-tab a{color:inherit}
+.tp-st[data-s=unk]{color:#c2571a}
+#tripOpts h3{margin-top:14px}
+html[data-ui=tesla] .tp-skip,html[data-ui=tesla] .tp-chip,html[data-ui=tesla] .tp-card button,html[data-ui=tesla] .tp-more>summary{min-height:56px}
+@media (orientation:landscape) and (min-width:1000px){html[data-ui=tesla] #trip{grid-row:1/span 2}html[data-ui=tesla] #trip:not([hidden])~#summary{grid-row:auto}}
+details.sec{margin:0 0 14px}details.sec>summary{display:none}body[data-view=route] details.sec{border:1px solid var(--line);border-radius:14px;padding:0 14px}body[data-view=route] details.sec>summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:600;font-size:15px}body[data-view=route] details.sec>summary::after{content:"▾";margin-left:auto}body[data-view=route] details.sec[open]>summary::after{content:"▴"}
+.trip{scroll-margin-top:76px}.tp-fav{min-width:44px;padding:8px}.tp-notes .tp-chip{display:block;margin-top:6px}
+
+/* 3.1 Quick-Planung: Start, Ziel, Akku – übrige Angaben eingeklappt */
+.socline{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:8px 0}.socline label{display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap}.socline #socR{width:72px;margin:0;font-size:20px;font-weight:700;text-align:right;padding:8px 10px}.socline b{font-size:18px;color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;min-height:44px;padding:0;margin:0;border:0;background:transparent;width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--teal2) var(--soc,80%),var(--line) var(--soc,80%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid var(--teal2);box-shadow:0 1px 4px #0005}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}input[type=range]::-moz-range-progress{height:12px;border-radius:6px;background:var(--teal2)}input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--teal2)}
+input[type=range][data-unset]{opacity:.55}
+.assume{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;font-size:13px;line-height:1.35;text-align:left;color:var(--mute);background:transparent}.assume b{color:var(--ink)}.assume u{color:var(--teal2);white-space:nowrap}
+body[data-smode=route] .only-place,body[data-smode=route] #tquick #tAc,body[data-smode=route] #tquick #tDc,body[data-smode=route] #tquick #tAll,body[data-smode=route] #tquick #tE30,body[data-smode=route] #tquick #tE50{display:none!important}body[data-smode=route] #search>.row{grid-template-columns:1fr}
+.grp{border-top:1px solid var(--line)}.grp>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14.5px}.grp>summary::after{content:"▾";margin-left:auto}.grp[open]>summary::after{content:"▴"}
+#cancelRun[hidden]{display:none}.miss{margin:6px 0;padding:8px 10px;border-radius:10px;font-weight:600;font-size:15px;color:#b3261e;background:color-mix(in srgb,#d93025 12%,transparent)}.miss[hidden]{display:none}html[data-ui=tesla] .miss{color:#ffb4ab;font-size:18px}
+/* Ladestopps: Akkuverlauf als Balken, Kennzahlen, ein Grund */
+.tp-stops li{align-items:flex-start}.tp-body{flex:1;min-width:0}.tp-i{margin-top:2px}
+.tp-soc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0 4px;font-variant-numeric:tabular-nums;font-size:15px}
+.tp-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--tp-mute,var(--mute)) 24%,transparent)}.tp-bar i{display:block;background:color-mix(in srgb,var(--tp-accent,var(--teal2)) 45%,transparent)}.tp-bar i.ch{background:var(--tp-accent,var(--teal2))}
+.tp-facts{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--tp-mute,var(--mute))}.tp-facts b{color:var(--tp-ink,var(--ink));font-size:15.5px}
+.tp-stops small.tp-why{color:var(--tp-ink,var(--ink));margin-top:4px}.tp-stops small.tp-alt{margin-top:4px;padding:6px 10px;border-left:3px solid var(--tp-accent,var(--teal2));color:var(--tp-ink,var(--ink))}.tp-old{font-size:12px;opacity:.85}
+.tp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tp-acts .tp-skip{display:inline-flex;align-items:center;text-decoration:none}
+html[data-fx=low] *{transition:none!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-behavior:auto!important}
+.assume>span{flex:1 1 0;min-width:0;white-space:normal}.assume u{flex:none}
+.tp-old{white-space:normal}
+/* Strecke: Schaltfläche direkt nach den drei Pflichtangaben, Einstellungen darunter */
+body[data-smode=route] #search{display:flex;flex-direction:column}body[data-smode=route] #search>.seg{order:0}body[data-smode=route] #search>.mode-route{order:1}body[data-smode=route] #search>#go{order:2;margin:8px 0}body[data-smode=route] #search>#tquick{order:3}body[data-smode=route] #search>.row{order:4}body[data-smode=route] #search>details{order:5}

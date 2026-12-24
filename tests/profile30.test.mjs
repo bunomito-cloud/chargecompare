@@ -42,7 +42,7 @@ test('Migration: Produktionsprofile Stufe 1/2 werden beim Laden durch den unver�
   const prod = { v: 1, car: { reservePct: 15, lossPct: 0, capacityKWh: 61 }, contracts: { x: 'y' }, hist: [{ label: 'E', energy: 0.4 }], zukunft: 1 };
   const plan = P.planImport({ settings: prod, research: [], journal: [] }, { settings: null, research: [], journal: [] }, {}); assert.equal(plan.settings.v, 1);
   globalThis.localStorage = new Mem({ 'cc2.settings': J(plan.settings) }); const { loadSettings } = await import('../app/js/store.js'); const s = loadSettings();
-  assert.equal(s.v, 3); assert.equal(s.car.reservePct, 20); assert.equal(s.car.lossPct, null); assert.equal(s.car.capacityKWh, 61); assert.equal(s.contracts.x, 'y'); assert.equal(s.hist[0].energy, 0.4); assert.equal(s.p30, undefined, 'Kern kennt p30 nicht – Schutzhülle bewahrt es beim Speichern');
+  assert.equal(s.v, 4); assert.equal(s.car.minStopPct, 15, 'früherer Standard 10 %'); assert.equal(s.car.reservePct, 20); assert.equal(s.car.lossPct, null); assert.equal(s.car.capacityKWh, 61); assert.equal(s.contracts.x, 'y'); assert.equal(s.hist[0].energy, 0.4); assert.equal(s.p30, undefined, 'Kern kennt p30 nicht – Schutzhülle bewahrt es beim Speichern');
 });
 // ---- TEVI getrennt: (A) Tarifprofil, (B) Zugang
 import { normTile, offersFor } from '../app/js/data.js'; import { accessClass, accessShown } from '../app/js/tariff.js';

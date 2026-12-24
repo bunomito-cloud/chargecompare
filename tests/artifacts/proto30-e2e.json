@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T19:47:24.379Z",
+ "at": "2026-12-23T11:02:08.627Z",
  "ref": "https://bunomito-cloud.github.io/chargecompare/",
  "res": [
   {
    "n": "Nürnberg DC ≥ 50: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "93 / 93 Stationen"
+   "d": "92 / 92 Stationen"
   },
   {
    "n": "Nürnberg DC ≥ 50: Empfehlungen (Rolle, Station, Kosten) identisch",
@@ -18,14 +18,14 @@
    "d": ""
   },
   {
-   "n": "Nürnberg DC ≥ 50: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
+   "n": "Nürnberg DC ≥ 50: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"19,59\",\"want\":\"19,59\",\"alts\":4,\"near\":1,\"wantAlts\":3,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"pass\":true,\"hero\":\"19,59\",\"want\":\"19,59\",\"alts\":4,\"near\":1}"
   },
   {
    "n": "Nürnberg AC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "473 / 473 Stationen"
+   "d": "474 / 474 Stationen"
   },
   {
    "n": "Nürnberg AC: Empfehlungen (Rolle, Station, Kosten) identisch",
@@ -38,19 +38,19 @@
    "d": ""
   },
   {
-   "n": "Nürnberg AC: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
+   "n": "Nürnberg AC: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"10,56\",\"want\":\"10,56\",\"alts\":6,\"near\":1,\"wantAlts\":5,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"pass\":true,\"hero\":\"10,56\",\"want\":\"10,56\",\"alts\":6,\"near\":1}"
   },
   {
    "n": "Fürth Alle: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "395 / 395 Stationen"
+   "d": "396 / 396 Stationen"
   },
   {
    "n": "Fürth Alle: Empfehlungen (Rolle, Station, Kosten) identisch",
    "ok": true,
-   "d": "cheap,noapp,backup"
+   "d": "cheap,potential,noapp,backup"
   },
   {
    "n": "Fürth Alle: Firewall – nur öffentliche Ladepunkte",
@@ -58,19 +58,19 @@
    "d": ""
   },
   {
-   "n": "Fürth Alle: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
+   "n": "Fürth Alle: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"16,46\",\"want\":\"16,46\",\"alts\":3,\"near\":1,\"wantAlts\":2,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"pass\":true,\"hero\":\"16,46\",\"want\":\"16,46\",\"alts\":4,\"near\":1}"
   },
   {
    "n": "Strecke Nürnberg → Regensburg DC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "122 / 122 Stationen"
+   "d": "121 / 121 Stationen"
   },
   {
    "n": "Strecke Nürnberg → Regensburg DC: Empfehlungen (Rolle, Station, Kosten) identisch",
    "ok": true,
-   "d": "cheap,potential,fast,strategic,noapp,backup"
+   "d": "cheap,fast,strategic,noapp,backup"
   },
   {
    "n": "Strecke Nürnberg → Regensburg DC: Firewall – nur öffentliche Ladepunkte",
@@ -78,14 +78,14 @@
    "d": ""
   },
   {
-   "n": "Strecke Nürnberg → Regensburg DC: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
+   "n": "Strecke Nürnberg → Regensburg DC: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":\"18,75\",\"want\":\"18,75\",\"alts\":6,\"near\":1,\"wantAlts\":5,\"plan\":0,\"wantPlan\":0}"
+   "d": "{\"pass\":true,\"expected\":\"missing\",\"count\":0,\"want\":0,\"cost\":null,\"wantCost\":null}"
   },
   {
    "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "311 / 311 Stationen"
+   "d": "312 / 312 Stationen"
   },
   {
    "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Empfehlungen (Rolle, Station, Kosten) identisch",
@@ -98,9 +98,9 @@
    "d": ""
   },
   {
-   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, Ladeplan)",
+   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)",
    "ok": true,
-   "d": "{\"hero\":null,\"want\":null,\"alts\":3,\"near\":1,\"wantAlts\":2,\"plan\":1,\"wantPlan\":1}"
+   "d": "{\"pass\":true,\"expected\":\"planned\",\"count\":1,\"want\":1,\"cost\":\"13,89\",\"wantCost\":\"13,89\"}"
   },
   {
    "n": "keine Skriptfehler",
@@ -115,7 +115,7 @@
   {
    "n": "Detail: Kostenanatomie und vollständige 2.27-Angaben auf Abruf",
    "ok": true,
-   "d": "{\"pane\":\"detail\",\"anat\":0,\"legacy\":true}"
+   "d": "{\"pane\":\"detail\",\"anat\":4,\"legacy\":true}"
   },
   {
    "n": "kein Seitenscrollen, keine Überbreite, keine Neuberechnung durch Ansichtswechsel",
@@ -150,8 +150,8 @@
  ],
  "cmp": {
   "Nürnberg DC ≥ 50": {
-   "ref": 93,
-   "proto": 93,
+   "ref": 92,
+   "proto": 92,
    "recs": [
     "cheap",
     "fast",
@@ -161,8 +161,8 @@
    "diff": 0
   },
   "Nürnberg AC": {
-   "ref": 473,
-   "proto": 473,
+   "ref": 474,
+   "proto": 474,
    "recs": [
     "cheap",
     "potential",
@@ -174,21 +174,21 @@
    "diff": 0
   },
   "Fürth Alle": {
-   "ref": 395,
-   "proto": 395,
+   "ref": 396,
+   "proto": 396,
    "recs": [
     "cheap",
+    "potential",
     "noapp",
     "backup"
    ],
    "diff": 0
   },
   "Strecke Nürnberg → Regensburg DC": {
-   "ref": 122,
-   "proto": 122,
+   "ref": 121,
+   "proto": 121,
    "recs": [
     "cheap",
-    "potential",
     "fast",
     "strategic",
     "noapp",
@@ -197,8 +197,8 @@
    "diff": 0
   },
   "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan)": {
-   "ref": 311,
-   "proto": 311,
+   "ref": 312,
+   "proto": 312,
    "recs": [
     "plan0",
     "alt",

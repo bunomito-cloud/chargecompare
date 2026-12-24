@@ -88,12 +88,25 @@ export function loadZips(idx) { zipP ??= fetchJSON(dataUrl('data/places/plz.json
 
 // ---------- Eingabefeld (ARIA-Combobox, Touch und Tastatur) ----------
 let uid = 0;
+// HOTFIX Standort mobil: Auswahl/Standort darf nie durch nachlaufende Browser-Ereignisse (iOS: Autokorrektur-/Texteingabe-Abschluss beim Verlassen des Feldes,
+// nachgeholter „Geister“-Klick auf das darunterliegende Element) überschrieben oder ausgelöst werden.
+const picks = new WeakMap();           // Eingabefeld → gewählter Vorschlag (überlebt Eingabe-Ereignisse ohne Textänderung)
+const GUARD_MS = 700;                  // Schutzfenster nach programmatischem Setzen
+let shieldUntil = 0, shielding = false;
+export const guardNow = () => { shieldUntil = Date.now() + 450; if (!shielding && typeof document !== 'undefined') { shielding = true; document.addEventListener('click', e => { if (Date.now() < shieldUntil && !e.target.closest?.('.acList')) { e.preventDefault(); e.stopPropagation(); } }, true); } };
+// Wert programmatisch setzen: Tastatur/Texteingabe zuerst beenden (kein nachträgliches Überschreiben), Wert nach dem nächsten Bild bestätigen
+export function setFieldValue(el, value) {
+  if (!el) return; const t0 = Date.now();
+  if (typeof document !== 'undefined' && document.activeElement === el) el.blur?.();
+  el.value = value; el.dataset.setAt = String(t0); el.dataset.setVal = value;
+  (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : f => setTimeout(f, 16))(() => { if (el.value !== value && Date.now() - t0 < GUARD_MS) el.value = value; });
+}
 export function attachAutocomplete(input, { limit = 5, onPick = null } = {}) {
   if (!input || input.dataset.acOn) return; input.dataset.acOn = '1';
   const id = `ac${++uid}`, list = document.createElement('ul');
   list.id = id; list.className = 'acList'; list.setAttribute('role', 'listbox'); list.hidden = true;
   input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-controls', id);
-  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('autocomplete', 'off'); input.setAttribute('autocorrect', 'off'); input.setAttribute('autocapitalize', 'off'); input.setAttribute('spellcheck', 'false'); // keine Autokorrektur, die die Auswahl überschreibt
   (input.closest('label') || input.parentElement).classList.add('acWrap');
   input.insertAdjacentElement('afterend', list);
   let items = [], active = -1, timer = 0, seq = 0;
@@ -105,9 +118,11 @@ export function attachAutocomplete(input, { limit = 5, onPick = null } = {}) {
   };
   const pick = i => {
     const x = items[i]; if (!x) return;
-    input.value = x.label;
-    input.dataset.ac = JSON.stringify({ label: x.label, lat: x.lat, lon: x.lon, short: x.short, name: x.plz ? `${x.plz} ${x.name}` : x.name, cc: x.cc });
-    close(); onPick?.(x, input);
+    const data = { label: x.label, lat: x.lat, lon: x.lon, short: x.short, name: x.plz ? `${x.plz} ${x.name}` : x.name, cc: x.cc };
+    picks.set(input, data); guardNow(); clearTimeout(timer); seq++;
+    setFieldValue(input, x.label);
+    input.dataset.ac = JSON.stringify(data);
+    close(); onPick?.(x, input); input.dispatchEvent(new CustomEvent('ccpick', { bubbles: true }));
   };
   const run = async () => {
     const q = input.value, my = ++seq;
@@ -119,7 +134,12 @@ export function attachAutocomplete(input, { limit = 5, onPick = null } = {}) {
       items = suggest(idx, q, limit); active = -1; show();
     } catch { items = []; close(); } // Verzeichnis nicht verfügbar: Eingabe funktioniert wie bisher
   };
-  input.addEventListener('input', () => { delete input.dataset.ac; clearTimeout(timer); timer = setTimeout(run, 120); });
+  input.addEventListener('input', () => {
+    const pk = picks.get(input);
+    if (pk && input.dataset.setAt && Date.now() - +input.dataset.setAt < GUARD_MS && input.value !== pk.label) { input.value = pk.label; return; } // nachlaufendes iOS-Ereignis: Auswahl behalten
+    if (pk && input.value === pk.label) { input.dataset.ac = JSON.stringify(pk); return; } // Ereignis ohne Textänderung: Auswahl bleibt gültig
+    picks.delete(input); delete input.dataset.ac; clearTimeout(timer); timer = setTimeout(run, 120);
+  });
   input.addEventListener('focus', () => { loadIndex().catch(() => { }); });
   input.addEventListener('keydown', e => {
     if (list.hidden || !items.length) return;
@@ -137,8 +157,8 @@ export function attachAutocomplete(input, { limit = 5, onPick = null } = {}) {
 // gewählten Vorschlag direkt verwenden (keine erneute Geocodierung), sonst null
 export function pickedPlace(q, inputs) {
   for (const el of inputs) {
-    if (!el?.dataset?.ac || el.value !== q) continue;
-    try { const a = JSON.parse(el.dataset.ac); if (a.label === q) return { lat: a.lat, lon: a.lon, short: a.short, name: a.name, label: a.label, cc: a.cc, src: 'geonames' }; } catch { }
+    if (el.value !== q) continue;
+    try { const a = (typeof el === 'object' && picks.get(el)) || (el.dataset?.ac && JSON.parse(el.dataset.ac)); if (!a) continue; if (a.label === q) return { lat: a.lat, lon: a.lon, short: a.short, name: a.name, label: a.label, cc: a.cc, src: 'geonames' }; } catch { }
   }
   return null;
 }

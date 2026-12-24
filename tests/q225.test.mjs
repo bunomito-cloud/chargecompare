@@ -22,7 +22,7 @@ test('Zugang: privat/betriebsintern/ungeklärt werden nie als öffentlich einges
 test('App: Zugangsfirewall in candidate() (Version ab 2.25)', () => {
   const app = fs.readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(!accessShown\(acc, S\.profile\.customerSites\)\)/);
-  assert.match(app, /VERSION = '2\.2[5-9]\./);
+  assert.match(app, /VERSION = '(2\.2[5-9]|3\.\d+)\./);
 });
 test('AC/DC: AC nur AC, DC nur DC, Alle beides; Mindestleistung gilt nur für DC', () => {
   const st = { groups: [G('ac', 11), G('dc', 22), G('dc', 150)] };

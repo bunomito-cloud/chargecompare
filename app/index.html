@@ -33,36 +33,81 @@
     <button type="button" id="gpsBtn" class="link">📍 Aktueller Standort</button>
   </div>
   <div class="mode-route" hidden>
-    <label>Start<input id="from" placeholder="z. B. Nürnberg"></label>
+    <label>Start<input id="from" placeholder="Ort oder Adresse" enterkeyhint="next"></label>
     <button type="button" id="gpsFrom" class="link">📍 Start = aktueller Standort</button>
     <div id="vias"></div>
+    <label>Ziel<input id="to" placeholder="Ort oder Adresse" enterkeyhint="next"></label>
     <button type="button" id="addVia" class="link">+ Zwischenziel</button>
-    <label>Ziel<input id="to" placeholder="z. B. Venedig"></label>
-    <label>Maut/Vignette für diese Strecke (optional, z. B. „12,80 EUR; 11 EUR“)<input id="toll" placeholder="Beträge mit Währung, leer = nicht berücksichtigt"></label>
+    <div class="socline"><label>Akku jetzt<input id="socR" type="number" inputmode="numeric" min="1" max="100" placeholder="–" aria-label="Akkustand beim Start in Prozent" step="any"><b aria-hidden="true">%</b></label><input type="range" id="socRange" min="5" max="100" step="1" value="80" aria-label="Akkustand beim Start einstellen"></div>
+    <p id="miss" class="miss" role="alert" hidden></p>
+    <button type="button" id="assume" class="assume" title="Fahrzeug und Verbrauch ändern"></button>
   </div>
   <div class="row">
-    <label>Datum/Uhrzeit<input id="when" type="datetime-local"></label>
-    <label>Energie (kWh)<input id="energy" type="number" inputmode="decimal" min="5" max="80" step="1"></label>
+    <label>Abfahrt / Zeitpunkt<input id="when" type="datetime-local"></label>
+    <label class="only-place">Zu ladende Energie (kWh)<input id="energy" type="number" inputmode="decimal" min="5" max="80" step="any"></label>
   </div>
-  <details class="opts">
-    <summary>Filter &amp; Fahrzeug <span id="optSummary"></span></summary>
+  <details class="opts" id="carOpts">
+    <summary>Fahrzeug &amp; Verbrauch <span id="carSummary"></span></summary>
     <div class="grid">
-      <label>Radius (km)<input id="radius" type="number" inputmode="decimal" min="1" max="50"></label>
-      <label>Korridor Strecke (km)<input id="corridor" type="number" inputmode="decimal" min="1" max="30"></label>
-      <label>Stromart<select id="current"><option value="ac">AC</option><option value="dc">DC</option><option value="any">Alle</option></select></label>
-      <label>Mindestleistung (kW)<input id="minKw" type="number" inputmode="decimal" min="0" max="400"></label>
-      <label>Akkustand jetzt (%)<input id="soc" type="number" inputmode="decimal" min="1" max="100" placeholder="optional"></label>
-      <label>Sicherheitsreserve (%)<input id="reserve" type="number" inputmode="decimal" min="0" max="80"></label>
-      <label>Komfortgrenze Aufpreis (%)<input id="comfort" type="number" inputmode="decimal" min="0" max="100"></label>
-      <label>Verbrauch (kWh/100 km)<input id="cons" type="number" inputmode="decimal" min="8" max="40" step="0.5"></label>
-      <label>Außentemperatur (°C)<input id="temp" type="number" inputmode="decimal" min="-30" max="45" placeholder="optional"></label>
-      <label>Ladeplanung optimieren<select id="optMode"><option value="balanced">Ausgewogen (bestätigte Preise bevorzugt)</option><option value="price">Preisoptimiert (auch unverbindliche Preise)</option><option value="time">Zeitoptimiert (wenig Ladezeit/Stopps)</option><option value="confirmed">Nur bestätigte Preise</option></select></label>
-      <label>Ankunft am Ziel mind. (%)<input id="target" type="number" inputmode="decimal" min="5" max="100" placeholder="= Reserve"></label>
-      <label>Mindest-Akku an Ladestopps (%)<input id="minStop" type="number" inputmode="decimal" min="5" max="50"></label>
+      <label>Fahrzeugvorgabe übernehmen<select id="carPreset"><option value="">auswählen …</option><option value="m3lfp21">Model 3 SR+ LFP 2021</option></select></label>
+      <label>Nutzbarer Akku (kWh)<input id="tCap" type="number" inputmode="decimal" min="10" max="200" step="any"></label>
+      <label>Verbrauch (kWh/100 km)<input id="cons" type="number" inputmode="decimal" min="8" max="40" step="any"></label>
+      <label>Außentemperatur (°C)<input id="temp" type="number" inputmode="decimal" min="-30" max="45" placeholder="Jahreszeit" step="any"></label>
+      <label>Reserve bei Ankunft (%)<input id="reserve" type="number" inputmode="decimal" min="0" max="80" step="any"></label>
+      <label>Mindestens an Ladestopps (%)<input id="minStop" type="number" inputmode="decimal" min="5" max="50" step="any"></label>
+      <label>Abweichende Zielreserve (%)<input id="target" type="number" inputmode="decimal" min="5" max="100" placeholder="wie Reserve" step="any"></label>
+      <label>Ungünstiger Verbrauch (kWh/100 km)<input id="consHi" type="number" inputmode="decimal" min="8" max="50" placeholder="+12 %" step="any"></label>
+      <label>Akkustand jetzt (%)<input id="soc" type="number" inputmode="decimal" min="1" max="100" placeholder="optional" step="any"></label>
+    </div>
+    <p class="small">Verbrauch bei ≈ 15 °C und deinem üblichen Tempo; Kälte wird zusätzlich eingerechnet. Ohne Temperaturangabe gilt auf Strecken ein typischer Monatswert (Annahme).</p>
+  </details>
+  <details class="opts" id="tripOpts" hidden>
+    <summary>Rückfahrt, Ziel &amp; Vorlieben <span id="tripSummary"></span></summary>
+    <details class="grp" open><summary>Rückfahrt &amp; Laden am Ziel</summary>
+    <div class="grid">
       <label class="chk"><input type="checkbox" id="rtOn"> Rückfahrt mitplanen (gleiche Strecke)</label>
       <label>Rückfahrt Datum/Uhrzeit<input id="rtWhen" type="datetime-local"></label>
-      <label>Akkustand bei Rückfahrt (%)<input id="rtSoc" type="number" inputmode="decimal" min="10" max="100" placeholder="80"></label>
-      <label>Fahrten am Aufenthaltsort (km)<input id="destKm" type="number" inputmode="decimal" min="0" max="2000" placeholder="0"></label>
+      <label>Laden am Ziel<select id="rtDest"><option value="unk">unbekannt</option><option value="yes">möglich</option><option value="no">nicht möglich</option><option value="soc">Akku fest vorgeben</option></select></label>
+      <label>Wunsch-Akku für die Rückfahrt (%)<input id="rtSoc" type="number" inputmode="decimal" min="10" max="100" placeholder="80" step="any"></label>
+      <label>Ladeleistung am Ziel (kW)<input id="rtKw" type="number" inputmode="decimal" min="1" max="400" placeholder="unbekannt" step="any"></label>
+      <label>Ladepreis am Ziel (€/kWh)<input id="rtPrice" type="number" inputmode="decimal" min="0" max="3" placeholder="unbekannt" step="any"></label>
+      <label>Parken am Ziel (€, 0 = kostenlos)<input id="rtPark" type="number" inputmode="decimal" min="0" max="2000" placeholder="unbekannt" step="any"></label>
+      <label>Standverbrauch (% je Tag)<input id="rtIdle" type="number" inputmode="decimal" min="0" max="10" placeholder="0" step="any"></label>
+      <label>Fahrten am Aufenthaltsort (km)<input id="destKm" type="number" inputmode="decimal" min="0" max="2000" placeholder="0" step="any"></label>
+    </div>
+    </details>
+    <details class="grp"><summary>Laden nach deinen Vorlieben</summary>
+    <div class="grid">
+      <label>Bevorzugter Plan<select id="optMode"><option value="balanced">Ausgewogen</option><option value="price">Günstigste</option><option value="time">Schnellste</option><option value="confirmed">Nur bestätigte Preise</option></select></label>
+      <label>Wunschstationen (mit ; trennen)<input id="prefSt" placeholder="Name oder Ort" maxlength="200"></label>
+      <label>Bevorzugte Anbieter<input id="prefNets" placeholder="Tesla; Ionity" maxlength="120"></label>
+      <label>Nur wenn nötig (Rückfall)<input id="prefAvoid" placeholder="Name oder Ort" maxlength="200"></label>
+      <label>Was ist dir eine Stunde wert? (€)<input id="timeEur" type="number" inputmode="decimal" min="0" max="200" placeholder="15" step="any"></label>
+      <label>Pause gewünscht alle (Stunden)<input id="pauseH" type="number" inputmode="decimal" min="0" max="8" placeholder="–" step="any"></label>
+      <label>Dauer der Pause (min)<input id="pauseMin" type="number" inputmode="decimal" min="5" max="90" placeholder="20" step="any"></label>
+    </div>
+    </details>
+    <details class="grp"><summary>Route &amp; Reisekosten</summary>
+    <div class="grid">
+      <label class="chk"><input type="checkbox" id="altOn" checked> Andere Straßenrouten vergleichen</label>
+      <label class="chk"><input type="checkbox" id="savedOn" checked> Gespeicherte Tesla-Preise (bis 60 Tage alt) für die Planung nutzen</label>
+      <label>Vergleichsstrecke über<input id="altVia" placeholder="Ort" maxlength="80"></label>
+      <label>Maut/Vignette gesamt (ersetzt die Schätzung)<input id="toll" placeholder="z. B. 12,80" maxlength="120"></label>
+      <label>Sonstige Reisekosten (€)<input id="tOther" type="number" inputmode="decimal" min="0" max="5000" placeholder="0" step="any"></label>
+    </div>
+    <div class="cfreq" role="group" aria-label="Vorhandene Vignetten"><span class="small">Vignette schon vorhanden:</span>
+      <label class="chk"><input type="checkbox" id="vigAT"> Österreich</label><label class="chk"><input type="checkbox" id="vigCH"> Schweiz</label><label class="chk"><input type="checkbox" id="vigSI"> Slowenien</label></div>
+    </details>
+    <p class="small">Alle Angaben bleiben auf diesem Gerät.</p>
+  </details>
+  <details class="opts" id="fltOpts">
+    <summary>Stationsfilter <span id="optSummary"></span></summary>
+    <div class="grid">
+      <label>Radius (km)<input id="radius" type="number" inputmode="decimal" min="1" max="50" step="any"></label>
+      <label>Korridor Strecke (km)<input id="corridor" type="number" inputmode="decimal" min="1" max="30" step="any"></label>
+      <label>Stromart<select id="current"><option value="ac">AC</option><option value="dc">DC</option><option value="any">Alle</option></select></label>
+      <label>Mindestleistung (kW)<input id="minKw" type="number" inputmode="decimal" min="0" max="400" step="any"></label>
+      <label>Komfortgrenze Aufpreis (%)<input id="comfort" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
       <label>Umkreis Infrastruktur<select id="cfRadius"><option value="100">100 m</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1000 m</option></select></label>
     </div>
     <div class="cfreq" role="group" aria-label="Nur Stationen mit"><span class="small">Nur Stationen mit:</span>
@@ -75,12 +120,12 @@
       <label class="chk"><input type="checkbox" id="fGrey"> Stationen ohne Preis ausblenden</label>
       <label class="chk"><input type="checkbox" id="fCust"> Kundenparkplätze einbeziehen (z. B. als Kunde/Hotelgast)</label>
       <label class="chk"><input type="checkbox" id="fTerm"> 💳 Physisches Kartenterminal bestätigt</label>
-      <label>Tarife<select id="fTarif"><option value="all">Alle nutzbaren Tarife vergleichen</option><option value="mine">Nur Stationen mit meinen Ladekarten</option><option value="adhoc">Nur Ad-hoc-Angebote</option></select></label>
+      <label>Tarife<select id="fTarif"><option value="all">Alle</option><option value="mine">Meine Ladekarten</option><option value="adhoc">Nur Ad-hoc</option></select></label>
     </div>
     <div class="cfreq" role="group" aria-label="Standort"><span class="small">Standort:</span>
       <label class="chk"><input type="checkbox" id="gpsStart"> beim App-Start bestimmen</label>
       <label class="chk"><input type="checkbox" id="gpsFollow"> bei geöffneter App mitführen</label>
-      <span class="small">Die Position wird nicht gespeichert. Für Stationssuche und Straßenentfernungen gehen die auf ≈ 10 m gerundeten Koordinaten wie bei jeder Ortssuche an Open Charge Map und OSRM; keine Hintergrundortung.</span>
+      <span class="small">Die Position wird nicht gespeichert. Für Stationssuche und Straßenentfernungen gehen die auf ≈ 10 m gerundeten Koordinaten wie bei jeder Ortssuche an Open Charge Map und OSRM (nur bei dessen Ausfall zusätzlich an den Routingdienst von OSM Deutschland/FOSSGIS, routing.openstreetmap.de: Start-/Ziel-Koordinaten und IP-Adresse stehen dort im Serverprotokoll, <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">Nutzungs- und Datenschutzhinweise</a>); keine Hintergrundortung.</span>
     </div>
   </details>
   <div id="tquick" class="tquick" role="group" aria-label="Schnellwahl Tesla-Modus">
@@ -97,8 +142,12 @@
 </form>
 
 <p id="status" class="status" role="status" aria-live="polite"></p>
+<button type="button" id="cancelRun" class="link" hidden>Berechnung abbrechen</button>
 <nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
+<section id="trip" class="trip" aria-label="Reiseplan" aria-live="polite" hidden></section>
+<details class="sec" id="secSum" open><summary>Antworten als Text (auch für Sprachausgabe)</summary>
 <section id="summary" class="summary" aria-labelledby="sumTitle" aria-live="polite" hidden></section>
+</details>
 <div id="map" aria-label="Karte"></div>
 <label class="chk automap"><input type="checkbox" id="autoMap" checked> Karte folgt: beim Verschieben und Zoomen Stationen im Ausschnitt nachladen</label>
 <details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pm unk nop"><span class="bolt">⚡</span></span>Preis unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
@@ -125,8 +174,10 @@
 <label class="chk"><input type="checkbox" id="showDown"> gestörte Stationen (außer Betrieb) zeigen <span id="downCnt"></span></label></details>
 
 <nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
+<details class="sec" id="secRecs" open><summary>Energiebilanz, Stationen und Preise im Detail</summary>
 <section id="verdict" hidden></section>
 <section id="recs" aria-label="Empfehlungen"></section>
+</details>
 <details id="allWrap" hidden><summary id="allSum">Alle Stationen</summary><ol id="all"></ol></details>
 
 <details id="research" class="panel">
@@ -154,6 +205,7 @@
 <details id="sources" class="panel">
   <summary>Quellen &amp; Datenstand</summary>
   <ul id="srcList"></ul>
+  <p class="small" id="perfInfo"></p>
   <p class="small"><b>Preisqualität</b> (eine Einstufung je Station, gleich in Karte, Liste, Planung und Statistik):
     <b>bestätigt</b> – offizielle Betreiberangabe: aktuelle AFIR-/OCPI-Meldung (Feed ≤ 2 Tage alt, Tarif in den letzten 12 Monaten geändert oder bestätigt) oder automatisch geprüfte Betreiberpreisliste, und mit deinem Zahlungsprofil nutzbar ·
     <b>✎ eigene Ablesung</b> – von dir erfasst (z. B. Tesla-App), gilt nur für diese Station und ihr Zeitfenster, wird nie als „bestätigt“ gezählt ·
@@ -161,7 +213,7 @@
     <b>≤ Obergrenze</b> – „bis zu“-Angabe oder nicht abgrenzbarer Tarif, gerechnet wird mit dem Höchstwert ·
     <b>veraltet</b> – Tarif seit über 2 Jahren unverändert, Feed älter als 7 Tage oder Preisliste über dem Prüfalter ·
     <b>unbekannt</b> – kein Preis. Nur „bestätigt“ wird als sichere Preiszusage empfohlen; veraltete und unbekannte Preise fließen nie in die Rangfolge.</p>
-  <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0). Ortsvorschläge: © <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0), lokal im Gerät gesucht. Infrastruktur (Toiletten, Gastronomie, Einkauf, Grünflächen, Wetterschutz): © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, <a href="data/poi/LICENSE.txt" target="_blank" rel="noopener">ODbL</a>, Auszüge von Geofabrik; Entfernungen als Luftlinie, Fußweg nur geschätzt.</p>
+  <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM (bei Ausfall: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSM-Deutschland-Routing</a>, Daten © OpenStreetMap-Mitwirkende, ODbL – <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Karte verbessern</a>) · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0). Ortsvorschläge: © <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0), lokal im Gerät gesucht. Infrastruktur (Toiletten, Gastronomie, Einkauf, Grünflächen, Wetterschutz): © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, <a href="data/poi/LICENSE.txt" target="_blank" rel="noopener">ODbL</a>, Auszüge von Geofabrik; Entfernungen als Luftlinie, Fußweg nur geschätzt.</p>
 </details>
 </main>
 <button id="toMap" class="tomap" type="button" hidden aria-label="Zur Karte zurück">↑ Zur Karte</button>
@@ -171,19 +223,19 @@
     <nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
     <h2>Einstellungen</h2>
     <fieldset><legend>Fahrzeug</legend>
-      <label>Nutzbare Kapazität (kWh)<input id="sCap" type="number" step="0.5"></label>
-      <label>Max. DC-Ladeleistung (kW)<input id="sDc" type="number"></label>
-      <label>Max. AC-Ladeleistung (kW)<input id="sAc" type="number"></label>
-      <label>Max. Akkustand beim Laden unterwegs (%)<input id="sMaxChg" type="number" step="5" min="50" max="100"></label>
-      <label>Strompreis zu Hause (€/kWh, für Reisekosten)<input id="sHome" type="number" step="0.01" min="0" max="2" placeholder="optional"></label>
-      <label>Ladepreis am Aufenthaltsort (€/kWh)<input id="sDest" type="number" step="0.01" min="0" max="2" placeholder="optional"></label>
+      <label>Nutzbare Kapazität (kWh)<input id="sCap" type="number" step="any"></label>
+      <label>Max. DC-Ladeleistung (kW)<input id="sDc" type="number" step="any"></label>
+      <label>Max. AC-Ladeleistung (kW)<input id="sAc" type="number" step="any"></label>
+      <label>Max. Akkustand beim Laden unterwegs (%)<input id="sMaxChg" type="number" step="any" min="50" max="100"></label>
+      <label>Strompreis zu Hause (€/kWh, für Reisekosten)<input id="sHome" type="number" step="any" min="0" max="2" placeholder="optional"></label>
+      <label>Ladepreis am Aufenthaltsort (€/kWh)<input id="sDest" type="number" step="any" min="0" max="2" placeholder="optional"></label>
       <details class="adv"><summary>Erweiterte Fahrzeugannahmen (Verluste, Masse, Rekuperation, Vorkonditionierung)</summary>
       <p class="small">Nutzbare Kapazität, Verbrauch und Verluste sind Annahmen bzw. eigene Werte – Hersteller veröffentlichen die nutzbare Kapazität meist nicht. Verbrauch als Wert bei mildem Wetter eintragen; die Temperatur wird einmalig zugeschlagen (+1 % je °C unter 15 °C).</p>
-      <label>Ladeverluste DC (%) – Annahme<input id="sLossDc" type="number" step="0.5" min="0" max="25"></label>
-      <label>Ladeverluste AC (%) – Annahme<input id="sLossAc" type="number" step="0.5" min="0" max="25"></label>
-      <label>Gesamtmasse inkl. Insassen/Gepäck (kg) – Annahme, für Höhenprofil<input id="sMass" type="number" step="10" min="800" max="4000"></label>
-      <label>Rekuperation bergab (%) – Annahme<input id="sRegen" type="number" step="5" min="0" max="90"></label>
-      <label>Vorkonditionierung bei &lt; 10 °C (kWh)<input id="sPre" type="number" step="0.1" min="0" max="5"></label>
+      <label>Ladeverluste DC (%) – Annahme<input id="sLossDc" type="number" step="any" min="0" max="25"></label>
+      <label>Ladeverluste AC (%) – Annahme<input id="sLossAc" type="number" step="any" min="0" max="25"></label>
+      <label>Gesamtmasse inkl. Insassen/Gepäck (kg) – Annahme, für Höhenprofil<input id="sMass" type="number" step="any" min="800" max="4000"></label>
+      <label>Rekuperation bergab (%) – Annahme<input id="sRegen" type="number" step="any" min="0" max="90"></label>
+      <label>Vorkonditionierung bei &lt; 10 °C (kWh)<input id="sPre" type="number" step="any" min="0" max="5"></label>
       </details>
     </fieldset>
     <fieldset><legend>Meine Ladekarten &amp; Tarife</legend>

@@ -1,0 +1,66 @@
+{
+ "at": "2026-12-23T07:41:52.763Z",
+ "proto": "http://127.0.0.1:8770/prototype/",
+ "res": [
+  {
+   "n": "Stale: während der Berechnung ist das Ergebnis markiert/leer, Cockpit zeigt kein altes Instrument, Standardoberfläche nennt Ungültigkeit",
+   "ok": true,
+   "d": "{\"stale\":true,\"items\":0,\"hero\":false}"
+  },
+  {
+   "n": "Kanon ↔ Kern: Reihenfolge, Rollen und Stations-IDs identisch zu res.recs",
+   "ok": true,
+   "d": "{\"n\":5}"
+  },
+  {
+   "n": "Standardoberfläche – Empfehlungskarten: gleiche Stationen in gleicher Reihenfolge, Gesamtkosten identisch dargestellt",
+   "ok": true,
+   "d": "{\"rec\":5}"
+  },
+  {
+   "n": "Standardoberfläche – Stationsliste enthält jede empfohlene Station",
+   "ok": true,
+   "d": "300 Listeneinträge"
+  },
+  {
+   "n": "Karte: Empfehlungsmarken = empfohlene Stationen (gleiche IDs)",
+   "ok": true,
+   "d": "{\"marker\":5}"
+  },
+  {
+   "n": "Cockpit – Instrument: Station, Gesamtkosten und Preisqualität identisch zum Kanon (erste Empfehlung)",
+   "ok": true,
+   "d": "{\"hero\":\"13,74€\",\"q\":\"ok\"}"
+  },
+  {
+   "n": "Cockpit – Tickets: nur kanonische Stationen in kanonischer Reihenfolge (die „nächstgelegene Option“ darf zusätzlich erscheinen)",
+   "ok": true,
+   "d": "{\"alts\":5}"
+  },
+  {
+   "n": "Sprachzusammenfassung/Faktenbasis: Hauptempfehlung und Gesamtkosten wie Kanon",
+   "ok": true,
+   "d": "{\"id\":\"lichtblick:7a5607a6-e358-4a86-be34-33a56bed5b07\"}"
+  },
+  {
+   "n": "Context-Builder auf dem echten Ergebnis: valide, nur Whitelist, keine persönlichen Daten ohne Opt-in",
+   "ok": true,
+   "d": "[]"
+  },
+  {
+   "n": "Cockpit – Detail: Gesamtkosten und Preisqualität der ersten drei empfohlenen Stationen identisch zum Kanon",
+   "ok": true,
+   "d": "[[\"lichtblick:7\",\"13,74\",\"13,74\",\"ok\",\"ok\"],[\"vaylens:e10d\",\"12,52\",\"12,52\",\"hint\",\"hint\"],[\"eround:06102\",\"14,78\",\"14,78\",\"ok\",\"ok\"]]"
+  },
+  {
+   "n": "Strecke: Reiseinstrument (UX 12): Ladestopps = kanonische Stopps (IDs, Reihenfolge, kWh und Kosten je Stopp), Rollen wie res.recs, Ladezeiten als Schätzung",
+   "ok": true,
+   "d": "{\"status\":\"plan\",\"ids\":[1,1,1],\"same\":true,\"E\":[27.78800878601345],\"txt\":[\" 1Nächster Ladestopp · km 4 Comfortcharge · Hansastr. 1 24 → 72 % Akku27,8 kWh laden17 min\"],\"order\":true,\"dur\":true}"
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}

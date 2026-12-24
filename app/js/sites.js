@@ -139,6 +139,14 @@ export function addrMatch(st, addrs) {
   return { why: 'ok', name: r[2], kind: r[3], lat: r[0], lon: r[1], d: haversine(st, { lat: r[0], lon: r[1] }) * 1000 };
 }
 
+// Zeilen je Kachel nach Breitengrad vorsortiert (0,004°): nur nahe Zeilen werden geprüft; Reihenfolge wie in der Kachel
+const latIdx = new WeakMap(), LB = 0.004;
+function nearRows(rows, lat) {
+  if (rows.length < 24) return rows; let m = latIdx.get(rows);
+  if (!m) { m = new Map(); rows.forEach((r, i) => { const k = Math.floor(r[0] / LB); (m.get(k) || m.set(k, []).get(k)).push(i); }); latIdx.set(rows, m); }
+  const k = Math.floor(lat / LB), ix = []; for (let a = -1; a <= 1; a++) { const l = m.get(k + a); if (l) ix.push(...l); }
+  return ix.sort((a, b) => a - b).map(i => rows[i]);
+}
 export function attachOSM(stations, csTiles, okAll, failedKeys = new Set()) {
   const stats = { checked: 0, matched: 0, named: 0, byAddr: 0, moved: 0 };
   for (const st of stations) {
@@ -149,8 +157,8 @@ export function attachOSM(stations, csTiles, okAll, failedKeys = new Set()) {
     st.pos = posInfo(st, null, null, ok); if (!ok) continue;
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
       const t = tileParts(csTiles.get(`${y + a}_${x + b}`));
-      for (const r of t.c) if (Math.abs(r[0] - st.lat) < 0.0015 && Math.abs(r[1] - st.lon) < 0.0025) near.push(csObj(r));
-      for (const r of t.a) if (Math.abs(r[0] - st.lat) < 0.004 && Math.abs(r[1] - st.lon) < 0.006) addrs.push(r);
+      for (const r of nearRows(t.c, st.lat)) if (Math.abs(r[0] - st.lat) < 0.0015 && Math.abs(r[1] - st.lon) < 0.0025) near.push(csObj(r));
+      for (const r of nearRows(t.a, st.lat)) if (Math.abs(r[0] - st.lat) < 0.004 && Math.abs(r[1] - st.lon) < 0.006) addrs.push(r);
     }
     stats.checked++;
     const ot = opTokens(st.op), hit = [], anon = [];
@@ -242,7 +250,7 @@ export function crossCheck(st, points) {
 // Erfassungslücke der Primärquellen. Preis, Zahlung und (sofern nicht in OSM) Leistung bleiben „unbekannt“.
 // Abgedeckt gilt ein OSM-Objekt, wenn eine Primärstation ≤ 60 m entfernt ist oder derselbe Betreiber ≤ 200 m.
 const SUP_CLOSED = new Set(['private', 'no', 'delivery', 'agricultural', 'forestry']);
-export function osmSupplements(stations, csTiles, tiles) {
+export function osmSupplements(stations, csTiles, tiles, inArea = null) { // inArea: nur Punkte in Routennähe prüfen (Strecken)
   const grid = new Map(), gk = (la, lo) => `${Math.floor(la * 100)}_${Math.floor(lo * 100)}`;
   for (const s of stations) { const k = gk(s.lat, s.lon); (grid.get(k) || grid.set(k, []).get(k)).push(s); }
   const covered = c => {
@@ -251,7 +259,7 @@ export function osmSupplements(stations, csTiles, tiles) {
     const oc = c.x.dc ? 'dc' : c.x.s ? 'ac' : null; // 2.25: Stromart des OSM-Punkts (Typ-2-Steckdosen ohne DC = AC)
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get(`${y + a}_${x + b}`) || []) {
       if (oc && curs(s).size && !curs(s).has(oc)) continue; // eine reine DC-Station deckt keine AC-Säule ab (und umgekehrt)
-      const d = haversine(s, c) * 1000;
+      if (Math.abs(s.lat - c.lat) > 0.0019) continue; const d = haversine(s, c) * 1000; // > 200 m
       if (d <= 60) return true;
       if (d <= 100 && ROAMING_NAME.test(c.op || c.x.b || '')) return true; // 2.19: Kartenanbieter statt Betreiber
       if (d <= 200 && ct.size && (meet(ct, opTokens(s.op)) || meet(ct, opTokens(s.name)))) return true;
@@ -260,7 +268,7 @@ export function osmSupplements(stations, csTiles, tiles) {
   };
   const free = [];
   for (const t of tiles) for (const r of tileParts(csTiles.get(t)).c) {
-    const c = csObj(r);
+    if (inArea && !inArea(r[0], r[1])) continue; const c = csObj(r);
     if (!(c.op || c.x.b || c.x.s || c.x.dc) || SUP_CLOSED.has(c.x.a) || covered(c)) continue; // 2.25: auch Ladepunkte ohne Betreiber/Marke, sofern als Ladepunkt mit Steckerangabe erfasst
     free.push(c);
   }
@@ -269,7 +277,7 @@ export function osmSupplements(stations, csTiles, tiles) {
   for (let i = 0; i < free.length; i++) {
     if (used.has(i)) continue;
     const a = free[i], key = (a.op || a.x.b || '').toLowerCase(), grp = [a]; used.add(i);
-    for (let j = i + 1; j < free.length; j++) if (!used.has(j) && (free[j].op || free[j].x.b || '').toLowerCase() === key && haversine(a, free[j]) * 1000 <= 60) { grp.push(free[j]); used.add(j); }
+    for (let j = i + 1; j < free.length; j++) if (!used.has(j) && Math.abs(free[j].lat - a.lat) < 0.0006 && (free[j].op || free[j].x.b || '').toLowerCase() === key && haversine(a, free[j]) * 1000 <= 60) { grp.push(free[j]); used.add(j); }
     out.push(supStation(grp));
   }
   return out;

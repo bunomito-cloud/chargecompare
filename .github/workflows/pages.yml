@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit-Tests
-        run: node --test tests/core.test.mjs tests/tariff.test.mjs tests/cost27.test.mjs tests/journal27.test.mjs tests/sites.test.mjs tests/poi.test.mjs tests/contracts28.test.mjs tests/tariffs29.test.mjs tests/q210.test.mjs tests/q211.test.mjs tests/q212.test.mjs tests/tesla213.test.mjs tests/energy214.test.mjs tests/opt215.test.mjs tests/catalog215.test.mjs tests/catalog216.test.mjs tests/cmp216.test.mjs tests/catalog217.test.mjs tests/tesla217.test.mjs tests/access217.test.mjs tests/region217.test.mjs tests/q218.test.mjs tests/q219.test.mjs tests/q220.test.mjs tests/q221.test.mjs tests/q222.test.mjs tests/q224.test.mjs tests/q225.test.mjs tests/q226.test.mjs tests/q227.test.mjs tests/ux12.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py && python pipeline/test_qwello.py && python pipeline/test_due.py && python pipeline/make_tesla_page.py --check
+        run: node --test tests/*.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py && python pipeline/test_qwello.py && python pipeline/test_due.py && python pipeline/make_tesla_page.py --check && python prototype/build.py --check
       - name: NL-Daten bauen (NDW Open Data)
         run: python pipeline/build_nl.py --out app/data/nl
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
@@ -188,6 +188,10 @@ jobs:
         if: env.PUBLIC_APP != 'off'
         continue-on-error: true
         run: python3 prototype/deploy_link.py app praxistest-da2e5430a1a7 techtest-470f809d0359
+      - name: Produktivversion – Startseite und Tesla-Seite mit der Reiseplaner-Oberfläche
+        # Ohne continue-on-error: schlägt der Schritt fehl, wird nichts veröffentlicht und die bisherige Fassung bleibt online.
+        if: env.PUBLIC_APP != 'off'
+        run: python3 prototype/deploy_prod.py app
       - name: Öffentliche App-Oberfläche entfernen (nur wenn PUBLIC_APP=off)
         if: env.PUBLIC_APP == 'off'
         run: |

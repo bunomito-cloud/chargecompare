@@ -1,0 +1,111 @@
+{
+ "at": "2026-12-23T09:22:33.991Z",
+ "base": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
+ "res": [
+  {
+   "n": "[iPhone] Autovervollständigung: gewählter Ort bleibt im Feld (auch nach nachlaufendem Eingabe-/Autokorrektur-Ereignis)",
+   "ok": true,
+   "d": "[\"Bamberg, Bayern, Deutschland\",\"Bamberg, Bayern, Deutschland\",\"Bamberg, Bayern, Deutschland\",\"Bamberg, Bayern, Deutschland\"]"
+  },
+  {
+   "n": "[iPhone] Geister-Klick nach der Auswahl löst keine Standortabfrage aus",
+   "ok": true,
+   "d": "Abfragen: 0"
+  },
+  {
+   "n": "[iPhone] Suche verwendet den gewählten Ort (Bamberg), ohne erneute Geocodierung",
+   "ok": true,
+   "d": "{\"w1\":{\"short\":\"Bamberg\",\"lat\":49.9,\"gps\":false},\"geocodierungen\":0}"
+  },
+  {
+   "n": "[iPhone] Eigene Eingabe nach der Auswahl wird weiterhin übernommen (kein Festhalten)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "[iPhone] Nach Neuladen derselben Sitzung bleibt der gewählte Ort erhalten und wird verwendet",
+   "ok": true,
+   "d": "{\"afterReload\":{\"v\":\"Bamberg, Bayern, Deutschland\",\"ac\":true},\"w2\":{\"short\":\"Bamberg\",\"lat\":49.9,\"gps\":false}}"
+  },
+  {
+   "n": "[iPhone] GPS: Zeitüberschreitung der genauen Ortung → zweiter Versuch (Netzwerkortung) statt Fehlschlag",
+   "ok": true,
+   "d": "[true,false]"
+  },
+  {
+   "n": "[iPhone] GPS: Standort bleibt im Feld übernommen und die Suche verwendet ihn",
+   "ok": true,
+   "d": "{\"gv\":[\"Aktueller Standort\",\"Aktueller Standort\",\"Aktueller Standort\"],\"w3\":{\"short\":\"Aktueller Standort (±25 m)\",\"lat\":49.45,\"gps\":true}}"
+  },
+  {
+   "n": "[iPhone] GPS: nach Neuladen bleibt „Aktueller Standort“ im Feld (wird beim Suchen neu bestimmt)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "[iPhone] GPS verweigert: genau ein Versuch, Meldung sichtbar",
+   "ok": true,
+   "d": "Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. in iOS-Einstellungen › Datenschutz › Ortungsdienste › Safari bzw. für die Web-App erlauben."
+  },
+  {
+   "n": "[Tesla-Modus] Autovervollständigung: gewählter Ort bleibt im Feld (auch nach nachlaufendem Eingabe-/Autokorrektur-Ereignis)",
+   "ok": true,
+   "d": "[\"Bamberg, Bayern, Deutschland\",\"Bamberg, Bayern, Deutschland\",\"Bamberg, Bayern, Deutschland\",\"Bamberg, Bayern, Deutschland\"]"
+  },
+  {
+   "n": "[Tesla-Modus] Geister-Klick nach der Auswahl löst keine Standortabfrage aus",
+   "ok": true,
+   "d": "Abfragen: 0"
+  },
+  {
+   "n": "[Tesla-Modus] Suche verwendet den gewählten Ort (Bamberg), ohne erneute Geocodierung",
+   "ok": true,
+   "d": "{\"w1\":{\"short\":\"Bamberg\",\"lat\":49.9,\"gps\":false},\"geocodierungen\":0}"
+  },
+  {
+   "n": "[Tesla-Modus] Eigene Eingabe nach der Auswahl wird weiterhin übernommen (kein Festhalten)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "[Tesla-Modus] Nach Neuladen derselben Sitzung bleibt der gewählte Ort erhalten und wird verwendet",
+   "ok": true,
+   "d": "{\"afterReload\":{\"v\":\"Bamberg, Bayern, Deutschland\",\"ac\":true},\"w2\":{\"short\":\"Bamberg\",\"lat\":49.9,\"gps\":false}}"
+  },
+  {
+   "n": "[Tesla-Modus] GPS: Zeitüberschreitung der genauen Ortung → zweiter Versuch (Netzwerkortung) statt Fehlschlag",
+   "ok": true,
+   "d": "[true,false]"
+  },
+  {
+   "n": "[Tesla-Modus] GPS: Standort bleibt im Feld übernommen und die Suche verwendet ihn",
+   "ok": true,
+   "d": "{\"gv\":[\"Aktueller Standort\",\"Aktueller Standort\",\"Aktueller Standort\"],\"w3\":{\"short\":\"Aktueller Standort (±25 m)\",\"lat\":49.45,\"gps\":true}}"
+  },
+  {
+   "n": "[Tesla-Modus] GPS: nach Neuladen bleibt „Aktueller Standort“ im Feld (wird beim Suchen neu bestimmt)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "[Tesla-Modus] GPS verweigert: genau ein Versuch, Meldung sichtbar",
+   "ok": true,
+   "d": "Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben."
+  },
+  {
+   "n": "[iPhone] Strecke: gewählter Start und Ziel bleiben nach Neuladen erhalten (Modus Strecke, Auswahldaten vorhanden)",
+   "ok": true,
+   "d": "{\"from\":\"Fürth, Bayern, Deutschland\",\"to\":\"Erlangen, Bayern, Deutschland\",\"ac\":[true,true],\"route\":true}"
+  },
+  {
+   "n": "[iPhone] Strecke berechnet mit den gewählten Orten, ohne Geocodierung",
+   "ok": true,
+   "d": "{\"rw\":[\"Fürth\",\"Erlangen\"],\"nom\":0}"
+  },
+  {
+   "n": "keine Skriptfehler",
+   "ok": true,
+   "d": ""
+  }
+ ]
+}
