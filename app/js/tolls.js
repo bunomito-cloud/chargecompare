@@ -21,6 +21,13 @@ export const IT_RATES = {
   A23: { lo: 0.077, hi: 0.117, why: 'Telepass-Angaben ohne Datum (Palmanova–Ugovizza 8,10 €, Udine–Tarvisio ≈ 9,80 €)', src: 'https://www.telepass.com/it/privati/servizi/telepedaggio/a23-autostrada-alpe-adria-palmanova-tarvisio' },
   '*': { lo: 0.060, hi: 0.110, why: 'pauschale Spanne italienischer Autobahnen 2026', src: 'https://www.altroconsumo.it/auto-e-moto/automobili/news/aumenti-pedaggi-autostrade-2026' },
 };
+// Abschnitte ohne Vignettenpflicht (oesterreich.gv.at, Stand 01.01.2026, über Suchergebnis gelesen). Nur wenn die Strecke im Land ausschließlich diesen Abschnitt nutzt; im Zweifel bleibt die Vignette stehen.
+// near = Punkte, von denen einer passiert wird · beyond = Punkte hinter dem freien Abschnitt · max = Länge in km mit Spielraum · edge = Autobahnen jenseits der Grenze, deren erste Kilometer der grobe Grenzverlauf Österreich zuordnet (höchstens 6 km). A12 Kufstein liegt schon unter der 8-km-Schwelle.
+export const AT_FREE_SRC = 'https://www.oesterreich.gv.at/de/themen/mobilitaet/kfz/10/Vignette-und-Maut/streckenbezogene_Ausnahmen-von-der-Vignettenpflicht';
+export const AT_FREE = [
+  { ref: 'A14', edge: ['A96', 'A13'], max: 25, name: 'A14 Hörbranz–Hohenems', end: 'Hohenems', near: [[47.555, 9.745], [47.425, 9.715]], beyond: [[47.333, 9.625], [47.250, 9.590], [47.155, 9.815]] },
+  { ref: 'A1', edge: ['A8'], max: 13.5, name: 'A1 Walserberg–Salzburg Nord', end: 'Salzburg Nord', near: [[47.783, 12.945]], beyond: [[47.872, 13.115]] },
+];
 const IT_FREE = /^(A2|A19|A29|A90|A91|A57|A51|A52|A3|RA|T)\b|^RA|^T\d/;
 const FREE = new Set(['DE', 'NL', 'BE', 'LU', 'LI', 'DK', 'SE', 'FI', 'EE', 'LV', 'LT', 'MC', 'SM', 'VA']); // Pkw: keine allgemeine Autobahnmaut (Brücken/Tunnel separat, hier nicht erfasst)
 const VIG = { // pauschale Vignette, nur mit belegtem Preis ein Betrag
@@ -73,7 +80,10 @@ export function tollModel({ segments, prof, when, backWhen = null, have = {}, fx
         items.push({ key: 'at-' + s.name, cc, label: `Sondermaut ${s.name}${dirs > 1 ? ' (hin und zurück)' : ''}`, lo: full ? sum : 0, hi: sum, status: 'model', src: ASFU, why: `${ASF}, Einzelfahrt ${paid.map(v => v.toFixed(2).replace('.', ',')).join(' + ')} €${full ? '' : ' – nur Teilstrecke, Obergrenze'}${t.includes(null) ? '; Gegenrichtung wird vom Nachbarland bemautet – Betrag unbekannt' : ''}` });
         if (t.includes(null)) items.push({ key: 'x-' + s.name, cc, label: `${s.name} Gegenrichtung (Nachbarland)`, lo: null, hi: null, status: 'unk', why: 'Betrag nicht hinterlegt' });
       }
-      if (c.mw - sp > 8) items.push(vignetteAT(when, backWhen, have.AT, y));
+      if (c.mw - sp > 8) {
+        const free = !have.AT && !sp && AT_FREE.find(f => c.refs[f.ref] > 3 && c.refs[f.ref] <= f.max && Object.entries(c.refs).every(([r, k]) => r === f.ref || (f.edge.includes(r) && k <= 6)) && f.near.some(a => passes(prof, a)) && !f.beyond.some(a => passes(prof, a)));
+        items.push(free ? { key: 'vig-AT', cc, once: true, label: `Österreich: ${free.name} ohne Vignettenpflicht`, lo: 0, hi: 0, status: 'model', src: AT_FREE_SRC, why: `gilt nur bis zur Anschlussstelle ${free.end}; bei Weiterfahrt auf der Autobahn ist eine Vignette nötig` } : vignetteAT(when, backWhen, have.AT, y));
+      }
     } else if (cc === 'IT') {
       let lo = 0, hi = 0, km = 0; const whys = new Set();
       for (const [ref, k] of Object.entries(c.refs)) { if (IT_FREE.test(ref)) continue; const r = IT_RATES[ref] || IT_RATES['*']; lo += k * r.lo; hi += k * r.hi; km += k; whys.add(`${ref} ≈ ${Math.round(k)} km`); }
@@ -82,8 +92,8 @@ export function tollModel({ segments, prof, when, backWhen = null, have = {}, fx
       const v = VIG[cc];
       if (have[cc]) items.push({ key: 'vig-' + cc, cc, label: v.name, lo: 0, hi: 0, status: 'have', why: 'laut deiner Angabe bereits vorhanden', once: true });
       else {
-        const eur = v.eur ?? (v.orig && fx[v.cur] > 0 ? v.orig * fx[v.cur] : null), days = backWhen ? (new Date(backWhen) - new Date(when)) / 864e5 + 1 : 1, n = v.days ? Math.min(Math.ceil(days / v.days), dirs) : 1;
-        items.push({ key: 'vig-' + cc, cc, label: v.name + (n > 1 ? ` × ${n}` : ''), lo: eur == null ? null : eur * n, hi: eur == null ? null : eur * n, status: eur == null ? 'unk' : 'model', src: v.src, why: eur == null ? (v.orig ? `${v.orig} ${v.cur} – kein Wechselkurs verfügbar` : 'Vignette nötig, Preis nicht hinterlegt') : v.orig ? `${v.orig} ${v.cur}` : 'Planungswert', once: true });
+        const eur = v.eur ?? (v.orig && fx[v.cur] > 0 ? v.orig / fx[v.cur] : null), days = backWhen ? (new Date(backWhen) - new Date(when)) / 864e5 + 1 : 1, n = v.days ? Math.min(Math.ceil(days / v.days), dirs) : 1;
+        items.push({ key: 'vig-' + cc, cc, label: v.name + (n > 1 ? ` × ${n}` : ''), lo: eur == null ? null : eur * n, hi: eur == null ? null : eur * n, status: eur == null ? 'unk' : 'model', src: v.src, why: eur == null ? (v.orig ? `${v.orig} ${v.cur} – kein Wechselkurs verfügbar` : 'Vignette nötig, Preis nicht hinterlegt') : v.orig ? `${v.orig} ${v.cur}, umgerechnet mit 1 EUR = ${String(fx[v.cur]).replace('.', ',')} ${v.cur}` : 'Planungswert', once: true });
       }
     } else items.push({ key: 'unk-' + cc, cc, label: `${nm}: Autobahnmaut (≈ ${Math.round(c.mw * dirs)} km Autobahn)`, lo: null, hi: null, status: 'unk', why: 'möglich bzw. üblich, Betrag nicht hinterlegt' });
   }

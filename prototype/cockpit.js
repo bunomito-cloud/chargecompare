@@ -26,7 +26,7 @@ const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.4.2<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.4.3<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -63,7 +63,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.4.2 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.4.3 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -759,7 +759,7 @@ function socChart(j) {
   const rises = j.stops.map(s => `<path class="up" d="M${X(Math.min(j.km, s.c.kmAlong))} ${Y(s.arrivePct)}V${Y(s.departPct)}"/>`).join('');
   ui.soc = { P, km: j.km };
   // Stopp dicht am Start bzw. Ziel: Wert in die Beschriftungszeile, sonst überdeckt er die Stoppnummer
-  const nearA = j.stops.some(s => s.c.kmAlong / j.km < .15), nearZ = j.stops.some(s => s.c.kmAlong / j.km > .85);
+  const nearA = j.stops.some(s => s.c.kmAlong / j.km < .2), nearZ = j.stops.some(s => s.c.kmAlong / j.km > .8);
   return `<figure class="ccx-soc" id="ccxSoc" role="img" aria-label="Prognostizierter Akkustand: Start ${Math.round(j.start)} Prozent, ${j.stops.map((s, i) => `Stopp ${i + 1} ${Math.round(s.arrivePct)} auf ${Math.round(s.departPct)} Prozent, `).join('')}Ziel ${Math.round(j.arrive)} Prozent">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="${line}V100H0Z"/>${j.target == null ? '' : `<path class="res" d="M0 ${Y(j.target)}H100"/>`}<path class="ln" d="${line}"/>${rises}</svg>
     ${j.stops.map((s, i) => `<i class="n" style="left:${X(Math.min(j.km, s.c.kmAlong))}%;top:${Y(s.departPct)}%">${i + 1}</i>`).join('')}

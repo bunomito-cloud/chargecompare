@@ -166,3 +166,10 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - *Tempo:* Stationsliste in Schritten zu 20 Zeilen. Vierfach gedrosselter Prozessor: erstes Öffnen der Liste 129 ms (vorher 952 ms); der Hauptplan blieb mit 5,8 s gleich (vorher 5,5 s).
 - *Tests:* `tests/ort342.test.mjs`, `tests/geo341.test.mjs`, `tests/hotfix-standort-e2e.mjs`, `tests/quick31-e2e.mjs`. Nur Emulation und WebKitGTK, kein echtes Gerät.
 - *Rückroll:* `TECH_COMMIT` auf `12fb42710836f425f33eea1a8144137f51426b32` (3.4.1).
+
+## 3.4.3 – Mautbeträge in Fremdwährung (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Fehler (auch in 3.4.0):** Kurse stehen als Fremdwährung je Euro, `tolls.js` und `parseToll` nahmen aber mal statt geteilt. Schweizer Vignette 37,00 € statt 43,25 €, Eingabe „300 CZK“ 7.347,90 € statt 12,25 €. Der alte Test hatte die falsche Richtung festgeschrieben. Ladepreise waren nicht betroffen.
+- *Österreich:* A14 Hörbranz–Hohenems und A1 Walserberg–Salzburg Nord ohne Vignette (`AT_FREE`), nur wenn die Strecke im Land allein diesen Abschnitt nutzt. Im Zweifel bleibt die Vignette stehen.
+- *Vergleichstabelle:* Unter „Ausgewogen“ steht der tatsächlich gewählte Plan, auch wenn er durch einen günstigeren ersetzt wurde.
+- *Akkukurve:* Start- und Zielwert überdecken keine Stoppnummer mehr.
+- *Tests:* `tests/maut343.test.mjs`, `tests/core.test.mjs` (Erwartung berichtigt). *Rückroll:* `5aec5a1995dd196c99f1cab09616cc1820fae114` (3.4.2).

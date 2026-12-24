@@ -77,7 +77,7 @@ test('Tesla: ohne Fahrertarif UNBEKANNT, Fremdfahrzeugpreis nie Ersatz', () => {
 test('Maut-Eingabe: Originalwährung, Umrechnung, fehlender Kurs, leer', () => {
   assert.equal(parseToll(''), null);
   assert.deepEqual(parseToll('12,80 EUR; 11 €', {}).eur.toFixed(2), '23.80');
-  const r = parseToll('EUR 10; 40 CHF', { CHF: 0.93 }); assert.equal(r.eur.toFixed(2), '47.20');
+  const r = parseToll('EUR 10; 40 CHF', { CHF: 0.93 }); assert.equal(r.eur.toFixed(2), '53.01');
   assert.deepEqual(parseToll('9 HRK', {}).missing, ['HRK']);
   assert.ok(Number.isNaN(parseToll('zehn Euro').eur));
 });
