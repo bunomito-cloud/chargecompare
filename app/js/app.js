@@ -1,7 +1,7 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
 import { OPT_MODES, planMetrics, savingPerHour, pointAtKm, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
-import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheckText, geocode, route, roadSteps, roadDistances, detours, detoursDir, loadStations, offersFor } from './data.js';
+import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheckText, geocode, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, offersFor } from './data.js';
 import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
@@ -254,15 +254,19 @@ function showFacts(id) {
   sumSel = id; const d = $('#sumDetail'); if (d) { d.innerHTML = factsHtml(stationFacts(c, last, S)); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 }
 
+// Ort ohne Netzabfrage: bereits bestimmter Standort, gewählter Vorschlag oder Koordinaten
+function localPlace(q) {
+  if (q === GPS_LABEL || q.startsWith(GPS_LABEL + ' (')) return gpsPos ? asPlace(gpsPos) : null;
+  const ac = pickedPlace(q, [$('#place'), $('#from'), $('#to'), ...document.querySelectorAll('.viaIn')]); if (ac) return ac; // 2.22: gewählter Vorschlag (GeoNames) – keine erneute Geocodierung
+  const m = q.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/); // Koordinaten (z. B. Kartenmitte): kein Geocoding
+  return m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180 ? { lat: +m[1], lon: +m[2], short: `Kartenpunkt ${(+m[1]).toFixed(3)}, ${(+m[2]).toFixed(3)}`, name: 'Kartenpunkt' } : null;
+}
 async function place(q) {
   if (q === GPS_LABEL || q.startsWith(GPS_LABEL + ' (')) { // kein Geocoding: Position bleibt auf dem Gerät
     if (!gpsPos) { say('Standort wird bestimmt …'); gpsPos = await locate().catch(e => { throw new Error(errText(e)); }); showGps(gpsPos); }
     return asPlace(gpsPos);
   }
-  const ac = pickedPlace(q, [$('#place'), $('#from'), $('#to'), ...document.querySelectorAll('.viaIn')]); // 2.22: gewählter Vorschlag (GeoNames) – keine erneute Geocodierung
-  if (ac) return ac;
-  const m = q.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/); // Koordinaten (z. B. Kartenmitte): kein Geocoding
-  if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) return { lat: +m[1], lon: +m[2], short: `Kartenpunkt ${(+m[1]).toFixed(3)}, ${(+m[2]).toFixed(3)}`, name: 'Kartenpunkt' };
+  const known = localPlace(q); if (known) return known;
   const r = await geocode(q);
   if (!r.length) throw new Error(`„${q}“ nicht gefunden`);
   return r[0];
@@ -290,6 +294,20 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; } if (!hiddenAt || Date.now() - hiddenAt < 9e5 || $('#go').disabled) return; // Rückkehr nach mindestens 15 min
   const was = last?.stamp; freshen().then(() => { if (was && last?.stamp === was && priceStamp() !== was && Date.now() - last.at > 36e5) { const m = 'Neue Preisdaten verfügbar – für den aktuellen Stand neu berechnen.'; say(m); document.dispatchEvent(new CustomEvent('cc:prices', { detail: m })); } });
 });
+// 3.4: Stehen Start und Ziel fest (gewählter Vorschlag, Koordinaten oder bereits bestimmter Standort), wird genau diese eine Route schon geladen, während
+// noch der Akkustand eingestellt wird. „Reise planen“ verwendet das Ergebnis weiter – gleiche Abfrage, nur früher; Freitext löst nie eine Vorababfrage aus.
+let warm = null, warmT = 0; const WARM_MS = 6e5, warmKey = pts => pts.map(p => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join(';');
+const routeInputs = () => [$('#from').value, ...[...document.querySelectorAll('.viaIn')].map(i => i.value), $('#to').value].map(s => s.trim());
+function prewarm() {
+  if (mode !== 'route' || $('#go').disabled || document.hidden) return; const qs = routeInputs(); if (!qs[0] || !qs.at(-1)) return;
+  const pts = qs.filter(Boolean).map(localPlace); if (pts.some(p => !p)) return;
+  const k = warmKey(pts); if (warm && warm.k === k && Date.now() - warm.t < WARM_MS) return;
+  const w = warm = { k, t: Date.now(), p: route(pts, { probe: false }) };
+  w.p.then(r => { if (warm === w) { r._elev = elevationProfile(r._prof = routeProfile(r.coords)).catch(() => null); return warmTiles(r._prof, S.corridorKm); } }).catch(() => { if (warm === w) warm = null; });
+}
+for (const ev of ['change', 'ccpick']) $('#search').addEventListener(ev, e => { if (e.target.matches?.('#from,#to,.viaIn')) { clearTimeout(warmT); warmT = setTimeout(prewarm, 700); } });
+app.warm = () => warm;
+async function routeFor(pts) { const k = warmKey(pts); if (warm?.k === k && Date.now() - warm.t < WARM_MS) { try { return await warm.p; } catch { } } return route(pts); }
 let runSeq = 0; const CANCEL = Symbol('abgebrochen');
 $('#search').addEventListener('submit', async e => {
   e.preventDefault(); readForm(); freshen(); perf.steps = []; perf.t0 = performance.now(); perf.block = 0; perf.first = null; perf.all = null;
@@ -416,7 +434,7 @@ async function runRoute(pts, when, stage = say) {
   if (!catalog) catalog = await loadCatalog(); // 2.15: Tarifkatalog nach früherem Ladefehler erneut versuchen
   resetFO(); vpSeq++; clearTimeout(vpTimer); userAct = 0;
   say('Route wird berechnet …');
-  const r = await timed('Straßenroute', 'Netz', route(pts)), res = await buildRoute(r, pts, when, stage), seq = ++optSeq; stage('Ladeplan wird berechnet …');
+  const r = await timed('Straßenroute', 'Netz', routeFor(pts)).then(r => { document.dispatchEvent(new CustomEvent('cc:route', { detail: { coords: r.coords, km: r.km, min: r.min, pts } })); return r; }), res = await buildRoute(r, pts, when, stage), seq = ++optSeq; stage('Ladeplan wird berechnet …');
   res.optSet = { routes: [res], status: S.trip?.alt === false ? 'off' : 'loading', note: '' };
   await finishStaged(res, () => seq === optSeq); if (seq !== optSeq) return;
   loadOptions(res, r, pts, when, seq); // Straßenalternativen im Hintergrund – das Hauptergebnis ist sofort nutzbar
@@ -445,14 +463,14 @@ async function loadOptions(main, r, pts, when, seq) {
   if (live()) { renderTrip(last); renderSummary(last, { keepCode: true }); renderMap(last, { noFit: true }); app.result = canonicalResult(last, S, { runId: app.runs, advice: stopAdvice(last, S) }); app.optRuns = (app.optRuns || 0) + 1; }
 }
 async function buildRoute(r, pts, when, say) {
-  const prof = routeProfile(r.coords), regionsP = loadRegions().catch(() => null);
+  const prof = r._prof || routeProfile(r.coords), regionsP = loadRegions().catch(() => null);
   const stepsP = roadSteps(r.pts || pts, r.service, { pick: r.pick || 0 }).catch(() => null); // parallel, unkritisch
   say(`Route ${Math.round(r.km)} km · Ladestationen entlang der gesamten Strecke werden geladen …`);
   const c = ctx(when);
   // Zeitabhängige Tarife zur voraussichtlichen Ankunftszeit am Lader (Fahrzeit anteilig; vorherige Ladepausen über reprice im Ladeplan)
   const cAt = km => ({ ...c, date: new Date(when.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
   const corridor = S.corridorKm;
-  const elevP = elevationProfile(prof); // 2.14: parallel zum Stationsabruf; bei Fehler ohne Höhenkorrektur
+  const elevP = r._elev || elevationProfile(prof); // 2.14: parallel zum Stationsabruf; bei Fehler ohne Höhenkorrektur
   const { stations, sources } = await timed('Stationsdaten', 'Netz+Rechnen', loadStations({ profile: prof, corridorKm: corridor, ocmKey: S.ocmKey, current: 'dc' }));
   await freshSoon();
   const tc = performance.now(); let cands = [];
@@ -1064,8 +1082,8 @@ function renderMap(res, { noFit = false } = {}) {
   layer.clearLayers(); cluster.clearLayers(); markers.clear();
   const recIds = new Map(res.recs.map((r, i) => [r.c.st.id, i + 1]));
   const bounds = [];
-  for (const r of (res.optSet?.routes || []).filter(x => x !== res)) L.polyline(r.coords.map(([lo, la]) => [la, lo]), { color: '#8a6d1d', weight: 4, opacity: .7, dashArray: '8 8' }).bindTooltip('Alternative Straßenroute').addTo(layer);
-  if (res.coords) { const ll = res.coords.map(([lo, la]) => [la, lo]); L.polyline(ll, { color: '#0b5d63', weight: 5, opacity: .8 }).addTo(layer); bounds.push(...ll); }
+  for (const r of (res.optSet?.routes || []).filter(x => x !== res)) L.polyline(r.coords.map(([lo, la]) => [la, lo]), { color: '#8a6d1d', weight: 4, opacity: .7, dashArray: '8 8', className: 'app-route' }).bindTooltip('Alternative Straßenroute').addTo(layer);
+  if (res.coords) { const ll = res.coords.map(([lo, la]) => [la, lo]); L.polyline(ll, { color: '#0b5d63', weight: 5, opacity: .8, className: 'app-route' }).addTo(layer); bounds.push(...ll); }
   if (res.where) { const ci = L.circle([res.where.lat, res.where.lon], { radius: S.car.radiusKm * 1000, color: '#0b5d63', weight: 1, fillOpacity: .03 }).addTo(layer); bounds.push([res.where.lat, res.where.lon]); if (!res.recs.length) { const b = ci.getBounds(); bounds.push([b.getSouth(), b.getWest()], [b.getNorth(), b.getEast()]); } }
   // Preisstufen: Drittel der aktuellen (rangfähigen) Preise im Ergebnis – günstig / mittel / teuer
   const pv = res.cands.filter(c => c.offer).map(c => c.offer.energyHi ?? c.offer.energy).sort((a, b) => a - b);
@@ -1083,7 +1101,8 @@ function renderMap(res, { noFit = false } = {}) {
     const old = !o && showOld ? c.offers.filter(x => x.status === STATUS.OLD && x.energy != null).sort((a, b) => a.energy - b.energy)[0] : null;
     const pk = o ? priceClass(o) : null; // 2.10: ok | hint | cap
     const cls = (n ? 'pmrec' : o ? tierOf(price) : old ? 'old' : 'unk') + (pk === 'hint' ? ' hint' : pk === 'cap' ? ' cap' : pk === 'own' ? ' own' : '');
-    const pmk = o ? (eff != null ? priceMark({ ...o, energy: eff, energyHi: o.energyHi != null ? eff : null }) + '*' : priceMark(o)) : null; // * = inkl. Zeit-/Startgebühr je kWh
+    const sv = !o && n && c.saved ? c.saved : null; // 3.4: Planstopp mit gespeichertem Tesla-Preis: Karte zeigt denselben Wert wie der Ladeplan
+    const pmk = sv ? '≈' + eur(sv.energyHi ?? sv.energy) : o ? (eff != null ? priceMark({ ...o, energy: eff, energyHi: o.energyHi != null ? eff : null }) + '*' : priceMark(o)) : null; // * = inkl. Zeit-/Startgebühr je kWh
     const txt = n ? `${n} · ${pmk ?? '?'}` : o ? pmk : old ? 'alt ' + eur(old.energy) : '';
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
     const tt = isSC(c.st) ? '<i class="tt" title="Tesla Supercharger" aria-label="Tesla Supercharger">T</i>' : '';
@@ -1099,7 +1118,7 @@ function renderMap(res, { noFit = false } = {}) {
     if (!res.coords && n) bounds.push([c.st.lat, c.st.lon]);
   }
   cluster.addLayers(bulk);
-  if (bounds.length && !res.viewport && !noFit) { userAct = 0; map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 }); document.dispatchEvent(new CustomEvent('cc:mapfit')); }
+  if (bounds.length && !res.viewport && !noFit) { userAct = 0; if (document.dispatchEvent(new CustomEvent('cc:mapfit', { cancelable: true, detail: { route: !!res.coords } }))) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 }); } // 3.4: übernimmt das Cockpit den Ausschnitt, springt die Karte nicht zweimal
   if (selId && markers.get(selId)) markers.get(selId).getElement?.()?.querySelector?.('.pm')?.classList.add('sel');
   setTimeout(() => map.invalidateSize(), 50);
 }

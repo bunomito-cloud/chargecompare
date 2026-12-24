@@ -444,6 +444,11 @@ export function enrichQwello(stations, q) {
   return n;
 }
 
+// 3.4: Kacheln einer bekannten Route vorab in den Speicher holen (dieselben Dateien, die die Planung gleich braucht; kein zusätzlicher Dienst, keine Auswertung)
+export async function warmTiles(profile, corridorKm) {
+  const tiles = tilesForRoute(profile, corridorKm), no = () => { };
+  await Promise.all([loadPoiTiles(tiles, null, 'cs').catch(no), qwelloPrices(), teslaSites(tiles).catch(no), ...['afir', 'ndw', 'ch', 'fr', 'odh', 'mobi'].map(k => tileSource(k, SRC[k].url, tiles, no).catch(no))]);
+}
 // Stationen für Umkreis, Kartenausschnitt (bounds {s,w,n,e}) oder Route laden. Liefert {stations, sources:[{name, ok, info}]}
 export async function loadStations({ center, radiusKm, bounds, profile, corridorKm, ocmKey, current }) {
   const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);

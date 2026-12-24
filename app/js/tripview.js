@@ -74,6 +74,14 @@ function stopRow(s, i, res, { back = false, fav = false, at = null, adv = null, 
     <small>${o.assumed ? '' : priceOf(o)}${stamp}</small>${back ? '' : `${why ? `<small class="tp-why">${esc(why + hi)}</small>` : ''}${adv?.benefit ? `<small class="tp-alt">${esc(adv.benefit.text)}</small>` : ''}
     <div class="tp-acts">${nav?.google ? `<a class="tp-skip" href="${esc(nav.google)}" target="_blank" rel="noopener">Karte</a>` : ''}<button type="button" class="tp-skip tp-fav" data-tp-fav="${esc(st.id)}" aria-pressed="${fav}">${fav ? '★ gemerkt' : '☆ merken'}</button><button type="button" class="tp-skip" data-tp-skip="${esc(st.id)}" aria-label="Ladestopp ${i + 1} auslassen und neu planen">Auslassen</button></div>`}</div></li>`;
 }
+// 3.4: Gibt es unter allen berechneten Routen/Varianten eine deutlich bessere als die gerade gezeigte? (Zeit und Kosten zusammen; Maßstab wie „Ausgewogen“)
+export const BETTER_EUR = 3;
+export function betterOption(res, S) {
+  const routes = res?.optSet?.routes || []; if (routes.length < 2 || !res.outPlan || res.outPlan.infeasible) return null;
+  const o = tripOptions(routes, S), cur = o.all.find(x => x.route === res && x.plans[0] === res.outPlan), x = o.balanced;
+  if (!cur || !x || x === cur || x.route === res || cur.eff - x.eff < BETTER_EUR || (x.cost.assumed && !cur.cost.assumed)) return null;
+  return { x, use: `${routes.indexOf(x.route)}|${x.mode}`, label: labelOf(x.route, routes), min: x.min - cur.min, eur: x.cost.rank - cur.cost.rank, stops: x.stops - cur.stops, km: x.km - cur.km, comparable: x.cost.unknown.filter(u => !/Parken|Ziel/.test(u)).join('|') === cur.cost.unknown.filter(u => !/Parken|Ziel/.test(u)).join('|') };
+}
 export function optionsHtml(res, S) {
   const set = res.optSet, routes = set?.routes || [res], o = tripOptions(routes, S), busy = set?.status === 'loading' || set?.busy;
   const state = busy ? `<p class="tp-s" role="status">${esc(set.busy ? 'Vergleichsrouten werden neu berechnet …' : set.note || 'Andere Straßenrouten werden geprüft …')}</p>` : set?.note ? `<p class="tp-s">${esc(set.note)}</p>` : '';

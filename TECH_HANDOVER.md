@@ -141,3 +141,10 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - *Prüfung:* `tests/preise33.test.mjs`, `tests/preise33-e2e.mjs`, auf `main` `pipeline/test_due.py`. Nur Emulation.
 - *Ausgeliefert:* isolierte Testversion `c680a91f`, Automatik `18690b58` auf `main`.
 - *Rückroll:* `TECH_COMMIT` auf `afae1cef991fbb5d546ba76d8b44876f2ba5a10d` (3.2); Automatik: Commit „Preisautomatik“ auf `main` zurücknehmen.
+
+## 3.4 – Reiseansicht nach Fahrzeugvorbild (24.12.2026, Branch `technik-3.0`)
+- *Preisprüfung (vier echte Strecken):* 1.705 von 1.706 Kandidaten mit Registerpreis entsprechen exakt dem Rohwert der Quelle; die eine Abweichung ist gewollt (Registerwert von 2023, neuere Obergrenze des Betreibers). Kosten je Stopp = gekaufte kWh × Preis; Tesla-Preis = gespeicherter Stundenwert zur Ankunftszeit (`tests/reise34-e2e.mjs`).
+- *Empfehlung:* Eine auf anderer Straßenroute deutlich bessere Variante (Zeit und Kosten zusammen ≥ 3 €) steht jetzt oben mit „Übernehmen“ (`tripview.betterOption`), vorher erst unter den Stopps. Gewechselt wird nur auf Antippen. Stopps mit nur einem passenden Ladepunkt sind gekennzeichnet.
+- *Tempo:* Stehen Start und Ziel fest (Vorschlag, Koordinaten, Standort), lädt die App genau diese eine Route samt Kacheln vorab (`prewarm`); „Reise planen“ nutzt sie weiter, keine zweite Routenabfrage. Freitext löst nie eine Vorababfrage aus. Die Route erscheint sofort auf der Karte (`cc:route`).
+- *Darstellung:* Kennzahlen, Akkukurve (`journey.socSeries`, Stützpunkte nur aus dem Ladeplan) und alle Stopps in einer Liste; Karte zeigt zuerst Route und Planstopps mit demselben Preis wie die Liste, übrige Stationen beim Hineinzoomen oder unter „Stationen“/„Karte“. Neutrale Flächen, Blau = Route/Hauptaktion, Grün = Energie; keine fremden Marken. Behoben: unlesbarer Text im hellen Farbschema des Tesla-Modus.
+- *Rückroll:* `TECH_COMMIT` auf `c680a91fef0a0d151238f3df2bf8f3a9e3e40d74` (3.3).

@@ -1,5 +1,5 @@
 // UX 12: reine Projektion des vorhandenen Ladeplans. Keine neue Kosten-, Zugangs- oder Routenlogik.
-import { planMetrics, priceClass } from '../app/js/core.js';
+import { planMetrics, priceClass, elevAt, tempFactor } from '../app/js/core.js';
 
 const number = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const soc = v => number(v) !== null && v >= 0 && v <= 100 ? v : null;
@@ -45,4 +45,18 @@ export function journeyView(res, car) {
   return { ...base, state: 'planned', stops: p.stops, arrive, cost: p.total, chargeMin: p.minutes,
     driveMin: metrics ? number(metrics.driveMin) : null, totalMin: metrics ? number(metrics.tripMin) : null,
     quality, qualityText, qualityClasses: classes };
+}
+
+// 3.4: Akkustand über der Strecke. Stützpunkte sind ausschließlich die Werte des Ladeplans (Start, Ankunft/Abfahrt je Stopp, Ziel); dazwischen verläuft die Kurve
+// nach demselben Verbrauchs- und Höhenmodell. Differenzen durch Umwege werden gleichmäßig verteilt, sodass jeder Stützpunkt exakt getroffen wird.
+export function socSeries(j, res, car, n = 72) {
+  if (!j || !['planned', 'zero'].includes(j.state) || !(j.km > 0) || j.start == null || j.arrive == null) return [];
+  const cap = car.capacityKWh || 57.5, cons = car.consumption * tempFactor(car.tempC) / 100, el = res.elev || null, out = [];
+  const legs = []; let k = 0, s = j.start;
+  for (const x of j.stops) { legs.push([k, s, Math.min(j.km, x.c.kmAlong), x.arrivePct]); k = Math.min(j.km, x.c.kmAlong); s = x.departPct; } legs.push([k, s, j.km, j.arrive]);
+  legs.forEach(([k0, s0, k1, s1], i) => {
+    const raw = x => (cons * (x - k0) + (el ? elevAt(el, x) - elevAt(el, k0) : 0)) / cap * 100, rest = s0 - s1 - raw(k1), m = Math.max(1, Math.round((k1 - k0) / j.km * n));
+    for (let q = 0; q <= m; q++) { const f = q / m, x = k0 + (k1 - k0) * f; out.push({ km: x, soc: Math.max(0, Math.min(100, q === m ? s1 : s0 - raw(x) - rest * f)), leg: i }); }
+  });
+  return out;
 }

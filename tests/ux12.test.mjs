@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { journeyView } from '../prototype/journey.js';
+import {journeyView,socSeries} from '../prototype/journey.js';
 import { planMetrics, tripModel, planStops, CAR_DEFAULTS, STATUS } from '../app/js/core.js';
 
 const car={...CAR_DEFAULTS,socPct:80,targetPct:30};
@@ -57,14 +57,14 @@ const source=fs.readFileSync(new URL('../prototype/cockpit.js',import.meta.url),
 const renderer=source.slice(source.indexOf('// UX 12: ein Reiseinstrument'),source.indexOf('// ---------- Fadenkarte'));
 function htmlFor(res, vehicle=car){
  const ui={p:{decide:{innerHTML:''}},dock:{innerHTML:''}};
- const context={tripHtml:()=>"",isFav:()=>false,stopTimes:()=>[],socBar:()=>"",cityOf:()=>"",stopAdvice:()=>null,PCLASS:{},ui,res,S:{car:vehicle},journeyView,qcls:()=> 'ok',qChip:()=> '<span>bestätigt</span>',navLinks:()=>'<button>Navigation</button>',priceTxt:()=> '0,50',readableName:s=>s.id,legacyBlock:()=>'',syncDock:()=>{},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),hm:n=>n==null?'–':String(n)+' min',km:n=>String(n),n2:n=>String(n),recsOf:()=>[],distTxt:()=>''};
+ const context={tripHtml:()=>"",isFav:()=>false,stopTimes:()=>[],socBar:()=>"",cityOf:()=>"",stopAdvice:()=>null,PCLASS:{},ui,res,S:{car:vehicle},journeyView,socSeries,betterOption:()=>null,qcls:()=> 'ok',qChip:()=> '<span>bestätigt</span>',navLinks:()=>'<button>Navigation</button>',priceTxt:()=> '0,50',readableName:s=>s.id,legacyBlock:()=>'',syncDock:()=>{},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),hm:n=>n==null?'–':String(n)+' min',km:n=>String(n),n2:n=>String(n),recsOf:()=>[],distTxt:()=>''};
  vm.runInNewContext(renderer+'\nrenderJourney();',context); return ui.p.decide.innerHTML;
 }
 test('Reiseinstrument rendert alle fünf Stopps, nächsten Stopp mit Navigation und SOC-Faden',()=>{
  const html=htmlFor(route(plan(Array.from({length:5},(_,i)=>stop('station-'+i)))));
- assert.match(html,/data-journey="planned"/);assert.match(html,/Weitere Ladestopps · 4/);
- assert.equal((html.match(/class="ccx-jstop seam"/g)||[]).length,5);
- assert.equal((html.match(/<button>Navigation<\/button>/g)||[]).length,1);
+ assert.match(html,/data-journey="planned"/);assert.match(html,/5 Ladestopps/);assert.match(html,/class="ccx-soc"/); // 3.4: alle Stopps in einer Liste, Akkukurve
+ assert.equal((html.match(/class="ccx-jstop"/g)||[]).length,5);
+ assert.equal((html.match(/<button>Navigation<\/button>/g)||[]).length,5);
  assert.match(html,/station-4/);assert.match(html,/60 <small>€/);
 });
 test('Null-Stopp, fehlende Eingabe und unvollständiges Ergebnis im tatsächlichen Renderer getrennt',()=>{
