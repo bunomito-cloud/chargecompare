@@ -12,7 +12,7 @@
 - Übernahme nach Intelligence: nur mit Freigabe, als Datenpaket über den dortigen Auftragszyklus.
 
 ## Fortsetzen nach Unterbrechung
-1. `stand.json`, dann `TECH_HANDOVER.md` (letzter Abschnitt) und `CLAUDE.md` lesen – keine neue Bestandsaufnahme.
+1. `stand.json`, dann `HANDOVER.md` und `CLAUDE.md` lesen – keine neue Bestandsaufnahme.
 2. `git log origin/technik-3.0` gegen `state.testedCommit` prüfen.
 3. Vor Abschluss: Unit-Tests; `main` nur für freigegebene Pin-Änderungen.
 
