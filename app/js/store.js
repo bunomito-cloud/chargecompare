@@ -13,10 +13,12 @@ export const PROFILE_DEFAULTS = { tesla: true, visa: true, mastercard: true, gir
 // zuerst aus dem bisherigen Praxistest (cc3t.), sonst aus der Produktivversion (cc2.). Eigene Werte der Testversion werden nie überschrieben.
 const has = o => !!o && typeof o === 'object' && Object.keys(o).length > 0;
 export function adoptSettings(st = localStorage, key = lsKey) {
-  if (key('settings').startsWith('cc2.')) return null; // Produktivversion: nichts zu tun
+  // Produktivversion (3.4.0): Stand vor dem Umstieg einmalig sichern (cc2.vor34); danach nur Fehlendes aus der Testversion ergänzen, eigene Werte gewinnen immer.
+  const prod = key('settings').startsWith('cc2.');
+  if (prod) try { const old = st.getItem(key('settings')); if (old && !st.getItem(key('vor34'))) st.setItem(key('vor34'), old); } catch { }
   const get = (k, d) => { try { return JSON.parse(st.getItem(k)) ?? d; } catch { return d; } };
   const T = get(key('settings'), null); if (T?.adopted) return null;
-  const src = ['cc3t.', 'cc2.'].map(p => ({ p, s: get(p + 'settings', null) })).filter(x => has(x.s));
+  const src = (prod ? ['cc4t.', 'cc3t.'] : ['cc3t.', 'cc2.']).map(p => ({ p, s: get(p + 'settings', null) })).filter(x => has(x.s));
   const V = src.find(x => ownCar(x.s.car)), used = s => ownCar(s.car) || has(s.contracts) || !!s.ocmKey || !!s.hist?.length, G = src.find(x => used(x.s)), keepCar = ownCar(T?.car);
   const lists = ['research', 'journal'].filter(k => !get(key(k), []).length).map(k => [k, src.map(x => get(x.p + k, [])).find(l => Array.isArray(l) && l.length)]).filter(x => x[1]);
   if (!G && !lists.length) return null;
@@ -26,8 +28,9 @@ export function adoptSettings(st = localStorage, key = lsKey) {
   if (has(o.car)) o.car = { ...o.car, ...(keepCar ? {} : { socPct: null, socAt: null, tempC: null, tempAuto: true }) }; // Akkustand und Temperatur gehören zur einzelnen Fahrt
   if (!T) { o.rt = { ...(o.rt || {}), on: false, when: '' }; if (o.trip) o.trip = { ...o.trip, consBase: null }; }
   o.adopted = { at: new Date().toISOString(), from: (keepCar ? G : V || G)?.p || src[0].p };
+  const { adopted: _, ...rest } = o, gain = !T || lists.length || JSON.stringify(rest) !== JSON.stringify(T); // nichts Neues: nur Vermerk, keine Meldung
   try { if (T) st.setItem(key('vorUebernahme'), JSON.stringify(T)); st.setItem(key('settings'), JSON.stringify(o)); for (const [k, l] of lists) st.setItem(key(k), JSON.stringify(l)); } catch { return null; }
-  return { from: o.adopted.from, car: !keepCar && !!V };
+  return prod && !gain ? null : { from: o.adopted.from, car: !keepCar && !!V };
 }
 const SOC_MAX_AGE = 3 * 36e5; // älterer Akkustand gilt nicht mehr als „jetzt“
 export function loadSettings() {

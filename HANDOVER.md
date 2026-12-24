@@ -5,12 +5,13 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Stand (24.12.2026)
 | Fassung | Wo | Stand |
 |---|---|---|
-| **Produktion 2.27.0** | `main`, https://bunomito-cloud.github.io/chargecompare/ | unverändert, Sicherung `sicherung-2.27-stabil` |
-| **Testversion Reiseplaner 3.4** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit `45932491`, nicht freigegeben, nicht verlinkt, aber öffentlich erreichbar |
-| **Entwicklung** | Branch `technik-3.0` | kein Merge nach `main` |
+| **Produktion 3.4.0** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 24.12.2026 freigegeben; Reiseplaner-Oberfläche, Speicher `cc2.` wie bisher |
+| **Testversion 3.4** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit `45932491`, eigener Speicher `cc4t.`, für künftige Vorabstände |
+| **Entwicklung** | Branch `technik-3.0` | in `main` zusammengeführt |
 
-- **Testversion erneuern:** nur `TECH_COMMIT` in `.github/workflows/pages.yml` auf `main` ändern, nach Freigabe. Danach `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse führt dorthin.
-- **Rückweg:** `TECH_COMMIT` zurück auf `c680a91fef0a0d151238f3df2bf8f3a9e3e40d74` (3.3; davor `afae1cef991fbb5d546ba76d8b44876f2ba5a10d`, 3.2) oder Variable `TECH_TEST=off`.
+- **Rückweg der Produktion:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
+- **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
+- **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse führt dorthin. Rückweg der Testversion: `c680a91fef0a0d151238f3df2bf8f3a9e3e40d74` (3.3).
 
 ## Aufbau des Reiseplaners
 `app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Die Testversion entsteht mit `prototype/deploy_tech.py`.
@@ -29,14 +30,13 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Preisdaten (seit 3.3)
 - **Automatik auf `main` in `pages.yml`:** Niederlande, Schweiz, Südtirol und Kurse etwa stündlich; Frankreich, Qwello und Vertragstarife ab 5,5 Stunden Alter (Fälligkeitsprüfung `due.py`, nur auf `main`). Deutschland und Open Charge Map lädt die App bei Bedarf (`freshen()`).
 - **Tesla-Fahrertarif ausgesetzt** (`KWI_FETCH: paused`, Stand 09.–11.12.2026): Der Kilowatt Index untersagt massenhaftes automatisches Kopieren. Die amtlichen Register melden nur den Preis für Fremdfahrzeuge; er dient als Änderungsmelder und nie als Fahrertarif.
-- **Bei Ausfall** liefert die Testversion die zuletzt geladenen Preise mit echtem Zeitstempel.
+- **Bei Ausfall** liefert die App die zuletzt geladenen Preise mit echtem Zeitstempel.
 - GitHub schaltet geplante Läufe nach 60 Tagen ohne Aktivität ab; dann unter „Actions“ wieder einschalten.
 
 ## Offen
 | Punkt | Wartet auf |
 |---|---|
-| Abnahme der Testversion 3.4 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
-| Übernahme von 3.x in die Produktion | ausdrückliche Freigabe |
+| Praxisprüfung der Version 3.4.0 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
 | Tesla-Preise automatisch erneuern | Erlaubnis des Kilowatt-Index-Betreibers |
 | Tesla-Schnittstelle (`TESLA-API.md`, nichts eingerichtet) | Entscheidung über Kosten und Zugang |
 | Kundenparkplätze, deren Standortname allein eine Beschränkung andeutet | fachliche Entscheidung |

@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Produktivversion: Startseite und /tesla/ mit der Reiseplaner-Oberfläche ausliefern (gleicher Rechenkern, gleicher Speicher cc2. wie bisher).
+Läuft in der Pages-Pipeline als letzter Schritt vor dem Hochladen und ändert nur das ausgelieferte Verzeichnis: index.html, tesla/index.html, neu cockpit/ (Programm und Stile).
+Daten kommen aus demselben Verzeichnis (cc-data leer). Schlägt etwas fehl, wird nichts veröffentlicht und die bisherige Fassung bleibt online.
+Rückweg: Merge auf main zurücknehmen (git revert -m 1) oder den Stand des Zweigs sicherung-2.27-vor-3.4 wieder nach main übernehmen.
+Aufruf: python prototype/deploy_prod.py <app-Verzeichnis>"""
+import re, sys
+from pathlib import Path
+
+def main(app: Path) -> int:
+    proto = Path(__file__).resolve().parent
+    ver = re.search(r"VERSION = '(\d+\.\d+\.\d+)'", (proto.parent / 'app/js/app.js').read_text(encoding='utf-8')).group(1)
+    assert f'cc2-shell-v{ver}' in (app / 'sw.js').read_text(encoding='utf-8'), 'Service Worker und Version stimmen nicht überein'
+    files = {}
+    for f in ('tokens.css', 'cockpit.css'): files[f'cockpit/{f}'] = (proto / f).read_text(encoding='utf-8')
+    for f in ('cockpit.js', 'journey.js', 'profile30.js'):
+        js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/"); assert '../app/' not in js, f; files[f'cockpit/{f}'] = js
+    src = re.sub(r'<!-- automatisch erzeugt[^>]*-->\n', '', (proto / 'index.html').read_text(encoding='utf-8'), count=1)
+    for rel, base, attrs, title in (('index.html', '', '', 'ChargeCompare'), ('tesla/index.html', '<base href="../">\n', ' data-ui="tesla"', 'ChargeCompare – Tesla')):
+        h = src
+        for a, b in [('<base href="../app/">\n', base), ('<html lang="de" data-cockpit="3.0">', f'<html lang="de" data-cockpit="3.0" data-release="{ver}"{attrs}>'),
+                     ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'),
+                     ('<meta name="cc-data" content="https://bunomito-cloud.github.io/chargecompare/">', '<meta name="cc-data" content="">')]:
+            assert h.count(a) == 1, f'{rel}: {a}'; h = h.replace(a, b)
+        h, n = re.subn(r'<title>[^<]*</title>', f'<title>{title}</title>', h); assert n == 1 and '../prototype/' not in h and 'Praxistest' not in h, rel
+        files[rel] = h
+    (app / 'cockpit').mkdir(exist_ok=True)
+    for rel, t in files.items(): (app / rel).write_text(t, encoding='utf-8')
+    print(f'Produktivversion {ver}: {", ".join(files)}'); return 0
+
+if __name__ == '__main__':
+    raise SystemExit(main(Path(sys.argv[1])))

@@ -17,7 +17,7 @@ test('Übernahme: eigene Werte der Testversion gewinnen, Standardwerte nicht; oh
   const own = new Mem({ 'cc3t.settings': J(OLD), 'cc4t.settings': J({ v: 3, car: { ...CAR_DEFAULTS, capacityKWh: 75, socPct: 40 } }) }); assert.equal(adoptSettings(own, key).car, false); assert.equal(out(own).car.capacityKWh, 75); assert.equal(out(own).car.socPct, 40); assert.equal(out(own).ocmKey, 'proxy-injected');
   const std = new Mem({ 'cc3t.settings': J(OLD), 'cc4t.settings': J({ v: 3, car: { ...CAR_DEFAULTS }, hist: [{ label: 'E', energy: 0.4 }] }) }); assert.equal(adoptSettings(std, key).car, true); assert.equal(out(std).car.capacityKWh, 52.5); assert.equal(out(std).hist.length, 1); assert.ok(std.getItem('cc4t.vorUebernahme'), 'Rückfallkopie');
   assert.equal(adoptSettings(new Mem(), key), null); assert.equal(adoptSettings(new Mem({ 'cc4t.settings': 'kaputt', 'cc2.settings': '{' }), key), null);
-  const prod = new Mem({ 'cc3t.settings': J(OLD) }); assert.equal(adoptSettings(prod, n => 'cc2.' + n), null); assert.equal(prod.w.length, 0);
+  const leer = new Mem(); assert.equal(adoptSettings(leer, n => 'cc2.' + n), null); assert.equal(leer.w.length, 0);
   assert.equal(ownCar({ ...CAR_DEFAULTS }), false); assert.equal(ownCar({ ...CAR_DEFAULTS, minStopPct: 10, optMode: 'price' }), false); assert.equal(ownCar({ ...CAR_DEFAULTS, consumption: 17.3 }), true);
 });
 test('Akkustand gilt nur 3 Stunden als „jetzt“', () => {

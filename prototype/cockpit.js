@@ -25,6 +25,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
+const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
 const TESTLABEL = '<span class="lg">Test 3.4 · </span>Vorschau';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
@@ -62,7 +63,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-document.title = 'ChargeCompare 3.1 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.4 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -86,7 +87,7 @@ function build() {
   <div class="ccx-mapctx" aria-hidden="true"></div>
   <div class="ccx-mapnote" id="ccxMapNote" role="status"></div>
   <header class="ccx-top">
-    <div class="ccx-brandrow"><div class="ccx-brand">${ICON.logo}<span>ChargeCompare</span><em class="ccx-badge">${TESTLABEL}</em></div><div class="ccx-ctx" id="ccxCtx"></div></div>
+    <div class="ccx-brandrow"><div class="ccx-brand">${ICON.logo}<span>ChargeCompare</span>${REL ? '' : `<em class="ccx-badge">${TESTLABEL}</em>`}</div><div class="ccx-ctx" id="ccxCtx"></div></div>
     <div class="ccx-capsule" id="ccxCapsule">
     <div class="ccx-chips" role="toolbar" aria-label="Suche einstellen">
       <div class="ccx-seg" id="ccxModeSeg" role="group" aria-label="Suchart"><button type="button" data-mode="place" aria-pressed="true">Ort</button><button type="button" data-mode="route" aria-pressed="false">Strecke</button></div>
@@ -133,7 +134,7 @@ function build() {
       <button type="button" class="ccx-link" data-act="settings">Fahrzeug, Zahlungsprofil, Ladekarten<span>Einstellungen</span></button>
       <button type="button" class="ccx-link" data-act="settings">Eigene Preise, Ladeprotokoll, Sicherung<span>Einstellungen</span></button>
       <div id="ccxTcheck"></div></div>
-    <div class="ccx-group" id="ccxData"><h3>Meine Daten im Prototyp</h3><div id="ccxDataBody"></div></div>
+    ${REL ? '' : '<div class="ccx-group" id="ccxData"><h3>Meine Daten im Prototyp</h3><div id="ccxDataBody"></div></div>'}
     <div class="ccx-group"><h3>Kartensymbole</h3><ul class="ccx-sym">
       <li><span class="pm cheap"><span>0,44</span></span><span><b>Preismarke</b> – Preis je kWh, Ring = Preisstufe (grün günstig, gelb mittel, rot teuer); Rand: durchgezogen bestätigt, gestrichelt unverbindlich, gepunktet Obergrenze; * = inkl. Zeit-/Startgebühr</span></li>
       <li><span class="pm pmrec"><i class="rnum">1</i>0,29</span><span><b>Empfehlung</b> – dunkle Marke mit heller Umrandung und heller Nummer (Rolle, nicht Preisqualität); die Nummer steht auch an der Empfehlungskarte, in der Stationsliste die Rolle</span></li>
@@ -149,9 +150,9 @@ function build() {
       <li class="seam" data-q="old"><b>veraltet</b><span>grau – nie im Vergleich, nur auf Wunsch sichtbar</span></li>
       <li class="seam" data-q="unk"><b>unbekannt</b><span>grau gepunktet – kein aktueller Preis</span></li></ul></div>
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
-    <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p><a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a></div>`;
+    <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p>${REL ? '' : `<a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a>`}</div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = `Praxistest 3.1 · Cockpit · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = REL ? `ChargeCompare ${CC.version}` : `Praxistest 3.4 · Cockpit · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);

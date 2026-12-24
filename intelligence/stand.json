@@ -15,7 +15,9 @@
    "cockpit/",
    "cockpit/?ui=tesla"
   ],
-  "productionChanged": false,
+  "productionChanged": true,
+  "productionVersion": "3.4.0",
+  "productionRollbackBranch": "sicherung-2.27-vor-3.4",
   "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
   "olderRollbackCommit": "afae1cef991fbb5d546ba76d8b44876f2ba5a10d",
   "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)"
@@ -54,7 +56,7 @@
   "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
  },
  "tests": {
-  "unit": "node --test tests/*.test.mjs (342/342)",
+  "unit": "node --test tests/*.test.mjs (345/345)",
   "browserEmulation": [
    "tests/venedig-e2e.mjs",
    "tests/trip30-e2e.mjs",
@@ -66,7 +68,8 @@
    "tests/quick31-e2e.mjs",
    "tests/reise32-e2e.mjs",
    "tests/preise33-e2e.mjs",
-   "tests/reise34-e2e.mjs"
+   "tests/reise34-e2e.mjs",
+   "tests/prod34-e2e.mjs"
   ],
   "realDevices": "nicht ausgeführt"
  },

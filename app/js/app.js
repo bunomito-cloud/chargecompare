@@ -19,7 +19,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '2.27.0';
+export const VERSION = '3.4.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -33,7 +33,7 @@ const QB = { ok: ['BESTÄTIGT', STATUS.OK], hint: ['UNVERBINDLICH', STATUS.HINT]
 const qBadge = o => { const k = o ? priceClass(o) : 'unk'; if (o?.userEntry && k !== 'old' && k !== 'unk') return `<span class="badge b-own" title="Eigene Ablesung – nicht offiziell bestätigt">eigene Ablesung</span>`; return `<span class="badge ${BADGE[QB[k][1]] || 'b-unk'}" title="${esc(PCLASS[k])}">${QB[k][0]}</span>`; };
 const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATUS.UNK]: 'unk' };
 
-const adopted = adoptSettings(); // Testversion: einmalige Übernahme vorhandener Werte dieses Geräts
+const adopted = adoptSettings(); // Testversion und Umstieg auf 3.4: einmalige Übernahme vorhandener Werte dieses Geräts
 let S = loadSettings();
 let shipped = [];
 let catalog = null; // 2.8: Tarifkatalog Ladekarten/Verträge
