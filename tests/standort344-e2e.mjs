@@ -8,7 +8,7 @@ const ready = p => p.waitForFunction(() => window.CC && !document.querySelector(
 const open = async (url, { home = false, tesla = false, deny = true } = {}) => {
   const c = await b.newContext({ ...(tesla ? { viewport: { width: 1180, height: 820 }, hasTouch: true } : devices['iPhone 15 Pro']), locale: 'de-DE', timezoneId: 'Europe/Berlin' }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.addInitScript(([h, d, n]) => { window.ns = n; if (h) Object.defineProperty(Navigator.prototype, 'standalone', { value: true, configurable: true }); if (!d) return;
-    const req = (o, e) => { localStorage.setItem('t.req', +(localStorage.getItem('t.req') || 0) + 1); setTimeout(() => e({ code: 1 }), 5); return 1; }; navigator.geolocation.getCurrentPosition = req; navigator.geolocation.watchPosition = req; }, [home, deny, NS]);
+    const req = (o, e) => { localStorage.setItem('t.req', +(localStorage.getItem('t.req') || 0) + 1); const y = localStorage.getItem('t.allow'); setTimeout(() => y ? o({ coords: { latitude: 49.45, longitude: 11.07, accuracy: 20 }, timestamp: Date.now() }) : e({ code: 1 }), 5); return 1; }; navigator.geolocation.getCurrentPosition = req; navigator.geolocation.watchPosition = req; }, [home, deny, NS]);
   await p.goto(url); await ready(p); return p;
 };
 const reqs = p => p.evaluate(() => +(localStorage.getItem('t.req') || 0)), msg = p => p.$eval('.ccx-msg', e => e.textContent).catch(() => '');
@@ -32,6 +32,19 @@ await Promise.all([
     const v = await p.inputValue('#from'); ok('Tesla, Strecke: gewählter Punkt wird Start, zuletzt gewählter Ort ist voreingestellt', /^49\.45\d*, 11\.07\d*$/.test(v), v);
     const h = await p.evaluate(() => [!!document.querySelector('.ccx-msg.err,.ccx-geo'), document.querySelector('.ccx-pane.on')?.textContent || '']); ok('Strecke: nach der Kartenwahl ist die Ablehnung weg, „Start gesetzt“ steht da', !h[0] && /Start gesetzt/.test(h[1]), JSON.stringify(h)); if (SHOT) await p.screenshot({ path: SHOT + 'tesla2.png' });
     await p.evaluate(() => { document.querySelector('[data-hello],[data-nav=decide]')?.click(); document.querySelector('#gpsFrom').click(); }); await p.waitForTimeout(400); ok('Tesla: keine iOS-Sperre, jede Eingabe fragt den Browser', await p.evaluate(() => !/Sperre/.test(document.querySelector('.ccx-msg')?.textContent || '')) && !p.errs.length, p.errs.join(';')); await p.context().close();
+  })(),
+  (async () => { // 3.7.1 Safari erlaubt, iOS lehnt ab: nach der Rückkehr aus den Einstellungen einmal von selbst neu fragen
+    const p = await open(BASE + UI); await p.context().grantPermissions(['geolocation']); await p.evaluate(() => document.querySelector('[data-hello=gps]').click()); await p.waitForFunction(() => /Diagnose/.test(document.querySelector('.ccx-msg')?.textContent || '')); const m = await msg(p);
+    ok('Safari erlaubt, iPhone lehnt ab: Meldung sagt, dass die Safari-Freigabe stimmt, und nennt den zweiten Schalter', /Freigabe in Safari stimmt/.test(m) && /Safari-Websites/.test(m) && /granted/.test(m), m); if (SHOT) await p.screenshot({ path: SHOT + 'rueckkehr.png' });
+    const vis = v => p.evaluate(v => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); Object.defineProperty(document, 'hidden', { value: v === 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, v), n0 = await reqs(p);
+    await vis('visible'); await p.waitForTimeout(600); ok('ohne Verlassen der App keine neue Anfrage', await reqs(p) === n0, String(await reqs(p)));
+    await p.evaluate(() => { document.querySelector('#status').textContent = 'Kartenausschnitt wird geladen …'; }); /* Karte lädt im Hintergrund nach */ await vis('hidden'); await vis('visible'); await p.waitForFunction(n => +localStorage.getItem('t.req') > n, n0, { timeout: 15000 }).catch(() => { }); await p.waitForFunction(() => /G1n/.test(document.querySelector('.ccx-msg')?.textContent || ''), null, { timeout: 5000 }).catch(() => { }); await p.waitForTimeout(800); ok('Rückkehr: genau eine neue Anfrage', await reqs(p) === n0 + 1, String(await reqs(p)));
+    // jetzt erlaubt: Rückkehr liefert den Standort und startet die Suche ohne Antippen
+    await p.evaluate(() => localStorage.setItem('t.allow', '1'));
+    await vis('hidden'); await vis('visible'); await p.waitForFunction(() => CC.gps?.(), null, { timeout: 15000 }).catch(() => { });
+    ok('Schalter umgestellt, Rückkehr: Standort steht ohne weiteres Antippen', await p.evaluate(() => !!CC.gps?.() && document.querySelector('#place').value === 'Aktueller Standort'), await msg(p)); await p.evaluate(() => localStorage.removeItem('t.allow')); await p.evaluate(() => document.querySelector('#gpsBtn').click()); await p.waitForFunction(() => /Diagnose/.test(document.querySelector('.ccx-msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => { }); const n1 = await reqs(p);
+    await p.evaluate(() => { document.querySelector('#place').value = 'Musterstadt'; }); await vis('hidden'); await vis('visible'); await p.waitForTimeout(1500); ok('Rückkehr nach eigener Eingabe: keine Anfrage, Eingabe bleibt', await reqs(p) === n1 && await p.inputValue('#place') === 'Musterstadt', String(await reqs(p)) + '/' + n1);
+    ok('Rückkehr: keine Skriptfehler', !p.errs.length, p.errs.join(';')); await p.context().close();
   })(),
   (async () => { // 3.4.5 Safari: sofortige Ablehnung ohne Nachfrage
     const p = await open(BASE + UI); await p.evaluate(() => document.querySelector('[data-hello=gps]').click()); await p.waitForFunction(() => /Diagnose/.test(document.querySelector('.ccx-msg')?.textContent || '')); const m = await msg(p), f = await p.$$eval('#ccxSheet .ccx-actions .ccx-btn', b => b.map(x => x.textContent));

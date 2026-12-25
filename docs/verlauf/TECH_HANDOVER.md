@@ -284,3 +284,8 @@ Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig 
 - Optik: Abfahrt aus den Einstellungen ins Formular verlegt; Stations- und Stoppnamen umbrechen; Kartenpunkte kurz („49.45, 11.08“); fehlende Belegung einmal über der Liste statt in jeder Zeile. Akkukurve im Tesla etwas flacher.
 - Tests: `tests/v370.test.mjs`, `tests/v370-e2e.mjs` (Wetterdienst nachgestellt; `OHNE_MOCK=1` prüft den echten Dienst). Aus der Entwicklungsumgebung war der Dienst nicht erreichbar.
 - Live geprüft (54ec53d): neue Funktionen 25/25 je Oberfläche (Wetterdienst nachgestellt), Funktionsvergleich mit der Produktion 26/26 und 23/23, Komfort 38/38, Zugang 26/26, Übergang von 3.6.2 36/36. Rechenzeit wie bisher (4,8–5,8 s gegenüber 5,0–7,0 s). Produktion unverändert.
+
+## 3.7.1 – Standort: Safari erlaubt, iPhone lehnt ab (25.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Befund vom echten iPhone:** neue Anfrage, Ablehnung nach 7 ms, `permissions.query` meldet „granted“. Die Website-Freigabe stimmt also; laut WebKit-Quelltext (`CoreLocationGeolocationProvider.mm`) kommt eine solche Ablehnung von den iOS-Ortungsdiensten. Eine Webseite kann das nicht umgehen. Schluss aus Quelltext und Diagnose, nicht am Gerät gemessen.
+- **Korrektur:** Die Meldung sagt, dass die Safari-Freigabe stimmt und welcher zweite Schalter fehlt. Nach der Rückkehr aus den Einstellungen fragt die App einmal von selbst neu (`retryOnReturn`), nur in Safari, nur bei „granted“ und nur, solange die Meldung noch dasteht.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`. *Rückroll:* `54ec53de0ac57a695827ade1bd4e563db5f8ecde` (3.7.0).

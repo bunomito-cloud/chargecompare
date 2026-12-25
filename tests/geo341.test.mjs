@@ -46,6 +46,11 @@ test('3.4.4 Vom Nutzer selbst abgelehnte Nachfrage gilt nicht als stille Sperre'
 });
 test('3.4.5 Safari ohne Nachfrage abgelehnt: nennt den zuständigen Schalter statt „noch einmal antippen“', () => {
   const g = errText({ code: 1, ms: 12, perm: 'granted' }), d = errText({ code: 1, fresh: true, ms: 12, perm: 'denied' });
-  assert.match(g, /Safari erlaubt diese Website, aber iOS lehnt/); assert.match(g, /Ortungsdienste.*Safari-Websites/); assert.doesNotMatch(g, /noch einmal antippen|Website-Einstellungen/); assert.match(d, /1\. .*Safari-Websites.*\n2\. .*Website-Einstellungen/); for (const x of [g, d]) assert.match(x, /auf der Karte wählen/);
+  assert.match(g, /Freigabe in Safari stimmt.*Abgelehnt hat das iPhone selbst/); assert.match(g, /Ortungsdienste.*Safari-Websites/); assert.doesNotMatch(g, /noch einmal antippen|Website-Einstellungen/); assert.match(d, /1\. .*Safari-Websites.*\n2\. .*Website-Einstellungen/); for (const x of [g, d]) assert.match(x, /auf der Karte wählen/);
   assert.match(errText({ code: 1, ms: 2400 }), /noch einmal antippen/, 'vom Nutzer selbst abgelehnt'); assert.match(errText({ code: 1, ms: 1, message: 'Origin does not have permission to use Geolocation service' }), /Seite gesperrt/);
+});
+test('3.7.1 Rückkehr aus den Einstellungen: von selbst neu fragen nur, wenn Safari erlaubt und iOS ohne Nachfrage abgelehnt hat', async () => {
+  const { retryOnReturn: r } = await import('../app/js/geo.js?341'), e = { code: 1, ms: 7, perm: 'granted' };
+  assert.equal(r(e), true); for (const x of [{ ...e, perm: 'denied' }, { ...e, ms: 2400 }, { ...e, code: 3 }, null]) assert.equal(!!r(x), false);
+  nav.standalone = true; assert.equal(r(e), false, 'Symbol: iOS zählt jeden Versuch'); nav.standalone = false;
 });

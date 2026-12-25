@@ -20,6 +20,8 @@ export function geoContext(nav = globalThis.navigator, doc = globalThis.document
 // keine Position), nie ungefragt abfragen und nach einer Ablehnung ohne Nachfrage bis zum Ablauf nicht mehr anfragen, außer der Nutzer verlangt es ausdrücklich.
 const LOCK_MS = 24 * 36e5, SILENT_MS = 500, LOCKING = new Set(['homescreen', 'browser', 'inapp']);
 const denial = () => { try { return JSON.parse(localStorage.getItem(lsKey('geo.deny'))) || null; } catch { return null; } };
+// 3.7.1: Hat Safari die Website erlaubt und nur iOS ohne Nachfrage abgelehnt, liegt die Lösung in den Einstellungen: nach der Rückkehr einmal von selbst neu fragen. Nur in Safari, dort gibt es keine 24-Stunden-Zählung.
+export const retryOnReturn = e => e?.code === 1 && e.perm === 'granted' && e.ms < SILENT_MS && geoContext() === 'safari';
 const setDenial = d => { try { if (d) localStorage.setItem(lsKey('geo.deny'), JSON.stringify(d)); else localStorage.removeItem(lsKey('geo.deny')); } catch { } };
 export const lastDenied = () => !!denial();
 export function lockedUntil(now = Date.now()) { const d = denial(), c = geoContext(); return d?.silent && d.ctx === c && LOCKING.has(c) && now >= d.at && now < d.at + LOCK_MS ? d.at + LOCK_MS : 0; }
@@ -29,7 +31,7 @@ const CTX = { tesla: 'Tesla', safari: 'Safari', homescreen: 'Home-Bildschirm-App
 // 3.4.5 Safari: Vor der Website-Einstellung entscheiden die iOS-Ortungsdienste (WKGeolocationProviderIOS „Step 1“: CoreLocation; bei Ablehnung ohne Nachfrage sofort Code 1).
 // Eine Ablehnung in unter 0,5 s hat deshalb niemand angetippt: Dann hilft kein erneutes Antippen, sondern nur einer der beiden Schalter. Erlaubt die Website (perm), ist es der von iOS.
 const safariSteps = perm => { const ios = 'iOS-Einstellungen › Datenschutz & Sicherheit › Ortungsdienste: einschalten, darunter „Safari-Websites“ auf „Beim Verwenden der App“', site = 'In Safari Seitenmenü neben der Adresse › Website-Einstellungen › Standort: „Erlauben“';
-  return perm === 'granted' ? `Safari erlaubt diese Website, aber iOS lehnt den Standort ohne Nachfrage ab. Dieser Schalter entscheidet zuerst:\n${ios}.` : `Der Standort wurde ohne Nachfrage abgelehnt. Beide Schalter müssen erlauben:\n1. ${ios}.\n2. ${site}.`; };
+  return perm === 'granted' ? `Die Freigabe in Safari stimmt („Erlauben“ gilt für diese Website). Abgelehnt hat das iPhone selbst. Dafür gibt es einen zweiten Schalter:\n${ios}.\nDanach hierher zurückkehren, ChargeCompare fragt dann von selbst neu. Steht der Schalter schon so: Safari im App-Umschalter schließen und neu öffnen.` : `Der Standort wurde ohne Nachfrage abgelehnt. Beide Schalter müssen erlauben:\n1. ${ios}.\n2. ${site}.`; };
 // Erste Ablehnung: nur erneutes Antippen nötig. Hinweise auf Einstellungen erst, wenn der Browser bei einer nachweislich neuen Anfrage wieder abgelehnt hat.
 export function errText(e) {
   if (!geoAvailable()) return 'Standortbestimmung wird von diesem Browser nicht unterstützt – bitte Ort manuell eingeben.';

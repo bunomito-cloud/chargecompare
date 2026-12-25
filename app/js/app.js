@@ -7,7 +7,7 @@ import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js'
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, openOnly, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
-import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied } from './geo.js';
+import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied, retryOnReturn } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
 import { gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, UNSURE_STOP_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
@@ -22,7 +22,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.7.0';
+export const VERSION = '3.7.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -1611,17 +1611,25 @@ app.pickHere = c => {
   if (mode === 'route') { setFieldValue($('#from'), v); delete $('#from').dataset.ac; saveDraft(); say('Start: gewählter Kartenpunkt – Ziel eingeben und berechnen.'); return; }
   setFieldValue($('#place'), v); delete $('#place').dataset.ac; saveDraft(); $('#search').requestSubmit();
 };
+// 3.7.1: nach einer Ablehnung durch iOS bei der Rückkehr aus den Einstellungen genau einmal neu fragen, solange der Anwender nichts anderes eingegeben oder gestartet hat.
+// Nicht am Statustext festmachen: Kartenausschnitte laden im Hintergrund nach und überschreiben ihn.
+let geoBack = null; const geoInput = () => mode + '|' + $(mode === 'route' ? '#from' : '#place').value;
+function geoFail(e, btn) { say(errText(e), true); geoBack = retryOnReturn(e) ? { btn, input: geoInput(), left: false } : null; }
+document.addEventListener('visibilitychange', () => {
+  if (!geoBack) return; if (document.hidden) { geoBack.left = true; return; }
+  const g = geoBack; if (!g.left) return; geoBack = null; if (geoInput() === g.input && !$('#go').disabled) setTimeout(() => $(g.btn).click(), 300);
+});
 async function gpsSearch() {
   try {
     say('Standort wird bestimmt …');
     gpsPos = await locate({ maxAge: 15000, force: forced() }); showGps(gpsPos);
     setMode('place'); setFieldValue($('#place'), GPS_LABEL); saveDraft(); $('#search').requestSubmit();
-  } catch (e) { say(errText(e), true); }
+  } catch (e) { geoFail(e, '#gpsBtn'); }
 }
 $('#gpsBtn').onclick = gpsSearch;
 $('#gpsFrom').onclick = async () => {
   try { say('Standort wird bestimmt …'); gpsPos = await locate({ maxAge: 15000, force: forced() }); showGps(gpsPos); setFieldValue($('#from'), GPS_LABEL); saveDraft(); say(`Start: aktueller Standort (±${gpsPos.acc} m) – Ziel eingeben und berechnen.`); }
-  catch (e) { say(errText(e), true); }
+  catch (e) { geoFail(e, '#gpsFrom'); }
 };
 // Mitführen: nur Punkt aktualisieren – Karte springt nicht, keine neue Suche, keine Speicherung
 function setFollow(on) {
