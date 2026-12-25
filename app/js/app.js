@@ -6,7 +6,7 @@ import { CATS, ICO, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, to
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
-import { accessClass, accessShown, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
+import { accessClass, accessShown, openOnly, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
@@ -15,11 +15,12 @@ import { roadSegments } from './tolls.js';
 import { corridorCandidates, relevantRoutes, corridorOf } from './routes.js';
 import { tripHtml } from './tripview.js';
 import { fromHash } from './vehicle.js';
+import * as build from './build.js';
 import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.5.0';
+export const VERSION = '3.5.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -326,6 +327,7 @@ $('#search').addEventListener('submit', async e => {
   const btn = $('#go'), my = ++runSeq; optSeq++; dirty = false; btn.disabled = true; summaryState('busy'); $('#cancelRun').hidden = false;
   const stage = t => { if (my !== runSeq) throw CANCEL; say(t); };
   try {
+    if (await outdated(2500)) return; // veraltetes Programm liefert keine Empfehlung mehr: neu laden, gleiche Suche wird fortgesetzt
     const when = $('#when').value ? new Date($('#when').value) : new Date();
     if (mode === 'place') {
       const q = $('#place').value.trim(); if (!q) throw new Error('Bitte Ort oder PLZ eingeben');
@@ -621,6 +623,8 @@ function cfShort(cf) {
 function prepare(res, { stage = null } = {}) {
   if (stage === 'rest') { planRest(res, S); res.costs = tripCosts(res, S); return; }
   res.base ||= res.cands;
+  // 3.5.1 Sammelpunkt vor Karte, Liste, Vergleich, Empfehlung und Reiseplan: ohne belegten Zugang kommt hier keine Station vorbei, gleich auf welchem Weg sie ins Ergebnis kam
+  res.base = openOnly(res.base, S.profile.customerSites); res.cands = openOnly(res.cands, S.profile.customerSites);
   if (!res.stamp) { res.stamp = priceStamp(); res.at = Date.now(); }
   if (catalog && !res.sources.some(x => /^(Tarifkatalog|Betreiber- und Vertragstarife)$/.test(x.name))) { const v = Object.values(catalog.status || {}), ab = v.filter(x => x.ok === false).length; res.sources.push({ name: 'Betreiber- und Vertragstarife', ok: true, info: catalog.statusAt ? `${v.length} Tarife mit den offiziellen Tarifseiten abgeglichen am ${new Date(catalog.statusAt).toLocaleString('de-DE')}${ab ? `, davon ${ab} abweichend und deshalb nicht verwendet` : ''}${feedNote('tariffs', catalog.statusAt)}; übrige Tarife mit Prüfdatum je Preis` : 'Abgleich mit den Tarifseiten derzeit nicht verfügbar – Prüfdatum je Preis beachten' }); }
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
@@ -1242,8 +1246,10 @@ function rerun() {
   if (!last) return; for (const r of last.optSet?.all || last.optSet?.routes || [last]) r._prices = null; // Preise/Tarife können sich geändert haben
   const c = ctx(last.when, last.mode === 'route');
   const all = last.base || last.cands; // auch durch den Komfortfilter ausgeblendete Stationen neu bewerten
-  if (last.mode === 'place') last.base = all.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { dist: x.dist, roadKm: x.roadKm })));
-  else last.base = all.map(x => Object.assign(x, candidate(x.st, c, x.detourKm, { kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })));
+  // candidate() = null: Station ist nach der Änderung nicht mehr zulässig (z. B. Kundenparkplätze abgeschaltet) und muss verschwinden
+  const again = (x, extra) => { const n = candidate(x.st, c, x.detourKm, extra); return n && Object.assign(x, n); };
+  if (last.mode === 'place') last.base = all.map(x => again(x, { dist: x.dist, roadKm: x.roadKm })).filter(Boolean);
+  else last.base = all.map(x => again(x, { kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })).filter(Boolean);
   if (last.mode === 'route' && last.trip) {
     for (const x of last.base) { const soc = socAtKm(S.car, x.kmAlong + (x.detourKm || 0) / 2); x.socArrive = soc; x.reachable = soc >= 5; const after = Math.min(S.car.capacityKWh, S.car.capacityKWh * soc / 100 + S.car.energyKWh); x.arriveDestPct = (after - (last.routeKm - x.kmAlong + (x.detourKm || 0) / 2) * last.trip.cons) / S.car.capacityKWh * 100; x.enough = x.arriveDestPct >= S.car.reservePct; }
   }
@@ -1339,6 +1345,44 @@ function restoreDraft() {
 for (const s of DRAFT_IDS) $(s).addEventListener('input', saveDraft);
 document.addEventListener('ccpick', saveDraft);
 
+// ---------- 3.5.1 Versionswächter: nie mit einem veralteten Programm rechnen oder dessen Ergebnis stehen lassen ----------
+const SNAP = lsKey('weiter'); let renewing = null;
+function keepInputs(run) {
+  saveDraft();
+  try { sessionStorage.setItem(SNAP, JSON.stringify({ t: Date.now(), run, mode, gps: gpsPos && { ...gpsPos }, vias: [...document.querySelectorAll('.viaIn')].map(i => i.value), skip: [...skip], f: [...document.querySelectorAll('#search input[id],#search select[id]')].filter(e => e.type !== 'file').map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value]) })); } catch { }
+}
+// true = Seite wird neu geladen. Neustart erst, wenn das Ergebnis gesichert ist; ohne Antwort in ms wird normal gerechnet und die späte Antwort nachgeholt.
+function outdated(ms = 0, maxAge = 30e3) {
+  if (renewing) return renewing;
+  const act = c => c.s !== 'old' ? false : renewing ||= (async () => {
+    const run = !!last || $('#go').disabled; keepInputs(run); say('Neue Programmversion wird geladen …'); document.dispatchEvent(new CustomEvent('cc:prices', { detail: 'Neue Programmversion wird geladen …' }));
+    if (await build.renew(c.to)) return new Promise(() => { }); // Seite lädt neu
+    try { sessionStorage.removeItem(SNAP); } catch { } oldBanner(); setTimeout(() => { renewing = null; }, 6e5); return false;
+  })();
+  // Zeitgrenze gilt nur für die Abfrage; steht „veraltet“ fest, wird auf die Neuladung gewartet statt ein altes Ergebnis zu zeigen
+  const p = build.check(maxAge); p.then(act); return ms ? Promise.race([p, new Promise(r => setTimeout(() => r({ s: 'unknown' }), ms))]).then(act) : p.then(act);
+}
+// Aktualisierung zweimal ohne Erfolg: bleibender Hinweis über der ganzen Breite, Rechnen bleibt möglich (unterwegs nie aussperren)
+function oldBanner() {
+  if ($('#ccOld')) return; const b = document.createElement('button'); b.id = 'ccOld'; b.type = 'button'; b.setAttribute('role', 'alert');
+  b.textContent = `Veraltete Programmversion ${VERSION} – Empfehlungen nicht verlässlich. Tippen zum Neuladen; hilft das nicht, App ganz schließen und neu öffnen.`;
+  b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;border:0;border-radius:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#b3261e;color:#fff;font:600 15px system-ui;text-align:left';
+  b.onclick = () => { keepInputs(!!last); location.reload(); }; document.body.append(b);
+}
+function resume() {
+  let s = null; try { s = JSON.parse(sessionStorage.getItem(SNAP) || 'null'); sessionStorage.removeItem(SNAP); } catch { }
+  if (!s || Date.now() - s.t > 3e5) return;
+  setMode(s.mode); for (const [id, v] of s.f) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox') e.checked = v; else if (e.value !== v) e.value = v; }
+  if (s.vias.length && !document.querySelector('.viaIn')) s.vias.forEach(addVia); if (s.gps) gpsPos = s.gps; for (const [k, v] of s.skip) skip.set(k, v);
+  if (s.run) $('#search').requestSubmit();
+}
+build.watchWorker();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { outdated(0, 2000); build.updateWorker(); } });
+window.addEventListener('pageshow', e => { if (e.persisted) outdated(0, 2000); });
+// Dauerhaft sichtbare Seite (Tesla): alle zehn Minuten, aber nie während einer Eingabe
+setInterval(() => { if (!document.hidden && !$('#go').disabled && !document.activeElement?.matches?.('input,textarea,select')) outdated(); }, 6e5);
+app.build = build.BUILD; app.outdated = outdated;
+
 // ---------- Start ----------
 (async () => {
   fillForm();
@@ -1353,7 +1397,7 @@ document.addEventListener('ccpick', saveDraft);
   try { shipped = (await (await fetch(dataUrl('data/research/tariffs.json'), { cache: 'no-cache' })).json()).entries || []; } catch { shipped = []; }
   catalog = await loadCatalog();
   await loadFx();
-  renderResearch();
+  renderResearch(); resume(); outdated();
   if (!S.ocmKey) say('Tipp: Für Österreich, Italien & Co. in den Einstellungen einen kostenlosen Open-Charge-Map-Schlüssel eintragen.');
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => warmUp());
   storageInfo().catch(() => { }); // dauerhaften Speicher anfragen (ohne Rückfrage an den Nutzer)
@@ -1501,9 +1545,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 // Nach einer Ablehnung nie von selbst fragen (Start, Mitführen, Rückkehr): iOS wertet jede Anfrage als neuen Versuch
 if (S.gps.follow && !lastDenied()) setFollow(true);
 // Neu geladen, um den Standort erneut abzufragen (letzter Schritt nach wiederholter Ablehnung): Abfrage fortsetzen, Eingaben stehen im Entwurf
-let geoAgain = null; try { geoAgain = sessionStorage.getItem(lsKey('geo')); sessionStorage.removeItem(lsKey('geo')); } catch { }
+let geoAgain = null, willResume = false; try { willResume = !!sessionStorage.getItem(SNAP); geoAgain = sessionStorage.getItem(lsKey('geo')); sessionStorage.removeItem(lsKey('geo')); } catch { }
 app.geoReload = () => { saveDraft(); try { sessionStorage.setItem(lsKey('geo'), mode); } catch { } location.reload(); };
-if (geoAgain) { afterReload(); setTimeout(() => $(geoAgain === 'route' ? '#gpsFrom' : '#gpsBtn').click(), 300); } else if (S.gps.onStart && !lastDenied()) gpsSearch();
+if (geoAgain) { afterReload(); setTimeout(() => $(geoAgain === 'route' ? '#gpsFrom' : '#gpsBtn').click(), 300); } else if (S.gps.onStart && !lastDenied() && !willResume) gpsSearch();
 
 // ---------- 2.9: OCM-Schlüssel nur auf bewusste Aktion anzeigen/kopieren; eigene historische Vergleichswerte (lokal) ----------
 $('#sOcmShow').onclick = () => { const i = $('#sOcm'); i.type = i.type === 'password' ? 'text' : 'password'; $('#sOcmShow').textContent = i.type === 'password' ? 'Anzeigen' : 'Verbergen'; };

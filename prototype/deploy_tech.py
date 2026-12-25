@@ -33,6 +33,8 @@ def main(app: Path, slug: str) -> int:
         def sub(rel: str, old: str, new: str, n: int):
             p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
             p.write_text(t.replace(old, new), encoding='utf-8')
+        full = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() # Versionswächter: gleiche Kennung wie build.json (Workflow, TECH_COMMIT)
+        if re.fullmatch(r'[0-9a-f]{40}', full): sub('js/build.js', '__CC_BUILD__', full, 1)
         sub('js/config.js', 'cc2.', 'cc4t.', 2); sub('js/poi.js', 'cc2-poi', 'cc4t-poi', 1)
         badge = '<div id="cc-tech-badge" style="margin:6px 0;padding:6px 10px;border:1px dashed #b86e00;border-radius:10px;font:600 13px system-ui">TECH-Testversion (nicht freigegeben, eigener Speicher)</div>'
         for rel in ('index.html', 'tesla/index.html'):
@@ -72,10 +74,18 @@ async function price(req, u, e) {{
   return Promise.race([net, late]).finally(() => clearTimeout(t));
 }}
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.allSettled(SHELL.map(u => fetch(new Request(u, {{ cache: 'no-cache' }})).then(r => {{ if (r.ok && !r.redirected) return c.put(u, r); }})))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc4t-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc4t-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => {{ heal(); }})));
+// 3.5.1: offene Seiten älterer Fassungen (ohne Versionswächter) antworten nicht und werden einmalig neu geladen
+const heal = async () => {{
+  for (const c of (await self.clients.matchAll({{ type: 'window' }})).filter(c => c.frameType === 'top-level')) (async () => {{
+    for (let i = 0; i < 5; i++) if (await new Promise(r => {{ const m = new MessageChannel(); m.port1.onmessage = () => r(true); c.postMessage({{ cc: 'build?' }}, [m.port2]); setTimeout(() => r(false), 3000); }})) return;
+    await c.navigate(c.url);
+  }})().catch(() => {{ }});
+}};
 self.addEventListener('fetch', e => {{
   const u = new URL(e.request.url);
   if (e.request.method === 'GET' && isPrice(u)) return e.respondWith(price(e.request, u, e));
+  if (u.pathname.endsWith('/build.json')) return; // Versionsprüfung nie aus dem Gerätespeicher
   if (u.origin !== location.origin || !u.pathname.startsWith(P) || e.request.method !== 'GET') return;
   e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok && !r.redirected) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }}).catch(() => caches.match(e.request)));
 }});

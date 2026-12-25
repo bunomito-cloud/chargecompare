@@ -38,3 +38,4 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 
 ## Tests
 - Regressionstests: tests/*.test.mjs (CI), Tesla-T: tests/tesla213.test.mjs + tests/teslaT-e2e.mjs.
+- Vor jeder Auslieferung zusätzlich den Übergang prüfen: alte Fassung offen, Server wechselt, Rückkehr und nächste Suche (tests/update351-e2e.mjs). Ein Browser mit leerem Speicher zeigt nicht, was auf einem benutzten Gerät ankommt.

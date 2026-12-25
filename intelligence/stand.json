@@ -7,7 +7,7 @@
     "branch": "technik-3.0",
     "testedCommit": "13f94a6470f7e4f4a6134583c776478599d25dc6",
     "deployPinBranch": "main",
-    "rollbackCommit": "ec53abfc5c3afd8467c709da08681c01fd5e85a9",
+    "rollbackCommit": "13f94a6470f7e4f4a6134583c776478599d25dc6",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -21,7 +21,7 @@
     "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.5.0"
+    "testVersion": "3.5.1"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -62,14 +62,15 @@
     "Fehlender Nachweis ist nicht der Nachweis des Gegenteils: ausblenden und als „nicht belegt“ bezeichnen, nie als „privat“ behaupten",
     "Für Aufträge an KI-Systeme: externe Praxistester früh einbinden und ihren Befund als Regressionstest festhalten; alle eigenen Tests waren grün, weil sie dieselbe falsche Annahme prüften",
     "Prüfungen können leer laufen: Vergleichstests müssen die Zahl der wirklich geprüften Fälle ausgeben",
-    "Uhrzeiten aus verschiedenen Quellen vor dem Vergleich vereinheitlichen (HH:MM gegen HH:MM:SS), sonst gilt zur vollen Stunde der falsche Preis"
+    "Uhrzeiten aus verschiedenen Quellen vor dem Vergleich vereinheitlichen (HH:MM gegen HH:MM:SS), sonst gilt zur vollen Stunde der falsche Preis",
+    "Praxisfehler nach 3.5.0, übertragbar auf jede Web-App: Ausgeliefert ist nicht angekommen. Offene Apps rechnen mit dem alten Programm weiter, während alle Tests mit leerem Browser grün sind. Das Programm muss seine Fassung vor jeder Berechnung selbst gegen die Auslieferung prüfen; Abnahme testet den Übergang alt → neu mit offener Seite und jede Adresse, die der Anwender benutzen kann (tests/update351-e2e.mjs)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (396/396)",
+    "unit": "node --test tests/*.test.mjs (400/400)",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",
@@ -86,7 +87,8 @@
       "tests/standort344-e2e.mjs",
       "tests/profil348-e2e.mjs",
       "tests/premium350-e2e.mjs",
-      "tests/zugang350-e2e.mjs"
+      "tests/zugang350-e2e.mjs",
+      "tests/update351-e2e.mjs"
     ],
     "realDevices": "nicht ausgeführt"
   },

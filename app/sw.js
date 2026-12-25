@@ -1,14 +1,21 @@
 // Netzwerk zuerst, Cache nur als Offline-Rückfall für die App-Hülle (keine Preisdaten aus dem Cache als „aktuell“).
-const C = 'cc2-shell-v3.5.0'; // bei jeder Version erhöhen (3.5.0: Infrastruktur und Preiszustand je Ladestopp, Preis prüfen, Supercharger-Preise ohne Verfall)
+const C = 'cc2-shell-v3.5.1'; // bei jeder Version erhöhen (3.5.1: Versionswächter)
 const OPT = { cache: 'no-cache' }; // immer beim Server nachfragen (ETag), nie veraltete App-Dateien aus dem HTTP-Cache
-const SHELL = ['./', 'index.html', 'tesla/', 'tesla/index.html', 'styles.css', 'geo.html', 'js/app.js', 'js/summary.js', 'js/places.js', 'js/core.js', 'js/data.js', 'js/store.js', 'js/poi.js', 'js/sites.js', 'js/oh.js', 'js/tariff.js', 'js/journal.js', 'js/geo.js', 'js/contracts.js', 'js/config.js', 'js/access.js', 'js/accessnets.js', 'js/elevation.js', 'js/region.js', 'js/advice.js', 'js/context.js', 'js/planner.js', 'js/routes.js', 'js/tolls.js', 'js/tripview.js', 'js/vehicle.js', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'data/geo/regions.json', 'data/contracts/catalog.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/leaflet.markercluster.js', 'vendor/MarkerCluster.css', 'data/tesla/sites.json', 'manifest.webmanifest', 'data/research/tariffs.json'];
+const SHELL = ['./', 'index.html', 'tesla/', 'tesla/index.html', 'styles.css', 'geo.html', 'js/app.js', 'js/summary.js', 'js/places.js', 'js/core.js', 'js/data.js', 'js/store.js', 'js/poi.js', 'js/sites.js', 'js/oh.js', 'js/tariff.js', 'js/journal.js', 'js/geo.js', 'js/contracts.js', 'js/config.js', 'js/build.js', 'js/access.js', 'js/accessnets.js', 'js/elevation.js', 'js/region.js', 'js/advice.js', 'js/context.js', 'js/planner.js', 'js/routes.js', 'js/tolls.js', 'js/tripview.js', 'js/vehicle.js', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'data/geo/regions.json', 'data/contracts/catalog.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/leaflet.markercluster.js', 'vendor/MarkerCluster.css', 'data/tesla/sites.json', 'manifest.webmanifest', 'data/research/tariffs.json'];
 // 2.13: einzeln und fehlertolerant zwischenspeichern (geschützte Version: Daten liegen auf einem anderen Ursprung)
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.allSettled(SHELL.map(u => fetch(new Request(u, OPT)).then(r => { if (r.ok && !r.redirected) return c.put(u, r); })))).then(() => self.skipWaiting())));
 // Zugang entzogen/abgemeldet (401 oder Umleitung zur Anmeldung): alle App-Caches löschen, damit nichts weiter offline geöffnet wird
 const revoked = r => r.status === 401 || (r.redirected && /\/login(\?|$)/.test(new URL(r.url).pathname + new URL(r.url).search));
 const wipe = () => caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))));
 // alte App-Caches entfernen; Einstellungen/Recherchen/API-Schlüssel liegen in localStorage und bleiben unberührt
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc2-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc2-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => { heal(); })));
+// 3.5.1: offene Seiten älterer Fassungen (ohne Versionswächter) kennen die Nachfrage nicht und werden einmalig neu geladen; sie rechneten sonst mit altem Programm weiter
+const heal = async () => {
+  for (const c of (await self.clients.matchAll({ type: 'window' })).filter(c => c.frameType === 'top-level')) (async () => {
+    for (let i = 0; i < 5; i++) if (await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => r(true); c.postMessage({ cc: 'build?' }, [m.port2]); setTimeout(() => r(false), 3000); })) return;
+    await c.navigate(c.url);
+  })().catch(() => { });
+};
 // 3.4: Preisdaten immer zuerst aktuell aus dem Netz; nur bei Ausfall (Fehler, Serverstörung, keine Antwort in 12 s) der zuletzt auf diesem Gerät geladene Stand.
 // Die Zeitstempel in den Daten bleiben unverändert, die App kennzeichnet das Alter.
 const D = 'cc2-preise', MAX = 500; let puts = 0;
@@ -22,6 +29,7 @@ async function price(req, u, e) {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method === 'GET' && isPrice(u)) return e.respondWith(price(e.request, u, e));
+  if (u.pathname.endsWith('/build.json')) return; // Versionsprüfung nie aus dem Gerätespeicher
   // NL-Status: immer frisch; Infrastruktur-Kacheln: eigener Gerätespeicher der App (cc2-poi, nach Datenstand)
   if (u.origin !== location.origin || u.pathname.includes('/data/nl/') || u.pathname.includes('/data/poi/') || u.pathname.startsWith('/api/') || u.pathname.startsWith('/admin') || u.pathname.startsWith('/login') || u.pathname.startsWith('/i/')) return;
   e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, OPT).then(r => { if (revoked(r)) { wipe(); return e.request.mode === 'navigate' ? Response.redirect(new URL('login', self.registration.scope).href, 302) : r; } if (r.status >= 500 || r.status === 429) return caches.match(e.request).then(c => c || r); // Serverausfall/Tageslimit: zuletzt geladene App-Hülle

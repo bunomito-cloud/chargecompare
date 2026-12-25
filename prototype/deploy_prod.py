@@ -4,7 +4,7 @@ Läuft in der Pages-Pipeline als letzter Schritt vor dem Hochladen und ändert n
 Daten kommen aus demselben Verzeichnis (cc-data leer). Schlägt etwas fehl, wird nichts veröffentlicht und die bisherige Fassung bleibt online.
 Rückweg: Merge auf main zurücknehmen (git revert -m 1) oder den Stand des Zweigs sicherung-2.27-vor-3.4 wieder nach main übernehmen.
 Aufruf: python prototype/deploy_prod.py <app-Verzeichnis>"""
-import re, sys
+import hashlib, json, re, sys
 from pathlib import Path
 
 def main(app: Path) -> int:
@@ -27,6 +27,12 @@ def main(app: Path) -> int:
         files[rel] = h
     (app / 'cockpit').mkdir(exist_ok=True)
     for rel, t in files.items(): (app / rel).write_text(t, encoding='utf-8')
+    # Versionswächter: Kennung = Inhalt des Programms (nicht der Commit), damit reine Datenläufe und Teständerungen keine Neuladung auslösen
+    code = sorted([*(app / 'js').glob('*.js'), *(app / 'cockpit').glob('*'), app / 'index.html', app / 'tesla/index.html', app / 'styles.css', app / 'geo.html', app / 'sw.js'])
+    h = hashlib.sha256()
+    for f in code: h.update(str(f.relative_to(app)).encode() + b'\0' + f.read_bytes() + b'\0')
+    build, b = h.hexdigest()[:40], app / 'js/build.js'; t = b.read_text(encoding='utf-8'); assert '__CC_BUILD__' in t, 'Kennung fehlt'
+    b.write_text(t.replace('__CC_BUILD__', build), encoding='utf-8'); (app / 'build.json').write_text(json.dumps({'commit': build, 'version': ver}) + '\n', encoding='utf-8')
     print(f'Produktivversion {ver}: {", ".join(files)}'); return 0
 
 if __name__ == '__main__':

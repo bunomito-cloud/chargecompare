@@ -305,3 +305,5 @@ export function accessClass(st) {
 }
 // 2.26: einzige Regel für „darf in Ergebnissen/Karte/Empfehlungen erscheinen“: nachweislich öffentlich (oder Kundenparkplatz mit ausdrücklicher Freigabe)
 export const accessShown = (acc, customerSites) => acc.cls === 'public' || (acc.cls === 'restricted' && acc.kind === 'customers' && !!customerSites);
+// 3.5.1: dieselbe Regel für fertige Kandidatenlisten (Sammelpunkt vor jeder Ausgabe)
+export const openOnly = (list, customerSites) => list.filter(c => accessShown(accessClass(c.st), customerSites));
