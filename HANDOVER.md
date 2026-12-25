@@ -5,11 +5,11 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Stand (25.12.2026)
 | Fassung | Wo | Stand |
 |---|---|---|
-| **Produktion 3.4.6** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 25.12.2026 freigegeben; Reiseplaner-Oberfläche, Speicher `cc2.` wie bisher |
-| **Testversion 3.6.1** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Favoriten, Wünsche (WC, Essen, Einkaufen), Zugangszeiten, Tarifzeitfenster; enthält Zugangsnachweis und Versionswächter (3.5); nicht für Produktion freigegeben, Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | 3.4.7 bis 3.6.1 noch nicht in `main`; 3.4.6 (Produktion) empfiehlt weiter Firmenlader ohne Zugangsnachweis und hat Übernahmefehler und falsche Umwegmessung |
+| **Produktion 3.6.1** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 25.12.2026 freigegeben; Favoriten, Wünsche, Zugangszeiten, Zugangsnachweis, Versionswächter; Speicher `cc2.` wie bisher |
+| **Testversion** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | bis 3.6.1 in `main` enthalten |
 
-- **Rückweg auf 3.4.0:** Merge von 3.4.6 auf `main` zurücknehmen (`git revert -m 1`, Stand davor `dce27021`), Cachenamen in `app/sw.js` erhöhen.
+- **Rückweg auf 3.4.6:** Zweig `sicherung-3.4.6-vor-3.6.1` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar.
 - **Rückweg auf 2.27:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse zeigt dieselbe Fassung direkt (Skript deploy_link auf `main`). Rückweg der Testversion: `5c8469b05e1b44ae60e52c44e77f86cec36b16bc` (3.5.2).
@@ -46,9 +46,6 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Offen
 | Punkt | Wartet auf |
 |---|---|
-| Standortabfrage der Version 3.4.6 auf dem echten iPhone (Diagnosezeile) | Eigentümer |
-| Produktionsfreigabe 3.6.1 (behebt die Empfehlung von Firmenladern) | Eigentümer |
-| Praxisprüfung der Version 3.6.1 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
 | Tesla-Preise automatisch erneuern | Erlaubnis des Kilowatt-Index-Betreibers |
 | Tesla-Schnittstelle (`TESLA-API.md`, nichts eingerichtet) | Entscheidung über Kosten und Zugang |
 | Kundenparkplätze, deren Standortname allein eine Beschränkung andeutet | fachliche Entscheidung |

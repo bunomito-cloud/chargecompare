@@ -16,9 +16,9 @@
       "cockpit/?ui=tesla"
     ],
     "productionChanged": true,
-    "productionVersion": "3.4.6",
-    "productionRollbackBranch": "sicherung-2.27-vor-3.4",
-    "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
+    "productionVersion": "3.6.1",
+    "productionRollbackBranch": "sicherung-3.4.6-vor-3.6.1",
+    "acceptance": "Anwender meldet fünf erfolgreiche Praxistests, Produktionsfreigabe 3.6.1 am 25.12.2026",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
     "testVersion": "3.6.1"
@@ -76,7 +76,7 @@
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (401/401)",
+    "unit": "node --test tests/*.test.mjs (418/418)",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",
@@ -94,9 +94,11 @@
       "tests/profil348-e2e.mjs",
       "tests/premium350-e2e.mjs",
       "tests/zugang350-e2e.mjs",
-      "tests/update351-e2e.mjs"
+      "tests/update351-e2e.mjs",
+      "tests/komfort360-e2e.mjs",
+      "tests/umstieg361-e2e.mjs"
     ],
-    "realDevices": "nicht ausgeführt"
+    "realDevices": "vom Anwender als erfolgreich gemeldet (3.6.1), nicht selbst geprüft"
   },
   "reusable": [
     {

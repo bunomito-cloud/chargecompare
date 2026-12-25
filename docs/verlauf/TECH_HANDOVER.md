@@ -255,3 +255,6 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 
 ### 3.6.1 (25.12.2026) – ungewisse Zufahrt
 Befund der unabhängigen Nachprüfung: Am Feiertag konnte Kaufland Ansbach (Mo–Sa 07–20 Uhr) Platz 1 werden. Ursache: „ungewiss“ war nur ein Gewicht von 4 €, das andere Kosten- und Favoritengewichte überstimmen konnten. Jetzt Sperre für Platz 1 in `recommend()` und Ersatz im Reiseplan (`planOnce`), mit Rückfall, wenn es keine Alternative gibt.
+
+### Produktion 3.6.1 (25.12.2026)
+Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig `sicherung-3.4.6-vor-3.6.1`. 3.4.6 hatte noch keinen Versionswächter; offene Seiten erneuert der neue Service Worker einmalig selbst (`heal()` in `app/sw.js`). Geprüft mit `tests/umstieg361-e2e.mjs` (offene alte App, jeder gespeicherte Wert vor und nach dem Wechsel verglichen).
