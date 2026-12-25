@@ -9,28 +9,78 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 export const PROFILE_DEFAULTS = { tesla: true, visa: true, mastercard: true, girocard: true, maestro: true, applepay: true, googlepay: false, paypal: false, apps: true, rfid: false };
 // 2.9: persönliche historische Vergleichswerte nur noch lokal (Einstellungen), keine öffentlichen Standardwerte
 
-// 3.2: Die Testversion hat einen eigenen Speicher. Beim ersten Start übernimmt sie einmalig und nur lesend die auf diesem Gerät gespeicherten Werte –
-// zuerst aus dem bisherigen Praxistest (cc3t.), sonst aus der Produktivversion (cc2.). Eigene Werte der Testversion werden nie überschrieben.
+// 3.2/3.4.7: Übernahme gespeicherter Werte aus den anderen Speicherbereichen derselben Adresse (Praxisfehler 25.12.2026: Werte blieben liegen,
+// sobald ein Bereich schon als übernommen markiert war oder irgendeinen eigenen Wert hatte). Einmal je Gerät (adopted.voll), feldweise:
+// eigene Werte gewinnen immer, Standardwerte einer Quelle ersetzen nie etwas, Quellen werden nur gelesen, nichts wird gelöscht.
 const has = o => !!o && typeof o === 'object' && Object.keys(o).length > 0;
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const DEF = { corridorKm: 5, toll: '', autoMap: true, comfortM: 500, tariffMode: 'all', ocmKey: '', comfortReq: { t: false, f: false, s: false }, gps: { onStart: false, follow: false }, filt: { sc: false, term: false, grey: false },
+  profile: { ...PROFILE_DEFAULTS, customerSites: false }, pref: { st: '', nets: '', avoid: '' }, trip: { alt: true, saved: true, via: '', other: 0, vig: { AT: false, CH: false, SI: false } }, rt: { soc: 80, destKm: 0, dest: 'unk' } };
+const CAR_DEF = { ...CAR_DEFAULTS, massKg: 1900, regenPct: 60, optMode: 'balanced' };
+const VEHICLE = ['name', 'capacityKWh', 'dcMaxKw', 'acMaxKw', 'consumption', 'consHi', 'lossPct', 'lossDcPct', 'lossAcPct', 'maxChargePct', 'massKg', 'regenPct', 'precondKWh'];
+const JOURNEY = ['car.socPct', 'car.socAt', 'car.tempC', 'car.tempAuto', 'rt.on', 'rt.when', 'trip.consBase']; // gehört zur einzelnen Fahrt
+const unset = (v, d) => v == null || v === '' || (d === undefined ? v === false : v === d || (typeof d === 'number' && +v === d));
+const carUnset = (k, v) => k === 'name' ? !v || /^Standardprofil|^Tesla Model 3 SR \(LFP/.test(v) : unset(v, CAR_DEF[k]);
+// frühere Standardwerte je Stand umstellen (wie beim Laden), damit sie nicht als eigene Werte gelten
+function upgrade(s) {
+  const v = s.v || 1, c = s.car && { ...s.car };
+  if (c && v < 2 && c.reservePct === 15) c.reservePct = 20;
+  if (c && v < 3 && (c.lossPct === 0 || c.lossPct === '0')) c.lossPct = null;
+  if (c && v < 4 && +c.minStopPct === 10) c.minStopPct = 15;
+  return { ...s, ...(c ? { car: c } : {}), v: 4 };
+}
+const ident = x => x && (x.id ?? (x.label != null ? 'l:' + x.label : x.lat != null ? `${(+x.lat).toFixed(3)},${(+x.lon).toFixed(3)}` : JSON.stringify(x)));
+const union = (a, b) => { const seen = new Set(a.map(ident)); return [...a, ...b.filter(x => !seen.has(ident(x)))]; };
+function merge(o, s, def, path, gain) {
+  for (const [k, v] of Object.entries(s)) {
+    const p = path + k; if (v == null || JOURNEY.includes(p) || ['v', 'adopted', 'car'].includes(p)) continue;
+    const d = def?.[k], cur = o[k];
+    if (Array.isArray(v)) { const l = union(Array.isArray(cur) ? cur : [], v); if (l.length > (cur?.length || 0)) { o[k] = l; gain.push(p); } }
+    else if (isObj(v)) { const n = isObj(cur) ? { ...cur } : {}; const before = gain.length; merge(n, v, d, p + '.', gain); if (gain.length > before) o[k] = n; }
+    else if (!unset(v, d) && (cur === undefined || unset(cur, d))) { o[k] = v; gain.push(p); }
+  }
+}
+function mergeCar(o, s, gain) {
+  if (!has(s)) return;
+  const ownVehicle = c => ['name', 'capacityKWh', 'consumption', 'dcMaxKw'].some(k => !carUnset(k, c?.[k]));
+  const other = ownVehicle(o) && s.capacityKWh != null && o.capacityKWh != null && !carUnset('capacityKWh', o.capacityKWh) && +s.capacityKWh !== +o.capacityKWh; // zwei Fahrzeuge nie mischen
+  for (const [k, v] of Object.entries(s)) {
+    if (JOURNEY.includes('car.' + k) || (other && VEHICLE.includes(k))) continue;
+    if (!carUnset(k, v) && carUnset(k, o[k])) { o[k] = v; gain.push('car.' + k); }
+  }
+}
 export function adoptSettings(st = localStorage, key = lsKey) {
-  // Produktivversion (3.4.0): Stand vor dem Umstieg einmalig sichern (cc2.vor34); danach nur Fehlendes aus der Testversion ergänzen, eigene Werte gewinnen immer.
-  const prod = key('settings').startsWith('cc2.');
+  const own = key(''); if (own.startsWith('cc2.u.')) return null; // geschützte Benutzerbereiche übernehmen nichts Fremdes
+  // Produktivversion: Stand vor dem Umstieg einmalig sichern (cc2.vor34)
+  const prod = own === 'cc2.';
   if (prod) try { const old = st.getItem(key('settings')); if (old && !st.getItem(key('vor34'))) st.setItem(key('vor34'), old); } catch { }
   const get = (k, d) => { try { return JSON.parse(st.getItem(k)) ?? d; } catch { return d; } };
-  const T = get(key('settings'), null); if (T?.adopted) return null;
-  const src = (prod ? ['cc4t.', 'cc3t.'] : ['cc3t.', 'cc2.']).map(p => ({ p, s: get(p + 'settings', null) })).filter(x => has(x.s));
-  const V = src.find(x => ownCar(x.s.car)), used = s => ownCar(s.car) || has(s.contracts) || !!s.ocmKey || !!s.hist?.length, G = src.find(x => used(x.s)), keepCar = ownCar(T?.car);
-  const lists = ['research', 'journal'].filter(k => !get(key(k), []).length).map(k => [k, src.map(x => get(x.p + k, [])).find(l => Array.isArray(l) && l.length)]).filter(x => x[1]);
-  if (!G && !lists.length) return null;
-  const g = G?.s || {}, o = T && used(T) ? { ...T } : { ...g, ...(keepCar ? { car: T.car } : {}) };
-  for (const k of ['ocmKey', 'contracts', 'hist', 'pref', 'toll', 'fx']) if (!(typeof o[k] === 'object' ? has(o[k]) : o[k]) && g[k]) o[k] = g[k];
-  if (!keepCar && V) { o.car = { ...V.s.car }; o.v = Math.min(V.s.v || 1, o.v || 9); }
-  if (has(o.car)) o.car = { ...o.car, ...(keepCar ? {} : { socPct: null, socAt: null, tempC: null, tempAuto: true }) }; // Akkustand und Temperatur gehören zur einzelnen Fahrt
-  if (!T) { o.rt = { ...(o.rt || {}), on: false, when: '' }; if (o.trip) o.trip = { ...o.trip, consBase: null }; }
-  o.adopted = { at: new Date().toISOString(), from: (keepCar ? G : V || G)?.p || src[0].p };
-  const { adopted: _, ...rest } = o, gain = !T || lists.length || JSON.stringify(rest) !== JSON.stringify(T); // nichts Neues: nur Vermerk, keine Meldung
-  try { if (T) st.setItem(key('vorUebernahme'), JSON.stringify(T)); st.setItem(key('settings'), JSON.stringify(o)); for (const [k, l] of lists) st.setItem(key(k), JSON.stringify(l)); } catch { return null; }
-  return prod && !gain ? null : { from: o.adopted.from, car: !keepCar && !!V };
+  const T = get(key('settings'), null); if (T?.adopted?.voll) return null;
+  const src = (prod ? ['cc4t.settings', 'cc2.vor34', 'cc3t.settings'] : ['cc3t.settings', 'cc2.settings', 'cc2.vor34'])
+    .map(k => ({ p: k.replace(/settings$/, ''), s: get(k, null) })).filter(x => has(x.s)).map(x => ({ p: x.p, s: upgrade(x.s) }));
+  const lists = ['research', 'journal'].map(k => {
+    const cur = get(key(k), []), all = (prod ? ['cc4t.', 'cc3t.'] : ['cc3t.', 'cc2.']).reduce((l, p) => union(l, [].concat(get(p + k, []))), Array.isArray(cur) ? cur : []);
+    return [k, all, all.length > (cur?.length || 0)];
+  }).filter(x => x[2]);
+  if (!src.length && !lists.length) return null;
+  const o = T ? upgrade(T) : { v: 4 }, car = { ...(o.car || {}) }, gain = []; let from = null, carTaken = false;
+  for (const x of src) {
+    const n = gain.length, { car: c, ...rest } = x.s;
+    mergeCar(car, c, gain); if (gain.slice(n).some(g => g.startsWith('car.'))) carTaken = true;
+    merge(o, rest, DEF, '', gain); if (gain.length > n) from ??= x.p;
+  }
+  const changed = gain.length > 0 || lists.length > 0;
+  if (!T && !changed) return null;
+  if (has(car)) o.car = car;
+  if (o.car && !ownCar(T?.car)) Object.assign(o.car, { socPct: null, socAt: null, tempC: null, tempAuto: true });
+  if (!T) o.rt = { ...(o.rt || {}), on: false, when: '' };
+  from ??= src[0]?.p || (prod ? 'cc4t.' : 'cc3t.');
+  o.adopted = { at: new Date().toISOString(), from, voll: 1 };
+  try {
+    if (T && changed) st.setItem(key(st.getItem(key('vorUebernahme')) ? 'vorUebernahme2' : 'vorUebernahme'), JSON.stringify(T));
+    st.setItem(key('settings'), JSON.stringify(o)); for (const [k, l] of lists) st.setItem(key(k), JSON.stringify(l));
+  } catch { return null; }
+  return changed ? { from, car: carTaken } : null;
 }
 const SOC_MAX_AGE = 3 * 36e5; // älterer Akkustand gilt nicht mehr als „jetzt“
 export function loadSettings() {
@@ -47,8 +97,9 @@ export function loadSettings() {
 // Der OCM-Schlüssel wird nur über den Einstellungsdialog geändert (setKey). Jede andere Speicherung übernimmt den
 // gespeicherten Schlüssel – ein zweites, älteres App-Fenster kann ihn so nicht mehr mit seinem alten Stand löschen.
 export function saveSettings(s, { setKey = false } = {}) {
-  if (!setKey) s.ocmKey = read(K.settings, {}).ocmKey || ''; // gespeicherter Stand gewinnt immer
-  const ok = write(K.settings, s);
+  const cur = read(K.settings, {});
+  if (!setKey) s.ocmKey = cur.ocmKey || ''; // gespeicherter Stand gewinnt immer
+  const ok = write(K.settings, { ...cur, ...s }); // Felder, die dieser Stand nicht kennt, bleiben erhalten
   return ok && (!setKey || read(K.settings, {}).ocmKey === s.ocmKey);
 }
 // Speicherumgebung erkennen und verständlich beschreiben (iOS: Home-Bildschirm-App und Safari-Tab speichern getrennt).
