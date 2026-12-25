@@ -35,6 +35,12 @@ const run = async (name, opt, q) => {
   if (SHOT) await p.screenshot({ path: `${SHOT}komfort-${name}-station.png` });
   await p.click('[data-ndel]'); await p.waitForTimeout(700); ok('Notiz wieder löschbar', await p.evaluate(() => !CC.state().cands.some(c => c.gate?.src === 'own')));
   const f = p.locator('.ccx-place [data-fstation]'); await f.click(); await p.waitForTimeout(500); ok('Station als Favorit gemerkt', (await st()).pref.fav.length === 1);
+  await p.evaluate(() => { document.querySelector('#prefShops').value = 'Kaufland; Lidl'; document.querySelector('#prefShops').dispatchEvent(new Event('change', { bubbles: true })); });
+  for (const [t, w] of [['Feiertag', `${new Date().getFullYear() + 1}-01-01T14:00`], ['Sonntag', (() => { const d = new Date(`${tue}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 5); return `${d.toISOString().slice(0, 10)}T14:00`; })()]]) for (const prof of ['auto', 'price', 'comfort']) {
+    await p.evaluate(v => { const e = document.querySelector('#optMode'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, prof); await search('91522 Ansbach', w); await idle();
+    const r = await p.evaluate(() => { const s = CC.state(); return { g: s.recs.map(r => [r.label, r.c.st.op, s.wishInfo(r.c).gate.k]), frei: s.cands.some(c => c.cost && s.wishInfo(c).gate.k !== 'unsure' && !s.wishInfo(c).gate.shut) }; });
+    ok(`${t}, ${prof}: Platz 1 ohne ungewisse Zufahrt trotz Favorit; Ungewisses steht an der Überschrift`, r.frei && !['unsure', 'closed', 'closing'].includes(r.g[0][2]) && r.g.every(x => (x[2] === 'unsure') === /Zufahrt ungewiss$/.test(x[0])), r.g); }
+  await p.evaluate(() => { const e = document.querySelector('#optMode'); e.value = 'auto'; e.dispatchEvent(new Event('change', { bubbles: true })); });
   await search('Nürnberg', `${tue}T18:30`, 'dc'); const tip = await p.evaluate(() => document.querySelector('.ccx-hero .ccx-tip')?.textContent || ''), btn = await p.$('.ccx-hero [data-plan-at]');
   if (btn) { const v = await btn.getAttribute('data-plan-at'); await btn.click(); await idle(); const s = await st(); ok('günstigeres Tarifzeitfenster vorgeschlagen und mit einem Tipp übernommen', s.when === v && /günstiger/.test(tip), [tip, v, s.when]); } else console.log(`INFO ${name}: kein Zeitfenster-Vorschlag (${tip || 'keine günstigere Zeit'})`);
   ok('keine Skriptfehler', !errs.length, errs); await c.close();

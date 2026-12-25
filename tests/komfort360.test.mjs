@@ -98,6 +98,24 @@ test('Ortssuche: Favorit und Wunsch bestimmen die Empfehlung mit offenem Mehrpre
   assert.equal(r.find(x => x.key === 'cheap').c.st.id, 'A'); // die günstigste Option bleibt sichtbar
 });
 
+// Unabhängiger Befund 25.12.2026: Kaufland Ansbach (Registerzeit Mo–Sa) stand am Feiertag auf Platz 1, weil „ungewiss“ nur ein Gewicht von 4 € war
+test('Ungewisse Zufahrt ist nie Platz 1, solange es eine Option ohne diese Unsicherheit gibt – auch nicht als Favorit; sonst steht sie an der Überschrift', () => {
+  const uns = { gate: { k: 'unsure', shut: false, text: 'heute Feiertag' } }, K = place('K', 12, { o: uns }), L = place('L', 13, { o: uns }), N = place('N', 30), U = place('U', 31, { o: { gate: { k: 'unk', shut: false, text: '' } } }), o = { mode: 'place', car };
+  for (const profile of ['price', 'balanced', 'comfort', null]) { const r = recommend([K, L, N, U], { ...o, profile }); assert.equal(r[0].c.st.id, 'N', String(profile)); assert.match(r[0].why, /18,00 € billiger, aber: heute Feiertag/); const k = r.find(x => x.c.st.id === 'K'); assert.equal(k.key, 'cheap'); assert.match(k.label, /Zufahrt ungewiss$/); assert.equal(r.find(x => x.key === 'noapp').c.st.id, 'U'); assert.ok(r.every(x => (x.c.gate?.k === 'unsure') === /Zufahrt ungewiss$/.test(x.label))); }
+  const wish = { eur: c => c.st.id === 'K' ? -10 : 0, fav: c => c.st.id === 'K', why: c => c.st.id === 'K' ? ['★ deine Station'] : [], risk: c => c.gate?.k === 'unsure' ? c.gate.text : '' }; assert.equal(recommend([K, N], { ...o, profile: 'balanced', wish })[0].c.st.id, 'N');
+  const nur = recommend([K, L], { ...o, profile: 'balanced' }); assert.equal(nur[0].c.st.id, 'K'); assert.match(nur[0].label, /Zufahrt ungewiss$/);
+  assert.equal(recommend([U, N], { ...o, profile: 'price' })[0].label, 'Günstigste bestätigte Option'); assert.equal(recommend([place('X', 10, { o: { gate: { k: 'unk', shut: false, text: '' } } }), N], { ...o, profile: 'price' })[0].c.st.id, 'X'); // „nicht angegeben“ bleibt unberührt
+});
+test('Reiseplan: Stopp mit ungewisser Zufahrt wird ersetzt; ohne Alternative bleibt er (mit Kennzeichnung) statt „kein Plan“', () => {
+  const o = { eta: berlin(`${NEUJAHR}T12:00`), gateAt: () => ({ k: 'unsure', shut: false, text: '' }) }, U = mk('U', 150, 0.30, { o }), T = mk('T', 152, 0.70);
+  assert.deepEqual(planStops([U, T], car, 350, { pref: c => c.st.id === 'U' ? 10 : 0 }).stops.map(s => s.c.st.id), ['T']); const p = planStops([U], car, 350, {}); assert.ok(!p.infeasible); assert.deepEqual(p.stops.map(s => s.c.st.id), ['U']);
+});
+test('Feiertag: täglich gleiche Zeiten gelten weiter, Mo–Sa nicht; Händlerparkplatz am Sonntag und Feiertag ungewiss', () => {
+  const g = (oh, t, op = 'Stadtwerke') => gateOf(st(op, oh ? { oh } : {}), berlin(t), 30).k;
+  assert.equal(g('Mo-Su 06:00-22:00', `${NEUJAHR}T12:00`), 'open'); assert.equal(g('Mo-Su 06:00-22:00', `${NEUJAHR}T23:00`), 'closed'); assert.equal(g('Mo-Sa 07:00-20:00', `${NEUJAHR}T12:00`), 'unsure'); assert.equal(g('Mo-Fr 07:00-20:00; Sa-Su 09:00-18:00', `${NEUJAHR}T12:00`), 'unsure'); assert.equal(g('Mo-Su 06:00-22:00; PH off', `${NEUJAHR}T12:00`), 'closed');
+  assert.equal(g('', `${NEUJAHR}T12:00`, 'Lidl'), 'unsure'); assert.equal(g('', `${SUN}T12:00`, 'Lidl'), 'unsure'); assert.equal(g('', `${NEUJAHR}T12:00`), 'unk');
+});
+
 // ---------- Tarifzeitfenster ----------
 const hour = t => +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Berlin' }).format(t);
 const zeit = { tod: true, energy: 0.6, status: STATUS.OK, priceAt: t => hour(t) >= 22 || hour(t) < 6 ? 0.3 : 0.6 };

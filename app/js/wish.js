@@ -2,13 +2,14 @@
 // Reine Logik ohne Oberfläche und Netz. Alle Beträge wirken nur auf die AUSWAHL, nie auf ausgewiesene Kosten. Grenzen, die kein Wunsch aufhebt:
 // Zugangsnachweis (tariff.accessShown), belegte Schließzeiten (gateOf → shut), Akkureserven und Erreichbarkeit (Planung in core.js).
 import { haversine, isSideSite, MAX_DETOUR_KM } from './core.js';
-import { ohState } from './oh.js';
+import { ohState, parseOH } from './oh.js';
 import { segments, isTimed } from './tariff.js';
 import { shortOp } from './sites.js';
 
 export const WANT = { t: 'WC', f: 'Essen & Trinken', s: 'Einkaufen' };
 export const WANT_EUR = 3;        // fehlt ein gewünschter Komfort ganz, zählt der Stopp in der Auswahl so viel teurer
 export const UNSURE_EUR = 4;      // Zufahrt zur Ankunftszeit nicht belegt (Händlerparkplatz außerhalb der Öffnungszeiten)
+export const UNSURE_STOP_EUR = 25; // dasselbe für einen Reisestopp: über jedem Favoritengewicht, damit er nur ohne brauchbare Alternative bleibt
 export const NOTE_KM = 0.15;      // eigene Zugangsnotiz gilt nur für genau diesen Standort, nie für eine Kette
 const norm = s => String(s || '').toLowerCase().replace(/['’`´]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -24,7 +25,9 @@ export function gateOf(st, at, minutes = 0, { notes = [], cf = null } = {}) {
   if (st.oh) rules.push({ oh: st.oh, src: 'op', by: 'laut Stationsmeldung' });
   let ok = null, unsure = null;
   for (const r of rules) { // mehrere Angaben: die strengere gilt
-    const a = ohState(r.oh, at, { cc }), b = ohState(r.oh, end, { cc }), base = { src: r.src, oh: r.oh, hours: wdDE(r.oh), by: r.by };
+    // Nennt die Angabe alle sieben Tage mit gleicher Zeit, gilt sie auch am Feiertag; fehlen Sonntag oder Feiertag, bleibt der Feiertag ungewiss
+    const w = parseOH(r.oh), daily = w && !w.ph && w.week.every(d => d?.length && JSON.stringify(d) === JSON.stringify(w.week[6])), x = daily ? r.oh + `; PH ${w.week[6].map(t => t.map(m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`).join('-')).join(',')}` : r.oh;
+    const a = ohState(x, at, { cc }), b = ohState(x, end, { cc }), base = { src: r.src, oh: r.oh, hours: wdDE(r.oh), by: r.by };
     if (a.open === undefined) continue;
     if (!a.known) { unsure ||= { k: 'unsure', shut: false, ...base, text: `Zugang ${wdDE(r.oh)} ${r.by}; heute Feiertag – Zugang ungewiss` }; continue; }
     if (!a.open) return { k: 'closed', shut: true, ...base, text: `Bei Ankunft nicht zugänglich: Zugang ${wdDE(r.oh)} ${r.by}` };

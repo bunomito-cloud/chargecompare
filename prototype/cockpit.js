@@ -28,8 +28,9 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
+const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.6.0<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.6.1<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -66,7 +67,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.6.0 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.6.1 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -569,7 +570,7 @@ function renderDecide() {
   {
     const r = rest[0], c = r.c, k = r.cost || c.cost;
     h += `<article class="ccx-hero seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}">
-      <div class="ccx-eyebrow"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span><span>${nP} von ${nC} vergleichbar</span></div>
+      <div class="ccx-eyebrow"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span><span>${nP} von ${nC} vergleichbar</span></div>
       ${figure(c, k, r.E ? Math.round(r.E) : E)}
       <div class="ccx-name">${esc(readableName(c.st))}</div>
       ${metrics(c, k)}
@@ -632,7 +633,7 @@ function nearestCard(c, ref, refConfirmed, heroC) {
 const heroRefK = () => { const r = recsOf().find(x => !/^plan/.test(x.key)); return r ? (r.cost || r.c.cost) : null; };
 function altCard(r, base, alsoNearest = false) {
   const c = r.c, k = r.cost || c.cost, d = base && k ? dRound(k.total, base.total) : null, hero = recsOf().find(x => !/^plan/.test(x.key)), adv = hero && hero.c !== c ? advLine(c, k, hero.c, heroRefK()) : '';
-  return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
+  return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null && !adv ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € zur Empfehlung${qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '' : ' · ' + esc(PCLASS[qcls(c.offer)])}</span>` : ''}
     ${adv ? `<span class="adv">${esc(adv)}</span>` : ''}
     <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c)} · ${k ? hm(k.minutes) : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
@@ -672,7 +673,7 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   const seg = k ? [['c-e', 'Strom für nutzbare Energie', E * p], ['c-d', `Mehrweg (${n2(k.detourKWh, 1)} kWh)`, k.detourKWh * p], ['c-l', `Ladeverluste (${n2(k.lossKWh, 1)} kWh)`, k.lossKWh * p], ['c-p', `Vorkonditionierung (${n2(k.preKWh, 1)} kWh)`, k.preKWh * p], ['c-t', 'Zeitgebühr', k.timeFee], ['c-s', 'Startgebühr', k.session]].filter(x => x[2] > 0.0049) : [];
   const legacy = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
   ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(c.offer)}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
-    <div class="ccx-eyebrow">${r ? `<span class="role${WARN_ROLES.has(r.key) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}</span>` : ''}<span>${esc(c.st.op || '')}</span></div>
+    <div class="ccx-eyebrow">${r ? `<span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}</span>` : ''}<span>${esc(c.st.op || '')}</span></div>
     ${figure(c, k, E)}
     <div class="ccx-name">${esc(readableName(c.st))}</div><div class="ccx-sub">${esc(c.st.addr || '')}</div>
     <dl class="ccx-orig">${originals(c.st).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}<div><dt>Zugang – Grundlage</dt><dd>${esc(accessBasis(c))}</dd></div><div><dt>Preis – Herkunft und Gültigkeit</dt><dd>${esc(provText(c))}</dd></div></dl>

@@ -18,7 +18,8 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 
 ## Wünsche, Favoriten, Zugangszeiten (ab 3.6)
 - Reihenfolge, nicht verhandelbar: Zugangsnachweis und Akkureserve, dann belegte Schließzeiten, erst danach Favoriten und Wünsche.
-- **Zugangszeiten gelten je Standort**, nie je Kette. Quellen: Ladesäulenregister (Zeit der Ladeeinrichtung), Stationsmeldung, eigene Notiz des Anwenders; bei mehreren gilt die strengere. Ladenöffnungszeiten belegen keine gesperrte Zufahrt: außerhalb der Ladenzeiten heißt es „nicht belegt“ mit 4 € Vorsichtsabstand in der Auswahl.
+- **Zugangszeiten gelten je Standort**, nie je Kette. Quellen: Ladesäulenregister (Zeit der Ladeeinrichtung), Stationsmeldung, eigene Notiz des Anwenders; bei mehreren gilt die strengere. Ladenöffnungszeiten belegen keine gesperrte Zufahrt: außerhalb der Ladenzeiten heißt es „nicht belegt“.
+- **Ungewisse Zufahrt (ab 3.6.1) ist nie Platz 1 und kein geplanter Reisestopp**, solange es eine Option ohne diese Unsicherheit gibt, auch nicht als Favorit. Sonst steht „Zufahrt ungewiss“ an der Überschrift. Betrifft Feiertage ohne eigene Angabe und Händlerparkplätze außerhalb der Ladenzeiten, nicht das bloße „Zeiten nicht angegeben“. Täglich gleiche Zeiten gelten auch am Feiertag.
 - WC: „eingetragen“ und „vermutet“ immer unterscheiden. Zur Sauberkeit gibt es keine Daten, nichts behaupten.
 - Google-Bewertungen gibt es nur über eine kostenpflichtige Schnittstelle: „ohne Bewertung“ anzeigen, nur Eigenangaben des Anwenders auswerten („unter 4“ scheidet aus).
 - Wünsche gewichten, sie filtern nicht; ausblenden nur mit `comfortStrict`. Mehrpreis gegenüber der günstigsten Option immer nennen.

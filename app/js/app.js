@@ -10,7 +10,7 @@ import { accessClass, accessShown, openOnly, kindLabel, windowInfo, changeDuring
 import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
-import { gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
+import { gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, UNSURE_STOP_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
 import { effMode, seasonTemp, planRoute, planMain, planRest, isFav, prefSpec, prefBonus, tollsFor, tripCosts } from './planner.js';
 import { roadSegments } from './tolls.js';
 import { corridorCandidates, relevantRoutes, corridorOf } from './routes.js';
@@ -21,7 +21,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.6.0';
+export const VERSION = '3.6.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -637,9 +637,9 @@ function wishUp(res) {
     const at = whenFor(c, res), k = `${c.st.id}|${Math.floor(at / 6e5)}`; let v = memo.get(k); if (v) return v;
     const cf = res.cfOf(c), soft = !c.gate || ['unk', 'unsure'].includes(c.gate.k), gate = soft && c.gateAt ? c.gateAt(at, (c.cost || c.savedCost)?.minutes ?? 30, cf) : c.gate || { k: 'unk', text: '' };
     const want = W.length ? wantOf(cf, S) : { eur: 0, parts: [] }, fav = hasFavs(spec) ? favOf(spec, c.st, cf) : [];
-    memo.set(k, v = { gate, want, fav, lack: want.eur + (gate.k === 'unsure' ? UNSURE_EUR : 0) }); return v;
+    memo.set(k, v = { gate, want, fav, lack: want.eur + (gate.k === 'unsure' ? (res.mode === 'route' ? UNSURE_STOP_EUR : UNSURE_EUR) : 0) }); return v;
   };
-  for (const c of res.cands) if (c.gate?.k === 'unsure') { unsure = true; break; }
+  for (const c of res.cands) if ((res.mode === 'route' ? c.gate : info(c).gate)?.k === 'unsure') { unsure = true; break; }
   res.wish = active || unsure ? c => info(c).lack : null;
   res.wishRec = active || unsure ? { eur: c => info(c).lack - (pref?.(c) || 0), fav: c => info(c).fav.length > 0, risk: c => info(c).gate.k === 'unsure' ? info(c).gate.text : '', why: c => { const i = info(c); return [...i.fav.map(f => `★ ${f.text}`), ...i.want.parts.map(p => p.text).filter(Boolean)]; } } : null;
 }

@@ -6,8 +6,8 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.4.6** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 25.12.2026 freigegeben; Reiseplaner-Oberfläche, Speicher `cc2.` wie bisher |
-| **Testversion 3.6.0** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Favoriten, Wünsche (WC, Essen, Einkaufen), Zugangszeiten, Tarifzeitfenster; enthält Zugangsnachweis und Versionswächter (3.5); nicht für Produktion freigegeben, Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | 3.4.7 bis 3.6.0 noch nicht in `main`; 3.4.6 (Produktion) empfiehlt weiter Firmenlader ohne Zugangsnachweis und hat Übernahmefehler und falsche Umwegmessung |
+| **Testversion 3.6.1** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Favoriten, Wünsche (WC, Essen, Einkaufen), Zugangszeiten, Tarifzeitfenster; enthält Zugangsnachweis und Versionswächter (3.5); nicht für Produktion freigegeben, Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | 3.4.7 bis 3.6.1 noch nicht in `main`; 3.4.6 (Produktion) empfiehlt weiter Firmenlader ohne Zugangsnachweis und hat Übernahmefehler und falsche Umwegmessung |
 
 - **Rückweg auf 3.4.0:** Merge von 3.4.6 auf `main` zurücknehmen (`git revert -m 1`, Stand davor `dce27021`), Cachenamen in `app/sw.js` erhöhen.
 - **Rückweg auf 2.27:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
@@ -47,8 +47,8 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Punkt | Wartet auf |
 |---|---|
 | Standortabfrage der Version 3.4.6 auf dem echten iPhone (Diagnosezeile) | Eigentümer |
-| Produktionsfreigabe 3.6.0 (behebt die Empfehlung von Firmenladern) | Eigentümer |
-| Praxisprüfung der Version 3.6.0 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
+| Produktionsfreigabe 3.6.1 (behebt die Empfehlung von Firmenladern) | Eigentümer |
+| Praxisprüfung der Version 3.6.1 auf iPhone und im Tesla (nur im Stand) | Eigentümer, Ablauf in `TESLA.md` |
 | Tesla-Preise automatisch erneuern | Erlaubnis des Kilowatt-Index-Betreibers |
 | Tesla-Schnittstelle (`TESLA-API.md`, nichts eingerichtet) | Entscheidung über Kosten und Zugang |
 | Kundenparkplätze, deren Standortname allein eine Beschränkung andeutet | fachliche Entscheidung |

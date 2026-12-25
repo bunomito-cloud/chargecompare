@@ -252,3 +252,6 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - **Favoriten:** Station 10 €, Anbieter 4 €, Marke 4 € Auswahlgewicht, höchstens 10 €; Suchkorridor dann mindestens 10 km. Der Umweg darf höchstens 15 % der Ladeenergie kosten.
 - **Tarifzeitfenster:** `cheaperWindow`, `inCheapWindow`, `shiftDeparture`. Echte kWh-Zeitfenster sind in den freien Daten derzeit selten; die meisten „zeitabhängigen“ Tarife sind Blockiergebühren.
 - **Referenz:** sieben Strecken ohne Wünsche identisch zu 3.5.2.
+
+### 3.6.1 (25.12.2026) – ungewisse Zufahrt
+Befund der unabhängigen Nachprüfung: Am Feiertag konnte Kaufland Ansbach (Mo–Sa 07–20 Uhr) Platz 1 werden. Ursache: „ungewiss“ war nur ein Gewicht von 4 €, das andere Kosten- und Favoritengewichte überstimmen konnten. Jetzt Sperre für Platz 1 in `recommend()` und Ersatz im Reiseplan (`planOnce`), mit Rückfall, wenn es keine Alternative gibt.
