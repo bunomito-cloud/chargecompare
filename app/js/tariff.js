@@ -269,24 +269,41 @@ export function terminalInfo(o, st) {
 // 2.26 Datenqualitäts-Firewall: Zugangstexte (Name/Standortname/Zugangshinweis, alle Quellen) – Firmen-, Mitarbeiter-, Flotten- und Privatlader
 const TEXT_PRIVATE = /(^|[^a-zäöüß])(mitarbeiter\w*|belegschaft|fuhrpark|flotte\w*|dienstfahrzeug\w*|dienstwagen|firmenfahrzeug\w*|firmenlad\w*|firmenpark\w*|firmengelände|werksverkehr|nur für (?:mitarbeiter|bewohner|mieter|angestellte)|employees?|staff|fleet|company cars?|privatparkplatz|privat(?:e)?|reserviert)(?![a-zäöüß])/i;
 const TEXT_CUSTOMERS = /(^|[^a-zäöüß])(nur für (?:kunden|gäste|besucher|patienten)|kundenparkplatz|gästeparkplatz|customers? only|guests? only)(?![a-zäöüß])/i;
+const dDE = d => d ? new Date(d).toLocaleDateString('de-DE') : 'unbekannt';
+const regText = r => r.k === 'net' ? 'öffentliches Ladenetz laut Ladesäulenregister' : r.by === 'site' ? 'Standort im Ladesäulenregister' : 'Ladesäulenregister';
 export function accessClass(st) {
   const x = st?.osm && (st.osm.how === 'op' || st.src === 'osm') ? st.osm.x : null;
   const a = (x?.a || '').toLowerCase(), u = `${st?.usage || ''}`.toLowerCase();
-  const official = ['afir', 'ndw', 'ch', 'fr', 'mobi', 'odh', 'kwi'].includes(st?.src); // kwi: Tesla Supercharger (öffentlich)
+  // 3.5: Deutschland: AFIR/OCM/OSM melden Standorte und Preise, belegen aber keinen öffentlichen Zugang. Maßgeblich ist st.reg (Ladesäulenregister der Bundesnetzagentur, access.js).
+  const reg = st?.reg || null, afir = ['afir', 'mobi'].includes(st?.src), proof = reg?.k === 'reg' || reg?.k === 'net' || !!st?.kwi || (reg?.k === 'thin' && /^(yes|permissive)$/.test(a)); // amtlicher Eintrag ohne Zugangsangabe: nur mit ausdrücklichem access=yes (OSM, derselbe Betreiber)
+  const official = ['ndw', 'ch', 'fr', 'odh', 'kwi'].includes(st?.src) || proof; // kwi: Tesla Supercharger (öffentlich)
   const saysPublic = /^public/.test(u) || official; // ausdrückliche Gegenangabe „öffentlich“ (OCM-Nutzungstyp oder amtliches Register)
   const txt = `${st?.name || ''} ${st?.op || ''} ${st?.siteName || ''} ${st?.src === 'osm' || st?.osm?.how === 'op' ? st?.osm?.name || '' : ''}`;
   let osmLimit = /^(private|no|employees|staff|residents)$/.test(a) ? 'private' : /^(customers|permit|destination|delivery)$/.test(a) ? 'restricted' : null;
   let how = a ? `OSM access=${a}` : '';
   if (!osmLimit && TEXT_PRIVATE.test(txt)) { osmLimit = 'private'; how = 'Bezeichnung nennt nicht öffentlichen Zugang'; }
   else if (!osmLimit && TEXT_CUSTOMERS.test(txt)) { osmLimit = 'restricted'; how = 'Bezeichnung: nur für Kunden/Gäste'; }
+  if (reg?.priv) { osmLimit = 'private'; how = 'Register-Standortangabe nennt nicht öffentlichen Zugang'; }
+  // 3.5: „nur Kunden“ in OSM an einem im Register geführten Standort eines öffentlichen Ladenetzes (z. B. Handelsparkplatz) ist eine Parkbedingung, kein Widerspruch
+  if (osmLimit === 'restricted' && a === 'customers' && (reg?.k === 'net' || (reg?.k === 'reg' && (reg.net || reg.road)))) return { cls: 'public', level: 'reg', note: 'Kundenparkplatz (OSM)', text: `öffentlich (${regText(reg)}) · Kundenparkplatz` };
   // 2.26: widersprüchliche Quellen (AFIR/Register/OCM „öffentlich“ gegen Einschränkung) – die Meldung allein übersteuert nie; Ergebnis: nicht nachweislich öffentlich
-  if (osmLimit && saysPublic) return { cls: 'conflict', text: `widersprüchlich: ${official ? 'Register/AFIR' : 'OCM'} „öffentlich“, aber ${how}` };
+  if (osmLimit && (saysPublic || afir)) return { cls: 'conflict', text: `widersprüchlich: ${official ? 'Register' : afir ? 'AFIR-Meldung' : 'OCM'} „öffentlich“, aber ${how}` };
   if (osmLimit === 'private' || /private|staff|residents|employees/.test(u)) return { cls: 'private', text: a || how ? `privat (${how})` : 'privat (OCM)' };
   // kind 'customers' (Kunden/Gäste/Besucher – per Einstellung „Kundenparkplätze“ freischaltbar) vs. 'permit' (Genehmigung/Lieferverkehr – nie)
   if (osmLimit === 'restricted') return { cls: 'restricted', kind: /^(customers|destination)$/.test(a) || /Kunden|Gäste/.test(how) ? 'customers' : 'permit', text: a === 'customers' ? 'nur für Kunden (OSM)' : a === 'permit' ? 'nur mit Genehmigung (OSM access=permit)' : `eingeschränkt (${how})` };
   if (/hotel|guest|customers|visitors/.test(u)) return { cls: 'restricted', kind: 'customers', text: `eingeschränkt (OCM: ${st.usage})` };
-  if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', text: 'öffentlich' };
+  if (reg && !proof) return { cls: 'unknown', reg: reg.k, text: reg.k === 'fail' ? 'Zugang gerade nicht prüfbar (Ladesäulenregister nicht erreichbar)' : reg.k === 'thin' ? `öffentlicher Zugang nicht belegt (Ladesäulenregister, Stand ${dDE(reg.stand)}: keine Angabe zur Zugangsbeschränkung, Firmen- oder Institutsstandort möglich)` : `öffentlicher Zugang nicht belegt (nicht im Ladesäulenregister der Bundesnetzagentur, Stand ${dDE(reg.stand)})` };
+  if (afir && !proof) return { cls: 'unknown', text: 'öffentlicher Zugang nicht belegt (Preis-/Standortmeldung ist kein Zugangsnachweis)' };
+  if (proof && reg) {
+    // „Nur für Kunden/Besucher“ (Register) außerhalb öffentlicher Ladenetze und Schnelllader: bedingt zugänglich
+    if (reg.cust && !reg.net && !reg.road && !(reg.hpc && reg.open)) return { cls: 'restricted', kind: 'customers', text: 'nur für Kunden/Besucher (Ladesäulenregister)' };
+    return { cls: 'public', level: reg.k === 'net' ? 'net' : 'reg', note: reg.road ? null : reg.cust ? 'Parkplatz nur für Kunden/Besucher (Register)' : null, text: `öffentlich (${regText(reg)})${reg.road ? ' · Rastanlage' : reg.cust ? ' · Parkplatz nur für Kunden/Besucher' : ''}` };
+  }
+  if (/\b(business owner|private residence|private owner)\b/i.test(`${st?.op || ''}`)) return { cls: 'unknown', text: 'Betreiber ist ein Betrieb/Privatperson – öffentlicher Zugang nicht belegt' };
+  if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', level: official ? 'reg' : 'dir', text: official ? 'öffentlich' : 'öffentlich laut Verzeichnis (nicht amtlich bestätigt)' };
   return { cls: 'unknown', text: 'Zugang ungeklärt' };
 }
 // 2.26: einzige Regel für „darf in Ergebnissen/Karte/Empfehlungen erscheinen“: nachweislich öffentlich (oder Kundenparkplatz mit ausdrücklicher Freigabe)
 export const accessShown = (acc, customerSites) => acc.cls === 'public' || (acc.cls === 'restricted' && acc.kind === 'customers' && !!customerSites);
+// 3.5.1: dieselbe Regel für fertige Kandidatenlisten (Sammelpunkt vor jeder Ausgabe)
+export const openOnly = (list, customerSites) => list.filter(c => accessShown(accessClass(c.st), customerSites));

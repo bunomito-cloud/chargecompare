@@ -56,7 +56,7 @@ test('TEVI (A) Tarifprofil: mit aus der Produktion übernommenem Vertrag 0,42 �
 });
 test('TEVI (B) Zugang: Konflikt bleibt bestehen (keine pauschale Lockerung); ohne Kundenhinweis im Standortnamen wäre die Station sichtbar', () => {
   const a = accessClass(mk()); assert.equal(a.cls, 'conflict'); assert.ok(!accessShown(a, true));
-  const priv = { ...mk(), siteName: 'Parkplatz Nord' }; assert.equal(accessClass(priv).cls, 'public');
+  const priv = { ...mk(), siteName: 'Parkplatz Nord', reg: { k: 'reg', by: 'op' } }; assert.equal(accessClass(priv).cls, 'public');
   const real = { ...mk(), osm: { how: 'op', x: { a: 'private' } } }; assert.equal(accessClass(real).cls, 'conflict', 'harte OSM-Einschränkung bleibt Konflikt');
 });
 

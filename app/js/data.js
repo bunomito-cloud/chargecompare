@@ -1,5 +1,7 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
+import { ohText } from './oh.js';
 import { dataUrl } from './config.js';
+import { attachAccess, prefetchAccess } from './access.js';
 import { contractOffers } from './contracts.js';
 import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , aliasDuplicate, curDisjoint } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
@@ -207,8 +209,10 @@ export async function detoursDir(items) {
     const ch = items.slice(i, i + 48), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
     const c1 = ch.flatMap(x => [x.a, x.st]).map(f).join(';'), c2 = ch.flatMap(x => [x.st, x.b]).map(f).join(';');
     const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
+    // Fahrtrichtung mitgeben, damit der Messpunkt auf der richtigen Fahrbahn einrastet; unterstützt der Dienst das nicht, ohne Richtung
+    const bg = p => p.brg == null ? '' : `${p.brg},45`, b1 = ch.flatMap(x => [bg(x.a), '']).join(';'), b2 = ch.flatMap(x => ['', bg(x.b)]).join(';'), ask = (c, b) => { const q = `${c}?sources=${src}&destinations=${dst}&annotations=distance`; return /\d/.test(b) ? table(`${q}&bearings=${b}`).then(r => { if (!r?.distances) throw new Error('ohne Richtung'); return r; }).catch(() => table(q)) : table(q); };
     try {
-      const [r1, r2] = await Promise.all([table(`${c1}?sources=${src}&destinations=${dst}&annotations=distance`), table(`${c2}?sources=${src}&destinations=${dst}&annotations=distance`)]);
+      const [r1, r2] = await Promise.all([ask(c1, b1), ask(c2, b2)]);
       ch.forEach((x, j) => { const d1 = r1?.distances?.[j]?.[j], d2 = r2?.distances?.[j]?.[j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
     } catch { }
   });
@@ -278,7 +282,7 @@ export const KWI_PAUSED = 'automatische Aktualisierung ausgesetzt (Nutzungsbedin
 let kwiHit = null;
 async function teslaSites(tiles) {
   if (!kwiHit || Date.now() - kwiHit.t > 18e5) {
-    const d = await getJSON(SRC.kwi.url, { cache: 'no-cache' }).catch(e => { if (kwiHit) return kwiHit.d; throw e; }); // Ausfall: geladener Bestand bleibt
+    const get = () => getJSON(SRC.kwi.url, { cache: 'no-cache' }), d = await get().catch(e => { if (kwiHit) return kwiHit.d; return get().catch(() => { throw e; }); }); // Ausfall: geladener Bestand bleibt, sonst ein zweiter Versuch – ohne diese Datei fehlt jeder Supercharger im Plan
     if (!d || !d.sites) throw new Error('Tesla-Preisdaten nicht verfügbar');
     kwiHit = { t: Date.now(), d };
   }
@@ -300,6 +304,15 @@ export function kwiPrice(rows, tz, date) {
   const { h, wd } = hourIn(tz, date);
   const row = rows.length === 7 ? rows[wd] : rows[0];
   return row && row[h] != null ? row[h] : null;
+}
+// 3.5: zusammenhängendes Preisfenster des gespeicherten Fahrertarifs um einen Zeitpunkt (Ortszeit) – Grundlage der eigenen Preiserfassung. null = Preis gilt rund um die Uhr
+export function kwiSpan(k, at, which = 'T') {
+  const { h, wd } = hourIn(k.tz, at), rows = k[which], row = rows.length === 7 ? rows[wd] : rows[0], v = row?.[h]; if (v == null) return null;
+  const eq = x => x != null && Math.abs(x - v) < 1e-9, all = row.every(eq); let a = h, b = h + 1;
+  if (!all) { while (eq(row[(a + 23) % 24]) && a > h - 23) a--; while (eq(row[b % 24]) && b < a + 24) b++; }
+  const days = rows.length === 7 ? rows.map((r, i) => (all ? r.every(eq) : [...Array(b - a).keys()].every(i2 => eq(r[(a + i2 + 24) % 24]))) ? i + 1 : 0).filter(Boolean) : [], p = x => String((x + 24) % 24).padStart(2, '0') + ':00';
+  if (all && days.length % 7 === 0) return null;
+  return { from: all ? '00:00' : p(a), to: all ? '23:59' : p(b), days: days.length % 7 ? days : null };
 }
 function kwiOffer(x, which, date, now, fxRates) {
   const rows = x[which]; const v = kwiPrice(rows, x.tz, date);
@@ -355,7 +368,7 @@ const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs
 
 export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Öffentlich zugänglich (AFIR-Meldepflicht gilt nur für öffentliche Ladepunkte)' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: s.oh || null, updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Standort- und Preismeldung (AFIR); kein Zugangsnachweis' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: ohText(s.oh), updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -452,6 +465,7 @@ export async function warmTiles(profile, corridorKm) {
 // Stationen für Umkreis, Kartenausschnitt (bounds {s,w,n,e}) oder Route laden. Liefert {stations, sources:[{name, ok, info}]}
 export async function loadStations({ center, radiusKm, bounds, profile, corridorKm, ocmKey, current }) {
   const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);
+  prefetchAccess(tiles);
   const sources = [];
   const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
   // OSM-Ladestationen für den Standortabgleich (gleiche 0,25°-Kacheln); Ausfall = Abgleich nicht verfügbar, Stationen bleiben
@@ -549,6 +563,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   // 2.10: Land/Region aus Koordinaten (fehlende oder widersprüchliche Community-Länderangaben)
   const geo = await loadRegions();
   if (geo) for (const [i, st] of all.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
+  // 3.5: Zugangsnachweis (Deutschland) getrennt vom Preis – Ladesäulenregister der Bundesnetzagentur
+  const ac = await attachAccess(all);
+  if (ac.n) sources.push(ac.ok ? { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: true, info: `Zugangsnachweis für ${ac.n} Stationen in Deutschland, Registerstand ${new Date(ac.stand).toLocaleDateString('de-DE')} (CC BY 4.0, Bundesnetzagentur.de)`, url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html' }
+    : { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: false, info: 'nicht vollständig ladbar – Stationen ohne prüfbaren öffentlichen Zugang bleiben ausgeblendet' });
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
 }
 
@@ -696,5 +714,7 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
   const kw = Math.max(0, ...groups.map(g => g.kw || 0));
   let points = groups.reduce((s, g) => s + (g.n || 0), 0);
   if (st.npoints && groups.length === st.groups.length) points = Math.min(points, st.npoints); // OCM: Anschlüsse ≠ gleichzeitig nutzbare Ladepunkte
+  // 3.5: Open Charge Map meldet bei Superchargern oft „1 Ladepunkt“ für den ganzen Standort – dann gilt die Stellplatzzahl des Tesla-Standortverzeichnisses
+  if (st.src === 'ocm' && st.isTesla && st.kwi?.stalls > points) points = st.kwi.stalls;
   return { all, best, groups, maxKw: kw, points, unsure };
 }

@@ -1168,3 +1168,101 @@ html:root .ccx #ccxPick .bar .ccx-btn{min-height:54px;height:auto;margin:0;align
 .ccx-geomore{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}.ccx .ccx-geomore .ccx-textbtn{margin-left:0;text-align:left}
 .ccx .ccx-msg{white-space:pre-line}
 .ccx-geo h2{margin:0 0 10px;font-size:20px}.ccx .ccx-geo .ccx-actions{margin:0 0 12px}.ccx-geo .ccx-actions .ccx-btn{margin:0;align-self:stretch}
+/* 3.4.7: Ladeprofil-Auswahl und Kurzbegründung je Stopp */
+.ccx .tp-prof .tp-chip[aria-pressed=true]{color:var(--accent-ink,#fff)}
+.ccx .ccx-jstop>summary .sub.ccx-jwhy,.ccx .ccx-jstop>summary .sub.ccx-jben{display:block;white-space:normal;overflow:visible;font-size:12px;margin:2px 0 0;line-height:1.35}
+.ccx[data-form=wide] .ccx-jstop>summary .sub.ccx-jwhy,.ccx[data-form=wide] .ccx-jstop>summary .sub.ccx-jben{font-size:14px}
+
+/* 3.4.8 Ladeprofil: immer sichtbar in der Routenplanung (Formular und eingeklappte Strecke) */
+.ccx-profile{display:grid;gap:4px;grid-column:1/-1;padding:6px 8px 8px;border-top:1px solid var(--line)}
+.ccx-plabel{font-size:12.5px;font-weight:var(--fw-bold);color:var(--ink-2);padding-left:2px}
+.ccx-pseg{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1.22fr) minmax(0,1.32fr);gap:3px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ccx .ccx-pseg button{min-height:44px;padding:0 2px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-size:13px;font-weight:var(--fw-medium);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ccx .ccx-pseg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:var(--fw-bold)}
+.ccx .ccx-pseg button[data-eff]{color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent)}
+.ccx .ccx-pseg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ccx-capsule.collapsed .ccx-profile{padding-top:4px}.ccx[data-form=phone] .ccx-capsule.collapsed .ccx-profile:not([data-other]) .ccx-plabel{display:none}
+.ccx .ccx-capsule #search>.ccx-profile{grid-row:2}.ccx[data-smode=route] .ccx-capsule #search>#go{grid-row:3!important}
+.ccx[data-form=wide] .ccx-pseg button{min-height:56px;font-size:16px}
+.ccx .tp-sc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0;padding:10px 12px;border-left:4px solid var(--hint,#E2B15A);border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:14px;line-height:1.35}.ccx .tp-sc span{flex:1 1 200px}.ccx .tp-sc .tp-chip{flex:none;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+/* Nach der Berechnung eine Zeile: Profilauswahl und Stift (die Strecke steht im Titel darunter) – Ladestopps und Navigation bleiben ohne Scrollen sichtbar */
+.ccx .ccx-capsule.collapsed{--hz:44px;display:grid;grid-template-columns:minmax(0,1fr) var(--hz);align-items:center;gap:0 2px;padding:3px}.ccx[data-form=wide] .ccx-capsule.collapsed{--hz:56px;padding:4px}
+.ccx .ccx-capsule.collapsed .ccx-profile{grid-column:1;grid-row:1;border:0;padding:0}.ccx .ccx-capsule.collapsed .ccx-profile[data-other]{padding:2px 0 0}
+.ccx .ccx-capsule.collapsed .ccx-profile:not([data-other]) .ccx-plabel{display:none}
+.ccx[data-form=phone] .ccx-capsule.collapsed .ccx-pseg{grid-template-columns:auto auto auto auto;padding:2px;gap:0}.ccx[data-form=phone] .ccx-capsule.collapsed .ccx-pseg button{font-size:12.5px;padding:0 3px}
+.ccx .ccx-capsule.collapsed .ccx-routesum{grid-column:2;grid-row:1;width:var(--hz);height:var(--hz);min-height:var(--hz);padding:0;justify-content:center}
+.ccx[data-smode=route] .ccx-capsule.collapsed .ccx-routesum>*{display:none}
+.ccx[data-smode=route] .ccx-capsule.collapsed .ccx-routesum::before{content:"";width:22px;height:22px;background:var(--accent);-webkit-mask:var(--pen) center/contain no-repeat;mask:var(--pen) center/contain no-repeat;--pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E")}
+.ccx .ccx-pseg button[data-eff]:not([aria-pressed=true]){background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--ink);font-weight:var(--fw-bold)}
+.ccx[data-form=phone]:not([data-focus]) .ccx-jprof{display:none}
+/* Smartphone: erst Ladestopps und Navigation, dann die Akkukurve; Standortangaben je Stopp in einer Zeile */
+.ccx[data-form=phone] .ccx-journey-main{display:flex!important;flex-direction:column}.ccx[data-form=phone] .ccx-journey-main>#ccxSoc{order:5}.ccx[data-form=phone] .ccx-journey-main>.ccx-socx{order:6}.ccx[data-form=phone] .ccx-journey-main>.ccx-jquality{order:7}
+.ccx[data-form=phone] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 3.5: Ladestopp auf einen Blick – Symbolzeile über die ganze Breite, Preiszustand mit Punkt und Klartext */
+.ccx-jstop>summary>.infra{grid-column:1/-1;margin:0 0 4px}
+.ccx .infra .inf{border-radius:12px}
+.ccx .ccx-detailhead+.infra,.ccx .infra{margin-top:8px}.ccx-jstop>summary{row-gap:6px}.ccx-jstop>summary>.infra{margin-top:0}
+.ccx-jstop .ccx-jpr{display:flex;align-items:center;gap:6px;color:var(--ink)}.ccx-jpr i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink-2)}
+.ccx-jpr[data-ps=ok] i{background:#1f9d63}.ccx-jpr[data-ps=last] i{background:#4C7DFF}.ccx-jpr[data-ps=old] i{background:#c98a1b}.ccx-jpr[data-ps=conflict] i{background:#d5482f}.ccx-jpr[data-ps=unk] i{background:none;border:1.5px solid var(--ink-2)}
+.ccx[data-form=phone] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{display:none}
+.ccx[data-form=wide] .inf{padding:8px 2px}.ccx[data-form=wide] .inf-h{font-size:14.5px}.ccx[data-form=wide] .inf-h .ic{font-size:21px}.ccx[data-form=wide] .inf small{font-size:13px}
+#dlgPrice .jumpnav{display:none}#dlgPrice #pVal{min-height:56px;font-size:26px;font-weight:650;width:100%}html[data-cockpit] #dlgPrice form>.row:first-of-type{display:grid!important;grid-template-columns:minmax(0,1fr) 96px!important;gap:12px;align-items:end;border:0}html[data-cockpit] #dlgPrice form>.row:first-of-type>label{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px;border:0;padding:0;width:auto;min-width:0}#dlgPrice #pCur{min-height:56px;width:100%;text-align:center}
+.ccx[data-form=phone] .ccx-jstop .ccx-jpr{font-size:12px;letter-spacing:-.02em;gap:4px;white-space:normal}.ccx[data-form=phone] .ccx-jstop .ccx-jpr i{width:7px;height:7px}
+.ccx[data-form=phone] .infra .inf small{letter-spacing:-.03em}.ccx[data-form=phone] .ccx-hero .infra .inf{padding-left:1px;padding-right:1px}
+.ccx .ccx-jbenk{display:none}.ccx[data-form=phone] .ccx-jstop:not([open])>summary .sub.ccx-jben{display:none}.ccx[data-form=phone] .ccx-jstop:not([open])>summary .sub.ccx-jbenk{display:block;font-size:12px;color:var(--accent)}
+@media(max-height:700px){.ccx[data-form=phone] .ccx-jstop .m,.ccx[data-form=phone] .ccx-jstop .v{gap:1px}.ccx[data-form=phone] .ccx-jstop>summary{row-gap:4px;padding:3px 0}.ccx[data-form=phone] .ccx-jstop .infra .inf{padding-top:3px;padding-bottom:3px}.ccx[data-form=phone] .ccx-jkpi{margin:3px 0 0}.ccx[data-form=phone] .ccx-nextact{margin:4px 0 2px}}
+/* 3.5: abgelehnter Standort auf kleinen Telefonen: zuerst der Ausweg „Auf Karte wählen“, das Ladeprofil kommt mit der Suche zurück */
+@media(max-height:700px){.ccx[data-form=phone][data-smode=place]:has(.ccx-geo) .ccx-profile{display:none!important}}
+/* Tesla: alle Stopps ohne Scrollen – Infrastruktur und Zusatzzeilen kompakt, vollständige Begründung im geöffneten Stopp */
+.ccx[data-form=wide] .ccx-jstop:not([open])>summary .sub.ccx-jben{display:none}.ccx[data-form=wide] .ccx-jstop:not([open])>summary .sub.ccx-jbenk{display:block;color:var(--accent)}
+.ccx[data-form=wide] .ccx-jstop:not([open])>summary:has(.ccx-jbenk) .ccx-jwhy{display:none}
+@media(max-height:1000px){.ccx[data-form=wide] .ccx-jstop .inf{padding:4px 2px;gap:0}.ccx[data-form=wide] .ccx-jstop .m,.ccx[data-form=wide] .ccx-jstop .v{gap:1px}.ccx[data-form=wide] .ccx-jstop>summary{padding:4px 0;row-gap:4px}.ccx[data-form=wide] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{margin-top:0}}
+@media(max-height:880px){.ccx[data-form=wide] .ccx-journey-main .ccx-soc,.ccx[data-form=wide] .ccx-soc{height:78px;margin-top:8px}.ccx[data-form=wide] .ccx-nextact{margin:6px 0 2px}}
+/* 3.6: Wünsche für den Ladestopp – drei große Schalter und Favoriten, immer im oberen Bedienbereich */
+.ccx-wants{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.66fr) minmax(0,1.26fr) minmax(0,.54fr);gap:5px;pointer-events:auto}
+.ccx .ccx-wants button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:0 4px;border:1px solid var(--line);border-radius:14px;background:var(--surface-solid);box-shadow:var(--shadow-1);color:var(--ink);font-size:13.5px;font-weight:var(--fw-bold);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ccx .ccx-wants .ic{font-size:20px;flex:none}
+.ccx .ccx-wants button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ccx .ccx-wants button[data-has]{color:var(--accent);border-color:var(--accent)}.ccx .ccx-wants .cnt{font-size:13px}
+.ccx .ccx-wants button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ccx[data-form=wide] .ccx-wants{gap:8px;margin-top:8px}.ccx[data-form=wide] .ccx-wants button{min-height:60px;font-size:15.5px;border-radius:16px}.ccx[data-form=wide] .ccx-wants .ic{font-size:23px}
+.ccx[data-form=phone][data-typing] .ccx-wants{display:none}
+.ccx-fitrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ccx-fit,.ccx-gate{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 9px;border-radius:9px;font-size:12.5px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.ccx[data-form=wide] .ccx-fit,.ccx[data-form=wide] .ccx-gate{font-size:14.5px;min-height:30px}
+.ccx-fit[data-f=fav]{background:var(--accent);color:var(--accent-ink);font-weight:var(--fw-bold)}
+.ccx-fit[data-f=yes],.ccx-gate[data-g=ok]{background:light-dark(#e3f1ec,#16322a);color:light-dark(#0d4a37,#a5e3cb)}
+.ccx-fit[data-f=maybe],.ccx-gate[data-g=warn]{background:light-dark(#fbf1dc,#33290f);color:light-dark(#6b4a06,#f0cf8a)}
+.ccx-gate[data-g=bad]{background:light-dark(#f7e7e4,#3a211d);color:light-dark(#8c2f1f,#f2b3a6)}
+.ccx-fit[data-f=no],.ccx-fit[data-f=unk],.ccx-gate[data-g=unk]{background:none;border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);color:var(--ink-2)}
+.ccx-tip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:13.5px;line-height:1.35}
+.ccx-tip span{flex:1 1 190px}.ccx-tip b{display:block;font-size:15px}.ccx .ccx-tip .ccx-btn{flex:none;margin:0}
+.ccx-tip[data-now]{background:light-dark(#e3f1ec,#16322a);color:light-dark(#0d4a37,#a5e3cb)}
+.ccx-favrow{margin-top:14px}.ccx-favrow>b{font-size:14px}.ccx-fchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ccx .ccx-fchip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font-size:14.5px;font-weight:var(--fw-medium);cursor:pointer;touch-action:manipulation}
+.ccx .ccx-fchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:var(--fw-bold)}
+.ccx[data-form=wide] .ccx-fchip{min-height:52px;font-size:16.5px;padding:0 18px}
+.ccx-favact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ccx .ccx-favact .ccx-btn{margin:0;flex:1 1 130px}.ccx .ccx-btn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:var(--fw-bold)}
+.ccx-gateline{margin:4px 0 0;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.4;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ccx-gateline[data-g=ok]{background:light-dark(#e3f1ec,#16322a);color:light-dark(#0d4a37,#a5e3cb)}.ccx-gateline[data-g=warn]{background:light-dark(#fbf1dc,#33290f);color:light-dark(#6b4a06,#f0cf8a)}.ccx-gateline[data-g=bad]{background:light-dark(#f7e7e4,#3a211d);color:light-dark(#8c2f1f,#f2b3a6)}
+.ccx-noterow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.ccx-noterow label{display:grid;gap:4px;font-size:13px}.ccx .ccx-noterow input{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink)}.ccx .ccx-noterow .ccx-btn{margin:0}
+.ccx-poi{list-style:none;margin:6px 0;padding:0;display:grid}.ccx-poi li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}.ccx-poi li:first-child{border-top:0}.ccx-poi .ic{font-size:19px}.ccx-poi li[data-lo] .tx{color:var(--ink-2)}
+.ccx-poi .rate{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.ccx-poi .rate a{color:var(--accent);min-height:36px;display:inline-flex;align-items:center}
+.ccx .ccx-mini{min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:none;color:var(--ink);font-size:14px;cursor:pointer}.ccx .ccx-mini[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ccx-favst{font-style:normal;color:var(--accent);margin-right:4px}
+@media(max-height:700px){.ccx[data-form=phone] .ccx-wants button{min-height:44px}.ccx[data-form=phone]:has(.ccx-geo) .ccx-wants{display:none}}
+/* Smartphone: Platz für die Wünsche – die Überschrift der Profilwahl entfällt, wenn ein Ergebnis vorliegt (das wirksame Profil bleibt markiert) */
+.ccx[data-form=phone][data-mode] .ccx-profile:not([data-other]) .ccx-plabel{display:none}
+/* der Punkt „Filter aktiv“ sitzt auf dem Knopf und kostet keine Breite (sonst bricht die Zeile auf dem iPhone um) */
+.ccx-chips [data-open=filter]{position:relative}.ccx-chips [data-open=filter] .dot{position:absolute;top:6px;right:7px;margin:0}
+/* die drei Wünsche stehen oben – im Filter bleibt nur die strenge Auswahl */
+.ccx .ccx-group .cfreq .chk:is(:has(#cfT),:has(#cfF),:has(#cfS)){display:none}
+.ccx[data-form=phone] .ccx-wants{margin-top:-2px}
+.ccx-jfav{color:var(--accent);font-weight:var(--fw-bold)}.ccx-jgate{color:light-dark(#8c5a06,#f0cf8a)}
+.ccx[data-form=phone][data-smode=route] .ccx-top{gap:8px}
+/* Eingabefelder der Favoriten über die volle Breite: lange Listen bleiben lesbar */
+.ccx .ccx-favs [data-finput] label{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:13px}.ccx .ccx-favs [data-finput] input{width:100%;max-width:none;text-align:left}
+/* Platz für die Wunschleiste, ohne dass Ladestopps oder Navigationsknopf aus dem Bild rutschen */
+.ccx[data-form=phone][data-smode=route] .ccx-sheet[data-detent=peek] .ccx-grip{height:26px}
+@media(max-height:880px){.ccx[data-form=wide] .ccx-top{padding-top:10px;padding-bottom:0}.ccx[data-form=wide] .ccx-wants{margin-top:0}.ccx[data-form=wide] .ccx-wants button{min-height:48px}
+.ccx[data-form=wide] .ccx-journey-main .ccx-soc,.ccx[data-form=wide] .ccx-soc{height:66px;margin-top:4px}.ccx[data-form=wide] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{display:none}}

@@ -40,20 +40,37 @@ async function run(p, s, proto) {
   await p.waitForFunction(n => window.CC.runs > n && !document.querySelector('#go').disabled, r0, { timeout: 240000 });
   await p.waitForTimeout(1200);
   return p.evaluate(() => { const s = window.CC.state(), r6 = v => v == null ? null : Math.round(v * 1e6) / 1e6;
-    return { n: s.cands.length, cands: s.cands.map(c => [c.st.id, c.offer?.status ?? null, r6(c.offer?.energyHi ?? c.offer?.energy), r6(c.cost?.total), c.access?.cls, c.cur, c.offer?.sanity || null]).sort((a, b) => a[0] < b[0] ? -1 : 1),
+    return { n: s.cands.length, cands: s.cands.map(c => [c.st.id, c.offer?.status ?? null, r6(c.offer?.energyHi ?? c.offer?.energy), r6(c.cost?.total), c.access?.cls, c.cur, c.offer?.sanity || null, r6(c.detourKm)]).sort((a, b) => a[0] < b[0] ? -1 : 1),
       recs: s.recs.map(r => [r.key, r.label, r.c.st.id, r6((r.cost || r.c.cost)?.total)]), sources: s.sources.filter(x => x.ok).map(x => x.name).sort() }; });
 }
 const A = await page(REF, devices['iPhone 13']), B = await page(PROTO, devices['iPhone 13']);
 const cmp = {};
+// 3.4.8: Umwege werden auf der richtigen Fahrbahn gemessen – gegenüber einer Referenz vor 3.4.8 ändern sich auf Strecken Gesamtkosten und damit Empfehlungen; Preis, Status und Zugang bleiben streng gleich.
+// Voller Vergleich: CC_URL auf einen Stand ab 3.4.8 setzen (Abweichung dann nicht zulässig).
+const refV = await A.p.evaluate(() => window.CC.version || ''), NEU_UMWEG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30408, NEU_ZUGANG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30500;
+// 3.5: Ladestationen ohne belegten öffentlichen Zugang entfallen, belegte Kundenparkplätze (z. B. Handel) kommen hinzu. Gegen eine ältere Referenz wird deshalb je gemeinsamer Station verglichen:
+// Preis, Status, Kosten und Zugang bleiben streng gleich; jede entfallene Station muss ohne Beleg sein, jede neue einen haben. Rollen dürfen sich nur durch die geänderte Auswahl ändern.
+console.log('Referenz', refV, NEU_UMWEG ? '(vor 3.4.8: Gesamtkosten auf Strecken dürfen abweichen)' : '(voller Vergleich)');
 for (const s of SC) {
   const [ra, rb] = await Promise.all([run(A.p, s, false), run(B.p, s, true)]);
+  if (NEU_ZUGANG) {
+    const mb = new Map(rb.cands.map(x => [x[0], x])), ma = new Map(ra.cands.map(x => [x[0], x])), both = ra.cands.filter(x => mb.has(x[0])), key = (x, y) => JSON.stringify(x.map((v, i) => i === 7 || (i === 3 && x[7] !== y[7]) || (i === 5 && x[1] == null && x[0].startsWith('osm:')) ? 0 : v)); // Gesamtkosten nur bei anders gemessenem Umweg abweichend; Stromart ohne Preis jetzt aus dem Register
+    const bad = both.filter(x => key(x, mb.get(x[0])) !== key(mb.get(x[0]), x)), weg = ra.cands.filter(x => !mb.has(x[0])).map(x => x[0]), neu = rb.cands.filter(x => !ma.has(x[0])).map(x => x[0]);
+    const why = await B.p.evaluate(([weg, neu]) => { const s = window.CC.state(), pub = new Map(s.cands.map(c => [c.st.id, c.access])), g = {}; const offen = []; for (const i of weg) { const x = s.hidden.get(i); if (!x) offen.push(i); else { const k = x.replace(/ \(.*/, '').slice(0, 40); g[k] = (g[k] || 0) + 1; } } return { grund: g, offen, neu: neu.filter(i => pub.get(i)?.cls !== 'public').slice(0, 5) }; }, [weg, neu]);
+    cmp[s.n] = { ref: ra.n, proto: rb.n, recs: rb.recs.map(x => x[0]), entfallen: weg.length, neu: neu.length, diff: bad.length };
+    ok(`${s.n}: gemeinsame Stationen – Preise, Status, Kosten, Zugang identisch`, both.length > 0 && !bad.length, `${both.length} gemeinsam, ${weg.length} entfallen, ${neu.length} neu${bad.length ? ` · ${JSON.stringify(bad.slice(0, 2).map(x => [x, mb.get(x[0])]))}` : ''}`);
+    ok(`${s.n}: entfallene Stationen ohne, neue mit belegtem öffentlichem Zugang`, why.offen.filter(i => !i.startsWith('osm:')).length === 0 && !why.neu.length, JSON.stringify(why));
+    ok(`${s.n}: Empfehlungen vorhanden, nur aus belegten Stationen`, rb.recs.length > 0 && rb.recs.every(r => mb.has(r[2])), rb.recs.map(x => x[0]).join(','));
+  }
+  if (!NEU_ZUGANG) {
   // 3.1: auf Strecken wird der Umweg zusätzlicher Schnelllader gemessen statt geschätzt – nur deren Gesamtkosten dürfen (bei wenigen Stationen) abweichen, nie Preis, Status oder Zugang
-  const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && nCost <= Math.max(3, ra.n * 0.05) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
+  const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 || i === 7 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && (NEU_UMWEG || nCost <= Math.max(3, ra.n * 0.05)) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = (NEU_UMWEG && s.mode === 'route' && nCost > 0) || JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
   const diff = same ? 0 : ra.cands.filter((x, i) => JSON.stringify(x) !== JSON.stringify(rb.cands[i])).length;
   cmp[s.n] = { ref: ra.n, proto: rb.n, recs: ra.recs.map(x => x[0]), diff };
   ok(`${s.n}: Kandidaten, Preise, Status, Kosten, Zugang identisch`, same && ra.n > 0, `${ra.n} / ${rb.n} Stationen${diff ? `, ${diff} abweichend` : ''}`);
   if (s.soc) ok(`${s.n}: Ladeplan vorhanden (Stoppauswahl weicht seit 3.1 bewusst von der Produktion ab)`, rb.recs.length > 0, rb.recs.map(x => x[0]).join(','));
   else ok(`${s.n}: Empfehlungen (Rolle, Station, Kosten) identisch`, sameR, ra.recs.map(x => x[0]).join(','));
+  }
   ok(`${s.n}: Firewall – nur öffentliche Ladepunkte`, rb.cands.every(x => ['public', 'restricted'].includes(x[4])));
   // Anzeige im Prototyp = Werte des Kerns
   const shown = await B.p.evaluate(() => {

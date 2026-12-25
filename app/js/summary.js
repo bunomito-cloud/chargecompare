@@ -75,7 +75,7 @@ export function decisionSummary(res, S, advice = null) {
   // Eine separate Preisrangfolge ist nur der ausdrücklich gekennzeichnete Einzelvergleich.
   const recs = res.recs || [];
   const route = res.mode === 'route';
-  const primary = !route && recs.find(r => r.key === 'cheap');
+  const cheapRec = !route && recs.find(r => r.key === 'cheap'), primary = !route && (recs.find(r => r.key === 'best') || cheapRec);
   const best = primary && pool.includes(primary.c) ? primary.c : null;
   const potential = !route && recs.find(r => r.key === 'potential' && pool.includes(r.c));
   const plan = route && res.plan && !res.plan.infeasible ? res.plan : null;
@@ -122,7 +122,9 @@ export function decisionSummary(res, S, advice = null) {
     if (tripInfo.chargedKWh != null) A.push({ q: 'Energie unterwegs', a: `${eur(tripInfo.chargedKWh, 1)} kWh in den Akku laden, ${eur(tripInfo.paidKWh, 1)} kWh bezahlt.` });
     A.push({ q: 'Einzelvergleich (keine Ladeplanung)', a: 'Die Tabelle vergleicht Stationen für die eingestellte Energiemenge; sie ersetzt den Ladeplan nicht.' });
   } else {
-    A.push({ q: 'Wo lade ich am günstigsten?', a: best ? factsSentence(facts(best)) : 'Keine sichere Hauptempfehlung aus der aktuellen Auswahl verfügbar.' });
+    if (primary?.key === 'best' && best) A.push({ q: 'Was ist für mein Ladeprofil die beste Wahl?', a: `${factsSentence(facts(best))} ${primary.why || ''}`.trim() });
+    const cheapC = primary?.key === 'best' && cheapRec && pool.includes(cheapRec.c) ? cheapRec.c : best;
+    A.push({ q: 'Wo lade ich am günstigsten?', a: cheapC ? factsSentence(facts(cheapC)) : 'Keine sichere Hauptempfehlung aus der aktuellen Auswahl verfügbar.' });
     if (potential) A.push({ q: 'Potenziell günstiger – Preis vor dem Laden prüfen', a: factsSentence(facts(potential.c)) });
   }
   A.push({ q: 'Lohnt sich der nächste Supercharger?', a: !sc ? 'Kein Supercharger mit nutzbarem Preis in der Auswahl.' : sc === best ? `Ja: ${stationName(sc.st)} ist die Hauptempfehlung (${eur(sc.cost.total)} €, Preis ${quality(sc)}).` : `${stationName(sc.st)} kostet im Einzelvergleich ${eur(sc.cost.total)} € (Preis ${quality(sc)})${best ? `; Hauptempfehlung: ${stationName(best.st)}, ${eur(best.cost.total)} €` : ''}.` });
@@ -243,7 +245,7 @@ export function canonicalResult(res, S, { now = new Date(), runId = null, advice
   const facts = items.flatMap(it => [
     [`${it.ref}#total`, it.totalEUR, 'EUR', 'costOf'], [`${it.ref}#price`, it.priceEURPerKWh, 'EUR/kWh', 'offersFor'], [`${it.ref}#duration`, it.durationMinutes, 'min (Schätzung)', 'costOf'],
   ].filter(x => x[1] != null).map(([ref, value, unit, origin]) => ({ ref, value, unit, origin })));
-  const route = res.mode === 'route', primary = !route && items.find(x => x.role === 'cheap') || null;
+  const route = res.mode === 'route', primary = !route && (items.find(x => x.role === 'best') || items.find(x => x.role === 'cheap')) || null;
   const status = route ? (items.some(x => /^plan/.test(x.role)) ? 'plan' : 'no_plan') : primary ? 'recommendation' : 'no_recommendation';
   const body = { schemaVersion: RESULT_SCHEMA, mode: res.mode || 'place', energyKWh: energy, status, primaryRef: primary?.ref ?? null, items, facts };
   return deepFreeze({ ...body, resultId: `res-${fnv(JSON.stringify([body.mode, energy, items.map(x => [x.ref, x.totalEUR, x.priceQuality])]))}`, runId, generatedAt: now.toISOString(), stale: false, reason: null,

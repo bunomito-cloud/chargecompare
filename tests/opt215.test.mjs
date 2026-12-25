@@ -13,7 +13,7 @@ for (const temp of [5, 0]) test(`Preisoptimiert ${temp} °C: Kern ≤ ohne Karte
 });
 test('Ausgewogen darf bestätigte Preise vorziehen (dokumentierter Unterschied), Preisoptimiert nie teurer', () => {
   const bal = planStops(kern, car, 755, { mode: 'balanced' }), pr = planStops(kern, car, 755, { mode: 'price' });
-  assert.ok(pr.total <= bal.total + 0.01); assert.equal(pr.mode, 'Preisoptimiert'); assert.equal(bal.mode, 'Ausgewogen');
+  assert.ok(pr.total <= bal.total + 0.01); assert.equal(pr.mode, 'Sparsam'); assert.equal(bal.mode, 'Ausgewogen');
 });
 test('Nur bestätigte Preise: kein unverbindlicher Stopp', () => {
   const p = planStops(kern, car, 755, { mode: 'confirmed' });

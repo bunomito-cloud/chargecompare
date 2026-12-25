@@ -211,7 +211,7 @@ test('TECH02-4 TEVI/Firmenlader (Befund, keine Regel-/Tarifänderung): Zugangsko
   const firmSt = { src: 'osm', name: firm[2] || 'Firmenlader', op: firm[3] || '', lat: firm[0], lon: firm[1], osm: { how: 'self', x: firm[7], name: firm[2] }, groups: [{ cur: 'dc', kw: 50 }] };
   assert.equal(accessClass(tevi).cls, 'conflict'); assert.ok(!accessShown(accessClass(tevi), true)); assert.ok(!accessShown(accessClass(firmSt), true), 'Firmenlader mit Zugangsbeschränkung ausgeschlossen');
   const mk = (st, total) => ({ ...c('x', total), st: { ...c('x', total).st, ...st, id: st.id || st.name, lat: 49, lon: 11 } });
-  const cands = [mk({ ...tevi, id: 'TEVI', lat: 49, lon: 11 }, 8), mk({ ...firmSt, id: 'FIRMA' }, 7), (() => { const p = c('PUBLIC', 25); p.st.src = 'afir'; return p; })()].filter(x => accessShown(accessClass(x.st), false));
+  const cands = [mk({ ...tevi, id: 'TEVI', lat: 49, lon: 11 }, 8), mk({ ...firmSt, id: 'FIRMA' }, 7), (() => { const p = c('PUBLIC', 25); p.st.src = 'afir'; p.st.reg = { k: 'reg', by: 'op' }; return p; })()].filter(x => accessShown(accessClass(x.st), false));
   const rs = recommend(cands, { mode: 'place', car: S.car }); assert.deepEqual(rs.map(r => r.c.st.id), ['PUBLIC']);
   const pid = cat.providers.find(p => /n-?ergie/i.test(p.name)).id, ctx = m => ({ date: new Date('2026-12-18T10:00'), now: new Date('2026-12-18T10:00'), filters: { current: 'any', minKw: 0, ccsOnly: true }, research: [], profile: { visa: true, mastercard: true, girocard: true, apps: true }, fxRates: {}, tariffMode: 'all', contracts: { catalog: cat, mine: m } });
   assert.equal(offersFor(tevi, ctx({ [pid]: 'strom' })).best.energy, 0.42); assert.equal(offersFor(tevi, ctx({})).best.energy, 0.52, 'Tarif unabhängig vom Zugang – keine Tarifänderung');

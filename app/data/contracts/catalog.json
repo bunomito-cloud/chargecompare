@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-14",
+ "updated": "2026-12-25",
  "note": "Vertragstarife und öffentliche Ad-hoc-Angebote aus veröffentlichten Tarifangaben. Zuordnung zu einer Station nur über den gemeldeten Betreiber (eigenes Netz/Verbund, namentlich genannte Betreiber), Land und Leistungsstufe. Partner-/Roamingpreise ohne belegte Stationszugehörigkeit werden nie einer Station zugeordnet. Obergrenzen („bis zu“) werden als solche gekennzeichnet; Mindestpreise („ab“) nie verwendet. Preise inkl. MwSt.",
  "providers": [
   {
@@ -468,7 +468,7 @@
      "name": "Passport Motion (Abo)",
      "type": "sub",
      "monthly": 5.99,
-     "unknown": "standortabhängige Preise – IONITY nennt nur „ab 0,39 €/kWh“ (Mindestpreis, kein verbindlicher Ladepunktpreis)",
+     "unknown": "standortabhängige Preise – IONITY nennt nur Mindestpreise („ab“), keinen verbindlichen Ladepunktpreis",
      "rules": []
     },
     {
@@ -476,7 +476,7 @@
      "name": "Passport Power (Abo)",
      "type": "sub",
      "monthly": 11.99,
-     "unknown": "standortabhängige Preise – IONITY nennt nur „ab 0,39 €/kWh“ (Mindestpreis, kein verbindlicher Ladepunktpreis)",
+     "unknown": "standortabhängige Preise – IONITY nennt nur Mindestpreise („ab“), keinen verbindlichen Ladepunktpreis",
      "rules": []
     },
     {
@@ -583,7 +583,8 @@
        "cur": "ac",
        "energy": 0.47,
        "label": "Aral pulse Klassik – AC",
-       "cc": "DE"
+       "cc": "DE",
+       "to": "2026-12-31"
       },
       {
        "scope": "own",
@@ -592,7 +593,8 @@
        "maxKw": 50,
        "energy": 0.52,
        "label": "Aral pulse Klassik – DC bis 50 kW",
-       "cc": "DE"
+       "cc": "DE",
+       "to": "2026-12-31"
       },
       {
        "scope": "own",
@@ -601,40 +603,253 @@
        "minKw": 51,
        "energy": 0.62,
        "label": "Aral pulse Klassik – HPC über 50 kW",
-       "cc": "DE"
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "ac",
+       "energy": 0.44,
+       "label": "Aral pulse Klassik – AC (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01",
+       "derived": "rechnerisch abgeleitet: bisheriger Preis minus 3 ct/kWh laut Ankündigung für alle Tarife zum 01.01.2027"
+      },
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "dc",
+       "maxKw": 50,
+       "energy": 0.49,
+       "label": "Aral pulse Klassik – DC bis 50 kW (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01",
+       "derived": "rechnerisch abgeleitet: bisheriger Preis minus 3 ct/kWh laut Ankündigung für alle Tarife zum 01.01.2027"
+      },
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.59,
+       "label": "Aral pulse Klassik – HPC über 50 kW (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
       }
      ],
      "source": {
-      "title": "Aral pulse senkt Ladepreise im Klassik-Tarif (ecomento, 01.07.2026)",
-      "url": "https://ecomento.de/2026/07/01/aral-pulse-senkt-ladepreise-im-klassik-tarif/",
-      "checked": "2026-12-13",
-      "how": "HPC 0,62 €/kWh auf aral.de bestätigt; AC 0,47 / DC ≤ 50 kW 0,52 €/kWh laut Presse (ecomento, 01.07.2026)",
-      "quality": "secondary"
-     },
-     "verify": {
-      "url": "https://www.aral.de/de/global/retail/pulse.html",
-      "checks": [
-       {
-        "label": "Aral pulse Klassik",
-        "value": "0,62 €/kWh",
-        "rules": [
-         2
-        ]
-       }
-      ]
+      "title": "Aral pulse senkt Preise in allen Tarifen um 3 ct/kWh zum 01.01.2027 (electrive, 16.12.2026)",
+      "url": "https://www.electrive.net/2026/12/16/aral-pulse-senkt-preise-in-allen-tarifen-um-3-cent-pro-kilowattstunde/",
+      "checked": "2026-12-25",
+      "quality": "secondary",
+      "how": "über 50 kW: 0,62 €/kWh bis 31.12.2026, 0,59 €/kWh ab 01.01.2027 laut mehreren Fachmedien; AC und DC bis 50 kW aus der Ankündigung „alle Tarife −3 ct“ abgeleitet; Betreiberseite automatisch nicht mehr prüfbar (Seitenaufbau geändert)"
      },
      "type": "free"
     },
     {
      "id": "extra",
      "name": "Extra (2,99 €/Monat)",
-     "unknown": "widersprüchliche Angaben zu den kWh-Preisen – nicht zugeordnet",
-     "rules": [],
-     "type": "sub"
+     "unknown": "AC und DC bis 50 kW: Preise nicht eindeutig belegt",
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.54,
+       "label": "Aral pulse Extra – HPC über 50 kW",
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Aral( pulse| AG)?\\b",
+       "cur": "dc",
+       "minKw": 51,
+       "energy": 0.51,
+       "label": "Aral pulse Extra – HPC über 50 kW (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
+      }
+     ],
+     "type": "sub",
+     "monthly": 2.99,
+     "source": {
+      "title": "Aral pulse senkt Preise in allen Tarifen um 3 ct/kWh zum 01.01.2027 (electrive, 16.12.2026)",
+      "url": "https://www.electrive.net/2026/12/16/aral-pulse-senkt-preise-in-allen-tarifen-um-3-cent-pro-kilowattstunde/",
+      "checked": "2026-12-25",
+      "quality": "secondary",
+      "how": "über 50 kW: 0,54 €/kWh bis 31.12.2026, 0,51 €/kWh ab 01.01.2027 laut mehreren Fachmedien; Grundgebühr 2,99 €/Monat"
+     }
     }
    ],
    "cc": [
     "DE"
+   ]
+  },
+  {
+   "id": "lidl",
+   "name": "Lidl Plus",
+   "cc": [
+    "DE"
+   ],
+   "plans": [
+    {
+     "id": "app",
+     "name": "Lidl Plus-App (ohne Grundgebühr)",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^Lidl\\b",
+       "cur": "ac",
+       "energy": 0.29,
+       "label": "Lidl Plus-App – AC",
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Lidl\\b",
+       "cur": "ac",
+       "energy": 0.27,
+       "label": "Lidl Plus-App – AC (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
+      },
+      {
+       "scope": "own",
+       "op": "^Lidl\\b",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 0.44,
+       "label": "Lidl Plus-App – DC unter 150 kW",
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Lidl\\b",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 0.42,
+       "label": "Lidl Plus-App – DC unter 150 kW (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
+      },
+      {
+       "scope": "own",
+       "op": "^Lidl\\b",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 0.47,
+       "label": "Lidl Plus-App – HPC ab 150 kW",
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Lidl\\b",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 0.45,
+       "label": "Lidl Plus-App – HPC ab 150 kW (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
+      }
+     ],
+     "source": {
+      "title": "Lidl: reguläre Ladepreise sinken 2027 um 2 ct/kWh (GoingElectric, 18.12.2026)",
+      "url": "https://www.goingelectric.de/2026/12/18/news/lidl-regulaere-ladepreise-sinken-2027-um-2-cent-pro-kwh/",
+      "checked": "2026-12-25",
+      "quality": "secondary",
+      "how": "App-Preise bis 31.12.2026: AC 0,29 / DC 0,44 / HPC 0,47 €/kWh, ab 01.01.2027 je 2 ct weniger laut mehreren Fachmedien; HPC = ab 150 kW; befristete Aktionen nicht berücksichtigt; Bezahlung über Lidl Pay"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kaufland",
+   "name": "Kaufland",
+   "cc": [
+    "DE"
+   ],
+   "plans": [
+    {
+     "id": "app",
+     "name": "Kaufland-App (ohne Grundgebühr)",
+     "type": "free",
+     "monthly": 0,
+     "rules": [
+      {
+       "scope": "own",
+       "op": "^Kaufland\\b",
+       "cur": "ac",
+       "energy": 0.29,
+       "label": "Kaufland-App – AC",
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Kaufland\\b",
+       "cur": "ac",
+       "energy": 0.27,
+       "label": "Kaufland-App – AC (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
+      },
+      {
+       "scope": "own",
+       "op": "^Kaufland\\b",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 0.44,
+       "label": "Kaufland-App – DC unter 150 kW",
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Kaufland\\b",
+       "cur": "dc",
+       "maxKw": 149,
+       "energy": 0.42,
+       "label": "Kaufland-App – DC unter 150 kW (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
+      },
+      {
+       "scope": "own",
+       "op": "^Kaufland\\b",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 0.47,
+       "label": "Kaufland-App – HPC ab 150 kW",
+       "cc": "DE",
+       "to": "2026-12-31"
+      },
+      {
+       "scope": "own",
+       "op": "^Kaufland\\b",
+       "cur": "dc",
+       "minKw": 150,
+       "energy": 0.45,
+       "label": "Kaufland-App – HPC ab 150 kW (ab 01.01.2027)",
+       "cc": "DE",
+       "from": "2027-01-01"
+      }
+     ],
+     "source": {
+      "title": "Kaufland: Laden ab Januar 2027 zwei Cent günstiger (GoingElectric, 21.12.2026)",
+      "url": "https://www.goingelectric.de/2026/12/21/news/kaufland-laden-ab-januar-2027-zwei-cent-pro-kwh-guenstiger/",
+      "checked": "2026-12-25",
+      "quality": "secondary",
+      "how": "App-Preise bis 31.12.2026: AC 0,29 / DC 0,44 / HPC 0,47 €/kWh, ab 01.01.2027 je 2 ct weniger laut mehreren Fachmedien; HPC = ab 150 kW; befristete Aktionen nicht berücksichtigt"
+     }
+    }
    ]
   },
   {

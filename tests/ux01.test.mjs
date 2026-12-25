@@ -20,5 +20,5 @@ test('Tarif: N-ERGIE-Stromkundentarif im Profil → 0,42 €/kWh (Vertrag), ohne
 });
 test('Zugang (Befund): Standortname „Kundenparkplatz“ gegen AFIR „öffentlich“ = conflict → ausgeschlossen, auch mit Kundenparkplatz-Freigabe (unverändert zu 2.27.0)', () => {
   const a = accessClass(mk()); assert.equal(a.cls, 'conflict'); assert.ok(!accessShown(a, false) && !accessShown(a, true));
-  assert.equal(accessClass(mk('Parkplatz Nord')).cls, 'public', 'ohne Kundenhinweis im Namen bleibt die Station sichtbar');
+  assert.equal(accessClass({ ...mk('Parkplatz Nord'), reg: { k: 'reg', by: 'op' } }).cls, 'public', 'ohne Kundenhinweis im Namen bleibt die Station sichtbar');
 });

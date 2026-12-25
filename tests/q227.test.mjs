@@ -19,7 +19,7 @@ test('Allgemeine Wirkung: Firmen-/Betriebs-Namen in jeder Quelle (afir, ocm, osm
     for (const op of ['FIRMENLADEN', 'Firmenladestation GmbH', 'Firmenparkplatz Nord', 'Mitarbeiterladen', 'Fuhrpark Süd'])
       assert.ok(!accessShown(accessClass({ src, op, name: op, groups: [], usage: src === 'ocm' ? 'Public' : undefined }), true), `${src} ${op}`);
   for (const op of ['Stadtwerke Musterstadt', 'reev GmbH', 'Allego', 'Dorfladen eG', 'Firmenich Energie'])
-    assert.ok(accessShown(accessClass({ src: 'afir', op, name: op, groups: [] }), false), op);
+    assert.ok(accessShown(accessClass({ src: 'afir', op, name: op, groups: [], reg: { k: 'reg', by: 'op' } }), false), op);
 });
 test('Rohdaten-Befund 3,40*: Minutengebühr ab Minute 30 (0,595 €/min) auf eine 4-h-AC-Ladung hochgerechnet ist kein bestätigter Preis', () => {
   const st = byId('DECPIL6871655');

@@ -4,19 +4,22 @@
 // Kacheln bleiben im Gerätespeicher (Cache Storage), bis ein neuer Datenstand erscheint.
 import { dataUrl } from './config.js';
 import { haversine, tilesForRadius } from './core.js';
+import { wcOf } from './wish.js';
 
 export const DEG = 0.1;
 // Höchstes unterstütztes Infrastruktur-Datenformat (meta.schema); geprüft von pipeline/check_poi.py vor Übernahme/Veröffentlichung
 export const POI_SCHEMA_MAX = 3;
 export const RADII = [100, 250, 500, 1000];
 export const WALK_FACTOR = 1.3; // Fußweg ≈ Luftlinie × 1,3 (Schätzung, keine Fußgänger-Route)
+// 3.5: einheitliche Vektorsymbole (24er-Raster, Strichstärke 1,9, Farbe des Textes) statt Emojis – auf iPhone und im Tesla-Browser gleich
+const svg = d => `<svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 export const CATS = {
-  t: { sym: '🚻', name: 'Toilette' },
-  c: { sym: '☕', name: 'Café/Bäckerei' },
-  r: { sym: '🍽', name: 'Restaurant/Imbiss' },
-  s: { sym: '🛒', name: 'Einkauf' },
-  g: { sym: '🌳', name: 'Grünfläche' },
-  d: { sym: '☂', name: 'Wetterschutz' },
+  t: { sym: svg('<circle cx="7" cy="4.6" r="1.9"/><path d="M4.4 9h5.2v6H8.6v6H5.4v-6h-1z"/><circle cx="17" cy="4.6" r="1.9"/><path d="M17 9l3.2 7h-1.7v5h-3v-5h-1.7z"/><path d="M12 3v18"/>'), name: 'Toilette', short: 'WC' },
+  r: { sym: svg('<path d="M5 3v5.5a3 3 0 0 0 6 0V3M8 3v18"/><path d="M18.5 21V3c-2.6 1.4-3.5 4.6-3.5 9h3.5"/>'), name: 'Restaurant/Imbiss', short: 'Essen' },
+  c: { sym: svg('<path d="M4 9.5h12.5V15a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16.5 11h1.3a2.7 2.7 0 0 1 0 5.4h-1.5M8 3.2v3M12.3 3.2v3"/>'), name: 'Café/Bäckerei', short: 'Café' },
+  s: { sym: svg('<path d="M2.5 4H5l2.3 11h10.4L20 7.5H6"/><circle cx="8.8" cy="19.3" r="1.5"/><circle cx="16.4" cy="19.3" r="1.5"/>'), name: 'Einkauf', short: 'Einkauf' },
+  g: { sym: svg('<path d="M12 21v-6M9 15.5a4 4 0 0 1-2-7.2 5 5 0 0 1 10 0 4 4 0 0 1-2 7.2z"/>'), name: 'Grünfläche', short: 'Grün' },
+  d: { sym: svg('<path d="M3 12a9 9 0 0 1 18 0zM12 12v6.5a2 2 0 0 0 4 0"/>'), name: 'Wetterschutz', short: 'Dach' },
 };
 const ART = {
   wc: 'öffentliche Toilette', cafe: 'Café', ice_cream: 'Eiscafé', bakery: 'Bäckerei', pastry: 'Konditorei',
@@ -106,6 +109,34 @@ export function comfortScore(cf) {
   if (cf.has.g?.length) s += 0.5;
   if (cf.has.d?.length || cf.covered) s += 0.5;
   return s;
+}
+// 3.5: Infrastruktur eines Ladestopps auf einen Blick: WC, Essen, Café, Einkauf – je genau ein Zustand, zur voraussichtlichen Ankunft.
+// open/yes = eingetragen (Öffnung belegt bzw. unbekannt) · closed = laut Öffnungszeiten bei Ankunft geschlossen oder nicht zugänglich · unk = kein Eintrag/keine Daten (heißt nicht „gibt es nicht“) · load = wird geladen
+export const ICO = { pin: svg('<path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'), card: svg('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>'), bolt: svg('<path d="M13 3L5.5 13.5H11L10 21l8-11h-5.5z"/>') };
+export const INFRA = ['t', 'r', 'c', 's'];
+export function infraOf(st, radius, at = new Date()) {
+  const recs = recsFor(st, radius); if (!recs) return INFRA.map(k => ({ k, state: 'load' }));
+  if (recs.nodata) return INFRA.map(k => ({ k, state: 'unk', nodata: true }));
+  const cf = comfortOf(st, recs, radius, at);
+  return INFRA.map(k => {
+    const l = (k === 't' ? [...(cf.has.t || []), ...cf.wcIn] : cf.has[k] || []).map(i => {
+      const a = k === 't' ? (i.kat === 't' && i.x.wc !== 'yes' ? i.x.a : i.x.wa) : null, inside = k === 't' && i.kat !== 't';
+      const shut = (i.state?.known && !i.state.open) || /^(no|private)$/.test(a || ''), guest = k === 't' && (a === 'customers' || (inside && a !== 'yes'));
+      return { i, shut, guest, open: !!(i.state?.known && i.state.open), rank: (shut ? 1e6 : 0) + i.d + (guest ? 40 : 0) + (i.state?.known ? 0 : 60) };
+    }).sort((x, y) => x.rank - y.rank), b = l[0];
+    // 3.6: kein eingetragenes (oder nur ein geschlossenes) WC – möglicher Standort mit üblicherweise vorhandenem Kunden-WC: immer als Vermutung gekennzeichnet
+    if (k === 't' && (!b || b.shut)) { const m = wcOf(cf).find(x => !x.sure); if (m) return { k, state: 'maybe', d: m.i.d, onsite: m.i.onsite, name: m.i.name || m.i.art, art: m.i.art, guest: true, wc: 'WC vermutet (nicht eingetragen), meist für Kunden bzw. Gäste', oh: m.i.state?.text || '' }; }
+    return b ? { k, state: b.shut ? 'closed' : b.open ? 'open' : 'yes', d: b.i.d, onsite: b.i.onsite, name: b.i.name || b.i.art, art: b.i.art, guest: b.guest, wc: k === 't' ? toiletText(b.i) : '', oh: b.i.state?.text || '' } : { k, state: 'unk' };
+  });
+}
+const escA = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export function infraHtml(st, radius, at, { failed = false } = {}) { // failed: Laden beendet – was jetzt fehlt, ist unbekannt
+  const m = d => `${Math.max(10, Math.round(d / 10) * 10)} m`;
+  return `<span class="infra" data-infra="${escA(st.id)}" role="group" aria-label="Infrastruktur bis ${radius} m">${infraOf(st, radius, at).map(x => { if (failed && x.state === 'load') x = { k: x.k, state: 'unk', nodata: true };
+    const n = CATS[x.k], near = (x.d ?? 0) < 10, w = near ? 'vor Ort' : m(x.d), sub = x.state === 'load' ? '…' : x.state === 'unk' ? 'unbekannt' : x.state === 'closed' ? 'geschlossen' : x.state === 'maybe' ? `evtl. · ${near ? 'hier' : w}` : x.guest ? `Gäste · ${near ? 'hier' : w}` : x.state === 'open' ? `offen · ${near ? 'hier' : w}` : w;
+    const full = x.state === 'load' ? 'wird geladen' : x.state === 'unk' ? (x.nodata ? 'für dieses Gebiet liegen keine Daten vor' : `bis ${radius} m kein Eintrag in OpenStreetMap – kann trotzdem vorhanden sein`) : `${x.name}${x.art && x.art !== x.name ? ` (${x.art})` : ''}, ${x.d} m Luftlinie${x.oh ? `, ${x.oh}` : x.k === 't' ? '' : ', Öffnungszeiten unbekannt'}${x.wc ? `, ${x.wc}` : ''}`;
+    return `<span class="inf" data-k="${x.k}" data-s="${x.state}" title="${escA(`${n.name}: ${full}`)}"><span class="inf-h">${n.sym}<b>${n.short}</b></span><small>${sub}</small></span>`;
+  }).join('')}</span>`;
 }
 export function toiletText(i) {
   if (i.kat === 't' && i.x.wc !== 'yes') {

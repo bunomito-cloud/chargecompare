@@ -141,7 +141,7 @@ def main() -> int:
         print(f'::warning::QualiCharge-Tarife nicht abrufbar: {e}', file=sys.stderr)
         qc = {}
     stations: dict[str, dict] = {}
-    n_rows = 0
+    n_rows = n_res = 0
     for row in csv.DictReader(io.StringIO(text)):
         n_rows += 1
         try:
@@ -150,6 +150,8 @@ def main() -> int:
             continue
         if not (41.0 < la < 51.5 and -5.5 < lo < 10.0):
             continue
+        if 'réserv' in (row.get('condition_acces') or '').lower():
+            n_res += 1; continue  # 3.5: „Accès réservé“ ist kein öffentlicher Zugang (eine Preismeldung ändert daran nichts)
         sid = row.get('id_station_itinerance') or row.get('id_station_local') or f'{la:.5f},{lo:.5f}'
         st = stations.setdefault(sid, {'la': round(la, 5), 'lo': round(lo, 5), 'o': (row.get('nom_operateur') or row.get('nom_enseigne') or row.get('nom_amenageur') or '').split(' | ')[0].strip(),
                                        'a': (row.get('adresse_station') or '').strip()[:120], 'b': (row.get('nom_enseigne') or '').strip()[:60], 'groups': {}, 'prices': set(), 'extra': False, 'txt': '', 'cb': False, 'acte': False,
@@ -209,7 +211,7 @@ def main() -> int:
     for key, sts in tiles.items():
         (a.out / 'tiles' / f'{key}.json').write_text(json.dumps({'v': 1, 'tile': key, 'generated': gen, 'stations': sts}, ensure_ascii=False, separators=(',', ':')))
         (a.out / 'dc' / f'{key}.json').write_text(json.dumps({'v': 1, 'tile': key, 'generated': gen, 'stations': [x for x in sts if any(g['c'] == 'dc' for g in x['g'])]}, ensure_ascii=False, separators=(',', ':')))
-    meta = {'v': 1, 'generated': gen, 'tile_deg': TILE, 'tiles': sorted(tiles), 'stations': n_st, 'with_price': n_pr, 'rows': n_rows,
+    meta = {'v': 1, 'generated': gen, 'tile_deg': TILE, 'tiles': sorted(tiles), 'stations': n_st, 'with_price': n_pr, 'rows': n_rows, 'reserved': n_res,
             'with_register_tariff': n_qc, 'register_pdc': len(qc),
             'source': 'Base nationale consolidée IRVE + QualiCharge-Tarifregister (transport.data.gouv.fr)', 'license': 'Licence Ouverte 2.0 (Etalab)', 'url': URL, 'tariff_url': TARIF_URL}
     (a.out / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1))

@@ -176,7 +176,7 @@ jobs:
           # Versionswächter: ohne passende Kennung im Programm wäre er wirkungslos
           grep -q "$TECH_COMMIT" "$src/app/$TECH_PATH/js/build.js"
           for f in index.html tesla/index.html; do
-            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.6.0 · Favoriten, Wünsche und Zugangszeiten · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
+            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
             grep -q "$short" "$src/app/$TECH_PATH/$f"
           done
           # Cache-Frische und eindeutige Kennung: Service-Worker-Cache je Commit (alter Cache wird beim Aktivieren verworfen), build.json mit vollständigem Commit

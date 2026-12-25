@@ -6,13 +6,25 @@ Verbindlich wie `CLAUDE.md`, aber nur bei der genannten Aufgabe nötig. Wortlaut
 Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergebnisse. Datenqualität vor Datenmenge.
 - Nur nachweislich öffentlich nutzbare Ladepunkte erscheinen in Ergebnissen, Karte, Liste, Detail und Empfehlungen. Zentrale Regel: `accessClass()` + `accessShown()` (app/js/tariff.js), einmal angewendet in `candidate()` (app/js/app.js) – nie an anderer Stelle neu entscheiden.
 - Ausgeschlossen: privat, Firmen-, Mitarbeiter-, Flotten-, Genehmigungs-/Lieferverkehr-Lader, ungeklärter Zugang (keine Angabe), widersprüchliche Angaben. Eine AFIR-/Register-Meldung allein übersteuert keine widersprüchliche Zugangsinformation (Klasse `conflict` = ausgeschlossen).
+- **Zugangsnachweis (ab 3.5, verbindlich):** Preis und Zugang strikt trennen; ein bestätigter Preis belegt keinen öffentlichen Zugang. Auch eine Eintragung bei Google Maps, OpenStreetMap, Open Charge Map oder im AFIR-Feed ist kein Nachweis. In Deutschland zählt das Ladesäulenregister der Bundesnetzagentur (`app/js/access.js`, Daten aus `pipeline/build_access.py`): Beleg ist ein passender Eintrag mit „Keine Beschränkung“ oder einem Betreiber, der nach seiner Art öffentlich lädt (Ladenetz, Versorger, Kommune, Parkraum), oder ein durchgehend registriertes Ladenetz. Ein Eintrag ohne Zugangsangabe bei anderen Betreibern (Werk, Institut, Autohaus) reicht nicht. „Nur Kunden/Besucher“ = bedingt; Ausnahme: Schnelllader an amtlich benannten Rastanlagen (gemeint sind Reisende). Ausgeblendete Standorte stehen nur in der aufklappbaren Liste mit Grund, ohne Preis und Rang. Kein Beleg, Widerspruch oder Registerausfall = ausblenden, in Karte, Liste, Vergleich, Alternativen und Route.
+- Registrierte, nachweislich öffentliche Firmenlader werden nicht benachteiligt. Nicht belegt heißt nicht „privat“: nie behaupten, eine Station sei nur für Mitarbeiter, wenn das nicht belegt ist.
 - Kundenparkplätze (Supermarkt, Hotel …) nur mit Einstellung „Kundenparkplätze“, gekennzeichnet. Öffentliche kommunale Lader, Supermärkte, Parkhäuser und kleine Betreiber bleiben berücksichtigt: keine Betreiber-Whitelist/-Blacklist in der Zugangsregel.
 - Verlässliche öffentliche Ad-hoc-Alternativen mit Kredit-/Debitkarte bleiben ausdrücklich Teil der Empfehlungen (Rolle „Fremdanbieter ohne App/Registrierung“).
 - Preise: `priceSanity()` (app/js/core.js, Grenzen `PRICE_LIMITS`) prüft Einheit, Währung, Tarifbestandteile, Plausibilität; auffällige/ungeklärte Preise → Status UNBEKANNT (nie „bestätigt“, nie Entscheidungsgrundlage), Aktualität über `machineStatus` (VERALTET).
 - Preisstatus und Zugang in Karte, Liste, Detail, Empfehlung konsistent: ausschließlich aus dem Ergebnis von `candidate()`/`offersFor()`.
 - Regionale Praxisbefunde nur durch global wirksame Korrekturen beheben – keine lokalen Sonderregeln, keine adress-/ortsbezogenen Ausnahmen im Programmcode (Test tests/q226.test.mjs prüft das).
-- Regressionstests: tests/q225.test.mjs, tests/q226.test.mjs (CI), tests/ac225-e2e.mjs (Live).
+- Regressionstests: tests/q225.test.mjs, tests/q226.test.mjs (CI), tests/zugang350.test.mjs (CI), tests/zugang350-e2e.mjs, tests/ac225-e2e.mjs (Live).
 - 2.27 Nachträge: Zugangsprüfung wertet auch Betreiber-/Standortnamen aus (z. B. „Firmenladen“, Mitarbeiter, Fuhrpark); Gesamtpreis inkl. Zeit-/Startgebühr wird mit `effSanity()` geprüft (Grenze `PRICE_LIMITS.effMax`, Rohdaten-Befund 3,40*: Minutengebühr ab Minute 30 auf die ganze Ladedauer gerechnet) – auffällig = UNBEKANNT, nie bestätigt/empfohlen; „Zur Suche“/„Zur Karte“ (`data-jump`) in Ergebnisansicht, Tesla-Modus und Dialogen. Testvoraussetzung Ortsverzeichnis: `ensurePlaces()` in tests/e2e-lib.mjs (lädt den veröffentlichten Stand, nicht eingecheckt). Tests: tests/q227.test.mjs (CI), tests/ac227-e2e.mjs.
+
+## Wünsche, Favoriten, Zugangszeiten (ab 3.6)
+- Reihenfolge, nicht verhandelbar: Zugangsnachweis und Akkureserve, dann belegte Schließzeiten, erst danach Favoriten und Wünsche.
+- **Zugangszeiten gelten je Standort**, nie je Kette. Quellen: Ladesäulenregister (Zeit der Ladeeinrichtung), Stationsmeldung, eigene Notiz des Anwenders; bei mehreren gilt die strengere. Ladenöffnungszeiten belegen keine gesperrte Zufahrt: außerhalb der Ladenzeiten heißt es „nicht belegt“.
+- **Ungewisse Zufahrt (ab 3.6.1) ist nie Platz 1 und kein geplanter Reisestopp**, solange es eine Option ohne diese Unsicherheit gibt, auch nicht als Favorit. Sonst steht „Zufahrt ungewiss“ an der Überschrift. Betrifft Feiertage ohne eigene Angabe und Händlerparkplätze außerhalb der Ladenzeiten, nicht das bloße „Zeiten nicht angegeben“. Täglich gleiche Zeiten gelten auch am Feiertag.
+- WC: „eingetragen“ und „vermutet“ immer unterscheiden. Zur Sauberkeit gibt es keine Daten, nichts behaupten.
+- Google-Bewertungen gibt es nur über eine kostenpflichtige Schnittstelle: „ohne Bewertung“ anzeigen, nur Eigenangaben des Anwenders auswerten („unter 4“ scheidet aus).
+- Wünsche gewichten, sie filtern nicht; ausblenden nur mit `comfortStrict`. Mehrpreis gegenüber der günstigsten Option immer nennen.
+- „Sparsam“ bleibt die günstigste Option, solange kein Favorit, Wunsch oder ungewisse Zufahrt dagegensteht.
+- Tests: tests/komfort360.test.mjs (CI), tests/komfort360-e2e.mjs.
 
 ## Reiseplaner (ab 3.0, technik-3.0)
 - Planung ausschließlich über `planRoute()` (app/js/planner.js) und `core.planStops`; Anzeige für alle Oberflächen aus `tripview.js`. Unbekannte Kosten sind `null`, nie 0. Gespeicherte Tesla-Preise und Rechenannahmen gelten nur in der Reiseplanung (Details docs/verlauf/TECH_HANDOVER.md, Abschnitt NEXT LEVEL).
@@ -36,3 +48,4 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 
 ## Tests
 - Regressionstests: tests/*.test.mjs (CI), Tesla-T: tests/tesla213.test.mjs + tests/teslaT-e2e.mjs.
+- Vor jeder Auslieferung zusätzlich den Übergang prüfen: alte Fassung offen, Server wechselt, Rückkehr und nächste Suche (tests/update351-e2e.mjs). Ein Browser mit leerem Speicher zeigt nicht, was auf einem benutzten Gerät ankommt.

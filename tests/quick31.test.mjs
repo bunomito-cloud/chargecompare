@@ -50,8 +50,8 @@ test('Ankunftszeiten je Stopp: Fahrzeit + Umwege + vorherige Ladestopps (Handrec
   assert.match(socBar(10, 80), /width:10\.0%.*width:70\.0%/); assert.match(socBar(-3, 120), /width:0\.0%.*width:100\.0%/);
 });
 test('Hinweis auf eine Alternative nur bei echtem Vorteil', () => {
-  const adv = p => { const r = planRoute(mkRes([mk('A', 185, 0.45), mk('B', 190, p)], 330), S0); return [r, stopAdvice(r, S0)]; };
-  const [r1, a1] = adv(0.45); assert.equal(a1.stops[0].benefit, null); assert.match(a1.stops[0].short, /unter 2 Schnellladern/); assert.ok(r1.plan.stops.length === 1);
+  const S = { ...S0, car: { ...S0.car, optChosen: true } }, adv = p => { const r = planRoute(mkRes([mk('A', 185, 0.45), mk('B', 190, p)], 330), S); return [r, stopAdvice(r, S)]; };
+  const [r1, a1] = adv(0.45); // Wortlaut „Ausgewogen“ assert.equal(a1.stops[0].benefit, null); assert.match(a1.stops[0].short, /unter 2 Schnellladern/); assert.ok(r1.plan.stops.length === 1);
 });
 test('Formular: drei Pflichtangaben sichtbar beschriftet, Einstellungen eingeklappt, Annahmenzeile vorhanden; beide Seiten gleich', () => {
   for (const f of ['index.html', 'tesla/index.html']) { const h = fs.readFileSync(new URL('../app/' + f, import.meta.url), 'utf8'), r = h.slice(h.indexOf('<div class="mode-route"'), h.indexOf('id="carOpts"'));
