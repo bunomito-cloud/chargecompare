@@ -5,9 +5,9 @@
  "project": "ChargeCompare",
  "state": {
   "branch": "technik-3.0",
-  "testedCommit": "45932491da0d968bfc3cf4e08537622816c6983f",
+  "testedCommit": "fdd9ba8855c734ede893f24eae835ae96cfd6137",
   "deployPinBranch": "main",
-  "rollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
+  "rollbackCommit": "f86f28945047c8a2464ffd317df41a516f098894",
   "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
   "views": [
    "",
@@ -16,11 +16,12 @@
    "cockpit/?ui=tesla"
   ],
   "productionChanged": true,
-  "productionVersion": "3.4.0",
+  "productionVersion": "3.4.6",
   "productionRollbackBranch": "sicherung-2.27-vor-3.4",
   "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
-  "olderRollbackCommit": "afae1cef991fbb5d546ba76d8b44876f2ba5a10d",
-  "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)"
+  "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
+  "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
+  "testVersion": "3.4.6"
  },
  "boundaries": [
   "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -49,14 +50,15 @@
   "Kilowatt Index untersagt massenhaftes automatisiertes Kopieren: Abruf bleibt bis zu einer Erlaubnis ausgesetzt",
   "Eine selbst berechnete bessere Straßenroute gehört an den Anfang der Empfehlung, nicht unter die Stopps",
   "Stehen Start und Ziel fest, verkürzt Vorabladen genau dieser Route die Wartezeit stärker als weitere Rechenoptimierung; Netzdienste dominieren",
-  "Vor dem Setzen eines Bereitstellungs-Pins prüfen, ob der Commit auf GitHub liegt; Fehler von git push nie hinter einer Pipe verschlucken"
+  "Vor dem Setzen eines Bereitstellungs-Pins prüfen, ob der Commit auf GitHub liegt; Fehler von git push nie hinter einer Pipe verschlucken",
+  "WebKit merkt sich eine Standort-Ablehnung für die geladene Seite: neue Anfrage nur über ein frisches Dokument; Home-Bildschirm-App und Safari haben getrennte Freigaben"
  ],
  "sources": {
   "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
   "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
  },
  "tests": {
-  "unit": "node --test tests/*.test.mjs (345/345)",
+  "unit": "node --test tests/*.test.mjs (358/358)",
   "browserEmulation": [
    "tests/venedig-e2e.mjs",
    "tests/trip30-e2e.mjs",
@@ -69,7 +71,8 @@
    "tests/reise32-e2e.mjs",
    "tests/preise33-e2e.mjs",
    "tests/reise34-e2e.mjs",
-   "tests/prod34-e2e.mjs"
+   "tests/prod34-e2e.mjs",
+   "tests/standort344-e2e.mjs"
   ],
   "realDevices": "nicht ausgeführt"
  },

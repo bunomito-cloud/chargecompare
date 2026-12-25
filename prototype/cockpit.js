@@ -9,6 +9,7 @@ import { priceClass, PCLASS, isSC, effPerKWh } from '../app/js/core.js';
 import { shortOp } from '../app/js/sites.js';
 import { teslaCheckText } from '../app/js/data.js';
 import { lsKey } from '../app/js/config.js';
+import { lockedUntil } from '../app/js/geo.js';
 import * as P30 from './profile30.js';
 import { journeyView, socSeries } from './journey.js';
 // Speicherschutz nur auf der Testadresse (Präfix cc3t.): Produktionsspeicher nie schreiben, unbekannte Einstellungsfelder behalten, Rückfall-Sicherung beim Start.
@@ -26,7 +27,7 @@ const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = '<span class="lg">Test 3.4 · </span>Vorschau';
+const TESTLABEL = 'Test 3.4.6<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -35,8 +36,8 @@ const stripLegal = t => { let o = clean(t), p; do { p = o; o = clean(o.replace(L
 // („Gewerbegebiet …“) nie als Stationsname, sondern Betreiber + Straße; Standortnamen mit Betrieb („McDonald's“) bleiben. Alle Originalangaben stehen im Detail.
 const AREA = /^(gewerbe(gebiet|park|hof)|industrie(gebiet|park)|ortsmitte|innenstadt|stadtteil|parkplatz|parkhaus|einkaufszentrum|rastplatz)\b/i;
 const REGIONAL = /^(.*?\b(?:SE\s*&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH|mbH|AG|KG|SE))\s+([A-ZÄÖÜ][\wäöüß.-]+(?:\s+[A-ZÄÖÜ][\wäöüß.-]+)?)$/;
-const cityOf = st => clean(String(st.addr || '').split(',').pop().replace(/^\s*\d{4,5}\s*/, '').replace(/\s+-.*$/, ''));
-const siteOf = st => st.siteName && !/^lade/i.test(st.siteName) ? clean(st.siteName.replace(/\s*(tesla\s*)?supercharger\s*/ig, ' ')) : '';
+const cityOf = st => clean(String(st.addr || '').split(',').pop().replace(/^\s*\d{4,5}\s*/, '').replace(/^\s*(?:Kreisfreie Stadt|Landeshauptstadt|Stadt)\s+(?=\S)/i, '').replace(/\s+-.*$/, ''));
+const siteOf = st => st.siteName && !/^lade/i.test(st.siteName) ? clean(st.siteName.replace(/\s*(tesla\s*)?supercharger\s*/ig, ' ').replace(/,\s*(?:Kreisfreie Stadt|Landeshauptstadt|Stadt)\s.*$/i, '')) : '';
 function readableName(st) {
   const rawOp = clean(st.op || st.name || 'Ladestation'), rm = rawOp.match(REGIONAL), base = rm ? rm[1] : rawOp;
   const brand = clean(stripLegal(shortOp(base) || base) || stripLegal(base) || base), street = clean(String(st.addr || '').split(',')[0]), city = cityOf(st), site = siteOf(st);
@@ -63,7 +64,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.4 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.4.6 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -134,7 +135,7 @@ function build() {
       <button type="button" class="ccx-link" data-act="settings">Fahrzeug, Zahlungsprofil, Ladekarten<span>Einstellungen</span></button>
       <button type="button" class="ccx-link" data-act="settings">Eigene Preise, Ladeprotokoll, Sicherung<span>Einstellungen</span></button>
       <div id="ccxTcheck"></div></div>
-    ${REL ? '' : '<div class="ccx-group" id="ccxData"><h3>Meine Daten im Prototyp</h3><div id="ccxDataBody"></div></div>'}
+    ${REL ? '' : '<div class="ccx-group" id="ccxData"><h3>Meine Daten in der Testversion</h3><div id="ccxDataBody"></div></div>'}
     <div class="ccx-group"><h3>Kartensymbole</h3><ul class="ccx-sym">
       <li><span class="pm cheap"><span>0,44</span></span><span><b>Preismarke</b> – Preis je kWh, Ring = Preisstufe (grün günstig, gelb mittel, rot teuer); Rand: durchgezogen bestätigt, gestrichelt unverbindlich, gepunktet Obergrenze; * = inkl. Zeit-/Startgebühr</span></li>
       <li><span class="pm pmrec"><i class="rnum">1</i>0,29</span><span><b>Empfehlung</b> – dunkle Marke mit heller Umrandung und heller Nummer (Rolle, nicht Preisqualität); die Nummer steht auch an der Empfehlungskarte, in der Stationsliste die Rolle</span></li>
@@ -150,9 +151,9 @@ function build() {
       <li class="seam" data-q="old"><b>veraltet</b><span>grau – nie im Vergleich, nur auf Wunsch sichtbar</span></li>
       <li class="seam" data-q="unk"><b>unbekannt</b><span>grau gepunktet – kein aktueller Preis</span></li></ul></div>
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
-    <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p>${REL ? '' : `<a class="ccx-link" href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span></a>`}</div>`;
+    <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p>${REL ? '' : `<a class="ccx-link" href="./?ansicht=klassisch" target="_blank" rel="noopener">Klassische Ansicht öffnen<span>neues Fenster</span></a>`}</div>`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = REL ? `ChargeCompare ${CC.version}` : `Praxistest 3.4 · Cockpit · Rechenkern ${CC.version} (unverändert) · nicht freigegeben`;
+  $('#ccxVer', m).textContent = REL ? `ChargeCompare ${CC.version}` : `Testversion ${CC.version}${$('.ccx-build')?.textContent || ''} · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -235,11 +236,17 @@ function wire() {
     if (t.closest('[data-act=import]')) { importDialog(); return; }
     if (t.closest('[data-act=first-dismiss]')) { try { localStorage.setItem('cc3t.firstDismissed', '1'); } catch { } renderHello(); return; }
     if (t.closest('[data-act=copyBackup]')) { const txt = P30.exportBackup(localStorage); const b = t.closest('button'); (navigator.clipboard?.writeText(txt) || Promise.reject()).then(() => { b.firstChild.textContent = 'Sicherung kopiert – '; setTimeout(() => renderData(), 2500); }).catch(() => { $('#ccxBk').hidden = false; $('#ccxBk').value = txt; $('#ccxBk').select(); }); return; }
-    const rs = t.closest('[data-restore]'); if (rs && confirm('Prototyp-Einstellungen auf diesen Stand zurücksetzen? Der aktuelle Stand wird vorher gesichert.')) { P30.restore(localStorage, +rs.dataset.restore); location.reload(); return; }
-    const th = t.closest('[data-theme]'); if (th) { try { localStorage.setItem('ccx.theme', th.dataset.theme); } catch { } applyTheme(); return; }
+    const rs = t.closest('[data-restore]'); if (rs && confirm('Einstellungen der Testversion auf diesen Stand zurücksetzen? Der aktuelle Stand wird vorher gesichert.')) { P30.restore(localStorage, +rs.dataset.restore); location.reload(); return; }
+    const th = t.closest('button[data-theme]'); if (th) { try { localStorage.setItem('ccx.theme', th.dataset.theme); } catch { } applyTheme(); return; }
     const sh = t.closest('[data-share]'); if (sh) { const c = findC(sh.dataset.share); if (c) share(stationFacts(c, res, S)); return; }
+    if (t.closest('[data-geo-map]')) { startPick(); return; }
+    if (t.closest('[data-geo-force]')) { CC.geoForce(); return; }
+    if (t.closest('[data-geo-copy]')) { const b = t.closest('[data-geo-copy]'), x = `${(ui.p.decide.querySelector('.ccx-msg')?.textContent.match(/\(Diagnose:[^)]*\)/) || [''])[0]} ${navigator.userAgent}`; Promise.resolve(navigator.clipboard?.writeText(x)).then(() => { b.textContent = 'Kopiert ✓'; }, () => { b.textContent = 'Kopieren nicht möglich'; }); return; }
+    if (t.closest('[data-geo-safari]')) { openSafari(); return; }
+    if (t.closest('[data-geo-reload]')) { CC.geoReload(); return; }
+    if (t.closest('[data-geo]')) { $($('#search .seg button.on')?.dataset.mode === 'route' ? '#gpsFrom' : '#gpsBtn').click(); return; }
     if (t.closest('[data-hello=gps]')) { $('#gpsBtn').click(); return; }
-    if (t.closest('[data-hello=focus]')) { $('#place').focus(); }
+    if (t.closest('[data-hello=focus]')) { $($('#search .seg button.on')?.dataset.mode === 'route' ? '#from' : '#place').focus(); }
   };
   ui.body.addEventListener('click', onClick); ui.dock.addEventListener('click', onClick);
   // Kartenmarke antippen → Detail im Entscheidungsbereich (statt Popup)
@@ -297,14 +304,17 @@ function offsets() {
   const H = ui.sheet.getBoundingClientRect().height, body = ui.body.getBoundingClientRect(), off0 = parseFloat(getComputedStyle(ui.sheet).getPropertyValue('--off')) || 0;
   // Ansicht „Empfehlung“: so hoch, dass Betrag, Qualität, Name, Kennzahlen, Hauptaktion und – wenn es passt – die Alternativtickets ohne Scrollen sichtbar sind
   // (Geometrie wird unabhängig von der aktuellen Verschiebung gemessen: getBoundingClientRect bleibt relativ zum Body)
-  const act = pane === 'decide' ? (ui.p.decide.querySelector('.ccx-nextact') || ui.p.decide.querySelector('.ccx-journey-main') || ui.p.decide.querySelector('.ccx-actions') || ui.p.decide.querySelector('.ccx-band')) : null;
+  const act = pane === 'decide' ? (ui.p.decide.querySelector('.ccx-geomore') || ui.p.decide.querySelector('.ccx-nextact') || ui.p.decide.querySelector('.ccx-journey-main') || ui.p.decide.querySelector('.ccx-actions') || ui.p.decide.querySelector('.ccx-band')) : null;
   const rail = pane === 'decide' && !wide() ? ui.p.decide.querySelector('.ccx-rail') : null;
   const rel = el => (el.getBoundingClientRect().bottom - body.top) + ui.body.scrollTop;
   let need = act ? rel(act) + 26 + 14 : 300; const withRail = rail ? rel(rail) + 14 : 0; if (withRail && withRail <= H * .9) need = Math.max(need, withRail);
   void off0;
   // Im Reiseinstrument ist die Karte Teil der Entscheidung: der Peek bleibt kompakt,
   // Details sind per Griff/Wischen oder Details-Taste jederzeit erreichbar.
-  const cap = res?.mode === 'route' && !wide() ? Math.min(H * .86, Math.max(260, innerHeight * .48)) : H * .96;
+  // 3.4.2: hoch genug für Ladestopp und Navigation, aber über der Fläche bleiben immer mindestens 108 px Karte frei
+  const phoneRoute = res?.mode === 'route' && !wide(); if (phoneRoute && act) need -= 4;
+  const free = phoneRoute ? H - Math.max(0, ui.top.getBoundingClientRect().bottom + 108 - (ui.sheet.getBoundingClientRect().top - new DOMMatrixReadOnly(getComputedStyle(ui.sheet).transform === 'none' ? '' : getComputedStyle(ui.sheet).transform).m42)) : 0;
+  const cap = phoneRoute ? Math.max(260, Math.min(H * .86, free)) : H * .96;
   return { full: 0, peek: Math.max(0, Math.round(H - Math.min(cap, Math.max(250, need)))), min: Math.max(0, Math.round(H - 112)) };
 }
 // Vollbild auf dem Smartphone: Suchkapsel ausblenden, damit Einstellungen, Listen und Details den ganzen Bildschirm nutzen
@@ -441,7 +451,7 @@ function renderHello() {
   if (sm === 'route') { ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wohin geht die Reise?</h2><p>Start, Ziel und Akkustand genügen. Du bekommst einen konkreten Ladeplan: wo, wie lange, wie viel und was es kostet – anbieterübergreifend.</p></div>`; ui.root.toggleAttribute('data-empty', !fr && !wide()); setDetent('peek'); return; }
   ui.root.removeAttribute('data-empty');
   ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Ort, Postleitzahl oder Strecke eingeben – ChargeCompare vergleicht Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren und zeigt, wie verlässlich jeder Preis ist.</p>
-    <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-hello="gps">Mein Standort</button><button type="button" class="ccx-btn" data-hello="focus">Ort eingeben</button></div></div>`;
+    <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-hello="gps">Mein Standort</button><button type="button" class="ccx-btn" data-geo-map>Auf Karte wählen</button></div></div>`;
   setDetent('peek');
 }
 function renderBusy() {
@@ -453,7 +463,33 @@ function renderBusy() {
   if (pane === 'detail' || pane === 'list') show('decide', detent === 'min' ? 'peek' : detent); // keine alten Ergebnisse als aktuell zeigen (wie 2.27)
 }
 function dropPreview() { ui.preview?.lay.remove(); ui.preview = null; }
-function renderError(t) { dropPreview(); ui.root.removeAttribute('data-empty'); res=null; ui.root.removeAttribute("data-mode"); ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null); ui.p.decide.innerHTML = `<div class="ccx-msg err">${esc(t)}</div>${/Erneut versuchen/.test(t) ? '<div class="ccx-actions"><button type="button" class="ccx-btn primary" data-go>Erneut versuchen</button></div>' : ''}`; pane='decide'; for(const [k,e] of Object.entries(ui.p))e.classList.toggle('on',k==='decide'); setNav('decide'); setDetent('peek'); }
+// Standort abgelehnt: der jeweils nächste sinnvolle Schritt. iOS trennt Home-Bildschirm-App und Safari; Neuladen verwirft alles, was sich Safari für diese Seite gemerkt hat.
+function geoActions(t) {
+  const m = t.match(/\(Diagnose: G(\d)(n?) · ([^·)]+)/); if (!m) return '';
+  const btn = (k, x, p) => `<button type="button" class="ccx-btn${p ? ' primary nogo' : ''}" data-geo${k}>${x}</button>`, map = p => btn('-map', 'Auf Karte wählen', p), again = p => btn('', 'Erneut abfragen', p), safari = btn('-safari', 'In Safari öffnen'), home = /Home/.test(m[3]);
+  const row = (h, x = '') => `<div class="ccx-geo"><h2>${m[1] === '1' ? 'Standort nicht freigegeben' : 'Standort nicht verfügbar'}</h2><div class="ccx-actions">${h}</div><div class="ccx-msg err">${esc(t)}</div></div><div class="ccx-geomore">${x}<button type="button" class="ccx-textbtn" data-geo-copy>Diagnose kopieren</button></div>`;
+  if (lockedUntil()) return row(map(true) + (home ? safari : ''), '<button type="button" class="ccx-textbtn" data-geo-force>Trotzdem abfragen</button>');
+  const silent = /Safari/.test(m[3]) && +(t.match(/· (\d+) ms/)?.[1] ?? 1e4) < 500; // ohne Nachfrage abgelehnt: erneutes Antippen ist nicht der nächste Schritt
+  if (m[1] === '1' && silent) return row(map(true) + (m[2] ? btn('-reload', 'Neu laden') : again(false)));
+  if (m[1] !== '1' || !m[2]) return row(again(true) + map());
+  if (home) return row(map(true) + safari, '<button type="button" class="ccx-textbtn" data-geo>Erneut abfragen</button>');
+  return row(btn('-reload', 'Neu laden', true) + map());
+}
+function renderPicked() { const h = ui.p.decide.querySelector('.ccx-hello'); if (h) h.innerHTML = '<h2>Start gesetzt</h2><p>Gewählter Kartenpunkt als Start. Jetzt Ziel und Akkustand eingeben.</p>'; }
+// 3.4.4: Standort ohne Browser-Freigabe wählen: Karte unter das feste Kreuz schieben, bestätigen. Gilt für Umkreissuche und Start der Strecke.
+function startPick() {
+  if (CC.picking) return; const box = $('.ccx-stage', ui.root), el = document.createElement('div'), old = { c: map.getCenter(), z: map.getZoom() }; CC.picking = true; ui.root.classList.add('ccx-picking');
+  el.id = 'ccxPick'; el.innerHTML = '<i class="cross" aria-hidden="true"></i><p class="hint">Karte verschieben, bis das Kreuz auf deinem Standort liegt</p><div class="bar"><button type="button" class="ccx-btn" data-x>Abbrechen</button><button type="button" class="ccx-btn primary nogo" data-ok>Hier bin ich</button></div>';
+  box.append(el); L.DomEvent.disableClickPropagation(el.querySelector('.bar'));
+  const p = CC.lastPick?.(), g = CC.gps?.(); setTimeout(() => { map.invalidateSize({ animate: false }); if (g) map.setView([g.lat, g.lon], 15, { animate: false }); else if (p) map.setView(p, 14, { animate: false }); }, 60);
+  const label = () => { const far = map.getZoom() < 10; el.querySelector('[data-ok]').textContent = far ? 'Näher heran' : 'Hier bin ich'; if (!far) el.querySelector('.hint').textContent = 'Karte verschieben, bis das Kreuz auf deinem Standort liegt'; }; map.on('zoomend', label); setTimeout(label, 120); // weit herausgezoomt: der Knopf sagt, was er tut
+  const end = () => { map.off('zoomend', label); el.remove(); ui.root.classList.remove('ccx-picking'); setTimeout(() => { CC.picking = false; layout(); }, 80); };
+  el.querySelector('[data-x]').onclick = () => { map.setView(old.c, old.z, { animate: false }); end(); };
+  el.querySelector('[data-ok]').onclick = () => { const c = map.getCenter().wrap(); if (map.getZoom() < 10) { el.querySelector('.hint').textContent = 'Bitte näher heranzoomen, damit der Standort genau genug ist'; map.setZoom(Math.min(map.getZoom() + 3, 12)); return; } end(); if (!res) renderHello(); show('decide', 'peek'); CC.pickHere(c); if ($('#search .seg button.on')?.dataset.mode === 'route') { if (!res) renderPicked(); if (!$('#to').value.trim()) $('#to').focus({ preventScroll: true }); } }; // 3.4.6: die Ablehnung ist erledigt, die rote Meldung verschwindet
+}
+// Home-Bildschirm-App → Safari: iOS reicht nur x-safari-https an Safari weiter (nicht dokumentiert); bleibt die App sichtbar, normaler neuer Tab
+function openSafari() { const u = location.href.split('#')[0]; location.href = u.replace(/^http/, 'x-safari-http'); setTimeout(() => { if (document.visibilityState === 'visible') open(u, '_blank'); }, 1500); }
+function renderError(t) { dropPreview(); ui.root.removeAttribute('data-empty'); res=null; ui.root.removeAttribute("data-mode"); ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null); const geo = geoActions(t); ui.p.decide.innerHTML = geo || `<div class="ccx-msg err">${esc(t)}</div>${/erneut versuchen\.?$|Erneut versuchen/.test(t) && !/Diagnose/.test(t) ? '<div class="ccx-actions"><button type="button" class="ccx-btn primary" data-go>Erneut versuchen</button></div>' : ''}`; pane='decide'; for(const [k,e] of Object.entries(ui.p))e.classList.toggle('on',k==='decide'); setNav('decide'); setDetent('peek'); }
 
 function render(fresh = false) {
   dropPreview(); if (!res) return renderHello();
@@ -513,7 +549,7 @@ const dRound = (a, b) => (Math.round(a * 100) - Math.round(b * 100)) / 100; // D
 const recNo = id => recsOf().findIndex(r => r.c.st.id === id) + 1;
 const rnum = id => { const n = recNo(id); return n ? `<i class="rnum" title="Empfehlung ${n} (Nummer auf der Karte)">${n}</i>` : ''; };
 const ROLE_SHORT = { cheap: 'Günstigste', potential: 'Potenziell günstiger', fast: 'Schnellste', noapp: 'Ohne App', backup: 'Ersatz', later: 'Später günstiger', strategic: 'Strategisch', unclear: 'Nutzbarkeit ungeklärt', comfort: 'Komfort' };
-const roleShort = id => { const r = recOf(id); return r ? (ROLE_SHORT[r.key] || r.label) : ''; };
+const roleShort = id => { const r = recOf(id); return r ? (ROLE_SHORT[r.key] || r.label.replace(/\s*\(±.*\)$/, '')) : ''; };
 // konkreter Vorteil gegenüber der Referenz (Hauptempfehlung bzw. günstigste Option): Ladezeit, Nähe oder Preis – aus den Anzeigewerten des Kerns
 function advLine(c, k, refC, refK) {
   if (!k || !refK) return '';
@@ -566,7 +602,7 @@ function renderList() {
   const sortLbl = { cost: 'Gesamtkosten, günstigste zuerst', dist: (res.mode === 'route' ? 'Streckenkilometer' : 'Entfernung') + ', nächste zuerst', q: 'Preisqualität, bestätigte zuerst, dann Gesamtkosten' }[sort];
   ui.p.list.innerHTML = `<div class="ccx-h" style="margin-top:6px"><span>${L.length} von ${all.length} Stationen</span></div>
     <div class="ccx-seg ccx-sort" role="group" aria-label="Sortierung"><button type="button" data-sort="cost" aria-pressed="${sort === 'cost'}">Kosten</button><button type="button" data-sort="dist" aria-pressed="${sort === 'dist'}">${res.mode === 'route' ? 'Strecke' : 'Entfernung'}</button><button type="button" data-sort="q" aria-pressed="${sort === 'q'}">Bestätigt zuerst</button></div>
-    <div class="ccx-qf" role="group" aria-label="Preisqualität filtern"><button type="button" data-lq="all" aria-pressed="${listQ === 'all'}">Alle ${all.length}</button><button type="button" data-lq="ok" aria-pressed="${listQ === 'ok'}">bestätigt ${cnt.ok}</button><button type="button" data-lq="unsure" aria-pressed="${listQ === 'unsure'}">unverbindlich/Obergrenze ${cnt.unsure}</button><button type="button" data-lq="none" aria-pressed="${listQ === 'none'}">veraltet/unbekannt ${cnt.none}</button></div>
+    <div class="ccx-qf" role="group" aria-label="Preisqualität filtern"><button type="button" data-lq="all" aria-pressed="${listQ === 'all'}">Alle ${all.length}</button><button type="button" data-lq="ok" aria-pressed="${listQ === 'ok'}">bestätigt ${cnt.ok}</button><button type="button" data-lq="unsure" title="unverbindliche Preise und Obergrenzen" aria-pressed="${listQ === 'unsure'}">unverbindlich ${cnt.unsure}</button><button type="button" data-lq="none" title="veraltete oder unbekannte Preise" aria-pressed="${listQ === 'none'}">unbekannt ${cnt.none}</button></div>
     <p class="ccx-sub ccx-sortnote">Sortiert nach ${esc(sortLbl)}. Alle Preisarten bleiben abrufbar.</p>
     ${L.slice(0, 300).map(c => { const k = c.cost, q = qcls(c.offer), n = recN.get(c.st.id); return `<div class="ccx-row seam" data-q="${q}" data-id="${esc(c.st.id)}" role="button" tabindex="0">
       <span class="ccx-pill ${q}">${c.offer ? priceTxt(c.offer) : '–'}</span>
@@ -614,7 +650,7 @@ function pads() {
   if (wide()) return { tl: [28, 28], br: [28, 28] };
   // Endlage der Fläche rechnen (nicht die gerade laufende Bewegung), Karte behält immer mindestens 160 px
   const top = ui.top.getBoundingClientRect().bottom + 12, m = new DOMMatrixReadOnly(getComputedStyle(ui.sheet).transform === 'none' ? '' : getComputedStyle(ui.sheet).transform), sheetTop = ui.sheet.getBoundingClientRect().top - m.m42 + offsets()[detent];
-  return { tl: [24, top], br: [24, Math.max(24, Math.min(innerHeight - sheetTop + 24, innerHeight - top - 160))] };
+  return { tl: [24, top], br: [24, Math.max(24, Math.min(innerHeight - sheetTop + 24, innerHeight - top - (res?.mode === 'route' ? 70 : 160)))] };
 }
 function fit() {
   const pts = [];
@@ -636,10 +672,10 @@ function renderData() {
   if (!DEPLOYED) { b.innerHTML = '<p class="ccx-sub">Entwicklungsansicht: Speicher der Produktivversion wird gemeinsam genutzt, keine Übernahmefunktion.</p>'; return; }
   const mine = P30.summarize(P30.readSet(localStorage, P30.PROTO)), last = P30.lastImport(localStorage), sn = P30.snapshots(localStorage);
   const mm = P30.meta(localStorage); let persisted = null; navigator.storage?.persisted?.().then(v => { persisted = v; const e = $('.ccx-diag'); if (e) e.innerHTML = e.innerHTML.replace('dauerhafter Speicher: unbekannt', `dauerhafter Speicher: ${v ? 'ja' : 'nein (iOS kann Safari-Tab-Daten nach 7 Tagen ohne Nutzung löschen; Home-Bildschirm-App ist ausgenommen)'}`); }).catch(() => { });
-  b.innerHTML = `<p class="ccx-sub">Der Prototyp hat einen <b>eigenen Speicher</b> (getrennt von der Produktivversion). Updates des Prototyps ändern ihn nicht; unbekannte Felder bleiben erhalten, vor jeder Änderung liegt eine Rückfall-Sicherung.</p>
-    <div class="ccx-facts">${!mine.untouched ? sumLines(mine).map(x => `<span>${x}</span>`).join('') : '<span>Noch keine eigenen Einstellungen im Prototyp (Standardprofil).</span>'}</div>
+  b.innerHTML = `<p class="ccx-sub">Die Testversion hat einen <b>eigenen Speicher</b> (getrennt von der Produktivversion). Aktualisierungen ändern ihn nicht; unbekannte Felder bleiben erhalten, vor jeder Änderung liegt eine Rückfall-Sicherung.</p>
+    <div class="ccx-facts">${!mine.untouched ? sumLines(mine).map(x => `<span>${x}</span>`).join('') : '<span>Noch keine eigenen Einstellungen in der Testversion (Standardprofil).</span>'}</div>
     <p class="ccx-sub">${last ? `Übernahme aus der Produktion am ${new Date(last.at).toLocaleDateString('de-DE')}.` : 'Noch nichts aus der Produktion übernommen.'}</p>
-    <button type="button" class="ccx-link" data-act="import">Einstellungen aus 2.27.0 übernehmen<span>einmalig · mit Bestätigung</span></button>
+    <button type="button" class="ccx-link" data-act="import">Einstellungen aus der Produktivversion übernehmen<span>einmalig · mit Bestätigung</span></button>
     <button type="button" class="ccx-link" data-act="copyBackup">Meine Einstellungen sichern<span>Text kopieren</span></button><textarea id="ccxBk" rows="3" hidden readonly aria-label="Sicherungstext"></textarea>
     <p class="ccx-sub ccx-diag">Speicherbereich: ${ctxName()} · erster Start hier ${mm ? new Date(mm.born).toLocaleDateString('de-DE') : '–'} · ${mm ? mm.opens : 0} Öffnungen · dauerhafter Speicher: ${persisted == null ? 'unbekannt' : persisted ? 'ja' : 'nein (iOS kann Safari-Tab-Daten nach 7 Tagen ohne Nutzung löschen; Home-Bildschirm-App ist ausgenommen)'}</p>
     ${sn.length ? `<details class="ccx-snaps"><summary>Rückfall-Sicherungen (${sn.length})</summary>${sn.map(x => `<div class="ccx-snap"><span>${new Date(x.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · ${esc(x.label)}<small>${x.sum.hasSettings ? sumLines(x.sum).slice(0, 3).join(' · ') : 'ohne Einstellungen'}</small></span><button type="button" data-restore="${x.i}">Wiederherstellen</button></div>`).join('')}</details>` : ''}`;
@@ -657,17 +693,17 @@ function importDialog() {
   let src = null; // { data, source: 'cc2' | 'backup', label }
   const found = P30.readSet(localStorage, P30.PROD); if (!P30.isEmpty(P30.summarize(found))) src = { data: found, source: 'cc2', label: 'Gefunden in der Produktivversion (wird nur gelesen, nie verändert)' };
   const preview = () => { const sum = P30.summarize(src.data); return `<p>${src.label}:</p><ul class="ccx-implist">${sumLines(sum).map(x => `<li>${x}</li>`).join('')}</ul>
-    <label class="ccx-chk"><input type="checkbox" id="ccxImpKey" ${sum.key ? 'checked' : 'disabled'}><span>Open-Charge-Map-Zugangsschlüssel mitnehmen${sum.key ? '' : ' (in dieser Quelle nicht enthalten – bleibt, wie im Prototyp eingestellt)'}</span></label>
-    ${!sum.key && !mine.key ? `<label class="ccx-key">Open-Charge-Map-Schlüssel (optional – Sicherungen enthalten ihn nie; ohne Schlüssel weichen die Treffer von 2.27.0 ab)<input id="ccxImpKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schlüssel eintragen"></label>` : ''}
-    ${!mine.untouched ? `<label class="ccx-chk"><input type="checkbox" id="ccxImpRep"><span>Vorhandene Einstellungen im Prototyp durch diese <b>ersetzen</b> (sonst nur Fehlendes ergänzen)</span></label>` : ''}
-    <p class="ccx-sub">Vorher wird eine Rückfall-Sicherung des Prototyp-Stands angelegt. Eigene Preise und Ladeprotokoll werden zusammengeführt, nichts wird gelöscht.</p>
+    <label class="ccx-chk"><input type="checkbox" id="ccxImpKey" ${sum.key ? 'checked' : 'disabled'}><span>Open-Charge-Map-Zugangsschlüssel mitnehmen${sum.key ? '' : ' (in dieser Quelle nicht enthalten – bleibt, wie hier eingestellt)'}</span></label>
+    ${!sum.key && !mine.key ? `<label class="ccx-key">Open-Charge-Map-Schlüssel (optional – Sicherungen enthalten ihn nie; ohne Schlüssel weichen die Treffer von der Produktivversion ab)<input id="ccxImpKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schlüssel eintragen"></label>` : ''}
+    ${!mine.untouched ? `<label class="ccx-chk"><input type="checkbox" id="ccxImpRep"><span>Vorhandene Einstellungen der Testversion durch diese <b>ersetzen</b> (sonst nur Fehlendes ergänzen)</span></label>` : ''}
+    <p class="ccx-sub">Vorher wird eine Rückfall-Sicherung dieses Stands angelegt. Eigene Preise und Ladeprotokoll werden zusammengeführt, nichts wird gelöscht.</p>
     <div class="ccx-actions"><button value="x" class="ghost">Abbrechen</button><button type="button" id="ccxImpGo" class="primary">Jetzt übernehmen</button></div>`; };
-  const manual = () => `<div class="ccx-howto"><p><b>${src ? 'Oder aus einer Sicherung' : 'Die Produktivversion ist in diesem Speicherbereich nicht sichtbar.'}</b>${src ? '' : ` Du öffnest den Prototyp gerade in: <b>${ctxName()}</b>. iOS trennt die Speicher von Safari-Tab und Home-Bildschirm-App – die Produktivversion liegt vermutlich im anderen. Daher einmal über die Sicherung:`}</p>
-    <ol><li>Produktivversion 2.27.0 dort öffnen, wo deine Einstellungen sind → <b>Einstellungen → Sicherung → „Daten exportieren“</b> (der Text wird kopiert).</li><li>Hierher zurückkehren und <b>einfügen</b>.</li></ol>
+  const manual = () => `<div class="ccx-howto"><p><b>${src ? 'Oder aus einer Sicherung' : 'Die Produktivversion ist in diesem Speicherbereich nicht sichtbar.'}</b>${src ? '' : ` Du öffnest die Testversion gerade in: <b>${ctxName()}</b>. iOS trennt die Speicher von Safari-Tab und Home-Bildschirm-App – die Produktivversion liegt vermutlich im anderen. Daher einmal über die Sicherung:`}</p>
+    <ol><li>Produktivversion dort öffnen, wo deine Einstellungen sind → <b>Einstellungen → Sicherung → „Daten exportieren“</b> (der Text wird kopiert).</li><li>Hierher zurückkehren und <b>einfügen</b>.</li></ol>
     <div class="ccx-actions"><button type="button" id="ccxImpPaste" class="primary">Aus Zwischenablage einfügen</button><label class="ccx-file">Datei wählen<input type="file" id="ccxImpFile" accept=".json,.txt,application/json,text/plain"></label></div>
     <textarea id="ccxImpText" rows="3" placeholder="…oder Sicherungstext hier einfügen" aria-label="Sicherungstext"></textarea><p class="ccx-err" id="ccxImpErr" role="alert" hidden></p>
     ${users ? '<p class="ccx-sub">Hinweis: geschützte Benutzerbereiche der Produktivversion werden nicht gelesen.</p>' : ''}</div>`;
-  const draw = () => { d.innerHTML = `<form method="dialog"><h3>Einstellungen aus 2.27.0 übernehmen</h3>${src ? preview() : ''}${src && src.source === 'cc2' ? '<details class="ccx-alt-src"><summary>Stattdessen eine Sicherung einfügen</summary>' + manual() + '</details>' : manual()}${src ? '' : '<div class="ccx-actions"><button value="x" class="ghost">Schließen</button></div>'}</form>`; wire(); };
+  const draw = () => { d.innerHTML = `<form method="dialog"><h3>Einstellungen aus der Produktivversion übernehmen</h3>${src ? preview() : ''}${src && src.source === 'cc2' ? '<details class="ccx-alt-src"><summary>Stattdessen eine Sicherung einfügen</summary>' + manual() + '</details>' : manual()}${src ? '' : '<div class="ccx-actions"><button value="x" class="ghost">Schließen</button></div>'}</form>`; wire(); };
   const take = text => { const e = $('#ccxImpErr', d); try { src = { data: P30.parseBackup(text), source: 'backup', label: 'Aus der Sicherung gelesen' }; if (P30.isEmpty(P30.summarize(src.data))) { src = null; throw new Error('Die Sicherung enthält keine Einstellungen.'); } draw(); } catch (x) { e.textContent = x.message; e.hidden = false; } };
   const wire = () => {
     $('#ccxImpGo', d)?.addEventListener('click', () => { const plan = P30.planImport(src.data, P30.readSet(localStorage, P30.PROTO), { mode: $('#ccxImpRep', d)?.checked || mine.untouched ? 'replace' : 'fill', withKey: !!$('#ccxImpKey', d)?.checked, source: src.source }); const kin = ($('#ccxImpKeyIn', d)?.value || '').trim(); if (kin && plan.settings) plan.settings.ocmKey = kin; P30.applyImport(localStorage, plan); d.close(); location.reload(); });
@@ -714,7 +750,9 @@ function declutter() {
   if (!res) return;
   decorateMarkers();
   const els = [...document.querySelectorAll('.leaflet-marker-pane .pm')]; if (!els.length) return;
-  for (const e of els) e.classList.remove('ccx-dot');
+  for (const e of els) e.classList.remove('ccx-dot', 'ccx-dup');
+  // Strecke: geplante Stopps haben eine eigene Marke – dieselbe Station nicht zusätzlich als Empfehlungsmarke zeigen
+  if (res.mode === 'route') { const at = journeyView(res, S.car).stops.map(s => map.latLngToLayerPoint([s.c.st.lat, s.c.st.lon])); for (const e of els) { const p = e.closest('.leaflet-marker-icon')?._leaflet_pos; if (p && at.some(q => Math.abs(q.x - p.x) < 2 && Math.abs(q.y - p.y) < 2)) e.classList.add('ccx-dup'); } }
   const vw = innerWidth, vh = innerHeight, items = [];
   for (const e of els) { const r = e.getBoundingClientRect(); if (r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20) items.push({ e, r, p: e.classList.contains('sel') ? 0 : e.classList.contains('pmrec') ? 1 : e.classList.contains('cheap') && !e.classList.contains('hint') ? 2 : e.classList.contains('mid') && !e.classList.contains('hint') ? 3 : e.classList.contains('dear') && !e.classList.contains('hint') ? 4 : /\b(cheap|mid|dear)\b/.test(e.className) ? 5 : 6 }); }
   // Cluster-Symbole sind feste Hindernisse (höchste Priorität): Einzelmarker, die sie überdecken würden, werden zum Punkt verdichtet
@@ -729,7 +767,7 @@ function declutter() {
   }
   ui.dotted = dotted; updateNote();
 }
-function updateNote() { const n = $('#ccxMapNote'); if (n) n.textContent = [ui.dotted ? `${ui.dotted} ${ui.dotted === 1 ? 'Station' : 'Stationen'} kompakt dargestellt – hineinzoomen oder Liste öffnen` : '', ui.threadNote || ''].filter(Boolean).join(' · '); }
+function updateNote() { const n = $('#ccxMapNote'); if (n) n.textContent = [ui.threadNote || ''].filter(Boolean).join(' · '); }
 function tuneMap2() { decorateMarkers(); if (clusterLayer) { try { clusterLayer.refreshClusters(); } catch { } } ui.declutterQueue?.(); }
 
 // UX 12: ein Reiseinstrument, alle Stopps, alternative Stationen nur als Einzelvergleich.
@@ -739,12 +777,14 @@ function socChart(j) {
   const X = k => (k / j.km * 100).toFixed(2), Y = s => (100 - s).toFixed(2), line = P.map((p, i) => `${i ? 'L' : 'M'}${X(p.km)} ${Y(p.soc)}`).join('');
   const rises = j.stops.map(s => `<path class="up" d="M${X(Math.min(j.km, s.c.kmAlong))} ${Y(s.arrivePct)}V${Y(s.departPct)}"/>`).join('');
   ui.soc = { P, km: j.km };
+  // Stopp dicht am Start bzw. Ziel: Wert in die Beschriftungszeile, sonst überdeckt er die Stoppnummer
+  const nearA = j.stops.some(s => s.c.kmAlong / j.km < .2), nearZ = j.stops.some(s => s.c.kmAlong / j.km > .8);
   return `<figure class="ccx-soc" id="ccxSoc" role="img" aria-label="Prognostizierter Akkustand: Start ${Math.round(j.start)} Prozent, ${j.stops.map((s, i) => `Stopp ${i + 1} ${Math.round(s.arrivePct)} auf ${Math.round(s.departPct)} Prozent, `).join('')}Ziel ${Math.round(j.arrive)} Prozent">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="${line}V100H0Z"/>${j.target == null ? '' : `<path class="res" d="M0 ${Y(j.target)}H100"/>`}<path class="ln" d="${line}"/>${rises}</svg>
     ${j.stops.map((s, i) => `<i class="n" style="left:${X(Math.min(j.km, s.c.kmAlong))}%;top:${Y(s.departPct)}%">${i + 1}</i>`).join('')}
-    <b class="a" style="top:${Y(j.start)}%">${Math.round(j.start)} %</b><b class="z" style="top:${Y(j.arrive)}%">${Math.round(j.arrive)} %</b>
+    ${nearA ? '' : `<b class="a" style="top:${Y(j.start)}%">${Math.round(j.start)} %</b>`}${nearZ ? '' : `<b class="z" style="top:${Y(j.arrive)}%">${Math.round(j.arrive)} %</b>`}
     <i class="cur" hidden></i><span class="tip" hidden></span></figure>
-    <div class="ccx-socx"><span>Akku am Start</span>${j.target == null ? '' : `<span class="rl">Zielreserve ${j.target} %</span>`}<span>am Ziel · Prognose</span></div>`;
+    <div class="ccx-socx"><span>${nearA ? `Start ${Math.round(j.start)} %` : 'Akku am Start'}</span>${j.target == null ? '' : `<span class="rl">Zielreserve ${j.target} %</span>`}<span>${nearZ ? `Ziel ${Math.round(j.arrive)} %` : 'am Ziel · Prognose'}</span></div>`;
 }
 function socHover(e) {
   const f = e.target.closest?.('#ccxSoc'); if (!f || !ui.soc) return; const b = f.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * ui.soc.km;
@@ -796,8 +836,7 @@ function renderJourney() {
       <div id="ccxBetter">${betterHtml()}</div>
       ${good?`<div class="ccx-jkpi"><span><b>${arr}</b>Ankunft</span><span><b>${hm(j.totalMin)}</b>Reisezeit</span><span><b class="ccx-jcost">${n2(j.cost)} <small>€</small></b>Laden · geschätzt</span></div>
       ${socChart(j)}
-      ${zero?'<div class="ccx-jnotice">Kein Ladestopp erforderlich. Ladekosten unterwegs: 0 €.</div>':`<ol class="ccx-itin">${j.stops.map((s,i)=>journeyStop(s,i,jt[i])).join('')}</ol><div class="ccx-jquality" data-q="${j.quality}">${esc(j.qualityText)}</div>
-      <div class="ccx-actions ccx-nextact">${navLinks(j.stops[0].c).replace('In Google Maps','Stopp 1 · Google Maps').replace('In Apple Karten','Stopp 1 · Apple Karten')}</div>`}`
+      ${zero?'<div class="ccx-jnotice">Kein Ladestopp erforderlich. Ladekosten unterwegs: 0 €.</div>':`<ol class="ccx-itin">${j.stops.map((s,i)=>i?journeyStop(s,i,jt[i]):journeyStop(s,i,jt[i]).replace(/<\/li>\s*$/,()=>`<div class="ccx-actions ccx-nextact">${navLinks(j.stops[0].c).replace('In Google Maps','Stopp 1 · Google Maps').replace('In Apple Karten','Stopp 1 · Karten')}</div></li>`)).join('')}</ol><div class="ccx-jquality" data-q="${j.quality}">${esc(j.qualityText)}</div>`}`
       :`<div class="ccx-jnotice" role="status">${esc(msg[j.state])}${j.atKm==null?'':` Ab km ${Math.round(j.atKm)} prüfen.`}</div><div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt ohne Ladestopps</span></div>`}</div></section>`;
   h+=`<div class="trip ccx-trip" id="ccxTrip">${tripBox()}</div>`;
   // Kein Ersatzplan behauptet: Alternativen sind Einzelstations-Vergleiche mit der eingestellten Energiemenge.

@@ -148,3 +148,50 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - *Tempo:* Stehen Start und Ziel fest (Vorschlag, Koordinaten, Standort), lädt die App genau diese eine Route samt Kacheln vorab (`prewarm`); „Reise planen“ nutzt sie weiter, keine zweite Routenabfrage. Freitext löst nie eine Vorababfrage aus. Die Route erscheint sofort auf der Karte (`cc:route`).
 - *Darstellung:* Kennzahlen, Akkukurve (`journey.socSeries`, Stützpunkte nur aus dem Ladeplan) und alle Stopps in einer Liste; Karte zeigt zuerst Route und Planstopps mit demselben Preis wie die Liste, übrige Stationen beim Hineinzoomen oder unter „Stationen“/„Karte“. Neutrale Flächen, Blau = Route/Hauptaktion, Grün = Energie; keine fremden Marken. Behoben: unlesbarer Text im hellen Farbschema des Tesla-Modus.
 - *Rückroll:* `TECH_COMMIT` auf `c680a91fef0a0d151238f3df2bf8f3a9e3e40d74` (3.3).
+
+## 3.4.1 – Standortabfrage auf dem iPhone (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Meldung:** „Standortfreigabe verweigert“, obwohl Safari und die Website den Zugriff erlauben.
+- **Ursache in der App (2.27, 3.4 und 3.4.0 gleich):** WebKit speichert eine Ablehnung je geladenem Dokument (`Geolocation::startRequest`, `isDenied()`; Kommentar dort: „can not change again in the lifetime of this page“). Jede weitere Abfrage endet sofort mit Code 1, ohne den Browser zu fragen. Eine später erteilte Freigabe wirkte deshalb nicht, solange die Seite geladen blieb. `errText` nannte dazu immer die iOS-Einstellungen.
+- **Nachweis:** WebKitGTK 2.52.6 (gleicher WebCore-Teil, kein iOS) mit steuerbarer Freigabe. Alt: erste Anfrage abgelehnt, danach erlaubt, trotzdem dreimal „verweigert“ bei nur einer echten Anfrage. Neu: zweites Antippen liefert den Standort.
+- **Korrektur (`app/js/geo.js`, `app/geo.html`):** nach einer Ablehnung fragt ein unsichtbares Dokument derselben Adresse neu, höchstens eine Freigabe-Anfrage je Antippen. Doppeltes Antippen ergibt eine Anfrage, Anfragen aus dem Hintergrund warten auf Sichtbarkeit, unbeantwortete enden nach einem Zeitlimit. Die Meldung unterscheidet Safari, Home-Bildschirm-App, andere Apps und Tesla und endet mit einer kurzen Diagnose (Code, Umgebung, Dauer, Freigabestand); `n` hinter dem Code heißt: neue Anfrage.
+- **Zweiter Fehler (ebenfalls 3.4.0):** Bei festem Farbschema „Hell“/„Dunkel“ (im Tesla Voreinstellung) traf `closest('[data-theme]')` in `prototype/cockpit.js` das `html`-Element. „Mein Standort“ auf der Startfläche und „Teilen“ blieben dadurch ohne Wirkung. Jetzt nur noch `button[data-theme]`.
+- **Außerhalb der App:** Home-Bildschirm-Apps haben eine eigene Freigabe. Laut Entwicklerberichten lehnt iOS 26 dort teils ohne Nachfrage ab, während Safari erlaubt. WebKit selbst lehnt nach zwei Ablehnungen 24 Stunden lang ohne Nachfrage ab, gerechnet ab dem letzten Versuch. Symbol nicht löschen und neu anlegen empfehlen: Dabei gehen die Einstellungen auf dem Gerät verloren.
+- **Offen:** Prüfung auf einem echten iPhone.
+
+## 3.4.2 – Abschlusskorrekturen (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- *Standort:* Lehnt der Browser auch die neue Anfrage ab, bietet die Meldung den nächsten Schritt an: in Safari und im Tesla „Neu laden“ (Eingaben bleiben, Abfrage läuft danach von selbst), in der Home-Bildschirm-App „In Safari öffnen“ (`x-safari-https`, von Apple nicht dokumentiert; Ersatz nach 1,5 s: neuer Tab).
+- *Ortssuche:* Fällt der Ortsdienst aus oder antwortet er 4 s nicht, gilt ein genau passender Ort oder eine genau passende PLZ aus dem lokalen Verzeichnis (`places.exactPlace`). Ähnliche Namen werden nie stillschweigend übernommen.
+- *iPhone-Reiseansicht:* erster Ladestopp und Navigationsknopf ohne Scrollen sichtbar, mindestens 108 px Karte bleiben frei.
+- *Anzeige:* geplanter Stopp nur einmal auf der Karte, kein Dauerhinweis über der Karte, Schalter und Filterzeile im Tesla unverzerrt, „Kreisfreie Stadt“ entfällt im Ortsnamen, „Testversion“ statt „Prototyp“.
+- *Tempo:* Stationsliste in Schritten zu 20 Zeilen. Vierfach gedrosselter Prozessor: erstes Öffnen der Liste 129 ms (vorher 952 ms); der Hauptplan blieb mit 5,8 s gleich (vorher 5,5 s).
+- *Tests:* `tests/ort342.test.mjs`, `tests/geo341.test.mjs`, `tests/hotfix-standort-e2e.mjs`, `tests/quick31-e2e.mjs`. Nur Emulation und WebKitGTK, kein echtes Gerät.
+- *Rückroll:* `TECH_COMMIT` auf `12fb42710836f425f33eea1a8144137f51426b32` (3.4.1).
+
+## 3.4.3 – Mautbeträge in Fremdwährung (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Fehler (auch in 3.4.0):** Kurse stehen als Fremdwährung je Euro, `tolls.js` und `parseToll` nahmen aber mal statt geteilt. Schweizer Vignette 37,00 € statt 43,25 €, Eingabe „300 CZK“ 7.347,90 € statt 12,25 €. Der alte Test hatte die falsche Richtung festgeschrieben. Ladepreise waren nicht betroffen.
+- *Österreich:* A14 Hörbranz–Hohenems und A1 Walserberg–Salzburg Nord ohne Vignette (`AT_FREE`), nur wenn die Strecke im Land allein diesen Abschnitt nutzt. Im Zweifel bleibt die Vignette stehen.
+- *Vergleichstabelle:* Unter „Ausgewogen“ steht der tatsächlich gewählte Plan, auch wenn er durch einen günstigeren ersetzt wurde.
+- *Akkukurve:* Start- und Zielwert überdecken keine Stoppnummer mehr.
+- *Tests:* `tests/maut343.test.mjs`, `tests/core.test.mjs` (Erwartung berichtigt). *Rückroll:* `5aec5a1995dd196c99f1cab09616cc1820fae114` (3.4.2).
+
+## 3.4.4 – Standort ohne iOS-Freigabe (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Anlass:** Der Standort blieb auf dem echten iPhone trotz 3.4.1 bis 3.4.3 gesperrt. Ob in Safari oder über das Symbol, ist nicht bekannt.
+- **Neubewertung (WebKit-Quelltext `WKWebGeolocationPolicyDecider.mm`, nicht am Gerät gemessen):** Wo Safari nicht selbst entscheidet, zählt WebKit Ablehnungen je Hostname. Ab zwei lehnt es 24 Stunden lang ohne Nachfrage ab, und jeder weitere Versuch beginnt diese Frist neu. „Noch einmal antippen“, das automatische Abfragen beim Start und das Mitführen hielten die Sperre also selbst aufrecht. Produktion und Testversion teilen sich den Hostnamen und damit den Zähler.
+- **Korrektur:** `geo.js` merkt sich die letzte Ablehnung (Zeit, Umgebung, Anzahl; keine Position). Kam sie in unter 500 ms und nicht in Safari, fragt die App bis zum Ablauf nicht mehr, außer über „Trotzdem abfragen“. Nach jeder Ablehnung entfallen ungefragte Abfragen. Die Sperre wird nicht umgangen.
+- **Weg ohne Freigabe:** „Auf Karte wählen“ auf der Startfläche und in jeder Standortmeldung; gilt für Umkreissuche und Streckenstart. Der letzte Punkt bleibt nur auf dem Gerät.
+- **Symbol:** Das Manifest der Testversion öffnet `cockpit/`, vorhandene Symbole werden dorthin geleitet (`js/symbol.js`; klassische Ansicht mit `?ansicht=klassisch`). Die Praxistest-Adresse leitet nicht mehr um und bleibt damit in ihrem Geltungsbereich. Ob das Verlassen des Geltungsbereichs zur Ablehnung beitrug, ist eine Vermutung.
+- **Start ohne Netz:** Die Kartenbibliothek fehlte im Cache der Testversion, die Oberfläche startete nach dem ersten Besuch ohne Netz nicht. Jetzt enthalten.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`, `tests/hotfix-standort-e2e.mjs`. Nur Emulation und WebKitGTK. *Rückroll:* `d8a6f91500b726dacc5cffb4d250a338d81a5aed` (3.4.3).
+
+## 3.4.5 – Safari lehnt ohne Nachfrage ab (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Neue Angabe:** Die App wird direkt in Safari geöffnet, es erscheint keine Nachfrage, sofort „blockiert“. Die Sperre des Symbols (3.4.4) erklärt diesen Fall nicht.
+- **Befund (WebKit-Quelltext `WKGeolocationProviderIOS.mm`, `CoreLocationGeolocationProvider.mm`; nicht am Gerät gemessen):** Schritt 1 ist CoreLocation. Lehnen die Ortungsdienste ab, endet die Anfrage sofort mit Code 1; Safari und die Website-Einstellung werden nicht mehr gefragt. In der App kein Auslöser gefunden: sicherer Kontext, keine Permissions-Policy, erste Abfrage im Hauptdokument, iframe erst nach einer Ablehnung, Service Worker unbeteiligt.
+- **Korrektur:** Ablehnung in unter 500 ms in Safari nennt sofort die zuständigen Schalter statt „noch einmal antippen“. Meldet `permissions.query` „granted“, wird nur der iOS-Schalter genannt. Diagnose zusätzlich mit „Seite gesperrt“, falls die Seite selbst nicht fragen darf.
+- *Anzeige:* Überschrift und Knöpfe stehen über dem Text, damit „Auf Karte wählen“ auch auf dem iPhone SE ohne Scrollen sichtbar ist.
+- *Tests:* wie 3.4.4. *Rückroll:* `524e4d60abf5066650b215a578c17527e666896d` (3.4.4).
+
+## 3.4.6 – Kartenwahl als Streckenstart (24.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Fehler in 3.4.4 und 3.4.5:** Nach „Hier bin ich“ blieb in der Strecke die rote Ablehnungsmeldung stehen, obwohl der Start gesetzt war. Jetzt „Start gesetzt“, das Zielfeld ist als Nächstes aktiv.
+- Weit herausgezoomt heißt der Knopf „Näher heran“, danach „Hier bin ich“.
+- *Tests:* `tests/standort344-e2e.mjs` (auch Reiseplan ab Kartenpunkt). *Rückroll:* `f86f28945047c8a2464ffd317df41a516f098894` (3.4.5).
+- **Produktion:** 3.4.6 am 25.12.2026 vom Eigentümer freigegeben und nach `main` zusammengeführt. `tests/standort344-e2e.mjs` prüft mit `UI= NS=cc2` auch die Produktivversion.

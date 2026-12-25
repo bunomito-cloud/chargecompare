@@ -123,7 +123,7 @@ function compareModes(res, S, cur, out, back) {
       take(dom);
       if (res.back && !res.outPlan.infeasible && !res.backPlan.infeasible) res.rtSum = roundTrip(res.outPlan, res.backPlan, car, { returnSocPct: res.dest?.startSoc ?? S.rt.soc ?? 80, destKm: S.rt.destKm || 0, destPrice: d?.kind === 'no' ? 0 : car.destPrice, homePrice: car.homePrice });
       res.balNote = `Der ausgewogene Plan wäre teurer und nicht schneller gewesen als „${dom.label}“ ohne nennenswert mehr bestätigte Preise – daher wird „${dom.label}“ verwendet.`;
-      bal.replacedBy = dom.label;
+      Object.assign(bal, { ...dom, mode: 'balanced', label: bal.label, replacedBy: dom.label }); // Vergleichstabelle zeigt unter „Ausgewogen“ den tatsächlich gewählten Plan
     } else if (dom) res.balNote = wish ? `„Ausgewogen“ berücksichtigt deine Wunschstation bzw. Pause; „${dom.label}“ wäre ${eur(bal.cost - dom.cost)} € günstiger und nicht langsamer.` : `„Ausgewogen“ ist teurer und nicht schneller als „${dom.label}“, nutzt aber ${Math.round((bal.confirmedShare - dom.confirmedShare) * 100)} Prozentpunkte mehr bestätigte Preise.`;
   }
   const best = res.cmp.filter(x => x.feasible && x.perHour != null && x.perHour >= 10).sort((a, b) => b.perHour - a.perHour)[0];

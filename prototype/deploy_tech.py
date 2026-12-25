@@ -28,7 +28,7 @@ def main(app: Path, slug: str) -> int:
         (out / 'js').mkdir(parents=True); (out / 'tesla').mkdir()
         for f in (app / 'js').glob('*.js'): shutil.copy(f, out / 'js' / f.name)
         shutil.copytree(app / 'vendor', out / 'vendor')
-        for f in ('styles.css', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
+        for f in ('styles.css', 'geo.html', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
         def sub(rel: str, old: str, new: str, n: int):
             p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
             p.write_text(t.replace(old, new), encoding='utf-8')
@@ -38,15 +38,18 @@ def main(app: Path, slug: str) -> int:
             h = (app / rel).read_text(encoding='utf-8')
             for a, b in [('<meta name="cc-data" content="">', f'<meta name="cc-data" content="{DATA}">'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"'), ('<main>', '<main>\n' + badge)]:
                 assert h.count(a) == 1, f'{rel}: {a}'; h = h.replace(a, b)
+            if rel == 'index.html': h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script src="js/symbol.js"></script>', 1); assert 'js/symbol.js' in h
             (out / rel).write_text(h, encoding='utf-8')
-        (out / 'manifest.webmanifest').write_text('{"name":"ChargeCompare TECH Fahrzeugtest","short_name":"CC TECH Test","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#0b5d63","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
+        # 3.4.4: Bereits angelegte Home-Bildschirm-Symbole starten auf dieser Seite: in der App gleich zur aktuellen Oberfläche (gleicher Geltungsbereich, gleicher Speicher)
+        (out / 'js/symbol.js').write_text("if ((navigator.standalone || matchMedia('(display-mode: standalone)').matches) && !/[?&]ansicht=klassisch/.test(location.search)) location.replace('cockpit/' + location.search + location.hash);\n", encoding='utf-8')
+        (out / 'manifest.webmanifest').write_text('{"name":"ChargeCompare TECH Fahrzeugtest","short_name":"CC TECH Test","start_url":"./cockpit/","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#0b5d63","lang":"de","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}\n', encoding='utf-8')
         # 3.0: Cockpit-Ansicht (cockpit/) – gleiche Module, gleicher Speicher (cc4t.), gleiche Rechenlogik; Tesla: cockpit/?ui=tesla
         proto = Path(__file__).resolve().parent; ck = out / 'cockpit'; ck.mkdir()
         try: short = subprocess.run(['git', '-C', str(proto), 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
         except Exception: short = 'unbekannt'
         for f in ('tokens.css', 'cockpit.css'): shutil.copy(proto / f, ck / f)
         for f in ('cockpit.js', 'journey.js', 'profile30.js'):
-            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('Test 3.4 · </span>Vorschau', f'Test 3.4 · </span>{short}').replace('href="./" target="_blank" rel="noopener">Referenzansicht 2.27 öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./\'}">Standardansicht dieser Testversion<span>öffnen</span>')
+            js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('ccx-build"> · Vorschau', f'ccx-build"> · {short}').replace('href="./?ansicht=klassisch" target="_blank" rel="noopener">Klassische Ansicht öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./?ansicht=klassisch\'}">Standardansicht dieser Testversion<span>öffnen</span>')
             assert '../app/' not in js, f; (ck / f).write_text(js, encoding='utf-8')
         h = (proto / 'index.html').read_text(encoding='utf-8')
         for a, b in [('<base href="../app/">', '<base href="../">'), ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'), ('Praxistest</title>', f'Testversion {short}</title>'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:
@@ -54,7 +57,7 @@ def main(app: Path, slug: str) -> int:
         (ck / 'index.html').write_text(h, encoding='utf-8')
         for rel, to in (('index.html', 'cockpit/'), ('tesla/index.html', 'cockpit/?ui=tesla')): # Wechsel zwischen den Ansichten derselben Testversion
             sub(rel, '</div>\n<form id="search"', f' · <a href="{to}" style="color:inherit">Cockpit-Ansicht</a></div>\n<form id="search"', 1)
-        shell = ['./', 'index.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))]
+        shell = ['./', 'index.html', 'geo.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))] + sorted(str(f.relative_to(out)) for f in (out / 'vendor').rglob('*') if f.suffix in ('.js', '.css', '.png'))
         (out / 'sw.js').write_text(f"""// ChargeCompare TECH-Fahrzeugtest – eigener Service Worker (nur dieses Verzeichnis, eigener Cache cc4t-shell-*), Netzwerk zuerst, berührt keine fremden Caches.
 const C = 'cc4t-shell-1', P = new URL('./', self.registration.scope).pathname;
 const SHELL = {shell!r};

@@ -650,7 +650,7 @@ export function roundTrip(out, back, car, { returnSocPct, destKm = 0, destPrice 
     total: destCost != null && homeCost != null ? enRoute + destCost + homeCost : null, totalKnown: enRoute + (destCost || 0) + (homeCost || 0) };
 }
 
-// Maut-/Vignetteneingabe „12,80 EUR; 9 CHF“ → Summe in EUR (fx: Währung→EUR-Faktor)
+// Maut-/Vignetteneingabe „12,80 EUR; 9 CHF“ → Summe in EUR (fx: Fremdwährung je 1 EUR, wie fx.json und Einstellungen)
 export function parseToll(text, fx = {}) {
   if (!text || !text.trim()) return null;
   let eur = 0; const missing = [];
@@ -658,7 +658,7 @@ export function parseToll(text, fx = {}) {
     const m = raw.match(/^(?:([A-Za-z]{3}|€))?(\d+(?:[.,]\d+)?)(?:([A-Za-z]{3}|€))?$/);
     if (!m || (m[1] && m[3])) return { eur: NaN, missing: [`ungültige Eingabe „${raw}“`], orig: text.trim() };
     const v = +m[2].replace(',', '.'); let c = (m[1] || m[3] || 'EUR').toUpperCase(); if (c === '€') c = 'EUR';
-    if (c === 'EUR') eur += v; else if (fx[c] > 0) eur += v * fx[c]; else missing.push(c);
+    if (c === 'EUR') eur += v; else if (fx[c] > 0) eur += v / fx[c]; else missing.push(c);
   }
   return { eur, missing, orig: text.trim() };
 }

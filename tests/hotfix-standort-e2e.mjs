@@ -8,7 +8,7 @@ const OUT = new URL('./artifacts/', import.meta.url).pathname; fs.mkdirSync(OUT,
 const res = [], ok = (n, c, d = '') => { res.push({ n, ok: !!c, d }); console.log(c ? 'OK  ' : 'FEHL', n, d); };
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
 const b = await chromium.launch({ proxy }); const errs = [];
-const GEO = ({ failFirst = null, denied = false } = {}) => `(() => { window.__geo = []; navigator.geolocation.getCurrentPosition = (ok, err, o) => { window.__geo.push(!!o.enableHighAccuracy); const n = window.__geo.length; if (${denied}) return err({ code: 1 }); if (${JSON.stringify(failFirst)} && n === 1) return err({ code: ${failFirst || 0} }); ok({ coords: { latitude: 49.4521, longitude: 11.0767, accuracy: 25 }, timestamp: Date.now() }); }; })();`;
+const GEO = ({ failFirst = null, denied = false } = {}) => `(() => { window.__geo = []; navigator.geolocation.getCurrentPosition = (ok, err, o) => { window.__geo.push(!!o.enableHighAccuracy); const n = window.__geo.length; if (${denied} && top === self) return err({ code: 1 }); if (${JSON.stringify(failFirst)} && n === 1) return err({ code: ${failFirst || 0} }); ok({ coords: { latitude: 49.4521, longitude: 11.0767, accuracy: 25 }, timestamp: Date.now() }); }; })();`;
 async function open(url, dev, geoOpts) {
   const ctx = await b.newContext({ ...dev, locale: 'de-DE', timezoneId: 'Europe/Berlin', permissions: ['geolocation'], geolocation: { latitude: 49.4521, longitude: 11.0767 } }), p = await ctx.newPage(); p.ctx = ctx; p.nom = 0;
   p.on('pageerror', e => errs.push(e.message)); p.on('request', r => { if (/nominatim|photon/.test(r.url())) p.nom++; });
@@ -54,6 +54,25 @@ for (const [name, base, dev] of [['iPhone', B, devices['iPhone 13']], ['Tesla-Mo
   // ---- 4 GPS verweigert: kein Wiederholen, verständliche Meldung, Feld bleibt unberührt
   p = await open(base, dev, { denied: true }); await p.fill('#place', 'Bamberg'); if (name === 'iPhone') await p.tap('#gpsBtn'); else await p.tap('#tGps'); await p.waitForTimeout(1500);
   ok(`[${name}] GPS verweigert: genau ein Versuch, Meldung sichtbar`, (await p.evaluate(() => window.__geo.length)) === 1 && /Standort/i.test(await p.$eval('#status', e => e.textContent).catch(() => '')), await p.$eval('#status', e => e.textContent).catch(() => ''));
+  // 3.4.1: WebKit lehnt danach in derselben Seite ohne Nachfrage ab – erneutes Antippen fragt über ein frisches Dokument und liefert den Standort
+  if (name === 'iPhone') await p.tap('#gpsBtn'); else await p.tap('#tGps'); const again = await p.waitForFunction(() => window.CC.gps(), null, { timeout: 20000 }).then(() => true, () => false);
+  ok(`[${name}] Nach Ablehnung: erneutes Antippen liefert den inzwischen freigegebenen Standort, ohne die gesperrte Abfrage zu wiederholen`, again && (await p.evaluate(() => window.__geo.length)) === 1);
+  await p.ctx.close();
+}
+// ---- 4b (3.4.1) Festes Farbschema: html[data-theme] durfte „Mein Standort“, „Teilen“ und den Wiederholen-Knopf nicht mehr schlucken
+if (process.env.CK !== '-') for (const [name, u, theme, dev] of [['iPhone, dunkel', 'cockpit/', 'dark', devices['iPhone 13']], ['iPhone, hell', 'cockpit/', 'light', devices['iPhone 13']], ['Tesla', 'cockpit/?ui=tesla', null, { viewport: { width: 1280, height: 800 }, hasTouch: true }]]) {
+  const p = await open(B + u, dev, { denied: true }); await p.evaluate(t => { if (t) localStorage.setItem('ccx.theme', t); }, theme); await p.reload(); await p.waitForFunction(() => !document.querySelector('#go').disabled && document.querySelector('[data-hello=gps]'), null, { timeout: 120000 });
+  await p.evaluate(() => document.querySelector('[data-hello=gps]').click()); const btn = await p.waitForSelector('[data-geo]', { timeout: 8000, state: 'attached' }).then(() => true, () => false), one = await p.evaluate(() => window.__geo.length);
+  if (btn) await p.evaluate(() => document.querySelector('[data-geo]').click()); const got = await p.waitForFunction(() => window.CC.gps(), null, { timeout: 15000 }).then(() => true, () => false);
+  ok(`[Cockpit ${name}] „Mein Standort“ fragt ab, nach Ablehnung liefert „Standort erneut abfragen“ den Standort`, btn && one === 1 && got, JSON.stringify({ btn, one, got })); await p.ctx.close();
+}
+// ---- 4c (3.4.2) Dauerhafte Ablehnung: Safari → neu laden und automatisch abfragen (Eingaben bleiben); Home-Bildschirm-App → Weg nach Safari
+if (process.env.CK !== '-') for (const home of [false, true]) {
+  const p = await open(B + 'cockpit/', devices['iPhone 13'], {}); await p.addInitScript(h => { if (h) Object.defineProperty(Navigator.prototype, 'standalone', { value: true, configurable: true }); if (!localStorage.getItem('geoOk')) navigator.geolocation.getCurrentPosition = (ok, err) => err({ code: 1 }); }, home); await p.reload(); await p.waitForFunction(() => !document.querySelector('#go').disabled && document.querySelector('.ccx-nav'), null, { timeout: 120000 });
+  await p.evaluate(() => { document.querySelector('#search .seg button[data-mode=route]').click(); const e = document.querySelector('#to'); e.value = 'Kassel'; e.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#gpsFrom').click(); }); await p.waitForSelector(home ? '[data-geo-force]' : '[data-geo]', { state: 'attached', timeout: 8000 });
+  await p.evaluate(h => document.querySelector(h ? '[data-geo-force]' : '[data-geo]').click(), home); const sel = home ? '[data-geo-safari]' : '[data-geo-reload]', there = await p.waitForSelector(sel, { state: 'attached', timeout: 8000 }).then(() => true, () => false), msg = await p.$eval('.ccx-msg', e => e.textContent).catch(() => '');
+  if (home) ok('[Home-Bildschirm-App] wiederholte Ablehnung: Meldung nennt die eigene Freigabe des Symbols und die Kartenwahl, Knopf „In Safari öffnen“', there && /unabhängig von Safari/.test(msg) && /auf der Karte wählen/.test(msg) && !/Ortungsdienste/.test(msg), msg.slice(0, 90));
+  else { await p.evaluate(() => { localStorage.setItem('geoOk', '1'); document.querySelector('[data-geo-reload]')?.click(); }); const got = await p.waitForFunction(() => window.CC?.gps() && document.querySelector('#from').value.includes('Standort'), null, { timeout: 30000 }).then(() => true, () => false); ok('[Safari] wiederholte Ablehnung: „Neu laden“ lädt neu, fragt selbst ab, Ziel bleibt erhalten', there && got && (await p.$eval('#to', e => e.value)) === 'Kassel'); }
   await p.ctx.close();
 }
 // ---- 5 Strecke: Start/Ziel per Auswahl, nach Neuladen erhalten
