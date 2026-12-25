@@ -289,3 +289,11 @@ Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig 
 - **Befund vom echten iPhone:** neue Anfrage, Ablehnung nach 7 ms, `permissions.query` meldet „granted“. Die Website-Freigabe stimmt also; laut WebKit-Quelltext (`CoreLocationGeolocationProvider.mm`) kommt eine solche Ablehnung von den iOS-Ortungsdiensten. Eine Webseite kann das nicht umgehen. Schluss aus Quelltext und Diagnose, nicht am Gerät gemessen.
 - **Korrektur:** Die Meldung sagt, dass die Safari-Freigabe stimmt und welcher zweite Schalter fehlt. Nach der Rückkehr aus den Einstellungen fragt die App einmal von selbst neu (`retryOnReturn`), nur in Safari, nur bei „granted“ und nur, solange die Meldung noch dasteht.
 - *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`. *Rückroll:* `54ec53de0ac57a695827ade1bd4e563db5f8ecde` (3.7.0).
+
+## 3.7.2 – Standort: Schluss aus 3.7.1 widerlegt (25.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Gegenprobe des Anwenders:** Google Maps bekommt im selben Browser den Standort. Die Ortungsdienste insgesamt sind damit nicht die Ursache; 3.4.5 und 3.7.1 lagen falsch.
+- **WebKit-Quelltext (Hauptzweig, nicht iOS 27.3 selbst):** Schritt 1 fragt CoreLocation je Domain der Seite (`CoreLocationGeolocationProvider::requestAuthorization(registrableDomain)`, `initWithWebsiteIdentifier`), Schritt 2 die Website-Einstellung. „granted“ nach 7 ms Ablehnung passt nur zu Schritt 1. Service Worker, Cache, CSP und Seitencode kommen in diesem Weg nicht vor; Permissions-Policy und unsicherer Kontext hätten eine andere Fehlermeldung. Der Server sendet keine Permissions-Policy.
+- **Kandidaten:** (a) Browseransicht einer anderen App: gleiche Kennung wie Safari, eigene Ortungsfreigabe („In-App-Webbrowsing“, Beleg nur Nutzerberichte); (b) Sperre nur für diese Domain.
+- **Änderung:** „In Safari öffnen“ als erster Schritt, öffnet die Seite mit `?standort=place|route`, fragt dort von selbst und kennzeichnet eine weitere Ablehnung mit „direkt in Safari“. Die kopierte Diagnose nennt zusätzlich Fenstermaße, Symbol/Browser, https und Service Worker.
+- *Nicht gebaut:* Ein abgeschotteter Rahmen ohne eigene Domain könnte die Domainprüfung umgehen. Das wäre das Umgehen einer Schutzfunktion.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`. *Rückroll:* `5fbdea42cd89405add0f4da5a100b6a57b536965` (3.7.1).

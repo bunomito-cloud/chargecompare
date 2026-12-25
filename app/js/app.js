@@ -7,7 +7,7 @@ import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js'
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, openOnly, kindLabel, windowInfo, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
-import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied, retryOnReturn } from './geo.js';
+import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied, retryOnReturn, openedInSafari } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
 import { gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, UNSURE_STOP_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
@@ -22,7 +22,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.7.1';
+export const VERSION = '3.7.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -1641,6 +1641,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 if (S.gps.follow && !lastDenied()) setFollow(true);
 // Neu geladen, um den Standort erneut abzufragen (letzter Schritt nach wiederholter Ablehnung): Abfrage fortsetzen, Eingaben stehen im Entwurf
 let geoAgain = null, willResume = false; try { willResume = !!sessionStorage.getItem(SNAP); geoAgain = sessionStorage.getItem(lsKey('geo')); sessionStorage.removeItem(lsKey('geo')); } catch { }
+// 3.7.2: aus einer anderen App nach Safari gewechselt: dort sofort neu fragen, das Kennzeichen aus der Adresse nehmen
+if (/^(place|route)$/.test(QS.get('standort') || '')) { geoAgain = QS.get('standort'); openedInSafari(); const u = new URL(location.href); u.searchParams.delete('standort'); history.replaceState(null, '', u); setMode(geoAgain); }
 app.geoReload = () => { saveDraft(); try { sessionStorage.setItem(lsKey('geo'), mode); } catch { } location.reload(); };
 if (geoAgain) { afterReload(); setTimeout(() => $(geoAgain === 'route' ? '#gpsFrom' : '#gpsBtn').click(), 300); } else if (S.gps.onStart && !lastDenied() && !willResume) gpsSearch();
 

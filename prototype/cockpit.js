@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.7.1<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.7.2<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,7 +68,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.7.1 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.7.2 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -256,7 +256,7 @@ function wire() {
     const sh = t.closest('[data-share]'); if (sh) { const c = findC(sh.dataset.share); if (c) share(stationFacts(c, res, S)); return; }
     if (t.closest('[data-geo-map]')) { startPick(); return; }
     if (t.closest('[data-geo-force]')) { CC.geoForce(); return; }
-    if (t.closest('[data-geo-copy]')) { const b = t.closest('[data-geo-copy]'), x = `${(ui.p.decide.querySelector('.ccx-msg')?.textContent.match(/\(Diagnose:[^)]*\)/) || [''])[0]} ${navigator.userAgent}`; Promise.resolve(navigator.clipboard?.writeText(x)).then(() => { b.textContent = 'Kopiert ✓'; }, () => { b.textContent = 'Kopieren nicht möglich'; }); return; }
+    if (t.closest('[data-geo-copy]')) { const b = t.closest('[data-geo-copy]'), x = `${(ui.p.decide.querySelector('.ccx-msg')?.textContent.match(/\(Diagnose:[^)]*\)/) || [''])[0]} [${innerWidth}×${innerHeight}/${screen.height} · ${navigator.standalone ? 'Symbol' : 'Browser'} · ${isSecureContext ? 'https' : 'unsicher'} · SW ${navigator.serviceWorker?.controller ? 'ja' : 'nein'} · von ${document.referrer ? 'Seite' : 'außen'}] ${navigator.userAgent}`; Promise.resolve(navigator.clipboard?.writeText(x)).then(() => { b.textContent = 'Kopiert ✓'; }, () => { b.textContent = 'Kopieren nicht möglich'; }); return; }
     if (t.closest('[data-geo-safari]')) { openSafari(); return; }
     if (t.closest('[data-geo-reload]')) { CC.geoReload(); return; }
     if (t.closest('[data-geo]')) { $($('#search .seg button.on')?.dataset.mode === 'route' ? '#gpsFrom' : '#gpsBtn').click(); return; }
@@ -523,7 +523,9 @@ function geoActions(t) {
   const row = (h, x = '') => `<div class="ccx-geo"><h2>${m[1] === '1' ? 'Standort nicht freigegeben' : 'Standort nicht verfügbar'}</h2><div class="ccx-actions">${h}</div><div class="ccx-msg err">${esc(t)}</div></div><div class="ccx-geomore">${x}<button type="button" class="ccx-textbtn" data-geo-copy>Diagnose kopieren</button></div>`;
   if (lockedUntil()) return row(map(true) + (home ? safari : ''), '<button type="button" class="ccx-textbtn" data-geo-force>Trotzdem abfragen</button>');
   const silent = /Safari/.test(m[3]) && +(t.match(/· (\d+) ms/)?.[1] ?? 1e4) < 500; // ohne Nachfrage abgelehnt: erneutes Antippen ist nicht der nächste Schritt
-  if (m[1] === '1' && silent) return row(map(true) + (m[2] ? btn('-reload', 'Neu laden') : again(false)));
+  const more = m[2] ? '<button type="button" class="ccx-textbtn" data-geo-reload>Neu laden</button>' : '<button type="button" class="ccx-textbtn" data-geo>Erneut abfragen</button>', direct = / · direkt in Safari/.test(t);
+  if (m[1] === '1' && silent && !direct && / · granted/.test(t)) return row(btn('-safari', 'In Safari öffnen', true) + map(), more); // 3.7.2: Browseransicht einer anderen App hat eine eigene Freigabe
+  if (m[1] === '1' && silent) return row(map(true) + (m[2] ? btn('-reload', 'Neu laden') : again(false)), direct ? '' : '<button type="button" class="ccx-textbtn" data-geo-safari>In Safari öffnen</button>');
   if (m[1] !== '1' || !m[2]) return row(again(true) + map());
   if (home) return row(map(true) + safari, '<button type="button" class="ccx-textbtn" data-geo>Erneut abfragen</button>');
   return row(btn('-reload', 'Neu laden', true) + map());
@@ -541,7 +543,7 @@ function startPick() {
   el.querySelector('[data-ok]').onclick = () => { const c = map.getCenter().wrap(); if (map.getZoom() < 10) { el.querySelector('.hint').textContent = 'Bitte näher heranzoomen, damit der Standort genau genug ist'; map.setZoom(Math.min(map.getZoom() + 3, 12)); return; } end(); if (!res) renderHello(); show('decide', 'peek'); CC.pickHere(c); if ($('#search .seg button.on')?.dataset.mode === 'route') { if (!res) renderPicked(); if (!$('#to').value.trim()) $('#to').focus({ preventScroll: true }); } }; // 3.4.7: die Ablehnung ist erledigt, die rote Meldung verschwindet
 }
 // Home-Bildschirm-App → Safari: iOS reicht nur x-safari-https an Safari weiter (nicht dokumentiert); bleibt die App sichtbar, normaler neuer Tab
-function openSafari() { const u = location.href.split('#')[0]; location.href = u.replace(/^http/, 'x-safari-http'); setTimeout(() => { if (document.visibilityState === 'visible') open(u, '_blank'); }, 1500); }
+function openSafari() { const x = new URL(location.href); x.hash = ''; x.searchParams.set('standort', $('#search .seg button.on')?.dataset.mode === 'route' ? 'route' : 'place'); const u = x.href; location.href = u.replace(/^http/, 'x-safari-http'); setTimeout(() => { if (document.visibilityState === 'visible') open(u, '_blank'); }, 1500); }
 function renderError(t) { dropPreview(); ui.root.removeAttribute('data-empty'); res=null; ui.root.removeAttribute("data-mode"); ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null); const geo = geoActions(t); ui.p.decide.innerHTML = geo || `<div class="ccx-msg err">${esc(t)}</div>${/erneut versuchen\.?$|Erneut versuchen/.test(t) && !/Diagnose/.test(t) ? '<div class="ccx-actions"><button type="button" class="ccx-btn primary" data-go>Erneut versuchen</button></div>' : ''}`; pane='decide'; for(const [k,e] of Object.entries(ui.p))e.classList.toggle('on',k==='decide'); setNav('decide'); setDetent('peek'); }
 
 function render(fresh = false) {
