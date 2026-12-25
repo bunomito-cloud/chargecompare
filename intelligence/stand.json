@@ -7,7 +7,7 @@
     "branch": "technik-3.0",
     "testedCommit": "898670c1866d09e0a81324f95f7f7afeb67f4b9a",
     "deployPinBranch": "main",
-    "rollbackCommit": "5c8469b05e1b44ae60e52c44e77f86cec36b16bc",
+    "rollbackCommit": "898670c1866d09e0a81324f95f7f7afeb67f4b9a",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -21,7 +21,7 @@
     "acceptance": "Anwender meldet fünf erfolgreiche Praxistests, Produktionsfreigabe 3.6.1 am 25.12.2026",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.6.1"
+    "testVersion": "3.6.2"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -32,7 +32,8 @@
     "Unbekannte Kosten sind null, nie 0",
     "Gespeicherte Tesla-Preise und Rechenannahmen nur in der Reiseplanung; Karte, Liste, Rangfolge bleiben streng",
     "Produktivversion nur nach ausdrücklicher Freigabe ändern",
-    "Keine neuen Kosten oder Dienste ohne Freigabe"
+    "Keine neuen Kosten oder Dienste ohne Freigabe",
+    "Darstellung: Farbe nur für Aktion, eigene Wahl und Warnung; optisch vereinfachen, nie funktional reduzieren"
   ],
   "findings": [
     "Zeitzonenformatierung (Intl) kostete zwei Drittel der Planungszeit: Versatz je UTC-Stunde zwischenspeichern",
@@ -96,7 +97,8 @@
       "tests/zugang350-e2e.mjs",
       "tests/update351-e2e.mjs",
       "tests/komfort360-e2e.mjs",
-      "tests/umstieg361-e2e.mjs"
+      "tests/umstieg361-e2e.mjs",
+      "tests/inventar362-e2e.mjs"
     ],
     "realDevices": "vom Anwender als erfolgreich gemeldet (3.6.1), nicht selbst geprüft"
   },

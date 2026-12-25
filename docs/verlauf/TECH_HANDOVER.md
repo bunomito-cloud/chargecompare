@@ -258,3 +258,14 @@ Befund der unabhängigen Nachprüfung: Am Feiertag konnte Kaufland Ansbach (Mo�
 
 ### Produktion 3.6.1 (25.12.2026)
 Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig `sicherung-3.4.6-vor-3.6.1`. 3.4.6 hatte noch keinen Versionswächter; offene Seiten erneuert der neue Service Worker einmalig selbst (`heal()` in `app/sw.js`). Geprüft mit `tests/umstieg361-e2e.mjs` (offene alte App, jeder gespeicherte Wert vor und nach dem Wechsel verglichen).
+
+## 3.6.2 (25.12.2026) – Optischer Feinschliff (nur Testversion; Produktion bleibt 3.6.1)
+Leitregel: Farbe nur für Aktion, eigene Wahl und Warnung. Normalzustände sind ruhiger Text ohne Kasten, Rahmen oder Seitenstreifen. Rechen- und Datenkern unverändert; alle Regeln stehen gesammelt am Ende von `prototype/cockpit.css` (Abschnitt „3.6.2 Optischer Feinschliff“).
+
+- **Entfernt (Dopplung):** Profilknöpfe unter dem Reiseplan (dieselbe Auswahl steht dauerhaft oben), zweite Ankunftszeit und zweiter Kostenblock im Reiseplan, Karte „gewählt“ bei nur einer Route (jetzt ein Satz), Preis und Preisstand im aufgeklappten Ladestopp (stehen in der Zeile darüber), Betreiber und Adresse doppelt in den Stationsangaben, „Stand“-Datum neben gleichem Preisstand, Ort in der Tesla-Kartenzeile (steht im Suchfeld).
+- **Zusammengeführt:** Tesla-Kästen Kosten, Zeit, Preisqualität → Preisblock und vier beschriftete Eckdaten, gleich auf iPhone und Tesla. Reisekosten stehen in der Zeile, die auch die Aufschlüsselung öffnet. „x von y vergleichbar“ steht sichtbar bei „Datenlage und Abdeckung“.
+- **Stationsliste:** zwei statt drei Spalten, Name über die volle Breite; Preis je kWh unter den Kosten, Preisstand mit Punkt und Klartext.
+- **Stationsangaben:** Zahlen, Umgebung und Navigation zuerst, Zugangs- und Preisbelege direkt darunter, weiter ohne Aufklappen.
+- **Mängel behoben:** Navigationsknopf war auf dem iPhone in der Ortssuche angeschnitten und rutschte im Reiseplan aus dem Bild, sobald ein Spartipp erschien (auch in 3.6.1); Eckdaten waren auf dem iPhone unbeschriftet; Überlappungen bei 320 px Breite.
+- **Nachweis:** `tests/inventar362-e2e.mjs` vergleicht alle Bedienelemente zweier Fassungen in acht Ansichten (Vorhandensein und Sichtbarkeit ohne Aufklappen) sowie die Angaben zu Kosten, Zugang, Umgebung und Datenqualität.
+

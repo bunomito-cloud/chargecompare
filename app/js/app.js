@@ -21,7 +21,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.6.1';
+export const VERSION = '3.6.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -109,13 +109,13 @@ function summarize() {
   const req = [['#cfT', 'WC'], ['#cfF', 'Essen'], ['#cfS', 'Einkauf']].filter(([id]) => $(id).checked).map(([, y]) => y).join(', ');
   const xf = [$('#fSc').checked && 'nur Supercharger', $('#fGrey').checked && 'ohne graue', $('#fTerm').checked && 'nur Kartenterminal', $('#fTarif').value === 'mine' && 'nur meine Ladekarten', $('#fTarif').value === 'adhoc' && 'nur Ad-hoc'].filter(Boolean).join(' · ');
   assumeLine();
-  $('#optSummary').textContent = `· ${mode === 'route' ? `Korridor ${$('#corridor').value} km · DC ≥ ${Math.max(40, +mk || 0)} kW` : `${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}`}${req ? ` · ${$('#cfStrict').checked ? 'nur' : 'bevorzugt'} mit ${req}` : ''}${xf ? ' · ' + xf : ''}`;
+  $('#optSummary').textContent = `${mode === 'route' ? `Korridor ${$('#corridor').value} km · DC ≥ ${Math.max(40, +mk || 0)} kW` : `${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}`}${req ? ` · ${$('#cfStrict').checked ? 'nur' : 'bevorzugt'} mit ${req}` : ''}${xf ? ' · ' + xf : ''}`;
 }
 // Annahmen der Reiseplanung in einer Zeile – sichtbar und mit einem Tipp änderbar
 function assumeLine() {
   const f = v => String(v).replace('.', ','), cons = +String($('#cons').value).replace(',', '.') || S.car.consumption, tRaw = $('#temp').value.trim(), t = tRaw === '' ? seasonTemp($('#when').value) : +tRaw, eff = cons * tempF(t), std = !ownCar({ ...S.car, capacityKWh: +String($('#tCap').value).replace(',', '.') || S.car.capacityKWh, consumption: cons }), nm = S.car.name && !/^Standardprofil/.test(S.car.name) ? S.car.name : 'Dein Fahrzeug';
   const el = $('#assume'); const html = `<span><b>${std ? 'Fahrzeug: Standardwerte' : esc(nm)}</b> · ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(eff.toFixed(1))} kWh/100 km bei ${t} °C${tRaw === '' ? ' (Annahme)' : ''} · Reserve\u00a0${esc($('#reserve').value || 20)}\u00a0%</span><u>ändern</u>`; if (el && el._h !== html) { el._h = html; el.innerHTML = html; } // nur bei Änderung – sonst ginge ein Tipp verloren, der das Eingabefeld verlässt
-  const cs = $('#carSummary'); if (cs) cs.textContent = `· ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(cons)} kWh/100 km`;
+  const cs = $('#carSummary'); if (cs) cs.textContent = `${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(cons)} kWh/100 km`;
 }
 $('#assume')?.addEventListener('click', () => { if (!document.dispatchEvent(new CustomEvent('cc:options', { cancelable: true, detail: 'carOpts' }))) return; const d = $('#carOpts'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 function readForm() {

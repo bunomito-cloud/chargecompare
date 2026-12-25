@@ -1266,3 +1266,150 @@ html:root .ccx #ccxPick .bar .ccx-btn{min-height:54px;height:auto;margin:0;align
 .ccx[data-form=phone][data-smode=route] .ccx-sheet[data-detent=peek] .ccx-grip{height:26px}
 @media(max-height:880px){.ccx[data-form=wide] .ccx-top{padding-top:10px;padding-bottom:0}.ccx[data-form=wide] .ccx-wants{margin-top:0}.ccx[data-form=wide] .ccx-wants button{min-height:48px}
 .ccx[data-form=wide] .ccx-journey-main .ccx-soc,.ccx[data-form=wide] .ccx-soc{height:66px;margin-top:4px}.ccx[data-form=wide] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{display:none}}
+
+/* ================= 3.6.2 Optischer Feinschliff =================
+   Regel: Farbe nur für Aktion, eigene Wahl und Warnung. Normalzustände sind ruhiger Text ohne Kasten, Rahmen oder Seitenstreifen.
+   Reine Darstellung: keine Funktion, kein Hinweis und kein Bedienelement entfällt. */
+:root{--soft:color-mix(in srgb,var(--ink) 6%,transparent);--raise:var(--surface-solid)}
+html:root:not([data-theme=light]){--raise:color-mix(in srgb,var(--ink) 27%,var(--surface-solid))}
+@media (prefers-color-scheme:light){html:root:not([data-theme=dark]){--raise:var(--surface-solid)}}
+/* Suchkapsel: Abstand statt Trennlinien, ein gemeinsamer Stil für jede Auswahl */
+html:root .ccx .ccx-profile{border:0;padding:2px 6px 4px}
+html:root .ccx .ccx-profile:not([data-other]) .ccx-plabel{display:none}
+html:root .ccx .ccx-chips{border:0}
+html:root .ccx .ccx-vsep{display:none}
+html:root .ccx .ccx-pseg,html:root .ccx .ccx-seg{background:var(--soft);border:0;box-shadow:none}
+html:root .ccx .ccx-pseg button[aria-pressed=true],html:root .ccx .ccx-seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:var(--fw-bold);box-shadow:0 1px 3px rgba(9,15,27,.16)}
+html:root .ccx .ccx-pseg button[data-eff]:not([aria-pressed=true]){background:none;color:var(--ink);font-weight:var(--fw-bold);box-shadow:none;position:relative}
+html:root .ccx .ccx-pseg button[data-eff]:not([aria-pressed=true])::after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:2px;margin-left:-9px;border-radius:2px;background:var(--accent)}
+html:root .ccx .ccx-chips .ccx-chip{border:0;background:var(--soft)}
+/* Wünsche: eine Leiste statt vier Kästen; gewählt = blau */
+html:root .ccx .ccx-wants{gap:2px;padding:3px;border-radius:17px;background:var(--surface-solid);box-shadow:var(--shadow-1)}
+html:root .ccx .ccx-wants button{border:0;background:none;box-shadow:none;font-weight:var(--fw-medium)}
+html:root .ccx .ccx-wants button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:var(--fw-bold)}
+html:root .ccx[data-form=wide] .ccx-wants{background:var(--soft);box-shadow:none;gap:3px}
+/* Empfehlung: liegt direkt auf der Fläche */
+html:root .ccx .ccx-hero,html:root .ccx .ccx-detailhead{background:none!important;border:0;border-radius:0;box-shadow:none!important;padding:0;margin:0 0 12px;overflow:visible}
+html:root .ccx .seam::before,html:root .ccx .ccx-alt::before{display:none}
+html:root .ccx .ccx-eyebrow{margin-bottom:4px}
+html:root .ccx .ccx-figure{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}
+html:root .ccx .ccx-figure .ccx-fcol{display:grid;gap:4px;justify-items:end;text-align:right}
+html:root .ccx .ccx-figure :is(.ccx-unit,.ccx-q){grid-area:auto;align-self:auto;margin:0;font-size:14px}
+html:root .ccx .ccx-figure .ccx-unit small{font-size:inherit}
+html:root .ccx[data-form=wide] .ccx-figure :is(.ccx-unit,.ccx-q){font-size:15px}
+html:root .ccx[data-form=phone] .ccx-eyebrow>.role:last-child{display:inline!important}
+html:root .ccx .ccx-name{margin-top:6px}html:root .ccx[data-form=wide] .ccx-name{font-size:22px;line-height:1.25}
+html:root .ccx[data-form=wide] .ccx-total{font-size:64px}
+html:root .ccx .ccx-usub{display:inline;font-size:inherit}
+/* Preisqualität: Balken und Klartext genügen */
+html:root .ccx .ccx-q{min-height:0;padding:0;border:0;background:none;font-size:13px}
+html:root .ccx[data-form=wide] .ccx-q,html:root .ccx[data-form=wide] .ccx-dock .ccx-alt .ccx-q{min-height:0;padding:0;font-size:15px}
+/* Vier Eckdaten, überall gleich und beschriftet */
+html:root .ccx .ccx-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;margin:10px 0}
+html:root .ccx .ccx-metric,html:root .ccx .ccx-hero .ccx-metric+.ccx-metric{padding:0;border:0!important;background:none!important}
+html:root .ccx .ccx-metric b,html:root .ccx .ccx-hero .ccx-metric b{font-size:17px}
+html:root .ccx .ccx-metric span,html:root .ccx .ccx-hero .ccx-metric span{display:block;margin-top:2px;font-size:12px;color:var(--ink-2)}
+html:root .ccx[data-form=wide] .ccx-metric b{font-size:22px}html:root .ccx[data-form=wide] .ccx-metric span{font-size:14px}
+/* Infrastruktur: Symbol, Name, Angabe – Farbe nur bei Einschränkung */
+html:root .ccx .infra{margin-top:6px}html:root .ccx .infra .inf{justify-items:start;text-align:left;padding:3px 0;border:0;border-radius:0;background:none;color:var(--ink)}
+html:root .ccx .infra .inf small{color:var(--ink-2)}
+html:root .ccx .infra .inf[data-s=unk],html:root .ccx .infra .inf[data-s=load]{color:var(--ink-3)}
+html:root .ccx .infra .inf[data-s=unk] small{color:inherit}
+html:root .ccx .infra .inf[data-s=maybe] small,html:root .ccx .infra .inf[data-s=closed] small{color:var(--warn)}
+/* Zufahrt, Wünsche, Zugang, Belegung, Zahlung: fließender Text; nur Warnungen bleiben hervorgehoben */
+html:root .ccx .ccx-fitrow,html:root .ccx .ccx-tags{display:block;margin-top:8px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+html:root .ccx .ccx-fit,html:root .ccx .ccx-gate,html:root .ccx .ccx-tag{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;font-size:inherit;color:inherit}
+html:root .ccx :is(.ccx-fitrow,.ccx-tags)>*+*::before{content:" · ";font-weight:400;color:var(--ink-3)}
+html:root .ccx .ccx-gate b,html:root .ccx .ccx-tag b{font-size:inherit;font-weight:inherit;color:inherit;margin:0;letter-spacing:0}
+html:root .ccx .ccx-tag b::after,html:root .ccx .ccx-gate b::after{content:": "}
+html:root .ccx .ccx-fit[data-f=fav]{color:var(--accent);font-weight:var(--fw-bold)}
+html:root .ccx .ccx-fit[data-f=yes]{color:var(--ink)}
+html:root .ccx .ccx-fit[data-f=maybe],html:root .ccx .ccx-gate[data-g=warn],html:root .ccx .ccx-tag.warn{color:var(--warn);font-weight:var(--fw-bold)}
+html:root .ccx .ccx-gate[data-g=bad]{color:light-dark(#8c2f1f,#f2b3a6);font-weight:var(--fw-bold)}
+html:root .ccx[data-form=wide] :is(.ccx-fitrow,.ccx-tags){font-size:15px}
+/* Alternativen: ruhige Karten ohne Abrisskante, Trennlinie und Pfeil */
+html:root .ccx .ccx-alt{-webkit-mask:none;mask:none;border:0;background:var(--soft)!important;padding:12px 14px;border-radius:16px;box-shadow:none!important;opacity:1}
+html:root .ccx .ccx-alt::after{display:none}
+html:root .ccx .ccx-alt .n{border:0;padding-top:0;margin-top:4px}
+html:root .ccx[data-form=wide] .ccx-dock .ccx-alt{padding:12px 16px;background:var(--soft)!important}
+/* Stationsliste */
+html:root .ccx .ccx-row.seam{padding-left:0}
+html:root .ccx .ccx-row{grid-template-columns:minmax(0,1fr) auto}
+html:root .ccx .ccx-row .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px}
+html:root .ccx .ccx-row .m{margin-top:2px;font-size:13px;color:var(--ink-2)}html:root .ccx .ccx-row .m.ccx-jpr{display:flex;align-items:center;gap:6px}
+html:root .ccx .ccx-row .r{font-size:16px}html:root .ccx .ccx-row .r small{margin-top:3px;font-size:13px;color:var(--ink-2)}
+html:root .ccx .rtag{display:block;width:max-content;max-width:100%;margin:0 0 1px;padding:0;border:0;border-radius:0;background:none;color:var(--accent);font-size:12.5px}
+html:root .ccx .ccx-sort,html:root .ccx .ccx-qf{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;margin:0 0 8px;border-radius:14px;background:var(--soft)}
+html:root .ccx .ccx-sort button,html:root .ccx .ccx-qf button{flex:1 1 auto;min-width:0;height:44px!important;line-height:1.1;padding:0 5px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-size:13px;letter-spacing:-.01em;white-space:nowrap}
+html:root .ccx .ccx-sort button[aria-pressed=true],html:root .ccx .ccx-qf button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:var(--fw-bold);box-shadow:0 1px 3px rgba(9,15,27,.16)}
+html:root .ccx[data-form=wide] :is(.ccx-sort,.ccx-qf) button{height:52px!important;font-size:14.5px}
+/* Stationsangaben */
+html:root .ccx .ccx-orig{margin:14px 0 4px;gap:8px;font-size:13px}
+/* Reise: ein Stil für alle aufklappbaren Zeilen, keine doppelten Rahmen */
+html:root .ccx .tp-more{margin:0;padding:0;border-top:1px solid var(--line)}
+html:root .ccx .tp-more>summary,html:root .ccx .ccx-more>summary{min-height:52px;font-size:15px;font-weight:var(--fw-medium);flex-wrap:nowrap;justify-content:space-between}
+html:root .ccx .tp-more>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 2px 0 auto;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg)}
+html:root .ccx .tp-more[open]>summary::after{content:"";transform:rotate(-135deg)}
+html:root .ccx .ccx-more{margin-top:0}
+html:root .ccx :is(.tp-more,.ccx-more)>summary small{display:block;font-size:13px;font-weight:var(--fw-regular);color:var(--ink-2)}
+html:root .ccx .tp-only{margin:0 0 10px}
+html:root .ccx[data-form=wide] :is(.tp-more,.ccx-more)>summary{min-height:56px;font-size:16.5px}
+html:root .ccx[data-form=wide] .ccx-dock{border:0}
+/* Suchzeile füllt die Breite, Abstände gleichmäßig */
+html:root .ccx .ccx-chips{padding:2px 6px 4px;gap:6px}html:root .ccx .ccx-chips .ccx-seg:not(#ccxModeSeg){flex:1 1 auto}html:root .ccx .ccx-chips .ccx-seg:not(#ccxModeSeg) button{flex:1 1 auto}
+html:root .ccx .ccx-capsule .ccx-profile{margin:0}
+html:root .ccx[data-form=phone] .ccx-capsule.compact+.ccx-wants{margin-top:0}
+/* Stationsangaben: Navigation über die ganze Breite, Nebenaktionen darunter; lange Betreibernamen einzeilig */
+html:root .ccx [data-pane=detail]>.ccx-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}html:root .ccx [data-pane=detail]>.ccx-actions .primary{grid-column:1/-1}
+html:root .ccx .ccx-favact .ccx-btn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px;min-width:0}
+html:root .ccx .ccx-gateline:is([data-g=ok],[data-g=unk]){padding:0;border-radius:0;background:none;color:var(--ink)}
+html:root .ccx .ccx-place .ccx-mini{border:0;background:var(--soft)}html:root .ccx .ccx-place .ccx-mini[aria-pressed=true]{background:var(--accent)}
+/* Reise: Bestätigungen ohne Seitenstreifen, Warnungen behalten ihn */
+html:root .ccx .tp-notes{font-size:13.5px}html:root .ccx .tp-notes li:is([data-k=ok],[data-k=info]){padding:2px 0;border:0;color:var(--ink-2)}
+html:root .ccx .ccx-jstop>summary{align-items:start}
+html:root .ccx .ccx-trip{margin:12px 0 0}html:root .ccx .ccx-jalternatives{margin:0}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-grip{height:26px}
+html:root .ccx .ccx-rail{scroll-padding-inline:18px}html:root .ccx .ccx-dock .ccx-rail{scroll-padding-inline:2px}
+html:root .ccx[data-form=wide] [data-pane=detail]>.ccx-actions .ccx-btn{min-height:60px}
+/* Mehr und Einstellungen: bündige Zeilen, Zustände als Text statt als vermeintliche Knöpfe */
+html:root .ccx .ccx-link{padding-left:0;padding-right:0;border-radius:0}
+html:root .ccx [data-pane=more] .ccx-facts{display:grid;gap:2px;margin:6px 0}html:root .ccx [data-pane=more] .ccx-facts span{min-height:0;padding:0;border:0;border-radius:0;background:none;font-size:13.5px;color:var(--ink-2)}
+html:root .ccx .ccx-fchip{border:0;background:var(--soft)}html:root .ccx .ccx-fchip[aria-pressed=true]{background:var(--accent)}
+/* Preisstand: „zuletzt bekannt“ überall in derselben Farbe wie die Preisqualität (Blau bleibt Aktionen vorbehalten) */
+html:root .ccx .ccx-jpr[data-ps=last] i{background:#c98a1b}
+/* Schmale Telefone (320 px): nichts überlappt, alle Bedienelemente bleiben in einer Zeile */
+@media (max-width:350px){
+html:root .ccx .ccx-pseg{grid-template-columns:auto auto auto auto}html:root .ccx .ccx-pseg button{font-size:11.5px;letter-spacing:-.03em;padding:0 2px}
+html:root .ccx .ccx-capsule.collapsed .ccx-pseg button{font-size:11px;padding:0 1px}
+html:root .ccx .ccx-wants{grid-template-columns:auto auto auto auto}html:root .ccx .ccx-wants button{font-size:12px;letter-spacing:-.02em;gap:3px;padding:0 3px}html:root .ccx .ccx-wants .ic{font-size:17px}
+html:root .ccx .ccx-chips{gap:4px;padding-inline:2px;flex-wrap:nowrap}html:root .ccx .ccx-chips .ccx-chip{padding:0 8px;font-size:13px}html:root .ccx .ccx-chips .ccx-seg button{min-width:0;padding:0 7px;font-size:13px}
+html:root .ccx .ccx-figure{column-gap:8px}html:root .ccx .ccx-figure :is(.ccx-unit,.ccx-q){font-size:12.5px;letter-spacing:-.02em}html:root .ccx .ccx-figure .qt{white-space:nowrap}html:root .ccx .ccx-total{font-size:36px}
+html:root .ccx .ccx-qf{flex-wrap:wrap}html:root .ccx .ccx-qf button{flex:1 1 45%}
+html:root .ccx .infra .inf-h{font-size:12px;gap:2px}html:root .ccx .infra .inf-h .ic{font-size:15px}html:root .ccx .infra .inf small{font-size:11px}
+html:root .ccx .ccx-badge{font-size:10px;padding:0 5px}html:root .ccx .ccx-brand{gap:5px;font-size:14px}
+}
+/* Ladestopp aufgeklappt: Navigation über die ganze Breite, Nebenaktionen gleichmäßig verteilt */
+html:root .ccx .ccx-jbody .ccx-actions .primary{grid-column:1/-1}html:root .ccx .ccx-jbody .ccx-actions:not(:has(.primary)){grid-template-columns:repeat(3,minmax(0,1fr))}
+html:root .ccx .ccx-jstopfacts{gap:4px 14px}
+/* Einstellungen: derselbe Aufklapp-Pfeil wie überall */
+html:root .ccx .ccx-pane details:is(.opts,.grp,.sec)>summary{position:relative;padding-right:26px}
+html:root .ccx .ccx-pane details:is(.opts,.grp,.sec)>summary::after{content:"";position:absolute;right:3px;top:50%;width:9px;height:9px;margin:-8px 0 0;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg)}
+html:root .ccx .ccx-pane details:is(.opts,.grp,.sec)[open]>summary::after{content:"";margin-top:-3px;transform:rotate(-135deg)}
+/* Ladestopp-Zeile: kein zusätzlicher Abstand, damit Navigation auf kleinen Telefonen ohne Scrollen sichtbar bleibt */
+html:root .ccx .ccx-jstop>summary>.infra{margin-top:0}
+@media(max-height:700px){html:root .ccx[data-form=phone] .ccx-jstop .infra .inf{padding:1px 0}}
+/* Spartipp (Zeitfenster): eine Zeile mit Knopf daneben, verdrängt die Navigation nicht aus dem Bild */
+html:root .ccx .ccx-tip{flex-wrap:nowrap;margin:6px 0 2px;padding:7px 7px 7px 12px;gap:10px;font-size:12.5px;line-height:1.3}html:root .ccx .ccx-tip span{flex:1 1 0;min-width:0}html:root .ccx .ccx-tip b{font-size:14px;line-height:1.25}
+html:root .ccx .ccx-tip .ccx-btn{min-height:44px;padding:0 12px;font-size:14px;border:0;background:var(--raise);color:var(--accent);font-weight:var(--fw-bold)}
+html:root .ccx[data-form=wide] .ccx-tip{font-size:14px}html:root .ccx[data-form=wide] .ccx-tip b{font-size:16px}html:root .ccx[data-form=wide] .ccx-tip .ccx-btn{min-height:52px;font-size:16px}
+html:root .ccx .ccx-tip small{display:block;font-size:inherit}
+/* Smartphone, Reise auf einen Blick: Spartipp einzeilig (Begründung in der großen Ansicht), Navigation bleibt sichtbar */
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main .ccx-tip{margin:3px 0 0;padding:0 0 0 12px;border-radius:12px;min-height:36px}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main .ccx-tip small{display:none}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main .ccx-tip b{font-size:13.5px}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main .ccx-tip .ccx-btn{min-height:44px;margin:-4px 0;background:none;font-size:13.5px}
+@media(max-height:700px){html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek]:has(.ccx-journey-main .ccx-tip) .ccx-grip{height:20px}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main:has(.ccx-tip) .ccx-nextact{margin-top:1px}
+html:root .ccx[data-form=phone][data-mode=route] .ccx-sheet[data-detent=peek] .ccx-journey-main:has(.ccx-tip) .ccx-nextact .ccx-btn{min-height:46px!important}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main:has(.ccx-tip) .ccx-jkpi{margin:2px 0 0}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main:has(.ccx-tip) .ccx-jkpi b{font-size:21px!important}}

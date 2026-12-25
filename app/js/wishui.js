@@ -22,7 +22,7 @@ export function favChips(feld, S) {
   return [...CHIPS[feld], ...on.filter(x => !CHIPS[feld].some(c => c.toLowerCase() === x.toLowerCase()))].map(n => `<button type="button" class="ccx-fchip" data-fterm="${feld}" data-name="${esc(n)}" aria-pressed="${has(n)}">${esc(n)}</button>`).join('');
 }
 export const favStations = S => (S.pref?.fav || []).length ? S.pref.fav.map(f => `<button type="button" class="ccx-fchip" data-fdrop="${f.lat},${f.lon}" aria-pressed="true" aria-label="${esc(f.name || 'Station')} aus den Favoriten entfernen">${esc(f.name || 'Station')} ✕</button>`).join('') : '<span class="ccx-sub">Noch keine. In den Angaben einer Station auf „☆ Station“ tippen.</span>';
-export const favPanel = () => `<div class="ccx-group ccx-favs" id="ccxFavs"><h3>Favoriten</h3><p class="ccx-sub">Favoriten werden in Empfehlung und Reiseplan bevorzugt und dürfen einen Umweg kosten – auch zehn Kilometer. Akkureserve, Zugangsnachweis und belegte Schließzeiten gehen immer vor.</p>
+export const favPanel = () => `<div class="ccx-group ccx-favs" id="ccxFavs"><h3>Favoriten</h3><p class="ccx-sub">Werden bevorzugt, auch wenn das rund zehn Kilometer Umweg kostet. Akkureserve, Zugang und Schließzeiten gehen immer vor.</p>
   ${['nets', 'shops', 'food'].map(f => `<div class="ccx-favrow"><b>${HEAD[f]}</b><div class="ccx-fchips" data-fbox="${f}"></div><div data-finput="${f}"></div></div>`).join('')}
   <div class="ccx-favrow"><b>Ladestationen</b><div class="ccx-fchips" data-fbox="fav"></div><div data-finput="st"></div></div></div>`;
 
@@ -78,7 +78,7 @@ export function tariffHtml(hero, res) {
 }
 export function departHtml(res) {
   if (res.back || !res.plan) return ''; const b = shiftDeparture(res.plan, res.when, { gate: (c, t, m) => c.gateAt?.(t, m) }); if (!b) return '';
-  return `<div class="ccx-tip" role="note"><span><b>Abfahrt ${uhr(b.at)} Uhr spart ≈ ${n2(b.save)} €</b>${Math.abs(b.min)} min ${b.min > 0 ? 'später' : 'früher'}, gleiche Ladestopps in günstigeren Tarifzeiten</span>${planBtn(b.at, 'Übernehmen')}</div>`;
+  return `<div class="ccx-tip" role="note"><span><b>Abfahrt ${uhr(b.at)} spart ≈ ${n2(b.save)} €</b><small>${Math.abs(b.min)} min ${b.min > 0 ? 'später' : 'früher'}, gleiche Stopps, günstigere Tarifzeit</small></span>${planBtn(b.at, 'Übernehmen')}</div>`;
 }
 export function stopWindow(s, at) { const w = at && inCheapWindow(s.c.offer, at); return w ? `Ankunft im günstigen Zeitfenster (bis ${uhr(w.until)} Uhr, sonst bis ${n2(w.high)} €/kWh)` : ''; }
 export { wants };
