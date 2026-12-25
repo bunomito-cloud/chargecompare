@@ -70,7 +70,8 @@
     "Einzelbefund nie auf eine Kette übertragen: standortgenaue Angabe sperrt, fehlende Angabe bleibt „nicht belegt“ mit kleinem Vorsichtsabstand",
     "Persönliche Vorlieben als Gewicht in Euro statt als Filter: Umweg, Preis und Vorliebe werden vergleichbar, der Mehrpreis bleibt offen erklärbar; Sicherheitsregeln stehen außerhalb der Gewichtung",
     "Beim Einfügen in lange Codezeilen schaltet ein Zeilenkommentar den Rest der Zeile stumm ab; Unit-Tests merken das nicht, der Bildvergleich mit der Vorversion schon",
-    "Unsicherheit bei einer Zugangseigenschaft nicht als Gewicht verrechnen: andere Gewichte überstimmen sie. Als Rangsperre mit Rückfall führen und Feiertag und Sonntag mitprüfen (Befund der unabhängigen Nachprüfung 25.12.2026)"
+    "Unsicherheit bei einer Zugangseigenschaft nicht als Gewicht verrechnen: andere Gewichte überstimmen sie. Als Rangsperre mit Rückfall führen und Feiertag und Sonntag mitprüfen (Befund der unabhängigen Nachprüfung 25.12.2026)",
+    "Funktionserhalt bei optischer Vereinfachung nicht am Vorhandensein messen: je Ansicht prüfen, ob ein Antippen das Element trifft. Ein als doppelt entferntes Bedienelement war in einer Ansicht das einzige erreichbare (tests/inventar362-e2e.mjs)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",

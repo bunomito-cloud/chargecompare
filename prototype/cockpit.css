@@ -1413,3 +1413,9 @@ html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main:h
 html:root .ccx[data-form=phone][data-mode=route] .ccx-sheet[data-detent=peek] .ccx-journey-main:has(.ccx-tip) .ccx-nextact .ccx-btn{min-height:46px!important}
 html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main:has(.ccx-tip) .ccx-jkpi{margin:2px 0 0}
 html:root .ccx[data-form=phone] .ccx-sheet[data-detent=peek] .ccx-journey-main:has(.ccx-tip) .ccx-jkpi b{font-size:21px!important}}
+/* Ladeprofil im Reiseplan: nur dort, wo die Profilleiste oben ausgeblendet ist (Smartphone, große Ansicht) – sonst wäre sie doppelt */
+html:root .ccx .tp-dup{display:none}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=full] .tp-prof.tp-dup{display:flex;gap:2px;margin:12px 0 4px;padding:3px;border-radius:14px;background:var(--soft)}
+html:root .ccx[data-form=phone] .ccx-sheet[data-detent=full] p.tp-dup{display:block}
+html:root .ccx .tp-prof.tp-dup .tp-chip{flex:1 1 0;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-size:14px;font-weight:var(--fw-medium,600)}
+html:root .ccx .tp-prof.tp-dup .tp-chip[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:var(--fw-bold);box-shadow:0 1px 3px rgba(0,0,0,.14)}
