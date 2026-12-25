@@ -11,7 +11,7 @@ const scan = p => p.evaluate(() => {
     if (e.closest('.ccx-pane') && !e.closest('.ccx-pane.on')) continue;
     const fix = ['data-mode', 'data-cur', 'data-prof', 'data-want', 'data-nav', 'data-open', 'data-act', 'data-sort', 'data-lq', 'data-theme', 'data-rate', 'data-fterm'], nur = ['data-favs', 'data-share', 'data-price', 'data-fstation', 'data-tp-skip', 'data-tp-fav', 'data-tp-profile', 'data-tp-use', 'data-back', 'data-done', 'data-nsave', 'data-geo-map', 'data-hello', 'data-go'];
     const a = fix.find(k => e.hasAttribute(k)), m = nur.find(k => e.hasAttribute(k));
-    const id = e.id ? '#' + e.id : a ? `${a}=${e.getAttribute(a)}${a === 'data-fterm' && e.classList.contains('ccx-fchip') ? ':' + e.dataset.name : ''}` : m || (e.tagName === 'SUMMARY' ? 'summary:' + e.closest('details').className.split(' ')[0] + ':' + e.textContent.replace(/[\d,≈€()·–].*$/, '').trim().slice(0, 30) : e.tagName === 'A' ? 'link:' + (e.host === location.host ? 'eigene Seite' : e.host || '') : e.tagName + ':' + (e.className || e.name || ''));
+    const id = e.id ? '#' + e.id : a ? `${a}=${e.getAttribute(a)}${a === 'data-fterm' && e.classList.contains('ccx-fchip') ? ':' + e.dataset.name : ''}` : m || (e.matches('.ccx-jstop>summary') ? 'summary:Ladestopp' : e.tagName === 'SUMMARY' ? 'summary:' + e.closest('details').className.split(' ')[0] + ':' + e.textContent.replace(/[\d,≈€()·–].*$/, '').trim().slice(0, 30) : e.tagName === 'A' ? 'link:' + (e.host === location.host ? 'eigene Seite' : e.host || '') : e.tagName + ':' + (e.className || e.name || ''));
     all.add(id); if (vis(e)) now.add(id);
   }
   return { all: [...all], now: [...now] };
@@ -23,7 +23,7 @@ const touch = p => p.evaluate(async () => {
     if (e.closest('details:not([open])>:not(summary)') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     if (body?.contains(e)) e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
     if (!t || !(e === t || e.contains(t) || t.contains(e) && t.closest('label'))) continue;
-    const d = e.dataset, prof = d.prof || d.tpProfile; hit.add(prof ? 'Ladeprofil ' + prof : d.want ? 'Wunsch ' + d.want : e.id ? '#' + e.id : d.nav ? 'Leiste ' + d.nav : d.open ? 'öffnen ' + d.open : e.tagName === 'SUMMARY' ? 'aufklappen ' + e.textContent.replace(/^(Kosten im Einzelnen|Reisekosten).*/, 'Kosten').replace(/[\d,≈€()·–].*$/, '').trim().slice(0, 30) : e.tagName === 'A' ? 'Link' : Object.keys(d)[0] ? Object.keys(d)[0] : e.className.split(' ')[0] || e.tagName);
+    const d = e.dataset, prof = d.prof || d.tpProfile; hit.add(prof ? 'Ladeprofil ' + prof : d.want ? 'Wunsch ' + d.want : e.id ? '#' + e.id : d.nav ? 'Leiste ' + d.nav : d.open ? 'öffnen ' + d.open : e.matches('.ccx-jstop>summary') ? 'aufklappen Ladestopp' : e.tagName === 'SUMMARY' ? 'aufklappen ' + e.textContent.replace(/^(Kosten im Einzelnen|Reisekosten).*/, 'Kosten').replace(/[\d,≈€()·–].*$/, '').trim().slice(0, 30) : e.tagName === 'A' ? 'Link' : Object.keys(d)[0] ? Object.keys(d)[0] : e.className.split(' ')[0] || e.tagName);
   }
   body && (body.scrollTop = 0); return [...hit];
 });
@@ -38,7 +38,7 @@ async function run(L) {
   await set({ current: 'any', when: '2026-12-29T14:00', place: '91522 Ansbach' }); await go(); await p.waitForTimeout(2000); await snap('Empfehlung'); tch['Empfehlung'] = await touch(p); if (!process.env.UI) { await p.click('.ccx-grip'); await p.waitForTimeout(900); tch['Empfehlung groß'] = await touch(p); await p.click('.ccx-grip'); await p.waitForTimeout(900); }
   await js('[data-nav=list]'); await snap('Stationen'); await js('.ccx-row'); await p.waitForTimeout(1500); await snap('Angaben'); tch['Angaben'] = await touch(p);
   await js('[data-nav=more]'); await snap('Mehr'); await js('[data-nav=decide]'); await js('[data-open=filter]'); await snap('Einstellungen'); await js('[data-done]');
-  await js('#search .seg button[data-mode=route]'); await set({ from: '49.4521, 11.0767', to: '53.5511, 9.9937', soc: 80, socR: 80 }); await snap('Streckenformular'); await go(); await p.waitForFunction(() => ['done', 'off', 'error'].includes(CC.state()?.optSet?.status), null, { timeout: 25000 }).catch(() => { }); await p.waitForTimeout(1500); await snap('Reiseplan');
+  await js('#search .seg button[data-mode=route]'); await set({ from: '49.4521, 11.0767', to: '53.5511, 9.9937', soc: 80, socR: 80 }); await p.evaluate(() => { const e = document.querySelector('#wxPct'); if (e) { e.value = '13'; e.dispatchEvent(new Event('change', { bubbles: true })); } }); /* ab 3.7: gleicher Verbrauch wie bisher (2 °C), damit beide denselben Plan zeigen */ await snap('Streckenformular'); await go(); await p.waitForFunction(() => ['done', 'off', 'error'].includes(CC.state()?.optSet?.status), null, { timeout: 25000 }).catch(() => { }); await p.waitForTimeout(1500); await snap('Reiseplan');
   tch['Reiseplan'] = await touch(p); if (!process.env.UI) { await p.click('.ccx-grip'); await p.waitForTimeout(900); tch['Reiseplan groß'] = await touch(p); await p.click('.ccx-grip'); await p.waitForTimeout(900); }
   // Spartipp (nur zu manchen Uhrzeiten vorhanden) darf die Navigation zum ersten Ladestopp nicht aus dem Bild schieben – war bis 3.6.1 so
   const nav = process.env.UI ? null : await p.evaluate(async () => { if (!document.querySelector('.ccx-journey-main .ccx-tip')) document.querySelector('#ccxBetter').insertAdjacentHTML('afterend', '<div class="ccx-tip" role="note"><span><b>Abfahrt 18:25 spart ≈ 4,12 €</b><small>30 min später, gleiche Stopps, günstigere Tarifzeit</small></span><button type="button" class="ccx-btn">Übernehmen</button></div>'); dispatchEvent(new Event('resize')); await new Promise(r => setTimeout(r, 900)); return { knopf: document.querySelector('.ccx-nextact').getBoundingClientRect().bottom, leiste: document.querySelector('.ccx-nav').getBoundingClientRect().top }; });
@@ -47,7 +47,8 @@ async function run(L) {
 const [A, N] = await Promise.all([run(ALT), run(NEU)]);
 for (const v of VIEWS) {
   const ersetzt = x => x === 'data-tp-profile' && N.out[v].now.some(y => y.startsWith('data-prof=')) || x.startsWith('summary:tp-more:Kosten im Einzelnen') && N.out[v].now.some(y => /^summary:tp-more:Reisekosten/.test(y)); // dieselbe Funktion bzw. Aufschlüsselung an der bereits sichtbaren Stelle
-  const fehlt = A.out[v].all.filter(x => !N.out[v].all.includes(x) && !ersetzt(x)), tiefer = A.out[v].now.filter(x => !N.out[v].now.includes(x) && !ersetzt(x));
+  const abfahrt = x => x === '#when' && N.out.Start.all.includes('#when'); // seit 3.7 im Formular statt in den Einstellungen
+  const fehlt = A.out[v].all.filter(x => !N.out[v].all.includes(x) && !ersetzt(x)), tiefer = A.out[v].now.filter(x => !N.out[v].now.includes(x) && !ersetzt(x) && !abfahrt(x));
   ok(`${v}: alle ${A.out[v].all.length} Arten von Bedienelementen vorhanden`, !fehlt.length, fehlt.join(' | ')); ok(`${v}: nichts Sichtbares ist in ein Untermenü gewandert`, !tiefer.length, tiefer.join(' | '));
 }
 for (const v of Object.keys(A.tch)) { const f = A.tch[v].filter(x => !N.tch[v].includes(x)); ok(`${v}: alle ${A.tch[v].length} direkt antippbaren Bedienelemente weiter direkt antippbar`, !f.length, f.join(' | ')); }

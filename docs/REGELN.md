@@ -30,6 +30,14 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 - Planung ausschließlich über `planRoute()` (app/js/planner.js) und `core.planStops`; Anzeige für alle Oberflächen aus `tripview.js`. Unbekannte Kosten sind `null`, nie 0. Gespeicherte Tesla-Preise und Rechenannahmen gelten nur in der Reiseplanung (Details docs/verlauf/TECH_HANDOVER.md, Abschnitt NEXT LEVEL).
 - Projektstand für andere KIs: intelligence/stand.json (bei jedem freigegebenen Stand mitpflegen; keine persönlichen Daten, öffentliches Repository).
 
+## Reiseantritt, Wetter, Belegung, Hotelstandorte (ab 3.7)
+- Reiseantritt: ohne eigene Planung gilt immer die aktuelle Uhrzeit der Berechnung. Eine geplante Abfahrt gilt für Ankunft, Tarif, Zufahrt, Umgebung und Wetter und wird nie überschrieben.
+- Wetter: Temperatur nur über `tempFactor`, Höhe nur über `elevEnergy`, Vorkonditionierung nur je Ladestopp; Wind und Fahrbahn kommen einmal dazu. Eigene Temperatur ersetzt die Vorhersage, eigener Wetterzuschlag ersetzt alles.
+- Rückenwind nur halb gutschreiben. Ab dem 6. Tag kein Rückenwind und 2 °C kälter. Ohne Daten 3 % Reserve und sichtbare Kennzeichnung. Wetter darf die Route höchstens 3 s aufhalten.
+- An den Wetterdienst gehen nur auf 0,1° gerundete Streckenpunkte, nie Start, Ziel oder Kennungen. Quelle nennen (CC BY 4.0). Nur nichtkommerziell kostenfrei.
+- Belegung: Zahlen nur aus gemeldeten Echtzeitdaten und immer mit Uhrzeit. Liegt die Ankunft später, heißt es „jetzt … · Belegung bei Ankunft offen“ und sie zählt nicht in der Auswahl. Fehlende Daten heißen „unbekannt“, nie „frei“.
+- Hotelstandort (Name, Fläche oder Betreiber nennt Hotel, Gasthof, Pension …): Empfehlung nur mit Zugangszeit aus amtlichem Register, Betreibermeldung oder eigener Notiz, die zur Ankunft passt. „Öffentlich“ laut Verzeichnis und OpenStreetMap-Zeiten genügen nicht. Ladezugang, Schranke, Hotelzugang und WC getrennt zeigen. Keine Liste einzelner Häuser oder Ketten.
+
 ## Hauptschwerpunkt (ab 2.20, dauerhaft)
 - Priorität 1: Nutzung im Tesla-Fahrzeugbrowser (Tesla-Modus `…/chargecompare/tesla/`, Referenz Model 3 SR LFP, HW3, Baujahr 2021) mit möglicher Sprachbedienung durch Grok. ChargeCompare bleibt die anbieterübergreifende Berechnungs- und Entscheidungsgrundlage; Grok ist nur Bedienoberfläche.
 - Tesla-Modus = dieselbe App (gleiche Rechenlogik), erzeugt aus app/index.html durch `pipeline/make_tesla_page.py` (CI prüft Gleichstand). Nie eine parallele, vereinfachte Preislogik bauen.

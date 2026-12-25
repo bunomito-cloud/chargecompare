@@ -274,3 +274,11 @@ Leitregel: Farbe nur für Aktion, eigene Wahl und Warnung. Normalzustände sind 
 Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig `sicherung-3.6.1-vor-3.6.2`.
 - Rückweg auf 3.4.6: Zweig `sicherung-3.4.6-vor-3.6.1`, gleiches Vorgehen.
 - **Rückweg auf 2.27:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
+
+## 3.7.0 (25.12.2026): Reiseantritt, Wetter, Belegung, Hotelstandorte
+- Produktion 3.6.2 ausgeliefert; Selbstaktualisierung und Erhalt der Einstellungen live mit offenen alten Seiten geprüft (16/16).
+- `app/js/weather.js`: bis 16 Punkte, Durchfahrtszeit mit pauschalen Ladepausen, Wind als Vektor gegen die Fahrtrichtung, 55 % Luftwiderstand bei 110 km/h, Wind in Fahrzeughöhe 60 %, Nässe 3/5/8 %, Schnee 10/15 %. `wxProfile` liefert die kumulierte Abweichung vom bisherigen Verbrauch, `mergeEnergy` legt sie auf die Höhenkurve. Die Werte sind Näherungen, nicht am Fahrzeug gemessen.
+- Belegung mit Zahlen: Niederlande (NDW), Schweiz (BFE), Südtirol zum Teil. Deutschland: offene Meldungen von Tesla, EnBW, Eco-Movement und SMATRICS gibt es in der Mobilithek, aber nur mit Registrierung und Zertifikat. Österreich: E-Control nur mit Registrierung. Für IONITY und Fastned in Deutschland wurde kein offenes Angebot gefunden.
+- Eigener Befund vor Auslieferung: Eine OpenStreetMap-Angabe „24/7“ hätte am Hotel als Zugangsnachweis gegolten. Behoben, Test in `tests/v370.test.mjs`.
+- Optik: Abfahrt aus den Einstellungen ins Formular verlegt; Stations- und Stoppnamen umbrechen; Kartenpunkte kurz („49.45, 11.08“); fehlende Belegung einmal über der Liste statt in jeder Zeile. Akkukurve im Tesla etwas flacher.
+- Tests: `tests/v370.test.mjs`, `tests/v370-e2e.mjs` (Wetterdienst nachgestellt; `OHNE_MOCK=1` prüft den echten Dienst). Aus der Entwicklungsumgebung war der Dienst nicht erreichbar.

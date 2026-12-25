@@ -409,6 +409,14 @@ export function occRelevant(c, now = Date.now()) {
   const t = c.eta || c.when; if (!t) return true;
   return (new Date(t).getTime() - now) / 6e4 <= OCC_HORIZON_MIN;
 }
+export const FULL_EUR = 3; // 3.7: gerade voll belegt und Ankunft innerhalb des Horizonts: Wartezeit zählt in der Auswahl wie 3 € (≈ 12 min bei 15 €/h)
+// Kurzform für Liste, Empfehlung und Stopp: Zahlen nur aus einer aktuellen Momentaufnahme mit Uhrzeit; für spätere Ankunft ausdrücklich „jetzt“, nie als Prognose
+export function occText(c, now = Date.now()) {
+  const a = c?.avail; if (!a || a.kind === 'unk') return { k: 'unk', text: 'Belegung unbekannt' }; if (a.kind === 'down') return { k: 'down', text: 'außer Betrieb' + (a.at && a.total ? ` (${uhrz(a.at)})` : '') };
+  if (!a.live) return { k: 'unk', text: 'Belegung unbekannt' }; const soon = occRelevant(c, now), parts = [`${a.free} frei`, `${a.busy} belegt`, a.down ? `${a.down} außer Betrieb` : '', a.unknown ? `${a.unknown} ohne Meldung` : ''].filter(Boolean);
+  return { k: a.kind, soon, text: `${soon ? '' : 'jetzt '}${parts.join(' · ')} (${uhrz(a.at)})`, note: soon ? '' : 'Belegung bei Ankunft offen' };
+}
+const uhrz = d => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 // Vollständig belegte Empfehlung: nahe Alternative (≤ 5 km, nicht voll) – nur mit denselben Anforderungen wie jede Empfehlung
 // (Preis aktuell, Zahlungsweg belegt, nutzbar, Leistung passend); sonst ausdrücklich als unverbindliche Möglichkeit.
 export function withFullAlt(recs, pool, now = Date.now()) {
@@ -728,7 +736,7 @@ function balance(stops, car, routeKm, cons, arrivePct, elev = null) {
   const cap = car.capacityKWh, detKm = stops.reduce((s, x) => s + (x.c.detourKm || 0), 0);
   const charged = stops.reduce((s, x) => s + x.E, 0), paid = stops.reduce((s, x) => s + x.cost.bought, 0);
   const pre = stops.reduce((s, x) => s + (x.cost.preKWh || 0), 0), loss = stops.reduce((s, x) => s + (x.cost.lossKWh || 0), 0);
-  return { energy: { consPer100: cons * 100, routeKm, detourKm: detKm, tractionKWh: (routeKm + detKm) * cons + elevAt(elev, routeKm), elevKWh: elevAt(elev, routeKm), elevUp: elev?.up ?? null, elevDown: elev?.down ?? null, startKWh: cap * car.socPct / 100, endKWh: arrivePct == null ? null : cap * arrivePct / 100, chargedKWh: charged, paidKWh: paid, precondKWh: pre, lossKWh: loss } };
+  return { energy: { consPer100: cons * 100, routeKm, detourKm: detKm, tractionKWh: (routeKm + detKm) * cons + elevAt(elev, routeKm), elevKWh: elevAt(elev, routeKm) - (elev?.wxKWh || 0), wxKWh: elev?.wxKWh || 0, elevUp: elev?.up ?? null, elevDown: elev?.down ?? null, startKWh: cap * car.socPct / 100, endKWh: arrivePct == null ? null : cap * arrivePct / 100, chargedKWh: charged, paidKWh: paid, precondKWh: pre, lossKWh: loss } };
 }
 // 2.14: Hin- und Rückfahrt mit Nachladung am Aufenthaltsort und vergleichbaren Gesamtkosten (gleicher Start-/End-SoC zu Hause)
 // out/back: Ergebnisse von planStops; destKm: Fahrten am Ort; destPrice/homePrice: €/kWh (null = unbekannt, nur kWh)

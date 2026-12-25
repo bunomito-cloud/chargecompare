@@ -7,7 +7,7 @@
     "branch": "technik-3.0",
     "testedCommit": "f803f9b55af4a826620656805a8ee401a1c41d52",
     "deployPinBranch": "main",
-    "rollbackCommit": "898670c1866d09e0a81324f95f7f7afeb67f4b9a",
+    "rollbackCommit": "f803f9b55af4a826620656805a8ee401a1c41d52",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.6.2",
     "productionRollbackBranch": "sicherung-3.6.1-vor-3.6.2",
-    "acceptance": "Anwender meldet fünf erfolgreiche Praxistests, Produktionsfreigabe 3.6.2 am 25.12.2026",
+    "acceptance": "Produktion 3.6.2 freigegeben und live geprüft (25.12.2026); 3.7.0 nur Testversion, Freigabe offen",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.6.2"
+    "testVersion": "3.7.0"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -33,7 +33,8 @@
     "Gespeicherte Tesla-Preise und Rechenannahmen nur in der Reiseplanung; Karte, Liste, Rangfolge bleiben streng",
     "Produktivversion nur nach ausdrücklicher Freigabe ändern",
     "Keine neuen Kosten oder Dienste ohne Freigabe",
-    "Darstellung: Farbe nur für Aktion, eigene Wahl und Warnung; optisch vereinfachen, nie funktional reduzieren"
+    "Darstellung: Farbe nur für Aktion, eigene Wahl und Warnung; optisch vereinfachen, nie funktional reduzieren",
+    "Hotelstandorte nur mit belegter Zugangszeit zur Ankunft empfehlen; Verzeichniseintrag ist kein Nachweis"
   ],
   "findings": [
     "Zeitzonenformatierung (Intl) kostete zwei Drittel der Planungszeit: Versatz je UTC-Stunde zwischenspeichern",
@@ -71,7 +72,11 @@
     "Persönliche Vorlieben als Gewicht in Euro statt als Filter: Umweg, Preis und Vorliebe werden vergleichbar, der Mehrpreis bleibt offen erklärbar; Sicherheitsregeln stehen außerhalb der Gewichtung",
     "Beim Einfügen in lange Codezeilen schaltet ein Zeilenkommentar den Rest der Zeile stumm ab; Unit-Tests merken das nicht, der Bildvergleich mit der Vorversion schon",
     "Unsicherheit bei einer Zugangseigenschaft nicht als Gewicht verrechnen: andere Gewichte überstimmen sie. Als Rangsperre mit Rückfall führen und Feiertag und Sonntag mitprüfen (Befund der unabhängigen Nachprüfung 25.12.2026)",
-    "Funktionserhalt bei optischer Vereinfachung nicht am Vorhandensein messen: je Ansicht prüfen, ob ein Antippen das Element trifft. Ein als doppelt entferntes Bedienelement war in einer Ansicht das einzige erreichbare (tests/inventar362-e2e.mjs)"
+    "Funktionserhalt bei optischer Vereinfachung nicht am Vorhandensein messen: je Ansicht prüfen, ob ein Antippen das Element trifft. Ein als doppelt entferntes Bedienelement war in einer Ansicht das einzige erreichbare (tests/inventar362-e2e.mjs)",
+    "Wetter als Zusatzenergie auf die vorhandene Höhenkurve legen statt den Verbrauch an mehreren Stellen anzupassen: Plan, Belastungsprobe und Anzeige bleiben gleich, kein Zuschlag zählt doppelt",
+    "Zusatzdienste parallel laden, mit fester Wartegrenze und gekennzeichnetem vorsichtigem Ersatz; verspätete Daten nur neu rechnen, nicht neu laden",
+    "Echtzeitbelegung ist eine Momentaufnahme: für spätere Ankunft nicht in die Auswahl einrechnen und ausdrücklich so benennen",
+    "Offene Daten heißen nicht registrierungsfrei: deutsche und österreichische Belegungsdaten sind kostenlos, verlangen aber ein Konto"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",

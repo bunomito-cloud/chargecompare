@@ -1,5 +1,5 @@
 // 3.6: Bausteine der Oberfläche für Favoriten, Komfortwünsche und Zugang (reines HTML, keine Bewertung – die steht in wish.js)
-import { WANT, wants, wcOf, foodOf, shopOf, wantText, ratingOf, poiKey, gateOf, isFav, netOf, cheaperWindow, inCheapWindow, shiftDeparture } from './wish.js';
+import { WANT, wants, wcOf, foodOf, shopOf, wantText, ratingOf, poiKey, gateOf, isFav, netOf, cheaperWindow, inCheapWindow, shiftDeparture, hotelBound } from './wish.js';
 import { comparable, stationName } from './summary.js';
 import { CATS, comfortOf, recsFor } from './poi.js';
 import { shortOp } from './sites.js';
@@ -26,7 +26,7 @@ export const favPanel = () => `<div class="ccx-group ccx-favs" id="ccxFavs"><h3>
   ${['nets', 'shops', 'food'].map(f => `<div class="ccx-favrow"><b>${HEAD[f]}</b><div class="ccx-fchips" data-fbox="${f}"></div><div data-finput="${f}"></div></div>`).join('')}
   <div class="ccx-favrow"><b>Ladestationen</b><div class="ccx-fchips" data-fbox="fav"></div><div data-finput="st"></div></div></div>`;
 
-const GATE = { open: ['ok', 'offen'], always: ['ok', 'rund um die Uhr'], closed: ['bad', 'bei Ankunft geschlossen'], closing: ['bad', 'schließt vor Ladeende'], unsure: ['warn', 'Zufahrt ungewiss'], unk: ['unk', 'Zeiten nicht angegeben'] };
+const GATE = { open: ['ok', 'offen'], always: ['ok', 'rund um die Uhr'], closed: ['bad', 'bei Ankunft geschlossen'], closing: ['bad', 'schließt vor Ladeende'], unsure: ['warn', 'Zufahrt ungewiss'], hotel: ['warn', 'Hotel: Zugang nicht belegt'], unk: ['unk', 'Zeiten nicht angegeben'] };
 export function gateChip(gate) {
   const [cls, t] = GATE[gate?.k] || GATE.unk, u = gate?.k === 'open' && gate.until ? ` bis ${String(Math.floor(gate.until / 60) % 24).padStart(2, '0')}:${String(gate.until % 60).padStart(2, '0')}` : '';
   return `<span class="ccx-gate" data-g="${cls}" title="${esc(gate?.text || '')}"><b>Zufahrt</b> ${t}${u}</span>`;
@@ -41,6 +41,11 @@ export function fitHtml(c, res, S) {
 export function favLine(c, res) { const i = res.wishInfo?.(c); if (!i) return ''; const g = i.gate.shut || i.gate.k === 'unsure' ? GATE[i.gate.k][1] : ''; return (i.fav.length ? `<span class="sub ccx-jfav">★ ${esc(i.fav.map(f => f.text).join(' · '))}</span>` : '') + (g ? `<span class="sub ccx-jgate">${esc(g)}</span>` : ''); }
 export const shutText = c => c.gate?.shut ? GATE[c.gate.k][1] : '';
 
+// 3.7 Hotelstandort: vier Fragen getrennt beantwortet; was keine Quelle nennt, bleibt unbekannt
+function hotelFacts(c, gate, cf, S, at) {
+  const wc = cf ? wcOf(cf, S)[0] : null, r = [['Ladezugang', c.access?.text || 'unbekannt'], ['Schranke / Parkplatz', gate.src === 'own' ? 'laut deiner Notiz frei' : 'keine Angabe'], ['Hotelzugang', 'nur für Gäste anzunehmen'], [`WC um ${uhr(at)}`, wc ? wantText('t', wc) : cf ? 'nichts Geöffnetes eingetragen' : 'unbekannt']];
+  return `<dl class="ccx-hotel">${r.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+}
 // Angaben zur Station: Zufahrt und Umgebung getrennt, Favoriten, eigene Erfahrung, Bewertungen
 export function placeHtml(c, res, S, note) {
   const st = c.st, at = res.arriveAt?.(c) || c.eta || res.when || new Date(), i = res.wishInfo?.(c), gate = i?.gate || c.gate || gateOf(st, at), recs = recsFor(st, S.comfortM), cf = recs && !recs.nodata ? comfortOf(st, recs, S.comfortM, at) : null;
@@ -52,8 +57,8 @@ export function placeHtml(c, res, S, note) {
       ${food && n ? `<span class="rate"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${n} ${x.i.lat.toFixed(5)},${x.i.lon.toFixed(5)}`)}" target="_blank" rel="noopener">Google-Bewertung ansehen</a><button type="button" class="ccx-mini" data-rate="hi" data-key="${esc(key)}" aria-pressed="${r === 'hi'}">ab 4 ★</button><button type="button" class="ccx-mini" data-rate="lo" data-key="${esc(key)}" aria-pressed="${r === 'lo'}">unter 4 ★</button></span>` : ''}</li>`; };
   const nm = /(\d\d:\d\d)-(\d\d:\d\d)/.exec(note?.oh || '');
   return `<div class="ccx-place" data-place="${esc(st.id)}"><div class="ccx-favact"><button type="button" class="ccx-btn" data-fstation aria-pressed="${isFav(S, st)}">${isFav(S, st) ? '★ Station gemerkt' : '☆ Station'}</button>${op ? `<button type="button" class="ccx-btn" data-fterm="nets" data-name="${esc(op)}" aria-pressed="${has('nets', op)}">${has('nets', op) ? '★' : '☆'} Anbieter ${esc(op)}</button>` : ''}</div>
-    <div class="ccx-h"><span>Zufahrt zur Ladestation</span></div><p class="ccx-gateline" data-g="${(GATE[gate.k] || GATE.unk)[0]}">${esc(gate.text)}</p>
-    <details class="ccx-more ccx-note"${note ? ' open' : ''}><summary>${note ? 'Deine Notiz zur Zufahrt' : 'Schranke oder andere Zeiten? Eigene Notiz'}</summary><div class="ccx-noterow"><label>täglich von<input type="time" data-nfrom value="${nm?.[1] || '07:00'}"></label><label>bis<input type="time" data-nto value="${nm?.[2] === '24:00' ? '23:59' : nm?.[2] || '20:00'}"></label><button type="button" class="ccx-btn" data-nsave>Speichern</button>${note ? '<button type="button" class="ccx-btn" data-ndel>Löschen</button>' : ''}</div><p class="ccx-sub">Gilt nur für diesen Standort und nur auf diesem Gerät. Außerhalb dieser Zeit wird die Station nicht empfohlen.</p></details>
+    <div class="ccx-h"><span>Zufahrt zur Ladestation</span></div><p class="ccx-gateline" data-g="${(GATE[gate.k] || GATE.unk)[0]}">${esc(gate.text)}</p>${hotelBound(st) ? hotelFacts(c, gate, cf, S, at) : ''}
+    <details class="ccx-more ccx-note"${note ? ' open' : ''}><summary>${note ? 'Deine Notiz zur Zufahrt' : 'Schranke oder andere Zeiten? Eigene Notiz'}</summary><div class="ccx-noterow"><label>täglich von<input type="time" data-nfrom value="${nm?.[1] || '07:00'}"></label><label>bis<input type="time" data-nto value="${nm?.[2] === '24:00' ? '23:59' : nm?.[2] || '20:00'}"></label><button type="button" class="ccx-btn" data-nsave>Speichern</button>${note ? '<button type="button" class="ccx-btn" data-ndel>Löschen</button>' : ''}</div><p class="ccx-sub">Gilt nur für diesen Standort und nur auf diesem Gerät. Außerhalb dieser Zeit wird die Station nicht empfohlen.${hotelBound(st) ? ' Kennst du die Zufahrt? Trag die Zeiten ein, dann wird die Station wieder regulär berücksichtigt (rund um die Uhr: 00:00 bis 23:59).' : ''}</p></details>
     <div class="ccx-h"><span>Umgebung zur Ankunft (${uhr(at)} Uhr)</span></div>
     ${rows.length ? `<ul class="ccx-poi">${rows.map(row).join('')}</ul>` : `<p class="ccx-sub">${cf ? `Bis ${S.comfortM} m ist nichts Geöffnetes eingetragen.` : recs ? 'Für dieses Gebiet liegen keine Daten vor.' : 'Wird geladen …'}</p>`}
     <p class="ccx-sub">Quelle OpenStreetMap. Zur Sauberkeit von Toiletten gibt es keine belastbaren Angaben. Google-Bewertungen lassen sich ohne kostenpflichtige Schnittstelle nicht automatisch lesen; trag hier ein, was du gesehen hast.</p></div>`;

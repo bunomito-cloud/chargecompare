@@ -1,5 +1,6 @@
 // 3.0: Reiseplanung über dem unveränderten Rechenkern (core.planStops). Reine Logik ohne Oberfläche/Netz – Hauptroute und Alternativrouten rechnen identisch.
 // Aufgaben: Hin-/Rückplan, Zielladen-Szenarien, Vorlieben (mit Gegenprobe), Belastungsprobe bei ungünstigem Verbrauch, Reisekosten mit Datenstatus, Vergleich der Reiseoptionen.
+import { wxProfile, mergeEnergy } from './weather.js';
 import { STATUS, isSC, MAX_DETOUR_KM, planStops, OPT_MODES, planMetrics, savingPerHour, elevEnergy, elevAt, roundTrip, tempFactor, lossFor, timeRate, priceClass, haversine, STOP_OVERHEAD_MIN, STOP_PENALTY_EUR } from './core.js';
 import { tollModel } from './tolls.js';
 
@@ -54,9 +55,14 @@ export function planMain(res, S) {
   if (!res.trip || res.mode !== 'route') return res;
   const cur = effMode(S.car, res.routeKm), car = { ...S.car, optMode: cur }, eo = { massKg: car.massKg ?? 1900, regen: (car.regenPct ?? 60) / 100 };
   res.profile = cur; S = { ...S, car };
-  if (res.elevSamples && !res.elev) {
+  if (res.elevSamples && !res.elev) { // elev = null (neue Fahrzeugangaben): Höhen- und Wetterenergie neu aufbauen
     const e = res.elevSamples, end = e[e.length - 1].km;
     res.elev = elevEnergy(e, eo); res.elevBack = elevEnergy(e.slice().reverse().map(p => ({ km: end - p.km, h: p.h })), eo);
+  }
+  // 3.7: Wetter (Temperatur, Wind relativ zur Fahrtrichtung, Niederschlag) als Zusatzenergie auf derselben Kurve wie das Höhenprofil
+  if (res.wx && !res.elev?.wxDone) {
+    const o = { car, routeKm: res.routeKm, routeMin: res.routeMin }, a = wxProfile(res.wx, { ...o, prof: res.prof, elevSamples: res.elevSamples }); res.elevRaw = res.elev; res.elev = mergeEnergy(res.elev, a.cum); res.elev.wxDone = true; res.wxInfo = a.info;
+    if (res.back) { const P = res.prof?.pts, end = res.prof?.km, E = res.elevSamples, eEnd = E?.[E.length - 1].km, b = wxProfile(res.back.wx || { pts: null }, { ...o, prof: P && { km: end, pts: P.slice().reverse().map(p => ({ ...p, km: end - p.km })) }, elevSamples: E?.slice().reverse().map(p => ({ km: eEnd - p.km, h: p.h })) }); res.elevBack = mergeEnergy(res.elevBack, b.cum); res.wxBack = b.info; }
   }
   const free = l => res.skip?.size ? l.filter(c => !res.skip.has(c.st.id)) : l;
   const spec = prefSpec(S), pref = prefBonus(spec, { car, cf: res.cfOf }), wish = res.wish || null, pause = pauseSpec(car), minPerKm = res.routeKm > 0 && res.routeMin > 0 ? res.routeMin / res.routeKm : 0.6;

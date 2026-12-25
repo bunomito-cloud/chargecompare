@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {journeyView,socSeries} from '../prototype/journey.js';
-import { planMetrics, tripModel, planStops, CAR_DEFAULTS, STATUS } from '../app/js/core.js';
+import { planMetrics, tripModel, planStops, CAR_DEFAULTS, STATUS, occText } from '../app/js/core.js';
+import { wxLine, wxDetail, WX_SOURCE } from '../app/js/weather.js';
 
 const car={...CAR_DEFAULTS,socPct:80,targetPct:30};
 const c=(id,offer={status:STATUS.OK,energy:.5,payOk:true})=>({st:{id,op:'Test'},offer,access:{cls:'public'},kmAlong:100,detourKm:2});
@@ -57,12 +58,12 @@ const source=fs.readFileSync(new URL('../prototype/cockpit.js',import.meta.url),
 const renderer=source.slice(source.indexOf('// UX 12: ein Reiseinstrument'),source.indexOf('// ---------- Fadenkarte'));
 function htmlFor(res, vehicle=car){
  const ui={p:{decide:{innerHTML:''}},dock:{innerHTML:''}};
- const context={priceState:()=>({k:'ok',text:'aktuell bestätigt'}),stateTxt:()=>'aktuell bestätigt',stateNote:()=>'',infraHtml:st=>`<span class="infra" data-infra="${st.id}"></span>`,infraOf:()=>[{state:'yes'}],ensureFor:async()=>({}),tripHtml:()=>"",scHintHtml:()=>"",fitHtml:()=>"",departHtml:()=>"",stopWindow:()=>"",favLine:()=>"",PNAME:{},isFav:()=>false,stopTimes:()=>[],socBar:()=>"",cityOf:()=>"",stopAdvice:()=>null,PCLASS:{},ui,res,S:{car:vehicle},journeyView,socSeries,betterOption:()=>null,qcls:()=> 'ok',qChip:()=> '<span>bestätigt</span>',navLinks:()=>'<button>Navigation</button>',priceTxt:()=> '0,50',readableName:s=>s.id,legacyBlock:()=>'',syncDock:()=>{},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),hm:n=>n==null?'–':String(n)+' min',km:n=>String(n),n2:n=>String(n),recsOf:()=>[],distTxt:()=>''};
+ const context={wxLine,wxDetail,WX_SOURCE,occText,priceState:()=>({k:'ok',text:'aktuell bestätigt'}),stateTxt:()=>'aktuell bestätigt',stateNote:()=>'',infraHtml:st=>`<span class="infra" data-infra="${st.id}"></span>`,infraOf:()=>[{state:'yes'}],ensureFor:async()=>({}),tripHtml:()=>"",scHintHtml:()=>"",fitHtml:()=>"",departHtml:()=>"",stopWindow:()=>"",favLine:()=>"",PNAME:{},isFav:()=>false,stopTimes:()=>[],socBar:()=>"",cityOf:()=>"",stopAdvice:()=>null,PCLASS:{},ui,res,S:{car:vehicle},journeyView,socSeries,betterOption:()=>null,qcls:()=> 'ok',qChip:()=> '<span>bestätigt</span>',navLinks:()=>'<button>Navigation</button>',priceTxt:()=> '0,50',readableName:s=>s.id,legacyBlock:()=>'',syncDock:()=>{},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),hm:n=>n==null?'–':String(n)+' min',km:n=>String(n),n2:n=>String(n),recsOf:()=>[],distTxt:()=>''};
  vm.runInNewContext(renderer+'\nrenderJourney();',context); return ui.p.decide.innerHTML;
 }
 test('Reiseinstrument rendert alle fünf Stopps, nächsten Stopp mit Navigation und SOC-Faden',()=>{
  const html=htmlFor(route(plan(Array.from({length:5},(_,i)=>stop('station-'+i)))));
- assert.match(html,/data-journey="planned"/);assert.match(html,/5 Ladestopps/);assert.match(html,/class="ccx-soc"/); // 3.4: alle Stopps in einer Liste, Akkukurve
+ assert.match(html,/data-journey="planned"/);assert.match(html,/5 Stopps/);assert.match(html,/class="ccx-soc"/); // 3.4: alle Stopps in einer Liste, Akkukurve
  assert.equal((html.match(/class="ccx-jstop"/g)||[]).length,5);
  assert.equal((html.match(/<button>Navigation<\/button>/g)||[]).length,5);
  assert.match(html,/station-4/);assert.match(html,/60 <small>€/);

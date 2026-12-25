@@ -5,7 +5,7 @@
 <base href="../">
 <meta charset="utf-8">
 <meta name="cc-data" content="">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://bunomito-cloud.github.io https://s3.amazonaws.com https://uekala.github.io https://api.openchargemap.io https://nominatim.openstreetmap.org https://photon.komoot.io https://router.project-osrm.org https://routing.openstreetmap.de; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://bunomito-cloud.github.io https://s3.amazonaws.com https://uekala.github.io https://api.openchargemap.io https://nominatim.openstreetmap.org https://photon.komoot.io https://router.project-osrm.org https://routing.openstreetmap.de https://api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b5d63">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,8 +44,8 @@
     <p id="miss" class="miss" role="alert" hidden></p>
     <button type="button" id="assume" class="assume" title="Fahrzeug und Verbrauch ändern"></button>
   </div>
+  <div class="dep" id="dep" role="group" aria-label="Abfahrt" data-dep="now"><span class="dl">Abfahrt</span><button type="button" data-dep="now" aria-pressed="true">Jetzt</button><button type="button" data-dep="plan">Planen</button><label id="depW" hidden><span class="sr">Datum und Uhrzeit der Abfahrt</span><input id="when" type="datetime-local"></label><small id="depNote" role="status" hidden></small></div>
   <div class="row">
-    <label>Abfahrt / Zeitpunkt<input id="when" type="datetime-local"></label>
     <label class="only-place">Zu ladende Energie (kWh)<input id="energy" type="number" inputmode="decimal" min="5" max="80" step="any"></label>
   </div>
   <details class="opts" id="carOpts">
@@ -54,14 +54,15 @@
       <label>Fahrzeugvorgabe übernehmen<select id="carPreset"><option value="">auswählen …</option><option value="m3lfp21">Model 3 SR+ LFP 2021</option></select></label>
       <label>Nutzbarer Akku (kWh)<input id="tCap" type="number" inputmode="decimal" min="10" max="200" step="any"></label>
       <label>Verbrauch (kWh/100 km)<input id="cons" type="number" inputmode="decimal" min="8" max="40" step="any"></label>
-      <label>Außentemperatur (°C)<input id="temp" type="number" inputmode="decimal" min="-30" max="45" placeholder="Jahreszeit" step="any"></label>
+      <label>Außentemperatur (°C)<input id="temp" type="number" inputmode="decimal" min="-30" max="45" placeholder="Vorhersage" step="any"></label>
+      <label>Wetterzuschlag (%)<input id="wxPct" type="number" inputmode="decimal" min="-10" max="80" placeholder="automatisch" step="any"></label>
       <label>Reserve bei Ankunft (%)<input id="reserve" type="number" inputmode="decimal" min="0" max="80" step="any"></label>
       <label>Mindestens an Ladestopps (%)<input id="minStop" type="number" inputmode="decimal" min="5" max="50" step="any"></label>
       <label>Abweichende Zielreserve (%)<input id="target" type="number" inputmode="decimal" min="5" max="100" placeholder="wie Reserve" step="any"></label>
       <label>Ungünstiger Verbrauch (kWh/100 km)<input id="consHi" type="number" inputmode="decimal" min="8" max="50" placeholder="+12 %" step="any"></label>
       <label>Akkustand jetzt (%)<input id="soc" type="number" inputmode="decimal" min="1" max="100" placeholder="optional" step="any"></label>
     </div>
-    <p class="small">Verbrauch bei ≈ 15 °C und deinem üblichen Tempo; Kälte wird zusätzlich eingerechnet. Ohne Temperaturangabe gilt auf Strecken ein typischer Monatswert (Annahme).</p>
+    <p class="small">Verbrauch bei ≈ 15 °C und deinem üblichen Tempo; Temperatur, Wind und Niederschlag kommen auf Strecken zur Durchfahrtszeit hinzu. Eigene Temperatur oder eigener Wetterzuschlag ersetzt die Vorhersage. Ohne Wetterdaten gilt ein Monatswert mit Sicherheitszuschlag.</p>
   </details>
   <details class="opts" id="tripOpts" hidden>
     <summary>Rückfahrt, Ziel &amp; Vorlieben <span id="tripSummary"></span></summary>
