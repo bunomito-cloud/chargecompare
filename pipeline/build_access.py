@@ -2,7 +2,7 @@
 """Zugangsbeleg für Ladestationen in Deutschland aus dem Ladesäulenregister der Bundesnetzagentur (CC BY 4.0, Namensnennung: Bundesnetzagentur.de).
 
 Betreiber müssen dort ihre ÖFFENTLICH ZUGÄNGLICHEN Ladepunkte anzeigen. Ein Preis im AFIR-Feed ist kein Zugangsnachweis (Praxisbefund 25.12.2026:
-Firmen-/Wohnanlagenlader mit gemeldetem Preis, aber ohne Registereintrag). Ergebnis: kleine 0,5°-Kacheln [Breite, Länge, Merkmale, Betreiber-Kürzel, Adress-Kürzel];
+Firmen-/Wohnanlagenlader mit gemeldetem Preis, aber ohne Registereintrag). Ergebnis: kleine 0,5°-Kacheln [Breite, Länge, Merkmale, Betreiber-Kürzel, Adress-Kürzel, ggf. Zugangszeiten];
 Betreibernamen und Adressen werden nur als Prüfkürzel ausgegeben (Einzelunternehmer stehen im Register mit Namen).
 Aufruf: build_access.py --csv register.csv --afir <Ordner mit AFIR-Kacheln> --out app/data/access
 """
@@ -15,7 +15,8 @@ LEGAL = set("gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit
 GENERIC = {"mobil", "network", "connect", "metering", "recharge", "park", "drive"}
 UTIL = re.compile(r"stadtwerk|gemeindewerk|energie|versorg|strom|netz|kraftwerk|elektrizit|infra\b|stadtdienst", re.I)
 PRIV = re.compile(r"mitarbeiter|belegschaft|betriebsgelände|werksgelände|firmengelände|dienstwagen|fuhrpark|nicht öffentlich|nur für bewohner|employees", re.I)
-CUST, FREE, DC, HOURS, PRIVTXT, OPEN, ROAD = 1, 2, 4, 8, 16, 32, 64  # Merkmale
+CUST, FREE, DC, HOURS, PRIVTXT, OPEN, ROAD, ALWAYS = 1, 2, 4, 8, 16, 32, 64, 128  # Merkmale; HOURS: Zugangszeit eingeschränkt, ALWAYS: vom Betreiber als rund um die Uhr gemeldet
+REV = 2  # Kachelformat: seit 2 mit Zugangszeiten je Ladeeinrichtung (6. Feld, OSM-Schreibweise)
 # ROAD: Schnelllader an einer Rastanlage oder einem Rastplatz (amtliche Standortbezeichnung). „Nur für Kunden/Besucher“ meint dort die Reisenden; LKW-Lader ausgenommen.
 REST = re.compile(r"rastplatz|rastanlage|raststätte|autobahn-?rasthaus", re.I)
 TRUCK = re.compile(r"\blkw\b|truck", re.I)
@@ -54,6 +55,35 @@ def afir_addr(a: str) -> str:
     return addr_key(m[1], m[2]) if m else ""
 
 
+WD = dict(zip("Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag".split(), "Mo Tu We Th Fr Sa Su".split()))
+
+
+def hours(r) -> str:
+    """Zugangszeiten der einzelnen Ladeeinrichtung in OSM-Schreibweise ("Mo-Sa 07:00-20:00"); leer, wenn nicht eindeutig angegeben. Gilt nur für diesen Standort."""
+    if r["Öffnungszeiten"] != "Eingeschränkt":
+        return ""
+    d = [x.strip() for x in (r["Öffnungszeiten: Wochentage"] or "").split(";") if x.strip()]
+    t = [x.strip() for x in (r["Öffnungszeiten: Tageszeiten"] or "").split(";") if x.strip()]
+    if not d or len(d) != len(t) or any(x not in WD for x in d) or any(not re.fullmatch(r"[0-2]\d:[0-5]\d-[0-2]\d:[0-5]\d", x) for x in t):
+        return ""
+    by = collections.OrderedDict((k, []) for k in WD.values())
+    for a, b in zip(d, t):
+        b = b.replace("-23:59", "-24:00")
+        if b.split("-")[0] == b.split("-")[1]:
+            return ""  # „00:00-00:00“ u. ä.: nicht eindeutig
+        if b not in by[WD[a]]:
+            by[WD[a]].append(b)
+    keys, out, i = list(by), [], 0
+    while i < 7:
+        v = ",".join(sorted(by[keys[i]])); j = i
+        while j < 6 and ",".join(sorted(by[keys[j + 1]])) == v:
+            j += 1
+        if v:
+            out.append(f"{keys[i]}{'-' + keys[j] if j > i else ''} {v}")
+        i = j + 1
+    return "" if out == ["Mo-Su 00:00-24:00"] else "; ".join(out)
+
+
 def dist(a, b, c, d):
     return math.hypot((a - c) * 111195, (b - d) * 111195 * math.cos(math.radians(a)))
 
@@ -82,13 +112,13 @@ def load(path):
             continue
         n += 1
         park = (r["Informationen zum Parkraum"] or "").lower()
-        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else 0) | (OPEN if own_open(r["Betreiber"]) or (PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"])) else 0) | (PRIVTXT if PRIV.search(f"{r['Standortbezeichnung']} {r['Adresszusatz']}") else 0)
+        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else ALWAYS if r["Öffnungszeiten"] == "247" else 0) | (OPEN if own_open(r["Betreiber"]) or (PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"])) else 0) | (PRIVTXT if PRIV.search(f"{r['Standortbezeichnung']} {r['Adresszusatz']}") else 0)
         where = f"{r['Standortbezeichnung']} {r['Adresszusatz']} {r['Anzeigename (Karte)']} {r['Straße']}"
         if f & DC and REST.search(where) and not TRUCK.search(where + r["Betreiber"]):
             f |= ROAD
         toks = tuple(tokens(f"{r['Betreiber']} {r['Anzeigename (Karte)']}"))
         ad = addr_key(f"{r['Straße']} {r['Hausnummer']}", r["Postleitzahl"])
-        sites.setdefault((round(la, 4), round(lo, 4), f, toks, ad), tuple(tokens(r['Betreiber'])))
+        sites.setdefault((round(la, 4), round(lo, 4), f, toks, ad, hours(r)), tuple(tokens(r['Betreiber'])))
     return sites, n, f"{stand[3]}-{stand[2]}-{stand[1]}" if stand else None
 
 
@@ -137,15 +167,15 @@ def main() -> int:
             print(f"{kind or '-':5} {k[:50]:50} n={c['n']} eigen={c['op'] / c['n']:.0%} fremd≤40m={c['x'] / c['n']:.0%} Orte={len(c['cells'])} Kunden={c['cust']}", file=sys.stderr)
     tiles = collections.defaultdict(list)
     rowkind = lambda t: ops.get('+'.join(sorted(h(x) for x in t))) or ('net' if any('*' + h(x) in ops for x in t) else '')
-    out = {(la, lo, f | (OPEN if rowkind(sites[(la, lo, f, toks, ad)]) in ('net', 'dc') else 0), toks, ad) for (la, lo, f, toks, ad) in sites}
-    for (la, lo, f, toks, ad) in sorted(out):
-        tiles[f"{math.floor(la / DEG)}_{math.floor(lo / DEG)}"].append([la, lo, f, " ".join(h(t) for t in toks), h(ad) if ad else ""])
+    out = {(la, lo, f | (OPEN if rowkind(sites[(la, lo, f, toks, ad, oh)]) in ('net', 'dc') else 0), toks, ad, oh) for (la, lo, f, toks, ad, oh) in sites}
+    for (la, lo, f, toks, ad, oh) in sorted(out):
+        tiles[f"{math.floor(la / DEG)}_{math.floor(lo / DEG)}"].append([la, lo, f, " ".join(h(t) for t in toks), h(ad) if ad else ""] + ([oh] if oh else []))
     (a.out / "t").mkdir(parents=True, exist_ok=True)
     for p in (a.out / "t").glob("*.json"):
         p.unlink()
     for k, v in tiles.items():
         (a.out / "t" / f"{k}.json").write_text(json.dumps(v, separators=(",", ":")))
-    (a.out / "meta.json").write_text(json.dumps({"stand": stand, "n": n, "deg": DEG, "tiles": sorted(tiles), "ops": ops, "source": "Ladesäulenregister der Bundesnetzagentur (Bundesnetzagentur.de)", "license": "CC BY 4.0"}, separators=(",", ":")))
+    (a.out / "meta.json").write_text(json.dumps({"stand": stand, "rev": REV, "n": n, "deg": DEG, "tiles": sorted(tiles), "ops": ops, "source": "Ladesäulenregister der Bundesnetzagentur (Bundesnetzagentur.de)", "license": "CC BY 4.0"}, separators=(",", ":")))
     # Rückfallliste im Programmcode: fällt der Registerabruf aus, bleiben durchgehend registrierte Ladenetze sichtbar
     nets = {k: v for k, v in sorted(ops.items()) if v in ("net", "dc")}
     (a.out.parent.parent / "js" / "accessnets.js").write_text("// erzeugt von pipeline/build_access.py: durchgehend registrierte Ladenetze (Prüfkürzel) als Rückfall ohne Registerabruf\nexport const NETS = " + json.dumps({"stand": stand, "ops": nets}, separators=(",", ":")) + ";\n")

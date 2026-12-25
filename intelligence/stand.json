@@ -7,7 +7,7 @@
     "branch": "technik-3.0",
     "testedCommit": "5c8469b05e1b44ae60e52c44e77f86cec36b16bc",
     "deployPinBranch": "main",
-    "rollbackCommit": "13f94a6470f7e4f4a6134583c776478599d25dc6",
+    "rollbackCommit": "5c8469b05e1b44ae60e52c44e77f86cec36b16bc",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -21,7 +21,7 @@
     "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.5.2"
+    "testVersion": "3.6.0"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -64,7 +64,11 @@
     "Prüfungen können leer laufen: Vergleichstests müssen die Zahl der wirklich geprüften Fälle ausgeben",
     "Uhrzeiten aus verschiedenen Quellen vor dem Vergleich vereinheitlichen (HH:MM gegen HH:MM:SS), sonst gilt zur vollen Stunde der falsche Preis",
     "Praxisfehler nach 3.5.0, übertragbar auf jede Web-App: Ausgeliefert ist nicht angekommen. Offene Apps rechnen mit dem alten Programm weiter, während alle Tests mit leerem Browser grün sind. Das Programm muss seine Fassung vor jeder Berechnung selbst gegen die Auslieferung prüfen; Abnahme testet den Übergang alt → neu mit offener Seite und jede Adresse, die der Anwender benutzen kann (tests/update351-e2e.mjs)",
-    "Eine Auslieferung über ein Verteilnetz ist kurz gemischt: alte und neue Programmdateien nebeneinander ergeben eine tote Seite. Vor dem Umschalten Prüfsummen aller Dateien abgleichen, einen vom Programm unabhängigen Startschutz laden, und die Live-Prüfung schon in der ersten Minute nach der Veröffentlichung laufen lassen"
+    "Eine Auslieferung über ein Verteilnetz ist kurz gemischt: alte und neue Programmdateien nebeneinander ergeben eine tote Seite. Vor dem Umschalten Prüfsummen aller Dateien abgleichen, einen vom Programm unabhängigen Startschutz laden, und die Live-Prüfung schon in der ersten Minute nach der Veröffentlichung laufen lassen",
+    "Öffnungszeit der Umgebung und Zugang zum Objekt sind zwei Eigenschaften mit eigenen Belegen. Ein amtliches Register kann die Angabe je Einheit enthalten, die bisher nur nach Freigabe ausgewertet wurde: vorhandene Quellen zuerst vollständig lesen (tests/komfort360.test.mjs)",
+    "Einzelbefund nie auf eine Kette übertragen: standortgenaue Angabe sperrt, fehlende Angabe bleibt „nicht belegt“ mit kleinem Vorsichtsabstand",
+    "Persönliche Vorlieben als Gewicht in Euro statt als Filter: Umweg, Preis und Vorliebe werden vergleichbar, der Mehrpreis bleibt offen erklärbar; Sicherheitsregeln stehen außerhalb der Gewichtung",
+    "Beim Einfügen in lange Codezeilen schaltet ein Zeilenkommentar den Rest der Zeile stumm ab; Unit-Tests merken das nicht, der Bildvergleich mit der Vorversion schon"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",

@@ -4,6 +4,7 @@
 // Kacheln bleiben im Gerätespeicher (Cache Storage), bis ein neuer Datenstand erscheint.
 import { dataUrl } from './config.js';
 import { haversine, tilesForRadius } from './core.js';
+import { wcOf } from './wish.js';
 
 export const DEG = 0.1;
 // Höchstes unterstütztes Infrastruktur-Datenformat (meta.schema); geprüft von pipeline/check_poi.py vor Übernahme/Veröffentlichung
@@ -123,6 +124,8 @@ export function infraOf(st, radius, at = new Date()) {
       const shut = (i.state?.known && !i.state.open) || /^(no|private)$/.test(a || ''), guest = k === 't' && (a === 'customers' || (inside && a !== 'yes'));
       return { i, shut, guest, open: !!(i.state?.known && i.state.open), rank: (shut ? 1e6 : 0) + i.d + (guest ? 40 : 0) + (i.state?.known ? 0 : 60) };
     }).sort((x, y) => x.rank - y.rank), b = l[0];
+    // 3.6: kein eingetragenes (oder nur ein geschlossenes) WC – möglicher Standort mit üblicherweise vorhandenem Kunden-WC: immer als Vermutung gekennzeichnet
+    if (k === 't' && (!b || b.shut)) { const m = wcOf(cf).find(x => !x.sure); if (m) return { k, state: 'maybe', d: m.i.d, onsite: m.i.onsite, name: m.i.name || m.i.art, art: m.i.art, guest: true, wc: 'WC vermutet (nicht eingetragen), meist für Kunden bzw. Gäste', oh: m.i.state?.text || '' }; }
     return b ? { k, state: b.shut ? 'closed' : b.open ? 'open' : 'yes', d: b.i.d, onsite: b.i.onsite, name: b.i.name || b.i.art, art: b.i.art, guest: b.guest, wc: k === 't' ? toiletText(b.i) : '', oh: b.i.state?.text || '' } : { k, state: 'unk' };
   });
 }
@@ -130,7 +133,7 @@ const escA = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 export function infraHtml(st, radius, at, { failed = false } = {}) { // failed: Laden beendet – was jetzt fehlt, ist unbekannt
   const m = d => `${Math.max(10, Math.round(d / 10) * 10)} m`;
   return `<span class="infra" data-infra="${escA(st.id)}" role="group" aria-label="Infrastruktur bis ${radius} m">${infraOf(st, radius, at).map(x => { if (failed && x.state === 'load') x = { k: x.k, state: 'unk', nodata: true };
-    const n = CATS[x.k], near = (x.d ?? 0) < 10, w = near ? 'vor Ort' : m(x.d), sub = x.state === 'load' ? '…' : x.state === 'unk' ? 'unbekannt' : x.state === 'closed' ? 'geschlossen' : x.guest ? `Gäste · ${near ? 'hier' : w}` : x.state === 'open' ? `offen · ${near ? 'hier' : w}` : w;
+    const n = CATS[x.k], near = (x.d ?? 0) < 10, w = near ? 'vor Ort' : m(x.d), sub = x.state === 'load' ? '…' : x.state === 'unk' ? 'unbekannt' : x.state === 'closed' ? 'geschlossen' : x.state === 'maybe' ? `evtl. · ${near ? 'hier' : w}` : x.guest ? `Gäste · ${near ? 'hier' : w}` : x.state === 'open' ? `offen · ${near ? 'hier' : w}` : w;
     const full = x.state === 'load' ? 'wird geladen' : x.state === 'unk' ? (x.nodata ? 'für dieses Gebiet liegen keine Daten vor' : `bis ${radius} m kein Eintrag in OpenStreetMap – kann trotzdem vorhanden sein`) : `${x.name}${x.art && x.art !== x.name ? ` (${x.art})` : ''}, ${x.d} m Luftlinie${x.oh ? `, ${x.oh}` : x.k === 't' ? '' : ', Öffnungszeiten unbekannt'}${x.wc ? `, ${x.wc}` : ''}`;
     return `<span class="inf" data-k="${x.k}" data-s="${x.state}" title="${escA(`${n.name}: ${full}`)}"><span class="inf-h">${n.sym}<b>${n.short}</b></span><small>${sub}</small></span>`;
   }).join('')}</span>`;

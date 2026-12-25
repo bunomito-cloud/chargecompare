@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ChargeCompare">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>ChargeCompare 3.5.2 – Praxistest</title>
+<title>ChargeCompare 3.6.0 – Praxistest</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -84,7 +84,9 @@
     <div class="grid">
       <label>Ladeprofil<select id="optMode"><option value="auto">Automatisch</option><option value="comfort">Reisekomfort</option><option value="balanced">Ausgewogen</option><option value="price">Sparsam</option><option value="time">Schnellste</option><option value="confirmed">Nur bestätigte Preise</option></select></label>
       <label>Wunschstationen (mit ; trennen)<input id="prefSt" placeholder="Name oder Ort" maxlength="200"></label>
-      <label>Bevorzugte Anbieter<input id="prefNets" placeholder="Tesla; Ionity" maxlength="120"></label>
+      <label>Bevorzugte Anbieter<input id="prefNets" placeholder="Tesla; Ionity" maxlength="200"></label>
+      <label>Bevorzugte Handelsketten<input id="prefShops" placeholder="Rewe; Lidl" maxlength="200"></label>
+      <label>Bevorzugte Gastronomie<input id="prefFood" placeholder="z. B. KFC" maxlength="200"></label>
       <label>Nur wenn nötig (Rückfall)<input id="prefAvoid" placeholder="Name oder Ort" maxlength="200"></label>
       <label>Was ist dir eine Stunde wert? (€)<input id="timeEur" type="number" inputmode="decimal" min="0" max="200" placeholder="15" step="any"></label>
       <label>Pause gewünscht alle (Stunden)<input id="pauseH" type="number" inputmode="decimal" min="0" max="8" placeholder="–" step="any"></label>
@@ -114,10 +116,11 @@
       <label>Komfortgrenze Aufpreis (%)<input id="comfort" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
       <label>Umkreis Infrastruktur<select id="cfRadius"><option value="100">100 m</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1000 m</option></select></label>
     </div>
-    <div class="cfreq" role="group" aria-label="Nur Stationen mit"><span class="small">Nur Stationen mit:</span>
+    <div class="cfreq" role="group" aria-label="Wünsche für den Ladestopp"><span class="small">Wünsche:</span>
       <label class="chk"><input type="checkbox" id="cfT"> <i data-ic="t"></i> Toilette</label>
       <label class="chk"><input type="checkbox" id="cfF"> <i data-ic="r"></i> Gastronomie</label>
       <label class="chk"><input type="checkbox" id="cfS"> <i data-ic="s"></i> Einkauf</label>
+      <label class="chk"><input type="checkbox" id="cfStrict"> nur Stationen zeigen, die alle gewählten Wünsche erfüllen</label>
     </div>
     <div class="cfreq" role="group" aria-label="Weitere Filter"><span class="small">Nur:</span>
       <label class="chk"><input type="checkbox" id="fSc"> <i class="tt">T</i> Tesla Supercharger</label>

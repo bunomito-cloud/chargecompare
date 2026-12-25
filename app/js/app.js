@@ -10,6 +10,7 @@ import { accessClass, accessShown, openOnly, kindLabel, windowInfo, changeDuring
 import { locate, follow, asPlace, errText, GPS_LABEL, afterReload, lastDenied } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
+import { gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
 import { effMode, seasonTemp, planRoute, planMain, planRest, isFav, prefSpec, prefBonus, tollsFor, tripCosts } from './planner.js';
 import { roadSegments } from './tolls.js';
 import { corridorCandidates, relevantRoutes, corridorOf } from './routes.js';
@@ -20,7 +21,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.5.2';
+export const VERSION = '3.6.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -90,9 +91,9 @@ function fillForm() {
   $('#reserve').value = c.reservePct; $('#comfort').value = c.comfortPct ?? 15; $('#cons').value = c.consumption; $('#temp').value = c.tempAuto ? '' : c.tempC ?? ''; $('#toll').value = S.toll || ''; $('#target').value = c.targetPct ?? ''; $('#optMode').value = c.optMode && (c.optChosen || c.optMode !== 'balanced') ? c.optMode : 'auto'; $('#minStop').value = c.minStopPct ?? 15;
   const rt = S.rt || {}; $('#rtOn').checked = !!rt.on; $('#rtWhen').value = rt.when || ''; $('#rtSoc').value = rt.soc ?? ''; $('#destKm').value = rt.destKm || '';
   $('#socR').value = c.socPct ?? ''; $('#socRange').value = c.socPct ?? 80; socPaint(); $('#rtDest').value = rt.dest || 'unk'; $('#rtKw').value = rt.kw ?? ''; $('#rtPrice').value = c.destPrice ?? ''; $('#rtPark').value = rt.park ?? ''; $('#rtIdle').value = rt.idlePct ?? '';
-  const pr = S.pref || {}, tr = S.trip || {}; $('#prefSt').value = pr.st || ''; $('#prefNets').value = pr.nets || ''; $('#prefAvoid').value = pr.avoid || ''; $('#timeEur').value = c.timeEurH ?? ''; $('#pauseH').value = c.pauseEveryMin ? c.pauseEveryMin / 60 : ''; $('#pauseMin').value = c.pauseMin ?? '';
+  const pr = S.pref || {}, tr = S.trip || {}; $('#prefSt').value = pr.st || ''; $('#prefNets').value = pr.nets || ''; $('#prefAvoid').value = pr.avoid || ''; $('#prefShops').value = pr.shops || ''; $('#prefFood').value = pr.food || ''; $('#timeEur').value = c.timeEurH ?? ''; $('#pauseH').value = c.pauseEveryMin ? c.pauseEveryMin / 60 : ''; $('#pauseMin').value = c.pauseMin ?? '';
   $('#tCap').value = c.capacityKWh; $('#consHi').value = c.consHi ?? ''; $('#altOn').checked = tr.alt !== false; $('#savedOn').checked = tr.saved !== false; $('#altVia').value = tr.via || ''; $('#tOther').value = tr.other || ''; for (const k of ['AT', 'CH', 'SI']) $('#vig' + k).checked = !!tr.vig?.[k];
-  $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s;
+  $('#cfRadius').value = String(S.comfortM); $('#cfT').checked = !!S.comfortReq.t; $('#cfF').checked = !!S.comfortReq.f; $('#cfS').checked = !!S.comfortReq.s; $('#cfStrict').checked = !!S.comfortStrict;
   $('#fTarif').value = S.tariffMode || 'all'; $('#fSc').checked = !!S.filt.sc; $('#fGrey').checked = !!S.filt.grey; $('#fCust').checked = !!S.profile.customerSites; $('#fTerm').checked = !!S.filt.term; $('#gpsStart').checked = !!S.gps.onStart; $('#gpsFollow').checked = !!S.gps.follow;
   const d = new Date(); d.setSeconds(0, 0);
   $('#when').value = localISO(d).slice(0, 16);
@@ -108,7 +109,7 @@ function summarize() {
   const req = [['#cfT', 'WC'], ['#cfF', 'Essen'], ['#cfS', 'Einkauf']].filter(([id]) => $(id).checked).map(([, y]) => y).join(', ');
   const xf = [$('#fSc').checked && 'nur Supercharger', $('#fGrey').checked && 'ohne graue', $('#fTerm').checked && 'nur Kartenterminal', $('#fTarif').value === 'mine' && 'nur meine Ladekarten', $('#fTarif').value === 'adhoc' && 'nur Ad-hoc'].filter(Boolean).join(' · ');
   assumeLine();
-  $('#optSummary').textContent = `· ${mode === 'route' ? `Korridor ${$('#corridor').value} km · DC ≥ ${Math.max(40, +mk || 0)} kW` : `${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}`}${req ? ' · nur mit ' + req : ''}${xf ? ' · ' + xf : ''}`;
+  $('#optSummary').textContent = `· ${mode === 'route' ? `Korridor ${$('#corridor').value} km · DC ≥ ${Math.max(40, +mk || 0)} kW` : `${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}`}${req ? ` · ${$('#cfStrict').checked ? 'nur' : 'bevorzugt'} mit ${req}` : ''}${xf ? ' · ' + xf : ''}`;
 }
 // Annahmen der Reiseplanung in einer Zeile – sichtbar und mit einem Tipp änderbar
 function assumeLine() {
@@ -123,10 +124,10 @@ function readForm() {
   Object.assign(S.car, { energyKWh: n('#energy', 40), radiusKm: n('#radius', 15), current: $('#current').value, minKw: n('#minKw', 0), socPct: n('#soc'), reservePct: n('#reserve', 20), comfortPct: n('#comfort', 15), consumption: n('#cons', 16), tempC: n('#temp') ?? (mode === 'route' ? seasonTemp($('#when').value) : null), tempAuto: n('#temp') == null, targetPct: n('#target'), minStopPct: n('#minStop', 15), optMode: ['', 'auto'].includes($('#optMode').value) ? 'balanced' : $('#optMode').value, optChosen: !['', 'auto'].includes($('#optMode').value) });
   S.rt = { ...S.rt, on: $('#rtOn').checked, when: $('#rtWhen').value || '', soc: n('#rtSoc', 80), destKm: n('#destKm', 0), dest: $('#rtDest').value || 'unk', kw: n('#rtKw'), park: n('#rtPark'), idlePct: n('#rtIdle') };
   Object.assign(S.car, { destPrice: n('#rtPrice'), timeEurH: n('#timeEur'), pauseEveryMin: (n('#pauseH') || 0) * 60, pauseMin: n('#pauseMin', 20), consHi: n('#consHi') }); if (n('#tCap') > 0) S.car.capacityKWh = n('#tCap');
-  S.pref = { ...S.pref, st: $('#prefSt').value.trim(), nets: $('#prefNets').value.trim(), avoid: $('#prefAvoid').value.trim() };
+  S.pref = { ...S.pref, st: $('#prefSt').value.trim(), nets: $('#prefNets').value.trim(), avoid: $('#prefAvoid').value.trim(), shops: $('#prefShops').value.trim(), food: $('#prefFood').value.trim() };
   S.trip = { ...S.trip, alt: $('#altOn').checked, saved: $('#savedOn').checked, via: $('#altVia').value.trim(), other: n('#tOther', 0), vig: { AT: $('#vigAT').checked, CH: $('#vigCH').checked, SI: $('#vigSI').checked } };
   S.corridorKm = n('#corridor', 5); S.toll = $('#toll').value.trim();
-  S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked };
+  S.comfortM = Number($('#cfRadius').value) || 500; S.comfortReq = { t: $('#cfT').checked, f: $('#cfF').checked, s: $('#cfS').checked }; S.comfortStrict = $('#cfStrict').checked;
   S.filt = { sc: $('#fSc').checked, term: $('#fTerm').checked, grey: $('#fGrey').checked }; S.profile.customerSites = $('#fCust').checked; S.tariffMode = $('#fTarif').value; S.gps = { onStart: $('#gpsStart').checked, follow: $('#gpsFollow').checked };
   if (S.car.socPct == null) S.car.socAt = null; else if (S.car.socPct !== socWas || !S.car.socAt) S.car.socAt = Date.now();
   saveSettings(S);
@@ -159,7 +160,10 @@ function addVia(v = '') {
 $('#addVia').onclick = () => addVia();
 document.querySelectorAll('.opts input,.opts select').forEach(i => { i.addEventListener('change', summarize); i.addEventListener('input', summarize); });
 // Komfort-Filter/Umkreis: keine neue Stationssuche – nur Infrastruktur nachladen (falls nötig) und neu bewerten
-['#cfRadius', '#cfT', '#cfF', '#cfS'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); cfMemo.clear(); if (last) { finish(last); } }));
+// 3.6: WC, Essen & Trinken, Einkaufen sind Wünsche: sie gewichten Empfehlung und Reiseplan; ausgeblendet wird nur mit „andere Stationen ausblenden“
+['#cfRadius', '#cfT', '#cfF', '#cfS', '#cfStrict'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); rewish(); }));
+// Favoriten gelten in Ortssuche und Reiseplan
+['#prefSt', '#prefNets', '#prefAvoid', '#prefShops', '#prefFood'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); rewish(); }));
 ['#fSc', '#fTerm', '#fGrey'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last) finish(last); }));
 // Tarifmodus ändert die Bewertung je Station -> Ergebnis neu berechnen (gleiche Suche)
 $('#fCust').addEventListener('change', () => { readForm(); summarize(); if (last?.viewport && !$('#go').disabled) loadViewport(); else if (last && !$('#go').disabled) $('#search').requestSubmit(); });
@@ -173,7 +177,7 @@ const socPaint = () => { const r = $('#socRange'); r.style.setProperty('--soc', 
 $('#socRange').addEventListener('change', () => { if (mode === 'route' || last?.mode === 'route') replan(); });
 const CAR_PRESETS = { m3lfp21: { name: 'Tesla Model 3 SR+ LFP (2021)', capacityKWh: 52.5, dcMaxKw: 160, acMaxKw: 11, maxChargePct: 90, consumption: 17.5 } }; // 17,5 kWh/100 km = Annahme Autobahn ≈ 120 km/h bei 15 °C (ev-database: 15,9 mild / 21,1 kalt bei 110 km/h); Temperatur kommt getrennt hinzu // 52,5 kWh nutzbar: ev-database.org (Schätzung); Spitze ≈ 159–165 kW: InsideEVs-Messungen 2021
 $('#carPreset').addEventListener('change', () => { const c = CAR_PRESETS[$('#carPreset').value]; if (!c) return; Object.assign(S.car, c); $('#tCap').value = c.capacityKWh; $('#cons').value = c.consumption; $('#carPreset').value = ''; replan(); });
-const REPLAN = ['#soc', '#socR', '#cons', '#temp', '#target', '#minStop', '#reserve', '#optMode', '#rtDest', '#rtSoc', '#rtKw', '#rtPrice', '#rtPark', '#rtIdle', '#destKm', '#prefSt', '#prefNets', '#prefAvoid', '#timeEur', '#pauseH', '#pauseMin', '#tCap', '#consHi', '#toll', '#tOther', '#vigAT', '#vigCH', '#vigSI', '#savedOn'];
+const REPLAN = ['#soc', '#socR', '#cons', '#temp', '#target', '#minStop', '#reserve', '#optMode', '#rtDest', '#rtSoc', '#rtKw', '#rtPrice', '#rtPark', '#rtIdle', '#destKm', '#timeEur', '#pauseH', '#pauseMin', '#tCap', '#consHi', '#toll', '#tOther', '#vigAT', '#vigCH', '#vigSI', '#savedOn'];
 REPLAN.forEach(id => $(id).addEventListener('change', () => { if (mode === 'route' || last?.mode === 'route') replan(); }));
 // 3.5: Ladeprofil und Zeitwert gelten auch für die Ortssuche – Empfehlung sofort neu ordnen, ohne neue Abfrage
 function reorder() { if (mode === 'route') return; readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } if (last?.mode === 'place') { last._rerun = true; finish(last); } } // während einer Suche: danach mit der neuen Wahl
@@ -316,7 +320,7 @@ function prewarm() {
   const pts = qs.filter(Boolean).map(localPlace); if (pts.some(p => !p)) return;
   const k = warmKey(pts); if (warm && warm.k === k && Date.now() - warm.t < WARM_MS) return;
   const w = warm = { k, t: Date.now(), p: route(pts, { probe: false }) };
-  w.p.then(r => { if (warm === w) { r._elev = elevationProfile(r._prof = routeProfile(r.coords)).catch(() => null); return warmTiles(r._prof, S.corridorKm); } }).catch(() => { if (warm === w) warm = null; });
+  w.p.then(r => { if (warm === w) { r._elev = elevationProfile(r._prof = routeProfile(r.coords)).catch(() => null); return warmTiles(r._prof, loadKm()); } }).catch(() => { if (warm === w) warm = null; });
 }
 for (const ev of ['change', 'ccpick']) $('#search').addEventListener(ev, e => { if (e.target.matches?.('#from,#to,.viaIn')) { clearTimeout(warmT); warmT = setTimeout(prewarm, 700); } });
 app.warm = () => warm;
@@ -393,7 +397,9 @@ function candidate(st, c, detourKm, extra = {}) {
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
   const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
-  return { tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
+  // 3.6: Zugangszeit der Ladestation zur Ankunft (Strecke: Ladedauer prüft der Plan je Stopp mit der tatsächlich geladenen Menge)
+  const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf }), mins = (cost || savedCost)?.minutes ?? 30, arrive = extra.eta || whenFor(extra, { when: c.date });
+  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -408,7 +414,7 @@ async function runPlace(p, when) {
   // echte Straßen-Mehrwege für die aussichtsreichsten Kandidaten
   say(`${cands.length} passende Stationen · Straßenentfernungen werden berechnet …`);
   const top = [...cands].sort((a, b) => (a.cost?.total ?? 1e9) - (b.cost?.total ?? 1e9) || a.dist - b.dist).slice(0, 90);
-  const rd = await roadDistances(p, top.map(x => x.st));
+  const [rd] = await Promise.all([roadDistances(p, top.map(x => x.st)), preloadWish(top)]);
   top.forEach((x, i) => { if (rd[i] != null) { x.roadKm = rd[i]; Object.assign(x, candidate(x.st, c, 2 * rd[i], { dist: x.dist, roadKm: rd[i] })); x.detourExact = true; } });
   const trip = tripModel(S.car, 0);
   finish({ mode: 'place', where: p, origin: p, when, cands, sources, trip, routeKm: null });
@@ -485,15 +491,15 @@ async function buildRoute(r, pts, when, say) {
   const c = ctx(when);
   // Zeitabhängige Tarife zur voraussichtlichen Ankunftszeit am Lader (Fahrzeit anteilig; vorherige Ladepausen über reprice im Ladeplan)
   const cAt = km => ({ ...c, date: new Date(when.getTime() + r.min * 60000 * Math.max(0, km) / r.km) });
-  const corridor = S.corridorKm;
+  const corridor = S.corridorKm, reach = loadKm(), spec = prefSpec(S);
   const elevP = r._elev || elevationProfile(prof); // 2.14: parallel zum Stationsabruf; bei Fehler ohne Höhenkorrektur
-  const { stations, sources } = await timed('Stationsdaten', 'Netz+Rechnen', loadStations({ profile: prof, corridorKm: corridor, ocmKey: S.ocmKey, current: 'dc' }));
+  const { stations, sources } = await timed('Stationsdaten', 'Netz+Rechnen', loadStations({ profile: prof, corridorKm: reach, ocmKey: S.ocmKey, current: 'dc' }));
   await freshSoon();
   const tc = performance.now(); let cands = [];
   for (const st of stations) {
     if (st.operational === false) continue;
-    const n = nearestOnRoute(prof, st, corridor);
-    if (n.d > corridor) continue;
+    const n = nearestOnRoute(prof, st, reach);
+    if (n.d > reach || (n.d > corridor && !favOf(spec, st).length)) continue; // außerhalb des Korridors nur Favoriten
     await breathe();
     const cd = candidate(st, cAt(n.km), 2 * n.d * 1.3, { eta: cAt(n.km).date, kmAlong: n.km, offRoute: n.d, rp: { lat: n.lat, lon: n.lon } });
     if (cd) cands.push(cd);
@@ -505,12 +511,12 @@ async function buildRoute(r, pts, when, say) {
   // 2.15: Vorauswahl wie der Ladeplaner (je 20-km-Abschnitt die 5 günstigsten Preise) – Planstopps erhalten so eine geprüfte Umwegmessung
   const pPrice = x => (o => o.energyHi ?? o.energy)(x.offer || x.saved);
   for (const x of cands.filter(x => x.cost && x.offer || x.saved)) { const k = Math.floor(x.kmAlong / 20); (seg.get(k) || seg.set(k, []).get(k)).push(x); }
-  const wish = prefBonus(prefSpec(S)), withWish = l => { l.sort((a, b) => pPrice(a) - pPrice(b)); const top = new Set([...l.filter(x => x.offer).slice(0, 5), ...l.filter(x => x.offer && x.st.maxKw >= 150).slice(0, 3), ...l.filter(x => !x.offer && x.st.maxKw >= 150).slice(0, 5), ...l.filter(x => isPark(x)).sort((a, b) => (a.offRoute || 0) - (b.offRoute || 0)).slice(0, 3)]); return l.filter(x => top.has(x) || (wish && wish(x) > 0)); }; // gespeicherte Tesla-Preise zusätzlich, ohne aktuelle Preise zu verdrängen; 3.4.8: bis zu 5 statt 2 je Abschnitt – sonst blieb der Umweg weiterer Supercharger ungemessen und sie bekamen einen Unsicherheitsaufschlag
+  const wish = prefBonus(spec, { car: S.car }), withWish = l => { l.sort((a, b) => pPrice(a) - pPrice(b)); const top = new Set([...l.filter(x => x.offer).slice(0, 5), ...l.filter(x => x.offer && x.st.maxKw >= 150).slice(0, 3), ...l.filter(x => !x.offer && x.st.maxKw >= 150).slice(0, 5), ...l.filter(x => isPark(x)).sort((a, b) => (a.offRoute || 0) - (b.offRoute || 0)).slice(0, 3)]); return l.filter(x => top.has(x) || (wish && wish(x) > 0)); }; // gespeicherte Tesla-Preise zusätzlich, ohne aktuelle Preise zu verdrängen; 3.4.8: bis zu 5 statt 2 je Abschnitt – sonst blieb der Umweg weiterer Supercharger ungemessen und sie bekamen einen Unsicherheitsaufschlag
   // 3.0: Wunschstationen immer mit gemessenem Umweg
   const sel = [...seg.values()].flatMap(withWish);
   // 2.15: Umweg in Fahrtrichtung (A 3 km vor → Station → B 3 km nach); Gegenrichtung/fehlender Zugang wird so sichtbar teuer
   const onRoad = exactRoute(r.coords), W = 3, dItems = sel.map(x => { const ka = Math.max(0, x.kmAlong - W), kb = Math.min(prof.km, x.kmAlong + W); return { a: onRoad(ka), b: onRoad(kb), st: x.st, baseKm: kb - ka }; });
-  const cfP = preloadComfort(cands, r.km);
+  const cfP = preloadComfort(cands, r.km, sel);
   const dt = await timed('Umwege', 'Netz', detoursDir(dItems));
   if (cfP) await timed('Infrastruktur', 'Netz', cfP);
   sel.forEach((x, i) => { if (dt[i] != null) { const sym = 2 * (x.offRoute || 0) * 1.3; Object.assign(x, candidate(x.st, cAt(x.kmAlong), dt[i], { eta: x.eta, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; x.detourDir = true;
@@ -546,7 +552,7 @@ async function buildRoute(r, pts, when, say) {
   if (!elevSamples) sources.push({ name: 'Höhenprofil (AWS Terrain Tiles)', ok: false, info: 'nicht abrufbar – Planung ohne Höhenkorrektur' });
   say('Ladeplan wird vorbereitet …'); const [sr, G] = await Promise.all([stepsP, regionsP]); await breathe();
   const segments = sr && G && Math.abs(sr.km - r.km) < Math.max(3, r.km * 0.02) ? roadSegments(sr.steps, prof, (la, lo) => countryAt(G, la, lo, 0)) : null; // nur, wenn es nachweislich dieselbe Route ist
-  return { mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, altRoute: r.alt || null, prof, reprice, back, elevSamples, segments, service: r.service };
+  return { reach, mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, altRoute: r.alt || null, prof, reprice, back, elevSamples, segments, service: r.service };
 }
 
 document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = CATS[e.dataset.ic]?.sym || ICO[e.dataset.ic] || ''; }); // 3.5: Vektorsymbole statt Emojis
@@ -554,7 +560,8 @@ document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = CATS[e.datas
 // ---------- Infrastruktur & Ladekomfort (2.4) ----------
 const cfMemo = new Map();
 let cfMeta = null, cfErr = null;
-const reqActive = () => S.comfortReq.t || S.comfortReq.f || S.comfortReq.s;
+const reqActive = () => S.comfortStrict && (S.comfortReq.t || S.comfortReq.f || S.comfortReq.s);
+const needPoi = () => wants(S).length > 0 || !!(S.pref?.shops || S.pref?.food); // Wünsche, die Daten zur Umgebung brauchen
 // Zeitpunkt für Öffnungszeiten: Ankunft an der Station (Strecke: ETA; Ort: Startzeit + Fahrzeit bei ≈ 50 km/h)
 function whenFor(c, res) {
   if (c.eta) return c.eta;
@@ -582,12 +589,12 @@ async function enrichComfort(res) {
   const want = new Map();
   for (const r of res.recs || []) want.set(r.c.st.id, r.c.st);
   const priced = base.filter(c => c.offer && c.payOk !== false && USABLE(c)).sort((a, b) => a.cost.total - b.cost.total);
-  for (const c of (reqActive() ? base : priced.slice(0, 40))) want.set(c.st.id, c.st);
+  for (const c of (needPoi() ? (res.mode === 'route' && !reqActive() ? priced : base) : priced.slice(0, 40))) want.set(c.st.id, c.st);
   const sts = [...want.values()];
   const n = tilesNeeded(sts, S.comfortM);
   if (!n) { if (!cfMeta) { try { cfMeta = await poiMeta(); } catch (e) { cfErr = e; } } return; }
   if (n > CF_TILE_CAP) { res.cfCapped = true; sts.splice(0, sts.length, ...sts.slice(0, Math.max(40, Math.floor(sts.length * CF_TILE_CAP / n)))); }
-  const show = reqActive();
+  const show = needPoi();
   cfBusy = ensureFor(sts, S.comfortM, (d, t) => { if (show && res === last) say(`Infrastruktur wird geladen … ${d}/${t} Kacheln`); });
   try { const r = await cfBusy; cfMeta = r.meta; cfErr = r.failed ? new Error(`${r.failed} Kacheln nicht ladbar`) : null; app.cfLoads++; if (r.added) cfMemo.clear(); }
   catch (e) { cfErr = e; }
@@ -619,6 +626,43 @@ function cfShort(cf) {
   return p.join(' · ');
 }
 
+// 3.6 Gemeinsame Bewertung je Station: Favorit, Komfortwünsche und Zugang zur Ankunft – für Ortssuche und Reiseplan dieselbe Rechnung
+const loadKm = () => hasFavs(prefSpec(S)) ? Math.max(S.corridorKm, FAV_CORRIDOR_KM) : S.corridorKm;
+function wishUp(res) {
+  const spec = prefSpec(S), W = wants(S), active = W.length > 0 || hasFavs(spec) || spec.avoid.length > 0, memo = new Map(); let unsure = false;
+  res.cfOf = c => { const cf = cfOf(c, res); return cf?.nodata ? null : cf; };
+  const pref = prefBonus(spec, { car: S.car, cf: res.cfOf });
+  res.arriveAt = c => whenFor(c, res);
+  const info = res.wishInfo = c => {
+    const at = whenFor(c, res), k = `${c.st.id}|${Math.floor(at / 6e5)}`; let v = memo.get(k); if (v) return v;
+    const cf = res.cfOf(c), soft = !c.gate || ['unk', 'unsure'].includes(c.gate.k), gate = soft && c.gateAt ? c.gateAt(at, (c.cost || c.savedCost)?.minutes ?? 30, cf) : c.gate || { k: 'unk', text: '' };
+    const want = W.length ? wantOf(cf, S) : { eur: 0, parts: [] }, fav = hasFavs(spec) ? favOf(spec, c.st, cf) : [];
+    memo.set(k, v = { gate, want, fav, lack: want.eur + (gate.k === 'unsure' ? UNSURE_EUR : 0) }); return v;
+  };
+  for (const c of res.cands) if (c.gate?.k === 'unsure') { unsure = true; break; }
+  res.wish = active || unsure ? c => info(c).lack : null;
+  res.wishRec = active || unsure ? { eur: c => info(c).lack - (pref?.(c) || 0), fav: c => info(c).fav.length > 0, risk: c => info(c).gate.k === 'unsure' ? info(c).gate.text : '', why: c => { const i = info(c); return [...i.fav.map(f => `★ ${f.text}`), ...i.want.parts.map(p => p.text).filter(Boolean)]; } } : null;
+}
+// Wünsche, Bewertungen oder Zugangsnotizen geändert: neu bewerten ohne neue Stationssuche
+function rewish() {
+  cfMemo.clear(); if (!last) return; if ($('#go').disabled) { dirty = true; return; }
+  for (const r of new Set([last, ...(last.optSet?.all || last.optSet?.routes || [])])) for (const l of [r.base || r.cands, r.back?.cands || []]) for (const c of l) if (c.gateAt) c.gate = c.gateAt(whenFor(c, r), c.kmAlong != null ? 0 : (c.cost || c.savedCost)?.minutes ?? 30);
+  for (const r of new Set([last, ...(last.optSet?.all || last.optSet?.routes || [])])) r._prices = null;
+  app.softRun = app.runs + 1; finish(last); if (last.mode === 'route') laterAlts(); // softRun: Oberfläche bleibt, wo der Anwender ist
+}
+const termList = s => String(s || '').split(/[;,\n]/).map(x => x.trim()).filter(Boolean);
+app.wish = {
+  // Anbieter, Handelskette oder Gastronomie als Favorit ein-/ausschalten (feld: nets | shops | food)
+  term(feld, name) { const el = $({ nets: '#prefNets', shops: '#prefShops', food: '#prefFood' }[feld]), l = termList(el.value), i = l.findIndex(x => x.toLowerCase() === name.toLowerCase()); if (i >= 0) l.splice(i, 1); else l.push(name); el.value = l.join('; '); el.dispatchEvent(new Event('change', { bubbles: true })); },
+  stale: () => last?.mode === 'route' && loadKm() > (last.reach || S.corridorKm), // Favoriten abseits des bisherigen Korridors sind erst nach neuer Suche dabei
+  has: (feld, name) => termList(S.pref?.[feld]).some(x => x.toLowerCase() === name.toLowerCase()),
+  station(st) { const l = S.pref?.fav || []; S.pref = { ...S.pref, fav: isFav(S, st) ? l.filter(x => haversine(x, st) > 0.3) : [...l, { name: stTitle(st), lat: st.lat, lon: st.lon }].slice(-60) }; saveSettings(S); rewish(); },
+  drop(lat, lon) { S.pref = { ...S.pref, fav: (S.pref?.fav || []).filter(x => Math.abs(x.lat - lat) > 1e-6 || Math.abs(x.lon - lon) > 1e-6) }; saveSettings(S); rewish(); },
+  rate(key, v) { const r = { ...S.ratings }; if (r[key] === v) delete r[key]; else r[key] = v; S.ratings = r; saveSettings(S); rewish(); },
+  note(st, oh) { const l = (S.siteNotes || []).filter(n => haversine(n, st) > NOTE_KM); S.siteNotes = oh ? [...l, { lat: st.lat, lon: st.lon, name: stTitle(st), oh, at: new Date().toISOString().slice(0, 10) }].slice(-200) : l; saveSettings(S); rewish(); },
+  noteOf: st => (S.siteNotes || []).find(n => haversine(n, st) <= NOTE_KM) || null,
+};
+
 // Filter anwenden und (bei Strecken) vollständig planen – ohne Darstellung; gilt gleich für Haupt- und Alternativrouten
 function prepare(res, { stage = null } = {}) {
   if (stage === 'rest') { planRest(res, S); res.costs = tripCosts(res, S); return; }
@@ -630,7 +674,8 @@ function prepare(res, { stage = null } = {}) {
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
   res.filteredPrivate ??= FO.priv; res.filteredUnk ??= FO.unk; res.hidden ??= new Map(HID); res.hiddenList ??= [...HLIST]; /* ausgeblendete Stationen mit Grund */ res.filteredCust ??= FO.cust; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
-  res.amen = c => { const cf = cfOf(c, res); return cf && !cf.nodata ? { t: toiletAny(cf), f: foodAny(cf), s: shopAny(cf) } : null; };
+  res.amen = c => { const cf = cfOf(c, res); return cf && !cf.nodata ? { t: toiletAny(cf), f: foodAny(cf), s: shopAny(cf), shop: S.comfortReq.s } : null; };
+  wishUp(res);
   if (reqActive() && !res.isAlt) {
     res.cands = res.base.filter(c => { const p = cfPass(c, res); if (p === null) res.cfHidden++; return p === true; });
   } else res.cands = res.base;
@@ -643,7 +688,13 @@ function prepare(res, { stage = null } = {}) {
 }
 // 3.1: Erstes Streckenergebnis in Schritten – Hauptplan sofort sichtbar, danach Vergleich der Ziele, Texte, zuletzt Karte und Listen. Dazwischen bleibt die Oberfläche bedienbar.
 // 3.4.7: Für „Reisekomfort“ Toiletten/Gastronomie der Schnellladeparks laden – parallel zur Umwegmessung, höchstens 2 s; was fehlt, bleibt unbekannt (neutral)
-function preloadComfort(cands, km) {
+// 3.6: dasselbe für Komfortwünsche und Favoriten aus Handel/Gastronomie – dann für alle vorausgewählten Stationen (höchstens 3 s)
+function preloadWish(list, ms = 3000) {
+  if (!needPoi() || !list.length) return null;
+  return Promise.race([ensureFor(list.map(c => c.st), S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); }), new Promise(ok => setTimeout(ok, ms))]).catch(() => { });
+}
+function preloadComfort(cands, km, sel = cands) {
+  if (needPoi()) return preloadWish([...new Set([...sel, ...cands.filter(c => c.cur === 'dc' && isPark(c)).slice(0, 120)])]);
   if (effMode(S.car, km) !== 'comfort') return null;
   const sts = cands.filter(c => c.cur === 'dc' && isPark(c)).slice(0, 120).map(c => c.st); if (!sts.length) return null;
   return Promise.race([ensureFor(sts, S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); }), new Promise(ok => setTimeout(ok, 2000))]).catch(() => { });
@@ -677,7 +728,7 @@ function finish(res, { fromComfort = false, planned = false, staged = false } = 
     }
     res.recs = withFullAlt(annotateRecs(recs), res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));
   } else {
-    res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car, profile: res.profile = placeProfile(S.car), amen: res.amen });
+    res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car, profile: res.profile = placeProfile(S.car), amen: res.amen, wish: res.wishRec });
   }
   // Komfort-Empfehlung: günstigster Lader mit Toilette + (geöffneter) Verpflegung/Einkauf, Mehrkosten ggü. günstigster Option
   const cr = comfortRec(res);

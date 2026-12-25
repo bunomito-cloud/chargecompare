@@ -243,3 +243,12 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - **Startschutz** `app/js/boot.js` (eigene Datei ohne Importe, weil die Sicherheitsrichtlinie Skripte im HTML sperrt): startet das Programm nicht, sichtbarer Hinweis und bis zu sechs Versuche in gut 80 Sekunden, danach Schaltfläche statt toter Seite.
 - **Grenze:** 3.5.1 und älter haben den Startschutz noch nicht. Wer sie genau in der Minute der Auslieferung neu lädt, muss einmal selbst neu laden.
 - **Live geprüft (25.12.2026, Browser-Emulation):** Je eine offene iPhone- und Tesla-Seite mit 3.5.1 hat sich nach der Veröffentlichung selbst auf 3.5.2 umgestellt (eine Neuladung, Suche Schweinfurt wieder da, 0 Treffer Techem/SKF). Acht frisch geöffnete Seiten in der ersten Minute starteten in 2 bis 3 s. Echte Geräte: nicht geprüft.
+
+## 3.6.0 (25.12.2026) – Favoriten, Wünsche, Zugangszeiten, Tarifzeitfenster
+- **Zugangszeiten je Ladeeinrichtung** aus dem Ladesäulenregister (Stand 08.12.2026): 45.893 rund um die Uhr, 2.227 eingeschränkt, 72.110 ohne Angabe. `pipeline/build_access.py` schreibt sie als sechstes Feld in die Kacheln (1.349 Zeilen) und das Kennzeichen 128 für „rund um die Uhr“; `meta.json` trägt `rev: 2`, damit alte Kacheln nicht aus dem Zwischenspeicher kommen.
+- **Betreibermeldungen (AFIR)** liefern Zugangszeiten als Objekt. Bisher landete es ungelesen in `st.oh`; `ohText()` in `oh.js` übersetzt es (rund 4 % der Stationen). Meldungen für weniger als drei Wochentage gelten als unvollständig.
+- **Kaufland Ansbach:** eine Säule im Register Mo–Sa 07–20 Uhr, die Nachbarsäule ohne Angabe übernimmt sie (gleicher Betreiber, gleiche Adresse, 150 m). Feuchtwangen und alle übrigen Filialen ohne eigene Angabe bleiben „nicht belegt“.
+- **Planung:** `planOnce` prüft jeden Stopp zur tatsächlichen Ankunft und Ladedauer und plant bei belegter Schließung neu (bis zu sechs Runden).
+- **Favoriten:** Station 10 €, Anbieter 4 €, Marke 4 € Auswahlgewicht, höchstens 10 €; Suchkorridor dann mindestens 10 km. Der Umweg darf höchstens 15 % der Ladeenergie kosten.
+- **Tarifzeitfenster:** `cheaperWindow`, `inCheapWindow`, `shiftDeparture`. Echte kWh-Zeitfenster sind in den freien Daten derzeit selten; die meisten „zeitabhängigen“ Tarife sind Blockiergebühren.
+- **Referenz:** sieben Strecken ohne Wünsche identisch zu 3.5.2.

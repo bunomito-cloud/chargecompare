@@ -90,7 +90,7 @@ test('Lokale Empfehlung folgt dem Ladeprofil: Preis, Zeit, Komfort – innerhalb
 });
 test('Zugangsdaten enthalten keine Betreibernamen; Kürzel in Pipeline und App identisch', () => {
   const m = J('access/meta.json'); assert.match(m.license, /CC BY 4\.0/); assert.ok(m.n > 90000 && m.tiles.length > 150);
-  assert.ok(J('access/t/100_20.json').every(r => r.length === 5 && /^[a-z0-9 ]*$/.test(r[3] + r[4]) && r[3].split(' ').every(x => x.length <= 6)));
+  assert.ok(J('access/t/100_20.json').every(r => (r.length === 5 || (r.length === 6 && /^[A-Z][A-Za-z0-9 :;,-]*$/.test(r[5]))) && /^[a-z0-9 ]*$/.test(r[3] + r[4]) && r[3].split(' ').every(x => x.length <= 6)));
   assert.equal(m.ops[opTokens('Techem Energy Services GmbH').map(hash).sort().join('+')], 'none'); assert.equal(m.ops['*' + hash('aldi')], 'net');
 });
 test('Preiszustand: aktuell bestätigt, zuletzt bekannt, veraltet, widersprüchlich, unbekannt', () => {

@@ -6,7 +6,7 @@ import { NETS } from './accessnets.js';
 const BASE = new URL('../data/access/', import.meta.url).href;
 const STOP = new Set('gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany energy energie service services solution solutions mobility the und der die das charging bv gemeinde stadt stadtwerke strom netz für gesellschaft aktiengesellschaft company beteiligungen verwaltung verwaltungs mit haftung beschränkter international vertrieb unternehmen inc ltd'.split(' '));
 const LEGAL = new Set('gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit'.split(' '));
-const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32, ROAD = 64;
+const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32, ROAD = 64, ALWAYS = 128;
 const COMMUNAL = /stadtwerk|gemeindewerk|überlandwerk|überlandzentrale|energieversorgung|elektrizitätswerk|e-werk|betriebswerke|^gemeinde /i;
 const AT_ROAD = /(^|[^a-z0-9äöüß])(a ?\d{1,3}(?![0-9a-z])|rastplatz|rastanlage|raststätte)/i; // Meldung nennt selbst Autobahn oder Rastanlage
 const enc = new TextEncoder();
@@ -53,13 +53,16 @@ export function evidence(st, rows, meta) {
     const net = kind === 'net' || kind === 'dc'; let f = m.r[2];
     // ohne eigene Angabe gilt die Angabe desselben Betreibers am selben Standort; „nur Kunden“ geht vor
     if (!(f & (CUST | FREE))) { let x = 0; for (const r of rows) if (r[3] === m.r[3] && (r[2] & (CUST | FREE)) && haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= .15) x |= r[2] & (CUST | FREE); f |= x & CUST ? CUST : x; }
+    // 3.6: Zugangszeiten dieser Ladeeinrichtung; fehlt die Angabe, gilt die einer Nachbarsäule desselben Betreibers am selben Standort (150 m) – nie die einer anderen Filiale
+    let oh = m.r[5] || '', always = !!(m.r[2] & ALWAYS);
+    if (!oh && !always && !(m.r[2] & HOURS)) { const l = [...new Set(rows.filter(r => r[3] === m.r[3] && r[4] === m.r[4] && haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= .15).map(r => r[5] || (r[2] & ALWAYS ? '*' : '')).filter(Boolean))]; if (l.length === 1) { if (l[0] === '*') always = true; else oh = l[0]; } }
     const rest = hpc && !!(f & ROAD), open = !!(f & (FREE | OPEN)) || net || rest;
-    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), priv: !!(m.r[2] & PRIV), hpc, dc: !!(m.r[2] & DC), stand };
+    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), oh, always, priv: !!(m.r[2] & PRIV), hpc, dc: !!(m.r[2] & DC), stand };
   }
   if (kind === 'net' || (kind === 'dc' && hpc)) return { k: 'net', stand };
   return { k: 'none', stand };
 }
-const tile = (k, meta) => { let p = mem.get(k); if (!p) mem.set(k, p = again(`${BASE}t/${k}.json?g=${meta.stand}`).then(index).catch(e => { mem.delete(k); throw e; })); return p; };
+const tile = (k, meta) => { let p = mem.get(k); if (!p) mem.set(k, p = again(`${BASE}t/${k}.json?g=${meta.stand}${meta.rev ? '.' + meta.rev : ''}`).then(index).catch(e => { mem.delete(k); throw e; })); return p; };
 // Vorab laden, parallel zu den Stationsdaten (Kachelschlüssel der Stationsquellen, 0,25°)
 export function prefetchAccess(tiles25) { accessMeta().then(m => { const have = new Set(m.tiles); for (const k of new Set(tiles25.map(t => { const [y, x] = t.split('_').map(Number); return `${Math.floor(y * .25 / m.deg)}_${Math.floor(x * .25 / m.deg)}`; }))) if (have.has(k)) tile(k, m).catch(() => { }); }).catch(() => { }); }
 const inDE = st => !st.cc || st.cc === 'DE';

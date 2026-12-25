@@ -109,6 +109,21 @@ export function parseOH(oh) {
 }
 
 const hm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+// Zugangszeiten aus Stationsmeldungen → OSM-Schreibweise. AFIR liefert { in: [{ d: [0], t: [["07:00","20:00"]] }] } (0 = Montag), OCPI je Tag eine eigene Regel.
+// Unvollständige Meldungen (unter drei Wochentagen) belegen nicht, dass an den übrigen Tagen geschlossen ist → null
+const WK = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], HMS = /^([01]?\d|2[0-4]):([0-5]\d)/;
+export function ohText(o) {
+  const by = WK.map(() => []), put = (d, a, b) => { const x = HMS.exec(a || ''), y = HMS.exec(b || ''); if (!by[d] || !x || !y) return false; let e = `${y[1].padStart(2, '0')}:${y[2]}`; if (e === '23:59' || e === '00:00') e = '24:00'; const t = `${x[1].padStart(2, '0')}:${x[2]}-${e}`; if (!by[d].includes(t)) by[d].push(t); return true; };
+  if (typeof o === 'string') {
+    const r = o.split(';').map(x => /^\s*(Mo|Tu|We|Th|Fr|Sa|Su) (\S+)-(\S+)\s*$/.exec(x)); if (r.length < 2 || r.some(x => !x)) return o.trim() || null;
+    for (const x of r) if (!put(WK.indexOf(x[1]), x[2], x[3])) return null;
+  } else if (Array.isArray(o?.in)) { for (const p of o.in) { if (!Array.isArray(p?.t) || p.from || p.to) return null; for (const d of p.d || [0, 1, 2, 3, 4, 5, 6]) for (const t of p.t) if (!put(d, t[0], t[1])) return null; } }
+  else return null;
+  if (by.filter(x => x.length).length < 3) return null;
+  const v = by.map(x => x.sort().join(',')), out = [];
+  for (let i = 0; i < 7;) { let j = i; while (j < 6 && v[j + 1] === v[i]) j++; if (v[i]) out.push(`${WK[i]}${j > i ? '-' + WK[j] : ''} ${v[i]}`); i = j + 1; }
+  return out.join('; ') === 'Mo-Su 00:00-24:00' ? '24/7' : out.join('; ');
+}
 // Zeitspannen eines Kalendertags + Hinweis, ob der Tag wegen eines Feiertags unsicher ist
 function daySpans(p, y, m, d, cc) {
   const wd = wdOf(y, m, d), h = holidayOn(y, m, d, cc);

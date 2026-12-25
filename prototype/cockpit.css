@@ -1218,3 +1218,51 @@ html:root .ccx #ccxPick .bar .ccx-btn{min-height:54px;height:auto;margin:0;align
 .ccx[data-form=wide] .ccx-jstop:not([open])>summary:has(.ccx-jbenk) .ccx-jwhy{display:none}
 @media(max-height:1000px){.ccx[data-form=wide] .ccx-jstop .inf{padding:4px 2px;gap:0}.ccx[data-form=wide] .ccx-jstop .m,.ccx[data-form=wide] .ccx-jstop .v{gap:1px}.ccx[data-form=wide] .ccx-jstop>summary{padding:4px 0;row-gap:4px}.ccx[data-form=wide] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{margin-top:0}}
 @media(max-height:880px){.ccx[data-form=wide] .ccx-journey-main .ccx-soc,.ccx[data-form=wide] .ccx-soc{height:78px;margin-top:8px}.ccx[data-form=wide] .ccx-nextact{margin:6px 0 2px}}
+/* 3.6: Wünsche für den Ladestopp – drei große Schalter und Favoriten, immer im oberen Bedienbereich */
+.ccx-wants{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.66fr) minmax(0,1.26fr) minmax(0,.54fr);gap:5px;pointer-events:auto}
+.ccx .ccx-wants button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:0 4px;border:1px solid var(--line);border-radius:14px;background:var(--surface-solid);box-shadow:var(--shadow-1);color:var(--ink);font-size:13.5px;font-weight:var(--fw-bold);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ccx .ccx-wants .ic{font-size:20px;flex:none}
+.ccx .ccx-wants button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ccx .ccx-wants button[data-has]{color:var(--accent);border-color:var(--accent)}.ccx .ccx-wants .cnt{font-size:13px}
+.ccx .ccx-wants button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ccx[data-form=wide] .ccx-wants{gap:8px;margin-top:8px}.ccx[data-form=wide] .ccx-wants button{min-height:60px;font-size:15.5px;border-radius:16px}.ccx[data-form=wide] .ccx-wants .ic{font-size:23px}
+.ccx[data-form=phone][data-typing] .ccx-wants{display:none}
+.ccx-fitrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ccx-fit,.ccx-gate{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 9px;border-radius:9px;font-size:12.5px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.ccx[data-form=wide] .ccx-fit,.ccx[data-form=wide] .ccx-gate{font-size:14.5px;min-height:30px}
+.ccx-fit[data-f=fav]{background:var(--accent);color:var(--accent-ink);font-weight:var(--fw-bold)}
+.ccx-fit[data-f=yes],.ccx-gate[data-g=ok]{background:light-dark(#e3f1ec,#16322a);color:light-dark(#0d4a37,#a5e3cb)}
+.ccx-fit[data-f=maybe],.ccx-gate[data-g=warn]{background:light-dark(#fbf1dc,#33290f);color:light-dark(#6b4a06,#f0cf8a)}
+.ccx-gate[data-g=bad]{background:light-dark(#f7e7e4,#3a211d);color:light-dark(#8c2f1f,#f2b3a6)}
+.ccx-fit[data-f=no],.ccx-fit[data-f=unk],.ccx-gate[data-g=unk]{background:none;border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);color:var(--ink-2)}
+.ccx-tip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:13.5px;line-height:1.35}
+.ccx-tip span{flex:1 1 190px}.ccx-tip b{display:block;font-size:15px}.ccx .ccx-tip .ccx-btn{flex:none;margin:0}
+.ccx-tip[data-now]{background:light-dark(#e3f1ec,#16322a);color:light-dark(#0d4a37,#a5e3cb)}
+.ccx-favrow{margin-top:14px}.ccx-favrow>b{font-size:14px}.ccx-fchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ccx .ccx-fchip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font-size:14.5px;font-weight:var(--fw-medium);cursor:pointer;touch-action:manipulation}
+.ccx .ccx-fchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:var(--fw-bold)}
+.ccx[data-form=wide] .ccx-fchip{min-height:52px;font-size:16.5px;padding:0 18px}
+.ccx-favact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ccx .ccx-favact .ccx-btn{margin:0;flex:1 1 130px}.ccx .ccx-btn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:var(--fw-bold)}
+.ccx-gateline{margin:4px 0 0;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.4;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ccx-gateline[data-g=ok]{background:light-dark(#e3f1ec,#16322a);color:light-dark(#0d4a37,#a5e3cb)}.ccx-gateline[data-g=warn]{background:light-dark(#fbf1dc,#33290f);color:light-dark(#6b4a06,#f0cf8a)}.ccx-gateline[data-g=bad]{background:light-dark(#f7e7e4,#3a211d);color:light-dark(#8c2f1f,#f2b3a6)}
+.ccx-noterow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.ccx-noterow label{display:grid;gap:4px;font-size:13px}.ccx .ccx-noterow input{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink)}.ccx .ccx-noterow .ccx-btn{margin:0}
+.ccx-poi{list-style:none;margin:6px 0;padding:0;display:grid}.ccx-poi li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}.ccx-poi li:first-child{border-top:0}.ccx-poi .ic{font-size:19px}.ccx-poi li[data-lo] .tx{color:var(--ink-2)}
+.ccx-poi .rate{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.ccx-poi .rate a{color:var(--accent);min-height:36px;display:inline-flex;align-items:center}
+.ccx .ccx-mini{min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:none;color:var(--ink);font-size:14px;cursor:pointer}.ccx .ccx-mini[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ccx-favst{font-style:normal;color:var(--accent);margin-right:4px}
+@media(max-height:700px){.ccx[data-form=phone] .ccx-wants button{min-height:44px}.ccx[data-form=phone]:has(.ccx-geo) .ccx-wants{display:none}}
+/* Smartphone: Platz für die Wünsche – die Überschrift der Profilwahl entfällt, wenn ein Ergebnis vorliegt (das wirksame Profil bleibt markiert) */
+.ccx[data-form=phone][data-mode] .ccx-profile:not([data-other]) .ccx-plabel{display:none}
+/* der Punkt „Filter aktiv“ sitzt auf dem Knopf und kostet keine Breite (sonst bricht die Zeile auf dem iPhone um) */
+.ccx-chips [data-open=filter]{position:relative}.ccx-chips [data-open=filter] .dot{position:absolute;top:6px;right:7px;margin:0}
+/* die drei Wünsche stehen oben – im Filter bleibt nur die strenge Auswahl */
+.ccx .ccx-group .cfreq .chk:is(:has(#cfT),:has(#cfF),:has(#cfS)){display:none}
+.ccx[data-form=phone] .ccx-wants{margin-top:-2px}
+.ccx-jfav{color:var(--accent);font-weight:var(--fw-bold)}.ccx-jgate{color:light-dark(#8c5a06,#f0cf8a)}
+.ccx[data-form=phone][data-smode=route] .ccx-top{gap:8px}
+/* Eingabefelder der Favoriten über die volle Breite: lange Listen bleiben lesbar */
+.ccx .ccx-favs [data-finput] label{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:13px}.ccx .ccx-favs [data-finput] input{width:100%;max-width:none;text-align:left}
+/* Platz für die Wunschleiste, ohne dass Ladestopps oder Navigationsknopf aus dem Bild rutschen */
+.ccx[data-form=phone][data-smode=route] .ccx-sheet[data-detent=peek] .ccx-grip{height:26px}
+@media(max-height:880px){.ccx[data-form=wide] .ccx-top{padding-top:10px;padding-bottom:0}.ccx[data-form=wide] .ccx-wants{margin-top:0}.ccx[data-form=wide] .ccx-wants button{min-height:48px}
+.ccx[data-form=wide] .ccx-journey-main .ccx-soc,.ccx[data-form=wide] .ccx-soc{height:66px;margin-top:4px}.ccx[data-form=wide] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{display:none}}

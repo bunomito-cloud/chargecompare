@@ -292,6 +292,7 @@ body[data-smode=route] #search{display:flex;flex-direction:column}body[data-smod
 .inf-h{display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.15;white-space:nowrap}.inf-h .ic{font-size:18px}.inf b{font-weight:650}
 .inf small{font-size:11.5px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;color:inherit;opacity:1}
 .inf[data-s=unk],.inf[data-s=load]{background:none;border:1px dashed light-dark(#b4bcc4,#4b545f);color:light-dark(#5b6670,#a3adb8)}
+.inf[data-s=maybe]{background:light-dark(#fbf1dc,#33290f);color:light-dark(#6b4a06,#f0cf8a)}
 .inf[data-s=closed]{background:light-dark(#f7e7e4,#3a211d);color:light-dark(#8c2f1f,#f2b3a6)}.inf[data-s=closed] b{text-decoration:line-through}
 #pSame{width:100%;min-height:48px;margin:4px 0 8px}#pMore{margin:6px 0 10px}#pMore>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 
