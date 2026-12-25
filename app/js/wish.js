@@ -15,7 +15,7 @@ const norm = s => String(s || '').toLowerCase().replace(/['’`´]/g, '').normal
 // ---------- Zugang zur Ladestation – getrennt von den Öffnungszeiten der Umgebung ----------
 // k: open | always | closed | closing (schließt vor Ladeende) | unsure | unk. shut = nachgewiesen nicht nutzbar → keine Empfehlung, kein Reisestopp.
 const SHOP_HOURS = 'Mo-Sa 07:00-20:00'; // nur als Fragezeichen: liegt die Ankunft außerhalb üblicher Ladenzeiten? Nie Grundlage für „geschlossen“
-const wdDE = s => String(s || '').replace(/\bTu\b/g, 'Di').replace(/\bWe\b/g, 'Mi').replace(/\bTh\b/g, 'Do').replace(/\bSu\b/g, 'So').replace(/-24:00/g, '–24:00').replace(/(\d)-(\d)/g, '$1–$2').replace(/([a-z])-([A-Z])/g, '$1–$2');
+const wdDE = s => String(s || '').replace(/\bMo-Su(,\s*PH)?\b/g, 'täglich').replace(/,\s*PH\b/g, ' und Feiertage').replace(/\bPH\b/g, 'Feiertage').replace(/\bTu\b/g, 'Di').replace(/\bWe\b/g, 'Mi').replace(/\bTh\b/g, 'Do').replace(/\bSu\b/g, 'So').replace(/-24:00/g, '–24:00').replace(/(\d)-(\d)/g, '$1–$2').replace(/([a-z])-([A-Z])/g, '$1–$2');
 const dayDE = d => d ? d.split('-').reverse().join('.') : '';
 export function gateOf(st, at, minutes = 0, { notes = [], cf = null } = {}) {
   const cc = st.cc || 'DE', end = new Date(+at + Math.max(0, minutes) * 6e4), rules = [];

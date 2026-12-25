@@ -27,7 +27,7 @@ test('Zugang: Feiertag, unbekannt, rund um die Uhr und eigene Notiz bleiben unte
   assert.equal(gateOf(st('Stadtwerke'), berlin(`${TUE}T23:00`), 30).k, 'unk');
   assert.equal(gateOf(st('Stadtwerke', { reg: { always: true } }), berlin(`${TUE}T23:00`), 30).k, 'always');
   const notes = [{ lat: 49.3, lon: 10.57, oh: 'Mo-Su,PH 07:00-20:00' }], own = gateOf(st('Stadtwerke', { reg: { always: true } }), berlin(`${TUE}T21:00`), 30, { notes });
-  assert.equal(own.k, 'closed'); assert.match(own.text, /deiner Notiz/); // die strengere Angabe gilt
+  assert.equal(own.k, 'closed'); assert.match(own.text, /Zugang täglich 07:00–20:00 laut deiner Notiz/); // die strengere Angabe gilt
   assert.equal(gateOf(st('Stadtwerke', { lat: 49.31 }), berlin(`${TUE}T21:00`), 30, { notes }).k, 'unk'); // 1,1 km weiter: gilt nicht
 });
 test('Registerkacheln: Zugangszeiten sind auswertbar; Kaufland Ansbach nach 20 Uhr zu, Kaufland Feuchtwangen nicht belegt', async () => {
