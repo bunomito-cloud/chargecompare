@@ -16,7 +16,7 @@
    "cockpit/?ui=tesla"
   ],
   "productionChanged": true,
-  "productionVersion": "3.4.0",
+  "productionVersion": "3.4.6",
   "productionRollbackBranch": "sicherung-2.27-vor-3.4",
   "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
   "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",

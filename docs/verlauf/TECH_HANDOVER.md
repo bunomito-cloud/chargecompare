@@ -194,3 +194,4 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - **Fehler in 3.4.4 und 3.4.5:** Nach „Hier bin ich“ blieb in der Strecke die rote Ablehnungsmeldung stehen, obwohl der Start gesetzt war. Jetzt „Start gesetzt“, das Zielfeld ist als Nächstes aktiv.
 - Weit herausgezoomt heißt der Knopf „Näher heran“, danach „Hier bin ich“.
 - *Tests:* `tests/standort344-e2e.mjs` (auch Reiseplan ab Kartenpunkt). *Rückroll:* `f86f28945047c8a2464ffd317df41a516f098894` (3.4.5).
+- **Produktion:** 3.4.6 am 25.12.2026 vom Eigentümer freigegeben und nach `main` zusammengeführt. `tests/standort344-e2e.mjs` prüft mit `UI= NS=cc2` auch die Produktivversion.
