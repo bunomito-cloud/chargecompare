@@ -258,3 +258,19 @@ Befund der unabhängigen Nachprüfung: Am Feiertag konnte Kaufland Ansbach (Mo�
 
 ### Produktion 3.6.1 (25.12.2026)
 Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig `sicherung-3.4.6-vor-3.6.1`. 3.4.6 hatte noch keinen Versionswächter; offene Seiten erneuert der neue Service Worker einmalig selbst (`heal()` in `app/sw.js`). Geprüft mit `tests/umstieg361-e2e.mjs` (offene alte App, jeder gespeicherte Wert vor und nach dem Wechsel verglichen).
+
+## 3.6.2 (25.12.2026) – Optischer Feinschliff (nur Testversion; Produktion bleibt 3.6.1)
+Leitregel: Farbe nur für Aktion, eigene Wahl und Warnung. Normalzustände sind ruhiger Text ohne Kasten, Rahmen oder Seitenstreifen. Rechen- und Datenkern unverändert; alle Regeln stehen gesammelt am Ende von `prototype/cockpit.css` (Abschnitt „3.6.2 Optischer Feinschliff“).
+
+- **Entfernt (Dopplung):** Profilknöpfe unter dem Reiseplan, solange die Profilleiste oben sichtbar ist (Tesla, iPhone-Übersicht); in der großen iPhone-Ansicht bleiben sie, weil die Leiste dort ausgeblendet ist, zweite Ankunftszeit und zweiter Kostenblock im Reiseplan, Karte „gewählt“ bei nur einer Route (jetzt ein Satz), Preis und Preisstand im aufgeklappten Ladestopp (stehen in der Zeile darüber), Betreiber und Adresse doppelt in den Stationsangaben, „Stand“-Datum neben gleichem Preisstand, Ort in der Tesla-Kartenzeile (steht im Suchfeld).
+- **Zusammengeführt:** Tesla-Kästen Kosten, Zeit, Preisqualität → Preisblock und vier beschriftete Eckdaten, gleich auf iPhone und Tesla. Reisekosten stehen in der Zeile, die auch die Aufschlüsselung öffnet. „x von y vergleichbar“ steht sichtbar bei „Datenlage und Abdeckung“.
+- **Stationsliste:** zwei statt drei Spalten, Name über die volle Breite; Preis je kWh unter den Kosten, Preisstand mit Punkt und Klartext.
+- **Stationsangaben:** Zahlen, Umgebung und Navigation zuerst, Zugangs- und Preisbelege direkt darunter, weiter ohne Aufklappen.
+- **Mängel behoben:** Navigationsknopf war auf dem iPhone in der Ortssuche angeschnitten und rutschte im Reiseplan aus dem Bild, sobald ein Spartipp erschien (auch in 3.6.1); Eckdaten waren auf dem iPhone unbeschriftet; Überlappungen bei 320 px Breite.
+- **Nachweis:** `tests/inventar362-e2e.mjs` vergleicht alle Bedienelemente zweier Fassungen in acht Ansichten (Vorhandensein und Sichtbarkeit ohne Aufklappen) sowie die Angaben zu Kosten, Zugang, Umgebung und Datenqualität. Er prüft außerdem, ob jedes Element durch Antippen erreichbar ist: Die erste Testfassung (63037bb) hatte die Profilwahl in der großen iPhone-Ansicht verloren, und die reine Vorhandenseinsprüfung hatte das nicht gemeldet.
+- **Live geprüft (Testlinks, 25.12.2026):** Funktionsvergleich mit der laufenden Produktion 26/26 (iPhone) und 23/23 (Tesla), dazu Komfort 38, Zugang 26, Ladeprofile 42, Preise und Auslieferung 27, Standort 25, alle bestanden; lokal 418 Unit-Tests und 19 Browserprüfungen. Produktionsdateien vorher und nachher gleich. Rechenzeit unverändert, beide Fassungen live im Wechsel gemessen (je drei Läufe): Ort 1,5–1,7 s, 600-km-Strecke 5,3–5,5 s; 3.6.1: 1,5–1,9 s und 5,0–6,0 s.
+
+### Produktion 3.6.2 (25.12.2026)
+Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig `sicherung-3.6.1-vor-3.6.2`.
+- Rückweg auf 3.4.6: Zweig `sicherung-3.4.6-vor-3.6.1`, gleiches Vorgehen.
+- **Rückweg auf 2.27:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.

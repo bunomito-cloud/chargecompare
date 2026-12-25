@@ -30,7 +30,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.6.1<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.6.2<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -67,7 +67,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.6.1 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.6.2 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -82,7 +82,7 @@ async function boot() {
 function radiusLabel() {
   const l = $('#radius')?.closest('label'); if (!l || l.dataset.ccx) return; l.dataset.ccx = '1';
   l.firstChild.textContent = 'Suchradius (km, Luftlinie)';
-  l.insertAdjacentHTML('beforeend', '<small class="ccx-hint">Filtert nach Luftlinie. Die Straßenentfernung („km Straße“) wird für die nächsten und günstigsten Treffer berechnet und kann größer sein.</small>');
+  l.insertAdjacentHTML('beforeend', '<small class="ccx-hint">Luftlinie; „km Straße“ kann größer sein.</small>');
 }
 function build() {
   const root = document.createElement('div'); root.className = 'ccx'; root.id = 'ccx';
@@ -134,7 +134,7 @@ function build() {
   const f = ui.p.filter;
   f.innerHTML = `<div class="ccx-panehead"><b>Einstellungen</b><button type="button" class="ccx-done" data-done>Fertig</button></div>${favPanel()}<div id="ccxF1"></div><div class="ccx-group"><h3>Karte</h3><div id="ccxF2"></div></div>`;
   $('#ccxF1', f).append($('#search .row'), $('#carOpts'), $('#tripOpts'), $('#fltOpts')); $('#ccxCapsule').append($('#cancelRun'));
-  for (const [k, id] of [['nets', '#prefNets'], ['shops', '#prefShops'], ['food', '#prefFood'], ['st', '#prefSt']]) { const l = $(id).closest('label'); l.firstChild.textContent = k === 'st' ? 'Weitere nach Name oder Ort' : 'Auswahl, weitere mit ;'; $(`[data-finput=${k}]`, f).append(l); }
+  for (const [k, id] of [['nets', '#prefNets'], ['shops', '#prefShops'], ['food', '#prefFood'], ['st', '#prefSt']]) { const l = $(id).closest('label'); l.firstChild.textContent = k === 'st' ? 'Weitere nach Name oder Ort' : 'Weitere, mit ; trennen'; $(`[data-finput=${k}]`, f).append(l); }
   $('#ccxF2', f).append($('label.automap'), $('#legend'));
   // Mehr
   const m = ui.p.more;
@@ -460,10 +460,7 @@ function tagsFor(c, noQ = false) {
 }
 function figure(c, k, E) {
   const o = c.offer, eff = o && (o.minute || o.session) && k?.bought > 0 ? effPerKWh(k) : null;
-  const unit = `<div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · ${E} kWh nutzbar${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}` : ' · Preis unbekannt'}</span></div>`;
-  if (wide()) return `<div class="ccx-figure ccx-cluster"><div class="cl cost"><span class="cap">Kosten</span><div class="ccx-total">${k ? n2(k.total) : '–'}<small>€</small></div>${unit}</div>
-    <div class="cl time"><span class="cap">Zeit</span><b>${k ? hm(k.minutes) : '–'}</b><span class="sub">Laden · ${km(c.detourKm)} km Mehrweg</span></div>
-    <div class="cl qual"><span class="cap">Preisqualität</span>${qChip(o)}</div></div>`;
+  const unit = `<div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · für ${E} kWh${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}` : ' · Preis unbekannt'}</span></div>`;
   return `<div class="ccx-figure"><div class="ccx-total">${k ? n2(k.total) : '–'}<small>€</small></div>
     <div class="ccx-fcol">${unit}${qChip(o)}</div></div>`;
 }
@@ -472,7 +469,7 @@ function metrics(c, k) {
   return `<div class="ccx-metrics">
     <div class="ccx-metric"><b>${route ? Math.round(c.kmAlong ?? 0) : km(f.distanceKm)}<small> km</small></b><span>${route ? 'Strecke' : esc(f.distanceKind)}</span></div>
     <div class="ccx-metric"><b>${km(c.detourKm)}<small> km</small></b><span>Mehrweg</span></div>
-    ${wide() ? '' : `<div class="ccx-metric"><b>${k ? hm(k.minutes) : '–'}</b><span>Laden</span></div>`}
+    <div class="ccx-metric"><b>${k ? hm(k.minutes) : '–'}</b><span>Laden</span></div>
     <div class="ccx-metric"><b>${c.st.maxKw ? Math.round(c.st.maxKw) : '–'}<small> kW</small></b><span>${esc(String(c.cur || '').toUpperCase())}</span></div></div>`;
 }
 const IS_APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Tesla/.test(navigator.userAgent);
@@ -500,9 +497,9 @@ function wireCompact() {
 function renderHello() {
   ui.root.removeAttribute("data-mode"); setCompact(false);
   const fr = firstRunCard(), sm = $('#search .seg button.on')?.dataset.mode; ui.helloMode = sm;
-  if (sm === 'route') { ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wohin geht die Reise?</h2><p>Start, Ziel und Akkustand genügen. Du bekommst einen konkreten Ladeplan: wo, wie lange, wie viel und was es kostet – anbieterübergreifend.</p></div>`; ui.root.toggleAttribute('data-empty', !fr && !wide()); setDetent('peek'); return; }
+  if (sm === 'route') { ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wohin geht die Reise?</h2><p>Start, Ziel und Akkustand genügen.</p></div>`; ui.root.toggleAttribute('data-empty', !fr && !wide()); setDetent('peek'); return; }
   ui.root.removeAttribute('data-empty');
-  ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Ort, Postleitzahl oder Strecke eingeben – ChargeCompare vergleicht Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren und zeigt, wie verlässlich jeder Preis ist.</p>
+  ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Vergleich der Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren.</p>
     <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-hello="gps">Mein Standort</button><button type="button" class="ccx-btn" data-geo-map>Auf Karte wählen</button></div></div>`;
   setDetent('peek');
 }
@@ -546,8 +543,9 @@ function renderError(t) { dropPreview(); ui.root.removeAttribute('data-empty'); 
 function render(fresh = false) {
   dropPreview(); if (!res) return renderHello();
   if (fresh && ui.early && !res.partial) { ui.early = false; fresh = false; } // Hauptplan war schon sichtbar: Einzelheiten ergänzen, Ansicht des Nutzers nicht zurücksetzen
-  const ctx = `${res.where?.short || (res.pts || []).map(p => p.short).join(' → ') || ''} ${($('#optSummary')?.textContent || '').trim()}`.trim();
-  $('#ccxCtx').textContent = ctx; $('.ccx-mapctx').textContent = ctx; $('#ccxWhere').textContent = wide() ? '' : ctx;
+  const flt = ($('#optSummary')?.textContent || '').trim(), ctx = [res.where?.short || (res.pts || []).map(p => p.short).join(' → '), flt].filter(Boolean).join(' · ');
+  $('#ccxCtx').textContent = ctx; $('.ccx-mapctx').textContent = flt; // Tesla-Karte: nur Umkreis und Filter – der Ort steht im Suchfeld bzw. Reisetitel
+  $('#ccxWhere').textContent = wide() ? '' : ctx;
   // Strecke: nach der Berechnung Eingabe zu einer Zeile verdichten (antippen = bearbeiten), damit Karte und Ladeplan Raum haben
   const cap = $('#ccxCapsule'); let sum = $('#ccxRouteSum');
   if (res.mode === 'route' && fresh) { if (!sum) { sum = document.createElement('button'); sum.type = 'button'; sum.id = 'ccxRouteSum'; sum.className = 'ccx-routesum'; cap.prepend(sum); sum.addEventListener('click', () => { cap.classList.remove('collapsed'); layout(); $('#from').focus(); }); }
@@ -570,7 +568,7 @@ function renderDecide() {
   {
     const r = rest[0], c = r.c, k = r.cost || c.cost;
     h += `<article class="ccx-hero seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}">
-      <div class="ccx-eyebrow"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span><span>${nP} von ${nC} vergleichbar</span></div>
+      <div class="ccx-eyebrow"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${nearestOption()?.st.id === c.st.id ? ' · zugleich nächstgelegen' : ''}</span></div>
       ${figure(c, k, r.E ? Math.round(r.E) : E)}
       <div class="ccx-name">${esc(readableName(c.st))}</div>
       ${metrics(c, k)}
@@ -591,7 +589,7 @@ function renderDecide() {
   if (wide()) { ui.dock.innerHTML = railBlock; h += why; } else { ui.dock.innerHTML = ''; h += railBlock + why; } // Alternativtickets direkt unter dem Hauptinstrument, Begründung danach
   syncDock();
   h += legacyBlock('Antworten auf die Leitfragen', '#summary', false, 'sum');
-  h += legacyBlock('Datenlage und Abdeckung', '#verdict', false);
+  h += legacyBlock('Datenlage und Abdeckung', '#verdict', false, '', `${nP} von ${nC} vergleichbar`);
   el.innerHTML = h;
   { const st = rest[0].c.st, my = ++infraSeq; if (infraOf(st, S.comfortM)[0].state === 'load') { const put = () => { const x = my === infraSeq && el.querySelector('.ccx-hero [data-infra]'); if (x) x.outerHTML = infraHtml(st, S.comfortM, res.when, { failed: true }); }; ensureFor([st], S.comfortM).then(put, put); } }
 }
@@ -622,13 +620,13 @@ function nearestOption() {
   const pool = comparable(res).filter(c => c.useOk !== false && !c.unsure);
   return pool.sort((a, b) => key(a) - key(b) || a.cost.total - b.cost.total)[0] || null;
 }
-const staleTxt = c => { const q = qcls(c.offer); const f = c.offer?.fetched || c.offer?.updated; return q !== 'ok' && q !== 'own' && f ? ` · Stand ${new Date(f).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}` : ''; };
+const staleTxt = c => { const q = qcls(c.offer), f = c.offer?.fetched || c.offer?.updated, d = f && new Date(f).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); return q !== 'ok' && q !== 'own' && f && !stateTxt(c.offer).includes(d) ? ` · Stand ${d}` : ''; }; // nicht doppelt nennen
 function nearestCard(c, ref, refConfirmed, heroC) {
   const k = c.cost, d = ref && k ? dRound(k.total, ref.total) : null, adv = advLine(c, k, heroC, heroRefK());
   return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role">Nächstgelegene nutzbare Option</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € ${d > 0.005 ? 'mehr' : d < -0.005 ? 'weniger' : ''} als ${refConfirmed ? 'die günstigste bestätigte Option' : 'die günstigste Option'}</span>` : ''}
     ${adv ? `<span class="adv">${esc(adv)}</span>` : ''}
-    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c)} · ${k ? hm(k.minutes) : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
+    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c).replace(' Straße', '')} · ${k ? hm(k.minutes).replace(/ /g, '\u00a0') : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
 }
 const heroRefK = () => { const r = recsOf().find(x => !/^plan/.test(x.key)); return r ? (r.cost || r.c.cost) : null; };
 function altCard(r, base, alsoNearest = false) {
@@ -636,13 +634,13 @@ function altCard(r, base, alsoNearest = false) {
   return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null && !adv ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € zur Empfehlung${qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '' : ' · ' + esc(PCLASS[qcls(c.offer)])}</span>` : ''}
     ${adv ? `<span class="adv">${esc(adv)}</span>` : ''}
-    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c)} · ${k ? hm(k.minutes) : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
+    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c).replace(' Straße', '')} · ${k ? hm(k.minutes).replace(/ /g, '\u00a0') : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
 }
 // 2.27-Inhalt auf Abruf: identischer Text/HTML der Referenz (Zusammenfassung, Bilanz, Abdeckung), nur neu eingekleidet
-function legacyBlock(title, sel, open, cls = '') {
+function legacyBlock(title, sel, open, cls = '', note = '') {
   const src = $(sel); if (!src || !src.innerHTML.trim()) return '';
   const html = src.innerHTML.replace(/\sid="[^"]*"/g, '');
-  return `<details class="ccx-more"${open ? ' open' : ''}><summary>${esc(title)}</summary><div class="ccx-legacy ${cls}">${html}</div></details>`;
+  return `<details class="ccx-more"${open ? ' open' : ''}><summary><span>${esc(title)}${note ? `<small>${esc(note)}</small>` : ''}</span></summary><div class="ccx-legacy ${cls}">${html}</div></details>`;
 }
 
 const QRANK = { ok: 0, own: 1, hint: 2, cap: 3, old: 4, unk: 5 }, QGROUP = { ok: 'ok', last: 'unsure', old: 'none', conflict: 'none', unk: 'none' }, qGroup = c => QGROUP[priceState(shownOf(c)).k];
@@ -654,14 +652,13 @@ function renderList() {
   const cmp = sort === 'dist' ? (a, b) => d(a) - d(b) : sort === 'q' ? (a, b) => QRANK[qcls(shownOf(a))] - QRANK[qcls(shownOf(b))] || t(a) - t(b) || d(a) - d(b) : (a, b) => t(a) - t(b) || d(a) - d(b);
   const L = all.filter(c => listQ === 'all' || qGroup(c) === listQ).sort(cmp);
   const sortLbl = { cost: 'Gesamtkosten, günstigste zuerst', dist: (res.mode === 'route' ? 'Streckenkilometer' : 'Entfernung') + ', nächste zuerst', q: 'Preisqualität, bestätigte zuerst, dann Gesamtkosten' }[sort];
-  ui.p.list.innerHTML = `<div class="ccx-h" style="margin-top:6px"><span>${L.length} von ${all.length} Stationen</span></div>
+  ui.p.list.innerHTML = `<div class="ccx-h${L.length === all.length ? ' sr' : ''}" style="margin-top:6px"><span>${L.length} von ${all.length} Stationen</span></div>
     <div class="ccx-seg ccx-sort" role="group" aria-label="Sortierung"><button type="button" data-sort="cost" aria-pressed="${sort === 'cost'}">Kosten</button><button type="button" data-sort="dist" aria-pressed="${sort === 'dist'}">${res.mode === 'route' ? 'Strecke' : 'Entfernung'}</button><button type="button" data-sort="q" aria-pressed="${sort === 'q'}">Bestätigt zuerst</button></div>
     <div class="ccx-qf" role="group" aria-label="Preisqualität filtern"><button type="button" data-lq="all" aria-pressed="${listQ === 'all'}">Alle ${all.length}</button><button type="button" data-lq="ok" aria-pressed="${listQ === 'ok'}">bestätigt ${cnt.ok}</button><button type="button" data-lq="unsure" title="letzter bekannter Preis mit Datum, nicht offiziell bestätigte Preise und Obergrenzen" aria-pressed="${listQ === 'unsure'}">zuletzt bekannt ${cnt.unsure}</button><button type="button" data-lq="none" title="veraltete oder unbekannte Preise" aria-pressed="${listQ === 'none'}">unbekannt ${cnt.none}</button></div>
-    <p class="ccx-sub ccx-sortnote">Sortiert nach ${esc(sortLbl)}. Alle Preisarten bleiben abrufbar.</p>
+    <p class="ccx-sub ccx-sortnote sr">Sortiert nach ${esc(sortLbl)}. Alle Preisarten bleiben abrufbar.</p>
     ${L.slice(0, 300).map(c => { const k = c.cost, q = qcls(c.offer), n = recN.get(c.st.id); return `<div class="ccx-row seam" data-q="${q}" data-id="${esc(c.st.id)}" role="button" tabindex="0">
-      <span class="ccx-pill ${shownOf(c) ? qcls(shownOf(c)) : q}">${shownOf(c) ? priceTxt(shownOf(c)) : '–'}</span>
-      <span class="c"><span class="n">${res.wishInfo?.(c).fav.length ? '<i class="ccx-favst" title="Favorit">★</i>' : ''}${n ? `<i class="rtag" title="Empfehlung: ${esc(recOf(c.st.id).label)}">${esc(roleShort(c.st.id))}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))} · ${esc(shutText(c) || AVTXT[c.avail?.kind || 'unk'])}</span></span>
-      <span class="r">${k ? n2(k.total) + ' €' : c.savedCost ? `≈ ${n2(c.savedCost.total)} €` : '–'}<small>${esc(stateTxt(shownOf(c)))}</small></span></div>`; }).join('')}
+      <span class="c"><span class="n">${res.wishInfo?.(c).fav.length ? '<i class="ccx-favst" title="Favorit">★</i>' : ''}${n ? `<i class="rtag" title="Empfehlung: ${esc(recOf(c.st.id).label)}">${esc(roleShort(c.st.id))}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))} · ${esc(shutText(c) || AVTXT[c.avail?.kind || 'unk'])}</span><span class="m ccx-jpr" data-ps="${priceState(shownOf(c)).k}"><i aria-hidden="true"></i>${esc(stateTxt(shownOf(c)))}</span></span>
+      <span class="r">${k ? n2(k.total) + ' €' : c.savedCost ? `≈ ${n2(c.savedCost.total)} €` : '–'}<small>${shownOf(c) ? `${priceTxt(shownOf(c))} €/kWh` : 'Preis unbekannt'}</small></span></div>`; }).join('')}
     ${L.length > 300 ? `<p class="ccx-sub">Weitere ${L.length - 300} Stationen: Filter oder Sortierung verwenden.</p>` : ''}`;
 }
 
@@ -673,13 +670,13 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   const seg = k ? [['c-e', 'Strom für nutzbare Energie', E * p], ['c-d', `Mehrweg (${n2(k.detourKWh, 1)} kWh)`, k.detourKWh * p], ['c-l', `Ladeverluste (${n2(k.lossKWh, 1)} kWh)`, k.lossKWh * p], ['c-p', `Vorkonditionierung (${n2(k.preKWh, 1)} kWh)`, k.preKWh * p], ['c-t', 'Zeitgebühr', k.timeFee], ['c-s', 'Startgebühr', k.session]].filter(x => x[2] > 0.0049) : [];
   const legacy = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
   ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(c.offer)}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
-    <div class="ccx-eyebrow">${r ? `<span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}</span>` : ''}<span>${esc(c.st.op || '')}</span></div>
+    <div class="ccx-eyebrow">${r ? `<span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}</span>` : ''}</div>
     ${figure(c, k, E)}
     <div class="ccx-name">${esc(readableName(c.st))}</div><div class="ccx-sub">${esc(c.st.addr || '')}</div>
-    <dl class="ccx-orig">${originals(c.st).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}<div><dt>Zugang – Grundlage</dt><dd>${esc(accessBasis(c))}</dd></div><div><dt>Preis – Herkunft und Gültigkeit</dt><dd>${esc(provText(c))}</dd></div></dl>
     ${metrics(c, k)}<div class="ccx-tags">${tagsFor(c, true)}</div></div>
     ${infraHtml(c.st, S.comfortM, res.arriveAt?.(c) || c.eta || res.when)}
     <div class="ccx-actions">${navLinks(c)}<button type="button" class="ccx-btn" data-price="${esc(c.st.id)}">${shownOf(c) ? 'Preis prüfen' : 'Preis eintragen'}</button></div>
+    <dl class="ccx-orig">${originals(c.st).filter(([, v]) => v !== c.st.addr).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}<div><dt>Zugang – Grundlage</dt><dd>${esc(accessBasis(c))}</dd></div><div><dt>Preis – Herkunft und Gültigkeit</dt><dd>${esc(provText(c))}</dd></div></dl>
     ${k ? `<div class="ccx-h"><span>Woraus sich ${n2(k.total)} € zusammensetzen</span></div>
       <div class="ccx-anat" role="img" aria-label="Kostenanteile">${seg.map(([cl, , v]) => `<i class="${cl}" style="width:${(v / k.total * 100).toFixed(2)}%"></i>`).join('')}</div>
       <div class="ccx-leg">${seg.map(([cl, l, v]) => `<div><i class="${cl}"></i><span>${esc(l)}</span><b>${n2(v)} €</b></div>`).join('')}
@@ -872,10 +869,10 @@ function journeyStop(s, i, at) {
       <span class="m"><b class="nm">${short(name)}</b><span class="sub">${sc ? 'Supercharger · ' : ''}${time ? `${time} · ` : ''}${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %${c.points === 1 ? ' · <em>nur 1 Ladepunkt</em>' : ''}</span><span class="sub ccx-jpr" data-ps="${priceState(o).k}"><i aria-hidden="true"></i>${o.assumed ? 'Preis unbekannt' : `${priceTxt(o)} €/kWh · ${esc(stateTxt(o))}`}</span><span class="sub ccx-jwhy">${esc(wish ? 'Deine Wunschstation' : a?.short || '')}</span>${favLine(c, res)}${a?.benefit ? `<span class="sub ccx-jben">${esc(a.benefit.text)}</span><span class="sub ccx-jbenk">${a.benefit.kind === 'cheaper' ? 'Günstiger' : 'Schneller'} möglich: ${sgn2(a.benefit.deltaCostEUR)} €, ${a.benefit.deltaMinutes < 0 ? '−' : '+'}${Math.round(Math.abs(a.benefit.deltaMinutes))} min</span>` : ''}</span>
       <span class="v"><b>${hm(k.minutes)}</b><span>${o.assumed ? '– €' : `${n2(k.total)} €`}</span></span>${infraHtml(c.st, S.comfortM, at || c.eta || res.when)}</summary>
     <div class="ccx-jbody"><div class="ccx-jsoc"><b>${Math.round(s.arrivePct)} %</b>${socBar(s.arrivePct, s.departPct)}<b>${Math.round(s.departPct)} %</b></div>
-    <div class="ccx-jstopfacts">${time ? `<span>Ankunft <b>${time} Uhr</b></span>` : ''}${c.st.maxKw ? `<span><b>${Math.round(c.st.maxKw)} kW</b></span>` : ''}<span>km <b>${c.kmAlong == null ? '–' : Math.round(c.kmAlong)}</b></span><span><b>${n2(s.E,0)} kWh</b></span>${o.assumed ? '' : `<span><b>${priceTxt(o)}</b> €/kWh</span>`}<span>${c.detourKm==null?'Mehrweg unbekannt':`<b>${km(c.detourKm)} km</b> Mehrweg${c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':''}`}</span></div>
+    <div class="ccx-jstopfacts">${time ? `<span>Ankunft <b>${time} Uhr</b></span>` : ''}${c.st.maxKw ? `<span><b>${Math.round(c.st.maxKw)} kW</b></span>` : ''}<span>km <b>${c.kmAlong == null ? '–' : Math.round(c.kmAlong)}</b></span><span><b>${n2(s.E,0)} kWh</b></span><span>${c.detourKm==null?'Mehrweg unbekannt':`<b>${km(c.detourKm)} km</b> Mehrweg${c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':''}`}</span></div>
     ${fitHtml(c, res, S)}${stopWindow(s, at) ? `<p class="ccx-jwhy">${esc(stopWindow(s, at))}</p>` : ''}
     ${hi ? `<p class="ccx-jwhy">${esc(hi.slice(3))}</p>` : ''}
-    <div class="ccx-jstopqual">${qChip(o)}<span>${esc([o.aged && teslaCheckText(c.st) || stateNote(o), c.wrongSide ? 'Gegenrichtung prüfen' : ''].filter(Boolean).join(' · '))}</span></div>
+    <div class="ccx-jstopqual"><span>${esc([o.aged && teslaCheckText(c.st) || stateNote(o), c.wrongSide ? 'Gegenrichtung prüfen' : ''].filter(Boolean).join(' · '))}</span></div>
     <div class="ccx-actions">${i===0?'':navLinks(c)}<button type="button" class="ccx-btn" data-price="${esc(c.st.id)}"${at ? ` data-at="${+at}"` : ''}>${o.assumed ? 'Preis eintragen' : 'Preis prüfen'}</button><button type="button" class="ccx-btn" data-tp-skip="${esc(c.st.id)}">Auslassen</button><button type="button" class="ccx-btn" data-tp-fav="${esc(c.st.id)}" aria-pressed="${isFav(S,c.st)}">${isFav(S,c.st)?'★ gemerkt':'☆ merken'}</button></div>
     ${adviceHtml(i)}<button class="ccx-jname" type="button" data-id="${esc(c.st.id)}">Station im Detail: ${name}</button></div></details></li>`;
 }
