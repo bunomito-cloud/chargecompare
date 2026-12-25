@@ -31,7 +31,7 @@ Grundsatz: Lieber weniger verlässliche Ergebnisse als viele irreführende Ergeb
 - Projektstand für andere KIs: intelligence/stand.json (bei jedem freigegebenen Stand mitpflegen; keine persönlichen Daten, öffentliches Repository).
 
 ## Reiseantritt, Wetter, Belegung, Hotelstandorte (ab 3.7)
-- Reiseantritt: ohne eigene Planung gilt immer die aktuelle Uhrzeit der Berechnung. Eine geplante Abfahrt gilt für Ankunft, Tarif, Zufahrt, Umgebung und Wetter und wird nie überschrieben.
+- Reiseantritt: ohne eigene Planung gilt immer die aktuelle Uhrzeit der Berechnung. Eine geplante Abfahrt gilt für Ankunft, Tarif, Zufahrt, Umgebung und Wetter und wird nie überschrieben. Ändert sie sich während der Berechnung, wird danach neu gerechnet; nie bleibt ein Ergebnis zur alten Zeit stehen.
 - Wetter: Temperatur nur über `tempFactor`, Höhe nur über `elevEnergy`, Vorkonditionierung nur je Ladestopp; Wind und Fahrbahn kommen einmal dazu. Eigene Temperatur ersetzt die Vorhersage, eigener Wetterzuschlag ersetzt alles.
 - Rückenwind nur halb gutschreiben. Ab dem 6. Tag kein Rückenwind und 2 °C kälter. Ohne Daten 3 % Reserve und sichtbare Kennzeichnung. Wetter darf die Route höchstens 3 s aufhalten.
 - An den Wetterdienst gehen nur auf 0,1° gerundete Streckenpunkte, nie Start, Ziel oder Kennungen. Quelle nennen (CC BY 4.0). Nur nichtkommerziell kostenfrei.

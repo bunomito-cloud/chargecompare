@@ -349,7 +349,7 @@ app.warm = () => warm;
 async function routeFor(pts) { const k = warmKey(pts); if (warm?.k === k && Date.now() - warm.t < WARM_MS) { try { return await warm.p; } catch { } } return route(pts); }
 let runSeq = 0; const CANCEL = Symbol('abgebrochen');
 $('#search').addEventListener('submit', async e => {
-  e.preventDefault(); const when = depWhen(); wxT = null; readForm(); freshen(); perf.steps = []; perf.t0 = performance.now(); perf.block = 0; perf.first = null; perf.all = null;
+  e.preventDefault(); const when = depWhen(); runWhen = $('#when').value; wxT = null; readForm(); freshen(); perf.steps = []; perf.t0 = performance.now(); perf.block = 0; perf.first = null; perf.all = null;
   const btn = $('#go'), my = ++runSeq; optSeq++; dirty = false; btn.disabled = true; summaryState('busy'); $('#cancelRun').hidden = false;
   const stage = t => { if (my !== runSeq) throw CANCEL; say(t); };
   try {
@@ -368,8 +368,12 @@ $('#search').addEventListener('submit', async e => {
       saveLast({ mode, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
     }
   } catch (err) { if (err === CANCEL || my !== runSeq) return; console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); if (err.retryable) retryOffer(); }
-  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : reorder, 0); } } }
+  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : reorder, 0); } if (last && $('#when').value !== runWhen) setTimeout(depAgain, 0); } }
 });
+// Abfahrt während der Berechnung oder bei sichtbarem Ergebnis der Ortssuche geändert: neu rechnen, damit nie ein Ergebnis zur alten Zeit stehen bleibt. Fertige Strecken rechnet „Reise planen“ neu.
+let runWhen = '', whenT = 0;
+function depAgain() { if (last && !$('#go').disabled && $('#when').value && $('#when').value !== runWhen) $('#search').requestSubmit(); }
+$('#when').addEventListener('change', () => { clearTimeout(whenT); if (last?.mode === 'place' && mode === 'place') whenT = setTimeout(depAgain, 900); });
 // Laufende Berechnung abbrechen: spätere Antworten werden verworfen, Eingaben bleiben erhalten
 $('#cancelRun').addEventListener('click', () => { runSeq++; optSeq++; $('#go').disabled = false; $('#cancelRun').hidden = true; summaryState('error', 'Berechnung abgebrochen.'); say('Berechnung abgebrochen – Eingaben sind erhalten.'); document.dispatchEvent(new CustomEvent('cc:cancel')); });
 
