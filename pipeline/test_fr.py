@@ -42,10 +42,12 @@ check(len([c for c in r['p'] if c['t'] == 'kwh' and c.get('w')]) == 2, 'Zeitfens
 
 # Ende-zu-Ende: Station mit 2 Ladepunkten, einer mit Registertarif, einer nur Freitext
 irve = io.StringIO(); w = csv.writer(irve)
-w.writerow(['id_station_itinerance', 'id_pdc_itinerance', 'consolidated_latitude', 'consolidated_longitude', 'nom_operateur', 'adresse_station', 'puissance_nominale', 'prise_type_combo_ccs', 'prise_type_chademo', 'prise_type_2', 'gratuit', 'tarification', 'paiement_cb', 'paiement_acte', 'date_maj', 'horaires'])
+w.writerow(['id_station_itinerance', 'id_pdc_itinerance', 'consolidated_latitude', 'consolidated_longitude', 'nom_operateur', 'adresse_station', 'puissance_nominale', 'prise_type_combo_ccs', 'prise_type_chademo', 'prise_type_2', 'gratuit', 'tarification', 'paiement_cb', 'paiement_acte', 'date_maj', 'horaires', 'condition_acces'])
 w.writerow(['FRX1', 'FRXE1', '48.5734', '7.7521', 'Opérateur X', '1 rue Test', '150', 'true', 'false', 'false', 'false', '0,40€ / kWh', 'true', 'true', '2026-12-01', '24/7'])
 w.writerow(['FRX2', 'FRXE3', '48.8566', '2.3522', 'TotalEnergies', '1 Quai', '22', 'true', 'false', 'true', 'false', '', 'true', 'true', '2026-12-01', '24/7'])
 w.writerow(['FRX1', 'FRXE2', '48.5734', '7.7521', 'Opérateur X', '1 rue Test', '22', 'false', 'false', 'true', 'false', '0,40€ / kWh', 'true', 'true', '2026-12-01', '24/7'])
+w.writerow(['FRX3', 'FRXE4', '48.5735', '7.7525', 'Entreprise Y', '2 rue Test', '22', 'false', 'false', 'true', 'false', '0,20€ / kWh', 'true', 'true', '2026-12-01', '24/7', 'Accès réservé'])
+w.writerow(['FRX4', 'FRXE5', '48.5736', '7.7526', 'Opérateur Z', '3 rue Test', '22', 'false', 'false', 'true', 'false', '0,30€ / kWh', 'true', 'true', '2026-12-01', '24/7', 'Accès libre'])
 tar = io.StringIO(); w = csv.writer(tar)
 w.writerow(['raw', 'start', 'end', 'id_pdc_itinerance'])
 w.writerow([json.dumps({'id': 'T1', 'currency': 'EUR', 'tax_included': 'YES', 'type': 'AD_HOC_PAYMENT', 'elements': [el({'type': 'ENERGY', 'price': 0.49})], 'last_updated': '2026-12-10T00:00:00Z'}), '2026-12-10 00:00:00+00:00', '', json.dumps(['FRXE1'])])
@@ -61,6 +63,8 @@ with tempfile.TemporaryDirectory() as d:
     check(st['r'][ac['r'][0]].get('ft') and st['r'][ac['r'][0]]['p'][0]['v'] == 0.40, 'AC-Ladepunkt ohne Registertarif: Freitextpreis bleibt')
     st2 = [x for t in tiles for x in json.loads(t.read_text())['stations'] if x['id'] == 'fr:FRX2'][0]
     check([g['c'] for g in st2['g']] == ['ac'], '22 kW mit Typ 2 und CCS-Kennung -> AC (Fahrzeug-AC-Leistung zählt)')
+    ids = {x['id'] for f in tiles for x in json.loads(f.read_text())['stations']}
+    check('fr:FRX3' not in ids and 'fr:FRX4' in ids, 'Accès réservé trotz Preis ausgeschlossen, Accès libre bleibt')
     meta = json.loads((d / 'out' / 'meta.json').read_text())
     check(meta['with_register_tariff'] == 1, 'Meta zählt Stationen mit Registertarif')
 sys.exit(0 if ok else 1)

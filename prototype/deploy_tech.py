@@ -29,6 +29,7 @@ def main(app: Path, slug: str) -> int:
         for f in (app / 'js').glob('*.js'): shutil.copy(f, out / 'js' / f.name)
         shutil.copytree(app / 'vendor', out / 'vendor')
         for f in ('styles.css', 'geo.html', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
+        (out / 'katalog').mkdir(); shutil.copy(app / 'data' / 'contracts' / 'catalog.json', out / 'katalog' / 'catalog.json'); shutil.copytree(app / 'data' / 'access', out / 'data' / 'access') # 3.5: eigener Tarifkatalog dieser Version, Produktivdaten bleiben unverändert
         def sub(rel: str, old: str, new: str, n: int):
             p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
             p.write_text(t.replace(old, new), encoding='utf-8')
@@ -36,7 +37,7 @@ def main(app: Path, slug: str) -> int:
         badge = '<div id="cc-tech-badge" style="margin:6px 0;padding:6px 10px;border:1px dashed #b86e00;border-radius:10px;font:600 13px system-ui">TECH-Testversion (nicht freigegeben, eigener Speicher)</div>'
         for rel in ('index.html', 'tesla/index.html'):
             h = (app / rel).read_text(encoding='utf-8')
-            for a, b in [('<meta name="cc-data" content="">', f'<meta name="cc-data" content="{DATA}">'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"'), ('<main>', '<main>\n' + badge)]:
+            for a, b in [('<meta name="cc-data" content="">', f'<meta name="cc-data" content="{DATA}">\n<meta name="cc-catalog" content="../katalog/catalog.json">'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"'), ('<main>', '<main>\n' + badge)]:
                 assert h.count(a) == 1, f'{rel}: {a}'; h = h.replace(a, b)
             if rel == 'index.html': h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script src="js/symbol.js"></script>', 1); assert 'js/symbol.js' in h
             (out / rel).write_text(h, encoding='utf-8')
@@ -52,18 +53,18 @@ def main(app: Path, slug: str) -> int:
             js = (proto / f).read_text(encoding='utf-8').replace("'../app/js/", "'../js/").replace('cc3t.', 'cc4t.').replace('ccx-build"> · Vorschau', f'ccx-build"> · {short}').replace('href="./?ansicht=klassisch" target="_blank" rel="noopener">Klassische Ansicht öffnen<span>neues Fenster</span>', 'href="${wide() ? \'tesla/\' : \'./?ansicht=klassisch\'}">Standardansicht dieser Testversion<span>öffnen</span>')
             assert '../app/' not in js, f; (ck / f).write_text(js, encoding='utf-8')
         h = (proto / 'index.html').read_text(encoding='utf-8')
-        for a, b in [('<base href="../app/">', '<base href="../">'), ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'), ('Praxistest</title>', f'Testversion {short}</title>'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:
+        for a, b in [('<base href="../app/">', '<base href="../">'), ('href="../prototype/tokens.css"', 'href="cockpit/tokens.css"'), ('href="../prototype/cockpit.css"', 'href="cockpit/cockpit.css"'), ('src="../prototype/cockpit.js"', 'src="cockpit/cockpit.js"'), ('Praxistest</title>', f'Testversion {short}</title>'), ('<meta name="cc-data"', '<meta name="cc-catalog" content="../katalog/catalog.json">\n<meta name="cc-data"'), ('<meta name="viewport"', '<meta name="robots" content="noindex,nofollow,noarchive">\n<meta name="viewport"')]:
             assert h.count(a) == 1, a; h = h.replace(a, b)
         (ck / 'index.html').write_text(h, encoding='utf-8')
         for rel, to in (('index.html', 'cockpit/'), ('tesla/index.html', 'cockpit/?ui=tesla')): # Wechsel zwischen den Ansichten derselben Testversion
             sub(rel, '</div>\n<form id="search"', f' · <a href="{to}" style="color:inherit">Cockpit-Ansicht</a></div>\n<form id="search"', 1)
-        shell = ['./', 'index.html', 'geo.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))] + sorted(str(f.relative_to(out)) for f in (out / 'vendor').rglob('*') if f.suffix in ('.js', '.css', '.png'))
+        shell = ['./', 'katalog/catalog.json', 'index.html', 'geo.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))] + sorted(str(f.relative_to(out)) for f in (out / 'vendor').rglob('*') if f.suffix in ('.js', '.css', '.png'))
         (out / 'sw.js').write_text(f"""// ChargeCompare TECH-Fahrzeugtest – eigener Service Worker (nur dieses Verzeichnis, eigener Cache cc4t-shell-*), Netzwerk zuerst, berührt keine fremden Caches.
 const C = 'cc4t-shell-1', P = new URL('./', self.registration.scope).pathname;
 const SHELL = {shell!r};
 // 3.3: Preisdaten: immer zuerst aktuell aus dem Netz; nur bei Ausfall (Fehler, Serverstörung, keine Antwort in 12 s) der zuletzt auf diesem Gerät geladene Stand. Die Zeitstempel in den Daten bleiben unverändert, die App kennzeichnet das Alter.
 const D = 'cc4t-preise', MAX = 500; let puts = 0;
-const isPrice = u => (u.origin === 'https://uekala.github.io' && u.pathname.startsWith('/ladekrone/')) || (u.origin === location.origin && /\\/data\\/(nl|ch|fr|odh|mobi|qwello|tesla|contracts|research|fx\\.json)/.test(u.pathname));
+const isPrice = u => (u.origin === 'https://uekala.github.io' && u.pathname.startsWith('/ladekrone/')) || (u.origin === location.origin && /\\/data\\/(nl|ch|fr|odh|mobi|qwello|tesla|contracts|research|access|fx\\.json)/.test(u.pathname));
 async function price(req, u, e) {{
   const key = u.origin + u.pathname, old = async r => (await (await caches.open(D)).match(key)) || r || Response.error();
   const net = fetch(req).then(r => {{ if (r.ok) {{ const cp = r.clone(); e.waitUntil(caches.open(D).then(async c => {{ await c.put(key, cp); if (++puts % 100 === 0) {{ const ks = await c.keys(); await Promise.all(ks.slice(0, Math.max(0, ks.length - MAX)).map(k => c.delete(k))); }} }}).catch(() => {{ }})); }} return r.status >= 500 || r.status === 429 ? old(r) : r; }}, () => old());

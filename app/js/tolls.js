@@ -1,11 +1,11 @@
 // 3.0: Maut- und Vignettenmodell für Pkw bis 3,5 t – abgeleitet aus den tatsächlich befahrenen Straßen (Straßennummern des Routingdienstes je Land).
 // Grundsätze: jeder Betrag trägt Quelle, Prüfdatum und Status; fehlende Beträge bleiben „unbekannt“ (nie 0 €); Vignetten je Reise nur einmal; Nutzereingabe ersetzt das Modell.
 // Beträge: Recherchewerte aus öffentlichen Übersichten (am PRÜFDATUM über Suchergebnisse gelesen, Primärseite nicht direkt abrufbar) – Planungswerte, keine Kaufzusage.
-export const TOLL_CHECKED = '2026-12-23';
-const ASF = 'ADAC/ASFINAG-Mautordnung', ASFU = 'https://www.adac.de/fahrzeugwelt/maut-vignette/oesterreich/maut-oesterreich-kaufen/';
+export const TOLL_CHECKED = '2026-12-25';
+const ASF = 'ADAC/ASFINAG-Mautordnung V89', ASFU = 'https://www.adac.de/fahrzeugwelt/maut-vignette/oesterreich/maut-oesterreich-kaufen/';
 // Österreich: je Kalenderjahr. d1/d10/year = 1-Tages-, 10-Tages-, Jahresvignette
-export const AT_VIGNETTE = { 2026: { d1: 9.60, d10: 12.80, year: 106.80 }, 2027: { d1: 9.80, d10: 13.10, year: 108.90 } }; // 2027: d10 in Quellen 13,00 bzw. 13,10 € – höherer Wert
-// Sondermaut je Einzelfahrt; at = Punkte der Strecke (alle müssen passiert werden, sonst Teilstrecke → Obergrenze); only = nur in dieser Fahrtrichtung in AT bemautet
+export const AT_VIGNETTE = { 2026: { d1: 9.60, d10: 12.80, year: 106.80 }, 2027: { d1: 9.80, d10: 13.00, year: 108.90 } }; // 2027: übereinstimmend 9,80 / 13,00 / 108,90 € (ADAC-Presse, mehrere Übersichten)
+// Sondermaut je Einzelfahrt (2027: Brenner 13,00, Tauern 15,50, Arlberg 13,50 € laut ASFINAG „Änderungen Mautordnung V89“); at = Punkte der Strecke (alle müssen passiert werden, sonst Teilstrecke → Obergrenze); only = nur in dieser Fahrtrichtung in AT bemautet
 export const AT_SPECIAL = [
   { id: 'A10', name: 'A10 Tauern (Tauern-/Katschbergtunnel)', at: [[47.1602, 13.4830], [47.0094, 13.6195]], eur: { 2026: 15.0, 2027: 15.5 } },
   { id: 'A13', name: 'A13 Brenner', at: [[47.204, 11.402], [47.050, 11.482]], eur: { 2026: 12.5, 2027: 13.0 } },

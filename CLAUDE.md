@@ -26,7 +26,7 @@
 - Reale Angaben aus Aufträgen nur lokal verwenden (außerhalb des Repositorys). Vor jedem Commit Testeingaben und Bildschirmfotos darauf prüfen.
 
 ## Datenqualitäts-Firewall (Kurzfassung)
-Lieber weniger verlässliche Ergebnisse als viele irreführende Ergebnisse. Zugang entscheiden nur `accessClass()` und `accessShown()`, angewendet in `candidate()`; Preise prüfen `priceSanity()` und `effSanity()`. Nie an anderer Stelle neu entscheiden, keine lokalen Sonderregeln. **Vor jeder Änderung an Preisen, Zugang, Status oder Empfehlung den vollständigen Abschnitt in `docs/REGELN.md` lesen.**
+Lieber weniger verlässliche Ergebnisse als viele irreführende Ergebnisse. Zugang entscheiden nur `accessClass()` und `accessShown()`, angewendet in `candidate()`; Ein bestätigter Preis ist kein Zugangsnachweis (Beleg: `app/js/access.js`). Preise prüfen `priceSanity()` und `effSanity()`. Nie an anderer Stelle neu entscheiden, keine lokalen Sonderregeln. **Vor jeder Änderung an Preisen, Zugang, Status oder Empfehlung den vollständigen Abschnitt in `docs/REGELN.md` lesen.**
 
 ## Prüfen
 `node --test tests/*.test.mjs` immer; Browserprüfungen (`tests/*-e2e.mjs`) für den geänderten Bereich. Tesla-Seite nach Änderungen an `app/index.html`: `python3 pipeline/make_tesla_page.py`. Rechentests vor wiederholten Browserläufen, Routendaten zwischenspeichern.

@@ -1,8 +1,8 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { OPT_MODES, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
-import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheckText, geocode, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, offersFor } from './data.js';
-import { CATS, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
+import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheck, teslaCheckText, kwiSpan, geocode, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, offersFor } from './data.js';
+import { CATS, ICO, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
 import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
@@ -19,7 +19,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.4.8';
+export const VERSION = '3.5.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -104,7 +104,7 @@ export function filterText(car) {
 function summarize() {
   const cur = $('#current').value, mk = $('#minKw').value;
   $('#minKw').disabled = cur === 'ac';
-  const req = [['#cfT', '🚻'], ['#cfF', '🍽'], ['#cfS', '🛒']].filter(([id]) => $(id).checked).map(([, y]) => y).join('');
+  const req = [['#cfT', 'WC'], ['#cfF', 'Essen'], ['#cfS', 'Einkauf']].filter(([id]) => $(id).checked).map(([, y]) => y).join(', ');
   const xf = [$('#fSc').checked && 'nur Supercharger', $('#fGrey').checked && 'ohne graue', $('#fTerm').checked && 'nur Kartenterminal', $('#fTarif').value === 'mine' && 'nur meine Ladekarten', $('#fTarif').value === 'adhoc' && 'nur Ad-hoc'].filter(Boolean).join(' · ');
   assumeLine();
   $('#optSummary').textContent = `· ${mode === 'route' ? `Korridor ${$('#corridor').value} km · DC ≥ ${Math.max(40, +mk || 0)} kW` : `${$('#radius').value} km · ${filterText({ current: cur, minKw: mk, acMaxKw: S.car.acMaxKw })}`}${req ? ' · nur mit ' + req : ''}${xf ? ' · ' + xf : ''}`;
@@ -174,6 +174,9 @@ const CAR_PRESETS = { m3lfp21: { name: 'Tesla Model 3 SR+ LFP (2021)', capacityK
 $('#carPreset').addEventListener('change', () => { const c = CAR_PRESETS[$('#carPreset').value]; if (!c) return; Object.assign(S.car, c); $('#tCap').value = c.capacityKWh; $('#cons').value = c.consumption; $('#carPreset').value = ''; replan(); });
 const REPLAN = ['#soc', '#socR', '#cons', '#temp', '#target', '#minStop', '#reserve', '#optMode', '#rtDest', '#rtSoc', '#rtKw', '#rtPrice', '#rtPark', '#rtIdle', '#destKm', '#prefSt', '#prefNets', '#prefAvoid', '#timeEur', '#pauseH', '#pauseMin', '#tCap', '#consHi', '#toll', '#tOther', '#vigAT', '#vigCH', '#vigSI', '#savedOn'];
 REPLAN.forEach(id => $(id).addEventListener('change', () => { if (mode === 'route' || last?.mode === 'route') replan(); }));
+// 3.5: Ladeprofil und Zeitwert gelten auch für die Ortssuche – Empfehlung sofort neu ordnen, ohne neue Abfrage
+function reorder() { if (mode === 'route') return; readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } if (last?.mode === 'place') { last._rerun = true; finish(last); } } // während einer Suche: danach mit der neuen Wahl
+['#optMode', '#timeEur'].forEach(id => $(id).addEventListener('change', reorder));
 $('#cons').addEventListener('input', () => { if (S.trip) S.trip.consBase = null; }); // eigener Wert ersetzt den gemerkten Ausgangsverbrauch
 ['#rtOn', '#rtWhen', '#altOn', '#altVia'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.mode === 'route' && !$('#go').disabled) $('#search').requestSubmit(); }));
 let dirty = false;
@@ -338,7 +341,7 @@ $('#search').addEventListener('submit', async e => {
       saveLast({ mode, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
     }
   } catch (err) { if (err === CANCEL || my !== runSeq) return; console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); if (err.retryable) retryOffer(); }
-  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last?.mode === 'route') { dirty = false; setTimeout(replan, 0); } } }
+  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : reorder, 0); } } }
 });
 // Laufende Berechnung abbrechen: spätere Antworten werden verworfen, Eingaben bleiben erhalten
 $('#cancelRun').addEventListener('click', () => { runSeq++; optSeq++; $('#go').disabled = false; $('#cancelRun').hidden = true; summaryState('error', 'Berechnung abgebrochen.'); say('Berechnung abgebrochen – Eingaben sind erhalten.'); document.dispatchEvent(new CustomEvent('cc:cancel')); });
@@ -351,12 +354,13 @@ function ctx(when, route = mode === 'route') {
 
 // Zähler je Suche: durch Filter ausgeblendete Stationen (für die verständliche Unterscheidung „ausgefiltert“ vs. „Preis unbekannt“)
 const FO = { n: 0, ac: 0, slow: 0, priv: 0, unk: 0, cust: 0 };
-const resetFO = () => { FO.n = 0; FO.ac = 0; FO.slow = 0; FO.priv = 0; FO.unk = 0; FO.cust = 0; };
+const HID = new Map();
+const resetFO = () => { HID.clear(); FO.n = 0; FO.ac = 0; FO.slow = 0; FO.priv = 0; FO.unk = 0; FO.cust = 0; };
 function candidate(st, c, detourKm, extra = {}) {
   // 2.26 Datenqualitäts-Firewall: nur nachweislich öffentlich nutzbare Ladepunkte erreichen Ergebnisse, Karte, Liste und Empfehlungen.
   // Privat/betriebsintern/Flotte/Mitarbeiter, ungeklärter oder widersprüchlicher Zugang (auch bei AFIR-Meldung) und Kundenparkplätze ohne Freigabe entfallen hier – für alle Länder, Quellen und Suchmodi gleich.
   const acc = accessClass(st);
-  if (!accessShown(acc, S.profile.customerSites)) { if (acc.cls === 'restricted' && acc.kind === 'customers') FO.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') FO.unk++; else FO.priv++; return null; }
+  if (!accessShown(acc, S.profile.customerSites)) { HID.set(st.id, acc.text); if (acc.cls === 'restricted' && acc.kind === 'customers') FO.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') FO.unk++; else FO.priv++; return null; }
   const o = offersFor(st, c);
   if (!o.groups.length) { FO.n++; if (st.groups.some(g => g.cur === 'ac')) FO.ac++; else FO.slow++; return null; }
   // 2.10: Leistung und Stromart des Ladepunkts, für den der bewertete Preis gilt (nicht aus anderen Ladepunkten zusammensetzen)
@@ -380,8 +384,9 @@ function candidate(st, c, detourKm, extra = {}) {
     if (bad) { const b = { ...o.best, sanity: bad, status: STATUS.UNK, why: `Preis nicht bestätigt: ${bad}. ${o.best.why || ''}`.trim() }; o.all[o.all.indexOf(o.best)] = b; o.best = b; }
   }
   // 3.0: gespeicherter Tesla-Fahrertarif (> 10, höchstens 60 Tage alt) – bleibt überall „veraltet“ und außerhalb der Rangfolge; nur die Reiseplanung darf ihn gekennzeichnet verwenden
-  const sv = !o.best && st.isTesla ? o.all.find(x => x.kind === 'tesla' && x.status === STATUS.OLD && x.energy != null && x.payOk && x.fetched && c.now - new Date(x.fetched) <= 60 * 864e5) : null;
-  const saved = sv ? { ...sv, status: STATUS.HINT, aged: true, agedDays: Math.round((c.now - new Date(sv.fetched)) / 864e5), why: `Gespeicherter Preis (Stand ${new Date(sv.fetched).toLocaleDateString('de-DE')}), nicht aktuell bestätigt – vor dem Laden in der Tesla-App prüfen` } : null;
+  // 3.5: jüngster bekannter Fahrertarif (gespeichert oder selbst abgelesen) bis 1 Jahr; das Alter verteuert ihn nur in der Auswahl, es schließt den Supercharger nicht aus
+  const sv = !o.best && st.isTesla ? o.all.filter(x => x.kind === 'tesla' && x.status === STATUS.OLD && x.energy != null && x.payOk && x.fetched && c.now - new Date(x.fetched) <= 365 * 864e5).sort((a, b) => new Date(b.fetched) - new Date(a.fetched))[0] : null;
+  const saved = sv ? { ...sv, status: STATUS.HINT, aged: true, agedDays: Math.round((c.now - new Date(sv.fetched)) / 864e5), check: sv.kwiRows ? teslaCheck(st, c.now) : null, why: `Gespeicherter Preis (Stand ${new Date(sv.fetched).toLocaleDateString('de-DE')}), nicht aktuell bestätigt – vor dem Laden in der Tesla-App prüfen` } : null;
   const savedCost = saved ? costOf(saved, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
@@ -542,6 +547,7 @@ async function buildRoute(r, pts, when, say) {
   return { mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, altRoute: r.alt || null, prof, reprice, back, elevSamples, segments, service: r.service };
 }
 
+document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = CATS[e.dataset.ic]?.sym || ICO[e.dataset.ic] || ''; }); // 3.5: Vektorsymbole statt Emojis
 // ---------- Darstellung ----------
 // ---------- Infrastruktur & Ladekomfort (2.4) ----------
 const cfMemo = new Map();
@@ -618,7 +624,7 @@ function prepare(res, { stage = null } = {}) {
   if (!res.stamp) { res.stamp = priceStamp(); res.at = Date.now(); }
   if (catalog && !res.sources.some(x => /^(Tarifkatalog|Betreiber- und Vertragstarife)$/.test(x.name))) { const v = Object.values(catalog.status || {}), ab = v.filter(x => x.ok === false).length; res.sources.push({ name: 'Betreiber- und Vertragstarife', ok: true, info: catalog.statusAt ? `${v.length} Tarife mit den offiziellen Tarifseiten abgeglichen am ${new Date(catalog.statusAt).toLocaleString('de-DE')}${ab ? `, davon ${ab} abweichend und deshalb nicht verwendet` : ''}${feedNote('tariffs', catalog.statusAt)}; übrige Tarife mit Prüfdatum je Preis` : 'Abgleich mit den Tarifseiten derzeit nicht verfügbar – Prüfdatum je Preis beachten' }); }
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
-  res.filteredPrivate ??= FO.priv; res.filteredUnk ??= FO.unk; res.filteredCust ??= FO.cust; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
+  res.filteredPrivate ??= FO.priv; res.filteredUnk ??= FO.unk; res.hidden ??= new Map(HID); /* ausgeblendete Stationen mit Grund (nur Diagnose/Test) */ res.filteredCust ??= FO.cust; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
   res.amen = c => { const cf = cfOf(c, res); return cf && !cf.nodata ? { t: toiletAny(cf), f: foodAny(cf), s: shopAny(cf) } : null; };
   if (reqActive() && !res.isAlt) {
@@ -667,7 +673,7 @@ function finish(res, { fromComfort = false, planned = false, staged = false } = 
     }
     res.recs = withFullAlt(annotateRecs(recs), res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));
   } else {
-    res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car });
+    res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car, profile: res.profile = placeProfile(S.car), amen: res.amen });
   }
   // Komfort-Empfehlung: günstigster Lader mit Toilette + (geöffneter) Verpflegung/Einkauf, Mehrkosten ggü. günstigster Option
   const cr = comfortRec(res);
@@ -768,7 +774,8 @@ function coverageSummary(res) {
   const parts = [];
   if (res.filteredOut) parts.push(`${res.filteredOut} weitere Station${res.filteredOut === 1 ? '' : 'en'} durch den Filter „${filterText(S.car)}“ ausgeblendet${res.filteredAc ? ` (davon ${res.filteredAc} nur AC)` : ''}`);
   if (res.filteredPrivate) parts.push(`${res.filteredPrivate} nicht öffentlich zugängliche Ladepunkt${res.filteredPrivate === 1 ? '' : 'e'} (privat/betriebsintern/Flotte/Mitarbeiter/Genehmigung) ausgeschlossen`);
-  if (res.filteredUnk) parts.push(`${res.filteredUnk} mit ungeklärter oder widersprüchlicher Zugänglichkeit ausgeschlossen (nur nachweislich öffentliche Ladepunkte werden angezeigt)`);
+  if (res.sources?.some(x => /^Ladesäulenregister/.test(x.name) && !x.ok)) parts.push('Zugangsnachweis gerade nicht vollständig abrufbar: Gezeigt werden vorsorglich nur bekannte öffentliche Ladenetze – bitte später erneut suchen');
+  if (res.filteredUnk) parts.push(`${res.filteredUnk} ohne belegten oder mit widersprüchlichem öffentlichen Zugang ausgeblendet (z. B. Firmen- und Wohnanlagenlader; ein gemeldeter Preis ist kein Zugangsnachweis)`);
   if (res.filteredCust) parts.push(`${res.filteredCust} Kundenparkplätze ausgeblendet (Freigabe unter Einstellungen → Kundenparkplätze)`);
   if (noPrice) parts.push(`${noPrice} ohne aktuellen Preis (grau, „Preis unbekannt“${S.filt.grey ? ' – derzeit ausgeblendet' : ' – bleiben sichtbar'})`);
   if (sup) parts.push(`${sup} nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet)`);
@@ -1122,14 +1129,14 @@ function renderMap(res, { noFit = false } = {}) {
     // veralteter Preis (nur Anzeige, nie im Ranking)
     const old = !o && showOld ? c.offers.filter(x => x.status === STATUS.OLD && x.energy != null).sort((a, b) => a.energy - b.energy)[0] : null;
     const pk = o ? priceClass(o) : null; // 2.10: ok | hint | cap
-    const cls = (n ? 'pmrec' : o ? tierOf(price) : old ? 'old' : 'unk') + (pk === 'hint' ? ' hint' : pk === 'cap' ? ' cap' : pk === 'own' ? ' own' : '');
-    const sv = !o && n && c.saved ? c.saved : null; // 3.4: Planstopp mit gespeichertem Tesla-Preis: Karte zeigt denselben Wert wie der Ladeplan
+    const sv = !o && c.saved ? c.saved : null; // 3.5: letzter bekannter Tesla-Preis mit ≈ an jedem Supercharger – derselbe Wert wie im Ladeplan, in der Liste und im Detail (nie in der Rangfolge)
+    const cls = (n ? 'pmrec' : o ? tierOf(price) : old || sv ? 'old' : 'unk') + (pk === 'hint' ? ' hint' : pk === 'cap' ? ' cap' : pk === 'own' ? ' own' : '');
     const pmk = sv ? '≈' + eur(sv.energyHi ?? sv.energy) : o ? (eff != null ? priceMark({ ...o, energy: eff, energyHi: o.energyHi != null ? eff : null }) + '*' : priceMark(o)) : null; // * = inkl. Zeit-/Startgebühr je kWh
-    const txt = n ? `${n} · ${pmk ?? '?'}` : o ? pmk : old ? 'alt ' + eur(old.energy) : '';
+    const txt = n ? `${n} · ${pmk ?? '?'}` : pmk ?? (old ? 'alt ' + eur(old.energy) : '');
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
     const tt = isSC(c.st) ? '<i class="tt" title="Tesla Supercharger" aria-label="Tesla Supercharger">T</i>' : '';
     // 2.7.3: einheitlicher Marker für alle Stationen; Preis unbekannt = graues Ladesymbol ⚡ (antippbar), Betriebsstatus bleibt eigenes Zeichen
-    const body = txt ? esc(txt) : '<span class="bolt" aria-label="Preis unbekannt">⚡</span>';
+    const body = txt ? esc(txt) : `<span class="bolt" aria-label="Preis unbekannt">${ICO.bolt}</span>`;
     const icon = L.divIcon({ className: '', html: `<div class="pm ${txt ? cls : 'unk nop'}${!txt && c.st.supplement ? ' sup' : ''}${ak === 'down' ? ' isdown' : ''}" title="${txt ? '' : 'Preis unbekannt – antippen für Details'}">${body}${tt}${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, sc: !!tt, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, pmark: pmk, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxWidth: Math.max(200, Math.min(300, $('#map').clientWidth - 110)), minWidth: Math.min(200, $('#map').clientWidth - 110), maxHeight: Math.max(200, Math.min(360, $('#map').clientHeight - 90)), autoPanPaddingTopLeft: L.point(56, 14), autoPanPaddingBottomRight: L.point(14, 14) });
@@ -1156,7 +1163,7 @@ function popupHtml(c, res, o, price, old) {
   const a = c.avail || {};
   const pdate = o?.updated ? ` · Preisstand ${new Date(o.updated).toLocaleDateString('de-DE')}` : o?.fetched ? ` · Preis abgerufen ${new Date(o.fetched).toLocaleDateString('de-DE')}` : '';
   return `<div class="pop"><b>${esc(stTitle(c.st))}</b><br>${esc(c.st.addr)}
-  <br><b>Preis:</b> ${o ? esc(priceMark(o)) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + qBadge(o) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}${!o ? `<br><span class="small"><b>Warum kein Preis?</b> ${esc(priceGapText(c))}</span>` : ''}
+  <br><b>Preis:</b> ${o ? esc(priceMark(o)) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + qBadge(o) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : c.saved ? `≈ ${eur(c.saved.energyHi ?? c.saved.energy)} €/kWh · ${esc(PSTATE[priceState(c.saved).k])}, Stand ${priceState(c.saved).at} (nicht im Vergleich)` : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}${!o && !c.saved ? `<br><span class="small"><b>Warum kein Preis?</b> ${esc(priceGapText(c))}</span>` : ''}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
   ${c.st.supplement ? `<br><span class="small gap">⚠ ${esc(gapText(c.st))}</span>` : ''}
   <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}
@@ -1180,7 +1187,7 @@ function select(id, fromList) {
   if (m) { m.getElement?.()?.querySelector?.('.pm')?.classList.add('sel'); if (fromList) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); $('#map').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 }
 document.addEventListener('click', e => {
-  const pb = e.target.closest('[data-price]'); if (pb) { openPrice(pb.dataset.price); return; }
+  const pb = e.target.closest('[data-price]'); if (pb) { openPrice(pb.dataset.price, pb.dataset.at ? new Date(+pb.dataset.at) : null); return; }
   const sb = e.target.closest('[data-snap]'); if (sb) { const d = snapData.get(sb.dataset.snap); if (d) { addSnapshot(snapshot({ st: d.c.st, offer: d.o, cost: d.k, when: d.when, kindLabel: kindLabel(d.o), risks: feeRisks(d.o, { endPct: endPctOf(d.c, d.k, d.r) }), feesKnown: feeStatus(d.o).known })); renderJournal(); sb.textContent = 'Prognose gespeichert ✓'; sb.disabled = true; } return; }
   if (e.target.closest('a,button,summary,details .offers')) return;
   const it = e.target.closest('.rec,.st'); if (it) select(it.dataset.id, true);
@@ -1200,23 +1207,28 @@ function renderSources(res) {
 }
 
 // ---------- Preis erfassen ----------
-let priceSt = null;
-function openPrice(id) {
-  const c = last?.cands.find(x => x.st.id === id); if (!c) return;
-  priceSt = c.st;
-  $('#pTitle').textContent = `Preis erfassen: ${stTitle(c.st)}`;
-  $('#pSub').textContent = `${c.st.addr} · gespeichert mit lokaler Uhrzeit, 30 Tage als BESTÄTIGT gültig.`;
-  $('#pKind').value = c.st.isTesla ? 'tesla' : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card'; // Standard „Karte (Form unklar)“ – Terminal nur, wenn selbst gesehen
-  $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = ''; $('#pTo').value = ''; $('#pNote').value = ''; $('#pCur').value = 'EUR'; document.querySelectorAll('.pDay').forEach(x => { x.checked = false; }); $('#pUntil').value = '';
+let priceSt = null, priceCur = 'dc';
+// 3.5: vom Ladestopp aus in zwei Schritten. Tesla-Preise gelten nur im Preisfenster der geplanten Ankunft; das Fenster stammt aus dem gespeicherten Tarif und ist änderbar.
+function openPrice(id, at = null) {
+  const c = last?.plan?.stops?.find(x => x.c.st.id === id)?.c || last?.cands.find(x => x.st.id === id); if (!c) return;
+  priceSt = c.st; priceCur = c.cur || 'dc';
+  const o = c.saved || c.offer || null, when = at || c.eta || last.when || new Date(), known = o && !o.assumed && o.energyOrig != null ? o.energyOrig : o && !o.assumed && (o.currency || 'EUR') === 'EUR' ? o.energyHi ?? o.energy : null, cur = o?.currency || c.st.kwi?.cur || 'EUR';
+  const span = c.st.isTesla && c.st.kwi?.T ? kwiSpan(c.st.kwi, when) : null, f = v => String(v.toFixed(2)).replace('.', ','), st = o && !o.assumed ? priceState(o) : null;
+  $('#pTitle').textContent = `Preis eintragen: ${stTitle(c.st).replace(/ – Tesla, Inc\.$/, '')}`;
+  $('#pSub').textContent = `${span ? `Preis für ${span.from}–${span.to} Uhr${span.days ? ' an den markierten Wochentagen' : ''} – Preisfenster der geplanten Ankunft.` : 'Aktueller Preis an dieser Station.'}${known != null ? ` Bisher: ${f(known)} ${cur === 'EUR' ? '€' : cur}/kWh, ${st.text}${st.at ? ` (${st.at})` : ''}.` : ' Bisher kein Preis bekannt.'}`;
+  $('#pKind').value = c.st.isTesla ? 'tesla' : o?.kind && [...$('#pKind').options].some(x => x.value === o.kind) ? o.kind : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card'; // Standard „Karte (Form unklar)“ – Terminal nur, wenn selbst gesehen
+  $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = span?.from || ''; $('#pTo').value = span?.to || ''; $('#pNote').value = ''; $('#pCur').value = cur; document.querySelectorAll('.pDay').forEach(x => { x.checked = !!span?.days?.includes(+x.value); }); $('#pUntil').value = '';
+  const same = $('#pSame'); same.hidden = known == null; same.dataset.v = known ?? ''; same.textContent = known == null ? '' : `${f(known)} ${cur === 'EUR' ? '€' : cur} stimmt noch`; $('#pMore').open = false;
   $('#dlgPrice').showModal();
 }
+$('#pSame').addEventListener('click', () => { $('#pVal').value = $('#pSame').dataset.v; });
 $('#dlgPrice').addEventListener('close', () => {
   if ($('#dlgPrice').returnValue !== 'save' || !priceSt) return;
   const v = Number($('#pVal').value.replace(',', '.'));
   const from = $('#pFrom').value, to = $('#pTo').value;
-  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null, scope: $('#pScope').checked ? 'operator' : 'station', days: [...document.querySelectorAll('.pDay:checked')].map(x => +x.value), validUntil: $('#pUntil').value || null, current: last?.cands.find(x => x.st.id === priceSt.id)?.cur || 'dc' });
+  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null, scope: $('#pScope').checked ? 'operator' : 'station', days: [...document.querySelectorAll('.pDay:checked')].map(x => +x.value), validUntil: $('#pUntil').value || null, current: priceCur });
   if (!r.ok) { say(r.error, true); return; }
-  renderResearch(); rerun();
+  renderResearch(); rerun(); say('Eigener Preis gespeichert – Ladeplan neu berechnet.');
 });
 
 function rerun() {

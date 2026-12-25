@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { accessClass } from '../app/js/tariff.js';
 import { recommend, planStops, CAR_DEFAULTS, STATUS } from '../app/js/core.js';
 test('Zugangsklassen', () => {
-  assert.equal(accessClass({ src: 'afir' }).cls, 'public');
+  assert.equal(accessClass({ src: 'afir' }).cls, 'unknown', '3.5: Preismeldung ist kein Zugangsnachweis'); assert.equal(accessClass({ src: 'afir', reg: { k: 'reg', by: 'op' } }).cls, 'public');
   assert.equal(accessClass({ src: 'osm', osm: { x: { a: 'customers' } } }).cls, 'restricted');
   assert.equal(accessClass({ src: 'ocm', osm: { how: 'op', x: { a: 'private' } } }).cls, 'private');
   assert.equal(accessClass({ src: 'ocm', osm: { how: 'near', x: { a: 'private' } } }).cls, 'unknown', 'keine Zuordnung allein aufgrund räumlicher Nähe');

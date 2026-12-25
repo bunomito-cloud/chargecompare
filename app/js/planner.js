@@ -88,6 +88,8 @@ export function planMain(res, S) {
   if (base.infeasible || (res.back && back(Math.min(100, Math.max(S.rt?.soc ?? 80, 80))).infeasible)) { // Rückfallebene: Stationen ohne bekannten Preis zulassen (Kosten bleiben „unbekannt“)
     w = { ...w0, assume: true }; cands = dcOnly(wrap(free(res.cands))); backCands = res.back ? dcOnly(wrap(free(res.back.cands))) : null; res.assumed = true; base = out();
   }
+  // 3.5: „Sparsam“ gleich beim ersten Anzeigen gegen die anderen Profile prüfen (Grund: compareModes) – sonst stünde kurz der teurere Plan da
+  if (cur === 'price' && !res.back && !base.infeasible && base.stops.length) for (const m of ['balanced', 'comfort', 'time', 'confirmed']) { const o = out({ mode: m }); if (cheaperThan(o, base)) base = o; }
   res.planCands = cands;
   res.outPlan = base; const noOut = !base.infeasible && !base.stops.length;
   if (res.back) {
@@ -133,6 +135,11 @@ function compareModes(res, S, cur, out, back) {
   // 2.18: „Zeitoptimiert“ ist per Definition der schnellste Plan – findet das SoC-Raster (2,5 %) einen minimal langsameren Plan, wird der schnellere übernommen
   const tmx = res.cmp.find(x => x.mode === 'time'), quicker = res.cmp.filter(x => x !== tmx && x.feasible && (!tmx.feasible || x.tripMin < tmx.tripMin - 0.5)).sort((a, b) => a.tripMin - b.tripMin || a.cost - b.cost)[0];
   if (tmx && quicker) { Object.assign(tmx, { ...quicker, mode: 'time', label: tmx.label, adoptedFrom: quicker.label }); if (cur === 'time') take(quicker); }
+  // 3.5: „Sparsam“ ist per Definition der günstigste Plan. Zeitabhängige Preise kennt die Planung nur näherungsweise: Ein längerer Stopp kann den nächsten in ein teureres Zeitfenster schieben –
+  // dann gilt der günstigere Plan (nie mit zusätzlichen unbekannten Preisen oder deutlich weniger bestätigten)
+  const prc = res.cmp.find(x => x.mode === 'price'), nUnk = x => x.plans.flatMap(p => p?.stops || []).filter(s => s.c.offer?.assumed).length;
+  const cheaper = prc && res.cmp.filter(x => x !== prc && x.feasible && (!prc.feasible || (x.cost < prc.cost - 0.05 && nUnk(x) <= nUnk(prc) && x.confirmedShare >= prc.confirmedShare - 0.10))).sort((a, b) => a.cost - b.cost)[0];
+  if (cheaper) { Object.assign(prc, { ...cheaper, mode: 'price', label: prc.label, adoptedFrom: cheaper.label }); if (cur === 'price') { take(cheaper); if (res.back && !res.outPlan.infeasible && !res.backPlan.infeasible) res.rtSum = roundTrip(res.outPlan, res.backPlan, car, { returnSocPct: res.dest?.startSoc ?? S.rt.soc ?? 80, destKm: S.rt.destKm || 0, destPrice: d?.kind === 'no' ? 0 : car.destPrice, homePrice: car.homePrice }); } }
   const fast = res.cmp.filter(x => x.feasible).sort((a, b) => a.tripMin - b.tripMin)[0];
   if (fast) for (const x of res.cmp) x.perHour = x.feasible ? savingPerHour(x, fast) : null;
   // 2.17: „Ausgewogen“ darf nur mit nachvollziehbarem Zusatznutzen langsamer UND teurer sein (Nutzen: ≥ 10 Prozentpunkte mehr bestätigte Preise; 3.0: oder ein Wunschstopp/eine gewünschte Pause)
@@ -154,6 +161,8 @@ function compareModes(res, S, cur, out, back) {
   res.tradeoff = best ? `${best.label}: ${eur(fast.cost - best.cost)} € günstiger für ${Math.round(best.tripMin - fast.tripMin)} min mehr (${eur(best.perHour)} € je Stunde).` : null;
 }
 
+const unkN = p => (p?.stops || []).filter(s => s.c.offer?.assumed).length, okShare = p => planMetrics([p], 0).confirmedShare;
+export const cheaperThan = (a, b) => !a.infeasible && a.total < b.total - 0.05 && unkN(a) <= unkN(b) && okShare(a) >= okShare(b) - 0.10;
 const consOf = car => car.consumption * tempFactor(car.tempC) / 100;
 const effort = (p, car) => p.infeasible ? Infinity : p.total + (p.minutes + p.stops.length * STOP_OVERHEAD_MIN) * timeRate(car) + p.stops.length * STOP_PENALTY_EUR;
 // Laden am Ziel. rt.dest: 'soc' = Akkustand bei Rückfahrt fest vorgegeben · 'yes' = Laden möglich · 'no' = nicht möglich · 'unk' = unbekannt → beide Szenarien, geplant wird das ohne Ladezusage

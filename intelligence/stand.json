@@ -7,7 +7,7 @@
     "branch": "technik-3.0",
     "testedCommit": "ec53abfc5c3afd8467c709da08681c01fd5e85a9",
     "deployPinBranch": "main",
-    "rollbackCommit": "ddcc9d96b2790309ef80a6c20bae7433af0fdeba",
+    "rollbackCommit": "ec53abfc5c3afd8467c709da08681c01fd5e85a9",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -21,7 +21,7 @@
     "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.4.8"
+    "testVersion": "3.5.0"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -56,14 +56,20 @@
     "Ladeempfehlung: Preis- und Zeitwert allein führt zu Standorten mit ein bis zwei Ladepunkten. Profil „Reisekomfort“ bewertet nur belegte Standorteigenschaften, Unbekanntes ist neutral (tests/profile347.test.mjs)",
     "Praxisfehler 3.4.7, übertragbar auf alle Projekte: Eine technisch implementierte Funktion ist nicht fertig, wenn der Anwender sie nicht finden und bedienen kann. Abnahme prüft Sichtbarkeit ohne Scrollen, aktiven Zustand, Bedienung und Speicherung in der gebauten Oberfläche (tests/profil348-e2e.mjs)",
     "Umwege nie ab vereinfachten Streckenpunkten messen: wenige Meter Versatz landen auf der Gegenfahrbahn und machen aus 1 km Umweg 19 km. Exakter Fahrbahnpunkt mit Fahrtrichtung",
-    "Schließt eine Einstellung eine ganze Anbietergruppe aus, muss der Plan Grund und Abhilfe nennen; stilles Fehlen wirkt wie ein Rechenfehler"
+    "Schließt eine Einstellung eine ganze Anbietergruppe aus, muss der Plan Grund und Abhilfe nennen; stilles Fehlen wirkt wie ein Rechenfehler",
+    "Unabhängiger Praxisbefund 25.12.2026, übertragbar: Ein bestätigter Preis ist kein Nachweis öffentlicher Nutzbarkeit. Jede Empfehlung braucht getrennte Belege je Eigenschaft (Preis, Zugang, Aktualität); eine Quelle darf nur das belegen, wofür sie erhoben wird (tests/zugang350.test.mjs)",
+    "Auch ein amtliches Register belegt nur, was ausgefüllt ist: 54.774 von 120.229 Einträgen nennen keine Zugangsbeschränkung, darunter Werke und Institute. Leere Felder sind unbekannt, nicht „keine Einschränkung“",
+    "Fehlender Nachweis ist nicht der Nachweis des Gegenteils: ausblenden und als „nicht belegt“ bezeichnen, nie als „privat“ behaupten",
+    "Für Aufträge an KI-Systeme: externe Praxistester früh einbinden und ihren Befund als Regressionstest festhalten; alle eigenen Tests waren grün, weil sie dieselbe falsche Annahme prüften",
+    "Prüfungen können leer laufen: Vergleichstests müssen die Zahl der wirklich geprüften Fälle ausgeben",
+    "Uhrzeiten aus verschiedenen Quellen vor dem Vergleich vereinheitlichen (HH:MM gegen HH:MM:SS), sonst gilt zur vollen Stunde der falsche Preis"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (380/380)",
+    "unit": "node --test tests/*.test.mjs (394/394)",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",
@@ -78,7 +84,9 @@
       "tests/reise34-e2e.mjs",
       "tests/prod34-e2e.mjs",
       "tests/standort344-e2e.mjs",
-      "tests/profil348-e2e.mjs"
+      "tests/profil348-e2e.mjs",
+      "tests/premium350-e2e.mjs",
+      "tests/zugang350-e2e.mjs"
     ],
     "realDevices": "nicht ausgeführt"
   },
@@ -102,13 +110,19 @@
     {
       "module": "app/js/vehicle.js",
       "use": "einzige Anschlussstelle für Fahrzeugdaten; heute nur lokaler Akkustand per Link"
+    },
+    {
+      "module": "app/js/access.js",
+      "use": "Zugangsnachweis aus amtlichem Register, getrennt vom Preis"
     }
   ],
   "open": [
     "Gerätetest iPhone und HW3",
     "Rückfahrt nur auf derselben Straße",
     "Mautbeträge nur AT, IT, CH, SI",
-    "Tesla-Preisstand 09./10.12.: ab etwa 08.02.2027 nicht mehr nutzbar, automatische Aktualisierung pausiert",
-    "Automatischer Akkustand nur mit eigenem Server (TESLA-API.md), Entscheidung offen"
+    "Automatischer Akkustand nur mit eigenem Server (TESLA-API.md), Entscheidung offen",
+    "Tesla-Preisstand 09./10.12.: automatische Aktualisierung pausiert, Preise werden als „zuletzt bekannt“ bzw. „veraltet“ geführt",
+    "Registerstand 08.12.2026: Erneuerung bisher von Hand (pipeline/build_access.py)",
+    "Zugangsnachweis außerhalb Deutschlands nur aus Verzeichnissen bzw. amtlichen Meldungen ohne Zugangsfeld"
   ]
 }

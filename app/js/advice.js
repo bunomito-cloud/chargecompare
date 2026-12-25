@@ -3,7 +3,7 @@
 // Neu: (1) transparente Darstellung je Stopp (Ankunft → Abfahrt, danach), (2) Begründung aus den tatsächlichen Entscheidungsgrößen,
 // (3) genau EINE dezente Alternative je Stopp – bewertet mit denselben Kernfunktionen (costOf/Ladekurve) bei gleichem Folgeplan,
 // (4) Kennzeichnung von Unsicherheiten/fehlenden Daten. Ohne Stopp (ausreichende Reichweite): keine Empfehlung.
-import { costOf, tempFactor, elevAt, priceClass, PCLASS, RANKABLE, USABLE, timeRate, MAX_DETOUR_KM, RISK_EUR_KWH, UNSURE_DETOUR_EUR, OPT_MODES, comfortCost, isPark } from './core.js';
+import { costOf, tempFactor, elevAt, priceClass, PCLASS, RANKABLE, USABLE, timeRate, MAX_DETOUR_KM, riskEurKwh, UNSURE_DETOUR_EUR, OPT_MODES, comfortCost, isPark } from './core.js';
 import { stationName, validNavPoint } from './summary.js';
 
 export const ADVICE_SCHEMA = 1;
@@ -41,8 +41,8 @@ function build(res, car) {
   // Einheitliche Bewertung für Empfehlung UND Alternative (wie die Planung): Kosten + Zeitwert + Risikoaufschlag unverbindlicher Preise + Aufschlag für nicht in Fahrtrichtung geprüften Umweg
   const W = OPT_MODES[res.profile || car.optMode || 'balanced'] || OPT_MODES.balanced, rate = timeRate(car), risky = W.risk;
   // Belegtes zum Standort (nur Bekanntes, nichts ergänzt)
-  const facts = c => { const a = res.amen?.(c); return [isPark(c) ? 'Schnellladepark' : null, c.points > 0 ? `${c.points} Ladepunkt${c.points === 1 ? '' : 'e'}` : null, c.st.maxKw ? `${Math.round(c.st.maxKw)} kW` : null, a?.t ? 'Toilette' : null, a?.f ? 'Gastronomie' : null, a?.s ? 'Einkauf' : null, c.access?.cls === 'restricted' ? 'Kundenparkplatz' : null].filter(Boolean); };
-  const assess = (c, cost, E, detMin) => cost.total + (cost.minutes + detMin) * rate + (risky ? E * (RISK_EUR_KWH[priceClass(c.offer)] || 0) : 0) + (W.comfort ? comfortCost(c, res.amen) : 0) + (c.detourKm > 0.5 && !c.detourDir ? UNSURE_DETOUR_EUR : 0);
+  const facts = c => [isPark(c) ? 'Schnellladepark' : null, c.points > 0 ? `${c.points} Ladepunkt${c.points === 1 ? '' : 'e'}` : null, c.st.maxKw ? `${Math.round(c.st.maxKw)} kW` : null, c.access?.cls === 'restricted' ? 'Kundenparkplatz' : null].filter(Boolean); // WC, Essen, Café, Einkauf zeigt seit 3.5 die Symbolzeile je Stopp
+  const assess = (c, cost, E, detMin) => cost.total + (cost.minutes + detMin) * rate + (risky ? E * riskEurKwh(c.offer) : 0) + (W.comfort ? comfortCost(c, res.amen) : 0) + (c.detourKm > 0.5 && !c.detourDir ? UNSURE_DETOUR_EUR : 0);
   const evalAt = (c, i, socBeforeKWh, kmBefore) => { // Ladung an c bei unverändertem Folgeplan (nächster Stopp bzw. Ziel mit gleichem SoC)
     const arrive = socBeforeKWh - use(kmBefore, c.kmAlong) - half(c); if (arrive < cap * minPct / 100 - 1e-6) return null;
     const nxt = stops[i + 1];

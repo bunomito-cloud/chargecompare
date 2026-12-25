@@ -71,7 +71,7 @@ Repository auf GitHub anlegen, Code pushen, unter *Settings → Pages* die Quell
 Die Action `.github/workflows/pages.yml` testet, baut die NL-Daten und veröffentlicht `app/` – danach täglich neu.
 
 Lizenzen: App-Code frei nutzbar. Daten: Mobilithek-Angebote CC0/CC-BY (Namensnennung in der App), NDW Open Data,
-Open Charge Map CC BY 4.0, Karte © OpenStreetMap-Mitwirkende (ODbL). Leaflet BSD-2.
+Open Charge Map CC BY 4.0, Zugangsnachweis Deutschland: Ladesäulenregister, Bundesnetzagentur.de, CC BY 4.0 (aufbereitet), Karte © OpenStreetMap-Mitwirkende (ODbL). Leaflet BSD-2.
 
 ## Mögliche Weiterentwicklung (offen)
 

@@ -9,7 +9,7 @@ const shown = (st, cust = false) => accessShown(accessClass(st), cust);
 const osm = (a, extra = {}) => ST({ src: 'osm', osm: { how: 'self', x: { a, ...extra } } });
 
 test('Regel 2/3: nur nachweislich öffentliche Ladepunkte; privat, Mitarbeiter, Flotte, ungeklärt, widersprüchlich entfallen', () => {
-  assert.ok(shown(ST({ src: 'afir' })));
+  assert.ok(shown(ST({ src: 'afir', reg: { k: 'reg', by: 'op' } }))); assert.ok(!shown(ST({ src: 'afir' })), '3.5: AFIR-Meldung ohne Registerbeleg');
   assert.ok(shown(ST({ src: 'ocm', usage: 'Public - Pay At Location' })));
   assert.ok(shown(osm('yes')) && shown(osm('permissive')));
   for (const a of ['private', 'no', 'employees', 'staff', 'residents', 'permit', 'delivery']) assert.ok(!shown(osm(a)), a);
@@ -19,7 +19,7 @@ test('Regel 2/3: nur nachweislich öffentliche Ladepunkte; privat, Mitarbeiter, 
   assert.ok(!shown(ST({ src: 'ocm', usage: 'Private - For Staff, Visitors or Customers' })));
   for (const n of ['Mitarbeiterparkplatz Werk 2', 'Fuhrpark Ladepunkt', 'Flottenladepunkt', 'Firmenfahrzeuge Lader', 'Employee charging', 'Staff only', 'Privatparkplatz', 'nur für Mieter'])
     assert.ok(!shown(ST({ src: 'ocm', usage: 'Public', name: n })) && !shown(ST({ src: 'afir', name: n })), n);
-  assert.ok(shown(ST({ src: 'afir', name: 'Staffelstein Marktplatz' })), 'kein Teilwort-Treffer (Staffel…)');
+  assert.ok(shown(ST({ src: 'afir', name: 'Staffelstein Marktplatz', reg: { k: 'reg', by: 'op' } })), 'kein Teilwort-Treffer (Staffel…)');
 });
 test('Regel 4: AFIR-Meldung allein übersteuert keine widersprüchliche Zugangsinformation', () => {
   const c = accessClass({ ...ST({ src: 'afir' }), osm: { how: 'op', x: { a: 'private' } } });

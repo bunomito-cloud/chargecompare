@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ChargeCompare">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>ChargeCompare 3.4.8 – Praxistest</title>
+<title>ChargeCompare 3.5.0 – Praxistest</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -34,11 +34,11 @@
   </div>
   <div class="mode-place">
     <label>Ort oder PLZ<input id="place" name="place" placeholder="Ort oder PLZ" enterkeyhint="search"></label>
-    <button type="button" id="gpsBtn" class="link">📍 Aktueller Standort</button>
+    <button type="button" id="gpsBtn" class="link"><i data-ic="pin"></i> Aktueller Standort</button>
   </div>
   <div class="mode-route" hidden>
     <label>Start<input id="from" placeholder="Ort oder Adresse" enterkeyhint="next"></label>
-    <button type="button" id="gpsFrom" class="link">📍 Start = aktueller Standort</button>
+    <button type="button" id="gpsFrom" class="link"><i data-ic="pin"></i> Start = aktueller Standort</button>
     <div id="vias"></div>
     <label>Ziel<input id="to" placeholder="Ort oder Adresse" enterkeyhint="next"></label>
     <button type="button" id="addVia" class="link">+ Zwischenziel</button>
@@ -115,15 +115,15 @@
       <label>Umkreis Infrastruktur<select id="cfRadius"><option value="100">100 m</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1000 m</option></select></label>
     </div>
     <div class="cfreq" role="group" aria-label="Nur Stationen mit"><span class="small">Nur Stationen mit:</span>
-      <label class="chk"><input type="checkbox" id="cfT"> 🚻 Toilette</label>
-      <label class="chk"><input type="checkbox" id="cfF"> 🍽 Gastronomie</label>
-      <label class="chk"><input type="checkbox" id="cfS"> 🛒 Einkauf</label>
+      <label class="chk"><input type="checkbox" id="cfT"> <i data-ic="t"></i> Toilette</label>
+      <label class="chk"><input type="checkbox" id="cfF"> <i data-ic="r"></i> Gastronomie</label>
+      <label class="chk"><input type="checkbox" id="cfS"> <i data-ic="s"></i> Einkauf</label>
     </div>
     <div class="cfreq" role="group" aria-label="Weitere Filter"><span class="small">Nur:</span>
       <label class="chk"><input type="checkbox" id="fSc"> <i class="tt">T</i> Tesla Supercharger</label>
       <label class="chk"><input type="checkbox" id="fGrey"> Stationen ohne Preis ausblenden</label>
       <label class="chk"><input type="checkbox" id="fCust"> Kundenparkplätze einbeziehen (z. B. als Kunde/Hotelgast)</label>
-      <label class="chk"><input type="checkbox" id="fTerm"> 💳 Physisches Kartenterminal bestätigt</label>
+      <label class="chk"><input type="checkbox" id="fTerm"> <i data-ic="card"></i> Physisches Kartenterminal bestätigt</label>
       <label>Tarife<select id="fTarif"><option value="all">Alle</option><option value="mine">Meine Ladekarten</option><option value="adhoc">Nur Ad-hoc</option></select></label>
     </div>
     <div class="cfreq" role="group" aria-label="Standort"><span class="small">Standort:</span>
@@ -154,24 +154,24 @@
 </details>
 <div id="map" aria-label="Karte"></div>
 <label class="chk automap"><input type="checkbox" id="autoMap" checked> Karte folgt: beim Verschieben und Zoomen Stationen im Ausschnitt nachladen</label>
-<details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pm unk nop"><span class="bolt">⚡</span></span>Preis unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
+<details class="legend" id="legend"><summary><span class="pm cheap">günstig</span><span class="pm mid">mittel</span><span class="pm dear">teuer</span><span class="pm unk nop"><span class="bolt"><i data-ic="bolt"></i></span></span>Preis unbekannt <span class="pm pmrec">1 · Tipp</span> <span class="sb free">✓</span><span class="sb full">●</span><span class="sb unk">?</span> Status <u>Legende</u></summary>
 <ul>
   <li><span class="pm pmrec">1 · 0,39</span><span><b>Schwarz</b> (goldener Rand): besondere Empfehlung dieser Suche (günstigste, bequemste, strategische Option, Fremdanbieter ohne App, Ersatzlader) – Rang · Preis €/kWh; unabhängig vom Betreiber</span></li>
-  <li><span><span class="pm cheap">0,45<i class="tt">T</i></span> <span class="pm unk nop"><span class="bolt">⚡</span><i class="tt">T</i></span></span><span>T = eindeutig identifizierter Tesla Supercharger (zusätzlich zur Preisfarbe, keine Bevorzugung; keine Kennzeichnung für Tesla Destination Charger)</span></li>
+  <li><span><span class="pm cheap">0,45<i class="tt">T</i></span> <span class="pm unk nop"><span class="bolt"><i data-ic="bolt"></i></span><i class="tt">T</i></span></span><span>T = eindeutig identifizierter Tesla Supercharger (zusätzlich zur Preisfarbe, keine Bevorzugung; keine Kennzeichnung für Tesla Destination Charger)</span></li>
   <li><span><span class="pm cheap">0,35</span> <span class="pm mid">0,49</span> <span class="pm dear">0,69</span></span><span>Preis €/kWh: <b>grün</b> günstig · <b>braun</b> mittel · <b>rot</b> teuer – relativ zu den aktuellen Preisen dieser Suche (Drittel) <span id="lgTiers"></span>; grau = Preis unbekannt</span></li>
   <li><span class="pm cheap">0,44</span><span>ohne Zeichen: aktuell <b>bestätigter</b> Preis, mit deinem Zahlungsprofil nutzbar</span></li>
   <li><span class="pm cheap hint">≈ 0,44</span><span>≈ gestrichelt: <b>unverbindlicher Preishinweis</b> (Sekundärquelle, älterer Prüfstand oder Zahlungsweg unklar) – Orientierung, keine sichere Preiszusage</span></li>
   <li><span class="pm cheap own">✎ 0,39</span><span>✎ doppelter Rand: <b>eigene Ablesung</b> (von dir erfasst) – nicht offiziell bestätigt, zählt nie als „bestätigt“</span></li>
   <li><span class="pm mid">0,52*</span><span>*: <b>effektiver Preis je kWh</b> inkl. Zeit- und Startgebühren für deine Ladedauer (Fahrzeug- und Stationsleistung); Energiepreis und Gebühren im Detail</span></li>
   <li><span class="pm cheap cap">≤ 0,79</span><span>≤ gepunktet: <b>Preisobergrenze</b> („bis zu“ bzw. Abgrenzung nicht veröffentlicht) – gerechnet wird mit der Obergrenze</span></li>
-  <li><span class="pm unk nop"><span class="bolt">⚡</span></span><span>graues Ladesymbol: Ladestation ohne aktuellen Preis (UNBEKANNT) – antippen für Details; der Betriebsstatus steht getrennt daneben (✓ ● ✕ ?)</span></li>
-  <li><span class="pm unk nop sup"><span class="bolt">⚡</span></span><span>gestrichelt grau: nur in OpenStreetMap bzw. Open Charge Map erfasst, nicht im amtlichen Register (AFIR/NDW) gemeldet – Preis, Zahlung, Status unbekannt</span></li>
+  <li><span class="pm unk nop"><span class="bolt"><i data-ic="bolt"></i></span></span><span>graues Ladesymbol: Ladestation ohne aktuellen Preis (UNBEKANNT) – antippen für Details; der Betriebsstatus steht getrennt daneben (✓ ● ✕ ?)</span></li>
+  <li><span class="pm unk nop sup"><span class="bolt"><i data-ic="bolt"></i></span></span><span>gestrichelt grau: nur in OpenStreetMap bzw. Open Charge Map erfasst, nicht im amtlichen Register (AFIR/NDW) gemeldet – Preis, Zahlung, Status unbekannt</span></li>
   <li><span class="pm old">alt 0,49</span><span>veralteter Preis – nur mit Schalter, nie im Vergleich</span></li>
   <li><span><span class="pmc cheap"><b>5</b><br>ab 0,44</span> <span class="pmc unk"><b>3</b></span></span><span>mehrere Stationen; Rand = Stufe des günstigsten Preises, grau = ohne Preis</span></li>
   <li><span><span class="sb free">✓</span> <span class="sb part"></span> <span class="sb full">●</span></span><span>Belegung (Momentaufnahme laut Betreiberdaten, derzeit NL über NDW und Schweiz über BFE): frei · teilweise belegt · vollständig belegt</span></li>
   <li><span><span class="sb down">✕</span></span><span>außer Betrieb/gestört – nie empfohlen, nur mit Schalter sichtbar</span></li>
   <li><span><span class="sb unk">?</span></span><span>Betriebsstatus/Belegung unbekannt (keine, veraltete oder ausgefallene Statusquelle – nicht „defekt“)</span></li>
-  <li><span class="cfi">🚻☕🍽🛒🌳☂</span><span>Infrastruktur im Umkreis (Toilette, Café/Bäckerei, Restaurant/Imbiss, Einkauf, Grünfläche, Wetterschutz) – Daten aus OpenStreetMap, können unvollständig sein; fehlendes Symbol heißt nicht „nicht vorhanden“</span></li>
+  <li><span class="cfi"><i data-ic="t"></i><i data-ic="c"></i><i data-ic="r"></i><i data-ic="s"></i><i data-ic="g"></i><i data-ic="d"></i></span><span>Infrastruktur im Umkreis (Toilette, Café/Bäckerei, Restaurant/Imbiss, Einkauf, Grünfläche, Wetterschutz) – Daten aus OpenStreetMap, können unvollständig sein; fehlendes Symbol heißt nicht „nicht vorhanden“</span></li>
   <li><span><span class="lgline"></span> <span class="lgcircle"></span></span><span>Route · Startpunkt mit Suchradius (Entfernungen gelten immer ab dem Startpunkt)</span></li>
 </ul>
 <label class="chk"><input type="checkbox" id="showOld"> veraltete Preise auf der Karte zeigen</label>
@@ -217,7 +217,7 @@
     <b>≤ Obergrenze</b> – „bis zu“-Angabe oder nicht abgrenzbarer Tarif, gerechnet wird mit dem Höchstwert ·
     <b>veraltet</b> – Tarif seit über 2 Jahren unverändert, Feed älter als 7 Tage oder Preisliste über dem Prüfalter ·
     <b>unbekannt</b> – kein Preis. Nur „bestätigt“ wird als sichere Preiszusage empfohlen; veraltete und unbekannte Preise fließen nie in die Rangfolge.</p>
-  <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM (bei Ausfall: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSM-Deutschland-Routing</a>, Daten © OpenStreetMap-Mitwirkende, ODbL – <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Karte verbessern</a>) · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0). Ortsvorschläge: © <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0), lokal im Gerät gesucht. Infrastruktur (Toiletten, Gastronomie, Einkauf, Grünflächen, Wetterschutz): © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, <a href="data/poi/LICENSE.txt" target="_blank" rel="noopener">ODbL</a>, Auszüge von Geofabrik; Entfernungen als Luftlinie, Fußweg nur geschätzt.</p>
+  <p class="small">Karte © OpenStreetMap-Mitwirkende · Route OSRM (bei Ausfall: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSM-Deutschland-Routing</a>, Daten © OpenStreetMap-Mitwirkende, ODbL – <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Karte verbessern</a>) · Geocoding Nominatim · Ladedaten: Mobilithek/AFIR (CC0/CC-BY, via Ladekrone), NDW, Open Charge Map (CC BY 4.0). Zugangsnachweis: Ladesäulenregister, <a href="https://www.bundesnetzagentur.de/ladesaeulenregister" target="_blank" rel="noopener">Bundesnetzagentur.de</a> (CC BY 4.0, aufbereitet). Ortsvorschläge: © <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0), lokal im Gerät gesucht. Infrastruktur (Toiletten, Gastronomie, Einkauf, Grünflächen, Wetterschutz): © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, <a href="data/poi/LICENSE.txt" target="_blank" rel="noopener">ODbL</a>, Auszüge von Geofabrik; Entfernungen als Luftlinie, Fußweg nur geschätzt.</p>
 </details>
 </main>
 <button id="toMap" class="tomap" type="button" hidden aria-label="Zur Karte zurück">↑ Zur Karte</button>
@@ -283,16 +283,19 @@
     <nav class="jumpnav" aria-label="Sprungmarken"><button type="button" data-jump="search">↑ Zur Suche</button><button type="button" data-jump="map">↑ Zur Karte</button></nav>
     <h2 id="pTitle">Preis erfassen</h2>
     <p id="pSub" class="small"></p>
-    <label>Art<select id="pKind"><option value="tesla">Tesla-Fahrertarif (Tesla-App/Fahrzeug)</option><option value="tesla-adhoc">Tesla-Fremdfahrertarif (Nicht-Tesla-Fahrzeug)</option><option value="adhoc">Ad-hoc-Preis (Säule/Karte/QR)</option><option value="operator">Direkttarif mit Betreiberkonto</option><option value="app">App-/Mitgliedschaftstarif</option><option value="roaming">Roamingtarif (Fremdanbieter-Karte)</option><option value="promo">Aktionstarif</option><option value="contract">sonstiger Vertragstarif</option></select></label>
     <div class="row"><label>Preis je kWh<input id="pVal" type="number" inputmode="decimal" step="0.01" min="0" max="5" required></label>
     <label>Währung<input id="pCur" value="EUR" maxlength="3"></label></div>
+    <button type="submit" id="pSame" value="save" hidden></button>
+    <details id="pMore"><summary>Zeitfenster, Tarifart und Zahlungsweg</summary>
+    <label>Art<select id="pKind"><option value="tesla">Tesla-Fahrertarif (Tesla-App/Fahrzeug)</option><option value="tesla-adhoc">Tesla-Fremdfahrertarif (Nicht-Tesla-Fahrzeug)</option><option value="adhoc">Ad-hoc-Preis (Säule/Karte/QR)</option><option value="operator">Direkttarif mit Betreiberkonto</option><option value="app">App-/Mitgliedschaftstarif</option><option value="roaming">Roamingtarif (Fremdanbieter-Karte)</option><option value="promo">Aktionstarif</option><option value="contract">sonstiger Vertragstarif</option></select></label>
     <div class="row"><label>Gilt von (optional)<input id="pFrom" type="time"></label><label>bis<input id="pTo" type="time"></label></div>
     <fieldset class="days"><legend class="small">Wochentage (optional, leer = alle)</legend><label class="chk"><input type="checkbox" class="pDay" value="1"> Mo</label><label class="chk"><input type="checkbox" class="pDay" value="2"> Di</label><label class="chk"><input type="checkbox" class="pDay" value="3"> Mi</label><label class="chk"><input type="checkbox" class="pDay" value="4"> Do</label><label class="chk"><input type="checkbox" class="pDay" value="5"> Fr</label><label class="chk"><input type="checkbox" class="pDay" value="6"> Sa</label><label class="chk"><input type="checkbox" class="pDay" value="7"> So</label></fieldset>
     <label>Gültig bis (optional, z. B. angekündigte Preisänderung)<input id="pUntil" type="date"></label>
-    <p class="small">Eigene Ablesungen gelten nur für diese Station und Zeitfenster, werden als „eigene Ablesung“ gekennzeichnet (nicht offiziell bestätigt) und nach 30 Tagen als veraltet markiert. Mehrere Zeitfenster: je Fenster einmal speichern.</p>
+    <p class="small">Eigene Ablesungen gelten nur für diese Station und dieses Zeitfenster, werden mit Datum als „zuletzt bekannt · selbst abgelesen“ gekennzeichnet und nach 30 Tagen vorsichtiger bewertet. Mehrere Zeitfenster: je Fenster einmal speichern.</p>
     <label>Zahlungsweg<select id="pPay"><option value="tesla">Tesla-Konto</option><option value="terminal-cc">Kredit-/Debitkarte am Terminal</option><option value="terminal-giro">girocard am Terminal</option><option value="contactless">kontaktlos am Gerät</option><option value="card">Karte (Form unklar)</option><option value="applepay">Apple Pay</option><option value="googlepay">Google Pay</option><option value="paypal">PayPal</option><option value="qr">QR-Code + Browser</option><option value="online-cc">Kreditkarte online</option><option value="app-noreg">App ohne Registrierung</option><option value="app">Betreiber-App</option><option value="rfid">Ladekarte</option></select></label>
     <label>Notiz<input id="pNote" placeholder="z. B. Anzeige an Säule 3"></label>
     <label class="chk"><input type="checkbox" id="pScope"> Gilt laut Säule/App für alle Stationen dieses Betreibers im Land (Betreibertarif)</label>
+    </details>
     <div class="row"><button value="cancel">Abbrechen</button><button value="save" class="primary">Speichern</button></div>
   </form>
 </dialog>

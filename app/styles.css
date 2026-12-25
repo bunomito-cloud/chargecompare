@@ -283,3 +283,14 @@ html[data-fx=low] *{transition:none!important;animation:none!important;backdrop-
 .tp-old{white-space:normal}
 /* Strecke: Schaltfläche direkt nach den drei Pflichtangaben, Einstellungen darunter */
 body[data-smode=route] #search{display:flex;flex-direction:column}body[data-smode=route] #search>.seg{order:0}body[data-smode=route] #search>.mode-route{order:1}body[data-smode=route] #search>#go{order:2;margin:8px 0}body[data-smode=route] #search>#tquick{order:3}body[data-smode=route] #search>.row{order:4}body[data-smode=route] #search>details{order:5}
+/* 3.5: Infrastruktur auf einen Blick – vier feste Felder, reine Flächen ohne Effekte (Tesla HW3) */
+.ic{display:block;flex:none}
+.cfi .ic,.chk .ic,.link .ic,li>.ic{display:inline-block;vertical-align:-.15em}.cfi{letter-spacing:0}.cfi .ic{margin-right:3px;font-size:16px}.cfm .ic{font-size:15px}.pm .bolt .ic{font-size:14px}.pm.nop .bolt{filter:none}
+[data-ic]{font-style:normal;display:inline-block;vertical-align:-.15em}
+.infra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.inf{display:grid;gap:2px;justify-items:center;padding:6px 2px;border-radius:10px;border:1px solid transparent;background:light-dark(#e3f1ec,#16322a);color:light-dark(#0d4a37,#a5e3cb);min-width:0;text-align:center}
+.inf-h{display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.15;white-space:nowrap}.inf-h .ic{font-size:18px}.inf b{font-weight:650}
+.inf small{font-size:11.5px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;color:inherit;opacity:1}
+.inf[data-s=unk],.inf[data-s=load]{background:none;border:1px dashed light-dark(#b4bcc4,#4b545f);color:light-dark(#5b6670,#a3adb8)}
+.inf[data-s=closed]{background:light-dark(#f7e7e4,#3a211d);color:light-dark(#8c2f1f,#f2b3a6)}.inf[data-s=closed] b{text-decoration:line-through}
+#pSame{width:100%;min-height:48px;margin:4px 0 8px}#pMore{margin:6px 0 10px}#pMore>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
