@@ -106,3 +106,11 @@ test('„Sparsam“ ist nie teurer als ein anderes Ladeprofil, auch wenn ein lä
   }
   assert.ok(n > 100 && adopted > 0, `geprüft ${n}, übernommen ${adopted}`);
 });
+test('Alternative „günstiger“ nur bei gleichem Akkustand am Ziel: gleicher Preis, früher gelegen → keine Schein-Ersparnis durch Kappen an der Ladegrenze', async () => {
+  const { stopAdvice } = await import('../app/js/advice.js');
+  const st = (id, km, price) => ({ st: { id, op: id, name: id, addr: '', maxKw: 250, lat: 49 - km / 111, lon: 11 }, kmAlong: km, detourKm: 0, detourDir: true, cur: 'dc', points: 12, offer: { energy: price, status: STATUS.OK, payOk: true, kind: 'adhoc' }, payOk: true, useOk: true, access: { cls: 'public', level: 'reg' }, offers: [] });
+  const car = { ...CAR_DEFAULTS, optMode: 'price', optChosen: true, capacityKWh: 57.5, consumption: 17, socPct: 80, reservePct: 20, targetPct: 20, minStopPct: 10, maxChargePct: 90 };
+  const adv = (alt, routeKm) => { const plan = planStops([st('B', 210, 0.39)], car, routeKm, { mode: 'price' }), cands = [st('A', 180, alt), st('B', 210, 0.39)]; assert.ok(!plan.infeasible && plan.stops.length === 1); return [stopAdvice({ mode: 'route', routeKm, trip: {}, plan, cands, profile: 'price' }, { car }).stops[0], plan]; };
+  const [knapp, p] = adv(0.39, 440); assert.ok(p.stops[0].departPct > 85, 'Fall muss nahe der Ladegrenze liegen'); assert.equal(knapp.benefit, null); assert.equal(knapp.alternative, null);
+  const [echt] = adv(0.29, 380); assert.equal(echt.benefit?.kind, 'cheaper'); assert.ok(echt.benefit.deltaCostEUR < -2 && echt.benefit.departPct <= 90.01); // echte Ersparnis bleibt sichtbar
+});

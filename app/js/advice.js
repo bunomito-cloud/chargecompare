@@ -47,7 +47,7 @@ function build(res, car) {
     const arrive = socBeforeKWh - use(kmBefore, c.kmAlong) - half(c); if (arrive < cap * minPct / 100 - 1e-6) return null;
     const nxt = stops[i + 1];
     if (nxt && c.kmAlong >= nxt.c.kmAlong - 5) return null; // Alternative muss VOR dem Folgestopp liegen (Folgeplan bleibt gültig)
-    const want = nxt ? nxt.arrivePct / 100 * cap + half(c) + use(c.kmAlong, nxt.c.kmAlong) + half(nxt.c) : Math.min(cap * maxPct / 100, use(c.kmAlong, routeKm) + half(c) + cap * targetPct / 100 + 1);
+    const want = nxt ? nxt.arrivePct / 100 * cap + half(c) + use(c.kmAlong, nxt.c.kmAlong) + half(nxt.c) : use(c.kmAlong, routeKm) + half(c) + cap * plan.arrivePct / 100; // 3.5: gleicher Akkustand am Ziel wie im Plan; vorher wurde bei der Ladegrenze gekappt und die fehlende Energie als Ersparnis gezeigt
     if (want > cap * maxPct / 100 + 1e-6) return null;
     const E = Math.max(0.5, want - arrive), cost = costOf(c.offer, { energyKWh: E, detourKm: 0, kw: c.st.maxKw, current: c.cur, car, precond: precondOf(c), fromPct: arrive / cap * 100 });
     const detMin = (c.detourKm || 0) * MIN_PER_DETOUR_KM;

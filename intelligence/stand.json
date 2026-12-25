@@ -5,7 +5,7 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "ec53abfc5c3afd8467c709da08681c01fd5e85a9",
+    "testedCommit": "0e29e7338efafe72ef747e417454875ce67ddbfc",
     "deployPinBranch": "main",
     "rollbackCommit": "ec53abfc5c3afd8467c709da08681c01fd5e85a9",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
@@ -69,7 +69,7 @@
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (394/394)",
+    "unit": "node --test tests/*.test.mjs (395/395)",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",
