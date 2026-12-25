@@ -15,11 +15,14 @@ LEGAL = set("gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit
 GENERIC = {"mobil", "network", "connect", "metering", "recharge", "park", "drive"}
 UTIL = re.compile(r"stadtwerk|gemeindewerk|energie|versorg|strom|netz|kraftwerk|elektrizit|infra\b|stadtdienst", re.I)
 PRIV = re.compile(r"mitarbeiter|belegschaft|betriebsgelände|werksgelände|firmengelände|dienstwagen|fuhrpark|nicht öffentlich|nur für bewohner|employees", re.I)
-CUST, FREE, DC, HOURS, PRIVTXT, OPEN = 1, 2, 4, 8, 16, 32  # Merkmale
+CUST, FREE, DC, HOURS, PRIVTXT, OPEN, ROAD = 1, 2, 4, 8, 16, 32, 64  # Merkmale
+# ROAD: Schnelllader an einer Rastanlage oder einem Rastplatz (amtliche Standortbezeichnung). „Nur für Kunden/Besucher“ meint dort die Reisenden; LKW-Lader ausgenommen.
+REST = re.compile(r"rastplatz|rastanlage|raststätte|autobahn-?rasthaus", re.I)
+TRUCK = re.compile(r"\blkw\b|truck", re.I)
 # OPEN: der Betreiber ist nach seiner Art auf öffentliches Laden ausgerichtet (Versorger, Kommune, Lade- oder Parkraumbetreiber; Gattungsbegriffe, keine Firmennamen)
 # oder erklärt seine Standorte im Register überwiegend selbst als „Keine Beschränkung“. Firmenwerke, Institute, Autohäuser stehen oft OHNE Angabe im Register
 # (54.774 von 120.229 Einträgen am 08.12.2026); dort ist die bloße Eintragung kein positiver Beleg.
-PUBOP = re.compile(r"stadtwerk|gemeindewerk|kreiswerk|regionalwerk|städt[a-zäöü]* werke|städteregion|technische werke|kommunal|überlandwerk|überlandzentrale|elektrizität|e-werk\b|ewerk\b|\bew [a-zäöü]|kraftwerk|versorgung(?!s?werk)|erneuerbare|\bstrom\b|strom(netz|versorg)|energie|\blade(n|netz|säul|park|infra|station|punkt|lösung|verbund|service|strom)|ladenetz|charg|e-?mobil|elektromobil|parkhaus|parkhochhaus|parkgarage|parkraum|parkstätt|verkehrsbetrieb|verkehrsgesell|verkehrsverbund|tankstell|autohof|rasthof|raststätte|gemeinde\b|^stadt\b|\bstadt [a-zäöü]|^markt [a-zäöü]|landkreis|landratsamt|zweckverband|flughafen", re.I)
+PUBOP = re.compile(r"stadtwerk|\büzw?\b|städt[a-zäöü]* betriebe|wirtschaftsbetriebe|stadtdienste|gemeindewerk|kreiswerk|regionalwerk|städt[a-zäöü]* werke|städteregion|technische werke|kommunal|überlandwerk|überlandzentrale|elektrizität|e-werk\b|ewerk\b|\bew [a-zäöü]|kraftwerk|versorgung(?!s?werk)|erneuerbare|\bstrom\b|strom(netz|versorg)|energie|\blade(n|netz|säul|park|infra|station|punkt|lösung|verbund|service|strom)|ladenetz|charg|e-?mobil|elektromobil|parkhaus|parkhochhaus|parkgarage|parkraum|parkstätt|verkehrsbetrieb|verkehrsgesell|verkehrsverbund|tankstell|autohof|rasthof|raststätte|gemeinde\b|^stadt\b|\bstadt [a-zäöü]|^markt [a-zäöü]|landkreis|landratsamt|zweckverband|flughafen", re.I)
 NOPUB = re.compile(r"krankenversicherung|versicherung|autohaus|automobil|klinik|krankenhaus|pflege|hotel|landkreistag|institut|forschung", re.I)
 
 
@@ -67,8 +70,12 @@ def load(path):
         park = (r["Informationen zum Parkraum"] or "").lower(); d = decl[r["Betreiber"]]
         if "keine besch" in park: d[0].add((r["Postleitzahl"], r["Straße"])); d[1] += 1
         elif "kunden" in park: d[2] += 1
-    total = collections.Counter(r["Betreiber"] for r in csv.DictReader(lines[i:], delimiter=";"))
-    own_open = lambda b: len(decl[b][0]) >= 5 and decl[b][1] >= 9 * decl[b][2] and decl[b][1] >= .2 * total[b]
+    total = collections.Counter(); adr = collections.defaultdict(set); orte = collections.defaultdict(set)
+    for r in csv.DictReader(lines[i:], delimiter=";"):
+        b = r["Betreiber"]; total[b] += 1; adr[b].add((r["Postleitzahl"], r["Straße"], r["Hausnummer"])); orte[b].add(r["Ort"])
+    # Flächennetz: viele Adressen in vielen Gemeinden mit je ein bis zwei Säulen. Werke, Institute und Handelsketten haben viele Säulen an wenigen Adressen.
+    spread = lambda b: len(adr[b]) >= 20 and len(orte[b]) >= 8 and total[b] <= 2 * len(adr[b]) and not NOPUB.search(b)
+    own_open = lambda b: len(decl[b][0]) >= 5 and decl[b][1] >= 9 * decl[b][2] and (decl[b][1] >= .2 * total[b] or spread(b))
     for r in csv.DictReader(lines[i:], delimiter=";"):
         la, lo = num(r["Breitengrad"]), num(r["Längengrad"])
         if not la or not lo or not (47 <= la <= 55.2 and 5.5 <= lo <= 15.3):
@@ -76,6 +83,9 @@ def load(path):
         n += 1
         park = (r["Informationen zum Parkraum"] or "").lower()
         f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else 0) | (OPEN if own_open(r["Betreiber"]) or (PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"])) else 0) | (PRIVTXT if PRIV.search(f"{r['Standortbezeichnung']} {r['Adresszusatz']}") else 0)
+        where = f"{r['Standortbezeichnung']} {r['Adresszusatz']} {r['Anzeigename (Karte)']} {r['Straße']}"
+        if f & DC and REST.search(where) and not TRUCK.search(where + r["Betreiber"]):
+            f |= ROAD
         toks = tuple(tokens(f"{r['Betreiber']} {r['Anzeigename (Karte)']}"))
         ad = addr_key(f"{r['Straße']} {r['Hausnummer']}", r["Postleitzahl"])
         sites.setdefault((round(la, 4), round(lo, 4), f, toks, ad), tuple(tokens(r['Betreiber'])))

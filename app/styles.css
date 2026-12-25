@@ -294,3 +294,5 @@ body[data-smode=route] #search{display:flex;flex-direction:column}body[data-smod
 .inf[data-s=unk],.inf[data-s=load]{background:none;border:1px dashed light-dark(#b4bcc4,#4b545f);color:light-dark(#5b6670,#a3adb8)}
 .inf[data-s=closed]{background:light-dark(#f7e7e4,#3a211d);color:light-dark(#8c2f1f,#f2b3a6)}.inf[data-s=closed] b{text-decoration:line-through}
 #pSame{width:100%;min-height:48px;margin:4px 0 8px}#pMore{margin:6px 0 10px}#pMore>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+
+.hidList{margin-top:10px}.hidList summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.hidList ul{margin:6px 0;padding-left:18px}.hidList li{margin:0 0 8px;overflow-wrap:anywhere}

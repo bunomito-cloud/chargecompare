@@ -6,7 +6,9 @@ import { NETS } from './accessnets.js';
 const BASE = new URL('../data/access/', import.meta.url).href;
 const STOP = new Set('gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany energy energie service services solution solutions mobility the und der die das charging bv gemeinde stadt stadtwerke strom netz für gesellschaft aktiengesellschaft company beteiligungen verwaltung verwaltungs mit haftung beschränkter international vertrieb unternehmen inc ltd'.split(' '));
 const LEGAL = new Set('gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit'.split(' '));
-const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32;
+const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32, ROAD = 64;
+const COMMUNAL = /stadtwerk|gemeindewerk|überlandwerk|überlandzentrale|energieversorgung|elektrizitätswerk|e-werk|betriebswerke|^gemeinde /i;
+const AT_ROAD = /(^|[^a-z0-9äöüß])(a ?\d{1,3}(?![0-9a-z])|rastplatz|rastanlage|raststätte)/i; // Meldung nennt selbst Autobahn oder Rastanlage
 const enc = new TextEncoder();
 export function hash(s) {
   let x = 0x811C9DC5; for (const c of enc.encode(s)) x = Math.imul(x ^ c, 0x01000193) >>> 0;
@@ -35,21 +37,24 @@ export function opKind(op, ops) {
 export function evidence(st, rows, meta) {
   const kind = opKind(st.op, meta.ops), toks = new Set(opTokens(st.op).map(hash)), ad = addrKey(st.addr), cs = st.groups || [];
   const unk = cs.length > 0 && cs.every(g => g.cur === 'unk'), dc = unk || cs.some(g => g.cur === 'dc'), ac = cs.some(g => g.cur !== 'dc'), hpc = cs.some(g => g.cur === 'dc' && (g.kw || 0) >= 50);
+  const road = hpc && AT_ROAD.test(`${st.addr || ''} ${st.name || ''}`);
+  const util = COMMUNAL.test(st.op || '');
   let own = null, site = null;
   for (const r of rows) {
     if (Math.abs(r[0] - st.lat) > 0.003 || Math.abs(r[1] - st.lon) > 0.005) continue;
     const d = haversine(st, { lat: r[0], lon: r[1] }) * 1000; if (d > 300) continue;
     const cur = r[2] & DC ? dc : ac, same = ad && r[4] === ad;
     if (r[3].split(' ').some(x => toks.has(x))) { const s = d + (cur ? 0 : 1000); if (!own || s < own.s) own = { s, r, by: 'op' }; }
-    else if (kind !== 'none' && cur && ((same && d <= 150) || (kind === 'plat' && d <= 40)) && (!site || d < site.s)) site = { s: d, r, by: 'site' };
+    // Rastanlage: Bezeichnung auf beiden Seiten, Positionen der Fahrtrichtungen sind teils vertauscht (300 m); deckungsgleiche Position (15 m) nur bei kommunalen Versorgern (Register nennt oft die Tochterfirma) und ausdrücklich „Keine Beschränkung“ – sonst rutschten Werke und Autohäuser durch
+    else if (kind !== 'none' && cur && ((same && d <= 150) || (kind === 'plat' && d <= 40) || (road && r[2] & ROAD) || (util && d <= 15 && r[2] & FREE)) && (!site || d < site.s)) site = { s: d, r, by: 'site' };
   }
   const m = own || site, stand = meta.stand;
   if (m) {
     const net = kind === 'net' || kind === 'dc'; let f = m.r[2];
     // ohne eigene Angabe gilt die Angabe desselben Betreibers am selben Standort; „nur Kunden“ geht vor
     if (!(f & (CUST | FREE))) { let x = 0; for (const r of rows) if (r[3] === m.r[3] && (r[2] & (CUST | FREE)) && haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= .15) x |= r[2] & (CUST | FREE); f |= x & CUST ? CUST : x; }
-    const open = !!(f & (FREE | OPEN)) || net;
-    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), hours: !!(m.r[2] & HOURS), priv: !!(m.r[2] & PRIV), hpc, dc: !!(m.r[2] & DC), stand };
+    const rest = hpc && !!(f & ROAD), open = !!(f & (FREE | OPEN)) || net || rest;
+    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), priv: !!(m.r[2] & PRIV), hpc, dc: !!(m.r[2] & DC), stand };
   }
   if (kind === 'net' || (kind === 'dc' && hpc)) return { k: 'net', stand };
   return { k: 'none', stand };

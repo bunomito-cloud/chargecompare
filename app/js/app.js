@@ -354,13 +354,13 @@ function ctx(when, route = mode === 'route') {
 
 // Zähler je Suche: durch Filter ausgeblendete Stationen (für die verständliche Unterscheidung „ausgefiltert“ vs. „Preis unbekannt“)
 const FO = { n: 0, ac: 0, slow: 0, priv: 0, unk: 0, cust: 0 };
-const HID = new Map();
-const resetFO = () => { HID.clear(); FO.n = 0; FO.ac = 0; FO.slow = 0; FO.priv = 0; FO.unk = 0; FO.cust = 0; };
+const HID = new Map(), HLIST = [];
+const resetFO = () => { HID.clear(); HLIST.length = 0; FO.n = 0; FO.ac = 0; FO.slow = 0; FO.priv = 0; FO.unk = 0; FO.cust = 0; };
 function candidate(st, c, detourKm, extra = {}) {
   // 2.26 Datenqualitäts-Firewall: nur nachweislich öffentlich nutzbare Ladepunkte erreichen Ergebnisse, Karte, Liste und Empfehlungen.
   // Privat/betriebsintern/Flotte/Mitarbeiter, ungeklärter oder widersprüchlicher Zugang (auch bei AFIR-Meldung) und Kundenparkplätze ohne Freigabe entfallen hier – für alle Länder, Quellen und Suchmodi gleich.
   const acc = accessClass(st);
-  if (!accessShown(acc, S.profile.customerSites)) { HID.set(st.id, acc.text); if (acc.cls === 'restricted' && acc.kind === 'customers') FO.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') FO.unk++; else FO.priv++; return null; }
+  if (!accessShown(acc, S.profile.customerSites)) { HID.set(st.id, acc.text); if (acc.cls !== 'private') HLIST.push({ name: st.siteName || st.name || st.op, op: st.op, addr: st.addr || '', text: acc.text, lat: st.lat, lon: st.lon }); if (acc.cls === 'restricted' && acc.kind === 'customers') FO.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') FO.unk++; else FO.priv++; return null; }
   const o = offersFor(st, c);
   if (!o.groups.length) { FO.n++; if (st.groups.some(g => g.cur === 'ac')) FO.ac++; else FO.slow++; return null; }
   // 2.10: Leistung und Stromart des Ladepunkts, für den der bewertete Preis gilt (nicht aus anderen Ladepunkten zusammensetzen)
@@ -624,7 +624,7 @@ function prepare(res, { stage = null } = {}) {
   if (!res.stamp) { res.stamp = priceStamp(); res.at = Date.now(); }
   if (catalog && !res.sources.some(x => /^(Tarifkatalog|Betreiber- und Vertragstarife)$/.test(x.name))) { const v = Object.values(catalog.status || {}), ab = v.filter(x => x.ok === false).length; res.sources.push({ name: 'Betreiber- und Vertragstarife', ok: true, info: catalog.statusAt ? `${v.length} Tarife mit den offiziellen Tarifseiten abgeglichen am ${new Date(catalog.statusAt).toLocaleString('de-DE')}${ab ? `, davon ${ab} abweichend und deshalb nicht verwendet` : ''}${feedNote('tariffs', catalog.statusAt)}; übrige Tarife mit Prüfdatum je Preis` : 'Abgleich mit den Tarifseiten derzeit nicht verfügbar – Prüfdatum je Preis beachten' }); }
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });
-  res.filteredPrivate ??= FO.priv; res.filteredUnk ??= FO.unk; res.hidden ??= new Map(HID); /* ausgeblendete Stationen mit Grund (nur Diagnose/Test) */ res.filteredCust ??= FO.cust; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
+  res.filteredPrivate ??= FO.priv; res.filteredUnk ??= FO.unk; res.hidden ??= new Map(HID); res.hiddenList ??= [...HLIST]; /* ausgeblendete Stationen mit Grund */ res.filteredCust ??= FO.cust; res.filteredOut ??= FO.n; res.filteredAc ??= FO.ac; res.filteredSlow ??= FO.slow;
   res.cfHidden = 0;
   res.amen = c => { const cf = cfOf(c, res); return cf && !cf.nodata ? { t: toiletAny(cf), f: foodAny(cf), s: shopAny(cf) } : null; };
   if (reqActive() && !res.isAlt) {
@@ -786,7 +786,14 @@ function coverageSummary(res) {
   for (const c of b) { if (c.offer) k[priceClass(c.offer)] = (k[priceClass(c.offer)] || 0) + 1; else if (c.offers.some(o => o.status === STATUS.OLD && o.energy != null)) k.old++; else k.unk++; }
   const pc = x => Math.round(x / Math.max(1, b.length) * 100);
   const cov = b.length ? ` <br><span class="small"><b>Preisabdeckung ${b.length} Stationen:</b> ${pc(k.ok)} % bestätigt${k.own ? ` · ${pc(k.own)} % eigene Ablesung` : ''} · ${pc(k.hint)} % unverbindlich · ${pc(k.cap)} % Obergrenze · ${pc(k.old)} % veraltet · ${pc(k.unk)} % ohne Preis</span>` : '';
-  return cov + (parts.length ? ` <br><span class="small">Abdeckung: ${parts.join(' · ')}.</span>` : '');
+  return cov + (parts.length ? ` <br><span class="small">Abdeckung: ${parts.join(' · ')}.</span>` : '') + hiddenHtml(res);
+}
+// 3.5: Ausgeblendetes bleibt nachvollziehbar: Name, Adresse, Grund – bewusst ohne Preis, Rang, Karte und Navigation (Zugang ungeklärt = keine Empfehlung)
+const HID_MAX = 30;
+function hiddenHtml(res) {
+  const o = res.origin || res.center, seen = new Set(), L = (res.hiddenList || []).map(x => ({ ...x, km: o ? haversine(o, x) : null })).sort((a, b) => (a.km ?? 0) - (b.km ?? 0)).filter(x => { const k = `${x.op}|${x.addr}`; return !seen.has(k) && seen.add(k); });
+  if (!L.length) return '';
+  return `<details class="hidList"><summary>Zugang ungeklärt oder eingeschränkt: ${L.length} Standort${L.length === 1 ? '' : 'e'} ansehen</summary><p class="small">Nicht empfohlen, nicht eingeplant und ohne Preis gezeigt. Ob du dort laden darfst, ist nicht belegt.</p><ul>${L.slice(0, HID_MAX).map(x => `<li><b>${esc(x.name || 'Ladestation')}</b>${x.addr ? `, ${esc(x.addr)}` : ''}${x.km != null && res.mode === 'place' ? ` · ${eur(x.km, 1)} km` : ''}<br><span class="small">${esc(x.text)}</span></li>`).join('')}</ul>${L.length > HID_MAX ? `<p class="small">Gezeigt sind die ${HID_MAX} nächsten.</p>` : ''}</details>`;
 }
 function gapText(st) {
   if (!st.supplement) return '';

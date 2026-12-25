@@ -285,7 +285,7 @@ export function accessClass(st) {
   else if (!osmLimit && TEXT_CUSTOMERS.test(txt)) { osmLimit = 'restricted'; how = 'Bezeichnung: nur für Kunden/Gäste'; }
   if (reg?.priv) { osmLimit = 'private'; how = 'Register-Standortangabe nennt nicht öffentlichen Zugang'; }
   // 3.5: „nur Kunden“ in OSM an einem im Register geführten Standort eines öffentlichen Ladenetzes (z. B. Handelsparkplatz) ist eine Parkbedingung, kein Widerspruch
-  if (osmLimit === 'restricted' && a === 'customers' && (reg?.k === 'net' || (reg?.k === 'reg' && reg.net))) return { cls: 'public', level: 'reg', note: 'Kundenparkplatz (OSM)', text: `öffentlich (${regText(reg)}) · Kundenparkplatz` };
+  if (osmLimit === 'restricted' && a === 'customers' && (reg?.k === 'net' || (reg?.k === 'reg' && (reg.net || reg.road)))) return { cls: 'public', level: 'reg', note: 'Kundenparkplatz (OSM)', text: `öffentlich (${regText(reg)}) · Kundenparkplatz` };
   // 2.26: widersprüchliche Quellen (AFIR/Register/OCM „öffentlich“ gegen Einschränkung) – die Meldung allein übersteuert nie; Ergebnis: nicht nachweislich öffentlich
   if (osmLimit && (saysPublic || afir)) return { cls: 'conflict', text: `widersprüchlich: ${official ? 'Register' : afir ? 'AFIR-Meldung' : 'OCM'} „öffentlich“, aber ${how}` };
   if (osmLimit === 'private' || /private|staff|residents|employees/.test(u)) return { cls: 'private', text: a || how ? `privat (${how})` : 'privat (OCM)' };
@@ -296,8 +296,8 @@ export function accessClass(st) {
   if (afir && !proof) return { cls: 'unknown', text: 'öffentlicher Zugang nicht belegt (Preis-/Standortmeldung ist kein Zugangsnachweis)' };
   if (proof && reg) {
     // „Nur für Kunden/Besucher“ (Register) außerhalb öffentlicher Ladenetze und Schnelllader: bedingt zugänglich
-    if (reg.cust && !reg.net && !(reg.hpc && reg.open)) return { cls: 'restricted', kind: 'customers', text: 'nur für Kunden/Besucher (Ladesäulenregister)' };
-    return { cls: 'public', level: reg.k === 'net' ? 'net' : 'reg', note: reg.cust ? 'Parkplatz nur für Kunden/Besucher (Register)' : null, text: `öffentlich (${regText(reg)})${reg.cust ? ' · Parkplatz nur für Kunden/Besucher' : ''}` };
+    if (reg.cust && !reg.net && !reg.road && !(reg.hpc && reg.open)) return { cls: 'restricted', kind: 'customers', text: 'nur für Kunden/Besucher (Ladesäulenregister)' };
+    return { cls: 'public', level: reg.k === 'net' ? 'net' : 'reg', note: reg.road ? null : reg.cust ? 'Parkplatz nur für Kunden/Besucher (Register)' : null, text: `öffentlich (${regText(reg)})${reg.road ? ' · Rastanlage' : reg.cust ? ' · Parkplatz nur für Kunden/Besucher' : ''}` };
   }
   if (/\b(business owner|private residence|private owner)\b/i.test(`${st?.op || ''}`)) return { cls: 'unknown', text: 'Betreiber ist ein Betrieb/Privatperson – öffentlicher Zugang nicht belegt' };
   if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', level: official ? 'reg' : 'dir', text: official ? 'öffentlich' : 'öffentlich laut Verzeichnis (nicht amtlich bestätigt)' };

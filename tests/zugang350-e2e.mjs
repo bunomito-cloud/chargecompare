@@ -18,6 +18,10 @@ const run = async (name, opt, q) => {
   const all = await search(SW, 'any');
   ok('Schweinfurt: Techem- und SKF-Lader weder in Liste, Karte noch Empfehlung', all.rows.length > 20 && !all.rows.some(firm) && !all.recs.some(firm), all.rows.filter(firm));
   ok('… und als „ohne belegten öffentlichen Zugang“ gezählt', all.unk > 0, all.unk);
+  const hl = await p.evaluate(() => { const d = document.querySelector('.hidList'); if (!d) return null; for (let e = d.parentElement; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; d.open = true; const li = [...d.querySelectorAll('li')], r = li[0].getBoundingClientRect(); return { n: li.length, sum: d.querySelector('summary').textContent, techem: li.some(x => /techem|skf/i.test(x.textContent)), grund: li.every(x => /nicht belegt|widersprüchlich|nur für Kunden|eingeschränkt|Genehmigung/.test(x.textContent)), preis: /€/.test(d.textContent), btn: d.querySelectorAll('button,a').length, w: r.width, h: r.height, over: d.scrollWidth > d.clientWidth + 1 }; });
+  ok('Ausgeblendete Standorte aufklappbar: Name und Grund, ohne Preis, Rang und Navigation', !!hl && hl.n > 5 && hl.techem && hl.grund && !hl.preis && !hl.btn && hl.w > 150 && hl.h > 15 && !hl.over, hl);
+  if (SHOT) { await p.evaluate(() => document.querySelector('.hidList').scrollIntoView({ block: 'start' })); await p.screenshot({ path: `${SHOT}zugang-${name}-ausgeblendet.png` }); }
+  ok('Autobahn-Rastanlagen und Regionalversorger im Raum sichtbar', all.rows.some(r => /Maibacher Höhe/.test(r.addr)) && all.rows.some(r => /Hofhaltung 2|Pendlerparkplatz A70/.test(r.addr)), all.rows.filter(r => /Poppenhausen|Werneck/.test(r.addr)).slice(0, 5));
   ok('jede angezeigte Station hat einen belegten öffentlichen Zugang', all.rows.every(r => r.cls === 'public'), all.rows.filter(r => r.cls !== 'public').slice(0, 3));
   ok('ALDI, Lidl/Kaufland im Raum vorhanden, mit Preis', ['aldi', 'kaufland'].every(k => all.rows.some(r => new RegExp(k, 'i').test(r.op) && r.price != null)), all.rows.filter(r => /aldi|lidl|kaufland/i.test(r.op)));
   if (SHOT) await p.screenshot({ path: `${SHOT}zugang-${name}-ort.png` });

@@ -52,6 +52,19 @@ test('Preis- und Zugangsnachweis getrennt: Verzeichniseinträge und Preise beleg
   assert.equal(accessClass({ src: 'ocm', cc: 'AT', op: '(Business Owner at Location)', usage: 'Public' }).cls, 'unknown');
   assert.equal(accessClass({ src: 'ocm', cc: 'AT', op: 'Netz', usage: 'Public' }).level, 'dir');
 });
+test('Nachprüfung 25.12.: Regionalversorger und Autobahn-Rastanlagen sichtbar, Werke mit amtlichem Eintrag bleiben ausgeblendet', async () => {
+  const vers = [mk('Ladenetz', 'Pendlerparkplatz A70, 97440 Werneck', 50.00391, 10.12094), mk('Ladenetz', 'Bahnhofstraße 27, 97490 Poppenhausen', 50.10024, 10.13947), mk('Ladenetz', 'Hofhaltung 2, 97505 Geldersheim', 50.04166, 10.15609)];
+  const rast = [['A71 -  Maibacher Höhe West, 97490 Poppenhausen', 50.10151, 10.16167], ['A71 -  Maibacher Höhe Ost, 97490 Poppenhausen', 50.10091, 10.16378], ['A70 - Steinsäcker Süd, 97531 Theres', 50.00242, 10.42183], ['A70 - Steinsäcker Nord, 97531 Theres', 50.00359, 10.42005]].map(([a, la, lo]) => mk('Westfalen Weser Ladeservice GmbH', a, la, lo, 'dc', 400));
+  const werk = [mk('Rexroth', 'Ernst-Sachs-Straße 100, 97424 Schweinfurt', 50.03011, 10.20577), mk('Rexroth', 'Röntgenstraße 5, 97424 Schweinfurt', 50.02572, 10.23343)];
+  await attachAccess([...vers, ...rast, ...werk]);
+  for (const s of [...vers, ...rast]) assert.equal(accessClass(s).cls, 'public', s.addr + JSON.stringify(s.reg));
+  for (const s of rast) assert.match(accessClass(s).text, /Rastanlage/); for (const s of werk) { assert.equal(accessClass(s).cls, 'restricted', s.addr); assert.ok(!accessShown(accessClass(s), false), s.addr); } // Register: nur für Kunden/Besucher
+  // „nur Kunden“ wird nur an amtlich benannten Rastanlagen und nur für Schnelllader zur Reisendeninfrastruktur
+  const meta = { ops: {}, stand: '2026-12-08' }, X = mk('Muster GmbH', 'Weg 1, 12345 Ort', 50, 10, 'dc', 300), t = opTokens('Muster GmbH').map(hash).join(' '), c = (s, f) => accessClass({ ...s, reg: evidence(s, [[50, 10, f, t, '']], meta) }).cls;
+  assert.equal(c(X, 4 | 1), 'restricted'); assert.equal(c(X, 4 | 1 | 64), 'public'); assert.equal(c(mk('Muster GmbH', 'Weg 1, 12345 Ort', 50, 10), 1), 'restricted');
+  // fremder Eintrag an gleicher Stelle: Firmenname bleibt ohne Beleg, kommunaler Versorger (Register nennt die Tochterfirma) gilt
+  const nb = o => evidence(mk(o, 'Weg, 12345 Ort', 50, 10, 'dc', 100), [[50.00005, 10, 4 | 2, 'fremd', '']], meta).k; assert.equal(nb('Stahlwerk Muster GmbH'), 'none'); assert.equal(nb('Stadtwerke Muster'), 'reg');
+});
 test('Registerabruf fällt ganz aus: bekannte Ladenetze bleiben sichtbar, alles Übrige ausgeblendet (nicht „privat“)', async () => {
   const f = globalThis.fetch; globalThis.fetch = async () => { throw new Error('offline'); };
   try {
