@@ -161,7 +161,7 @@ jobs:
         if: env.PUBLIC_APP != 'off' && vars.TECH_TEST != 'off'
         continue-on-error: true
         env:
-          TECH_COMMIT: f324c341bc18864f043a27422de3359cf78e08ba
+          TECH_COMMIT: 5c8469b05e1b44ae60e52c44e77f86cec36b16bc
           TECH_PATH: techtest-470f809d0359
         run: |
           set -euo pipefail
@@ -176,7 +176,7 @@ jobs:
           # Versionswächter: ohne passende Kennung im Programm wäre er wirkungslos
           grep -q "$TECH_COMMIT" "$src/app/$TECH_PATH/js/build.js"
           for f in index.html tesla/index.html; do
-            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.5.1 · Zugangsnachweis und Versionswächter · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
+            sed -i -e "s#TECH-Testversion (nicht freigegeben, eigener Speicher)#TECH-Testversion 3.5.2 · Zugangsnachweis und Versionswächter · ${short} (nicht freigegeben, eigener Speicher)#" -e "s#<title>ChargeCompare</title>#<title>ChargeCompare TECH-Test ${short}</title>#" -e "s#<title>ChargeCompare – Tesla</title>#<title>ChargeCompare Tesla TECH-Test ${short}</title>#" "$src/app/$TECH_PATH/$f"
             grep -q "$short" "$src/app/$TECH_PATH/$f"
           done
           # Cache-Frische und eindeutige Kennung: Service-Worker-Cache je Commit (alter Cache wird beim Aktivieren verworfen), build.json mit vollständigem Commit
