@@ -16,9 +16,9 @@
       "cockpit/?ui=tesla"
     ],
     "productionChanged": true,
-    "productionVersion": "3.6.1",
-    "productionRollbackBranch": "sicherung-3.4.6-vor-3.6.1",
-    "acceptance": "Anwender meldet fünf erfolgreiche Praxistests, Produktionsfreigabe 3.6.1 am 25.12.2026",
+    "productionVersion": "3.6.2",
+    "productionRollbackBranch": "sicherung-3.6.1-vor-3.6.2",
+    "acceptance": "Anwender meldet fünf erfolgreiche Praxistests, Produktionsfreigabe 3.6.2 am 25.12.2026",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
     "testVersion": "3.6.2"
@@ -101,7 +101,7 @@
       "tests/umstieg361-e2e.mjs",
       "tests/inventar362-e2e.mjs"
     ],
-    "realDevices": "3.6.1 vom Anwender als erfolgreich gemeldet, nicht selbst geprüft; 3.6.2 nur in Browser-Emulation geprüft"
+    "realDevices": "3.6.1 und 3.6.2 vom Anwender als erfolgreich gemeldet, nicht selbst geprüft"
   },
   "reusable": [
     {

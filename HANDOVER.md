@@ -5,12 +5,11 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Stand (25.12.2026)
 | Fassung | Wo | Stand |
 |---|---|---|
-| **Produktion 3.6.1** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 25.12.2026 freigegeben; Favoriten, Wünsche, Zugangszeiten, Zugangsnachweis, Versionswächter; Speicher `cc2.` wie bisher |
-| **Testversion 3.6.2** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | optischer Feinschliff, wartet auf Freigabe; Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | 3.6.2; bis 3.6.1 in `main` enthalten |
+| **Produktion 3.6.2** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 25.12.2026 freigegeben; Speicher `cc2.` wie bisher |
+| **Testversion** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | bis 3.6.2 in `main` enthalten |
 
-- **Rückweg auf 3.4.6:** Zweig `sicherung-3.4.6-vor-3.6.1` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar.
-- **Rückweg auf 2.27:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
+- **Rückweg auf 3.6.1:** Zweig `sicherung-3.6.1-vor-3.6.2` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar. Ältere Rückwege: `docs/verlauf/TECH_HANDOVER.md`, Abschnitt „Produktion 3.6.2“.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse zeigt dieselbe Fassung direkt (Skript deploy_link auf `main`). Rückweg der Testversion: `898670c1866d09e0a81324f95f7f7afeb67f4b9a` (3.6.1).
 
