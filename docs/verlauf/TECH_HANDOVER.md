@@ -195,3 +195,16 @@ Alle Commit-Kennungen haben sich geändert; Inhalte und Funktionen sind bis auf 
 - Weit herausgezoomt heißt der Knopf „Näher heran“, danach „Hier bin ich“.
 - *Tests:* `tests/standort344-e2e.mjs` (auch Reiseplan ab Kartenpunkt). *Rückroll:* `f86f28945047c8a2464ffd317df41a516f098894` (3.4.5).
 - **Produktion:** 3.4.6 am 25.12.2026 vom Eigentümer freigegeben und nach `main` zusammengeführt. `tests/standort344-e2e.mjs` prüft mit `UI= NS=cc2` auch die Produktivversion.
+
+## 3.4.7 – Ladeprofile und Einstellungsübernahme (25.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- Kurzfassung in `HANDOVER.md`; Prüfungen `tests/profile347.test.mjs`, `tests/migration347.test.mjs`. **Praxisfehler:** Die Profile waren eingebaut, die Auswahl stand aber nur in den Einstellungen und weit unten im Ergebnis; der Anwender fand sie nicht.
+
+## 3.4.8 – Ladeprofil sichtbar, Supercharger richtig bewertet (25.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Ladeprofil:** Auto, Sparsam, Ausgewogen, Reisekomfort stehen im Streckenformular über „Reise planen“ und nach der Berechnung über Karte und Plan. Bei „Auto“ ist das wirksame Profil farbig hinterlegt. Ein Tippen speichert und plant neu; einzige Quelle bleibt `#optMode`.
+- **Supercharger fehlten, Hauptursache Umwegmessung:** Der Messpunkt kam aus dem auf 0,5 km vereinfachten Verlauf und rutschte auf die Gegenfahrbahn. Zwischen Nürnberg und Mestre waren 12 von 34 Superchargern falsch gemessen (Irschenberg 18,7 statt 1,2 km). Jetzt exakter Punkt der Fahrbahn und Fahrtrichtung (`exactRoute`, `detoursDir` mit `bearings`), auch für die Rückfahrt.
+- **Dicht beieinander liegende Supercharger:** Preise und Standorte waren vorhanden, manche Umwege aber nie gemessen, weil je Abschnitt nur die zwei günstigsten Supercharger drankamen. Jetzt bis zu fünf und die drei nächsten Schnellladeparks. Keine ortsbezogene Regel; es gewinnt, wer nach Preis, Zeit und Profil am besten passt.
+- **Filter:** „Stationen ohne Preis ausblenden“ entfernte auf Strecken alle Supercharger mit gespeichertem Preis. Behoben.
+- **EWE Go bis 98 %:** Laden über die Obergrenze gewann allein durch Auswahlzuschläge. Jetzt nur, wenn es sonst nicht reicht oder mindestens 10 Minuten (bei „Sparsam“ echte Kosten) spart. Nachgestellt mit EWE-Go-Karte und ausgeschlossenen Tesla-Preisen; welche Einstellung auf dem Gerät galt, ist nicht bekannt.
+- **Hinweis:** Enthält der Plan wegen einer Einstellung keinen Supercharger, steht der Grund mit Abhilfe oben im Ergebnis (`superchargerHint`).
+- **Smartphone:** Erst Ladestopps und Navigation, dann die Akkukurve; die Fläche wächst mit, wenn Angaben nachkommen. In 3.4.7 war der Navigationsknopf angeschnitten.
+- *Tests:* `tests/profil348.test.mjs`, `tests/profil348-e2e.mjs`; `tests/proto30-e2e.mjs` erlaubt gegenüber Referenzen vor 3.4.8 andere Gesamtkosten auf Strecken. Nur Emulation. *Rückroll:* `ddcc9d96b2790309ef80a6c20bae7433af0fdeba` (3.4.7).

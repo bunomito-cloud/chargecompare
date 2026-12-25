@@ -1,6 +1,6 @@
 // 3.0: Reiseplanung über dem unveränderten Rechenkern (core.planStops). Reine Logik ohne Oberfläche/Netz – Hauptroute und Alternativrouten rechnen identisch.
 // Aufgaben: Hin-/Rückplan, Zielladen-Szenarien, Vorlieben (mit Gegenprobe), Belastungsprobe bei ungünstigem Verbrauch, Reisekosten mit Datenstatus, Vergleich der Reiseoptionen.
-import { STATUS, planStops, OPT_MODES, planMetrics, savingPerHour, elevEnergy, elevAt, roundTrip, tempFactor, lossFor, timeRate, priceClass, haversine, STOP_OVERHEAD_MIN, STOP_PENALTY_EUR } from './core.js';
+import { STATUS, isSC, MAX_DETOUR_KM, planStops, OPT_MODES, planMetrics, savingPerHour, elevEnergy, elevAt, roundTrip, tempFactor, lossFor, timeRate, priceClass, haversine, STOP_OVERHEAD_MIN, STOP_PENALTY_EUR } from './core.js';
 import { tollModel } from './tolls.js';
 
 export const PREF_EUR = { station: 10, net: 3, fallback: -12 }; // Gewicht nur in der Auswahl (nie in ausgewiesenen Kosten)
@@ -8,6 +8,23 @@ export const PREF_NEAR_KM = 0.3;
 // 3.4.7 Ladeprofil: eigene Wahl gilt immer; ohne Wahl ab LONG_KM „Reisekomfort“, darunter „Ausgewogen“. („balanced“ ohne optChosen war der bisherige Standard.)
 export const LONG_KM = 300;
 export const effMode = (car, routeKm) => { const m = car?.optMode; return m && OPT_MODES[m] && (car.optChosen || m !== 'balanced') ? m : routeKm >= LONG_KM ? 'comfort' : 'balanced'; };
+// 3.4.8: Steht trotz Superchargern an der Strecke keiner im Plan, weil eine Einstellung oder fehlende Daten sie ausschließen, wird der Grund genannt – nie stillschweigend.
+// Liefert { code, text, act } oder null (Tesla im Plan, kein Stopp nötig, keiner an der Strecke oder normal nach Preis/Zeit unterlegen).
+export function superchargerHint(res, S) {
+  const p = res?.outPlan; if (res?.mode !== 'route' || !p || (!p.infeasible && !p.stops.length) || (p.stops || []).some(s => s.c.st.isTesla)) return null;
+  const all = (res.base || res.cands || []).filter(c => isSC(c.st) && c.cur !== 'ac' && (c.detourKm || 0) <= MAX_DETOUR_KM), n = all.length, h = (code, text, act = null) => ({ code, n, text, act });
+  const kwi = (res.sources || []).find(x => /Kilowatt Index/.test(x.name));
+  if (S.profile?.tesla === false) return h('konto', 'Supercharger sind ausgeschlossen: Im Zahlungsprofil ist kein Tesla-Konto aktiv.', 'Tesla-Konto einschalten');
+  if (kwi && !kwi.ok) return h('daten', 'Tesla-Preise konnten nicht geladen werden – Supercharger fehlen deshalb im Plan.', 'Erneut laden');
+  if (!n) return S.car?.minKw > 250 ? h('leistung', `Supercharger sind ausgeschlossen: Die Mindestleistung ist auf ${S.car.minKw} kW eingestellt.`, 'Ab 150 kW zulassen') : null;
+  if (S.filt?.term) return h('terminal', 'Supercharger sind ausgeschlossen: Der Filter „nur bestätigtes Kartenterminal“ ist aktiv.', 'Filter ausschalten');
+  if (S.tariffMode === 'mine') return h('karten', 'Supercharger sind ausgeschlossen: „nur Stationen mit meinen Ladekarten“ ist aktiv.', 'Alle Tarife zulassen');
+  const cur = all.some(c => c.offer), old = all.some(c => c.saved);
+  if (!cur && old && S.trip?.saved === false) return h('gespeichert', 'Supercharger sind ausgeschlossen: „Gespeicherte Tesla-Preise nutzen“ ist ausgeschaltet.', 'Tesla-Preise nutzen');
+  if (!all.some(c => c.offer && priceClass(c.offer) === 'ok') && res.profile === 'confirmed') return h('bestaetigt', 'Supercharger sind ausgeschlossen: „Nur bestätigte Preise“ ist gewählt, Tesla-Preise sind gespeicherte Werte.', 'Automatisch wählen');
+  if (!cur && !old) return h('preis', 'Für die Supercharger an der Strecke liegt kein ausreichend aktueller Tesla-Preis vor – sie bleiben deshalb außen vor. Preis in der Tesla-App prüfen.');
+  return null;
+}
 const eurT = (v, d = 2) => v.toFixed(d).replace('.', ',');
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const terms = s => String(s || '').split(/[;,\n]/).map(x => norm(x).trim()).filter(x => x.length >= 3);

@@ -1,7 +1,7 @@
 // 3.0: Reiseansicht (HTML) – eine Quelle für Standardansicht, Tesla-Modus und Cockpit. Nur Darstellung der Ergebnisse aus planner.js, keine eigene Rechnung.
 import { planMetrics, timeRate, priceClass, PCLASS, STOP_OVERHEAD_MIN } from './core.js';
 import { stopAdvice } from './advice.js';
-import { DSTAT, tripOptions, tripCosts, isFav } from './planner.js';
+import { DSTAT, tripOptions, tripCosts, isFav, superchargerHint } from './planner.js';
 const PROFILES = [['price', 'Sparsam'], ['balanced', 'Ausgewogen'], ['comfort', 'Reisekomfort']];
 import { routeLabel } from './routes.js';
 import { stationName, mapLinks } from './summary.js';
@@ -96,6 +96,7 @@ export function optionsHtml(res, S) {
   const best = cur && o.balanced !== cur && !isCur(o.balanced) && cur.eff - o.balanced.eff > 5 ? `<p class="tp-s"><b>Empfehlung:</b> ${esc(labelOf(o.balanced.route, routes))} (${esc(o.balanced.label)}) ist im Gesamtergebnis aus Zeit und Kosten${res.pauseInfo ? ' (gewünschte Pausen angerechnet)' : ''} besser als die gewählte Variante.</p>` : '';
   return `${best}<div class="tp-cards">${cards.filter(c => isCur(c.x) || gain(c.x) || c.x === o.balanced).map(card).join('')}</div>${o.comparable ? '' : '<p class="tp-s">Achtung: Die Routen haben unterschiedliche unbekannte Kosten – der Kostenvergleich ist unvollständig.</p>'}${state}<details class="tp-more" data-tp="all"><summary>Alle berechneten Varianten (${routes.length} Route${routes.length > 1 ? 'n' : ''})</summary><table class="tp-tab"><tbody>${rows}</tbody></table><p class="tp-s">${res.back ? 'Werte für Hin- und Rückfahrt. ' : ''}„Ausgewogen“ bewertet Zeit mit ${n(timeRate(S.car) * 60, 0)} €/h (änderbar unter „Reise &amp; Vorlieben“). Fahrzeiten ohne aktuelle Verkehrslage.</p></details>`;
 }
+export const scHintHtml = (res, S) => { const x = superchargerHint(res, S); return x ? `<div class="tp-sc" role="status" data-sc="${x.code}"><span>${esc(x.text)}</span>${x.act ? `<button type="button" class="tp-chip" data-tp-sc="${x.code}">${esc(x.act)}</button>` : ''}</div>` : ''; };
 export function tripHtml(res, S, { stops = true, head = true, skipped = [] } = {}) {
   if (res?.mode !== 'route') return '';
   if (!res.trip) return head ? '<h2 class="tp-h">Reiseplan</h2><p class="tp-s">Für den Reiseplan fehlt der Akkustand beim Start – bitte oben eintragen.</p>' : '';
@@ -105,6 +106,7 @@ export function tripHtml(res, S, { stops = true, head = true, skipped = [] } = {
   if (bad) h += `<p class="tp-bad" role="status">Kein lückenloser Ladeplan mit diesen Angaben. Möglichkeiten: Mindest-Akku oder Zielreserve senken, mehr Startladung, Korridor vergrößern, Filter lockern${skipped.length ? ' oder ausgelassene Stationen wieder zulassen' : ''}.</p>`;
   else if (head) h += `<div class="tp-kpi"><span><b>${P.stops.length ? `${P.stops.length} × laden` : 'kein Ladestopp'}</b>${P.stops.length ? `${hm(m.chargeMin)} Ladezeit` : 'nötig'}</span><span><b>${arr ? esc(clock(arr)) : '–'}</b>Ankunft · ${hm(m.tripMin)} Reisezeit</span><span><b>${Math.round(S.car.socPct)} → ${Math.round(P.arrivePct)} %</b>Akku Start → Ziel</span><span><b>${total(c)}</b>Reisekosten${res.back ? ' hin + zurück' : ''}${P.stops.length && (res.back || !c || Math.abs(c.mid - P.total) > 0.5) ? ` · Laden${res.back ? ' hin' : ''} ${P.stops.some(s => s.c.offer.assumed) ? 'unbekannt' : n(P.total) + ' €'}` : ''}</span></div>`;
   else h += `<div class="tp-kpi one"><span><b>${total(c)}</b>Reisekosten${res.back ? ' hin + zurück' : ''}${c.complete ? '' : ' (unvollständig)'}</span>${arr ? `<span><b>${esc(clock(arr))}</b>Ankunft (ohne Verkehr)</span>` : ''}</div>`;
+  if (head) h += scHintHtml(res, S);
   if (!res.partial && res.profile) h += `<div class="tp-prof" role="group" aria-label="Ladeprofil">${PROFILES.map(([m, l]) => `<button type="button" class="tp-chip" data-tp-profile="${m}" aria-pressed="${res.profile === m}">${l}</button>`).join('')}</div>${S.car.optChosen ? '' : res.profile === 'comfort' ? '<p class="tp-s">Reisekomfort ist auf langen Strecken voreingestellt.</p>' : ''}`;
   if (stops && !bad) h += P.stops.length ? `<ol class="tp-stops">${((ts, A) => P.stops.map((s, i) => stopRow(s, i, res, { fav: isFav(S, s.c.st), at: ts[i], adv: A?.stops?.[i], wish: (res.prefInfo || []).some(p => p.state === 'used' && p.index === i + 1) })).join(''))(stopTimes(res, P, res.when), res.partial ? null : stopAdvice(res, S))}</ol>` : '<p class="tp-s">Kein Ladestopp nötig.</p>';
   if (res.partial) h += '<p class="tp-s" role="status">Hauptplan steht – Vergleich und Einzelheiten folgen …</p>';

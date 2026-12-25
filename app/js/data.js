@@ -207,8 +207,10 @@ export async function detoursDir(items) {
     const ch = items.slice(i, i + 48), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
     const c1 = ch.flatMap(x => [x.a, x.st]).map(f).join(';'), c2 = ch.flatMap(x => [x.st, x.b]).map(f).join(';');
     const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
+    // Fahrtrichtung mitgeben, damit der Messpunkt auf der richtigen Fahrbahn einrastet; unterstützt der Dienst das nicht, ohne Richtung
+    const bg = p => p.brg == null ? '' : `${p.brg},45`, b1 = ch.flatMap(x => [bg(x.a), '']).join(';'), b2 = ch.flatMap(x => ['', bg(x.b)]).join(';'), ask = (c, b) => { const q = `${c}?sources=${src}&destinations=${dst}&annotations=distance`; return /\d/.test(b) ? table(`${q}&bearings=${b}`).then(r => { if (!r?.distances) throw new Error('ohne Richtung'); return r; }).catch(() => table(q)) : table(q); };
     try {
-      const [r1, r2] = await Promise.all([table(`${c1}?sources=${src}&destinations=${dst}&annotations=distance`), table(`${c2}?sources=${src}&destinations=${dst}&annotations=distance`)]);
+      const [r1, r2] = await Promise.all([ask(c1, b1), ask(c2, b2)]);
       ch.forEach((x, j) => { const d1 = r1?.distances?.[j]?.[j], d2 = r2?.distances?.[j]?.[j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
     } catch { }
   });
@@ -278,7 +280,7 @@ export const KWI_PAUSED = 'automatische Aktualisierung ausgesetzt (Nutzungsbedin
 let kwiHit = null;
 async function teslaSites(tiles) {
   if (!kwiHit || Date.now() - kwiHit.t > 18e5) {
-    const d = await getJSON(SRC.kwi.url, { cache: 'no-cache' }).catch(e => { if (kwiHit) return kwiHit.d; throw e; }); // Ausfall: geladener Bestand bleibt
+    const get = () => getJSON(SRC.kwi.url, { cache: 'no-cache' }), d = await get().catch(e => { if (kwiHit) return kwiHit.d; return get().catch(() => { throw e; }); }); // Ausfall: geladener Bestand bleibt, sonst ein zweiter Versuch – ohne diese Datei fehlt jeder Supercharger im Plan
     if (!d || !d.sites) throw new Error('Tesla-Preisdaten nicht verfügbar');
     kwiHit = { t: Date.now(), d };
   }

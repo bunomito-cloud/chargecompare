@@ -45,10 +45,14 @@ async function run(p, s, proto) {
 }
 const A = await page(REF, devices['iPhone 13']), B = await page(PROTO, devices['iPhone 13']);
 const cmp = {};
+// 3.4.8: Umwege werden auf der richtigen Fahrbahn gemessen – gegenüber einer Referenz vor 3.4.8 ändern sich auf Strecken Gesamtkosten und damit Empfehlungen; Preis, Status und Zugang bleiben streng gleich.
+// Voller Vergleich: CC_URL auf einen Stand ab 3.4.8 setzen (Abweichung dann nicht zulässig).
+const refV = await A.p.evaluate(() => window.CC.version || ''), NEU_UMWEG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30408;
+console.log('Referenz', refV, NEU_UMWEG ? '(vor 3.4.8: Gesamtkosten auf Strecken dürfen abweichen)' : '(voller Vergleich)');
 for (const s of SC) {
   const [ra, rb] = await Promise.all([run(A.p, s, false), run(B.p, s, true)]);
   // 3.1: auf Strecken wird der Umweg zusätzlicher Schnelllader gemessen statt geschätzt – nur deren Gesamtkosten dürfen (bei wenigen Stationen) abweichen, nie Preis, Status oder Zugang
-  const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && nCost <= Math.max(3, ra.n * 0.05) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
+  const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && (NEU_UMWEG || nCost <= Math.max(3, ra.n * 0.05)) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = (NEU_UMWEG && s.mode === 'route' && nCost > 0) || JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
   const diff = same ? 0 : ra.cands.filter((x, i) => JSON.stringify(x) !== JSON.stringify(rb.cands[i])).length;
   cmp[s.n] = { ref: ra.n, proto: rb.n, recs: ra.recs.map(x => x[0]), diff };
   ok(`${s.n}: Kandidaten, Preise, Status, Kosten, Zugang identisch`, same && ra.n > 0, `${ra.n} / ${rb.n} Stationen${diff ? `, ${diff} abweichend` : ''}`);

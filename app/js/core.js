@@ -32,6 +32,17 @@ export function pointAtKm(prof, km) {
   const a = p[lo], b = p[hi], t = b.km > a.km ? (km - a.km) / (b.km - a.km) : 0;
   return { lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t, km };
 }
+// 3.4.8: exakter Punkt samt Fahrtrichtung (Grad) auf dem vollständigen Straßenverlauf. Der auf 0,5 km vereinfachte Verlauf (routeProfile) schneidet Kurven ab;
+// Messpunkte lagen dadurch neben der Fahrbahn und rasteten auf der Gegenfahrbahn ein – Stationen direkt an der Ausfahrt bekamen 5–25 km Umweg.
+export function exactRoute(coords) {
+  const cum = new Float64Array(coords.length); for (let i = 1; i < coords.length; i++) cum[i] = cum[i - 1] + haversine({ lat: coords[i - 1][1], lon: coords[i - 1][0] }, { lat: coords[i][1], lon: coords[i][0] });
+  const total = cum[coords.length - 1] || 0;
+  return (km, back = false) => {
+    if (coords.length < 2) return null; const k = Math.max(0, Math.min(total, km)); let lo = 0, hi = coords.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= k) lo = m; else hi = m; }
+    const [x0, y0] = coords[lo], [x1, y1] = coords[hi], t = cum[hi] > cum[lo] ? (k - cum[lo]) / (cum[hi] - cum[lo]) : 0, r = Math.PI / 180, b = Math.atan2((x1 - x0) * Math.cos(y0 * r), y1 - y0) / r;
+    return { lat: y0 + (y1 - y0) * t, lon: x0 + (x1 - x0) * t, brg: Math.round((b + (back ? 180 : 0) + 360) % 360) % 360 };
+  };
+}
 export function routeProfile(coords) {
   const pts = []; let km = 0, prev = null;
   for (const [lon, lat] of coords) {
@@ -481,7 +492,11 @@ export function planStops(cands, car, routeKm, opts = {}) {
   // 3.0: mit Vorlieben/Pausen/Pflichtstopp gilt der vollständige Zielwert der Optimierung (sonst würde der Variantenvergleich die Vorliebe ignorieren)
   const full = opts.pref || opts.pause || opts.mustId || W.comfort;
   const score = p => p.infeasible ? Infinity : full && p.obj != null ? p.obj : p.total + (p.minutes + p.stops.length * STOP_OVERHEAD_MIN) * W.time + p.stops.length * W.stop;
-  const best = score(b) + HIGH_SOC_GAIN_EUR < score(a) ? b : a; // 2.14: höher laden (LFP bis 100 %), wenn insgesamt günstiger oder ein Stopp entfällt
+  // 3.4.8 (Praxisfehler: erster Stopp bis 98 %): Über die eingestellte Ladegrenze nur, wenn es sonst keinen Plan gibt oder die Reise wirklich gewinnt –
+  // mindestens HIGH_SOC_MIN früher am Ziel, in „Sparsam“ mindestens HIGH_SOC_GAIN_EUR echte Ladekosten. Rechnerische Auswahlaufschläge allein genügen nicht.
+  const dur = p => p.minutes + p.stops.reduce((s, x) => s + STOP_OVERHEAD_MIN + (x.c.detourKm || 0) / 1.2, 0);
+  const worth = a.infeasible || !(b.stops || []).some(x => x.departPct > max0 + 0.5) || (W === OPT_MODES.price ? a.total - b.total >= HIGH_SOC_GAIN_EUR : dur(a) - dur(b) >= HIGH_SOC_MIN);
+  const best = worth && score(b) + HIGH_SOC_GAIN_EUR < score(a) ? b : a; // 2.14: höher laden (LFP bis 100 %), wenn insgesamt günstiger oder ein Stopp entfällt
   // 2.18: Station mit widersprüchlichem Zugang darf kein unverzichtbarer Stopp sein – Gegenprobe ohne solche Stationen
   let accessGap = null;
   const conf = (best.stops || []).filter(s => s.c.access?.cls === 'conflict');
@@ -495,7 +510,7 @@ export const STOP_OVERHEAD_MIN = 10, TIME_EUR_PER_MIN = 0.25, MAX_DETOUR_KM = 20
 // Auswahlbewertung (nicht in ausgewiesenen Kosten): jeder Stopp = STOP_PENALTY_EUR Aufwand; unverbindliche Preise + RISK_EUR_KWH
 // 3.1: Stoppaufwand 5 € statt 15 € (zusätzlich zu 10 min An-/Abfahrt): 15 € entsprachen bei 15 €/h einer vollen Stunde je Stopp und trieben Ladungen auf 95–100 %.
 // Referenzprüfung (Fixture, 52,5 kWh LFP): 100 % statt 80 % spart einen Stopp, aber nur ≈ 4 min – bei 14 min mehr Ladezeit im unsicheren oberen Bereich.
-export const HIGH_SOC_GAIN_EUR = 5; // über die Ladegrenze (90 %) nur, wenn der ganze Reiseplan deutlich besser ist (≈ 20 min); darunter ist der Vorteil kleiner als die Unsicherheit der Ladezeit im oberen Bereich
+export const HIGH_SOC_MIN = 10, HIGH_SOC_GAIN_EUR = 5; // über die Ladegrenze (90 %) nur, wenn der ganze Reiseplan deutlich besser ist (≈ 20 min); darunter ist der Vorteil kleiner als die Unsicherheit der Ladezeit im oberen Bereich
 // Eignung für die Langstrecke (nur Auswahl, nie in ausgewiesenen Kosten): Lader < 150 kW und Standorte mit nur einem Ladepunkt sind störanfälliger/langsamer; HPC ab 150 kW ohne Aufschlag
 export const siteEffort = c => ((c.st?.maxKw || 0) >= 150 ? 0 : (c.st?.maxKw || 0) >= 100 ? 1 : 3) + (c.points === 1 ? 2 : 0);
 // Unnötig früh laden: Ankunft mit noch viel Akku kostet Zeit (flachere Ladekurve) und Flexibilität – Auswahlaufschlag je Prozentpunkt über 30 % Ankunftsstand
@@ -570,13 +585,13 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
   const bonus = c => pref ? pref(c) || 0 : 0;
   // Standorteignung: Reisekomfort nach comfortCost (deine Wunschstationen bleiben ohne Aufschlag), sonst wie bisher siteEffort
   const cfm = new Map(), site = !W.comfort ? siteEffort : c => { let v = cfm.get(c); if (v === undefined) cfm.set(c, v = bonus(c) > 0 ? Math.max(0, Math.min(2, comfortCost(c, amen) + 2)) : Math.max(0, comfortCost(c, amen) + 2)); return v; }; // nie negativ: kein Zusatzstopp nur wegen eines schönen Standorts
-  // Vorauswahl: je 20-km-Abschnitt die 4 besten (effektiver Preis inkl. Risiko, Umweg) – hält die Rechnung auf dem iPhone schnell
+  // Vorauswahl: je 20-km-Abschnitt die 6 besten (effektiver Preis inkl. Risiko, Umweg) – hält die Rechnung auf dem iPhone schnell
   const risk = c => c.offer.assumed ? 0.30 : riskFree ? 0 : c.offer.aged && c.offer.agedDays <= 60 ? (c.offer.agedDays <= 30 ? RISK_EUR_KWH.saved30 : RISK_EUR_KWH.saved60) : RISK_EUR_KWH[priceClass(c.offer)] || 0; // riskFree: „potenziell günstigster“ Plan
   const eff = c => (c.offer.energyHi ?? c.offer.energy) + (W.risk ? site(c) / 30 : 0) + risk(c) + (c.detourKm || 0) * cons * 0.5 / 20 + (c.useOk === false ? 0.2 : 0);
   const near = pool.filter(c => (c.detourKm || 0) <= MAX_DETOUR_KM || c.st.id === mustId);
   const base = near.length ? near : pool, seg = new Map();
   for (const c of base) { const k = Math.floor(c.kmAlong / 20); (seg.get(k) || seg.set(k, []).get(k)).push(c); }
-  const st = [...seg.values()].flatMap(l => { l.sort((a, b) => eff(a) - eff(b)); let parks = 0; return l.filter((c, i) => (W.comfort && isPark(c) && parks++ < 2) || i < 4 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
+  const st = [...seg.values()].flatMap(l => { l.sort((a, b) => eff(a) - eff(b)); let parks = 0; return l.filter((c, i) => (W.comfort && isPark(c) && parks++ < 2) || i < 6 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
   const L = Math.round(100 / GRID), lv = p => Math.floor(p / GRID + 1e-9), hiLv = Math.floor(maxPct / GRID + 1e-9), loLv = Math.ceil(minPct / GRID - 1e-9);
   const n = st.length, INF = Infinity, m = mustId ? st.findIndex(c => c.st.id === mustId) : -1;
   if (mustId && m < 0) return null;

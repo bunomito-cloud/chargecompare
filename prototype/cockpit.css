@@ -1172,3 +1172,29 @@ html:root .ccx #ccxPick .bar .ccx-btn{min-height:54px;height:auto;margin:0;align
 .ccx .tp-prof .tp-chip[aria-pressed=true]{color:var(--accent-ink,#fff)}
 .ccx .ccx-jstop>summary .sub.ccx-jwhy,.ccx .ccx-jstop>summary .sub.ccx-jben{display:block;white-space:normal;overflow:visible;font-size:12px;margin:2px 0 0;line-height:1.35}
 .ccx[data-form=wide] .ccx-jstop>summary .sub.ccx-jwhy,.ccx[data-form=wide] .ccx-jstop>summary .sub.ccx-jben{font-size:14px}
+
+/* 3.4.8 Ladeprofil: immer sichtbar in der Routenplanung (Formular und eingeklappte Strecke) */
+.ccx-profile{display:none}.ccx[data-smode=route] .ccx-profile{display:grid;gap:4px;grid-column:1/-1;padding:6px 8px 8px;border-top:1px solid var(--line)}
+.ccx-plabel{font-size:12.5px;font-weight:var(--fw-bold);color:var(--ink-2);padding-left:2px}
+.ccx-pseg{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1.22fr) minmax(0,1.32fr);gap:3px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ccx .ccx-pseg button{min-height:44px;padding:0 2px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-size:13px;font-weight:var(--fw-medium);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.ccx .ccx-pseg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:var(--fw-bold)}
+.ccx .ccx-pseg button[data-eff]{color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent)}
+.ccx .ccx-pseg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ccx-capsule.collapsed .ccx-profile{padding-top:4px}.ccx[data-form=phone] .ccx-capsule.collapsed .ccx-profile:not([data-other]) .ccx-plabel{display:none}
+.ccx[data-smode=route] .ccx-capsule #search>.ccx-profile{grid-row:2}.ccx[data-smode=route] .ccx-capsule #search>#go{grid-row:3!important}
+.ccx[data-form=wide] .ccx-pseg button{min-height:56px;font-size:16px}
+.ccx .tp-sc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0;padding:10px 12px;border-left:4px solid var(--hint,#E2B15A);border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:14px;line-height:1.35}.ccx .tp-sc span{flex:1 1 200px}.ccx .tp-sc .tp-chip{flex:none;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+/* Nach der Berechnung eine Zeile: Profilauswahl und Stift (die Strecke steht im Titel darunter) – Ladestopps und Navigation bleiben ohne Scrollen sichtbar */
+.ccx[data-smode=route] .ccx-capsule.collapsed{--hz:44px;display:grid;grid-template-columns:minmax(0,1fr) var(--hz);align-items:center;gap:0 2px;padding:3px}.ccx[data-form=wide][data-smode=route] .ccx-capsule.collapsed{--hz:56px;padding:4px}
+.ccx[data-smode=route] .ccx-capsule.collapsed .ccx-profile{grid-column:1;grid-row:1;border:0;padding:0}.ccx[data-smode=route] .ccx-capsule.collapsed .ccx-profile[data-other]{padding:2px 0 0}
+.ccx .ccx-capsule.collapsed .ccx-profile:not([data-other]) .ccx-plabel{display:none}
+.ccx[data-form=phone] .ccx-capsule.collapsed .ccx-pseg{grid-template-columns:auto auto auto auto;padding:2px;gap:0}.ccx[data-form=phone] .ccx-capsule.collapsed .ccx-pseg button{font-size:12.5px;padding:0 3px}
+.ccx[data-smode=route] .ccx-capsule.collapsed .ccx-routesum{grid-column:2;grid-row:1;width:var(--hz);height:var(--hz);min-height:var(--hz);padding:0;justify-content:center}
+.ccx[data-smode=route] .ccx-capsule.collapsed .ccx-routesum>*{display:none}
+.ccx[data-smode=route] .ccx-capsule.collapsed .ccx-routesum::before{content:"";width:22px;height:22px;background:var(--accent);-webkit-mask:var(--pen) center/contain no-repeat;mask:var(--pen) center/contain no-repeat;--pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E")}
+.ccx .ccx-pseg button[data-eff]:not([aria-pressed=true]){background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--ink);font-weight:var(--fw-bold)}
+.ccx[data-form=phone]:not([data-focus]) .ccx-jprof{display:none}
+/* Smartphone: erst Ladestopps und Navigation, dann die Akkukurve; Standortangaben je Stopp in einer Zeile */
+.ccx[data-form=phone] .ccx-journey-main{display:flex!important;flex-direction:column}.ccx[data-form=phone] .ccx-journey-main>#ccxSoc{order:5}.ccx[data-form=phone] .ccx-journey-main>.ccx-socx{order:6}.ccx[data-form=phone] .ccx-journey-main>.ccx-jquality{order:7}
+.ccx[data-form=phone] .ccx-jstop:not([open])>summary .sub.ccx-jwhy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
