@@ -2,6 +2,7 @@
 import { planMetrics, timeRate, priceClass, PCLASS, STOP_OVERHEAD_MIN } from './core.js';
 import { stopAdvice } from './advice.js';
 import { DSTAT, tripOptions, tripCosts, isFav } from './planner.js';
+const PROFILES = [['price', 'Sparsam'], ['balanced', 'Ausgewogen'], ['comfort', 'Reisekomfort']];
 import { routeLabel } from './routes.js';
 import { stationName, mapLinks } from './summary.js';
 import { teslaCheckText } from './data.js';
@@ -86,7 +87,7 @@ export function optionsHtml(res, S) {
   const set = res.optSet, routes = set?.routes || [res], o = tripOptions(routes, S), busy = set?.status === 'loading' || set?.busy;
   const state = busy ? `<p class="tp-s" role="status">${esc(set.busy ? 'Vergleichsrouten werden neu berechnet …' : set.note || 'Andere Straßenrouten werden geprüft …')}</p>` : set?.note ? `<p class="tp-s">${esc(set.note)}</p>` : '';
   if (!o.balanced) return state;
-  const cur = o.all.find(x => x.route === res && x.plans[0] === res.outPlan) || null, ref = cur || o.balanced, pick = [['Ausgewogen', o.balanced], ['Schnellste', o.fastest], ['Günstigste', o.cheapest]], idx = r => routes.indexOf(r);
+  const cur = o.all.find(x => x.route === res && x.plans[0] === res.outPlan) || null, ref = cur || o.balanced, pick = [['Empfohlen', o.balanced], ['Schnellste', o.fastest], ['Günstigste', o.cheapest]], idx = r => routes.indexOf(r);
   const cards = []; for (const [t, x] of pick) { const same = cards.find(c => c.x.route === x.route && (c.x.mode === x.mode || (Math.abs(c.x.min - x.min) < 1 && Math.abs(c.x.cost.mid - x.cost.mid) < 0.1))); if (same) same.t.push(t); else cards.push({ t: [t], x }); }
   const gain = x => ref && (x.min < ref.min - 4 || x.cost.rank < ref.cost.rank - 2); // sonst kein eigenes Angebot
   const isCur = x => cur && x.route === res && (x.mode === cur.mode || (Math.abs(x.min - cur.min) < 1 && Math.abs(x.cost.mid - cur.cost.mid) < 0.1));
@@ -104,6 +105,7 @@ export function tripHtml(res, S, { stops = true, head = true, skipped = [] } = {
   if (bad) h += `<p class="tp-bad" role="status">Kein lückenloser Ladeplan mit diesen Angaben. Möglichkeiten: Mindest-Akku oder Zielreserve senken, mehr Startladung, Korridor vergrößern, Filter lockern${skipped.length ? ' oder ausgelassene Stationen wieder zulassen' : ''}.</p>`;
   else if (head) h += `<div class="tp-kpi"><span><b>${P.stops.length ? `${P.stops.length} × laden` : 'kein Ladestopp'}</b>${P.stops.length ? `${hm(m.chargeMin)} Ladezeit` : 'nötig'}</span><span><b>${arr ? esc(clock(arr)) : '–'}</b>Ankunft · ${hm(m.tripMin)} Reisezeit</span><span><b>${Math.round(S.car.socPct)} → ${Math.round(P.arrivePct)} %</b>Akku Start → Ziel</span><span><b>${total(c)}</b>Reisekosten${res.back ? ' hin + zurück' : ''}${P.stops.length && (res.back || !c || Math.abs(c.mid - P.total) > 0.5) ? ` · Laden${res.back ? ' hin' : ''} ${P.stops.some(s => s.c.offer.assumed) ? 'unbekannt' : n(P.total) + ' €'}` : ''}</span></div>`;
   else h += `<div class="tp-kpi one"><span><b>${total(c)}</b>Reisekosten${res.back ? ' hin + zurück' : ''}${c.complete ? '' : ' (unvollständig)'}</span>${arr ? `<span><b>${esc(clock(arr))}</b>Ankunft (ohne Verkehr)</span>` : ''}</div>`;
+  if (!res.partial && res.profile) h += `<div class="tp-prof" role="group" aria-label="Ladeprofil">${PROFILES.map(([m, l]) => `<button type="button" class="tp-chip" data-tp-profile="${m}" aria-pressed="${res.profile === m}">${l}</button>`).join('')}</div>${S.car.optChosen ? '' : res.profile === 'comfort' ? '<p class="tp-s">Reisekomfort ist auf langen Strecken voreingestellt.</p>' : ''}`;
   if (stops && !bad) h += P.stops.length ? `<ol class="tp-stops">${((ts, A) => P.stops.map((s, i) => stopRow(s, i, res, { fav: isFav(S, s.c.st), at: ts[i], adv: A?.stops?.[i], wish: (res.prefInfo || []).some(p => p.state === 'used' && p.index === i + 1) })).join(''))(stopTimes(res, P, res.when), res.partial ? null : stopAdvice(res, S))}</ol>` : '<p class="tp-s">Kein Ladestopp nötig.</p>';
   if (res.partial) h += '<p class="tp-s" role="status">Hauptplan steht – Vergleich und Einzelheiten folgen …</p>';
   if (skipped.length) h += `<p class="tp-s">Ausgelassen: ${skipped.map(([id, name]) => `<button type="button" class="tp-chip" data-tp-unskip="${esc(id)}">${esc(name)} ✕</button>`).join(' ')}</p>`;

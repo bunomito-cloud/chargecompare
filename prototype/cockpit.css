@@ -1168,3 +1168,7 @@ html:root .ccx #ccxPick .bar .ccx-btn{min-height:54px;height:auto;margin:0;align
 .ccx-geomore{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}.ccx .ccx-geomore .ccx-textbtn{margin-left:0;text-align:left}
 .ccx .ccx-msg{white-space:pre-line}
 .ccx-geo h2{margin:0 0 10px;font-size:20px}.ccx .ccx-geo .ccx-actions{margin:0 0 12px}.ccx-geo .ccx-actions .ccx-btn{margin:0;align-self:stretch}
+/* 3.4.7: Ladeprofil-Auswahl und Kurzbegründung je Stopp */
+.ccx .tp-prof .tp-chip[aria-pressed=true]{color:var(--accent-ink,#fff)}
+.ccx .ccx-jstop>summary .sub.ccx-jwhy,.ccx .ccx-jstop>summary .sub.ccx-jben{display:block;white-space:normal;overflow:visible;font-size:12px;margin:2px 0 0;line-height:1.35}
+.ccx[data-form=wide] .ccx-jstop>summary .sub.ccx-jwhy,.ccx[data-form=wide] .ccx-jstop>summary .sub.ccx-jben{font-size:14px}

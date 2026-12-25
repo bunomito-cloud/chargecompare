@@ -1,108 +1,110 @@
 {
- "schemaVersion": 1,
- "kind": "chargecompare.project-state",
- "asOf": "2026-12-24",
- "project": "ChargeCompare",
- "state": {
-  "branch": "technik-3.0",
-  "testedCommit": "fdd9ba8855c734ede893f24eae835ae96cfd6137",
-  "deployPinBranch": "main",
-  "rollbackCommit": "f86f28945047c8a2464ffd317df41a516f098894",
-  "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
-  "views": [
-   "",
-   "tesla/",
-   "cockpit/",
-   "cockpit/?ui=tesla"
+  "schemaVersion": 1,
+  "kind": "chargecompare.project-state",
+  "asOf": "2026-12-25",
+  "project": "ChargeCompare",
+  "state": {
+    "branch": "technik-3.0",
+    "testedCommit": "fdd9ba8855c734ede893f24eae835ae96cfd6137",
+    "deployPinBranch": "main",
+    "rollbackCommit": "f86f28945047c8a2464ffd317df41a516f098894",
+    "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
+    "views": [
+      "",
+      "tesla/",
+      "cockpit/",
+      "cockpit/?ui=tesla"
+    ],
+    "productionChanged": true,
+    "productionVersion": "3.4.6",
+    "productionRollbackBranch": "sicherung-2.27-vor-3.4",
+    "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
+    "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
+    "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
+    "testVersion": "3.4.7"
+  },
+  "boundaries": [
+    "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
+    "OLYMP Intelligence: projektübergreifendes Wissen, Kontext, Auftragskoordination",
+    "Keine Intelligence-Plattform in ChargeCompare; keine Änderung am Intelligence-Repository ohne Freigabe"
   ],
-  "productionChanged": true,
-  "productionVersion": "3.4.6",
-  "productionRollbackBranch": "sicherung-2.27-vor-3.4",
-  "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
-  "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
-  "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-  "testVersion": "3.4.6"
- },
- "boundaries": [
-  "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
-  "OLYMP Intelligence: projektübergreifendes Wissen, Kontext, Auftragskoordination",
-  "Keine Intelligence-Plattform in ChargeCompare; keine Änderung am Intelligence-Repository ohne Freigabe"
- ],
- "decisions": [
-  "Unbekannte Kosten sind null, nie 0",
-  "Gespeicherte Tesla-Preise und Rechenannahmen nur in der Reiseplanung; Karte, Liste, Rangfolge bleiben streng",
-  "Produktivversion nur nach ausdrücklicher Freigabe ändern",
-  "Keine neuen Kosten oder Dienste ohne Freigabe"
- ],
- "findings": [
-  "Zeitzonenformatierung (Intl) kostete zwei Drittel der Planungszeit: Versatz je UTC-Stunde zwischenspeichern",
-  "DP-Folgestationen hängen nur vom Abfahrtsstand ab: je Abfahrtsstand einmal weiterrechnen (20–50× schneller)",
-  "Ausweich-Routingdienst braucht ein reserviertes Zeitbudget, sonst wird er bei Zeitüberschreitungen nie erreicht",
-  "Gespeicherte Preisdaten altern: eine Schwelle kann eine ganze Anbietergruppe aus der Planung werfen",
-  "Risikoaufschläge müssen zur gemessenen Streuung passen: 20–30 ct auf datierte Stationspreise machten die Hauptempfehlung teurer UND langsamer als eigene Varianten",
-  "Zuerst der Hauptplan, Vergleich und Karte nachgelagert: gefühlte Wartezeit sinkt stärker als die Rechenzeit",
-  "Umkreissuchen über Raster- bzw. Breitengradindex statt paarweiser Entfernungen",
-  "Getrennter Testspeicher braucht eine automatische, nur lesende Übernahme vorhandener Werte; ein Hinweis allein führt zu Plänen mit falschem Fahrzeug",
-  "Sicherheitsabstand am Ladestopp muss zur eigenen Belastungsprobe passen: 10 % reichen bei 12 % Mehrverbrauch nicht, 15 % schon (rund 5 min auf 730 km)",
-  "Pflichtangaben vor der Berechnung am Feld prüfen, nicht danach melden",
-  "Geplante GitHub-Läufe fallen aus oder starten verspätet: Fälligkeit nach Alter des Stands statt nach Uhrzeit",
-  "Tesla meldet an die amtlichen Register (AFIR, NDW, QualiCharge) nur den Preis für Fremdfahrzeuge: kein Ersatz für den Fahrertarif, aber geeignet als Änderungsmelder",
-  "Kilowatt Index untersagt massenhaftes automatisiertes Kopieren: Abruf bleibt bis zu einer Erlaubnis ausgesetzt",
-  "Eine selbst berechnete bessere Straßenroute gehört an den Anfang der Empfehlung, nicht unter die Stopps",
-  "Stehen Start und Ziel fest, verkürzt Vorabladen genau dieser Route die Wartezeit stärker als weitere Rechenoptimierung; Netzdienste dominieren",
-  "Vor dem Setzen eines Bereitstellungs-Pins prüfen, ob der Commit auf GitHub liegt; Fehler von git push nie hinter einer Pipe verschlucken",
-  "WebKit merkt sich eine Standort-Ablehnung für die geladene Seite: neue Anfrage nur über ein frisches Dokument; Home-Bildschirm-App und Safari haben getrennte Freigaben"
- ],
- "sources": {
-  "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
-  "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
- },
- "tests": {
-  "unit": "node --test tests/*.test.mjs (358/358)",
-  "browserEmulation": [
-   "tests/venedig-e2e.mjs",
-   "tests/trip30-e2e.mjs",
-   "tests/proto30-e2e.mjs",
-   "tests/tech302-e2e.mjs",
-   "tests/tech303-e2e.mjs",
-   "tests/routing-fallback-e2e.mjs",
-   "tests/hotfix-standort-e2e.mjs",
-   "tests/quick31-e2e.mjs",
-   "tests/reise32-e2e.mjs",
-   "tests/preise33-e2e.mjs",
-   "tests/reise34-e2e.mjs",
-   "tests/prod34-e2e.mjs",
-   "tests/standort344-e2e.mjs"
+  "decisions": [
+    "Unbekannte Kosten sind null, nie 0",
+    "Gespeicherte Tesla-Preise und Rechenannahmen nur in der Reiseplanung; Karte, Liste, Rangfolge bleiben streng",
+    "Produktivversion nur nach ausdrücklicher Freigabe ändern",
+    "Keine neuen Kosten oder Dienste ohne Freigabe"
   ],
-  "realDevices": "nicht ausgeführt"
- },
- "reusable": [
-  {
-   "module": "app/js/planner.js",
-   "use": "Plan je Route, Szenarien, Kosten mit Datenstatus (ohne Oberfläche/Netz)"
+  "findings": [
+    "Zeitzonenformatierung (Intl) kostete zwei Drittel der Planungszeit: Versatz je UTC-Stunde zwischenspeichern",
+    "DP-Folgestationen hängen nur vom Abfahrtsstand ab: je Abfahrtsstand einmal weiterrechnen (20–50× schneller)",
+    "Ausweich-Routingdienst braucht ein reserviertes Zeitbudget, sonst wird er bei Zeitüberschreitungen nie erreicht",
+    "Gespeicherte Preisdaten altern: eine Schwelle kann eine ganze Anbietergruppe aus der Planung werfen",
+    "Risikoaufschläge müssen zur gemessenen Streuung passen: 20–30 ct auf datierte Stationspreise machten die Hauptempfehlung teurer UND langsamer als eigene Varianten",
+    "Zuerst der Hauptplan, Vergleich und Karte nachgelagert: gefühlte Wartezeit sinkt stärker als die Rechenzeit",
+    "Umkreissuchen über Raster- bzw. Breitengradindex statt paarweiser Entfernungen",
+    "Getrennter Testspeicher braucht eine automatische, nur lesende Übernahme vorhandener Werte; ein Hinweis allein führt zu Plänen mit falschem Fahrzeug",
+    "Sicherheitsabstand am Ladestopp muss zur eigenen Belastungsprobe passen: 10 % reichen bei 12 % Mehrverbrauch nicht, 15 % schon (rund 5 min auf 730 km)",
+    "Pflichtangaben vor der Berechnung am Feld prüfen, nicht danach melden",
+    "Geplante GitHub-Läufe fallen aus oder starten verspätet: Fälligkeit nach Alter des Stands statt nach Uhrzeit",
+    "Tesla meldet an die amtlichen Register (AFIR, NDW, QualiCharge) nur den Preis für Fremdfahrzeuge: kein Ersatz für den Fahrertarif, aber geeignet als Änderungsmelder",
+    "Kilowatt Index untersagt massenhaftes automatisiertes Kopieren: Abruf bleibt bis zu einer Erlaubnis ausgesetzt",
+    "Eine selbst berechnete bessere Straßenroute gehört an den Anfang der Empfehlung, nicht unter die Stopps",
+    "Stehen Start und Ziel fest, verkürzt Vorabladen genau dieser Route die Wartezeit stärker als weitere Rechenoptimierung; Netzdienste dominieren",
+    "Vor dem Setzen eines Bereitstellungs-Pins prüfen, ob der Commit auf GitHub liegt; Fehler von git push nie hinter einer Pipe verschlucken",
+    "WebKit merkt sich eine Standort-Ablehnung für die geladene Seite: neue Anfrage nur über ein frisches Dokument; Home-Bildschirm-App und Safari haben getrennte Freigaben",
+    "Praxisfehler 3.4.6: Gespeicherte Einstellungen blieben liegen, sobald ein Speicherbereich schon als übernommen galt oder einen einzelnen eigenen Wert hatte. Regel: feldweise übernehmen, mit vollständig individuellem Altstand prüfen (tests/migration347.test.mjs)",
+    "Ladeempfehlung: Preis- und Zeitwert allein führt zu Standorten mit ein bis zwei Ladepunkten. Profil „Reisekomfort“ bewertet nur belegte Standorteigenschaften, Unbekanntes ist neutral (tests/profile347.test.mjs)"
+  ],
+  "sources": {
+    "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
+    "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
-  {
-   "module": "app/js/tolls.js",
-   "use": "Maut/Vignetten aus befahrenen Straßen"
+  "tests": {
+    "unit": "node --test tests/*.test.mjs (358/358)",
+    "browserEmulation": [
+      "tests/venedig-e2e.mjs",
+      "tests/trip30-e2e.mjs",
+      "tests/proto30-e2e.mjs",
+      "tests/tech302-e2e.mjs",
+      "tests/tech303-e2e.mjs",
+      "tests/routing-fallback-e2e.mjs",
+      "tests/hotfix-standort-e2e.mjs",
+      "tests/quick31-e2e.mjs",
+      "tests/reise32-e2e.mjs",
+      "tests/preise33-e2e.mjs",
+      "tests/reise34-e2e.mjs",
+      "tests/prod34-e2e.mjs",
+      "tests/standort344-e2e.mjs"
+    ],
+    "realDevices": "nicht ausgeführt"
   },
-  {
-   "module": "app/js/routes.js",
-   "use": "Straßenalternativen ohne erfundene Strecken"
-  },
-  {
-   "module": "app/js/context.js",
-   "use": "Datenminimierter Entscheidungskontext; nur lokal, keine externe Übertragung"
-  },
-  {
-   "module": "app/js/vehicle.js",
-   "use": "einzige Anschlussstelle für Fahrzeugdaten; heute nur lokaler Akkustand per Link"
-  }
- ],
- "open": [
-  "Gerätetest iPhone und HW3",
-  "Rückfahrt nur auf derselben Straße",
-  "Mautbeträge nur AT, IT, CH, SI",
-  "Tesla-Preisstand 09./10.12.: ab etwa 08.02.2027 nicht mehr nutzbar, automatische Aktualisierung pausiert",
-  "Automatischer Akkustand nur mit eigenem Server (TESLA-API.md), Entscheidung offen"
- ]
+  "reusable": [
+    {
+      "module": "app/js/planner.js",
+      "use": "Plan je Route, Szenarien, Kosten mit Datenstatus (ohne Oberfläche/Netz)"
+    },
+    {
+      "module": "app/js/tolls.js",
+      "use": "Maut/Vignetten aus befahrenen Straßen"
+    },
+    {
+      "module": "app/js/routes.js",
+      "use": "Straßenalternativen ohne erfundene Strecken"
+    },
+    {
+      "module": "app/js/context.js",
+      "use": "Datenminimierter Entscheidungskontext; nur lokal, keine externe Übertragung"
+    },
+    {
+      "module": "app/js/vehicle.js",
+      "use": "einzige Anschlussstelle für Fahrzeugdaten; heute nur lokaler Akkustand per Link"
+    }
+  ],
+  "open": [
+    "Gerätetest iPhone und HW3",
+    "Rückfahrt nur auf derselben Straße",
+    "Mautbeträge nur AT, IT, CH, SI",
+    "Tesla-Preisstand 09./10.12.: ab etwa 08.02.2027 nicht mehr nutzbar, automatische Aktualisierung pausiert",
+    "Automatischer Akkustand nur mit eigenem Server (TESLA-API.md), Entscheidung offen"
+  ]
 }

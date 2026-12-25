@@ -5,6 +5,9 @@ import { tollModel } from './tolls.js';
 
 export const PREF_EUR = { station: 10, net: 3, fallback: -12 }; // Gewicht nur in der Auswahl (nie in ausgewiesenen Kosten)
 export const PREF_NEAR_KM = 0.3;
+// 3.4.7 Ladeprofil: eigene Wahl gilt immer; ohne Wahl ab LONG_KM „Reisekomfort“, darunter „Ausgewogen“. („balanced“ ohne optChosen war der bisherige Standard.)
+export const LONG_KM = 300;
+export const effMode = (car, routeKm) => { const m = car?.optMode; return m && OPT_MODES[m] && (car.optChosen || m !== 'balanced') ? m : routeKm >= LONG_KM ? 'comfort' : 'balanced'; };
 const eurT = (v, d = 2) => v.toFixed(d).replace('.', ',');
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const terms = s => String(s || '').split(/[;,\n]/).map(x => norm(x).trim()).filter(x => x.length >= 3);
@@ -45,7 +48,8 @@ export function planMain(res, S) {
   res.planRev = (res.planRev || 0) + 1;
   Object.assign(res, { plan: null, planPot: null, backPlan: null, rtSum: null, cmp: null, dest: null, prefInfo: [], stress: null, balNote: null, tradeoff: null, pauseInfo: null });
   if (!res.trip || res.mode !== 'route') return res;
-  const car = S.car, cur = car.optMode || 'balanced', eo = { massKg: car.massKg ?? 1900, regen: (car.regenPct ?? 60) / 100 };
+  const cur = effMode(S.car, res.routeKm), car = { ...S.car, optMode: cur }, eo = { massKg: car.massKg ?? 1900, regen: (car.regenPct ?? 60) / 100 };
+  res.profile = cur; S = { ...S, car };
   if (res.elevSamples && !res.elev) {
     const e = res.elevSamples, end = e[e.length - 1].km;
     res.elev = elevEnergy(e, eo); res.elevBack = elevEnergy(e.slice().reverse().map(p => ({ km: end - p.km, h: p.h })), eo);
@@ -57,7 +61,7 @@ export function planMain(res, S) {
   // 3.1: Unterwegs nur Schnelllader (DC). AC-Säulen sind keine Autobahnstopps – sie bleiben für das Laden am Ziel und in der Stationsliste.
   const dcOnly = l => { const d = l.filter(c => c.cur === 'dc'); return d.length ? d : l; };
   let cands = dcOnly(wrap(free(res.cands))), backCands = res.back ? dcOnly(wrap(free(res.back.cands))) : null; res.assumed = false; const reOut = rp(res.reprice, 'out'), reBack = rp(res.back?.reprice, 'back');
-  const extra = { pref, pause, minPerKm };
+  const extra = { pref, pause, minPerKm, amen: res.amen };
   const out = (o = {}, c = car) => planStops(cands, c, res.routeKm, { reprice: reOut, elev: res.elev, ...extra, ...o });
   const back = (soc, o = {}) => planStops(backCands, { ...car, socPct: soc, targetPct: car.reservePct }, res.routeKm, { reprice: reBack, elev: res.elevBack, ...extra, ...o });
   // trip.noStop beruht auf der Grundrechnung ohne Höhenprofil; mit Höhenprofil entscheidet die genauere Bilanz
@@ -78,13 +82,13 @@ export function planMain(res, S) {
   if (res.trip.noStop && res.plan) res.trip = { ...res.trip, noStop: false }; else if (!res.plan) res.trip = { ...res.trip, noStop: true, arrivePct: base.arrivePct };
   const P = res.outPlan, B = res.backPlan;
   if (res.back) res.rtSum = !P.infeasible && !B.infeasible ? roundTrip(P, B, car, { returnSocPct: res.dest.startSoc, destKm: S.rt.destKm || 0, destPrice: res.dest.chosen?.kind === 'no' ? 0 : car.destPrice, homePrice: car.homePrice }) : null;
-  res._rest = { out, back, cur, car, P, spec, pause, minPerKm, cands };
+  res._rest = { out, back, cur, car, P, spec, pause, minPerKm, cands, S };
   if (P && !P.infeasible && res.plan) { res.stress = stressPlan(res.plan, car, res.routeKm, res.elev); res.pauseInfo = pauseInfo(res.plan, pause, minPerKm, res.routeKm); }
   return res;
 }
 // … danach Zielvergleich, Preis-Hinweis, Belastungsprobe und Wunschstationen (gleiche Daten und Annahmen)
 export function planRest(res, S) {
-  const R = res._rest; if (!R) return res; const { out, back, cur, car, P, spec, pause, minPerKm, cands } = R; res._rest = null;
+  const R = res._rest; if (!R) return res; const { out, back, cur, car, P, spec, pause, minPerKm, cands } = R; res._rest = null; S = R.S;
   if (res.plan) {
     // 2.14: zum Vergleich der potenziell günstigste Plan ohne Risikoaufschlag für unverbindliche Preise (nur Hinweis)
     const cT = res.dest?.chosen?.kind === 'no' ? { ...car, targetPct: res.dest.chosen.target } : car, pot = out({ riskFree: true }, cT);
@@ -103,7 +107,7 @@ export function planRest(res, S) {
 function compareModes(res, S, cur, out, back) {
   if (!res.plan && !res.backPlan) return;
   const eur = v => v == null ? '–' : eurT(v), car = S.car, d = res.dest?.chosen, cT = d?.kind === 'no' ? { ...car, targetPct: d.target } : car, startB = res.dest?.startSoc;
-  res.cmp = ['price', 'balanced', 'time', 'confirmed'].map(m => {
+  res.cmp = ['price', 'balanced', 'comfort', 'time', 'confirmed'].map(m => {
     const o = m === cur ? res.outPlan : out({ mode: m }, cT), soB = d?.kind === 'no' && !o.infeasible ? Math.max(1, o.arrivePct - (res.dest.localPct || 0)) : startB;
     const b = res.back ? (m === cur ? res.backPlan : back(soB, { mode: m })) : null;
     return { mode: m, label: OPT_MODES[m].label, plans: [o, b], ...planMetrics([o, b], (res.routeMin || 0) * (b ? 2 : 1)) };
@@ -126,6 +130,9 @@ function compareModes(res, S, cur, out, back) {
       Object.assign(bal, { ...dom, mode: 'balanced', label: bal.label, replacedBy: dom.label }); // Vergleichstabelle zeigt unter „Ausgewogen“ den tatsächlich gewählten Plan
     } else if (dom) res.balNote = wish ? `„Ausgewogen“ berücksichtigt deine Wunschstation bzw. Pause; „${dom.label}“ wäre ${eur(bal.cost - dom.cost)} € günstiger und nicht langsamer.` : `„Ausgewogen“ ist teurer und nicht schneller als „${dom.label}“, nutzt aber ${Math.round((bal.confirmedShare - dom.confirmedShare) * 100)} Prozentpunkte mehr bestätigte Preise.`;
   }
+  // Reisekomfort: tatsächlichen Preis- und Zeitunterschied zu „Sparsam“ benennen
+  const com = res.cmp.find(x => x.mode === 'comfort'), pr = res.cmp.find(x => x.mode === 'price');
+  if (cur === 'comfort' && com?.feasible && pr?.feasible && com.cost - pr.cost >= 1) { const d = Math.round(pr.tripMin - com.tripMin); res.balNote = `„Sparsam“ wäre ${eur(com.cost - pr.cost)} € günstiger${d > 0 ? ` und ${d} min länger unterwegs` : d < 0 ? ` und ${-d} min kürzer unterwegs` : ' bei gleicher Reisezeit'}.`; }
   const best = res.cmp.filter(x => x.feasible && x.perHour != null && x.perHour >= 10).sort((a, b) => b.perHour - a.perHour)[0];
   res.tradeoff = best ? `${best.label}: ${eur(fast.cost - best.cost)} € günstiger für ${Math.round(best.tripMin - fast.tripMin)} min mehr (${eur(best.perHour)} € je Stunde).` : null;
 }
@@ -224,7 +231,7 @@ export function tripCosts(res, S, plans = [res.outPlan, res.backPlan]) {
 export function tripOptions(routes, S) {
   const rate = timeRate(S.car), all = [];
   for (const r of routes) {
-    const rows = r.cmp?.length ? r.cmp : [{ mode: S.car.optMode || 'balanced', label: 'Ohne Ladestopp', plans: [r.outPlan, r.backPlan], ...planMetrics([r.outPlan, r.backPlan], (r.routeMin || 0) * (r.back ? 2 : 1)) }];
+    const rows = r.cmp?.length ? r.cmp : [{ mode: r.profile || effMode(S.car, r.routeKm), label: 'Ohne Ladestopp', plans: [r.outPlan, r.backPlan], ...planMetrics([r.outPlan, r.backPlan], (r.routeMin || 0) * (r.back ? 2 : 1)) }];
     for (const x of rows) { if (!x.feasible) continue; const c = tripCosts(r, S, x.plans); if (!c.feasible) continue; const credit = pauseSpec(S.car) ? x.plans.filter(Boolean).reduce((a, p) => a + (pauseInfo(p, pauseSpec(S.car), (r.routeMin || 0) / r.routeKm, r.routeKm)?.creditMin || 0), 0) : 0;
       all.push({ route: r, mode: x.mode, label: x.label, plans: x.plans, min: x.tripMin, chargeMin: x.chargeMin, stops: x.stops, km: r.routeKm * (r.back ? 2 : 1) + x.detourKm, charge: x.cost, cost: c, eff: c.rank + Math.max(0, x.tripMin - credit) * rate, confirmed: x.confirmedShare }); }
   }
@@ -233,6 +240,6 @@ export function tripOptions(routes, S) {
   // „günstigste“ nie aufgrund unbekannter Ladepreise: zuerst Varianten mit durchgehend bekannten Preisen, sonst Vergleich einschließlich Rechenannahme
   const known = all.filter(x => !x.cost.assumed), cheapest = (known.length ? known : all).reduce((a, b) => b.cost.rank < a.cost.rank - 0.05 || (Math.abs(b.cost.rank - a.cost.rank) <= 0.05 && b.min < a.min) ? b : a);
   // „ausgewogen“ je Route = der tatsächlich gewählte Plan bzw. das Ziel „Ausgewogen“; Wunschstopps bleiben so erhalten
-  const cur = S.car.optMode || 'balanced', chosen = all.filter(x => x.plans[0] === x.route.outPlan || x.mode === cur), balPool = chosen.length ? chosen : all;
+  const chosen = all.filter(x => x.plans[0] === x.route.outPlan || x.mode === (x.route.profile || effMode(S.car, x.route.routeKm))), balPool = chosen.length ? chosen : all;
   return { all, fastest: min(x => x.min, x => x.cost.mid), cheapest,  balanced: balPool.reduce((a, b) => b.eff < a.eff - 0.05 ? b : a), comparable: new Set(all.map(x => x.cost.unknown.filter(u => !/Parken|Ziel/.test(u)).join('|'))).size === 1 };
 }

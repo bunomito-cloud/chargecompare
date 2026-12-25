@@ -27,7 +27,7 @@ const QMARK = { hint: '≈ ', cap: '≤ ', own: '✎ ' };
 const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig belegt', down: 'außer Betrieb', unk: 'Status unbekannt' }; // = 2.27 (AV)
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.4.6<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.4.7<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -64,7 +64,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.4.6 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.4.7 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -485,7 +485,7 @@ function startPick() {
   const label = () => { const far = map.getZoom() < 10; el.querySelector('[data-ok]').textContent = far ? 'Näher heran' : 'Hier bin ich'; if (!far) el.querySelector('.hint').textContent = 'Karte verschieben, bis das Kreuz auf deinem Standort liegt'; }; map.on('zoomend', label); setTimeout(label, 120); // weit herausgezoomt: der Knopf sagt, was er tut
   const end = () => { map.off('zoomend', label); el.remove(); ui.root.classList.remove('ccx-picking'); setTimeout(() => { CC.picking = false; layout(); }, 80); };
   el.querySelector('[data-x]').onclick = () => { map.setView(old.c, old.z, { animate: false }); end(); };
-  el.querySelector('[data-ok]').onclick = () => { const c = map.getCenter().wrap(); if (map.getZoom() < 10) { el.querySelector('.hint').textContent = 'Bitte näher heranzoomen, damit der Standort genau genug ist'; map.setZoom(Math.min(map.getZoom() + 3, 12)); return; } end(); if (!res) renderHello(); show('decide', 'peek'); CC.pickHere(c); if ($('#search .seg button.on')?.dataset.mode === 'route') { if (!res) renderPicked(); if (!$('#to').value.trim()) $('#to').focus({ preventScroll: true }); } }; // 3.4.6: die Ablehnung ist erledigt, die rote Meldung verschwindet
+  el.querySelector('[data-ok]').onclick = () => { const c = map.getCenter().wrap(); if (map.getZoom() < 10) { el.querySelector('.hint').textContent = 'Bitte näher heranzoomen, damit der Standort genau genug ist'; map.setZoom(Math.min(map.getZoom() + 3, 12)); return; } end(); if (!res) renderHello(); show('decide', 'peek'); CC.pickHere(c); if ($('#search .seg button.on')?.dataset.mode === 'route') { if (!res) renderPicked(); if (!$('#to').value.trim()) $('#to').focus({ preventScroll: true }); } }; // 3.4.7: die Ablehnung ist erledigt, die rote Meldung verschwindet
 }
 // Home-Bildschirm-App → Safari: iOS reicht nur x-safari-https an Safari weiter (nicht dokumentiert); bleibt die App sichtbar, normaler neuer Tab
 function openSafari() { const u = location.href.split('#')[0]; location.href = u.replace(/^http/, 'x-safari-http'); setTimeout(() => { if (document.visibilityState === 'visible') open(u, '_blank'); }, 1500); }
@@ -812,11 +812,11 @@ function journeyStop(s, i, at) {
   const c = s.c, k = s.cost, a = JADV?.status === 'stops' ? JADV.stops[i] : null, wish = (res.prefInfo || []).some(p => p.state === 'used' && p.index === i + 1), hi = s.departPct > 90.5 ? ' · über 90 %, weil das insgesamt einen Ladestopp bzw. Umweg spart' : '';
   const o = c.offer, sc = /supercharger/i.test(readableName(c.st)), short = n => sc ? n.replace(/^(Tesla\s+)?Supercharger\s+(?=\S)/i, '') : n, name = `${esc(readableName(c.st))}${cityOf(c.st) && !readableName(c.st).includes(cityOf(c.st)) ? `, ${esc(cityOf(c.st))}` : ''}`, time = at ? at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
   return `<li><details class="ccx-jstop" data-q="${qcls(o)}" data-stop="${esc(c.st.id)}"><summary><span class="ccx-jindex">${i+1}</span>
-      <span class="m"><b class="nm">${short(name)}</b><span class="sub">${sc ? 'Supercharger · ' : ''}${time ? `${time} · ` : ''}${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %${c.points === 1 ? ' · <em>nur 1 Ladepunkt</em>' : ''}</span></span>
+      <span class="m"><b class="nm">${short(name)}</b><span class="sub">${sc ? 'Supercharger · ' : ''}${time ? `${time} · ` : ''}${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %${c.points === 1 ? ' · <em>nur 1 Ladepunkt</em>' : ''}</span><span class="sub ccx-jwhy">${esc(wish ? 'Deine Wunschstation' : a?.short || '')}</span>${a?.benefit ? `<span class="sub ccx-jben">${esc(a.benefit.text)}</span>` : ''}</span>
       <span class="v"><b>${hm(k.minutes)}</b><span>${o.assumed ? 'Preis unbekannt' : `${n2(k.total)} €`}</span></span></summary>
     <div class="ccx-jbody"><div class="ccx-jsoc"><b>${Math.round(s.arrivePct)} %</b>${socBar(s.arrivePct, s.departPct)}<b>${Math.round(s.departPct)} %</b></div>
     <div class="ccx-jstopfacts">${time ? `<span>Ankunft <b>${time} Uhr</b></span>` : ''}${c.st.maxKw ? `<span><b>${Math.round(c.st.maxKw)} kW</b></span>` : ''}<span>km <b>${c.kmAlong == null ? '–' : Math.round(c.kmAlong)}</b></span><span><b>${n2(s.E,0)} kWh</b></span>${o.assumed ? '' : `<span><b>${o.aged ? '≈ ' : ''}${priceTxt(o)}</b> €/kWh</span>`}<span>${c.detourKm==null?'Mehrweg unbekannt':`<b>${km(c.detourKm)} km</b> Mehrweg${c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':''}`}</span></div>
-    <p class="ccx-jwhy">${esc((wish ? 'Deine Wunschstation' : a?.short || '') + hi)}</p>${a?.benefit ? `<p class="ccx-jben">${esc(a.benefit.text)}</p>` : ''}
+    ${hi ? `<p class="ccx-jwhy">${esc(hi.slice(3))}</p>` : ''}
     <div class="ccx-jstopqual">${qChip(o)}<span>${o.aged?'Preisstand '+new Date(o.fetched).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+(t=>t?' · '+t:'')(teslaCheckText(c.st)):''}${c.wrongSide?' · Gegenrichtung prüfen':''}</span></div>
     <div class="ccx-actions">${i===0?'':navLinks(c)}<button type="button" class="ccx-btn" data-tp-skip="${esc(c.st.id)}">Auslassen</button><button type="button" class="ccx-btn" data-tp-fav="${esc(c.st.id)}" aria-pressed="${isFav(S,c.st)}">${isFav(S,c.st)?'★ gemerkt':'☆ merken'}</button></div>
     ${adviceHtml(i)}<button class="ccx-jname" type="button" data-id="${esc(c.st.id)}">Station im Detail: ${name}</button></div></details></li>`;

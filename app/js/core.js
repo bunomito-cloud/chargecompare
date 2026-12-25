@@ -479,7 +479,7 @@ export function planStops(cands, car, routeKm, opts = {}) {
   if (max0 >= 100 || opts.noAlt) return a;
   const b = planOnce(cands, car, routeKm, { ...opts, maxPct: 100 });
   // 3.0: mit Vorlieben/Pausen/Pflichtstopp gilt der vollständige Zielwert der Optimierung (sonst würde der Variantenvergleich die Vorliebe ignorieren)
-  const full = opts.pref || opts.pause || opts.mustId;
+  const full = opts.pref || opts.pause || opts.mustId || W.comfort;
   const score = p => p.infeasible ? Infinity : full && p.obj != null ? p.obj : p.total + (p.minutes + p.stops.length * STOP_OVERHEAD_MIN) * W.time + p.stops.length * W.stop;
   const best = score(b) + HIGH_SOC_GAIN_EUR < score(a) ? b : a; // 2.14: höher laden (LFP bis 100 %), wenn insgesamt günstiger oder ein Stopp entfällt
   // 2.18: Station mit widersprüchlichem Zugang darf kein unverzichtbarer Stopp sein – Gegenprobe ohne solche Stationen
@@ -500,20 +500,41 @@ export const HIGH_SOC_GAIN_EUR = 5; // über die Ladegrenze (90 %) nur, wenn der
 export const siteEffort = c => ((c.st?.maxKw || 0) >= 150 ? 0 : (c.st?.maxKw || 0) >= 100 ? 1 : 3) + (c.points === 1 ? 2 : 0);
 // Unnötig früh laden: Ankunft mit noch viel Akku kostet Zeit (flachere Ladekurve) und Flexibilität – Auswahlaufschlag je Prozentpunkt über 30 % Ankunftsstand
 export const EARLY_FROM_PCT = 30, EARLY_EUR_PER_PCT = 0.12;
+// 3.4.7 Ladeprofil „Reisekomfort“: Auswahlaufschlag je Stopp (nie in ausgewiesenen Kosten, Fahrzeit bleibt allein im Zeitwert). Nur belegte Eigenschaften zählen,
+// Unbekanntes ist neutral (0). Schnellladepark = ab 150 kW und ab 6 Ladepunkten, bei Tesla/IONITY/EnBW/Fastned auch ab 4 bzw. ohne Angabe; gleichwertige Anbieter zählen gleich.
+export const PARK_NETS = /tesla|ionity|enbw|fastned/i;
+const ptsOf = c => Number.isFinite(c.points) && c.points > 0 ? c.points : null;
+// Parkplätze von Handel und Instituten (ALDI, Fraunhofer u. ä., erkennbar am Betreiber-/Standortnamen): zulässig, aber kein Reisestopp erster Wahl
+const SIDE_SITE = /\b(aldi|lidl|kaufland|rewe|edeka|penny|netto|fraunhofer|ikea|globus|hornbach|obi|bauhaus)\b/i;
+export const isSideSite = c => SIDE_SITE.test(`${c.st?.op || ''} ${c.st?.name || ''} ${c.st?.siteName || ''}`);
+export function isPark(c) {
+  const p = ptsOf(c); if ((c.st?.maxKw || 0) < 150 || isSideSite(c)) return false;
+  return p != null && p >= 6 ? true : !!(c.st.isTesla || PARK_NETS.test(c.st.op || '')) && (p == null || p >= 4);
+}
+export function comfortCost(c, amen = null) {
+  const p = ptsOf(c), kw = c.st?.maxKw || 0;
+  let v = isPark(c) ? -2 : (p == null ? 0 : p === 1 ? 10 : p <= 3 ? 6 : p <= 5 ? 2 : 0) + (kw > 0 && kw < 100 ? 8 : kw > 0 && kw < 150 ? 4 : 0);
+  if (isSideSite(c)) v += 6;
+  if (c.access?.cls === 'restricted') v += 4; // Kundenparkplatz
+  if (c.st?.oh && !/24\s*\/\s*7|00:00\s*-\s*24:00/.test(c.st.oh)) v += 2; // eingeschränkte Öffnungszeiten
+  const a = amen?.(c); if (a) v -= (a.t ? 1 : 0) + (a.f || a.s ? 1.5 : 0);
+  return Math.max(-4, v);
+}
 export const STOP_PENALTY_EUR = 5, RISK_EUR_KWH = { own: 0.05, hint: 0.20, cap: 0.10, old: 0.30, saved30: 0.05, saved60: 0.08 };
 // saved30/saved60: gespeicherter Preis GENAU dieser Station mit Datum (≤ 30 bzw. ≤ 60 Tage). Messgröße: Standardabweichung der Supercharger-Fahrertarife je Land 2–4 ct/kWh (Preisstand 12.12.2026, 842 Standorte DE/AT/IT/FR/NL) – Aufschlag ≈ zwei Standardabweichungen.
 // 2.15: Optimierungsziele. Gewichte wirken nur auf die Auswahl, ausgewiesen werden immer die echten Kosten.
 // price: Kostenminimum (zusätzliche nutzbare Angebote können das Optimum nie verschlechtern), time: Ladezeit/Stopps,
-// balanced: Standard (bestätigte Preise bevorzugt), confirmed: ausschließlich bestätigte Preise.
+// balanced: bestätigte Preise bevorzugt, comfort: wie balanced, zusätzlich Eignung des Standorts als Reisestopp, confirmed: ausschließlich bestätigte Preise.
 export const OPT_MODES = {
+  comfort: { label: 'Reisekomfort', time: TIME_EUR_PER_MIN, stop: STOP_PENALTY_EUR, risk: true, onlyOk: false, comfort: true },
   balanced: { label: 'Ausgewogen', time: TIME_EUR_PER_MIN, stop: STOP_PENALTY_EUR, risk: true, onlyOk: false },
-  price: { label: 'Preisoptimiert', time: 0.02, stop: 2, risk: false, onlyOk: false },
+  price: { label: 'Sparsam', time: 0.02, stop: 2, risk: false, onlyOk: false },
   time: { label: 'Zeitoptimiert', time: 3.0, stop: 30, risk: false, onlyOk: false }, // 2.16: Zeit klar vorrangig (3 €/min)
   confirmed: { label: 'Nur bestätigte Preise', time: TIME_EUR_PER_MIN, stop: STOP_PENALTY_EUR, risk: false, onlyOk: true },
 };
 // 3.0: persönlicher Zeitwert (€/h, Standard 15) – wirkt in „Ausgewogen“ und „Nur bestätigte Preise“; Preis- und Zeitoptimierung behalten ihre festen Gewichte
 export const timeRate = car => { const v = car?.timeEurH; return v != null && v !== '' && Number.isFinite(+v) && +v >= 0 ? +v / 60 : TIME_EUR_PER_MIN; };
-const weightsFor = (mode, car) => { const m = OPT_MODES[mode || car.optMode] || OPT_MODES.balanced; return m === OPT_MODES.balanced || m === OPT_MODES.confirmed ? { ...m, time: timeRate(car) } : m; };
+const weightsFor = (mode, car) => { const m = OPT_MODES[mode || car.optMode] || OPT_MODES.balanced; return m === OPT_MODES.balanced || m === OPT_MODES.comfort || m === OPT_MODES.confirmed ? { ...m, time: timeRate(car) } : m; };
 const GRID = 2.5; // SoC-Raster in %
 // 2.15: Unsicherheitsaufschläge (nur Auswahl): Zahlungsweg nicht belegt; Umweg nicht in Fahrtrichtung geprüft
 export const UNSURE_PAY_EUR_KWH = 0.15, UNSURE_DETOUR_EUR = 1.5;
@@ -522,7 +543,7 @@ export const ACCESS_CONFLICT_EUR = 3;
 // 2.14: Ladeplanung als Optimierung über die gesamte Strecke (dynamische Programmierung über Stationen × Akkustand):
 // minimiert Ladekosten + Zeitwert (Ladekurve, Umweg) + Stoppaufwand + Risikoaufschlag; Mindest-Akku an jedem Stopp, Ziel-SoC am Ende.
 // Zeitabhängige Tarife: zweiter Durchlauf mit Preisen zur verzögerten Ankunftszeit (reprice).
-function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct = 90, reprice = null, elev = null, riskFree = false, W = OPT_MODES.balanced, pref = null, mustId = null, pause = null, minPerKm = 0.6 } = {}) {
+function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct = 90, reprice = null, elev = null, riskFree = false, W = OPT_MODES.balanced, pref = null, mustId = null, pause = null, minPerKm = 0.6, amen = null } = {}) {
   const cons = car.consumption * tempFactor(car.tempC) / 100, cap = car.capacityKWh;
   const use = (k1, k2) => (k2 - k1) * cons + elevAt(elev, k2) - elevAt(elev, k1); // Fahrenergie zwischen zwei Routenkilometern
   const targetPct = car.targetPct ?? car.reservePct, startPct = car.socPct;
@@ -533,7 +554,7 @@ function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct =
   for (let pass = 0; pass < (reprice ? 2 : 1); pass++) {
     let pool = pool0;
     if (pass > 0) pool = pool0.map(c => { const d = delayAt(c.kmAlong); return d > 0 ? reprice(c, d) : c; }).filter(c => c && c.offer && RANKABLE(c.offer.status) && c.payOk !== false);
-    const res = dpPlan(pool.filter(c => !W.onlyOk || priceClass(c.offer) === 'ok'), car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W, pref, mustId, pause, minPerKm });
+    const res = dpPlan(pool.filter(c => !W.onlyOk || priceClass(c.offer) === 'ok'), car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W, pref, mustId, pause, minPerKm, amen });
     if (!res) return plan || { stops: [], infeasible: true, atKm: 0, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) };
     plan = res;
     if (!reprice) break;
@@ -545,15 +566,17 @@ function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct =
 }
 // 3.0: pref(c) → Bonus in € (nur Auswahl): bevorzugte Station/Anbieter; mustId: Pflichtstopp (Gegenprobe „was kostet mein Wunschstopp?“);
 // pause {everyMin, min}: ohnehin gewünschte Pause – Ladezeit bis zu dieser Dauer zählt nach ausreichend langer Fahrt nicht als Zeitverlust.
-function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W = OPT_MODES.balanced, pref = null, mustId = null, pause = null, minPerKm = 0.6 }) {
+function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W = OPT_MODES.balanced, pref = null, mustId = null, pause = null, minPerKm = 0.6, amen = null }) {
   const bonus = c => pref ? pref(c) || 0 : 0;
+  // Standorteignung: Reisekomfort nach comfortCost (deine Wunschstationen bleiben ohne Aufschlag), sonst wie bisher siteEffort
+  const cfm = new Map(), site = !W.comfort ? siteEffort : c => { let v = cfm.get(c); if (v === undefined) cfm.set(c, v = bonus(c) > 0 ? Math.max(0, Math.min(2, comfortCost(c, amen) + 2)) : Math.max(0, comfortCost(c, amen) + 2)); return v; }; // nie negativ: kein Zusatzstopp nur wegen eines schönen Standorts
   // Vorauswahl: je 20-km-Abschnitt die 4 besten (effektiver Preis inkl. Risiko, Umweg) – hält die Rechnung auf dem iPhone schnell
   const risk = c => c.offer.assumed ? 0.30 : riskFree ? 0 : c.offer.aged && c.offer.agedDays <= 60 ? (c.offer.agedDays <= 30 ? RISK_EUR_KWH.saved30 : RISK_EUR_KWH.saved60) : RISK_EUR_KWH[priceClass(c.offer)] || 0; // riskFree: „potenziell günstigster“ Plan
-  const eff = c => (c.offer.energyHi ?? c.offer.energy) + (W.risk ? siteEffort(c) / 30 : 0) + risk(c) + (c.detourKm || 0) * cons * 0.5 / 20 + (c.useOk === false ? 0.2 : 0);
+  const eff = c => (c.offer.energyHi ?? c.offer.energy) + (W.risk ? site(c) / 30 : 0) + risk(c) + (c.detourKm || 0) * cons * 0.5 / 20 + (c.useOk === false ? 0.2 : 0);
   const near = pool.filter(c => (c.detourKm || 0) <= MAX_DETOUR_KM || c.st.id === mustId);
   const base = near.length ? near : pool, seg = new Map();
   for (const c of base) { const k = Math.floor(c.kmAlong / 20); (seg.get(k) || seg.set(k, []).get(k)).push(c); }
-  const st = [...seg.values()].flatMap(l => { l.sort((a, b) => eff(a) - eff(b)); return l.filter((c, i) => i < 4 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
+  const st = [...seg.values()].flatMap(l => { l.sort((a, b) => eff(a) - eff(b)); let parks = 0; return l.filter((c, i) => (W.comfort && isPark(c) && parks++ < 2) || i < 4 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
   const L = Math.round(100 / GRID), lv = p => Math.floor(p / GRID + 1e-9), hiLv = Math.floor(maxPct / GRID + 1e-9), loLv = Math.ceil(minPct / GRID - 1e-9);
   const n = st.length, INF = Infinity, m = mustId ? st.findIndex(c => c.st.id === mustId) : -1;
   if (mustId && m < 0) return null;
@@ -573,7 +596,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
     const cj = st[j], hj = halfKWh(cj), bj = bonus(cj), needDest = cap * targetPct / 100 - 1e-6 + use(cj.kmAlong, routeKm) + hj, B = best[j], o = cj.offer, p = o.energyHi ?? o.energy;
     let any = false; for (let x = loLv * F; x < B.length; x++) if (B[x] !== INF) { any = true; break; } if (!any) continue;
     const M = minTab(cj), lossF = 1 / (1 - lossFor(car, cj.cur) / 100), pre = cj.cur === 'dc' && car.tempC != null && car.tempC < 10 ? car.precondKWh || 0 : 0, rk = risk(cj) + (cj.useOk === true || cj.useOk === undefined ? 0 : UNSURE_PAY_EUR_KWH);
-    const fixed = (o.session || 0) + pre * lossF * p + (cj.detourDir || cj.detourKm == null || !cj.offRoute ? 0 : UNSURE_DETOUR_EUR) + (W.risk && cj.access?.cls === 'conflict' ? ACCESS_CONFLICT_EUR : 0) + (STOP_OVERHEAD_MIN + (cj.detourKm || 0) / 1.2) * W.time + W.stop + (cj.detourKm || 0) * cons * p - bj + (W.risk ? siteEffort(cj) : 0);
+    const fixed = (o.session || 0) + pre * lossF * p + (cj.detourDir || cj.detourKm == null || !cj.offRoute ? 0 : UNSURE_DETOUR_EUR) + (W.risk && cj.access?.cls === 'conflict' ? ACCESS_CONFLICT_EUR : 0) + (STOP_OVERHEAD_MIN + (cj.detourKm || 0) / 1.2) * W.time + W.stop + (cj.detourKm || 0) * cons * p - bj + (W.risk ? site(cj) : 0);
     const early = a => W.risk ? Math.max(0, a * GRID - EARLY_FROM_PCT) * EARLY_EUR_PER_PCT : 0;
     const charge = (a, d, f) => { const E = (d - a) * kwhStep, min = M[d] - M[a]; let tf = 0; if (o.minute) { tf = Math.max(0, min - (o.minute.from || 0)) * o.minute.v; if (o.minute.cap != null) tf = Math.min(tf, o.minute.cap); } return fixed + early(a) + E * lossF * (p + rk) + tf + (min - (f ? Math.min(min, pause.min) : 0)) * W.time; };
     // kleinster Abfahrts-Akkustand, mit dem das Ziel erreicht wird – darüber hinaus lohnt Laden nicht

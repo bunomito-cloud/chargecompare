@@ -6,8 +6,8 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.4.6** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 25.12.2026 freigegeben; Reiseplaner-Oberfläche, Speicher `cc2.` wie bisher |
-| **Testversion 3.4.6** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Standort ohne iOS-Freigabe, Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | 3.4.6 in `main` zusammengeführt |
+| **Testversion 3.4.7** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Einstellungsübernahme und Ladeprofile, nicht für Produktion freigegeben, Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | 3.4.7 noch nicht in `main`; 3.4.6 (Produktion) hat den Übernahmefehler |
 
 - **Rückweg auf 3.4.0:** Merge von 3.4.6 auf `main` zurücknehmen (`git revert -m 1`, Stand davor `dce27021`) und den Cachenamen in `app/sw.js` erhöhen. Einstellungen bleiben lesbar.
 - **Rückweg auf 2.27:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
@@ -18,6 +18,8 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 `app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Die Testversion entsteht mit `prototype/deploy_tech.py`.
 
 ## Was man wissen muss
+- **Ladeprofile (3.4.7):** `effMode()` in `planner.js`; ohne eigene Wahl ab 300 km „Reisekomfort“. Gewichte in `comfortCost()` (`core.js`) wirken nur auf die Auswahl; Unbekanntes ist neutral.
+- **Übernahme (3.4.7):** `adoptSettings` übernimmt einmal je Gerät feldweise (`adopted.voll`); nichts wird gelöscht. Safari, Home-Bildschirm-Symbol und Tesla haben getrennte Speicher, dort hilft nur Export/Import.
 - **Seit 3.4:** Bessere Straßenroute steht oben mit „Übernehmen“, Akkukurve und alle Stopps in einer Ansicht, Route wird bei festem Start und Ziel vorab geladen. Einzelheiten: `docs/verlauf/TECH_HANDOVER.md`, Abschnitt 3.4.
 - **Standort (3.4.1):** WebKit merkt sich eine Ablehnung, bis die Seite neu geladen wird. `app/js/geo.js` fragt danach über `app/geo.html` neu, höchstens einmal je Antippen. Home-Bildschirm-App und Safari haben getrennte Freigaben. Einzelheiten: `docs/verlauf/TECH_HANDOVER.md`, Abschnitt 3.4.1; nächster Schritt nach erneuter Ablehnung: Abschnitt 3.4.2.
 - **Standort (3.4.4):** Außerhalb von Safari verlängert jede Abfrage eine bestehende iOS-Sperre um 24 Stunden. Deshalb nach einer Ablehnung nie ungefragt abfragen; der Ersatzweg ist „Auf Karte wählen“. Abschnitt 3.4.4 im Technikverlauf.
