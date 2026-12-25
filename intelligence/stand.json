@@ -21,7 +21,7 @@
     "acceptance": "offen: praktische Abnahme auf iPhone und Tesla HW3 durch den Anwender",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.5.1"
+    "testVersion": "3.5.2"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -63,14 +63,15 @@
     "Für Aufträge an KI-Systeme: externe Praxistester früh einbinden und ihren Befund als Regressionstest festhalten; alle eigenen Tests waren grün, weil sie dieselbe falsche Annahme prüften",
     "Prüfungen können leer laufen: Vergleichstests müssen die Zahl der wirklich geprüften Fälle ausgeben",
     "Uhrzeiten aus verschiedenen Quellen vor dem Vergleich vereinheitlichen (HH:MM gegen HH:MM:SS), sonst gilt zur vollen Stunde der falsche Preis",
-    "Praxisfehler nach 3.5.0, übertragbar auf jede Web-App: Ausgeliefert ist nicht angekommen. Offene Apps rechnen mit dem alten Programm weiter, während alle Tests mit leerem Browser grün sind. Das Programm muss seine Fassung vor jeder Berechnung selbst gegen die Auslieferung prüfen; Abnahme testet den Übergang alt → neu mit offener Seite und jede Adresse, die der Anwender benutzen kann (tests/update351-e2e.mjs)"
+    "Praxisfehler nach 3.5.0, übertragbar auf jede Web-App: Ausgeliefert ist nicht angekommen. Offene Apps rechnen mit dem alten Programm weiter, während alle Tests mit leerem Browser grün sind. Das Programm muss seine Fassung vor jeder Berechnung selbst gegen die Auslieferung prüfen; Abnahme testet den Übergang alt → neu mit offener Seite und jede Adresse, die der Anwender benutzen kann (tests/update351-e2e.mjs)",
+    "Eine Auslieferung über ein Verteilnetz ist kurz gemischt: alte und neue Programmdateien nebeneinander ergeben eine tote Seite. Vor dem Umschalten Prüfsummen aller Dateien abgleichen, einen vom Programm unabhängigen Startschutz laden, und die Live-Prüfung schon in der ersten Minute nach der Veröffentlichung laufen lassen"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (400/400)",
+    "unit": "node --test tests/*.test.mjs (401/401)",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",

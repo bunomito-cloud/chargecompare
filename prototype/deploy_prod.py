@@ -6,6 +6,7 @@ Rückweg: Merge auf main zurücknehmen (git revert -m 1) oder den Stand des Zwei
 Aufruf: python prototype/deploy_prod.py <app-Verzeichnis>"""
 import hashlib, json, re, sys
 from pathlib import Path
+from stamp import stamp
 
 def main(app: Path) -> int:
     proto = Path(__file__).resolve().parent
@@ -31,8 +32,7 @@ def main(app: Path) -> int:
     code = sorted([*(app / 'js').glob('*.js'), *(app / 'cockpit').glob('*'), app / 'index.html', app / 'tesla/index.html', app / 'styles.css', app / 'geo.html', app / 'sw.js'])
     h = hashlib.sha256()
     for f in code: h.update(str(f.relative_to(app)).encode() + b'\0' + f.read_bytes() + b'\0')
-    build, b = h.hexdigest()[:40], app / 'js/build.js'; t = b.read_text(encoding='utf-8'); assert '__CC_BUILD__' in t, 'Kennung fehlt'
-    b.write_text(t.replace('__CC_BUILD__', build), encoding='utf-8'); (app / 'build.json').write_text(json.dumps({'commit': build, 'version': ver}) + '\n', encoding='utf-8')
+    build = h.hexdigest()[:40]; stamp(app, build); (app / 'build.json').write_text(json.dumps({'commit': build, 'version': ver}) + '\n', encoding='utf-8')
     print(f'Produktivversion {ver}: {", ".join(files)}'); return 0
 
 if __name__ == '__main__':

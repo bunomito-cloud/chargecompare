@@ -20,7 +20,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.5.1';
+export const VERSION = '3.5.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -1356,7 +1356,8 @@ function outdated(ms = 0, maxAge = 30e3) {
   if (renewing) return renewing;
   const act = c => c.s !== 'old' ? false : renewing ||= (async () => {
     const run = !!last || $('#go').disabled; keepInputs(run); say('Neue Programmversion wird geladen …'); document.dispatchEvent(new CustomEvent('cc:prices', { detail: 'Neue Programmversion wird geladen …' }));
-    if (await build.renew(c.to)) return new Promise(() => { }); // Seite lädt neu
+    const r = await build.renew(c.to); if (r === true) return new Promise(() => { }); // Seite lädt neu
+    if (r === 'later') { say('Neue Programmversion wird noch bereitgestellt.'); setTimeout(() => { renewing = null; outdated(0, 0); }, 2e4); return false; }
     try { sessionStorage.removeItem(SNAP); } catch { } oldBanner(); setTimeout(() => { renewing = null; }, 6e5); return false;
   })();
   // Zeitgrenze gilt nur für die Abfrage; steht „veraltet“ fest, wird auf die Neuladung gewartet statt ein altes Ergebnis zu zeigen

@@ -6,8 +6,9 @@ Erzeugt NUR das neue Unterverzeichnis <app>/<pfad>/ (Smartphone: <pfad>/, Tesla:
 - Daten vom veröffentlichten Datenstand (cc-data); keine Schlüssel; noindex; sichtbares Kennzeichen „nicht freigegeben“.
 - Einbindung in die Pages-Pipeline und Veröffentlichung sind NICHT Teil dieses Skripts (Workflow-/main-Änderung = gesonderte Freigabe).
 Aufruf: python prototype/deploy_tech.py <app-Verzeichnis> <pfad>"""
-import hashlib, re, shutil, subprocess, sys
+import hashlib, os, re, shutil, subprocess, sys
 from pathlib import Path
+from stamp import stamp
 
 DATA = 'https://bunomito-cloud.github.io/chargecompare/'
 
@@ -33,8 +34,6 @@ def main(app: Path, slug: str) -> int:
         def sub(rel: str, old: str, new: str, n: int):
             p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
             p.write_text(t.replace(old, new), encoding='utf-8')
-        full = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() # Versionswächter: gleiche Kennung wie build.json (Workflow, TECH_COMMIT)
-        if re.fullmatch(r'[0-9a-f]{40}', full): sub('js/build.js', '__CC_BUILD__', full, 1)
         sub('js/config.js', 'cc2.', 'cc4t.', 2); sub('js/poi.js', 'cc2-poi', 'cc4t-poi', 1)
         badge = '<div id="cc-tech-badge" style="margin:6px 0;padding:6px 10px;border:1px dashed #b86e00;border-radius:10px;font:600 13px system-ui">TECH-Testversion (nicht freigegeben, eigener Speicher)</div>'
         for rel in ('index.html', 'tesla/index.html'):
@@ -73,7 +72,18 @@ async function price(req, u, e) {{
   let t; const late = new Promise(f => {{ t = setTimeout(async () => {{ const c = await (await caches.open(D)).match(key); if (c) f(c); }}, 12000); }});
   return Promise.race([net, late]).finally(() => clearTimeout(t));
 }}
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.allSettled(SHELL.map(u => fetch(new Request(u, {{ cache: 'no-cache' }})).then(r => {{ if (r.ok && !r.redirected) return c.put(u, r); }})))).then(() => self.skipWaiting())));
+// 3.5.2: neue Fassung erst übernehmen, wenn alle Programmdateien vollständig und unverändert ankommen (Prüfsummen in bestand.json); sonst bleibt die bisherige aktiv
+const LIST = SHELL.map(u => u), hex = async r => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('');
+const load = async () => {{
+  for (let i = 0; ; i++) {{
+    const j = await fetch(P + 'bestand.json', {{ cache: 'no-store' }}).then(r => r.ok ? r.json() : null).catch(() => null), got = []; let bad = 0;
+    await Promise.all(LIST.map(async u => {{ const want = j?.files?.[new URL(u, location.href).pathname.slice(P.length)]; try {{ const r = await fetch(new Request(u, {{ cache: i ? 'reload' : 'no-cache' }})); if (!r.ok || r.redirected || (want && await hex(r.clone()) !== want)) {{ if (want) bad++; return; }} got.push([u, r]); }} catch {{ if (want) bad++; }} }}));
+    if (!bad || !self.registration.active) {{ const c = await caches.open(C); await Promise.allSettled(got.map(([u, r]) => c.put(u, r))); return; }}
+    if (i >= 8) throw new Error('Auslieferung unvollständig');
+    await new Promise(r => setTimeout(r, 8000));
+  }}
+}};
+self.addEventListener('install', e => e.waitUntil(load().then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cc4t-shell') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => {{ heal(); }})));
 // 3.5.1: offene Seiten älterer Fassungen (ohne Versionswächter) antworten nicht und werden einmalig neu geladen
 const heal = async () => {{
@@ -85,11 +95,13 @@ const heal = async () => {{
 self.addEventListener('fetch', e => {{
   const u = new URL(e.request.url);
   if (e.request.method === 'GET' && isPrice(u)) return e.respondWith(price(e.request, u, e));
-  if (u.pathname.endsWith('/build.json')) return; // Versionsprüfung nie aus dem Gerätespeicher
+  if (/\\/(build|bestand)\\.json$/.test(u.pathname)) return; // Versionsprüfung nie aus dem Gerätespeicher
   if (u.origin !== location.origin || !u.pathname.startsWith(P) || e.request.method !== 'GET') return;
   e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok && !r.redirected) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }}).catch(() => caches.match(e.request)));
 }});
 """, encoding='utf-8')
+        full = os.environ.get('CC_BUILD') or subprocess.run(['git', '-C', str(proto), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() # Versionswächter: gleiche Kennung wie build.json (Workflow, TECH_COMMIT)
+        assert re.fullmatch(r'[0-9a-f]{40}', full), 'Kennung (Commit) nicht bestimmbar'; stamp(out, full)
         assert tree_hash(app, out) == before, 'bestehende Dateien wurden verändert'
     except Exception:
         shutil.rmtree(out, ignore_errors=True); raise
