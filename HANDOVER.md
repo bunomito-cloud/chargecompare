@@ -5,11 +5,11 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Stand (26.12.2026)
 | Fassung | Wo | Stand |
 |---|---|---|
-| **Produktion 3.7.6** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 26.12.2026 freigegeben; Speicher `cc2.` wie bisher |
-| **Testversion 3.7.8** (Freigabe offen) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | bis 3.7.6 in `main`, 3.7.8 nur in der Testversion |
+| **Produktion 3.7.8** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 26.12.2026 freigegeben; Speicher `cc2.` wie bisher |
+| **Testversion 3.7.8** (gleicher Stand) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | bis 3.7.8 in `main` |
 
-- **Rückweg auf 3.6.2:** Zweig `sicherung-3.6.2-vor-3.7.6` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar. Ältere Rückwege: `docs/verlauf/TECH_HANDOVER.md`, Abschnitte „Produktion …“.
+- **Rückweg auf 3.7.6:** Zweig `sicherung-3.7.6-vor-3.7.8` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar. Ältere Rückwege: `docs/verlauf/TECH_HANDOVER.md`, Abschnitte „Produktion …“.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse zeigt dieselbe Fassung direkt (Skript deploy_link auf `main`). Rückweg der Testversion: `f803f9b55af4a826620656805a8ee401a1c41d52` (3.6.2).
 
