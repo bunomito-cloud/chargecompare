@@ -340,3 +340,10 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - *Version:* oben unter „Mehr“ mit Aktualität und Speicherort.
 - *Grenze:* Symbole auf dem iPhone-Home-Bildschirm haben je einen eigenen Speicher. Lag der Testzugang in einem anderen Symbol oder in Safari, kann die Produktion ihn nicht lesen; dann hilft nur Sicherung und Import.
 - *Tests:* `tests/abgleich377.test.mjs`, `tests/abgleich377-e2e.mjs`. Lokal müssen die Daten vom Server kommen: der Tarifprüfstand im Repository ist älter und verschiebt die Rolle „Ersatzlader“. *Rückroll:* `c5e4d8ae8d5aa05d78936f46350f2bace89f8719` (3.7.6).
+
+## 3.7.8 – Ergebnisse der unabhängigen Prüfung (26.12.2026)
+- Ortssuche rechnete die Ladedauer mit pauschal 65 % der Leistung, der Reiseplan mit der Ladekurve: 44,7 kWh bezahlt an 50 kW ergaben 83 statt 55 min, an 150 kW 29 statt 36 min. Jetzt eine Rechnung (`siteMinutes`).
+- Änderungen an Akku, Verbrauch, Temperatur, Akkustand, Mindestakku oder Fahrzeugvorgabe wirkten in der Ortssuche erst nach erneuter Suche, die Anzeige nannte aber schon die neuen Werte. Jetzt sofort (`repriceHere`).
+- Supercharger fehlten in der Ortssuche ohne Hinweis, sobald der ausgesetzte Fahrertarif älter als 10 Tage war. Jetzt Hinweis mit Preis, Datum und direkter Eingabe; ein heute abgelesener Preis nimmt an der Rangfolge teil.
+- ENERGIE.md an den Programmstand angeglichen (Stoppaufwand, Zeitoptimiert, Hitze, Akkugröße).
+- Tests: `tests/ladedauer378.test.mjs`. Browserprüfung mit aufgezeichneten Daten: `tests/ortssuche378-e2e.mjs`.

@@ -1,7 +1,7 @@
 // 3.7.7: Ortssuche und Reiseplan nennen für dieselbe Ladung dieselbe Dauer; Zeitpreise folgen dieser Dauer. Synthetische Werte.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { placeSuperchargerHint } from '../app/js/planner.js';
-import { costOf, siteMinutes, chargeMinutes, recommend, CAR_DEFAULTS, STATUS } from '../app/js/core.js';
+import { costOf, freshOwn, priceClass, siteMinutes, chargeMinutes, recommend, CAR_DEFAULTS, STATUS } from '../app/js/core.js';
 const car = { ...CAR_DEFAULTS }, O = { energy: 0.5, session: 0, minute: null }, near = (a, b, e, m = '') => assert.ok(Math.abs(a - b) < e, `${m} ${a} ≠ ${b}`);
 
 test('Gleiche Ladung, gleiche Dauer: Ortssuche und Reiseplan stimmen für jede Leistung und Akkugröße überein', () => {
@@ -29,4 +29,13 @@ test('Ortssuche: Supercharger mit zu altem Fahrertarif fehlt nie stillschweigend
   const h = placeSuperchargerHint(res, S); assert.equal(h.c.st.id, 'nah', 'nächster sinnvoller Standort trotz etwas höherem Preis'); assert.equal(h.n, 2); assert.equal(JSON.stringify(res), copy);
   assert.equal(placeSuperchargerHint(res, { ...S, profile: { tesla: false } }), null); assert.equal(placeSuperchargerHint({ ...res, mode: 'route' }, S), null); assert.equal(placeSuperchargerHint({ ...res, recs: [{ c: res.cands[1] }] }, S), null, 'schon empfohlen');
   assert.equal(placeSuperchargerHint({ ...res, cands: [sc('zu', 5, 0.3, { gate: { shut: true } }), sc('fern', 5, 0.3, { tooFar: true }), sc('ohne', 5, 0.3, { saved: null })] }, S), null);
+});
+test('Heute selbst abgelesener Preis nimmt an der Rangfolge teil, ohne „bestätigt“ zu heißen; ältere Ablesungen und Strecke wie bisher', () => {
+  const now = Date.now(), mk = (id, kw, e, km, lon, o = {}) => { const offer = { energy: e, session: 0, minute: null, status: STATUS.OK, kind: 'adhoc', payOk: true, ...o }; return { st: { id, op: id, name: id, lat: 49.4, lon, maxKw: kw }, cur: 'dc', detourKm: km, offer, offers: [offer], payOk: true, useOk: true, cost: costOf(offer, { energyKWh: 40, detourKm: km, kw, current: 'dc', car }) }; };
+  const own = h => mk('SC', 250, 0.46, 5, 11, { kind: 'tesla', userEntry: true, fetched: new Date(now - h * 36e5).toISOString() }), other = mk('Markt', 50, 0.44, 13, 11.1), rec = (l, o = {}) => recommend(l, { mode: 'place', car, profile: 'balanced', ...o });
+  const r = rec([other, own(1)]); assert.equal(r[0].c.st.id, 'SC'); assert.match(r[0].label, /eigene Ablesung/); assert.match(r[0].why, /nicht offiziell bestätigt/); assert.ok(!/Preis bestätigt\./.test(r[0].why), r[0].why); assert.equal(r[0].pclass, 'own');
+  assert.equal(rec([other, own(30)])[0].c.st.id, 'Markt', 'älter als 24 h: wie bisher'); assert.ok(freshOwn(own(23).offer) && !freshOwn(own(25).offer) && !freshOwn({ ...own(1).offer, fetched: null }) && !freshOwn(other.offer)); assert.equal(priceClass(own(1).offer), 'own');
+  const cheapOwn = rec([other, { ...own(1), cost: { ...own(1).cost, total: 10 } }]).find(x => x.key === 'cheap'); assert.ok(!/bestätigte Option/.test(cheapOwn.label), cheapOwn.label);
+  const dir = { ...own(1), access: { level: 'dir' }, cost: { ...own(1).cost, total: 10 } }; assert.equal(rec([other, dir])[0].c.st.id, 'Markt', 'Zugang nur laut Verzeichnis: nie Hauptempfehlung'); assert.ok(rec([other, dir]).some(x => x.key === 'potential' && x.c.st.id === 'SC'), 'bleibt als „potenziell günstiger“ sichtbar');
+  const route = c => ({ ...c, kmAlong: 50 }); assert.notEqual(rec([other, { ...own(1), cost: { ...own(1).cost, total: 10 } }].map(route), { mode: 'route', routeKm: 100, profile: null })[0].c.st.id, 'SC', 'Strecke unverändert');
 });
