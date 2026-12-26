@@ -311,3 +311,7 @@ Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig 
 - **Unabhängige Gegenprüfung:** bestätigt Codegleichheit und Vermerk je Dokument; hält die Domainsperre für am plausibelsten und die Wirkung der Korrektur für unbewiesen. Endgültig trennt nur dieselbe Seite unter einer anderen Domain (braucht Freigabe).
 - *Wetter mit echten Daten (26.12., 06:59):* Tesla-Ansicht 8 °C, Rückenwind 5 km/h, 16,0 → 16,9 kWh/100 km, 7 Punkte. iPhone-Lauf: 429 der gemeinsamen Cloud-Adresse, Rückfall greift.
 - *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`, `tests/hotfix-standort-e2e.mjs`. *Rückroll:* `5efdabda936bf01ade0d5431f4b63cdb87e7502d` (3.7.2).
+
+## 3.7.4 – Verbrauch bei Hitze, Navigationsknopf bei langen Namen (26.12.2026)
+Ab 25 °C +1 % je °C, höchstens +10 % (AAA 2026: rund 10 % schlechtere Effizienz bei 35 °C). Bisher rechnete die App über 15 °C ohne jeden Temperaturzuschlag. Unsichere Vorhersage: 2 °C zur ungünstigen Seite, jetzt auch bei Hitze. *Test:* `tests/energy214.test.mjs`. *Rückroll:* `1a10b265` (3.7.3).
+**Navigationsknopf:** Ein zweizeiliger Name des ersten Stopps schob „Navigation starten“ bei 375–393 px Breite und unter 660 px Höhe bis zu 54 px unter die Leiste. `fitPeek()` in `prototype/cockpit.js` kürzt den ersten Stopp jetzt nur bei Platzmangel (Mehrwertzeile, dann einzeiliger Name; aufgeklappt vollständig). Rest: bei 375 × 553 px fehlen noch 19 px. *Test:* `tests/profil348-e2e.mjs`.

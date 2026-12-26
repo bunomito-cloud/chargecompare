@@ -331,7 +331,8 @@ export function avgPower(stationKw, current, car) {
 // Temperaturfaktor auf Verbrauch (Szenario-Annahme: +1 % je °C unter 15 °C, max +30 %)
 export function tempFactor(tempC) {
   if (tempC === null || tempC === undefined || tempC === '') return 1;
-  return 1 + Math.min(0.3, Math.max(0, 15 - tempC) * 0.01);
+  // 3.7.4 Hitze: +1 % je °C über 25 °C, höchstens +10 % (AAA 2026: 35 °C gegenüber 24 °C rund 10 % schlechtere Effizienz durch Klimatisierung und Akkukühlung)
+  return 1 + Math.min(0.3, Math.max(0, 15 - tempC) * 0.01) + Math.min(0.1, Math.max(0, tempC - 25) * 0.01);
 }
 
 // Eindeutig identifizierter Tesla Supercharger: Tesla-Betreiber UND (Kilowatt-Index-Standort ODER DC-Ladepunkte ≥ 50 kW).

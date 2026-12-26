@@ -10,6 +10,7 @@ test('Ladekurve: monoton fallend, Ende < Anfang', () => { assert.equal(curveFrac
 test('Ladezeit: 10→80 % schneller als 80→100 % je kWh', () => { const a = chargeMinutes(car, 10, 80, 150) / 70, b = chargeMinutes(car, 80, 100, 150) / 20; assert.ok(b > 2 * a); });
 test('Verluste getrennt AC/DC, lossPct übersteuert', () => { assert.equal(lossFor(car, 'dc'), 6); assert.equal(lossFor(car, 'ac'), 10); assert.equal(lossFor({ ...car, lossPct: 0 }, 'ac'), 0); });
 test('Temperaturfaktor einmalig (5 °C → +10 %, 0 °C → +15 %)', () => { assert.equal(tempFactor(5), 1.1); assert.equal(tempFactor(0), 1.15); });
+test('3.7.4 Hitze: Klimatisierung erhöht den Verbrauch (35 °C → +10 %, Deckel), 15–25 °C ohne Zuschlag', () => { assert.equal(tempFactor(15), 1); assert.equal(tempFactor(25), 1); assert.ok(Math.abs(tempFactor(30) - 1.05) < 1e-9); assert.equal(tempFactor(35), 1.1); assert.equal(tempFactor(42), 1.1); assert.equal(tempFactor(null), 1); });
 test('Energiebilanz geschlossen: Start − Ende + geladen = Fahrenergie', () => {
   const p = planStops(cands, car, 702);
   assert.ok(!p.infeasible); const e = p.energy;

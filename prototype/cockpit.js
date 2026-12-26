@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.7.3<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.7.4<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,7 +68,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.7.3 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.7.4 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -364,10 +364,12 @@ function offsets() {
   const phoneRoute = res?.mode === 'route' && !wide(); if (phoneRoute && act) need += 8;
   const free = phoneRoute ? H - Math.max(0, ui.top.getBoundingClientRect().bottom + 101 - (ui.sheet.getBoundingClientRect().top - new DOMMatrixReadOnly(getComputedStyle(ui.sheet).transform === 'none' ? '' : getComputedStyle(ui.sheet).transform).m42)) : 0;
   const cap = phoneRoute ? Math.max(260, Math.min(H * .86, free)) : H * .96;
-  return { full: 0, peek: Math.max(0, Math.round(H - Math.min(cap, Math.max(250, need)))), min: Math.max(0, Math.round(H - 112)) };
+  return { over: phoneRoute && act ? need - cap : 0, full: 0, peek: Math.max(0, Math.round(H - Math.min(cap, Math.max(250, need)))), min: Math.max(0, Math.round(H - 112)) };
 }
 // Vollbild auf dem Smartphone: Suchkapsel ausblenden, damit Einstellungen, Listen und Details den ganzen Bildschirm nutzen
-function setDetent(d) { if (d === 'half') d = 'full'; detent = d; ui.root.toggleAttribute('data-focus', !wide() && d === 'full'); ui.sheet.dataset.detent = d; if (wide()) { ui.sheet.style.removeProperty('--off'); return; } ui.sheet.style.setProperty('--off', `${offsets()[d] ?? 0}px`); }
+// 3.7.4: „Navigation starten“ muss ohne Scrollen ganz zu sehen sein. Nur wenn der Platz nicht reicht, wird der erste Stopp gekürzt: erst die Zeile „Schneller/Günstiger möglich“, dann der Name auf eine Zeile (aufgeklappt steht beides vollständig da).
+function fitPeek() { for (const k of ['', '1', '2']) { if (k) ui.root.dataset.tight = k; else delete ui.root.dataset.tight; if (offsets().over <= 24) return; } }
+function setDetent(d) { if (d === 'half') d = 'full'; detent = d; ui.root.toggleAttribute('data-focus', !wide() && d === 'full'); ui.sheet.dataset.detent = d; if (d === 'peek' && !wide()) fitPeek(); else delete ui.root.dataset.tight; if (wide()) { ui.sheet.style.removeProperty('--off'); return; } ui.sheet.style.setProperty('--off', `${offsets()[d] ?? 0}px`); }
 // Flüssiges Sheet: Ziehen auf der gesamten Fläche (Griff, Kopf, Inhalt), Achsenerkennung gegen Konflikte mit vertikalem Scrollen
 // und den horizontalen Alternativkarten, Fingerfolge ohne Übergang (--off wird je Bild gesetzt), Einrasten mit Geschwindigkeit.
 function dragSheet() {

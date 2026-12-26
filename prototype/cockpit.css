@@ -1451,3 +1451,6 @@ html:root .ccx .ccx-qf button{white-space:normal;overflow-wrap:normal;font-varia
 html:root .ccx[data-form=wide] .ccx-soc{height:78px;margin-top:10px}html:root .ccx[data-form=wide] .ccx-wx{margin:-8px 0 -6px}
 @media(max-height:880px){html:root .ccx[data-form=wide] .ccx-soc{height:56px;margin-top:2px}html:root .ccx[data-form=wide] .ccx-wx:not([open]){margin:-14px 0 -13px}}
 @media(max-width:380px){html:root .ccx[data-form=phone] .ccx-journey-main .ccx-jtitle{font-size:19px}}
+/* 3.7.4: Platz für den Navigationsknopf auf kleinen Bildschirmen (Stufe setzt fitPeek nur bei Bedarf) */
+html:root .ccx[data-form=phone][data-tight] .ccx-jstop:not([open])>summary .sub.ccx-jbenk{display:none}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-jstop:not([open]) .nm{-webkit-line-clamp:1;line-clamp:1}

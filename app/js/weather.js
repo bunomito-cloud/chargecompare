@@ -64,7 +64,7 @@ export function wxProfile(wx, { car, prof = null, routeKm, routeMin, elevSamples
   for (let i = 0; i < n; i++) {
     const km = (i + 0.5) * dk, w = near(km), A = atKm(prof.pts, i * dk), B = atKm(prof.pts, (i + 1) * dk), dx = (B.lon - A.lon) * Math.cos((A.lat + B.lat) / 2 * rad), dy = B.lat - A.lat, L = Math.hypot(dx, dy) || 1;
     const along = (w.u * dx + w.v * dy) / L, cross = (w.u * dy - w.v * dx) / L, unsure = (w.at - wx.at) / 36e5 > WX_SURE_H, th = cumH && w.h != null ? (km <= cumH[0].km ? cumH[0].kWh : elevAt(cumH, km)) : null; // elevAt dient hier nur als Interpolation der Streckenhöhe
-    const tF = w.t + (th == null ? 0 : clamp(w.h - th, -1200, 1200) * LAPSE), t = car.tempAuto === false && car.tempC != null ? car.tempC : unsure ? tF - 2 : tF, wind0 = windExtra(base, vk, -along, cross), wind = unsure ? Math.max(0, wind0) : wind0, road = roadShare(w.rain, w.snow, t) * base, temp = base * (tempFactor(t) - 1);
+    const tF = w.t + (th == null ? 0 : clamp(w.h - th, -1200, 1200) * LAPSE), t = car.tempAuto === false && car.tempC != null ? car.tempC : unsure ? tF + (tF > 24 ? 2 : -2) : tF, wind0 = windExtra(base, vk, -along, cross), wind = unsure ? Math.max(0, wind0) : wind0, road = roadShare(w.rain, w.snow, t) * base, temp = base * (tempFactor(t) - 1);
     e += (temp + wind + road - base * (f0 - 1)) / 100 * dk; cum.push({ km: (i + 1) * dk, kWh: e });
     S.t += t * dk; S.tMin = Math.min(S.tMin, t); S.head += -along * dk; S.wind += wind * dk; S.road += road * dk; S.temp += temp * dk; if (w.snow > 0 && t <= 2) S.snowKm += dk; else if (w.rain >= 0.1) { S.rainKm += dk; if (t <= 1) S.iceKm += dk; } if (unsure) S.un += dk;
   }
