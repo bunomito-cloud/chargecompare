@@ -16,9 +16,9 @@
       "cockpit/?ui=tesla"
     ],
     "productionChanged": true,
-    "productionVersion": "3.6.2",
-    "productionRollbackBranch": "sicherung-3.6.1-vor-3.6.2",
-    "acceptance": "Produktion 3.6.2 freigegeben und live geprüft (25.12.2026); 3.7.6 nur Testversion, Freigabe offen",
+    "productionVersion": "3.7.6",
+    "productionRollbackBranch": "sicherung-3.6.2-vor-3.7.6",
+    "acceptance": "Produktion 3.7.6 vom Eigentümer am 26.12.2026 freigegeben; Standortabfrage am echten iPhone noch offen",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
     "testVersion": "3.7.6"

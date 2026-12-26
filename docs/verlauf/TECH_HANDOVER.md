@@ -324,3 +324,9 @@ Ab 25 °C +1 % je °C, höchstens +10 % (AAA 2026: rund 10 % schlechtere Effizie
 - *Korrektur:* Umweg darf immer mindestens 15 % der ladbaren Energie verbrauchen; Umwegfahrt zählt in jedem Profil mit dem persönlichen Zeitwert, ersparte Umwegfahrt nicht als Komfortaufpreis; Komfortstopp nur aus zulässigen Stationen und höchstens 3 € Mehraufwand (je aktiviertem Wunsch 3 €); Register-Merkmal `SELF`; Hinweis „Akku fasst …“ mit Ein-Tipp-Umrechnung; Alternativen nennen den Mehrweg; Navigationsknopf auch in der Ortssuche sichtbar.
 - *Wirkung der Zugangsregel:* 1.334 von 72.089 bisher als öffentlich geführten Stationen (1,9 %) sind nicht mehr belegt und ausgeblendet. Darunter können tatsächlich öffentliche sein.
 - *Tests:* `tests/praxis376.test.mjs`, `tests/umweg376-e2e.mjs`. *Rückroll:* `a57a1557d0a0ff244b4802ecf6368153907d5a1d` (3.7.5).
+
+### Produktion 3.7.6 (26.12.2026)
+Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherung-3.6.2-vor-3.7.6` (Stand von `main` vor der Freigabe).
+- Rückweg auf 3.6.2: Merge auf `main` zurücknehmen (`git revert -m 1`), Cachenamen in `app/sw.js` und `VERSION` erhöhen. Rückweg auf 3.6.1: Zweig `sicherung-3.6.1-vor-3.6.2`, gleiches Vorgehen.
+- Offen bei Freigabe: Standortabfrage am echten iPhone; bisher nur in der Emulation bestätigt.
+- Umstieg offener Seiten: Fassungen mit Versionswächter wechseln bei Rückkehr in die App, vor der nächsten Suche oder nach zehn Minuten; `tests/umstieg361-e2e.mjs` prüft die ersten beiden Wege. Am lokalen Testserver bleibt das anschließende Neuladen auf dem iPhone-Profil gelegentlich hängen, genauso beim älteren Umstieg 3.6.1 auf 3.6.2; auf den echten Adressen 20 von 20 Neuladungen unter 0,5 s. Ursache am Testserver nicht geklärt.
