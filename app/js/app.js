@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { chargeable, comfortWorth, siteBurden, OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
 import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheck, teslaCheckText, kwiSpan, geocode, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, offersFor } from './data.js';
 import { CATS, ICO, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
@@ -10,7 +10,7 @@ import { accessClass, accessShown, openOnly, kindLabel, windowInfo, changeDuring
 import { locate, follow, asPlace, errText, GPS_LABEL, lastDenied, needsPage, spent, settled } from './geo.js';
 import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, shareData, validNavPoint, canonicalResult, staleResult } from './summary.js';
 import { stopAdvice } from './advice.js';
-import { gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, UNSURE_STOP_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
+import { WANT_EUR, gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, UNSURE_STOP_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
 import { fetchWeather, wxTemp, wxDetail, WX_SOURCE } from './weather.js';
 import { effMode, seasonTemp, planRoute, planMain, planRest, isFav, prefSpec, prefBonus, tollsFor, tripCosts } from './planner.js';
 import { roadSegments } from './tolls.js';
@@ -22,7 +22,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.7.5';
+export const VERSION = '3.7.6';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -635,14 +635,19 @@ async function enrichComfort(res) {
   if (res === last) finish(res, { fromComfort: true });
 }
 function comfortRec(res) {
-  const pool = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && USABLE(c) && c.cost && (c.socArrive == null || c.socArrive >= 10));
-  let scope = pool;
+  // 3.7.6: dieselben Voraussetzungen wie jede Empfehlung (Erreichbarkeit, Zahlungsweg, Leistung, Zugang, Zufahrt) – ein Komfortangebot hebt keine davon auf
+  if (!res.recs?.length) return null;
+  const pool = res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && c.useOk !== false && !c.unsure && !c.tooFar && !c.restricted && c.reachable !== false && c.access?.level !== 'dir' && !(res.wishInfo?.(c).gate?.k === 'unsure') && USABLE(c) && c.cost && (c.socArrive == null || c.socArrive >= 10));
+  let scope = pool; const load = c => siteBurden(c, S.car, res.profile);
   const s1 = res.plan?.stops?.[0];
   if (s1) scope = pool.filter(c => Math.abs(c.kmAlong - s1.c.kmAlong) <= 60);
   if (!scope.length) return null;
   const cheapest = scope.reduce((a, b) => (b.cost.total < a.cost.total ? b : a));
-  const good = scope.map(c => ({ c, cf: cfOf(c, res) })).filter(x => x.cf && comfortScore(x.cf) >= 4).sort((a, b) => a.c.cost.total - b.c.cost.total)[0];
+  const good = scope.map(c => ({ c, cf: cfOf(c, res) })).filter(x => x.cf && comfortScore(x.cf) >= 4).sort((a, b) => load(a.c) - load(b.c))[0];
   if (!good) return null;
+  // Der Mehraufwand gegenüber der Hauptempfehlung (Kosten, Ladezeit, Umwegfahrt) darf den Wert des Komforts nicht übersteigen: ein Wunschgewicht, bei mehreren aktivierten Wünschen deren Summe
+  const ref = res.recs[0].c.cost ? res.recs[0].c : scope.reduce((a, b) => load(b) < load(a) ? b : a);
+  if (!comfortWorth(good.c, ref, S.car, res.profile, WANT_EUR, wants(S).length)) return null;
   const extra = good.c.cost.total - cheapest.cost.total;
   return { c: good.c, cf: good.cf, extra, cheapest };
 }
@@ -841,6 +846,7 @@ function renderVerdict(res) {
     const n = res.cands.length;
     if (res.viewport) v.innerHTML = `<b>Kartenausschnitt · Startpunkt ${esc(res.origin.short)}</b>${n} Stationen im sichtbaren Ausschnitt (${filterText(S.car)}). Entfernung, Mehrweg und Kosten gelten ab ${esc(res.origin.short)} – nicht ab der Kartenmitte. Vergleich für ${S.car.energyKWh} kWh nutzbare Energie.` + (res.farFrom ? `<div class="farbox">⚠ Der Kartenausschnitt liegt ≈ ${res.farFrom.km} km von ${esc(res.origin.short)} entfernt. Ladeempfehlungen mit so weiter Anfahrt sind nicht sinnvoll und werden nicht berechnet.<br><button type="button" id="vpRebase" class="primary">Startpunkt auf Kartenmitte setzen</button></div>` : '');
     else v.innerHTML = `<b>${esc(res.where.short)}</b>${n} Stationen im Umkreis von ${S.car.radiusKm} km (${filterText(S.car)}). Vergleich für ${S.car.energyKWh} kWh nutzbare Energie inkl. Hin- und Rückweg${S.car.lossPct ? ', ' + S.car.lossPct + ' % Ladeverlust' : ''}.`;
+    if (S.car.energyKWh > chargeable(S.car) + 0.5) v.innerHTML += ` <br><b>${eur(S.car.energyKWh, 0)} kWh ist deine Vergleichsmenge</b>, in dein Fahrzeug passen höchstens ${eur(chargeable(S.car), 1)} kWh.`;
     if (!res.recs.length) { v.className = 'warn'; v.innerHTML += ' <br>Keine Station mit aktuellem, belastbarem Preis gefunden – Preise unten recherchieren oder vor Ort erfassen.'; }
   }
   if (res.mode === 'route' && res.plan) v.innerHTML += energyHtml(res);

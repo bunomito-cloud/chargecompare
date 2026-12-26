@@ -315,3 +315,12 @@ Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig 
 ## 3.7.4 – Verbrauch bei Hitze, Navigationsknopf bei langen Namen (26.12.2026)
 Ab 25 °C +1 % je °C, höchstens +10 % (AAA 2026: rund 10 % schlechtere Effizienz bei 35 °C). Bisher rechnete die App über 15 °C ohne jeden Temperaturzuschlag. Unsichere Vorhersage: 2 °C zur ungünstigen Seite, jetzt auch bei Hitze. *Test:* `tests/energy214.test.mjs`. *Rückroll:* `1a10b265` (3.7.3).
 **Navigationsknopf:** Ein zweizeiliger Name des ersten Stopps schob „Navigation starten“ bei 375–393 px Breite und unter 660 px Höhe bis zu 54 px unter die Leiste. `fitPeek()` in `prototype/cockpit.js` kürzt den ersten Stopp jetzt nur bei Platzmangel (Mehrwertzeile, dann einzeiliger Name; aufgeklappt vollständig). 3.7.5: eingepasst wird auch, wenn Vergleich oder Symbolzeile erst nach dem Plan kommen (`ResizeObserver`); zuvor blieb der Knopf beim allerersten Plan 9 px verdeckt. Rest: bei 375 × 553 px fehlen noch 19 px. *Test:* `tests/profil348-e2e.mjs`.
+
+## 3.7.6 – Unverhältnismäßiger Umweg als Komfortstopp (26.12.2026)
+**Praxisfall (Ortssuche, „Ausgewogen“, 80 kWh, AC):** Firmenstandort mit 21 km Mehrweg, 37,55 €, 8 h 25 empfohlen; eine Station mit 0,5 km Mehrweg, 37,37 €, 8 h 05 nicht.
+- *Ursache 1:* `tooFar()` verglich die frei gewählte Vergleichsmenge mit der Akkugröße. 80 kWh bei 57,5 kWh nutzbar: alle 479 Stationen „zu weit“, `recommend()` leer.
+- *Ursache 2:* `comfortRec()` nahm die billigste gut ausgestattete Station ohne jede Sperre oder Gewichtung und stand dadurch allein auf Platz 1. Die Gewichtung selbst kam nicht zum Zug.
+- *Ursache 3:* Zugang aus dem Gesamtbild eines fremden Betreibers gefolgert. Der Registereintrag des Standorts nennt weder Parkraum noch Öffnungszeiten.
+- *Korrektur:* Umweg darf immer mindestens 15 % der ladbaren Energie verbrauchen; Umwegfahrt zählt in jedem Profil mit dem persönlichen Zeitwert, ersparte Umwegfahrt nicht als Komfortaufpreis; Komfortstopp nur aus zulässigen Stationen und höchstens 3 € Mehraufwand (je aktiviertem Wunsch 3 €); Register-Merkmal `SELF`; Hinweis „Akku fasst …“ mit Ein-Tipp-Umrechnung; Alternativen nennen den Mehrweg; Navigationsknopf auch in der Ortssuche sichtbar.
+- *Wirkung der Zugangsregel:* 1.334 von 72.089 bisher als öffentlich geführten Stationen (1,9 %) sind nicht mehr belegt und ausgeblendet. Darunter können tatsächlich öffentliche sein.
+- *Tests:* `tests/praxis376.test.mjs`, `tests/umweg376-e2e.mjs`. *Rückroll:* `a57a1557d0a0ff244b4802ecf6368153907d5a1d` (3.7.5).

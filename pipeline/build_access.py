@@ -15,8 +15,10 @@ LEGAL = set("gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit
 GENERIC = {"mobil", "network", "connect", "metering", "recharge", "park", "drive"}
 UTIL = re.compile(r"stadtwerk|gemeindewerk|energie|versorg|strom|netz|kraftwerk|elektrizit|infra\b|stadtdienst", re.I)
 PRIV = re.compile(r"mitarbeiter|belegschaft|betriebsgelände|werksgelände|firmengelände|dienstwagen|fuhrpark|nicht öffentlich|nur für bewohner|employees", re.I)
-CUST, FREE, DC, HOURS, PRIVTXT, OPEN, ROAD, ALWAYS = 1, 2, 4, 8, 16, 32, 64, 128  # Merkmale; HOURS: Zugangszeit eingeschränkt, ALWAYS: vom Betreiber als rund um die Uhr gemeldet
-REV = 2  # Kachelformat: seit 2 mit Zugangszeiten je Ladeeinrichtung (6. Feld, OSM-Schreibweise)
+CUST, FREE, DC, HOURS, PRIVTXT, OPEN, ROAD, ALWAYS, SELF = 1, 2, 4, 8, 16, 32, 64, 128, 256  # Merkmale; HOURS: Zugangszeit eingeschränkt, ALWAYS: vom Betreiber als rund um die Uhr gemeldet
+REV = 3  # Kachelformat: seit 2 mit Zugangszeiten je Ladeeinrichtung (6. Feld, OSM-Schreibweise), seit 3 mit Merkmal SELF
+# SELF (nur zusammen mit OPEN): Der Betreiber gilt allein wegen seiner Angaben an ANDEREN Standorten als öffentlich, nicht nach seiner Art. Solche Betreiber führen oft Säulen auf Firmengelände.
+# Für einen Standort ohne eigene Zugangsangabe ist das kein Beleg, sobald dort eine andere Firma als Betreiber gemeldet ist (access.js).
 # ROAD: Schnelllader an einer Rastanlage oder einem Rastplatz (amtliche Standortbezeichnung). „Nur für Kunden/Besucher“ meint dort die Reisenden; LKW-Lader ausgenommen.
 REST = re.compile(r"rastplatz|rastanlage|raststätte|autobahn-?rasthaus", re.I)
 TRUCK = re.compile(r"\blkw\b|truck", re.I)
@@ -112,7 +114,7 @@ def load(path):
             continue
         n += 1
         park = (r["Informationen zum Parkraum"] or "").lower()
-        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else ALWAYS if r["Öffnungszeiten"] == "247" else 0) | (OPEN if own_open(r["Betreiber"]) or (PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"])) else 0) | (PRIVTXT if PRIV.search(f"{r['Standortbezeichnung']} {r['Adresszusatz']}") else 0)
+        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else ALWAYS if r["Öffnungszeiten"] == "247" else 0) | (OPEN if PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"]) else OPEN | SELF if own_open(r["Betreiber"]) else 0) | (PRIVTXT if PRIV.search(f"{r['Standortbezeichnung']} {r['Adresszusatz']}") else 0)
         where = f"{r['Standortbezeichnung']} {r['Adresszusatz']} {r['Anzeigename (Karte)']} {r['Straße']}"
         if f & DC and REST.search(where) and not TRUCK.search(where + r["Betreiber"]):
             f |= ROAD
@@ -167,7 +169,7 @@ def main() -> int:
             print(f"{kind or '-':5} {k[:50]:50} n={c['n']} eigen={c['op'] / c['n']:.0%} fremd≤40m={c['x'] / c['n']:.0%} Orte={len(c['cells'])} Kunden={c['cust']}", file=sys.stderr)
     tiles = collections.defaultdict(list)
     rowkind = lambda t: ops.get('+'.join(sorted(h(x) for x in t))) or ('net' if any('*' + h(x) in ops for x in t) else '')
-    out = {(la, lo, f | (OPEN if rowkind(sites[(la, lo, f, toks, ad, oh)]) in ('net', 'dc') else 0), toks, ad, oh) for (la, lo, f, toks, ad, oh) in sites}
+    out = {(la, lo, (f | OPEN) & ~SELF if rowkind(sites[(la, lo, f, toks, ad, oh)]) in ('net', 'dc') else f, toks, ad, oh) for (la, lo, f, toks, ad, oh) in sites}
     for (la, lo, f, toks, ad, oh) in sorted(out):
         tiles[f"{math.floor(la / DEG)}_{math.floor(lo / DEG)}"].append([la, lo, f, " ".join(h(t) for t in toks), h(ad) if ad else ""] + ([oh] if oh else []))
     (a.out / "t").mkdir(parents=True, exist_ok=True)

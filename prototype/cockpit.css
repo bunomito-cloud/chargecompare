@@ -1454,3 +1454,15 @@ html:root .ccx[data-form=wide] .ccx-soc{height:78px;margin-top:10px}html:root .c
 /* 3.7.4: Platz für den Navigationsknopf auf kleinen Bildschirmen (Stufe setzt fitPeek nur bei Bedarf) */
 html:root .ccx[data-form=phone][data-tight] .ccx-jstop:not([open])>summary .sub.ccx-jbenk{display:none}
 html:root .ccx[data-form=phone][data-tight="2"] .ccx-jstop:not([open]) .nm{-webkit-line-clamp:1;line-clamp:1}
+/* 3.7.6: Vergleichsmenge größer als der Akku */
+.ccx-over{margin:10px 0 2px;padding:8px 10px;border-left:3px solid var(--warn);display:grid;gap:8px}.ccx-over p{margin:0;font-size:14px;line-height:1.4;color:var(--ink)}.ccx .ccx-over .ccx-btn{min-height:44px;width:100%;margin:0;font-size:15px}
+.ccx .ccx-ovr{color:var(--warn);font-weight:var(--fw-medium);white-space:nowrap}
+/* Ortssuche: reicht der Platz nicht, weicht zuerst der Zusatz in der Kopfzeile, dann stehen Preis und Akku-Hinweis kleiner; „Navigation“ bleibt sichtbar */
+html:root .ccx[data-form=phone][data-tight] .ccx-hero .ccx-also{display:none}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-figure .ccx-unit{font-size:12.5px;line-height:1.25}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-eyebrow{margin-bottom:0}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-figure .ccx-fcol{gap:0}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-name{margin-top:1px}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-metrics{margin:5px 0 4px}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .infra{margin-top:4px}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-actions{margin-top:3px}

@@ -356,10 +356,26 @@ export function elevAt(cum, km) {
 }
 // 2.13.1: technisch unmögliche Ladeempfehlung? Mehrweg-Energie + gewünschte Ladung passt nicht in den Akku
 // oder schon die einfache Anfahrt verbraucht mehr als 80 % der nutzbaren Kapazität.
+// 3.7.6 (Praxisfehler: 80 kWh Vergleichsmenge bei 57,5-kWh-Akku → jede Station „zu weit“, übrig blieb nur der ungeprüfte Komfortstopp):
+// Die Vergleichsmenge ist frei gewählt und sagt nichts über die Erreichbarkeit. Der Umweg darf immer bis zu DETOUR_ENERGY_SHARE der ladbaren Energie verbrauchen.
 export function tooFar(car, detourKm, energyKWh = car.energyKWh) {
   const cons = car.consumption * tempFactor(car.tempC) / 100, cap = car.capacityKWh || 57.5;
-  return (detourKm || 0) * cons + (energyKWh || 0) > cap || (detourKm || 0) / 2 * cons > 0.8 * cap;
+  const room = Math.max(cap - (energyKWh || 0), DETOUR_ENERGY_SHARE * chargeable(car, energyKWh));
+  return (detourKm || 0) * cons > room || (detourKm || 0) / 2 * cons > 0.8 * cap;
 }
+export const DETOUR_ENERGY_SHARE = 0.15;
+// Frei gewählte Vergleichsmenge ≠ ladbare Energie: mehr als die nutzbare Kapazität passt in kein Fahrzeug
+export const chargeable = (car, energyKWh = car.energyKWh) => Math.min(energyKWh || 0, car.capacityKWh || 57.5);
+// Komfortstopp nur, wenn sein Mehraufwand gegenüber der Hauptempfehlung den Komfortwert nicht übersteigt (je aktiviertem Wunsch wantEur, ohne Wunsch einmal)
+export const comfortWorth = (c, ref, car, profile, wantEur, nWants = 0) => siteBurden(c, car, profile) - siteBurden(ref, car, profile) <= wantEur * Math.max(1, nWants);
+// Liegt die Vergleichsmenge über der nutzbaren Kapazität: Kosten und Dauer für das, was höchstens in dieses Fahrzeug passt (nur Hinweis, die eigene Eingabe bleibt)
+export function overfull(c, car) {
+  const fit = chargeable(car); if (!((car.energyKWh || 0) > fit + 0.5) || !c?.offer || !c.cost) return null;
+  return { want: car.energyKWh, fit, cost: costOf(c.offer, { energyKWh: fit, detourKm: c.detourKm || 0, kw: c.offer.grp?.kw || c.st.maxKw, current: c.cur, car, precond: c.precond }) };
+}
+// 3.7.6 Aufwand eines Standorts vor Ort in €: Kosten (Umwegstrom enthalten) + Ladezeit mit dem Zeitwert des Ladeprofils + Umweg-Fahrzeit mit dem persönlichen Zeitwert.
+// Am Steuer sitzt man in jedem Profil selbst, auch in „Sparsam“. Dadurch muss sich jeder Kilometer Mehrweg lohnen, ohne feste Entfernungsgrenze.
+export const siteBurden = (c, car, profile = 'balanced') => c.cost.total + (c.cost.minutes || 0) * weightsFor(profile || 'price', car).time + (c.detourKm || 0) / 1.2 * Math.max(timeRate(car), weightsFor(profile || 'price', car).time);
 // Kosten für gleiche nutzbare Energie E. detourKm = Mehrweg (hin+zurück), gilt als zusätzlich zu ladende Energie.
 export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false, occupancyMin = null, fromPct = null }) {
   const cons = car.consumption * tempFactor(car.tempC) / 100;
@@ -455,27 +471,28 @@ export function recommend(cands, { mode, routeKm, car, profile = null, amen = nu
   // 3.5: Preis und Zugang getrennt: „bestätigt“ heißt beides – ein nur laut Verzeichnis öffentlicher Standort (access.level 'dir') ist nie die bestätigte Hauptempfehlung
   const confirmed = safe.filter(c => priceClass(c.offer) === 'ok' && c.access?.level !== 'dir');
   const byCost = confirmed.length ? confirmed : safe;
-  const cheapest = byCost[0];
+  const cheapest = byCost[0], load = c => siteBurden(c, car, profile || 'price');
   // 3.5: Hauptempfehlung vor Ort = bester Kompromiss des gewählten Ladeprofils (Kosten + Zeitwert + im Reisekomfort Ausstattung), höchstens um die eingestellte Komfortgrenze teurer als die günstigste Option
   const wEur = c => wish ? wish.eur(c) : 0, wWhy = c => wish ? wish.why(c).join(' · ') : '';
   const sure = byCost.filter(c => !riskOf(c)), pool0 = sure.length ? sure : byCost, base = pool0[0], avoid = cheapest && riskOf(cheapest) && base !== cheapest;
-  if ((profile && (profile !== 'price' || wish) || avoid) && mode !== 'route' && cheapest) {
+  if ((profile || avoid) && mode !== 'route' && cheapest) {
     const W = weightsFor(profile || 'price', car), min = c => (c.cost.minutes || 0) + (c.detourKm || 0) / 1.2, cap = base.cost.total * (1 + (car.comfortPct ?? 15) / 100) + 0.005;
-    const v = c => c.cost.total + min(c) * W.time + (W.comfort ? comfortCost(c, amen) : 0) + wEur(c);
+    const v = c => load(c) + (W.comfort ? comfortCost(c, amen) : 0) + wEur(c);
+    const drive = c => (c.detourKm || 0) / 1.2 * Math.max(timeRate(car), W.time); // ersparte Umwegfahrt ist kein Aufpreis für Komfort und zählt nicht gegen die Grenze
     // Aufpreisgrenze: Komfortgrenze, für Favoriten und erfüllte Wünsche zusätzlich deren Gewicht (höchstens 10 €)
-    const best = pool0.filter(c => c === base || c.cost.total <= cap + Math.min(10, Math.max(0, wEur(base) - wEur(c)))).sort((a, b) => v(a) - v(b))[0];
+    const best = pool0.filter(c => c === base || c.cost.total <= cap + Math.max(0, drive(base) - drive(c)) + Math.min(10, Math.max(0, wEur(base) - wEur(c)))).sort((a, b) => v(a) - v(b))[0];
     if (best !== cheapest && (avoid || v(best) < v(cheapest) - 0.25)) {
       const d = best.cost.total - cheapest.cost.total, t = Math.round(min(cheapest) - min(best)), e = d.toFixed(2).replace('.', ',');
-      const g = wEur(cheapest) - wEur(best);
+      const g = wEur(cheapest) - wEur(best), dk = (cheapest.detourKm || 0) - (best.detourKm || 0);
       if (avoid && (!wWhy(best) || g <= 0.5)) take('best', 'Empfohlen · ohne ungewisse Zufahrt', best, `Die günstigste Option (${cheapest.st.op || cheapest.st.name}) ist ${e} € billiger, aber: ${riskOf(cheapest)}.${confirmed.length ? ' Preis bestätigt.' : ''}`);
       else if (g > 0.5) take('best', wish.fav(best) ? 'Empfohlen · dein Favorit' : 'Empfohlen · passt zu deinen Wünschen', best, `${wWhy(best)}. Gegenüber der günstigsten Option ${d < 0.005 ? 'kein Aufpreis' : e + ' € mehr'}${Math.abs(t) >= 1 ? `, ${Math.abs(t)} min ${t > 0 ? 'schneller' : 'länger'}` : ''} – bewertet mit Preis, Zeit, Umweg, Zugang und deinen Vorlieben.${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}`);
-      else take('best', `Empfohlen · ${W.label}`, best, `${t >= 1 ? `${t} min schneller fertig als die günstigste Option` : 'Besser ausgestatteter Ladestandort als die günstigste Option'} für ${d < 0.005 ? 'keinen Aufpreis' : e + ' € mehr'} (Ladezeit und Umweg mit ${Math.round(W.time * 60)} € je Stunde bewertet, Aufpreis höchstens ${Math.round(car.comfortPct ?? 15)} %).${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}`);
+      else take('best', `Empfohlen · ${W.label}`, best, `${t >= 1 || dk >= 1 ? `${[t >= 1 ? `${t} min schneller fertig` : '', dk >= 1 ? `${dk.toFixed(1).replace('.', ',')} km weniger Umweg` : ''].filter(Boolean).join(' und ')} als die günstigste Option` : 'Besser ausgestatteter Ladestandort als die günstigste Option'} für ${d < 0.005 ? 'keinen Aufpreis' : e + ' € mehr'} (${Math.abs(W.time - timeRate(car)) < 0.001 ? `Ladezeit und Umweg mit ${Math.round(W.time * 60)}` : `Ladezeit mit ${(W.time * 60).toFixed(2).replace('.', ',')}, Umwegfahrt mit ${Math.round(Math.max(timeRate(car), W.time) * 60)}`} € je Stunde bewertet, Aufpreis höchstens ${Math.round(car.comfortPct ?? 15)} %${dk >= 1 ? ' zuzüglich ersparter Umwegfahrt' : ''}).${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}`);
     }
   }
   take('cheap', confirmed.length ? 'Günstigste bestätigte Option' : 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren; Zahlungsweg passt zu deinem Profil.${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}${wWhy(cheapest) && recs.length === 0 ? ` Passt zu deinen Vorlieben: ${wWhy(cheapest)}.` : ''}`);
   const fav = wish && mode !== 'route' ? allByCost.filter(c => free(c) && wish.fav(c)).sort((a, b) => a.cost.total + wEur(a) - b.cost.total - wEur(b))[0] : null;
   if (fav && !recs.some(r => wish.fav(r.c))) take('fav', 'Dein Favorit', fav, `${wWhy(fav)}. ${fav.cost.total > cheapest?.cost.total ? `${(fav.cost.total - cheapest.cost.total).toFixed(2).replace('.', ',')} € teurer als die günstigste Option – der Mehrwert als Favorit reicht dafür nicht.` : 'Preis oder Zahlungsweg nicht bestätigt.'}`);
-  const potential = confirmed.length ? safe.filter(c => priceClass(c.offer) !== 'ok' && c.cost.total < cheapest.cost.total - 0.005).find(free) : null;
+  const potential = confirmed.length ? safe.filter(c => priceClass(c.offer) !== 'ok' && c.cost.total < cheapest.cost.total - 0.005 && (mode === 'route' || load(c) < load(recs[0]?.c || cheapest))).find(free) : null;
   if (potential) take('potential', 'Potenziell günstiger', potential, `≈ ${(cheapest.cost.total - potential.cost.total).toFixed(2).replace('.', ',')} € günstiger als die günstigste bestätigte Option – aber nur mit ${priceClass(potential.offer) === 'cap' ? 'Preisobergrenze' : 'unverbindlichem Preis'} belegt; vor dem Laden in App bzw. am Terminal prüfen.`);
   const unclear = allByCost[0];
   if (unclear && unclear.useOk === false && (!cheapest || unclear.cost.total < cheapest.cost.total - 0.005))
@@ -500,7 +517,7 @@ export function recommend(cands, { mode, routeKm, car, profile = null, amen = nu
     take('later', 'Später günstiger', later, later && `Ab ${timeAt(later.offer.ahead.at, stationTz(later.st))} ${later.offer.ahead.energy.toFixed(2).replace('.', ',')} €/kWh statt ${later.offer.energy.toFixed(2).replace('.', ',')} €/kWh.`);
   }
 
-  const noApp = sureFirst(byCost.filter(c => c.offer.kind === 'adhoc' && !/tesla/i.test(c.st.op || ''))).find(free);
+  const noApp = sureFirst(byCost.filter(c => c.offer.kind === 'adhoc' && !/tesla/i.test(c.st.op || '')).sort(mode === 'route' ? () => 0 : (a, b) => load(a) - load(b))).find(free);
   take('noapp', 'Fremdanbieter ohne App/Registrierung', noApp, noApp && 'Ad-hoc-Tarif ohne Vertrag (Karte/QR), kein Tesla-Konto nötig.');
 
   const main = recs[0]?.c;

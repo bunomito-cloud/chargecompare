@@ -1,6 +1,6 @@
 {
- "at": "2026-12-23T07:41:52.763Z",
- "proto": "http://127.0.0.1:8770/prototype/",
+ "at": "2026-12-26T06:47:30.862Z",
+ "proto": "http://127.0.0.1:8771/prototype/",
  "res": [
   {
    "n": "Stale: während der Berechnung ist das Ergebnis markiert/leer, Cockpit zeigt kein altes Instrument, Standardoberfläche nennt Ungültigkeit",
@@ -30,7 +30,7 @@
   {
    "n": "Cockpit – Instrument: Station, Gesamtkosten und Preisqualität identisch zum Kanon (erste Empfehlung)",
    "ok": true,
-   "d": "{\"hero\":\"13,74€\",\"q\":\"ok\"}"
+   "d": "{\"hero\":\"20,35€\",\"q\":\"ok\"}"
   },
   {
    "n": "Cockpit – Tickets: nur kanonische Stationen in kanonischer Reihenfolge (die „nächstgelegene Option“ darf zusätzlich erscheinen)",
@@ -40,7 +40,7 @@
   {
    "n": "Sprachzusammenfassung/Faktenbasis: Hauptempfehlung und Gesamtkosten wie Kanon",
    "ok": true,
-   "d": "{\"id\":\"lichtblick:7a5607a6-e358-4a86-be34-33a56bed5b07\"}"
+   "d": "{\"id\":\"vaylens:51c763e1-e1a6-4557-9add-14b49ed331db\"}"
   },
   {
    "n": "Context-Builder auf dem echten Ergebnis: valide, nur Whitelist, keine persönlichen Daten ohne Opt-in",
@@ -50,12 +50,12 @@
   {
    "n": "Cockpit – Detail: Gesamtkosten und Preisqualität der ersten drei empfohlenen Stationen identisch zum Kanon",
    "ok": true,
-   "d": "[[\"lichtblick:7\",\"13,74\",\"13,74\",\"ok\",\"ok\"],[\"vaylens:e10d\",\"12,52\",\"12,52\",\"hint\",\"hint\"],[\"eround:06102\",\"14,78\",\"14,78\",\"ok\",\"ok\"]]"
+   "d": "[[\"vaylens:51c7\",\"20,35\",\"20,35\",\"ok\",\"ok\"],[\"eround:3eb8f\",\"17,51\",\"17,51\",\"ok\",\"ok\"],[\"vaylens:ec67\",\"19,59\",\"19,59\",\"ok\",\"ok\"]]"
   },
   {
    "n": "Strecke: Reiseinstrument (UX 12): Ladestopps = kanonische Stopps (IDs, Reihenfolge, kWh und Kosten je Stopp), Rollen wie res.recs, Ladezeiten als Schätzung",
    "ok": true,
-   "d": "{\"status\":\"plan\",\"ids\":[1,1,1],\"same\":true,\"E\":[27.78800878601345],\"txt\":[\" 1Nächster Ladestopp · km 4 Comfortcharge · Hansastr. 1 24 → 72 % Akku27,8 kWh laden17 min\"],\"order\":true,\"dur\":true}"
+   "d": "{\"status\":\"plan\",\"ids\":[1,1,1],\"same\":true,\"E\":[32.28818158601346],\"txt\":[\"1 FeuchtSupercharger · 10:12 · 18 → 74 %≈ 0,38 €/kWh · zuletzt bekannt 10.12.Günstigste un\"],\"order\":true,\"dur\":true}"
   },
   {
    "n": "keine Skriptfehler",
