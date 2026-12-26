@@ -21,7 +21,7 @@
     "acceptance": "Produktion 3.7.6 vom Eigentümer am 26.12.2026 freigegeben und live geprüft (Emulation); Standortabfrage am echten iPhone noch offen",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.7.7"
+    "testVersion": "3.7.8"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -80,14 +80,16 @@
     "Zusatzempfehlungen (Komfort, Alternative) nie an Sperren und Gewichtung vorbeiführen: Fallen alle regulären Vorschläge weg, wird sonst der ungeprüfte Zusatz zur Hauptempfehlung",
     "Frei gewählte Vergleichsmenge und tatsächlich ladbare Fahrzeugenergie sind zwei Größen: getrennt rechnen und getrennt anzeigen",
     "Das Gesamtbild eines Betreibers belegt keinen öffentlichen Zugang an einem einzelnen Firmenstandort",
-    "Freigabe heißt auch Einstellungen: Getrennte Speicher für Test und Produktion brauchen bei jeder Freigabe einen Abgleich gegen den letzten gemeinsamen Stand, sonst zeigt dieselbe Version ein anderes Ergebnis"
+    "Freigabe heißt auch Einstellungen: Getrennte Speicher für Test und Produktion brauchen bei jeder Freigabe einen Abgleich gegen den letzten gemeinsamen Stand, sonst zeigt dieselbe Version ein anderes Ergebnis",
+    "Ein leeres Feld kann gelöscht oder nie übernommen sein: Löschungen beim Speichern vermerken und ohne Beleg fragen statt wiederherstellen",
+    "Hängt ein Debugger (Playwright) am wartenden Service Worker, blockiert Chromium das Neuladen: vor der Fehlersuche in der App ohne Debugger gegenprüfen"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (448/448)",
+    "unit": "node --test tests/*.test.mjs (464/464)",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",
@@ -110,7 +112,9 @@
       "tests/umstieg361-e2e.mjs",
       "tests/inventar362-e2e.mjs",
       "tests/umweg376-e2e.mjs",
-      "tests/abgleich377-e2e.mjs"
+      "tests/abgleich377-e2e.mjs",
+      "tests/ortssuche378-e2e.mjs",
+      "tests/strecke378-e2e.mjs"
     ],
     "realDevices": "3.6.1 und 3.6.2 vom Anwender als erfolgreich gemeldet, nicht selbst geprüft"
   },

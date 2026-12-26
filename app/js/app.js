@@ -20,7 +20,7 @@ import { fromHash } from './vehicle.js';
 import * as build from './build.js';
 import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
-import { adoptSettings, testDiff, takeTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
+import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
 export const VERSION = '3.7.8';
 const $ = s => document.querySelector(s);
@@ -1487,7 +1487,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ou
 window.addEventListener('pageshow', e => { if (e.persisted) outdated(0, 2000); });
 // Dauerhaft sichtbare Seite (Tesla): alle zehn Minuten, aber nie während einer Eingabe
 setInterval(() => { if (!document.hidden && !$('#go').disabled && !document.activeElement?.matches?.('input,textarea,select')) outdated(); }, 6e5);
-app.build = build.BUILD; app.outdated = outdated; app.store = { diff: () => testDiff(), take: () => takeTest(), info: storageInfo, state: () => build.check(5000) };
+app.build = build.BUILD; app.outdated = outdated; const askName = x => { const id = /^contracts\.(.+)$/.exec(x.p)?.[1]; return id ? `Tarif ${(catalog?.providers || []).find(p => p.id === id)?.name || ''}`.trim() : x.name; };
+app.store = { diff: () => testDiff(), gone: () => testGone(), take: () => takeTest(), ask: () => [...new Set(askTest().map(askName))], answer: yes => answerTest(yes), named: askTest().length ? loadCatalog().then(c => { catalog ||= c; }).catch(() => { }) : null, say: (m, bad) => say(m, bad), info: storageInfo, state: () => build.check(5000) };
 
 // ---------- Start ----------
 (async () => {

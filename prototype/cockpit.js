@@ -98,7 +98,7 @@ function build() {
       <div class="ccx-seg" id="ccxModeSeg" role="group" aria-label="Suchart"><button type="button" data-mode="place" aria-pressed="true">Ort</button><button type="button" data-mode="route" aria-pressed="false">Strecke</button></div>
       <div class="ccx-seg" role="group" aria-label="Stromart"><button type="button" data-cur="ac">AC</button><button type="button" data-cur="dc">DC</button><button type="button" data-cur="any">Alle</button></div>
       <i class="ccx-vsep" aria-hidden="true"></i>
-      <label class="ccx-chip ccx-kwh"><span class="sr">Energie</span><select id="ccxEnergy" aria-label="Zu ladende Energie in kWh" style="all:unset;font-weight:var(--fw-bold);cursor:pointer"></select></label>
+      <label class="ccx-chip ccx-kwh"><span class="sr">Energie</span><select id="ccxEnergy" aria-label="Zu ladende Energie in kWh" style="all:unset;font-weight:var(--fw-bold);cursor:pointer"></select><span hidden><input id="ccxEnergyOwn" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Eigene Energiemenge in kWh, 5 bis 80"> kWh</span></label>
       <button type="button" class="ccx-chip" data-open="filter"><span class="dot" hidden></span><span class="lbl">Filter</span></button>
     </div></div>
     ${wantBar()}
@@ -167,7 +167,7 @@ function build() {
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
-  sel.innerHTML = vals.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v} kWh</option>`).join('');
+  sel.innerHTML = vals.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${String(v).replace('.', ',')} kWh</option>`).join('') + '<option value="x">Eigener Wert …</option>';
   syncChips();
   requestAnimationFrame(() => map.invalidateSize());
 }
@@ -209,8 +209,14 @@ function wire() {
   for (const id of ['#cfT', '#cfF', '#cfS', '#prefNets', '#prefShops', '#prefFood', '#prefSt']) $(id).addEventListener('change', syncWants); syncWants();
   $('#current').addEventListener('change', syncChips); $('#optMode').addEventListener('change', syncProfile);
   new MutationObserver(syncChips).observe($('#search .seg'), { subtree: true, attributes: true, attributeFilter: ['class'] }); // Suchart kann auch aus der letzten Sitzung stammen
-  $('#ccxEnergy').addEventListener('change', e => { $('#energy').value = e.target.value; $('#energy').dispatchEvent(new Event('change', { bubbles: true })); if (CC.state() && !$('#go').disabled) form.requestSubmit(); });
-  $('#energy').addEventListener('change', () => { const v = $('#energy').value; const s = $('#ccxEnergy'); if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v} kWh`, v)); s.value = v; });
+  // 3.7.8: jede Energiemenge von 5 bis 80 kWh frei eingeben; das Feld ersetzt so lange die Auswahl an derselben Stelle
+  const ownE = $('#ccxEnergyOwn'), swap = on => { $('#ccxEnergy').hidden = on; ownE.parentElement.hidden = !on; }, done = () => {
+    if (ownE.parentElement.hidden) return; const v = Math.round(+ownE.value.trim().replace(',', '.') * 10) / 10, s = $('#ccxEnergy'), ok = v >= 5 && v <= 80; swap(false); s.value = String(+$('#energy').value);
+    if (ownE.value.trim() && !ok) { CC.store.say('Bitte 5 bis 80 kWh eingeben.', true); return; } if (!ok || v === +$('#energy').value) return;
+    if (![...s.options].some(o => +o.value === v)) s.add(new Option(`${String(v).replace('.', ',')} kWh`, String(v)), s.options.length - 1); s.value = String(v); s.dispatchEvent(new Event('change', { bubbles: true })); };
+  ownE.addEventListener('blur', done); ownE.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ownE.blur(); } });
+  $('#ccxEnergy').addEventListener('change', e => { if (e.target.value === 'x') { swap(true); ownE.value = ''; ownE.placeholder = $('#energy').value.replace('.', ','); ownE.focus(); return; } $('#energy').value = e.target.value; $('#energy').dispatchEvent(new Event('change', { bubbles: true })); if (CC.state() && !$('#go').disabled) form.requestSubmit(); });
+  $('#energy').addEventListener('change', () => { const v = $('#energy').value; const s = $('#ccxEnergy'); if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v.replace('.', ',')} kWh`, v), s.options.length - 1); s.value = v; });
   // 3.1: Bedienfelder reagieren aufeinander – Eingabe: Ergebnisfläche weicht; Einstellungen/Details: Suchkapsel weicht; danach zurück zum Ergebnis
   document.addEventListener('cc:prices', e => toast(e.detail));
   document.addEventListener('cc:missing', e => { if (e.detail === 'options') openOptions(); else { setCompact(false); if (pane === 'more') show('decide', 'peek'); } });
@@ -242,6 +248,8 @@ function wire() {
     const pick = t.closest('.sumPick'); if (pick) { openDetail(pick.dataset.id); return; } // 2.27-Zusammenfassung: Station antippen
     if (t.closest('[data-back]')) { show(ui.backTo || 'decide', detent === 'min' ? 'peek' : detent); return; }
     if (t.closest('[data-wx-edit]')) { openOptions('carOpts'); $('#wxPct').focus(); return; }
+    if (t.closest('[data-ask-yes]')) { if (CC.store.answer(true)) location.reload(); return; }
+    if (t.closest('[data-ask-no]')) { CC.store.answer(false); document.querySelectorAll('[data-ask]').forEach(x => x.remove()); renderVersion(); return; }
     if (t.closest('[data-take-test]')) { if (CC.store.take()) location.reload(); return; }
     const ef = t.closest('[data-energy-fit]'); if (ef) { const s = $('#ccxEnergy'), v = ef.dataset.energyFit; if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v.replace('.', ',')} kWh`, v)); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
     const ar = t.closest('[data-arrive]'); if (ar) { const s = $('#arrive'); s.value = ar.dataset.arrive; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
@@ -508,10 +516,11 @@ function wireCompact() {
 }
 function renderHello() {
   ui.root.removeAttribute("data-mode"); setCompact(false);
+  if (askHtml() && !ui.askNamed) { ui.askNamed = true; CC.store.named?.then(() => document.querySelectorAll('[data-ask]').forEach(x => { x.outerHTML = askHtml(); })); } // Tarifnamen stehen erst nach dem Laden des Katalogs fest
   const fr = firstRunCard(), sm = $('#search .seg button.on')?.dataset.mode; ui.helloMode = sm;
   if (sm === 'route') { ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wohin geht die Reise?</h2><p>Start, Ziel und Akkustand genügen.</p></div>`; ui.root.toggleAttribute('data-empty', !fr && !wide()); setDetent('peek'); return; }
   ui.root.removeAttribute('data-empty');
-  ui.p.decide.innerHTML = `${fr}<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Vergleich der Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren.</p>
+  ui.p.decide.innerHTML = `${askHtml()}${fr}<div class="ccx-hello"><h2>Wo möchtest du laden?</h2><p>Vergleich der Gesamtkosten inklusive Umweg, Ladeverlusten und Gebühren.</p>
     <div class="ccx-actions"><button type="button" class="ccx-btn primary" data-hello="gps">Mein Standort</button><button type="button" class="ccx-btn" data-geo-map>Auf Karte wählen</button></div></div>`;
   setDetent('peek');
 }
@@ -520,7 +529,7 @@ function renderBusy() {
   if (ui.early) return; // Hauptplan ist schon sichtbar – nicht wieder verdecken
   ui.dock.innerHTML=''; syncDock(); ++threadSeq; threadLayer?.clearLayers(); markSelected(null);
   const st = $('#status').textContent || 'Berechnung läuft …', route = $('#search .seg button.on')?.dataset.mode === 'route', step = /Ladeplan/.test(st) ? 4 : /Umwege/.test(st) ? 3 : /Ladestationen entlang/.test(st) ? 2 : 1, pv = ui.preview;
-  ui.p.decide.innerHTML = `<div class="ccx-busy">${pv ? `<h2>${Math.round(pv.km)} km · ${hm(pv.min)} Fahrt</h2>` : `<h2>${route ? 'Reise wird geplant' : 'Suche läuft'}</h2>`}${route ? `<ol class="ccx-steps" aria-hidden="true">${['Route', 'Stationen', 'Umwege', 'Ladeplan'].map((x, i) => `<li class="${i + 1 < step ? 'done' : i + 1 === step ? 'on' : ''}">${x}</li>`).join('')}</ol>` : ''}<div class="ccx-eyebrow">${esc(st)}<button type="button" id="cancelRun2" class="ccx-textbtn">Abbrechen</button></div></div><div class="ccx-skel" style="height:72px"></div><div class="ccx-skel" style="height:52px"></div><div class="ccx-skel" style="height:52px"></div>`;
+  ui.p.decide.innerHTML = `<div class="ccx-busy"><div class="ccx-bhead">${pv ? `<h2>${Math.round(pv.km)} km · ${hm(pv.min)} Fahrt</h2>` : `<h2>${route ? 'Reise wird geplant' : 'Suche läuft'}</h2>`}<button type="button" id="cancelRun2" class="ccx-textbtn">Abbrechen</button></div>${route ? `<ol class="ccx-steps" aria-hidden="true">${['Route', 'Stationen', 'Umwege', 'Ladeplan'].map((x, i) => `<li class="${i + 1 < step ? 'done' : i + 1 === step ? 'on' : ''}">${x}</li>`).join('')}</ol>` : ''}<div class="ccx-eyebrow">${esc(st)}</div></div><div class="ccx-skel" style="height:72px"></div><div class="ccx-skel" style="height:52px"></div><div class="ccx-skel" style="height:52px"></div>`;
   if (pane === 'detail' || pane === 'list') show('decide', detent === 'min' ? 'peek' : detent); // keine alten Ergebnisse als aktuell zeigen (wie 2.27)
 }
 function dropPreview() { ui.preview?.lay.remove(); ui.preview = null; }
@@ -599,7 +608,7 @@ function renderDecide() {
   const rail = alts.map(r => altCard(r, base, nearIsShown && r.c.st.id === near.st.id)).join('') + nearCard;
   const railBlock = rail ? `<div class="ccx-h"><span>Alternativen</span><span>${alts.length + (nearCard ? 1 : 0)}</span></div><div class="ccx-rail">${rail}</div>` : '';
   // Tesla-Breitbild: Alternativen als Tickets am unteren Kartenrand (Entscheidung ohne Scrollen); Smartphone: unter dem Hauptinstrument
-  h += scPlaceHtml();
+  h += askHtml() + scPlaceHtml();
   if (wide()) { ui.dock.innerHTML = railBlock; h += why; } else { ui.dock.innerHTML = ''; h += railBlock + why; } // Alternativtickets direkt unter dem Hauptinstrument, Begründung danach
   syncDock();
   h += legacyBlock('Antworten auf die Leitfragen', '#summary', false, 'sum');
@@ -710,11 +719,13 @@ function openDetail(id, { pan = true, keep = false } = {}) {
 }
 
 // 3.7.7: installierte Fassung oben unter „Mehr“: Nummer, Abgleich mit der Auslieferung, Speicherort; Abweichungen vom Testzugang nur, wenn beide denselben Speicher haben
+// 3.7.8: Rückfrage nach dem ersten Abgleich – steht nur, solange sie offen ist; eine Antwort genügt
+const askHtml = () => { const n = REL ? CC.store?.ask() || [] : []; return n.length ? `<div class="ccx-over" data-ask><p><b>Nur im Testzugang vorhanden: ${n.map(esc).join(', ')}.</b> Hier gelöscht oder noch nicht übernommen?</p><button type="button" class="ccx-btn" data-ask-yes>Übernehmen</button><button type="button" class="ccx-btn" data-ask-no>Nicht übernehmen</button></div>` : ''; };
 async function renderVersion() {
   const i = $('#ccxVerInfo'), box = $('#ccxTestDiff'); if (!i || !CC.store) return;
-  const [s, m] = await Promise.all([CC.store.state().catch(() => null), CC.store.info().catch(() => null)]), d = REL ? CC.store.diff() : null;
-  i.textContent = [s?.s === 'ok' ? 'aktuell' : s?.s === 'old' ? 'neue Version wird bei der nächsten Suche geladen' : 'Aktualität gerade nicht prüfbar', REL ? 'Produktion' : 'Testzugang', m?.standalone ? 'Home-Bildschirm-App mit eigenem Speicher' : 'Browser', ...(REL && d && !d.length ? ['Einstellungen wie im Testzugang'] : [])].join(' · ');
-  box.innerHTML = d?.length ? `<p class="ccx-sub">Anders als im Testzugang: ${d.map(esc).join(', ')}</p><button type="button" class="ccx-btn" data-take-test>Werte aus dem Testzugang übernehmen</button>` : '';
+  const [s, m] = await Promise.all([CC.store.state().catch(() => null), CC.store.info().catch(() => null)]), d = REL ? CC.store.diff() : null, gone = REL ? CC.store.gone() : [], ask = askHtml();
+  i.textContent = [s?.s === 'ok' ? 'aktuell' : s?.s === 'old' ? 'neue Version wird bei der nächsten Suche geladen' : 'Aktualität gerade nicht prüfbar', REL ? 'Produktion' : 'Testzugang', m?.standalone ? 'Home-Bildschirm-App mit eigenem Speicher' : 'Browser', ...(REL && d && !d.length && !gone.length && !ask ? ['Einstellungen wie im Testzugang'] : [])].join(' · ');
+  box.innerHTML = ask + (gone.length ? `<p class="ccx-sub">Hier entfernt und nicht wiederhergestellt: ${gone.map(esc).join(', ')}</p>` : '') + (d?.length ? `<p class="ccx-sub">Anders als im Testzugang: ${d.map(esc).join(', ')}</p><button type="button" class="ccx-btn" data-take-test>Werte aus dem Testzugang übernehmen</button>` : '');
 }
 function renderMore() {
   renderVersion();
