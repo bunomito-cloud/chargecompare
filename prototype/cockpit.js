@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.7.2<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.7.3<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,14 +68,14 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.7.2 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.7.3 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
   CC = window.CC; S = CC.settings(); map = CC.map();
   applyTheme(); build(); wire(); tuneMap(); layout();
   radiusLabel();
-  const r = CC.state(); if (r) { res = r; seenRuns = CC.runs; render(); } else renderHello();
+  const r = CC.state(); if (r) { res = r; seenRuns = CC.runs; render(); } else renderHello(); wantPick();
 }
 
 // ---------- Aufbau: 2.27-Bausteine in die neue Bühne übernehmen (nicht kopieren – gleiche Elemente, gleiche Ereignisse) ----------
@@ -258,7 +258,6 @@ function wire() {
     if (t.closest('[data-geo-force]')) { CC.geoForce(); return; }
     if (t.closest('[data-geo-copy]')) { const b = t.closest('[data-geo-copy]'), x = `${(ui.p.decide.querySelector('.ccx-msg')?.textContent.match(/\(Diagnose:[^)]*\)/) || [''])[0]} [${innerWidth}×${innerHeight}/${screen.height} · ${navigator.standalone ? 'Symbol' : 'Browser'} · ${isSecureContext ? 'https' : 'unsicher'} · SW ${navigator.serviceWorker?.controller ? 'ja' : 'nein'} · von ${document.referrer ? 'Seite' : 'außen'}] ${navigator.userAgent}`; Promise.resolve(navigator.clipboard?.writeText(x)).then(() => { b.textContent = 'Kopiert ✓'; }, () => { b.textContent = 'Kopieren nicht möglich'; }); return; }
     if (t.closest('[data-geo-safari]')) { openSafari(); return; }
-    if (t.closest('[data-geo-reload]')) { CC.geoReload(); return; }
     if (t.closest('[data-geo]')) { $($('#search .seg button.on')?.dataset.mode === 'route' ? '#gpsFrom' : '#gpsBtn').click(); return; }
     if (t.closest('[data-hello=gps]')) { $('#gpsBtn').click(); return; }
     if (t.closest('[data-hello=focus]')) { $($('#search .seg button.on')?.dataset.mode === 'route' ? '#from' : '#place').focus(); }
@@ -516,22 +515,17 @@ function renderBusy() {
   if (pane === 'detail' || pane === 'list') show('decide', detent === 'min' ? 'peek' : detent); // keine alten Ergebnisse als aktuell zeigen (wie 2.27)
 }
 function dropPreview() { ui.preview?.lay.remove(); ui.preview = null; }
-// Standort abgelehnt: der jeweils nächste sinnvolle Schritt. iOS trennt Home-Bildschirm-App und Safari; Neuladen verwirft alles, was sich Safari für diese Seite gemerkt hat.
+// Standort abgelehnt: „Neu abfragen“ öffnet in Safari standort.html (neues Hauptdokument), sonst fragt dieselbe Seite neu
 function geoActions(t) {
-  const m = t.match(/\(Diagnose: G(\d)(n?) · ([^·)]+)/); if (!m) return '';
-  const btn = (k, x, p) => `<button type="button" class="ccx-btn${p ? ' primary nogo' : ''}" data-geo${k}>${x}</button>`, map = p => btn('-map', 'Auf Karte wählen', p), again = p => btn('', 'Erneut abfragen', p), safari = btn('-safari', 'In Safari öffnen'), home = /Home/.test(m[3]);
+  const m = t.match(/\(Diagnose: G(\d) · ([^·)]+)/); if (!m) return '';
+  const btn = (k, x, p) => `<button type="button" class="ccx-btn${p ? ' primary nogo' : ''}" data-geo${k}>${x}</button>`, home = /Home/.test(m[2]);
   const row = (h, x = '') => `<div class="ccx-geo"><h2>${m[1] === '1' ? 'Standort nicht freigegeben' : 'Standort nicht verfügbar'}</h2><div class="ccx-actions">${h}</div><div class="ccx-msg err">${esc(t)}</div></div><div class="ccx-geomore">${x}<button type="button" class="ccx-textbtn" data-geo-copy>Diagnose kopieren</button></div>`;
-  if (lockedUntil()) return row(map(true) + (home ? safari : ''), '<button type="button" class="ccx-textbtn" data-geo-force>Trotzdem abfragen</button>');
-  const silent = /Safari/.test(m[3]) && +(t.match(/· (\d+) ms/)?.[1] ?? 1e4) < 500; // ohne Nachfrage abgelehnt: erneutes Antippen ist nicht der nächste Schritt
-  const more = m[2] ? '<button type="button" class="ccx-textbtn" data-geo-reload>Neu laden</button>' : '<button type="button" class="ccx-textbtn" data-geo>Erneut abfragen</button>', direct = / · direkt in Safari/.test(t);
-  if (m[1] === '1' && silent && !direct && / · granted/.test(t)) return row(btn('-safari', 'In Safari öffnen', true) + map(), more); // 3.7.2: Browseransicht einer anderen App hat eine eigene Freigabe
-  if (m[1] === '1' && silent) return row(map(true) + (m[2] ? btn('-reload', 'Neu laden') : again(false)), direct ? '' : '<button type="button" class="ccx-textbtn" data-geo-safari>In Safari öffnen</button>');
-  if (m[1] !== '1' || !m[2]) return row(again(true) + map());
-  if (home) return row(map(true) + safari, '<button type="button" class="ccx-textbtn" data-geo>Erneut abfragen</button>');
-  return row(btn('-reload', 'Neu laden', true) + map());
+  if (lockedUntil()) return row(btn('-map', 'Auf Karte wählen', true) + (home ? btn('-safari', 'In Safari öffnen') : ''), '<button type="button" class="ccx-textbtn" data-geo-force>Trotzdem abfragen</button>');
+  return row(btn('', m[1] === '1' ? 'Neu abfragen' : 'Erneut abfragen', true) + btn('-map', 'Auf Karte wählen'), home ? '<button type="button" class="ccx-textbtn" data-geo-safari>In Safari öffnen</button>' : '');
 }
 function renderPicked() { const h = ui.p.decide.querySelector('.ccx-hello'); if (h) h.innerHTML = '<h2>Start gesetzt</h2><p>Gewählter Kartenpunkt als Start. Jetzt Ziel und Akkustand eingeben.</p>'; }
 // 3.4.4: Standort ohne Browser-Freigabe wählen: Karte unter das feste Kreuz schieben, bestätigen. Gilt für Umkreissuche und Start der Strecke.
+const wantPick = () => { if (CC.wantPick && ui.root) { CC.wantPick = false; setTimeout(startPick, 60); } }; document.addEventListener('cc:pick', wantPick); // von standort.html: „Auf Karte wählen“
 function startPick() {
   if (CC.picking) return; const box = $('.ccx-stage', ui.root), el = document.createElement('div'), old = { c: map.getCenter(), z: map.getZoom() }; CC.picking = true; ui.root.classList.add('ccx-picking');
   el.id = 'ccxPick'; el.innerHTML = '<i class="cross" aria-hidden="true"></i><p class="hint">Karte verschieben, bis das Kreuz auf deinem Standort liegt</p><div class="bar"><button type="button" class="ccx-btn" data-x>Abbrechen</button><button type="button" class="ccx-btn primary nogo" data-ok>Hier bin ich</button></div>';

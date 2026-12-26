@@ -6,8 +6,8 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.6.2** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 25.12.2026 freigegeben; Speicher `cc2.` wie bisher |
-| **Testversion 3.7.2** (Freigabe offen) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | bis 3.6.2 in `main` enthalten, 3.7.2 nur in der Testversion |
+| **Testversion 3.7.3** (Freigabe offen) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | bis 3.6.2 in `main` enthalten, 3.7.3 nur in der Testversion |
 
 - **Rückweg auf 3.6.1:** Zweig `sicherung-3.6.1-vor-3.6.2` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar. Ältere Rückwege: `docs/verlauf/TECH_HANDOVER.md`, Abschnitt „Produktion 3.6.2“.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
@@ -28,7 +28,7 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 - **Übernahme (3.4.7):** `adoptSettings` übernimmt einmal je Gerät feldweise (`adopted.voll`); nichts wird gelöscht. Safari, Home-Bildschirm-Symbol und Tesla haben getrennte Speicher, dort hilft nur Export/Import.
 - **Standort (3.4.1):** WebKit merkt sich eine Ablehnung, bis die Seite neu geladen wird. `app/js/geo.js` fragt danach über `app/geo.html` neu, höchstens einmal je Antippen. Technikverlauf, Abschnitte 3.4.1 und 3.4.2.
 - **Standort (3.4.4):** Außerhalb von Safari verlängert jede Abfrage eine bestehende iOS-Sperre um 24 Stunden. Deshalb nach einer Ablehnung nie ungefragt abfragen (Ausnahme ab 3.7.1: in Safari einmal je Rückkehr, wenn die Website erlaubt ist, `retryOnReturn`); der Ersatzweg ist „Auf Karte wählen“. Abschnitt 3.4.4 im Technikverlauf.
-- **„Safari“ lehnt sofort ab, Website erlaubt (3.7.2):** Ursache offen, die allgemeinen Ortungsdienste sind durch Gegenprobe ausgeschlossen. Kandidaten: Browseransicht einer anderen App (gleiche Kennung, eigene Ortungsfreigabe) oder iOS-Sperre nur für diese Domain (WebKit fragt je Domain). „In Safari öffnen“ (`?standort=`) trennt beide; Diagnose dann mit „direkt in Safari“. Keine pauschalen Hinweise auf iPhone-Einstellungen.
+- **Standort, iPhone lehnt sofort ab (3.7.3):** Ursprung offen: 3.4.0 rief genauso ab wie 2.7 und wurde trotzdem abgelehnt. Plausibel ist eine iOS-Sperre für diese Domain, unbewiesen. Eigene Verschärfung ab 3.4.1 (Rahmen, Abfrage nach dem Laden) ist entfernt: antippen → sofort `getCurrentPosition` im Hauptdokument; nach einer Ablehnung `standort.html`. Nie wieder Rahmen, automatisches Nachfragen oder pauschale Einstellungshinweise.
 - **Vor dem Setzen von `TECH_COMMIT`** prüfen, dass der Commit auf GitHub liegt.
 - **Eigener Speicher der Testversion** (`cc4t.`): Werte werden beim ersten Start einmalig aus `cc3t.` oder `cc2.` übernommen, nur lesend. Eigene Werte der Testversion gewinnen immer.
 - **Pflichtangaben** werden vor der Berechnung am Feld gemeldet. Ein Akkustand älter als 3 Stunden gilt nicht mehr als „jetzt“.

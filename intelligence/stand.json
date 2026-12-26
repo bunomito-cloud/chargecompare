@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.6.2",
     "productionRollbackBranch": "sicherung-3.6.1-vor-3.6.2",
-    "acceptance": "Produktion 3.6.2 freigegeben und live geprüft (25.12.2026); 3.7.2 nur Testversion, Freigabe offen",
+    "acceptance": "Produktion 3.6.2 freigegeben und live geprüft (25.12.2026); 3.7.3 nur Testversion, Freigabe offen",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.7.2"
+    "testVersion": "3.7.3"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",

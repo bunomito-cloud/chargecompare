@@ -16,7 +16,7 @@ test('Keine Endlosschleife: höchstens zwei Neuladungen je Zielstand, neuer Stan
   const full = { to: B, n: MAX_TRIES, at: 0 }; assert.equal(nextTry(full, B, 1), null); assert.equal(nextTry(full, A, 1).n, 1); assert.equal(nextTry(full, B, TRY_MS).n, 1);
 });
 test('App fragt vor der Suche, bei Rückkehr und beim Start; Neubewertung entfernt unzulässige Stationen; Sammelpunkt prüft den Zugang', () => {
-  const s = src('app/js/app.js'); assert.match(s, /if \(await outdated\(2500\)\) return;/); assert.match(s, /visibilitychange', \(\) => \{ if \(!document\.hidden\) \{ outdated\(/); assert.match(s, /resume\(\); outdated\(\);/);
+  const s = src('app/js/app.js'); assert.match(s, /if \(await outdated\(2500\)\) return;/); assert.match(s, /visibilitychange', \(\) => \{ if \(!document\.hidden\) \{ outdated\(/); assert.match(s, /resume\([^;]*\); geoReturn\(\); outdated\(\);/);
   assert.ok(!/Object\.assign\(x, candidate\(x\.st, c, x\.detourKm, \{ (dist|kmAlong)/.test(s), 'candidate() = null darf die Station nicht stehen lassen'); assert.match(s, /res\.base = openOnly\(res\.base, [^)]*\); res\.cands = openOnly\(res\.cands, /);
   const c = (op, reg) => ({ st: { src: 'afir', op, name: op, cc: 'DE', groups: [], reg } }), l = [c('Techem Energy Services GmbH', { k: 'none' }), c('SKF', { k: 'none' }), c('Netz', { k: 'net', net: true })]; assert.deepEqual(openOnly(l, false).map(x => x.st.op), ['Netz']);
 });

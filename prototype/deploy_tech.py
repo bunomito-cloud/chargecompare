@@ -29,7 +29,7 @@ def main(app: Path, slug: str) -> int:
         (out / 'js').mkdir(parents=True); (out / 'tesla').mkdir()
         for f in (app / 'js').glob('*.js'): shutil.copy(f, out / 'js' / f.name)
         shutil.copytree(app / 'vendor', out / 'vendor')
-        for f in ('styles.css', 'geo.html', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
+        for f in ('styles.css', 'standort.html', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
         (out / 'katalog').mkdir(); shutil.copy(app / 'data' / 'contracts' / 'catalog.json', out / 'katalog' / 'catalog.json'); shutil.copytree(app / 'data' / 'access', out / 'data' / 'access') # 3.5: eigener Tarifkatalog dieser Version, Produktivdaten bleiben unverändert
         def sub(rel: str, old: str, new: str, n: int):
             p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
@@ -59,7 +59,7 @@ def main(app: Path, slug: str) -> int:
         (ck / 'index.html').write_text(h, encoding='utf-8')
         for rel, to in (('index.html', 'cockpit/'), ('tesla/index.html', 'cockpit/?ui=tesla')): # Wechsel zwischen den Ansichten derselben Testversion
             sub(rel, '</div>\n<form id="search"', f' · <a href="{to}" style="color:inherit">Cockpit-Ansicht</a></div>\n<form id="search"', 1)
-        shell = ['./', 'katalog/catalog.json', 'index.html', 'geo.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))] + sorted(str(f.relative_to(out)) for f in (out / 'vendor').rglob('*') if f.suffix in ('.js', '.css', '.png'))
+        shell = ['./', 'katalog/catalog.json', 'index.html', 'standort.html', 'cockpit/', 'cockpit/index.html', 'cockpit/cockpit.js', 'cockpit/journey.js', 'cockpit/profile30.js', 'cockpit/tokens.css', 'cockpit/cockpit.css', 'tesla/', 'tesla/index.html', 'styles.css'] + [f'js/{f.name}' for f in sorted((out / 'js').glob('*.js'))] + sorted(str(f.relative_to(out)) for f in (out / 'vendor').rglob('*') if f.suffix in ('.js', '.css', '.png'))
         (out / 'sw.js').write_text(f"""// ChargeCompare TECH-Fahrzeugtest – eigener Service Worker (nur dieses Verzeichnis, eigener Cache cc4t-shell-*), Netzwerk zuerst, berührt keine fremden Caches.
 const C = 'cc4t-shell-1', P = new URL('./', self.registration.scope).pathname;
 const SHELL = {shell!r};

@@ -297,3 +297,17 @@ Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig 
 - **Änderung:** „In Safari öffnen“ als erster Schritt, öffnet die Seite mit `?standort=place|route`, fragt dort von selbst und kennzeichnet eine weitere Ablehnung mit „direkt in Safari“. Die kopierte Diagnose nennt zusätzlich Fenstermaße, Symbol/Browser, https und Service Worker.
 - *Nicht gebaut:* Ein abgeschotteter Rahmen ohne eigene Domain könnte die Domainprüfung umgehen. Das wäre das Umgehen einer Schutzfunktion.
 - *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`. *Rückroll:* `5fbdea42cd89405add0f4da5a100b6a57b536965` (3.7.1).
+
+## 3.7.3 – Standort: versionsübergreifende Analyse, Abfrage wie in 2.7 (26.12.2026, Branch `technik-3.0`; Produktion unverändert)
+| Stand | Abfrage | Rückmeldung vom echten iPhone |
+|---|---|---|
+| 2.7 (`879e3607`, 13.12.) | antippen → `getCurrentPosition` im Hauptdokument, genau, 15 s | GPS bestätigt |
+| 3.0 vor `da509284` (22.12.) | unverändert | Position kommt an, wird nicht übernommen (anderer Fehler) |
+| 3.4.0 (`1f55a4a7`, 24.12.) | `geo.js` identisch mit `da509284` | erste Meldung „verweigert“, Test und Produktion |
+| 3.4.1–3.7.2 | nach Ablehnung unsichtbarer Rahmen, ab 3.4.2 zusätzlich Abfrage nach dem Laden | abgelehnt |
+- **Ursprung:** zwischen 22.12. 17:30 und 24.12. 19:48 aufgetreten, ohne Änderung am Abfragecode. Test und Produktion haben getrennte Speicher, aber dieselbe Domain. Plausibel ist deshalb eine Ablehnung je Domain vor der Website-Freigabe (WebKit `WKGeolocationProviderIOS`, Schritt 1). Unbewiesen; ein Einfluss eines iOS-Updates ist ebenso offen.
+- **Eigene Verschärfung:** Ab 3.4.1 ging kein zweiter Versuch mehr den ursprünglichen Weg. Die Gegenprobe „direkt in Safari“ (3.7.2) fragte beim Laden von selbst und war wertlos.
+- **Korrektur:** kein Rahmen, kein `await` vor der Abfrage, kein automatisches Nachfragen nach Laden oder Rückkehr. Nach einer Ablehnung `standort.html` (neues Hauptdokument, Aufruf wie 2.7, zweiter Versuch ohne Zusatzangaben); Übergabe über `sessionStorage`, beim Lesen gelöscht. „Beim Start“ und „Mitführen“ warten auf dem iPhone, bis die Seite 2 s sichtbar im Vordergrund ist (Vorsichtsmaßnahme, kein Beleg).
+- **Unabhängige Gegenprüfung:** bestätigt Codegleichheit und Vermerk je Dokument; hält die Domainsperre für am plausibelsten und die Wirkung der Korrektur für unbewiesen. Endgültig trennt nur dieselbe Seite unter einer anderen Domain (braucht Freigabe).
+- *Wetter mit echten Daten (26.12., 06:59):* Tesla-Ansicht 8 °C, Rückenwind 5 km/h, 16,0 → 16,9 kWh/100 km, 7 Punkte. iPhone-Lauf: 429 der gemeinsamen Cloud-Adresse, Rückfall greift.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`, `tests/hotfix-standort-e2e.mjs`. *Rückroll:* `5efdabda936bf01ade0d5431f4b63cdb87e7502d` (3.7.2).

@@ -29,7 +29,7 @@ def main(app: Path) -> int:
     (app / 'cockpit').mkdir(exist_ok=True)
     for rel, t in files.items(): (app / rel).write_text(t, encoding='utf-8')
     # Versionswächter: Kennung = Inhalt des Programms (nicht der Commit), damit reine Datenläufe und Teständerungen keine Neuladung auslösen
-    code = sorted([*(app / 'js').glob('*.js'), *(app / 'cockpit').glob('*'), app / 'index.html', app / 'tesla/index.html', app / 'styles.css', app / 'geo.html', app / 'sw.js'])
+    code = sorted([*(app / 'js').glob('*.js'), *(app / 'cockpit').glob('*'), app / 'index.html', app / 'tesla/index.html', app / 'styles.css', app / 'standort.html', app / 'sw.js'])
     h = hashlib.sha256()
     for f in code: h.update(str(f.relative_to(app)).encode() + b'\0' + f.read_bytes() + b'\0')
     build = h.hexdigest()[:40]; stamp(app, build); (app / 'build.json').write_text(json.dumps({'commit': build, 'version': ver}) + '\n', encoding='utf-8')
