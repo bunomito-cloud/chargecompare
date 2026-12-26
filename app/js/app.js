@@ -757,7 +757,7 @@ const liveSoon = res => { const t = res.when ? new Date(res.when).getTime() : Da
 const avSig = c => { const a = c.avail; return a ? `${a.kind}|${a.free}|${a.busy}|${a.down}|${a.unknown}` : ''; };
 function applyLive(res) {
   if (!liveSoon(res)) return false; let ch = false;
-  for (const c of new Set([...(res.base || []), ...(res.cands || [])])) { const s = liveOf(c.st); if (!s || (c.st.status?.src === 'bw' && c.st.status.at === s.at && JSON.stringify(c.st.status) === JSON.stringify(s))) continue; const old = avSig(c), av = stationStatus({ ...c.st, status: s }, c.cur); if (av.kind === 'unk' && c.avail && c.avail.kind !== 'unk' && c.st.status?.src !== 'bw') continue; /* vorhandene Aussage nie durch „unbekannt“ ersetzen */ c.st.status = s; c.avail = av; ch ||= avSig(c) !== old; }
+  for (const c of new Set([...(res.base || []), ...(res.cands || [])])) { const s = liveOf(c.st); if (!s || (c.st.status?.src === 'bw' && c.st.status.at === s.at && JSON.stringify(c.st.status) === JSON.stringify(s))) continue; const old = avSig(c), av = stationStatus({ ...c.st, status: s }, c.cur); if (av.kind === 'unk' && c.avail && c.avail.kind !== 'unk' && c.st.status?.src !== 'bw') continue; /* vorhandene Aussage nie durch „unbekannt“ ersetzen */ c.st.status = s; c.avail = av; res._prices = null; /* gemerkte Kopien je Ankunftszeit neu bilden, sonst fehlt dort der Zustand */ ch ||= avSig(c) !== old; }
   return ch;
 }
 let liveSeq = 0, liveAuto = false, liveRound = 0; // höchstens 12 selbst ausgelöste Nachrechnungen (z. B. gestörter Reisestopp → anderer Stopp → dessen Zustand)
