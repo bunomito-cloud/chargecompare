@@ -290,7 +290,11 @@ export function importAll(text) {
   if (j.app !== 'ChargeCompare 2.0') throw new Error('Keine ChargeCompare-Sicherung');
   const keep = read(K.settings, {}).ocmKey; const ns = { ...(j.settings || {}) };
   if (!ns.ocmKey && keep) ns.ocmKey = keep; // vorhandenen Schlüssel nicht durch Sicherung ohne Schlüssel löschen
-  write(K.settings, ns); saveResearch(j.research || []);
+  // 3.7.8: Eine Sicherung löscht nichts mehr, was nur auf diesem Gerät steht (eigene Preise, unbekannte Felder); der Stand davor bleibt einmal erhalten
+  const vor = localStorage.getItem(K.settings); if (vor) { try { localStorage.setItem(lsKey('vorImport'), JSON.stringify({ settings: JSON.parse(vor), research: loadResearch() })); } catch { } }
+  const own = loadResearch(), neu = Array.isArray(j.research) ? j.research : [], ids = new Map(neu.map(e => [e?.id, e]));
+  write(K.settings, { ...read(K.settings, {}), ...ns });
+  saveResearch([...own.filter(e => !ids.has(e.id) || String(e.checked || '') > String(ids.get(e.id).checked || '')), ...neu.filter(e => { const o = own.find(x => x.id === e?.id); return e && (!o || !(String(o.checked || '') > String(e.checked || ''))); })]);
   if (Array.isArray(j.personal?.journal)) {
     // zusammenführen statt überschreiben (gleiche id = bereits vorhanden)
     const cur = read(lsKey('journal'), []), ids = new Set(cur.map(e => e.id));

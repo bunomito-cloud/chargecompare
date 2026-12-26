@@ -22,7 +22,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, takeTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.7.7';
+export const VERSION = '3.7.8';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -136,9 +136,17 @@ function summarize() {
 // Annahmen der Reiseplanung in einer Zeile – sichtbar und mit einem Tipp änderbar
 function assumeLine() {
   const f = v => String(v).replace('.', ','), cons = +String($('#cons').value).replace(',', '.') || S.car.consumption, tRaw = $('#temp').value.trim(), t = tRaw === '' ? autoTemp() : +tRaw, wxP = $('#wxPct').value.trim(), eff = wxP === '' ? cons * tempF(t) : cons * (1 + +wxP.replace(',', '.') / 100), std = !ownCar({ ...S.car, capacityKWh: +String($('#tCap').value).replace(',', '.') || S.car.capacityKWh, consumption: cons }), nm = S.car.name && !/^Standardprofil/.test(S.car.name) ? S.car.name : 'Dein Fahrzeug';
-  const el = $('#assume'); const html = `<span><b>${std ? 'Fahrzeug: Standardwerte' : esc(nm)}</b> · ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(eff.toFixed(1))} kWh/100 km ${wxP === '' ? `bei ${t} °C${tRaw === '' ? wxT?.when === $('#when').value ? ' (Vorhersage)' : ' (Annahme)' : ''}` : `mit ${f(wxP)} % Wetterzuschlag`} · Reserve\u00a0${esc($('#reserve').value || 20)}\u00a0%</span><u>ändern</u>`; if (el && el._h !== html) { el._h = html; el.innerHTML = html; } // nur bei Änderung – sonst ginge ein Tipp verloren, der das Eingabefeld verlässt
+  const el = $('#assume'); const html = `<span><b>${std ? 'Fahrzeug: Standardwerte' : esc(nm)}</b> · ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(eff.toFixed(1))} kWh/100 km ${wxP === '' ? `bei ${t} °C${tRaw === '' ? wxT?.when === $('#when').value ? ' (Vorhersage)' : ' (Annahme)' : ''}` : `mit ${f(wxP)} % Wetterzuschlag`}</span><u>ändern</u>`; if (el && el._h !== html) { el._h = html; el.innerHTML = html; } // nur bei Änderung – sonst ginge ein Tipp verloren, der das Eingabefeld verlässt
+  arriveField();
   const cs = $('#carSummary'); if (cs) cs.textContent = `${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(cons)} kWh/100 km`;
 }
+// 3.7.8: Mindestakku am Ziel direkt im Streckenformular, in % und kWh. Gespeichert wird wie bisher (Zielreserve; gleich der allgemeinen Reserve = leer), kein zweiter Wert.
+function arriveField() {
+  const s = $('#arrive'); if (!s || document.activeElement === s) return; const num = id => { const v = $(id).value.trim(); return v === '' ? null : +v.replace(',', '.'); };
+  const cap = num('#tCap') || S.car.capacityKWh, cur = num('#target') ?? num('#reserve') ?? 20, sig = `${cap}|${cur}`; if (s._sig === sig) return; s._sig = sig;
+  s.innerHTML = [...new Set([...Array.from({ length: 18 }, (_, i) => 5 + i * 5), cur])].sort((a, b) => a - b).map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${String(v).replace('.', ',')} % ≈ ${Math.round(cap * v / 100)} kWh</option>`).join('');
+}
+$('#arrive')?.addEventListener('change', e => { const v = +e.target.value, t = $('#target'); t.value = v === +($('#reserve').value.replace(',', '.') || 20) ? '' : v; e.target.blur(); t.dispatchEvent(new Event('change', { bubbles: true })); });
 $('#assume')?.addEventListener('click', () => { if (!document.dispatchEvent(new CustomEvent('cc:options', { cancelable: true, detail: 'carOpts' }))) return; const d = $('#carOpts'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 function readForm() {
   const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
@@ -207,7 +215,7 @@ function reorder() { if (mode === 'route') return; readForm(); summarize(); if (
 $('#cons').addEventListener('input', () => { if (S.trip) S.trip.consBase = null; }); // eigener Wert ersetzt den gemerkten Ausgangsverbrauch
 ['#rtOn', '#rtWhen', '#altOn', '#altVia'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.mode === 'route' && !$('#go').disabled) $('#search').requestSubmit(); }));
 let dirty = false;
-// 3.7.7: Fahrzeugangaben gelten auch für ein angezeigtes Ergebnis der Ortssuche – vorher blieben Kosten und Dauer bis zur nächsten Suche auf dem alten Stand, obwohl die neuen Werte schon angezeigt wurden
+// 3.7.8: Fahrzeugangaben gelten auch für ein angezeigtes Ergebnis der Ortssuche – vorher blieben Kosten und Dauer bis zur nächsten Suche auf dem alten Stand, obwohl die neuen Werte schon angezeigt wurden
 function repriceHere() { if (mode === 'route' || last?.mode !== 'place') return; readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } last._rerun = true; rerun(); }
 ['#cons', '#temp', '#tCap', '#soc', '#minStop', '#carPreset'].forEach(id => $(id).addEventListener('change', repriceHere));
 function replan() {
@@ -395,17 +403,18 @@ function candidate(st, c, detourKm, extra = {}) {
   // Privat/betriebsintern/Flotte/Mitarbeiter, ungeklärter oder widersprüchlicher Zugang (auch bei AFIR-Meldung) und Kundenparkplätze ohne Freigabe entfallen hier – für alle Länder, Quellen und Suchmodi gleich.
   const acc = accessClass(st);
   if (!accessShown(acc, S.profile.customerSites)) { HID.set(st.id, acc.text); if (acc.cls !== 'private') HLIST.push({ name: st.siteName || st.name || st.op, op: st.op, addr: st.addr || '', text: acc.text, lat: st.lat, lon: st.lon }); if (acc.cls === 'restricted' && acc.kind === 'customers') FO.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') FO.unk++; else FO.priv++; return null; }
-  const o = offersFor(st, c);
+  // 3.7.8 Ortssuche: Es gilt der Preis zur Ankunft (Abfahrt + Anfahrt), nicht der zur Abfahrt – kurz vor einem Preiswechsel sind das zwei verschiedene Beträge
+  const eta = extra.eta || (extra.kmAlong == null ? whenFor(extra, { when: c.date }) : null), o = offersFor(st, eta ? { ...c, date: eta } : c);
   if (!o.groups.length) { FO.n++; if (st.groups.some(g => g.cur === 'ac')) FO.ac++; else FO.slow++; return null; }
   // 2.10: Leistung und Stromart des Ladepunkts, für den der bewertete Preis gilt (nicht aus anderen Ladepunkten zusammensetzen)
   const g = o.best?.grp;
   const cur = g?.cur || (o.groups.some(x => x.cur === 'dc') && c.filters.current !== 'ac' ? 'dc' : 'ac');
   const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
-  const startPct = extra.kmAlong == null && S.car.socPct != null ? S.car.socPct - (detourKm || 0) / 2 * S.car.consumption * tempF(S.car.tempC) / S.car.capacityKWh : null; // 3.7.7 Ortssuche: Ankunft mit dem heutigen Akkustand abzüglich Anfahrt
+  const startPct = extra.kmAlong == null && S.car.socPct != null ? S.car.socPct - (detourKm || 0) / 2 * S.car.consumption * tempF(S.car.tempC) / S.car.capacityKWh : null; // 3.7.8 Ortssuche: Ankunft mit dem heutigen Akkustand abzüglich Anfahrt
   let cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond, startPct }) : null;
   // 2.10: Tarifwechsel während des Ladens bei unveröffentlichter Abrechnungsregel -> konservativ mit dem höheren Preis rechnen (Obergrenze)
   if (o.best && cost && !o.best.energyHi) {
-    const ch = changeDuring(o.best, extra.eta || c.date, cost.minutes);
+    const ch = changeDuring(o.best, eta || c.date, cost.minutes);
     if (ch && !ch.noEffect && ch.hi > o.best.energy + 1e-9) {
       const b = { ...o.best, energyHi: ch.hi, upToWhy: `Tarifwechsel während des Ladens (${ch.text})` };
       b.why = (b.why || '') + ` · Gerechnet mit dem höheren Preis ${eur(ch.hi)} €/kWh als Obergrenze, da die Abrechnung bei Tarifwechsel nicht veröffentlicht ist.`;
@@ -427,8 +436,8 @@ function candidate(st, c, detourKm, extra = {}) {
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
   const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
   // 3.6: Zugangszeit der Ladestation zur Ankunft (Strecke: Ladedauer prüft der Plan je Stopp mit der tatsächlich geladenen Menge)
-  const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf, guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = extra.eta || whenFor(extra, { when: c.date });
-  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
+  const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf, guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = eta || c.date;
+  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, eta, ...extra };
 }
 
 async function runPlace(p, when) {

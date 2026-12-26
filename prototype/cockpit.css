@@ -991,7 +991,7 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx .ccx-trip button{font-size:15px}.ccx .ccx-trip .tp-name{font-size:15px}
 
 /* ==================== 3.1 Quick-Planung und reaktive Bedienfelder ==================== */
-.ccx .ccx-capsule #search .mode-route{grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center}.ccx .ccx-capsule #search .mode-route>#vias,.ccx .ccx-capsule #search .mode-route>.socline,.ccx .ccx-capsule #search .mode-route>.assume{grid-column:1/-1}
+.ccx .ccx-capsule #search .mode-route{grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center}.ccx .ccx-capsule #search .mode-route>#vias,.ccx .ccx-capsule #search .mode-route>.socline,.ccx .ccx-capsule #search .mode-route>.arrline,.ccx .ccx-capsule #search .mode-route>.assume{grid-column:1/-1}
 .ccx .ccx-capsule #search .mode-route label{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;font-size:13px!important;color:var(--ink-3)!important;border-bottom:1px solid var(--line)}
 .ccx .ccx-capsule .mode-route .acList{grid-column:1/-1}
 .ccx .ccx-capsule #search .mode-route #gpsFrom,.ccx .ccx-capsule #search .mode-route #addVia{width:44px;height:44px;min-height:44px;padding:0;margin:0 2px;border-radius:50%;font-size:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent);position:relative}
@@ -1000,6 +1000,7 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx .ccx-capsule .mode-route #addVia::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
 .ccx .ccx-capsule .socline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:4px 10px 0 0;margin:0}
 .ccx .ccx-capsule #search .mode-route .socline label{grid-template-columns:72px 58px auto;border:0;gap:0;white-space:nowrap}.ccx .ccx-capsule #search .socline #socR{padding:0 4px;text-align:right;font-weight:var(--fw-bold);font-size:20px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.ccx .ccx-capsule #search .socline label b{font-size:17px;color:var(--ink);padding-left:5px}
+.ccx .ccx-capsule #search .mode-route .arrline label{grid-template-columns:minmax(0,1fr) auto;gap:8px;border:0;border-top:1px solid var(--line);padding:3px 8px 3px 0}.ccx .ccx-capsule #search .arrline select{min-height:44px;width:auto;margin:0;padding:0 30px 0 12px;font-size:16px;font-weight:var(--fw-bold);color:var(--ink)}
 .ccx .ccx-capsule #search .socline input[type=range]{min-height:var(--touch);padding:0;border-radius:0}
 .ccx input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--soc,80%),var(--line-2) var(--soc,80%))}.ccx input[type=range]::-webkit-slider-thumb{border-color:var(--accent)}
 .ccx .ccx-capsule #search .assume{width:100%;height:auto;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink-3);padding:6px 10px;min-height:var(--touch);font-size:12.5px;cursor:pointer}.ccx .assume b{color:var(--ink-2)}.ccx .assume u{color:var(--accent);font-weight:var(--fw-bold);text-decoration:none}

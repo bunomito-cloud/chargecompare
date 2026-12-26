@@ -345,5 +345,8 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Ortssuche rechnete die Ladedauer mit pauschal 65 % der Leistung, der Reiseplan mit der Ladekurve: 44,7 kWh bezahlt an 50 kW ergaben 83 statt 55 min, an 150 kW 29 statt 36 min. Jetzt eine Rechnung (`siteMinutes`).
 - Änderungen an Akku, Verbrauch, Temperatur, Akkustand, Mindestakku oder Fahrzeugvorgabe wirkten in der Ortssuche erst nach erneuter Suche, die Anzeige nannte aber schon die neuen Werte. Jetzt sofort (`repriceHere`).
 - Supercharger fehlten in der Ortssuche ohne Hinweis, sobald der ausgesetzte Fahrertarif älter als 10 Tage war. Jetzt Hinweis mit Preis, Datum und direkter Eingabe; ein heute abgelesener Preis nimmt an der Rangfolge teil.
+- Ortssuche rechnete mit dem Preis zur Abfahrt statt zur Ankunft; kurz vor einem Preiswechsel sind das verschiedene Beträge (Beispiel: Abfahrt 07:58, Wechsel 08:00: 0,29 statt 0,46 €/kWh). Jetzt gilt die geschätzte Ankunft (`eta`), auch für Tarifwechsel und Preiseingabe.
+- „Am Ziel mindestens“ steht direkt im Streckenformular, in % und kWh. Gespeichert wird weiter `targetPct`; gleich der Reserve = leer. Ist der Wunsch nicht erreichbar, nennt der Plan den höchsten möglichen Wert (`res.arriveMax`) und übernimmt ihn auf Tippen.
+- Sicherung einspielen ersetzte alle eigenen Preise des Geräts. Jetzt wird zusammengeführt, die neuere Ablesung gewinnt, der Stand vorher liegt in `vorImport`.
 - ENERGIE.md an den Programmstand angeglichen (Stoppaufwand, Zeitoptimiert, Hitze, Akkugröße).
-- Tests: `tests/ladedauer378.test.mjs`. Browserprüfung mit aufgezeichneten Daten: `tests/ortssuche378-e2e.mjs`.
+- Tests: `tests/ladedauer378.test.mjs`. Browserprüfung mit aufgezeichneten Daten: `tests/ortssuche378-e2e.mjs`, `tests/strecke378-e2e.mjs`.

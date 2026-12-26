@@ -322,7 +322,7 @@ export function chargeMinutes(car, fromPct, toPct, stationKw, cur = 'dc') {
   return min;
 }
 
-// 3.7.7 Ladedauer ohne bekannten Ankunftsstand (Ortssuche, Stationsliste): dieselbe Ladekurve wie im Reiseplan. Vorher galt pauschal 65 % der kleineren Leistung –
+// 3.7.8 Ladedauer ohne bekannten Ankunftsstand (Ortssuche, Stationsliste): dieselbe Ladekurve wie im Reiseplan. Vorher galt pauschal 65 % der kleineren Leistung –
 // ein 50-kW-Lader wirkte rund 50 % langsamer als im Reiseplan, ein 300-kW-Lader schneller, und Zeitpreise wurden auf der falschen Dauer berechnet.
 // Beginn: bekannter Akkustand, sonst Mindestakku am Ladestopp (Standard 15 %); höchstens so hoch, dass die Menge noch in den Akku passt.
 export function siteMinutes(car, kWh, stationKw, cur, startPct = null) {
@@ -456,7 +456,7 @@ export function withFullAlt(recs, pool, now = Date.now()) {
 }
 // 3.5: Ortssuche folgt demselben Ladeprofil wie die Strecke. Auto: Schnellladen = Ausgewogen (man wartet), reine AC-Suche = Sparsam (das Auto steht ohnehin)
 export const placeProfile = car => { const m = car?.optMode; return m && OPT_MODES[m] && (car.optChosen || m !== 'balanced') ? m : car?.current === 'ac' ? 'price' : 'balanced'; };
-// 3.7.7: Ein heute selbst abgelesener Preis (höchstens FRESH_OWN_H alt) nimmt an der Rangfolge der Ortssuche teil. Er bleibt „eigene Ablesung“ und wird nie „bestätigt“ genannt.
+// 3.7.8: Ein heute selbst abgelesener Preis (höchstens FRESH_OWN_H alt) nimmt an der Rangfolge der Ortssuche teil. Er bleibt „eigene Ablesung“ und wird nie „bestätigt“ genannt.
 // Vorher zählte er nur, wenn es gar keinen bestätigten Preis gab: Der in der Tesla-App abgelesene Preis hatte dadurch praktisch keine Wirkung.
 export const FRESH_OWN_H = 24;
 export const freshOwn = (o, now = Date.now()) => { const h = o?.userEntry && o.fetched ? (now - new Date(o.fetched)) / 36e5 : NaN; return h >= -1 && h <= FRESH_OWN_H && priceClass(o) === 'own'; };

@@ -1,4 +1,4 @@
-// 3.7.7: Ortssuche und Reiseplan nennen für dieselbe Ladung dieselbe Dauer; Zeitpreise folgen dieser Dauer. Synthetische Werte.
+// 3.7.8: Ortssuche und Reiseplan nennen für dieselbe Ladung dieselbe Dauer; Zeitpreise folgen dieser Dauer. Synthetische Werte.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { placeSuperchargerHint } from '../app/js/planner.js';
 import { costOf, freshOwn, priceClass, siteMinutes, chargeMinutes, recommend, CAR_DEFAULTS, STATUS } from '../app/js/core.js';
@@ -38,4 +38,9 @@ test('Heute selbst abgelesener Preis nimmt an der Rangfolge teil, ohne „bestä
   const cheapOwn = rec([other, { ...own(1), cost: { ...own(1).cost, total: 10 } }]).find(x => x.key === 'cheap'); assert.ok(!/bestätigte Option/.test(cheapOwn.label), cheapOwn.label);
   const dir = { ...own(1), access: { level: 'dir' }, cost: { ...own(1).cost, total: 10 } }; assert.equal(rec([other, dir])[0].c.st.id, 'Markt', 'Zugang nur laut Verzeichnis: nie Hauptempfehlung'); assert.ok(rec([other, dir]).some(x => x.key === 'potential' && x.c.st.id === 'SC'), 'bleibt als „potenziell günstiger“ sichtbar');
   const route = c => ({ ...c, kmAlong: 50 }); assert.notEqual(rec([other, { ...own(1), cost: { ...own(1).cost, total: 10 } }].map(route), { mode: 'route', routeKm: 100, profile: null })[0].c.st.id, 'SC', 'Strecke unverändert');
+});
+test('Akku am Ziel: jeder erreichbare Wunsch wird eingehalten, sonst nennt der Plan den höchsten möglichen', async () => {
+  const { planMain } = await import('../app/js/planner.js'), mk = (i, k, p) => ({ st: { id: 's' + i, op: 'X', name: 's' + i, maxKw: 250, lat: 49 + i * .1, lon: 11 }, cur: 'dc', points: 8, kmAlong: k, detourKm: 1, detourDir: true, offer: { energy: p, session: 0, minute: null, status: STATUS.OK, payOk: true, kind: 'adhoc' }, offers: [], payOk: true, useOk: true });
+  const run = t => { const c = { ...car, capacityKWh: 52.5, consumption: 17.5, socPct: 80, targetPct: t, optMode: 'balanced', optChosen: true }; return planMain({ mode: 'route', routeKm: 420, routeMin: 240, trip: {}, cands: [mk(1, 80, .5), mk(2, 160, .4), mk(3, 240, .55), mk(4, 300, .45)] }, { car: c, profile: {}, trip: {}, rt: {} }); };
+  let max = 0; for (let t = 5; t <= 100; t += 5) { const r = run(t); if (!r.outPlan.infeasible) { assert.ok(r.outPlan.arrivePct >= t - 0.5, `${t}: ${r.outPlan.arrivePct}`); assert.equal(r.arriveMax, null); max = t; } else assert.equal(r.arriveMax, max, `Wunsch ${t}`); } assert.ok(max >= 40 && max < 100, String(max));
 });

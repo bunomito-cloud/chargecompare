@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.7.7<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.7.8<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,7 +68,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.7.7 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.7.8 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -244,6 +244,7 @@ function wire() {
     if (t.closest('[data-wx-edit]')) { openOptions('carOpts'); $('#wxPct').focus(); return; }
     if (t.closest('[data-take-test]')) { if (CC.store.take()) location.reload(); return; }
     const ef = t.closest('[data-energy-fit]'); if (ef) { const s = $('#ccxEnergy'), v = ef.dataset.energyFit; if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v.replace('.', ',')} kWh`, v)); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
+    const ar = t.closest('[data-arrive]'); if (ar) { const s = $('#arrive'); s.value = ar.dataset.arrive; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
     if (t.closest('[data-act=journey-full]')) { setDetent('full'); return; }
     if (t.closest('[data-done]')) { document.activeElement?.blur?.(); show('decide', 'peek'); if (CC.wish.stale() && !$('#go').disabled) $('#search').requestSubmit(); return; }
     if (t.closest('#cancelRun2')) { $('#cancelRun').click(); return; }
@@ -568,7 +569,7 @@ function render(fresh = false) {
 
 // 3.7.6: frei gewählte Vergleichsmenge und tatsächlich ladbare Energie auseinanderhalten; die eigene Eingabe ändert nur ein Tippen
 const overHtml = c => { const o = overfull(c, S.car); return o ? `<div class="ccx-over"><p><b>${n2(o.want, 0)} kWh ist deine Vergleichsmenge.</b> In dein Fahrzeug passen höchstens ${String(o.fit).replace('.', ',')} kWh: hier ${n2(o.cost.total)} €, ${hm(o.cost.minutes)}.</p><button type="button" class="ccx-btn" data-energy-fit="${o.fit}">Mit ${String(o.fit).replace('.', ',')} kWh rechnen</button></div>` : ''; };
-// 3.7.7: Supercharger mit zu altem Preis – außerhalb der Rangfolge, aber sichtbar und mit einem Tippen aus der Tesla-App bestätigt
+// 3.7.8: Supercharger mit zu altem Preis – außerhalb der Rangfolge, aber sichtbar und mit einem Tippen aus der Tesla-App bestätigt
 const scPlaceHtml = () => { const x = placeSuperchargerHint(res, S); return x ? `<div class="ccx-over" data-sc-place><p><b>Supercharger ${esc(x.c.st.addr?.match(/\b\d{5} ([^,]+)$/)?.[1] || x.c.st.addr?.split(',').pop().trim() || '')} ist nicht in der Rangfolge:</b> Der Fahrertarif ist vom ${new Date(x.at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} und zu alt. Zuletzt ${n2(x.price)} €/kWh, das wären ${n2(x.eur)} €, ${hm(x.min)} Laden, ${km(x.km)} km Mehrweg.</p><button type="button" class="ccx-btn" data-price="${esc(x.c.st.id)}">Mit Preis aus der Tesla-App vergleichen</button></div>` : ''; };
 function renderDecide() {
   if (res.mode === 'route') { renderJourney(); return; }
@@ -929,7 +930,7 @@ function renderJourney() {
       ${good?`<div class="ccx-jkpi"><span><b>${arr}</b>Ankunft</span><span><b>${hm(j.totalMin)}</b>Reisezeit</span><span><b class="ccx-jcost">${n2(j.cost)} <small>€</small></b>Laden · geschätzt</span></div>
       ${socChart(j)}${wxHtml()}
       ${zero?'<div class="ccx-jnotice">Kein Ladestopp erforderlich. Ladekosten unterwegs: 0 €.</div>':`<ol class="ccx-itin">${j.stops.map((s,i)=>i?journeyStop(s,i,jt[i]):journeyStop(s,i,jt[i]).replace(/<\/li>\s*$/,()=>`<div class="ccx-actions ccx-nextact">${navLinks(j.stops[0].c).replace('In Google Maps','Stopp 1 · Google Maps').replace('In Apple Karten','Stopp 1 · Karten')}</div></li>`)).join('')}</ol><div class="ccx-jquality" data-q="${j.quality}">${esc(j.qualityText)}</div>`}`
-      :`<div class="ccx-jnotice" role="status">${esc(msg[j.state])}${j.atKm==null?'':` Ab km ${Math.round(j.atKm)} prüfen.`}</div><div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt ohne Ladestopps</span></div>`}</div></section>`;
+      :`<div class="ccx-jnotice" role="status">${j.state==='infeasible'&&res.arriveMax!=null?`Mit ${j.target} % Akku am Ziel geht kein Plan auf, mit höchstens ${res.arriveMax} % schon. <button type="button" class="ccx-btn" data-arrive="${res.arriveMax}">Mit ${res.arriveMax} % planen</button>`:esc(msg[j.state])}${j.atKm==null||res.arriveMax!=null?'':` Ab km ${Math.round(j.atKm)} prüfen.`}</div><div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt ohne Ladestopps</span></div>`}</div></section>`;
   h+=`<div class="trip ccx-trip" id="ccxTrip">${tripBox()}</div>`;
   // Kein Ersatzplan behauptet: Alternativen sind Einzelstations-Vergleiche mit der eingestellten Energiemenge.
   if (alternatives.length) h+=`<details class="ccx-more ccx-jalternatives"><summary>${zero?'Laden am Ziel / Stationsvergleich':'Alternative Stationen · Einzelvergleich'} (${alternatives.length})</summary><p class="ccx-sub">Kein neu berechneter Ladeplan. Vergleich für ${esc(S.car.energyKWh)} kWh; Reichweite und Reststrecke separat prüfen.</p><div class="ccx-rail">${alternatives.map(r=>`<button type="button" class="ccx-alt seam" data-id="${esc(r.c.st.id)}" data-q="${qcls(r.c.offer)}"><span class="role">${esc(r.label)}</span><span class="t">${n2((r.cost||r.c.cost)?.total)} €</span><span class="n">${esc(readableName(r.c.st))}</span><span class="m">${priceTxt(r.c.offer)} €/kWh · ${distTxt(r.c)}</span>${qChip(r.c.offer)}</button>`).join('')}</div></details>`;

@@ -26,7 +26,7 @@ export function superchargerHint(res, S) {
   if (!cur && !old) return h('preis', 'Für die Supercharger an der Strecke liegt kein ausreichend aktueller Tesla-Preis vor – sie bleiben deshalb außen vor. Preis in der Tesla-App prüfen.');
   return null;
 }
-// 3.7.7: dasselbe für die Ortssuche. Ist der gespeicherte Fahrertarif zu alt für die Rangfolge, fehlt der Supercharger dort zu Recht – aber nie stillschweigend.
+// 3.7.8: dasselbe für die Ortssuche. Ist der gespeicherte Fahrertarif zu alt für die Rangfolge, fehlt der Supercharger dort zu Recht – aber nie stillschweigend.
 // Ändert weder Rangfolge noch Preisstatus; nennt nur den nach Kosten, Zeit und Weg besten Supercharger mit seinem letzten bekannten Preis und Datum.
 export function placeSuperchargerHint(res, S) {
   if (res?.mode !== 'place' || S.profile?.tesla === false || (res.recs || []).some(r => isSC(r.c.st))) return null;
@@ -58,7 +58,7 @@ export function planRoute(res, S) { planMain(res, S); return planRest(res, S); }
 export function planMain(res, S) {
   res._rest = null;
   res.planRev = (res.planRev || 0) + 1;
-  Object.assign(res, { plan: null, planPot: null, backPlan: null, rtSum: null, cmp: null, dest: null, prefInfo: [], stress: null, balNote: null, tradeoff: null, pauseInfo: null });
+  Object.assign(res, { plan: null, planPot: null, backPlan: null, rtSum: null, cmp: null, dest: null, prefInfo: [], stress: null, balNote: null, tradeoff: null, pauseInfo: null, arriveMax: null });
   if (!res.trip || res.mode !== 'route') return res;
   const cur = effMode(S.car, res.routeKm), car = { ...S.car, optMode: cur }, eo = { massKg: car.massKg ?? 1900, regen: (car.regenPct ?? 60) / 100 };
   res.profile = cur; S = { ...S, car };
@@ -92,6 +92,8 @@ export function planMain(res, S) {
   }
   // 3.5: „Sparsam“ gleich beim ersten Anzeigen gegen die anderen Profile prüfen (Grund: compareModes) – sonst stünde kurz der teurere Plan da
   if (cur === 'price' && !res.back && !base.infeasible && base.stops.length) for (const m of ['balanced', 'comfort', 'time', 'confirmed']) { const o = out({ mode: m }); if (cheaperThan(o, base, adj)) base = o; }
+  // 3.7.8: Scheitert der Plan nur am gewünschten Akku am Ziel, wird der höchste erreichbare Wert genannt (5-%-Schritte, höchstens fünf Proberechnungen)
+  if (base.infeasible && !res.back) { const t = car.targetPct ?? car.reservePct, L = Array.from({ length: 19 }, (_, i) => 5 + i * 5).filter(v => v < t); let lo = -1, hi = L.length; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (out({}, { ...car, targetPct: L[m] }).infeasible) hi = m; else lo = m; } if (lo >= 0) res.arriveMax = L[lo]; }
   res.planCands = cands;
   res.outPlan = base; const noOut = !base.infeasible && !base.stops.length;
   if (res.back) {

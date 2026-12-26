@@ -12,7 +12,7 @@ test('EnBW Minutengebühr ab 30 min in Kosten', () => {
   const p = evalRate({p:[{t:'kwh',v:0.79},{t:'min',v:0.24,f:30,to:0}]}, new Date());
   const car = {...CAR_DEFAULTS, lossPct: 0}; // Gebührenlogik ohne Ladeverlust (2.14: Standard jetzt DC 6 %, AC 10 %)
   const c = costOf(p, {energyKWh:40, detourKm:0, kw:50, current:'dc', car});
-  // 3.7.7 Ladekurve: 40 kWh in 57,5 kWh ab 15 % bis 84,6 %. Bis 80,9 % liefert das Fahrzeug mindestens 50 kW, der Lader begrenzt; danach fällt die Kurve leicht darunter: 48,2 min bei vollen 50 kW, höchstens 1 min mehr
+  // 3.7.8 Ladekurve: 40 kWh in 57,5 kWh ab 15 % bis 84,6 %. Bis 80,9 % liefert das Fahrzeug mindestens 50 kW, der Lader begrenzt; danach fällt die Kurve leicht darunter: 48,2 min bei vollen 50 kW, höchstens 1 min mehr
   assert.ok(c.minutes > 48 && c.minutes < 49.2, String(c.minutes)); assert.ok(Math.abs(c.timeFee - (c.minutes - 30) * 0.24) < 1e-9); assert.ok(Math.abs(c.energyCost - 31.6) < 1e-9);
   const c2 = costOf(p, {energyKWh:40, detourKm:10, kw:150, current:'dc', car});
   assert.ok(Math.abs(c2.detourKWh - 1.6) < 1e-9); assert.equal(c2.timeFee, 0);

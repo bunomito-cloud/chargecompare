@@ -17,7 +17,7 @@ test('Pflicht-Rechentests: 40 kWh zu 0,29 / 0,32 / 0,48 €/kWh', () => {
 test('Synthetischer Tarif: Energie + Startgebühr + Minutenpreis (geschätzte Dauer, nicht Nennleistung)', () => {
   const p = evalRate({ p: [{ t: 'kwh', v: 0.50 }, { t: 'base', v: 1.00 }, { t: 'min', v: 0.10 }] }, new Date('2026-12-13T12:00:00Z'));
   const k = costOf(p, { energyKWh: 40, detourKm: 0, kw: 150, current: 'dc', car });
-  // 3.7.7: Dauer aus der Ladekurve (hier unabhängig integriert: 15 → 84,565 %, 57,5 kWh, 150 kW Station, 170 kW Fahrzeug), nicht aus der Nennleistung (16 min)
+  // 3.7.8: Dauer aus der Ladekurve (hier unabhängig integriert: 15 → 84,565 %, 57,5 kWh, 150 kW Station, 170 kW Fahrzeug), nicht aus der Nennleistung (16 min)
   const f = s => s <= 15 ? 1 : s <= 50 ? 1 - (s - 15) / 35 * 0.35 : s <= 80 ? 0.65 - (s - 50) / 30 * 0.35 : 0.30 - (s - 80) / 20 * 0.20, n = 5000, span = 40 / 57.5 * 100; let want = 0; for (let i = 0; i < n; i++) want += 40 / n / Math.min(150, 170 * f(15 + span * (i + 0.5) / n)) * 60;
   near(k.minutes, want, 0.05); assert.ok(want > 25 && want < 28, String(want));
   near(k.timeFee, k.minutes * 0.10, 1e-9);

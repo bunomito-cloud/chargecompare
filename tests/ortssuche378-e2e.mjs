@@ -1,4 +1,4 @@
-// 3.7.7 Ortssuche: Aufruf node tests/ortssuche377-e2e.mjs <mit deploy_prod.py gebautes app-Verzeichnis> [Bildpfad]
+// 3.7.8 Ortssuche: Aufruf node tests/ortssuche378-e2e.mjs <mit deploy_prod.py gebautes app-Verzeichnis> [Bildpfad]
 // Ablaufprüfung an der gebauten Produktivoberfläche. Netz komplett abgefangen: aufgezeichnete AFIR-Kacheln vom 11.12.2026 (Zeitstempel des Feeds auf „jetzt“ gesetzt),
 // Straßenentfernung = Luftlinie × 1,3 (synthetisch). Kein echtes Gerät, keine Live-Dienste.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
