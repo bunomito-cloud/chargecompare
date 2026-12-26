@@ -3,7 +3,7 @@
 // (candidate/offersFor/costOf/recommend von 2.27) und den 2.27-Modulen summary.js/core.js (gleiche Modulinstanzen).
 import { stationName, stationFacts, comparable, mapLinks, shareData, factsHtml } from '../app/js/summary.js';
 import { tripHtml, scHintHtml, stopTimes, socBar, betterOption } from '../app/js/tripview.js';
-import { isFav } from '../app/js/planner.js';
+import { isFav, placeSuperchargerHint } from '../app/js/planner.js';
 import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, priceState, isSC, effPerKWh, occText, overfull } from '../app/js/core.js';
 import { wxLine, wxDetail, WX_SOURCE } from '../app/js/weather.js';
@@ -568,6 +568,8 @@ function render(fresh = false) {
 
 // 3.7.6: frei gewählte Vergleichsmenge und tatsächlich ladbare Energie auseinanderhalten; die eigene Eingabe ändert nur ein Tippen
 const overHtml = c => { const o = overfull(c, S.car); return o ? `<div class="ccx-over"><p><b>${n2(o.want, 0)} kWh ist deine Vergleichsmenge.</b> In dein Fahrzeug passen höchstens ${String(o.fit).replace('.', ',')} kWh: hier ${n2(o.cost.total)} €, ${hm(o.cost.minutes)}.</p><button type="button" class="ccx-btn" data-energy-fit="${o.fit}">Mit ${String(o.fit).replace('.', ',')} kWh rechnen</button></div>` : ''; };
+// 3.7.7: Supercharger mit zu altem Preis – außerhalb der Rangfolge, aber sichtbar und mit einem Tippen aus der Tesla-App bestätigt
+const scPlaceHtml = () => { const x = placeSuperchargerHint(res, S); return x ? `<div class="ccx-over" data-sc-place><p><b>Supercharger ${esc(x.c.st.addr?.match(/\b\d{5} ([^,]+)$/)?.[1] || x.c.st.addr?.split(',').pop().trim() || '')} ist nicht in der Rangfolge:</b> Der Fahrertarif ist vom ${new Date(x.at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} und zu alt. Zuletzt ${n2(x.price)} €/kWh, das wären ${n2(x.eur)} €, ${hm(x.min)} Laden, ${km(x.km)} km Mehrweg.</p><button type="button" class="ccx-btn" data-price="${esc(x.c.st.id)}">Mit Preis aus der Tesla-App vergleichen</button></div>` : ''; };
 function renderDecide() {
   if (res.mode === 'route') { renderJourney(); return; }
   const R = recsOf(), E = S.car.energyKWh, el = ui.p.decide;
@@ -596,6 +598,7 @@ function renderDecide() {
   const rail = alts.map(r => altCard(r, base, nearIsShown && r.c.st.id === near.st.id)).join('') + nearCard;
   const railBlock = rail ? `<div class="ccx-h"><span>Alternativen</span><span>${alts.length + (nearCard ? 1 : 0)}</span></div><div class="ccx-rail">${rail}</div>` : '';
   // Tesla-Breitbild: Alternativen als Tickets am unteren Kartenrand (Entscheidung ohne Scrollen); Smartphone: unter dem Hauptinstrument
+  h += scPlaceHtml();
   if (wide()) { ui.dock.innerHTML = railBlock; h += why; } else { ui.dock.innerHTML = ''; h += railBlock + why; } // Alternativtickets direkt unter dem Hauptinstrument, Begründung danach
   syncDock();
   h += legacyBlock('Antworten auf die Leitfragen', '#summary', false, 'sum');

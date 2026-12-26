@@ -322,10 +322,15 @@ export function chargeMinutes(car, fromPct, toPct, stationKw, cur = 'dc') {
   return min;
 }
 
-// mittlere Ladeleistung (Schätzung): DC-Ladekurve ~65 % der Spitzenleistung im Mittel
-export function avgPower(stationKw, current, car) {
-  if (current === 'ac') return Math.min(stationKw || 11, car.acMaxKw);
-  return Math.max(10, Math.min(stationKw || 50, car.dcMaxKw) * 0.65);
+// 3.7.7 Ladedauer ohne bekannten Ankunftsstand (Ortssuche, Stationsliste): dieselbe Ladekurve wie im Reiseplan. Vorher galt pauschal 65 % der kleineren Leistung –
+// ein 50-kW-Lader wirkte rund 50 % langsamer als im Reiseplan, ein 300-kW-Lader schneller, und Zeitpreise wurden auf der falschen Dauer berechnet.
+// Beginn: bekannter Akkustand, sonst Mindestakku am Ladestopp (Standard 15 %); höchstens so hoch, dass die Menge noch in den Akku passt.
+export function siteMinutes(car, kWh, stationKw, cur, startPct = null) {
+  const need = kWh / (car.capacityKWh || 57.5) * 100; if (!(need > 0)) return 0;
+  if (cur === 'ac') return chargeMinutes(car, 0, need, stationKw, 'ac');
+  if (need >= 100) return chargeMinutes(car, 0, 100, stationKw, cur) * need / 100; // Vergleichsmenge über der Akkugröße: Dauer anteilig, der Hinweis dazu steht in der Oberfläche
+  const known = startPct != null && startPct !== '' && Number.isFinite(+startPct), a = Math.max(0, Math.min(known ? +startPct : car.minStopPct ?? 15, 100 - need));
+  return chargeMinutes(car, a, a + need, stationKw, cur);
 }
 
 // Temperaturfaktor auf Verbrauch (Szenario-Annahme: +1 % je °C unter 15 °C, max +30 %)
@@ -377,16 +382,16 @@ export function overfull(c, car) {
 // Am Steuer sitzt man in jedem Profil selbst, auch in „Sparsam“. Dadurch muss sich jeder Kilometer Mehrweg lohnen, ohne feste Entfernungsgrenze.
 export const siteBurden = (c, car, profile = 'balanced') => c.cost.total + (c.cost.minutes || 0) * weightsFor(profile || 'price', car).time + (c.detourKm || 0) / 1.2 * Math.max(timeRate(car), weightsFor(profile || 'price', car).time);
 // Kosten für gleiche nutzbare Energie E. detourKm = Mehrweg (hin+zurück), gilt als zusätzlich zu ladende Energie.
-export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false, occupancyMin = null, fromPct = null }) {
+export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false, occupancyMin = null, fromPct = null, startPct = null }) {
   const cons = car.consumption * tempFactor(car.tempC) / 100;
   const detourKWh = detourKm * cons;
   const preKWh = precond ? (car.precondKWh || 0) : 0;
   const lossF = 1 / (1 - lossFor(car, current) / 100);
   const bought = (energyKWh + detourKWh + preKWh) * lossF;
   const p = price.energyHi ?? price.energy;              // konservativ: Obergrenze
-  // occupancyMin: tatsächliche Belegungsdauer (z. B. Kontrollrechnung/Ladeprotokoll); sonst aus mittlerer Ladeleistung geschätzt
-  // 2.14: mit bekanntem Ankunfts-SoC Ladekurve (SoC-abhängig), sonst mittlere Leistung
-  const minutes = occupancyMin ?? (fromPct != null ? chargeMinutes(car, fromPct, Math.min(100, fromPct + (energyKWh + detourKWh) / (car.capacityKWh || 57.5) * 100), kw, current) : bought / avgPower(kw, current, car) * 60);
+  // occupancyMin: tatsächliche Belegungsdauer (z. B. Kontrollrechnung/Ladeprotokoll); sonst aus der Ladekurve geschätzt
+  // fromPct: Ankunftsstand laut Reiseplan · startPct: heutiger Akkustand (Ortssuche), sonst typischer Beginn (siteMinutes)
+  const minutes = occupancyMin ?? (fromPct != null ? chargeMinutes(car, fromPct, Math.min(100, fromPct + (energyKWh + detourKWh) / (car.capacityKWh || 57.5) * 100), kw, current) : siteMinutes(car, energyKWh + detourKWh, kw, current, startPct));
   let timeFee = 0;
   if (price.minute) {
     timeFee = Math.max(0, minutes - (price.minute.from || 0)) * price.minute.v;

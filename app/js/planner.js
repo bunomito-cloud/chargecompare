@@ -1,7 +1,7 @@
 // 3.0: Reiseplanung über dem unveränderten Rechenkern (core.planStops). Reine Logik ohne Oberfläche/Netz – Hauptroute und Alternativrouten rechnen identisch.
 // Aufgaben: Hin-/Rückplan, Zielladen-Szenarien, Vorlieben (mit Gegenprobe), Belastungsprobe bei ungünstigem Verbrauch, Reisekosten mit Datenstatus, Vergleich der Reiseoptionen.
 import { wxProfile, mergeEnergy } from './weather.js';
-import { STATUS, isSC, MAX_DETOUR_KM, planStops, OPT_MODES, planMetrics, savingPerHour, elevEnergy, elevAt, roundTrip, tempFactor, lossFor, timeRate, priceClass, haversine, STOP_OVERHEAD_MIN, STOP_PENALTY_EUR } from './core.js';
+import { STATUS, USABLE, siteBurden, placeProfile, isSC, MAX_DETOUR_KM, planStops, OPT_MODES, planMetrics, savingPerHour, elevEnergy, elevAt, roundTrip, tempFactor, lossFor, timeRate, priceClass, haversine, STOP_OVERHEAD_MIN, STOP_PENALTY_EUR } from './core.js';
 import { tollModel } from './tolls.js';
 
 import { prefSpec, prefBonus, isPref, isFav, stationText as hay, PREF_EUR, PREF_NEAR_KM } from './wish.js';
@@ -25,6 +25,13 @@ export function superchargerHint(res, S) {
   if (!all.some(c => c.offer && priceClass(c.offer) === 'ok') && res.profile === 'confirmed') return h('bestaetigt', 'Supercharger sind ausgeschlossen: „Nur bestätigte Preise“ ist gewählt, Tesla-Preise sind gespeicherte Werte.', 'Automatisch wählen');
   if (!cur && !old) return h('preis', 'Für die Supercharger an der Strecke liegt kein ausreichend aktueller Tesla-Preis vor – sie bleiben deshalb außen vor. Preis in der Tesla-App prüfen.');
   return null;
+}
+// 3.7.7: dasselbe für die Ortssuche. Ist der gespeicherte Fahrertarif zu alt für die Rangfolge, fehlt der Supercharger dort zu Recht – aber nie stillschweigend.
+// Ändert weder Rangfolge noch Preisstatus; nennt nur den nach Kosten, Zeit und Weg besten Supercharger mit seinem letzten bekannten Preis und Datum.
+export function placeSuperchargerHint(res, S) {
+  if (res?.mode !== 'place' || S.profile?.tesla === false || (res.recs || []).some(r => isSC(r.c.st))) return null;
+  const load = c => siteBurden({ ...c, cost: c.savedCost }, S.car, placeProfile(S.car)), l = (res.cands || []).filter(c => isSC(c.st) && c.cur !== 'ac' && !c.offer && c.saved?.energy != null && c.savedCost && !c.tooFar && USABLE(c)).sort((a, b) => load(a) - load(b)); if (!l.length) return null;
+  const c = l[0]; return { c, n: l.length, price: c.saved.energy, eur: c.savedCost.total, min: c.savedCost.minutes, km: c.detourKm, at: c.saved.fetched, days: c.saved.agedDays };
 }
 const eurT = (v, d = 2) => v.toFixed(d).replace('.', ',');
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

@@ -207,6 +207,9 @@ function reorder() { if (mode === 'route') return; readForm(); summarize(); if (
 $('#cons').addEventListener('input', () => { if (S.trip) S.trip.consBase = null; }); // eigener Wert ersetzt den gemerkten Ausgangsverbrauch
 ['#rtOn', '#rtWhen', '#altOn', '#altVia'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.mode === 'route' && !$('#go').disabled) $('#search').requestSubmit(); }));
 let dirty = false;
+// 3.7.7: Fahrzeugangaben gelten auch für ein angezeigtes Ergebnis der Ortssuche – vorher blieben Kosten und Dauer bis zur nächsten Suche auf dem alten Stand, obwohl die neuen Werte schon angezeigt wurden
+function repriceHere() { if (mode === 'route' || last?.mode !== 'place') return; readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } last._rerun = true; rerun(); }
+['#cons', '#temp', '#tCap', '#soc', '#minStop', '#carPreset'].forEach(id => $(id).addEventListener('change', repriceHere));
 function replan() {
   readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } if (last?.mode !== 'route') return; // während einer Berechnung: danach mit den neuen Angaben neu planen
   for (const r of last.optSet?.all || last.optSet?.routes || [last]) {
@@ -368,7 +371,7 @@ $('#search').addEventListener('submit', async e => {
       saveLast({ mode, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
     }
   } catch (err) { if (err === CANCEL || my !== runSeq) return; console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); if (err.retryable) retryOffer(); }
-  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : reorder, 0); } if (last && $('#when').value !== runWhen) setTimeout(depAgain, 0); } }
+  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : repriceHere, 0); } if (last && $('#when').value !== runWhen) setTimeout(depAgain, 0); } }
 });
 // Abfahrt während der Berechnung oder bei sichtbarem Ergebnis der Ortssuche geändert: neu rechnen, damit nie ein Ergebnis zur alten Zeit stehen bleibt. Fertige Strecken rechnet „Reise planen“ neu.
 let runWhen = '', whenT = 0;
@@ -398,7 +401,8 @@ function candidate(st, c, detourKm, extra = {}) {
   const g = o.best?.grp;
   const cur = g?.cur || (o.groups.some(x => x.cur === 'dc') && c.filters.current !== 'ac' ? 'dc' : 'ac');
   const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
-  let cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond }) : null;
+  const startPct = extra.kmAlong == null && S.car.socPct != null ? S.car.socPct - (detourKm || 0) / 2 * S.car.consumption * tempF(S.car.tempC) / S.car.capacityKWh : null; // 3.7.7 Ortssuche: Ankunft mit dem heutigen Akkustand abzüglich Anfahrt
+  let cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond, startPct }) : null;
   // 2.10: Tarifwechsel während des Ladens bei unveröffentlichter Abrechnungsregel -> konservativ mit dem höheren Preis rechnen (Obergrenze)
   if (o.best && cost && !o.best.energyHi) {
     const ch = changeDuring(o.best, extra.eta || c.date, cost.minutes);
@@ -406,7 +410,7 @@ function candidate(st, c, detourKm, extra = {}) {
       const b = { ...o.best, energyHi: ch.hi, upToWhy: `Tarifwechsel während des Ladens (${ch.text})` };
       b.why = (b.why || '') + ` · Gerechnet mit dem höheren Preis ${eur(ch.hi)} €/kWh als Obergrenze, da die Abrechnung bei Tarifwechsel nicht veröffentlicht ist.`;
       o.all[o.all.indexOf(o.best)] = b; o.best = b;
-      cost = costOf(b, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond });
+      cost = costOf(b, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond, startPct });
     }
   }
   // 2.27: Gesamtpreis inkl. Zeit-/Startgebühr plausibilisieren (Rohdaten-Befund 3,40*: Minutengebühr ab Minute 30 auf die ganze Ladedauer gerechnet) – nie bestätigt, nie empfohlen
@@ -418,7 +422,7 @@ function candidate(st, c, detourKm, extra = {}) {
   // 3.5: jüngster bekannter Fahrertarif (gespeichert oder selbst abgelesen) bis 1 Jahr; das Alter verteuert ihn nur in der Auswahl, es schließt den Supercharger nicht aus
   const sv = !o.best && st.isTesla ? o.all.filter(x => x.kind === 'tesla' && x.status === STATUS.OLD && x.energy != null && x.payOk && x.fetched && c.now - new Date(x.fetched) <= 365 * 864e5).sort((a, b) => new Date(b.fetched) - new Date(a.fetched))[0] : null;
   const saved = sv ? { ...sv, status: STATUS.HINT, aged: true, agedDays: Math.round((c.now - new Date(sv.fetched)) / 864e5), check: sv.kwiRows ? teslaCheck(st, c.now) : null, why: `Gespeicherter Preis (Stand ${new Date(sv.fetched).toLocaleDateString('de-DE')}), nicht aktuell bestätigt – vor dem Laden in der Tesla-App prüfen` } : null;
-  const savedCost = saved ? costOf(saved, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
+  const savedCost = saved ? costOf(saved, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond, startPct }) : null;
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
   const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
@@ -1122,7 +1126,7 @@ function card(r, i, res) {
       <div class="pos ${esc(c.st.pos?.level || 'unconfirmed')}"><span>Navigationsziel</span>${esc(c.st.pos?.text || 'Position laut Quelle, nicht unabhängig bestätigt')}</div>
       <div><span>Lage</span>${esc(pos)}</div>
       <div><span>Mehrweg (hin+zurück)</span>${detour} = ${eur(k.detourKWh, 1)} kWh</div>
-      <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min bei Ø ≈ ${Math.round(k.bought / k.minutes * 60)} kW (${c.cur === 'dc' ? `65 % von min(Station, Fahrzeug ${S.car.dcMaxKw} kW)` : `min(Station, Fahrzeug ${S.car.acMaxKw} kW)`}, keine Ladekurve)</div>
+      <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min bei Ø ≈ ${Math.round(k.bought / k.minutes * 60)} kW (${c.cur === 'dc' ? `allgemeine Ladekurve, höchstens Station bzw. Fahrzeug ${S.car.dcMaxKw} kW` : `min(Station, Fahrzeug ${S.car.acMaxKw} kW)`})</div>
       <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}${feeStatus(o).known ? '' : ' · <b>Start-/Zeitgebühren nicht gemeldet (nicht 0)</b>'}</div>
       ${feeRisks(o, { endPct: endPctOf(c, k, r) }).filter(x => x.level === 'warn').map(x => `<div class="pay warn"><span>Gebührenhinweis</span>⚠ ${esc(x.text)}</div>`).join('')}
       <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
