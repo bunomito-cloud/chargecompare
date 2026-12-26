@@ -437,7 +437,9 @@ function candidate(st, c, detourKm, extra = {}) {
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
   const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
   // 3.6: Zugangszeit der Ladestation zur Ankunft (Strecke: Ladedauer prüft der Plan je Stopp mit der tatsächlich geladenen Menge)
-  const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf, guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = eta || c.date;
+  // 3.8.0: Kundenparkplatz eines Markts – die Ladenzeiten gehören auch ohne ausdrückliche Übergabe dazu (Empfehlung, Reiseplan, Rückweg)
+  const env = () => { if (!st.reg?.cust) return null; const v = cfAt(st, ENV_T); return v?.nodata ? null : v; };
+  const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf: cf || env(), guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = eta || c.date;
   return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: availAt(st, cur, arrive), unsure: o.unsure, eta, ...extra };
 }
 
@@ -615,11 +617,13 @@ function whenFor(c, res) {
   const t = res?.when || new Date(), km = c.roadKm ?? (c.dist != null ? c.dist * 1.3 : 0);
   return new Date(t.getTime() + km / 50 * 3600e3);
 }
-function cfOf(c, res) {
-  const R = S.comfortM, w = whenFor(c, res), k = `${c.st.id}|${R}|${Math.floor(w / 6e4)}`;
+const ENV_T = new Date(2026, 0, 13, 12); // Zugangsprüfung: Welche Märkte am Platz welche Ladenzeiten haben, hängt nicht vom Zeitpunkt ab – je Station nur einmal auswerten, der Reiseplan fragt sehr oft
+const cfOf = (c, res) => cfAt(c.st, whenFor(c, res));
+function cfAt(st, w) {
+  const R = S.comfortM, k = `${st.id}|${R}|${Math.floor(w / 6e4)}`;
   if (cfMemo.has(k)) return cfMemo.get(k);
-  const recs = recsFor(c.st, R);
-  const v = !recs ? null : recs.nodata ? { items: [], has: {}, wcIn: [], covered: null, nodata: true } : comfortOf(c.st, recs, R, w); // null = noch nicht geladen (unbekannt, nicht „keine“)
+  const recs = recsFor(st, R);
+  const v = !recs ? null : recs.nodata ? { items: [], has: {}, wcIn: [], covered: null, nodata: true } : comfortOf(st, recs, R, w); // null = noch nicht geladen (unbekannt, nicht „keine“)
   if (v) cfMemo.set(k, v);
   return v;
 }
@@ -683,6 +687,8 @@ const loadKm = () => hasFavs(prefSpec(S)) ? Math.max(S.corridorKm, FAV_CORRIDOR_
 function wishUp(res) {
   const spec = prefSpec(S), W = wants(S), active = W.length > 0 || hasFavs(spec) || spec.avoid.length > 0, memo = new Map(); let unsure = false;
   res.cfOf = c => { const cf = cfOf(c, res); return cf?.nodata ? null : cf; };
+  // 3.8.0: Umgebungsdaten treffen erst nach der Suche ein. Ist der Markt zur Ankunft belegt geschlossen, muss das vor Empfehlung und Reiseplan an der Station stehen, nicht nur in der Anzeige.
+  for (const c of [...res.cands, ...(res.back?.cands || [])]) if (c.st.reg?.cust && c.gateAt && !c.gate?.shut) c.gate = c.gateAt(whenFor(c, res), c.kmAlong != null ? 0 : (c.cost || c.savedCost)?.minutes ?? 30);
   const pref = prefBonus(spec, { car: S.car, cf: res.cfOf });
   res.arriveAt = c => whenFor(c, res);
   const info = res.wishInfo = c => {
@@ -720,7 +726,7 @@ function prepare(res, { stage = null } = {}) {
   if (stage === 'rest') { planRest(res, S); res.costs = tripCosts(res, S); return; }
   res.base ||= res.cands; applyLive(res);
   // 3.5.1 Sammelpunkt vor Karte, Liste, Vergleich, Empfehlung und Reiseplan: ohne belegten Zugang kommt hier keine Station vorbei, gleich auf welchem Weg sie ins Ergebnis kam
-  res.base = openOnly(res.base, S.profile.customerSites); res.cands = openOnly(res.cands, S.profile.customerSites);
+  res.base = openOnly(res.base, S.profile.customerSites); res.cands = openOnly(res.cands, S.profile.customerSites); if (res.back) res.back.cands = openOnly(res.back.cands, S.profile.customerSites);
   if (!res.stamp) { res.stamp = priceStamp(); res.at = Date.now(); }
   if (catalog && !res.sources.some(x => /^(Tarifkatalog|Betreiber- und Vertragstarife)$/.test(x.name))) { const v = Object.values(catalog.status || {}), ab = v.filter(x => x.ok === false).length; res.sources.push({ name: 'Betreiber- und Vertragstarife', ok: true, info: catalog.statusAt ? `${v.length} Tarife mit den offiziellen Tarifseiten abgeglichen am ${new Date(catalog.statusAt).toLocaleString('de-DE')}${ab ? `, davon ${ab} abweichend und deshalb nicht verwendet` : ''}${feedNote('tariffs', catalog.statusAt)}; übrige Tarife mit Prüfdatum je Preis` : 'Abgleich mit den Tarifseiten derzeit nicht verfügbar – Prüfdatum je Preis beachten' }); }
   if (!catalog && !res.sources.some(x => x.name === 'Tarifkatalog')) res.sources.push({ name: 'Tarifkatalog', ok: false, info: 'nicht geladen – Betreiber- und Vertragspreise (z. B. Neogy, Wien Energie, eigene Ladekarten) fehlen in dieser Suche; bitte erneut suchen' });

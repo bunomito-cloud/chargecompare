@@ -14,7 +14,7 @@ STOP = set("gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany ener
 LEGAL = set("gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit".split())
 GENERIC = {"mobil", "network", "connect", "metering", "recharge", "park", "drive"}
 UTIL = re.compile(r"stadtwerk|gemeindewerk|energie|versorg|strom|netz|kraftwerk|elektrizit|infra\b|stadtdienst", re.I)
-PRIV = re.compile(r"mitarbeiter|belegschaft|personalpark|betriebsgelände|betriebshof|betriebspark|werks(?:gelände|parkpl|tor|zufahrt)|werkstatthof|firmen-?gel|firmen-?park|innengelände|(?:zufahrts?|zugangs?|park)-?berechtig|dienstwagen|dienstfahrz|firmenwagen|fuhrpark|ladeflotte|fleet ?spot|nicht öffentlich|nur für bewohner|(?<!neben )privat ?parkpl|privat(?:es)? grundstück|employees|pförtner|\binterne?r?\b|haupttor|(?<!stadt)\bwerk \d|(?:^|[/,·|-] ?|gebäude \S{1,6} |abfahrt |einfahrt |zufahrt )tor \d|(?:montage|produktions|lager|fahrzeug|auslieferungs|flash)halle", re.I)
+PRIV = re.compile(r"mitarbeiter|belegschaft|personalpark|betriebsgelände|betriebshof|betriebspark|werks(?:gelände|parkpl|tor|zufahrt)|werkstatthof|firmen-?gel|firmen-?park|innengelände|(?:zufahrts?|zugangs?|park)-?berechtig|dienstwagen|dienstfahrz|firmenwagen|fuhrpark|ladeflotte|fleet ?spot|nicht öffentlich|nur für bewohner|(?<!neben )privat ?parkpl|privat(?:es)? grundstück|employees|pförtner|\binterne?r?\b|haupttor|(?<!stadt)\bwerk \d|(?:^|[/,·|-] ?|gebäude \S{1,6} |abfahrt |einfahrt |zufahrt )tor \d|(?:montage|produktions|lager|fahrzeug|auslieferungs|flash)halle|(?-i:(?:^| [-–] |, )Werk [A-ZÄÖÜ][a-zäöü])", re.I)
 SAYS_OPEN = re.compile(r"öffentlich(?:er?|es)? (?:zugänglich|auf|parkplatz)|öffentl\. ?(?:zug|park)|kostenpflichtiger parkplatz|jederzeit zugänglich|frei zugänglich", re.I)  # ausdrückliche Gegenangabe in der Standortbezeichnung
 FACTORY = re.compile(r"(?:,| -) (?:Werk|Standort) [A-ZÄÖÜ][a-zäöü]")  # Betreiber ist nach seinem Namen selbst ein Werk („… AG, Werk Musterstadt“)
 CUST, FREE, DC, HOURS, PRIVTXT, OPEN, ROAD, ALWAYS, SELF = 1, 2, 4, 8, 16, 32, 64, 128, 256  # Merkmale; HOURS: Zugangszeit eingeschränkt, ALWAYS: vom Betreiber als rund um die Uhr gemeldet
@@ -132,7 +132,7 @@ def load(path):
             continue
         n += 1
         park = (r["Informationen zum Parkraum"] or "").lower()
-        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else ALWAYS if r["Öffnungszeiten"] == "247" else 0) | (OPEN if PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"]) else OPEN | SELF if own_open(r["Betreiber"]) else 0) | (PRIVTXT if PRIV.search(label := f"{r['Standortbezeichnung']} / {r['Adresszusatz']}") and not SAYS_OPEN.search(label) or FACTORY.search(r["Betreiber"]) else 0)
+        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else ALWAYS if r["Öffnungszeiten"] == "247" else 0) | (OPEN if PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"]) else OPEN | SELF if own_open(r["Betreiber"]) else 0) | (PRIVTXT if PRIV.search(f"{(label := f'''{r['Standortbezeichnung']} / {r['Adresszusatz']}''')} / {r['Anzeigename (Karte)']}") and not SAYS_OPEN.search(label) or FACTORY.search(r["Betreiber"]) else 0)
         name = f"{label} / {r['Anzeigename (Karte)']} / {r['Betreiber']}"
         f |= (SHOP if SHOPS.search(name) else 0) | (GUEST if GUESTS.search(name) or PARKOP.search(r["Betreiber"]) or (GARAGE.search(label) and PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"])) else 0)
         if VISITORS.search(label) and not f & (SHOP | GUEST) and not SAYS_OPEN.search(label) and (f & CUST or (not CIVIC.search(f"{label} {r['Straße']}") and not (f & DC and f & OPEN and not f & SELF))):
@@ -206,7 +206,24 @@ def main() -> int:
     (a.out / "meta.json").write_text(json.dumps({"stand": stand, "rev": REV, "n": n, "deg": DEG, "tiles": sorted(tiles), "ops": ops, "source": "Ladesäulenregister der Bundesnetzagentur (Bundesnetzagentur.de)", "license": "CC BY 4.0"}, separators=(",", ":")))
     # Rückfallliste im Programmcode: fällt der Registerabruf aus, bleiben durchgehend registrierte Ladenetze sichtbar
     nets = {k: v for k, v in sorted(ops.items()) if v in ("net", "dc")}
-    (a.out.parent.parent / "js" / "accessnets.js").write_text("// erzeugt von pipeline/build_access.py: durchgehend registrierte Ladenetze (Prüfkürzel) als Rückfall ohne Registerabruf\nexport const NETS = " + json.dumps({"stand": stand, "ops": nets}, separators=(",", ":")) + ";\n")
+    # 3.8.0: Auch dann bleiben Standorte dieser Netze ausgeblendet, für die das Register eine Einschränkung nennt (Prüfkürzel der Adressen, an denen keine Säule desselben Netzes frei gemeldet ist)
+    # oder der gemeldeten Station, wenn deren Adresse anders geschrieben ist
+    hard = lambda f: f & (PRIVTXT | FIRM | TRUCKS) or (f & CUST and not f & (DC | SHOP | GUEST | ROAD))
+    lim, free = set(), set()
+    for (la, lo, f, toks, ad, oh) in out:
+        if ad and rowkind(toks) in ("net", "dc"):
+            (lim if hard(f) else free if f & FREE else set()).add(h(ad))
+    lim -= free
+    for s in st.values() if a.afir else ():
+        t = set(tokens(s["o"])); ad = afir_addr(s.get("a"))
+        if rowkind(t) not in ("net", "dc") or (ad and h(ad) in lim):
+            continue
+        dc = any(g.get("c") == "dc" for g in s["g"]); ky, kx = round(s["la"] * 200), round(s["lo"] * 200)
+        near = [(dist(s["la"], s["lo"], r[0], r[1]) + (0 if bool(r[2] & DC) == dc else 1000), r) for i in (-1, 0, 1) for j in (-1, 0, 1) for r in grid.get((ky + i, kx + j), ()) if t & set(r[3])]
+        d, r = min(near, key=lambda x: x[0], default=(9e9, None))
+        if d <= 300 and hard(r[2]):
+            lim.add(h(s["id"]))
+    (a.out.parent.parent / "js" / "accessnets.js").write_text("// erzeugt von pipeline/build_access.py: durchgehend registrierte Ladenetze (Prüfkürzel) als Rückfall ohne Registerabruf\nexport const NETS = " + json.dumps({"stand": stand, "ops": nets, "lim": sorted(lim)}, separators=(",", ":")) + ";\n")
     print(f"{n} Ladeeinrichtungen, {len(sites)} Einträge, {len(tiles)} Kacheln, Stand {stand}, Betreiber {collections.Counter(ops.values())}")
     return 0
 

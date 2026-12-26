@@ -267,15 +267,19 @@ export function terminalInfo(o, st) {
 // 2.17: Zugangsbewertung unabhängig von Preis/Zahlung/Betrieb. Quellen: OSM access (nur bei Betreiber-Zuordnung oder OSM-eigener Station),
 // OCM-Nutzungstyp. Ergebnis: public | restricted (Kunden/Gäste/Mitglieder) | private | unknown. Preisangabe ist kein Zugangsnachweis.
 // 2.26 Datenqualitäts-Firewall: Zugangstexte (Name/Standortname/Zugangshinweis, alle Quellen) – Firmen-, Mitarbeiter-, Flotten- und Privatlader
-const TEXT_PRIVATE = /(^|[^a-zäöüß])(mitarbeiter\w*|belegschaft|personalparkpl\w*|fuhrpark|flotte\w*|ladeflotte\w*|dienstfahrzeug\w*|dienstwagen|firmenfahrzeug\w*|firmenlad\w*|firmenpark\w*|firmen-?gelände|betriebsgelände|betriebshof|werksgelände|werksparkpl\w*|werkstor|haupttor|innengelände|werkstatthof|(?:fahrzeug|auslieferungs|montage|produktions|lager|flash)halle|parkplatz tor \w+|werksverkehr|privé|priv[ée]{1,2}|nur für (?:mitarbeiter|bewohner|mieter|angestellte)|employees?|staff|fleet|company cars?|privatparkplatz|privat(?:e)?|reserviert)(?![a-zäöüß])/i;
+const TEXT_PRIVATE = /(^|[^a-zäöüß])(mitarbeiter\w*|belegschaft|personalparkpl\w*|fuhrpark|flotte\w*|ladeflotte\w*|dienstfahrzeug\w*|dienstwagen|firmenfahrzeug\w*|firmenlad\w*|firmenpark\w*|firmen-?gelände|betriebsgelände|betriebshof|werksgelände|werksparkpl\w*|werkstor|haupttor|innengelände|werkstatthof|(?:fahrzeug|auslieferungs|montage|produktions|lager|flash)halle|parkplatz tor \w+|werksverkehr|privé|priv[ée]{1,2}|nur für (?:mitarbeiter|bewohner|mieter|angestellte)|employees?|staff|fleet|company cars?|privatparkplatz|privat(?:e)?|nicht öffentlich\w*|reserviert)(?![a-zäöüß])/i;
+const ADDR_PRIVATE = /nicht öffentlich|nur für mitarbeiter|mitarbeiterpark/i; // in der Adresse nur eindeutige Zusätze: „Am Werkstor“ oder „Betriebshof“ sind dort Straßennamen
 const TEXT_CUSTOMERS = /(^|[^a-zäöüß])(nur für (?:kunden|gäste|besucher|patienten)|kundenparkplatz|gästeparkplatz|customers? only|guests? only)(?![a-zäöüß])/i;
 // 3.8.0 „Kunden“ ist nicht gleich „Kunden“: Im Handel, in Gastronomie, Hotel, Freizeit und öffentlichem Parkhaus kann jeder Kunde sein. Bei einem Betrieb nur, wer dort zu tun hat.
 // Welche Art Standort es ist, muss belegt sein: amtliche Bezeichnung (Register, reg.shop/guest), Standortfläche aus OpenStreetMap oder der Name eines Handelsparkplatzes.
 const GUEST_KIND = /^(hotel|motel|restaurant|schnellrestaurant|café|raststätte|rastplatz|tankstelle)$/i;
 const FIRM_SITE = /besucher(?!zentrum|bergwerk)|gäste ?(?:&|und) ?besucher|firmenbesuch|geschäftskunden|betriebsrestaurant|kantine/i;
-export const siteType = st => FIRM_SITE.test(st?.siteName || '') && !st?.reg?.shop && !st?.reg?.guest ? 'firm' : isRetail(st) ? 'shop' : st?.reg?.guest || GUEST_KIND.test(st?.siteKind || '') || (st?.reg?.net && /parkhaus|tiefgarage|parkgarage/i.test(st?.siteName || '')) || /hotel|guest/i.test(st?.usage || '') ? 'guest' : st?.reg?.firm ? 'firm' : null;
+export const siteType = st => FIRM_SITE.test(st?.siteName || '') && !st?.reg?.shop && !st?.reg?.guest ? 'firm' : isRetail(st) ? 'shop' : st?.reg?.guest || GUEST_KIND.test(st?.siteKind || '') || ((st?.reg?.net || st?.reg?.pub) && /parkhaus|tiefgarage|parkgarage/i.test(st?.siteName || '')) || /hotel|guest/i.test(st?.usage || '') ? 'guest' : st?.reg?.firm ? 'firm' : null;
 // Reine Lkw-Ladeplätze: öffentlich, aber nicht für Pkw. Hier nur Gattungswörter; Betreiber, die Pkw grundsätzlich ausschließen, kennzeichnet die Registeraufbereitung (reg.truck).
 const TRUCK_TXT = /(^|[^a-zäöüß])(truck only|truck charging|park your truck|nur (?:für )?lkw|nur für lastwagen)(?![a-zäöüß])/i;
+const TRUCK_ADDR = /\((?:nur )?lkw\)|nur (?:für )?lkw/i; // „LKW Autohof“ in der Adresse ist nur eine Ortsangabe
+// Nach der Bezeichnung selbst ein Lade- oder Energieanbieter (Gattungswörter)
+const LADER = /lade|charg|strom|energie|power|netz|mobil|stadtwerk|e-?werk/i;
 const dDE = d => d ? new Date(d).toLocaleDateString('de-DE') : 'unbekannt';
 const regText = r => r.src ? r.src : r.k === 'net' ? 'öffentliches Ladenetz laut Ladesäulenregister' : r.by === 'site' ? 'Standort im Ladesäulenregister' : 'Ladesäulenregister';
 export function accessClass(st) {
@@ -289,13 +293,14 @@ export function accessClass(st) {
   const txt = `${st?.name || ''} ${st?.op || ''} ${st?.siteName || ''} ${st?.src === 'osm' || st?.osm?.how === 'op' ? st?.osm?.name || '' : ''}`;
   let osmLimit = /^(private|no|employees|staff|residents)$/.test(a) ? 'private' : /^(customers|permit|destination|delivery)$/.test(a) ? 'restricted' : null;
   let how = a ? `OSM access=${a}` : '';
-  if (!osmLimit && TEXT_PRIVATE.test(txt)) { osmLimit = 'private'; how = 'Bezeichnung nennt nicht öffentlichen Zugang'; }
+  if (!osmLimit && (TEXT_PRIVATE.test(txt) || ADDR_PRIVATE.test(st?.addr || ''))) { osmLimit = 'private'; how = 'Bezeichnung nennt nicht öffentlichen Zugang'; }
   else if (!osmLimit && TEXT_CUSTOMERS.test(txt)) { osmLimit = 'restricted'; how = 'Bezeichnung: nur für Kunden/Gäste'; }
-  if (reg?.truck || TRUCK_TXT.test(txt)) return { cls: 'restricted', kind: 'truck', text: 'nur für Lkw (Ladeplatz für schwere Nutzfahrzeuge)' };
+  if (reg?.truck || TRUCK_TXT.test(txt) || TRUCK_ADDR.test(st?.addr || '')) return { cls: 'restricted', kind: 'truck', text: 'nur für Lkw (Ladeplatz für schwere Nutzfahrzeuge)' };
   if (reg?.priv) { osmLimit = 'private'; how = 'Register-Standortangabe nennt nicht öffentlichen Zugang'; }
   const site = siteType(st), firmTxt = 'nur für Besucher oder Geschäftskunden eines Betriebs';
   if (site === 'firm' && (reg?.firm || reg?.cust || osmLimit === 'restricted')) return { cls: 'restricted', kind: 'company', text: `${firmTxt} (${reg?.firm || reg?.cust ? REG : 'OpenStreetMap'})` };
   // 3.5: „nur Kunden“ in OSM an einem im Register geführten Standort eines öffentlichen Ladenetzes (z. B. Handelsparkplatz) ist eine Parkbedingung, kein Widerspruch
+  if (osmLimit === 'restricted' && a === 'customers' && reg?.cust && (reg.net || reg.road)) osmLimit = null; // Register und OSM nennen dieselbe Bedingung: unten entscheidet die Standortart
   if (osmLimit === 'restricted' && a === 'customers' && (reg?.k === 'net' || (reg?.k === 'reg' && (reg.net || reg.road)))) return { cls: 'public', level: 'reg', note: 'Kundenparkplatz (OSM)', text: `öffentlich (${regText(reg)}) · Kundenparkplatz` };
   // 2.26: widersprüchliche Quellen (AFIR/Register/OCM „öffentlich“ gegen Einschränkung) – die Meldung allein übersteuert nie; Ergebnis: nicht nachweislich öffentlich
   if (osmLimit && (saysPublic || afir)) return { cls: 'conflict', text: `widersprüchlich: ${official ? 'Register' : afir ? 'AFIR-Meldung' : 'OCM'} „öffentlich“, aber ${how}` };
@@ -309,11 +314,13 @@ export function accessClass(st) {
     // „Nur für Kunden/Besucher“ (Register) außerhalb öffentlicher Ladenetze und Schnelllader: bedingt zugänglich
     // 3.8.0 (Praxisfehler: Werksparkplatz als beste Empfehlung): Ist „nur Kunden/Besucher“ gemeldet, zählt die belegte Standortart. Öffentliche Ladenetze bleiben an Handel, Gastronomie, Parkhaus
     // und als Schnelllader sichtbar. Alle anderen Standorte mit dieser Angabe sind Betriebe: nie anzeigen, auch nicht mit der Einstellung „Kundenparkplätze“.
-    if (reg.cust && !reg.road && !((reg.net || reg.open) && reg.hpc) && !(reg.net && site)) return site ? { cls: 'restricted', kind: 'customers', site, text: site === 'shop' ? `nur für Kunden des Markts (${REG})` : `nur für Gäste oder Parkkunden (${REG})` } : { cls: 'restricted', kind: 'company', text: `nur für Kunden/Besucher (${REG}), kein Beleg für allgemein nutzbaren Handels-, Gastronomie- oder Parkhausstandort${reg.mix ? '; Angaben des Betreibers widersprechen sich' : ''}` };
+    // Schnelllader: Ladenetz oder ein nach seiner Art öffentlicher Betreiber. Meldet das Register einen anderen Betreiber, muss auch der Anbieter selbst einer sein oder die Standortart belegt.
+    const fast = reg.hpc && (reg.net || (reg.open && (reg.by === 'op' || site || LADER.test(st.op || ''))));
+    if (reg.cust && !reg.road && !fast && !(reg.net && site)) return site ? { cls: 'restricted', kind: 'customers', site, text: site === 'shop' ? `nur für Kunden des Markts (${REG})` : `nur für Gäste oder Parkkunden (${REG})` } : { cls: 'restricted', kind: 'company', text: `nur für Kunden/Besucher (${REG}), kein Beleg für allgemein nutzbaren Handels-, Gastronomie- oder Parkhausstandort${reg.mix ? '; Angaben des Betreibers widersprechen sich' : ''}` };
     return { cls: 'public', level: reg.k === 'net' ? 'net' : 'reg', note: reg.road ? null : reg.cust ? 'Parkplatz nur für Kunden/Besucher (Register)' : null, text: `öffentlich (${regText(reg)})${reg.road ? ' · Rastanlage' : reg.cust ? ' · Parkplatz nur für Kunden/Besucher' : ''}` };
   }
   if (/\b(business owner|private residence|private owner)\b/i.test(`${st?.op || ''}`)) return { cls: 'unknown', text: 'Betreiber ist ein Betrieb/Privatperson – öffentlicher Zugang nicht belegt' };
-  if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', level: official ? 'reg' : 'dir', text: official ? 'öffentlich' : 'öffentlich laut Verzeichnis (nicht amtlich bestätigt)' };
+  if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', level: official ? 'reg' : 'dir', ...(st?.limUnk ? { note: 'Zugangseinschränkungen gerade nicht prüfbar' } : {}), text: official ? st?.limUnk ? 'öffentlich laut Verzeichnis; Einschränkungen gerade nicht prüfbar' : 'öffentlich' : 'öffentlich laut Verzeichnis (nicht amtlich bestätigt)' };
   return { cls: 'unknown', text: 'Zugang ungeklärt' };
 }
 // 2.26: einzige Regel für „darf in Ergebnissen/Karte/Empfehlungen erscheinen“: nachweislich öffentlich (oder Kundenparkplatz von Handel, Gastronomie, Hotel, Parkhaus mit ausdrücklicher Freigabe; Betriebe, Lkw-Plätze und genehmigungspflichtige nie)

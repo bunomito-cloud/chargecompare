@@ -1483,7 +1483,7 @@ html:root .ccx .ccx-hero .ccx-eyebrow .ccx-occ{margin-left:auto;flex:none}html:r
 html:root .ccx[data-form=phone] .ccx-hero .ccx-eyebrow:has(.ccx-occ){flex-wrap:nowrap}html:root .ccx[data-form=phone] .ccx-hero .ccx-eyebrow:has(.ccx-occ) .role{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html:root .ccx[data-form=phone] .ccx-hero .ccx-eyebrow .ccx-occ i{display:none}html:root .ccx .ccx-alt .ccx-occ{margin-left:8px;font-size:12.5px}
 .ccx .ccx-row .ccx-nb{display:inline-block}
 /* 3.8.0: Dialoge auf dem Smartphone als Blatt von unten, das ebenso weich wieder sinkt (ältere Browser: ohne Bewegung); Abdunkelung ohne Weichzeichner, damit jedes Bild gehalten wird */
-[data-cockpit] dialog{transition:translate 260ms cubic-bezier(.22,.9,.3,1),opacity 180ms linear,overlay 260ms allow-discrete,display 260ms allow-discrete;translate:0 24px;opacity:0;pointer-events:none}
+[data-cockpit] dialog{transition:translate 260ms cubic-bezier(.22,.9,.3,1),opacity 180ms linear,overlay 260ms allow-discrete,display 260ms allow-discrete;translate:0 24px;opacity:0;pointer-events:none;position:fixed;inset:0;height:fit-content;margin:auto;z-index:3000}
 [data-cockpit] dialog[open]{translate:0 0;opacity:1;pointer-events:auto}
 [data-cockpit] dialog::backdrop{opacity:0;transition:opacity 220ms linear,overlay 260ms allow-discrete,display 260ms allow-discrete}
 [data-cockpit] dialog[open]::backdrop{opacity:1}
@@ -1499,3 +1499,5 @@ html[data-cockpit]:not([data-ui=tesla]) dialog fieldset{background:var(--journey
 html[data-cockpit] dialog form>.row:last-child{background:var(--surface-solid)}
 /* Unterkante der Fläche: Inhalt läuft weich aus statt mitten in einer Zeile abgeschnitten zu werden */
 .ccx[data-form=phone]:not([data-empty]):not([data-typing]):not(.ccx-picking) .ccx-sheetclip::after{content:"";position:absolute;left:1px;right:1px;bottom:0;height:14px;background:linear-gradient(color-mix(in srgb,var(--surface-solid) 0%,transparent),var(--surface-solid) 45%);pointer-events:none}
+/* Kleine iPhones: Solange gerechnet wird, tritt das Formular auf Start, Ziel und Akku zurück, damit Fortschritt und „Abbrechen“ zu sehen sind */
+@media(max-height:640px){html:root .ccx[data-form=phone][data-smode=route]:has(.ccx-pane.on .ccx-busy) .ccx-capsule :is(.arrline,.assume,#dep,#ccxProfile){display:none!important}}

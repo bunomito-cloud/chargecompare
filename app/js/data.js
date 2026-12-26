@@ -567,7 +567,8 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const geo = await loadRegions();
   if (geo) for (const [i, st] of all.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
   // 3.5: Zugangsnachweis (Deutschland) getrennt vom Preis – Ladesäulenregister der Bundesnetzagentur
-  const [ac] = await Promise.all([attachAccess(all), attachLimits(all)]);
+  const [ac, lm] = await Promise.all([attachAccess(all), attachLimits(all)]);
+  if (!lm.ok) sources.push({ name: 'Zugangsangaben Niederlande (NDW)', ok: false, info: 'nicht ladbar – Einschränkungen (Firmen- und Besucherparkplätze) dort gerade nicht prüfbar' });
   if (ac.n) sources.push(ac.ok ? { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: true, info: `Zugangsnachweis für ${ac.n} Stationen in Deutschland, Registerstand ${new Date(ac.stand).toLocaleDateString('de-DE')} (CC BY 4.0, Bundesnetzagentur.de)`, url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html' }
     : { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: false, info: 'nicht vollständig ladbar – Stationen ohne prüfbaren öffentlichen Zugang bleiben ausgeblendet' });
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };

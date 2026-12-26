@@ -60,12 +60,14 @@ export function evidence(st, rows, meta) {
     // 3.7.6: Fremder Betreiber am selben Standort (by 'site'), der nur wegen seiner Angaben an anderen Orten als öffentlich gilt, und hier keine eigene Zugangsangabe: kein Beleg.
     // Solche Betreiber führen auch Säulen auf Firmengelände. Es zählt dann nur „Keine Beschränkung“ für genau diesen Standort.
     // 3.8.0: Meldet derselbe Betrieb am selben Standort für dieselbe Stromart teils „Keine Beschränkung“, teils „Nur für Kunden/Besucher“, gilt die Einschränkung (nicht für Ladenetze, Versorger und den Handel).
-    const kin = q => rows.filter(r => r !== m.r && (r[3] === m.r[3] || r[3].split(' ').some(x => m.r[3].split(' ').includes(x))) && q(r) && ((m.r[4] && r[4] === m.r[4]) || haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= .15));
-    const mixed = !net && !!(f & FREE) && !(f & SHOP) && (!(f & OPEN) || !!(f & SELF)) && kin(r => r[2] & CUST && !(r[2] & ROAD) && !(r[2] & DC) === !(f & DC)).length > 0; if (mixed) f = f & ~FREE | CUST;
+    const kin = (q, km = .15) => rows.filter(r => r !== m.r && (r[3] === m.r[3] || r[3].split(' ').some(x => m.r[3].split(' ').includes(x))) && q(r) && ((m.r[4] && r[4] === m.r[4]) || haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= km));
+    const mixed = !net && !!(f & FREE) && !(f & SHOP) && (!(f & OPEN) || !!(f & SELF)) && kin(r => r[2] & CUST && !(r[2] & (ROAD | TRUCKS)) && !(r[2] & DC) === !(f & DC)).length > 0; if (mixed) f = f & ~FREE | CUST;
+    // Nennt eine Nachbarsäule desselben Betreibers an derselben Adresse (oder bis 30 m) Mitarbeiter, Werk oder Besucher eines Betriebs, gilt das für den Standort. Ausnahme: öffentliches Ladenetz, das diese Säule ausdrücklich frei meldet.
+    if (!(net && f & FREE)) for (const r of kin(r => r[2] & (PRIV | FIRM) && !(r[2] & DC) === !(f & DC), .03)) f |= r[2] & (PRIV | FIRM);
     const truck = !!(f & TRUCKS) && !kin(r => !(r[2] & TRUCKS)).length; // Lkw-Säulen neben Pkw-Säulen desselben Betreibers sperren die Pkw-Säulen nicht
     const self = !!(f & SELF) && !(f & FREE) && m.by === 'site' && !util && !PUBNET.test(st.op || '');
     const rest = hpc && !!(f & ROAD), open = !!(f & FREE) || (!!(f & OPEN) && !self) || net || rest;
-    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), oh, always, priv: !!(m.r[2] & PRIV), ...(f & SHOP ? { shop: true } : {}), ...(f & GUEST ? { guest: true } : {}), ...(f & FIRM ? { firm: true } : {}), ...(truck ? { truck } : {}), ...(mixed || f & MIX ? { mix: true } : {}), ...(self && !open ? { self } : {}), hpc, dc: !!(m.r[2] & DC), stand };
+    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), oh, always, priv: !!(f & PRIV), ...(f & OPEN && !(f & SELF) ? { pub: true } : {}), ...(f & SHOP ? { shop: true } : {}), ...(f & GUEST ? { guest: true } : {}), ...(f & FIRM ? { firm: true } : {}), ...(truck ? { truck } : {}), ...(mixed || f & MIX ? { mix: true } : {}), ...(self && !open ? { self } : {}), hpc, dc: !!(m.r[2] & DC), stand };
   }
   if (kind === 'net' || (kind === 'dc' && hpc)) return { k: 'net', stand };
   return { k: 'none', stand };
@@ -73,12 +75,13 @@ export function evidence(st, rows, meta) {
 const tile = (k, meta) => { let p = mem.get(k); if (!p) mem.set(k, p = again(`${BASE}t/${k}.json?g=${meta.stand}${meta.rev ? '.' + meta.rev : ''}`).then(index).catch(e => { mem.delete(k); throw e; })); return p; };
 // Vorab laden, parallel zu den Stationsdaten (Kachelschlüssel der Stationsquellen, 0,25°)
 export function prefetchAccess(tiles25) { accessMeta().then(m => { const have = new Set(m.tiles); for (const k of new Set(tiles25.map(t => { const [y, x] = t.split('_').map(Number); return `${Math.floor(y * .25 / m.deg)}_${Math.floor(x * .25 / m.deg)}`; }))) if (have.has(k)) tile(k, m).catch(() => { }); }).catch(() => { }); }
+const LIMITED = new Set(NETS.lim), limited = s => LIMITED.has(addrKey(s.addr)) || LIMITED.has(hash(s.id)); // Standorte bekannter Ladenetze mit Einschränkung laut Register: auch ohne Registerabruf nicht zeigen
 const inDE = st => !st.cc || st.cc === 'DE';
 // Beleg an alle deutschen Stationen hängen (st.reg). Fällt das Register aus, gilt der Zugang nur für bekannte Ladenetze als belegt (bzw. mit Gerätestand).
 export async function attachAccess(stations) {
   const list = stations.filter(s => inDE(s) && s.lat >= 47.2 && s.lat <= 55.1 && s.lon >= 5.8 && s.lon <= 15.1 && s.src !== 'kwi' && !(s.cc !== 'DE' && !['afir', 'mobi'].includes(s.src)));
   if (!list.length) return { ok: true, n: 0 };
-  let meta; try { meta = await accessMeta(); } catch (e) { for (const s of list) { const v = evidence(s, [], { ...NETS, tiles: [] }); s.reg = v.k === 'net' ? v : { k: 'fail' }; } return { ok: false, n: list.length, error: e }; }
+  let meta; try { meta = await accessMeta(); } catch (e) { for (const s of list) { const v = evidence(s, [], { ...NETS, tiles: [] }); s.reg = v.k === 'net' && !limited(s) ? v : { k: 'fail' }; } return { ok: false, n: list.length, error: e }; }
   const have = new Set(meta.tiles), key = (la, lo) => `${Math.floor(la / meta.deg)}_${Math.floor(lo / meta.deg)}`, by = new Map(), need = new Set(); let failed = 0;
   const keys = s => new Set([key(s.lat - .003, s.lon - .005), key(s.lat - .003, s.lon + .005), key(s.lat + .003, s.lon - .005), key(s.lat + .003, s.lon + .005)]);
   for (const s of list) { const k = keys(s); by.set(s, k); for (const x of k) if (have.has(x)) need.add(x); }
@@ -87,7 +90,7 @@ export async function attachAccess(stations) {
   for (const s of list) {
     const rows = []; let bad = false;
     for (const k of by.get(s)) { if (!have.has(k)) continue; const t = T.get(k); if (!t) { bad = true; continue; } near(t, s, rows); }
-    const e = evidence(s, rows, meta); s.reg = e.k === 'none' && bad ? { k: 'fail' } : e;
+    const e = evidence(s, rows, meta); s.reg = bad && (e.k === 'none' || (e.k === 'net' && limited(s))) ? { k: 'fail' } : e;
     // Stromart nur aus OSM/OCM unbekannt: das Register nennt Normal- oder Schnellladeeinrichtung – damit greift der AC/DC-Filter
     if (e.k === 'reg' && s.groups?.length && s.groups.every(g => g.cur === 'unk')) s.groups = s.groups.map(g => ({ ...g, cur: e.dc ? 'dc' : 'ac', curSrc: 'reg' }));
   }
@@ -100,10 +103,10 @@ let limP = null;
 const limList = () => limP ||= again(`${BASE}ndw.json`).then(j => new Map(['p', 'f', 's', 'g'].flatMap(a => (j[a] || []).map(k => [k, a])))).catch(() => { limP = null; return null; });
 export function limitReg(a, st) { const hpc = (st.groups || []).some(g => (g.cur === 'dc' || g.cur === 'unk') && (g.kw || 0) >= 50); return { k: 'reg', by: 'op', src: LIM_SRC[st.src], net: a === 's', open: true, cust: a !== 'p', free: false, road: false, hours: false, oh: '', always: false, priv: a === 'p', ...(a === 's' ? { shop: true } : a === 'g' ? { guest: true } : a === 'f' ? { firm: true } : {}), hpc, dc: hpc }; }
 export async function attachLimits(stations) {
-  const l = stations.filter(s => LIM_SRC[s.src]); if (!l.length) return 0;
-  const m = l.some(s => s.src === 'ndw' && !s.lim) ? await limList() : null; let n = 0;
-  for (const s of l) { const a = s.lim || (s.src === 'ndw' && m?.get(hash(s.id))); if (a) { s.reg = limitReg(a, s); n++; } }
-  return n;
+  const l = stations.filter(s => LIM_SRC[s.src]); if (!l.length) return { ok: true, n: 0 };
+  const nl = l.some(s => s.src === 'ndw' && !s.lim), m = nl ? await limList() : null; let n = 0;
+  for (const s of l) { const a = s.lim || (s.src === 'ndw' && m?.get(hash(s.id))); if (a) { s.reg = limitReg(a, s); n++; } else s.limUnk = s.src === 'ndw' && !m; }
+  return { ok: !nl || !!m, n };
 }
 const cell = (la, lo) => Math.round(la * 200) * 1e5 + Math.round(lo * 200);
 function index(rows) { const m = new Map(); for (const r of rows) { const k = cell(r[0], r[1]); (m.get(k) || m.set(k, []).get(k)).push(r); } return m; }

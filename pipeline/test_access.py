@@ -20,6 +20,7 @@ def add(op, label="", park="", dc=False, zusatz="", strasse="Musterweg", nr=None
 
 werk = add("Muster Maschinenbau AG, Werk Neustadt", park=FREI)
 intern = [add("Muster Bau GmbH", l, FREI) for l in ("Firmenparkplatz", "Betriebshof", "Haupttor", "Werk 2", "Innengelände (Nur mit Zufahrtberechtigung)", "Ladeflotte 3", "Privatparkplatz", "Auslieferungshalle")]
+intern += [add("Beispiel Laden GmbH", "", FREI, anzeige="Muster SE - Mitarbeiter Parkhaus"), add("Stadtwerke Musterstadt", "", FREI, zusatz="MUSTER Aluminium - Werk Neustadt"), add("Beispiel Laden GmbH", "Werk Neustadt", FREI)]
 offen = [add("Muster Bau GmbH", l, FREI) for l in ("Betriebshof, öffentlich zugänglich", "Parkplatz an der Sporthalle", "Stadtwerk 5", "links neben Privatparkplatz", "Kölner Tor")]
 markt = [add("Beispielenergie GmbH", l, KU) for l in ("REWE Musterstadt", "Baumarkt Nord", "1234_Lidl_Musterstadt")]
 gast = [add("Beispiel GmbH", l, KU) for l in ("Hotel Sonne", "Rathaus", "Freizeitbad")] + [add("Muster Parkraum GmbH", "P3", KU), add("Stadtwerke Musterstadt", "Tiefgarage Mitte", KU)]

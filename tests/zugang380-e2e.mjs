@@ -1,0 +1,21 @@
+// 3.8.0 Kundenparkplatz eines Markts nach Ladenschluss in der gebauten Oberfläche (echte Umgebungsdaten, synthetischer Start): nie Empfehlung, nie Reisestopp. BASE = …/ (Haupt- oder Prüfpfad)
+import { createRequire } from 'node:module'; const { chromium, devices } = createRequire('/')('playwright');
+const BASE = process.env.BASE || 'http://127.0.0.1:8774/chargecompare/', b = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined }); let bad = 0;
+const ok = (n, v, x = '') => { if (!v) bad++; console.log(`${v ? 'OK  ' : 'FEHL'} ${n}${v ? '' : ' ' + x}`); };
+const c = await b.newContext({ ...devices['iPhone 15 Pro'], locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message));
+// Lokale Fassung ohne Umgebungsdaten: aus der Veröffentlichung nachladen
+if (/127\.0\.0\.1|localhost/.test(BASE)) await p.route('**/data/poi/**', async r => { try { await r.fulfill({ response: await r.fetch({ url: 'https://bunomito-cloud.github.io/chargecompare/data/poi/' + r.request().url().split('/data/poi/')[1] }) }); } catch { await r.abort().catch(() => { }); } });
+await p.addInitScript(() => { for (const K of ['cc2.settings', 'cc4t.settings']) if (!localStorage.getItem(K)) localStorage.setItem(K, JSON.stringify({ v: 4, ocmKey: 'proxy-injected', car: { energyKWh: 30, capacityKWh: 60, socPct: 60, current: 'any', minKw: 0, optMode: 'price', optChosen: true } })); });
+await p.goto(BASE); await p.waitForFunction(() => window.CC && !document.querySelector('#go').disabled);
+// nächster Dienstag 23:30 Uhr
+await p.evaluate(() => { const set = (i, v) => { const e = document.getElementById(i); e.value = v; for (const x of ['input', 'change']) e.dispatchEvent(new Event(x, { bubbles: true })); }, d = new Date(); do d.setDate(d.getDate() + 1); while (d.getDay() !== 2 || (d.getMonth() === 11 && d.getDate() > 23) || (d.getMonth() === 0 && d.getDate() < 7)); d.setHours(23, 30, 0, 0); set('when', new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16)); set('place', '49.4521, 11.0767'); document.querySelector('#search').requestSubmit(); });
+await p.waitForFunction(() => CC.state()?.recs?.length && !document.querySelector('#go').disabled, null, { timeout: 45000 });
+await p.waitForFunction(() => CC.cfLoads > 0 || CC.state().cands.some(c => CC.state().cfOf(c)), null, { timeout: 30000 }).catch(() => { }); await p.waitForTimeout(1500);
+// Alle Stationen mit nachts geschlossenem Markt am Platz werden zu „nur für Kunden“ mit rund um die Uhr laufender Säule und zum günstigsten Angebot
+const r = await p.evaluate(() => { const s = CC.state(), z = s.cands.filter(c => c.cost && c.st.reg && s.cfOf(c)?.items?.some(i => i.kat === 's' && i.onsite && i.state?.open === false)); for (const c of z) { for (const k of ['oh', 'road', 'free']) delete c.st.reg[k]; Object.assign(c.st.reg, { cust: true, shop: true, always: true, net: true }); c.cost.total = .5; c.cost.net = .5; } globalThis.__z = z.map(c => c.st.id); const f = CC.wish.noteOf; CC.wish.note({ lat: 0, lon: 0 }, null); return { n: z.length, f: !!f }; });
+await p.waitForTimeout(1500);
+const q = await p.evaluate(() => { const s = CC.state(), z = s.cands.filter(c => __z.includes(c.st.id)); return { n: z.length, k: z.reduce((a, c) => (a[c.gate.k] = (a[c.gate.k] || 0) + 1, a), {}), rec: s.recs.filter(r => r.c.gate?.shut).map(r => r.label + ' ' + r.c.st.op), shut: z.filter(c => c.gate.shut).map(c => c.st.id), recIds: s.recs.map(r => r.c.st.id), t: z.find(c => c.gate.shut)?.gate.text }; });
+console.log('    ', JSON.stringify({ geprüft: r.n, ...q, shut: q.shut.length, recIds: undefined }));
+ok('Es gibt Stationen mit belegt geschlossenem Markt', q.shut.length > 0, JSON.stringify(q.k)); ok('Belegt geschlossen steht an der Station, nicht nur in der Anzeige', /bei Ankunft geschlossen/.test(q.t || ''), q.t);
+ok('Keine davon ist eine Empfehlung, obwohl sie am günstigsten wäre', !q.rec.length && !q.recIds.some(x => q.shut.includes(x)), q.rec.join(' | ')); ok('Es bleibt eine Empfehlung', q.recIds.length > 0); ok('Keine JavaScript-Fehler', !err.length, err.join('|'));
+await b.close(); console.log(bad ? `${bad} FEHLER` : 'ALLE OK'); process.exit(bad ? 1 : 0);
