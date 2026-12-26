@@ -10,3 +10,7 @@ test('Verbindliche Grenzen stehen weiter in CLAUDE.md, die vollständige Firewal
   for (const x of ['Nur nachweislich öffentlich nutzbare Ladepunkte', 'Klasse `conflict` = ausgeschlossen', 'keine Betreiber-Whitelist/-Blacklist', 'Status UNBEKANNT', 'nie eine parallele, vereinfachte Preislogik bauen', 'planRoute()']) assert.ok(einzeln.toLowerCase().includes(x.toLowerCase()), x);
 });
 test('Alle genannten Dateien sind vorhanden', () => { for (const t of [regeln, stand, einzeln]) for (const [, f] of t.matchAll(/`((?:docs|app\/js|pipeline|prototype|intelligence)\/[\w./-]+|[A-Z][A-Z-]+\.md)`/g)) assert.ok(fs.existsSync(new URL(`../${f}`, import.meta.url)), f); });
+test('CLAUDE.md nennt keine internen Angaben zur privaten Zentrale und behält die eigenen Regeln', () => {
+  assert.doesNotMatch(regeln, /bunomito-cloud\/(?!chargecompare)|zentrale\.mjs|db_write|session_|artifact|agentenprofil/i);
+  for (const t of ['Fassung 2026-12-25e', 'Agenten nach OLYMP Agent Standard', '**Gegenprüfung:**', 'Fertig heißt auffindbar und bedienbar', 'nur den ChargeCompare-Eintrag', 'KWI_FETCH: paused', 'Produktivversion nur nach ausdrücklicher Freigabe']) assert.ok(regeln.includes(t), t);
+});

@@ -18,7 +18,7 @@ const DEF = { corridorKm: 5, toll: '', autoMap: true, comfortM: 500, tariffMode:
   profile: { ...PROFILE_DEFAULTS, customerSites: false }, pref: { st: '', nets: '', avoid: '' }, trip: { alt: true, saved: true, via: '', other: 0, vig: { AT: false, CH: false, SI: false } }, rt: { soc: 80, destKm: 0, dest: 'unk' } };
 const CAR_DEF = { ...CAR_DEFAULTS, massKg: 1900, regenPct: 60, optMode: 'balanced' };
 const VEHICLE = ['name', 'capacityKWh', 'dcMaxKw', 'acMaxKw', 'consumption', 'consHi', 'lossPct', 'lossDcPct', 'lossAcPct', 'maxChargePct', 'massKg', 'regenPct', 'precondKWh'];
-const JOURNEY = ['car.socPct', 'car.socAt', 'car.tempC', 'car.tempAuto', 'rt.on', 'rt.when', 'trip.consBase']; // gehört zur einzelnen Fahrt
+const JOURNEY = ['car.socPct', 'car.socAt', 'car.tempC', 'car.tempAuto', 'car.wxPct', 'rt.on', 'rt.when', 'trip.consBase']; // gehört zur einzelnen Fahrt
 const unset = (v, d) => v == null || v === '' || (d === undefined ? v === false : v === d || (typeof d === 'number' && +v === d));
 const carUnset = (k, v) => k === 'name' ? !v || /^Standardprofil|^Tesla Model 3 SR \(LFP/.test(v) : unset(v, CAR_DEF[k]);
 // frühere Standardwerte je Stand umstellen (wie beim Laden), damit sie nicht als eigene Werte gelten

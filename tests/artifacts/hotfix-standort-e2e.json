@@ -1,6 +1,6 @@
 {
- "at": "2026-12-23T09:22:33.991Z",
- "base": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
+ "at": "2026-12-26T06:48:20.187Z",
+ "base": "http://127.0.0.1:8772/chargecompare/techtest-0000000000/",
  "res": [
   {
    "n": "[iPhone] Autovervollständigung: gewählter Ort bleibt im Feld (auch nach nachlaufendem Eingabe-/Autokorrektur-Ereignis)",
@@ -45,7 +45,12 @@
   {
    "n": "[iPhone] GPS verweigert: genau ein Versuch, Meldung sichtbar",
    "ok": true,
-   "d": "Standortfreigabe verweigert – die manuelle Suche funktioniert unverändert. Freigabe ggf. in iOS-Einstellungen › Datenschutz › Ortungsdienste › Safari bzw. für die Web-App erlauben."
+   "d": "Der Standort wurde sofort abgelehnt. „Neu abfragen“ öffnet eine einfache Seite, die direkt nach dem Antippen fragt; deine Eingaben bleiben.\nOhne Freigabe geht es weiter mit: Standort auf der Karte wählen. (Diagnose: G1 · Safari · 0 ms · granted · v3.7.6)"
+  },
+  {
+   "n": "[iPhone] Nach Ablehnung: erneutes Antippen liefert über die Standortseite den Standort",
+   "ok": true,
+   "d": ""
   },
   {
    "n": "[Tesla-Modus] Autovervollständigung: gewählter Ort bleibt im Feld (auch nach nachlaufendem Eingabe-/Autokorrektur-Ereignis)",
@@ -90,7 +95,37 @@
   {
    "n": "[Tesla-Modus] GPS verweigert: genau ein Versuch, Meldung sichtbar",
    "ok": true,
-   "d": "Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben."
+   "d": "Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Erneutes Antippen fragt neu; Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben. (Diagnose: G1 · Tesla · 0 ms · granted · v3.7.6)"
+  },
+  {
+   "n": "[Tesla-Modus] Nach Ablehnung: erneutes Antippen fragt in derselben Seite neu",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "[Cockpit iPhone, dunkel] „Mein Standort“ fragt ab, nach Ablehnung liefert „Standort erneut abfragen“ den Standort",
+   "ok": true,
+   "d": "{\"btn\":true,\"one\":1,\"got\":true}"
+  },
+  {
+   "n": "[Cockpit iPhone, hell] „Mein Standort“ fragt ab, nach Ablehnung liefert „Standort erneut abfragen“ den Standort",
+   "ok": true,
+   "d": "{\"btn\":true,\"one\":1,\"got\":true}"
+  },
+  {
+   "n": "[Cockpit Tesla] „Mein Standort“ fragt ab, nach Ablehnung liefert „Standort erneut abfragen“ den Standort",
+   "ok": true,
+   "d": "{\"btn\":true,\"one\":1,\"got\":true}"
+  },
+  {
+   "n": "[Safari] Ablehnung: Standortseite liefert den Start, Strecke und Ziel bleiben erhalten",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "[Home-Bildschirm-App] Ablehnung: Meldung nennt die eigene Freigabe des Symbols und die Kartenwahl, Knopf „In Safari öffnen“",
+   "ok": true,
+   "d": "iOS lehnt die Standortabfrage hier ohne Nachfrage ab (das Symbol hat eine eigene Freigabe,"
   },
   {
    "n": "[iPhone] Strecke: gewählter Start und Ziel bleiben nach Neuladen erhalten (Modus Strecke, Auswahldaten vorhanden)",

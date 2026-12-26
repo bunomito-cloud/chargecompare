@@ -1419,3 +1419,50 @@ html:root .ccx[data-form=phone] .ccx-sheet[data-detent=full] .tp-prof.tp-dup{dis
 html:root .ccx[data-form=phone] .ccx-sheet[data-detent=full] p.tp-dup{display:block}
 html:root .ccx .tp-prof.tp-dup .tp-chip{flex:1 1 0;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-size:14px;font-weight:var(--fw-medium,600)}
 html:root .ccx .tp-prof.tp-dup .tp-chip[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:var(--fw-bold);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
+/* ===== 3.7 Reiseantritt, Verbrauch mit Wetter, Belegung, Hotelstandort; Namen nicht mehr abgeschnitten ===== */
+html:root .ccx .ccx-capsule #dep{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0 8px;min-width:0}
+html:root .ccx .ccx-capsule #dep .dl{font-size:13px;color:var(--ink-3);min-width:50px}
+html:root .ccx .ccx-capsule #dep button{min-height:44px;height:44px;padding:0 16px;border:0;border-radius:14px;background:var(--soft);color:var(--ink-2);font:var(--fw-medium) 14px/1 var(--font-ui);cursor:pointer}
+html:root .ccx .ccx-capsule #dep button[aria-pressed=true]{outline:0;background:var(--raise);color:var(--ink);font-weight:var(--fw-bold);box-shadow:0 1px 3px rgba(9,15,27,.2)}
+html:root .ccx .ccx-capsule #dep label{flex:1 1 170px;min-width:0;border:0;padding:0}html:root .ccx .ccx-capsule #dep :is(label,button)[hidden]{display:none}
+html:root .ccx .ccx-capsule #dep #when{min-height:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--raise);color:var(--ink);font:var(--fw-bold) 16px/1.2 var(--font-ui);box-shadow:0 1px 3px rgba(9,15,27,.2);color-scheme:inherit}
+html:root .ccx .ccx-capsule #dep #depNote{flex:1 0 100%;font-size:12.5px;color:var(--warn)}
+html:root .ccx .ccx-capsule #search>.ccx-profile{grid-row:3}html:root .ccx[data-smode=route] .ccx-capsule #search>#go{grid-row:4!important}
+html:root .ccx[data-form=wide] .ccx-capsule #dep :is(button,#when){min-height:52px;height:52px;font-size:16px}
+@media(max-height:700px){html:root .ccx[data-form=phone][data-smode=place]:has(.ccx-geo) #dep{display:none!important}}
+html:root .ccx .ccx-row .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;white-space:normal;overflow-wrap:anywhere}
+html:root .ccx .ccx-row .m{white-space:normal;overflow:visible}
+html:root .ccx .ccx-noocc{margin:0 0 4px;font-size:12.5px}
+html:root .ccx .ccx-jstop .nm{white-space:normal;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}html:root .ccx .ccx-jstop[open] .nm{display:block}
+html:root .ccx[data-form=phone] .ccx-journey-main .ccx-jtitle{-webkit-line-clamp:2;line-clamp:2;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+html:root .ccx .ccx-favact .ccx-btn{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+html:root .ccx .ccx-alt .n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.ccx-jdep{font-weight:var(--fw-bold);color:var(--ink)}.ccx-jstop .ccx-jocc{color:var(--ink-2)}.ccx-jstop .ccx-jocc[data-k=full],.ccx-jstop .ccx-jocc[data-k=down]{color:var(--warn)}
+.ccx-wx{margin:4px 0 2px;font-size:13.5px;color:var(--ink-2)}.ccx-wx>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;list-style:none;line-height:1.35}.ccx-wx>summary::-webkit-details-marker{display:none}.ccx-wx>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6px 4px auto;border:solid var(--ink-3);border-width:0 2px 2px 0;transform:rotate(45deg)}.ccx-wx[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.ccx-wx b{color:var(--ink);font-variant-numeric:tabular-nums}.ccx-wx[data-warn=true] summary span span{color:var(--warn)}.ccx-wx p{margin:0 0 8px;line-height:1.45}
+.ccx-hotel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:4px 0 8px;font-size:14px}.ccx-hotel dt{color:var(--ink-3)}.ccx-hotel dd{margin:0;color:var(--ink)}
+html:root .ccx[data-form=phone] .ccx-chips{height:50px;padding-block:0 4px}
+@media(max-width:350px){html:root .ccx .ccx-capsule #dep[data-dep=plan] .dl{display:none}}
+html:root .ccx[data-form=phone] .ccx-journey-main>.ccx-wx{order:6}
+@media(max-width:350px){html:root .ccx .ccx-jstop .sub{white-space:normal}html:root .ccx .ccx-jstop .nm{-webkit-line-clamp:3;line-clamp:3}}
+html:root .ccx .ccx-qf button{white-space:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+@media(max-width:350px){html:root .ccx[data-form=phone] .ccx-itin>li:has(>.ccx-nextact){display:flex;flex-direction:column}html:root .ccx[data-form=phone] .ccx-itin .ccx-nextact{order:-1}html:root .ccx .ccx-jlabel{letter-spacing:-.01em;font-size:13px!important}}
+html:root .ccx[data-form=wide] .ccx-soc{height:78px;margin-top:10px}html:root .ccx[data-form=wide] .ccx-wx{margin:-8px 0 -6px}
+@media(max-height:880px){html:root .ccx[data-form=wide] .ccx-soc{height:56px;margin-top:2px}html:root .ccx[data-form=wide] .ccx-wx:not([open]){margin:-14px 0 -13px}}
+@media(max-width:380px){html:root .ccx[data-form=phone] .ccx-journey-main .ccx-jtitle{font-size:19px}}
+/* 3.7.4: Platz für den Navigationsknopf auf kleinen Bildschirmen (Stufe setzt fitPeek nur bei Bedarf) */
+html:root .ccx[data-form=phone][data-tight] .ccx-jstop:not([open])>summary .sub.ccx-jbenk{display:none}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-jstop:not([open]) .nm{-webkit-line-clamp:1;line-clamp:1}
+/* 3.7.6: Vergleichsmenge größer als der Akku */
+.ccx-over{margin:10px 0 2px;padding:8px 10px;border-left:3px solid var(--warn);display:grid;gap:8px}.ccx-over p{margin:0;font-size:14px;line-height:1.4;color:var(--ink)}.ccx .ccx-over .ccx-btn{min-height:44px;width:100%;margin:0;font-size:15px}
+.ccx .ccx-ovr{color:var(--warn);font-weight:var(--fw-medium);white-space:nowrap}
+/* Ortssuche: reicht der Platz nicht, weicht zuerst der Zusatz in der Kopfzeile, dann stehen Preis und Akku-Hinweis kleiner; „Navigation“ bleibt sichtbar */
+html:root .ccx[data-form=phone][data-tight] .ccx-hero .ccx-also{display:none}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-figure .ccx-unit{font-size:12.5px;line-height:1.25}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-eyebrow{margin-bottom:0}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-figure .ccx-fcol{gap:0}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-name{margin-top:1px}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-metrics{margin:5px 0 4px}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .infra{margin-top:4px}
+html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-actions{margin-top:3px}

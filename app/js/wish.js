@@ -18,7 +18,11 @@ const norm = s => String(s || '').toLowerCase().replace(/['’`´]/g, '').normal
 const SHOP_HOURS = 'Mo-Sa 07:00-20:00'; // nur als Fragezeichen: liegt die Ankunft außerhalb üblicher Ladenzeiten? Nie Grundlage für „geschlossen“
 const wdDE = s => String(s || '').replace(/\bMo-Su(,\s*PH)?\b/g, 'täglich').replace(/,\s*PH\b/g, ' und Feiertage').replace(/\bPH\b/g, 'Feiertage').replace(/\bTu\b/g, 'Di').replace(/\bWe\b/g, 'Mi').replace(/\bTh\b/g, 'Do').replace(/\bSu\b/g, 'So').replace(/-24:00/g, '–24:00').replace(/(\d)-(\d)/g, '$1–$2').replace(/([a-z])-([A-Z])/g, '$1–$2');
 const dayDE = d => d ? d.split('-').reverse().join('.') : '';
-export function gateOf(st, at, minutes = 0, { notes = [], cf = null } = {}) {
+// 3.7 Beherbergungsbetrieb als Standort: Name oder Fläche (OpenStreetMap) nennt ein Hotel o. Ä. Allgemeine Gattungswörter, keine Häuser- oder Kettenliste. „am Inn“ ist der Fluss.
+const LODGING = /hotel|hostel|gasthof|g[äa]stehaus|(^|[^a-zäöüß])(motel|pension|resort|inn|lodge|ferienwelt|ferienpark|apart(ment)?haus|auberge|albergo|agriturismo)(?![a-zäöüß])/i;
+export const hotelBound = st => !st?.reg?.road && (/^(hotel|motel)$/i.test(st?.siteKind || '') || LODGING.test([st?.name, st?.siteName, st?.op].filter(Boolean).join(' | ').replace(/(^|\s)(am|a\.|im|den|vom|ob\.?)\s+inn(?![a-zäöüß])/gi, ' ')));
+export const HOTEL_TXT = 'Am Hotel: Zufahrt ohne Übernachtung zur Ankunftszeit nicht belegt (Schranke oder Gästeparkplatz möglich)';
+export function gateOf(st, at, minutes = 0, { notes = [], cf = null, guest = false } = {}) {
   const cc = st.cc || 'DE', end = new Date(+at + Math.max(0, minutes) * 6e4), rules = [];
   const n = notes.find(x => Number.isFinite(x?.lat) && haversine(x, st) <= NOTE_KM); if (n?.oh) rules.push({ oh: n.oh, src: 'own', by: 'laut deiner Notiz' });
   if (st.reg?.oh) rules.push({ oh: st.reg.oh, src: 'reg', by: `laut Ladesäulenregister${st.reg.stand ? ` (Stand ${dayDE(st.reg.stand)})` : ''}` });
@@ -34,8 +38,12 @@ export function gateOf(st, at, minutes = 0, { notes = [], cf = null } = {}) {
     if (b.known && !b.open) return { k: 'closing', shut: true, ...base, text: `Schließt vor Ladeende: Zugang ${wdDE(r.oh)} ${r.by}` };
     ok ||= /durchgehend/.test(a.text) ? { k: 'always', shut: false, ...base, text: `Durchgehend zugänglich ${r.by}` } : { k: 'open', shut: false, ...base, until: a.until, text: `Bei Ankunft zugänglich (${wdDE(r.oh)}) ${r.by}` };
   }
+  if (ok?.src === 'op' && st.src === 'osm' && hotelBound(st)) ok = null; // Verzeichniseintrag (OpenStreetMap) ist am Hotel kein Nachweis der Zufahrt; Sperrzeiten daraus gelten weiter (oben)
   if (unsure) return unsure; if (ok) return ok;
   if (st.reg?.always) return { k: 'always', shut: false, src: 'reg', text: `Rund um die Uhr zugänglich laut Ladesäulenregister${st.reg.stand ? ` (Stand ${dayDE(st.reg.stand)})` : ''}` };
+  // 3.7: „öffentlich“ laut Verzeichnis sagt nichts über Schranke und Uhrzeit. Am Hotel zählt nur eine Zugangszeit aus Register, Stationsmeldung oder eigener Notiz (oben); sonst keine Empfehlung.
+  // Freigabe „Kundenparkplätze einbeziehen (als Hotelgast)“: höchstens ungewiss, also nur ohne brauchbare Alternative.
+  if (hotelBound(st)) return guest ? { k: 'unsure', shut: false, hotel: true, src: 'none', text: HOTEL_TXT } : { k: 'hotel', shut: true, hotel: true, src: 'none', text: `${HOTEL_TXT} – nicht empfohlen` };
   // Händler- und Kundenparkplätze ohne eigene Zugangsangabe: nach Ladenschluss kann die Zufahrt gesperrt sein – unbekannt, nicht „geschlossen“
   if (isSideSite({ st }) || st.reg?.cust) {
     const shop = cf?.items?.find(i => i.kat === 's' && i.onsite && i.state && i.state.open !== undefined), oh = shop?.oh || SHOP_HOURS, a = ohState(oh, at, { cc }), b = ohState(oh, end, { cc });

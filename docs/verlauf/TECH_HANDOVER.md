@@ -274,3 +274,59 @@ Leitregel: Farbe nur für Aktion, eigene Wahl und Warnung. Normalzustände sind 
 Vom Eigentümer nach fünf gemeldeten Praxistests freigegeben. Sicherung: Zweig `sicherung-3.6.1-vor-3.6.2`.
 - Rückweg auf 3.4.6: Zweig `sicherung-3.4.6-vor-3.6.1`, gleiches Vorgehen.
 - **Rückweg auf 2.27:** Zweig `sicherung-2.27-vor-3.4` hält den Stand von `main` vor der Umstellung. Merge auf `main` zurücknehmen (`git revert -m 1`), dabei den Namen des Service-Worker-Caches in `app/sw.js` erhöhen. 2.27 liest die Einstellungen von 3.4 weiter; zusätzlich liegt auf jedem Gerät der Stand vor dem Umstieg unter `cc2.vor34`.
+
+## 3.7.0 (25.12.2026): Reiseantritt, Wetter, Belegung, Hotelstandorte
+- Produktion 3.6.2 ausgeliefert; Selbstaktualisierung und Erhalt der Einstellungen live mit offenen alten Seiten geprüft (16/16).
+- `app/js/weather.js`: bis 16 Punkte, Durchfahrtszeit mit pauschalen Ladepausen, Wind als Vektor gegen die Fahrtrichtung, 55 % Luftwiderstand bei 110 km/h, Wind in Fahrzeughöhe 60 %, Nässe 3/5/8 %, Schnee 10/15 %. `wxProfile` liefert die kumulierte Abweichung vom bisherigen Verbrauch, `mergeEnergy` legt sie auf die Höhenkurve. Die Werte sind Näherungen, nicht am Fahrzeug gemessen.
+- Belegung mit Zahlen: Niederlande (NDW), Schweiz (BFE), Südtirol zum Teil. Deutschland: offene Meldungen von Tesla, EnBW, Eco-Movement und SMATRICS gibt es in der Mobilithek, aber nur mit Registrierung und Zertifikat. Österreich: E-Control nur mit Registrierung. Für IONITY und Fastned in Deutschland wurde kein offenes Angebot gefunden.
+- Eigener Befund vor Auslieferung: Eine OpenStreetMap-Angabe „24/7“ hätte am Hotel als Zugangsnachweis gegolten. Behoben, Test in `tests/v370.test.mjs`.
+- Befund der Live-Prüfung: Eine Abfahrt, die während einer laufenden Suche geändert wurde, ergab ein Ergebnis zur alten Zeit. Jetzt rechnet die App danach von selbst neu; bei der Ortssuche auch bei fertigem Ergebnis.
+- Optik: Abfahrt aus den Einstellungen ins Formular verlegt; Stations- und Stoppnamen umbrechen; Kartenpunkte kurz („49.45, 11.08“); fehlende Belegung einmal über der Liste statt in jeder Zeile. Akkukurve im Tesla etwas flacher.
+- Tests: `tests/v370.test.mjs`, `tests/v370-e2e.mjs` (Wetterdienst nachgestellt; `OHNE_MOCK=1` prüft den echten Dienst). Aus der Entwicklungsumgebung war der Dienst nicht erreichbar.
+- Live geprüft (54ec53d): neue Funktionen 25/25 je Oberfläche (Wetterdienst nachgestellt), Funktionsvergleich mit der Produktion 26/26 und 23/23, Komfort 38/38, Zugang 26/26, Übergang von 3.6.2 36/36. Rechenzeit wie bisher (4,8–5,8 s gegenüber 5,0–7,0 s). Produktion unverändert.
+
+## 3.7.1 – Standort: Safari erlaubt, iPhone lehnt ab (25.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Befund vom echten iPhone:** neue Anfrage, Ablehnung nach 7 ms, `permissions.query` meldet „granted“. Die Website-Freigabe stimmt also; laut WebKit-Quelltext (`CoreLocationGeolocationProvider.mm`) kommt eine solche Ablehnung von den iOS-Ortungsdiensten. Eine Webseite kann das nicht umgehen. Schluss aus Quelltext und Diagnose, nicht am Gerät gemessen.
+- **Korrektur:** Die Meldung sagt, dass die Safari-Freigabe stimmt und welcher zweite Schalter fehlt. Nach der Rückkehr aus den Einstellungen fragt die App einmal von selbst neu (`retryOnReturn`), nur in Safari, nur bei „granted“ und nur, solange die Meldung noch dasteht.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`. *Rückroll:* `54ec53de0ac57a695827ade1bd4e563db5f8ecde` (3.7.0).
+
+## 3.7.2 – Standort: Schluss aus 3.7.1 widerlegt (25.12.2026, Branch `technik-3.0`; Produktion unverändert)
+- **Gegenprobe des Anwenders:** Google Maps bekommt im selben Browser den Standort. Die Ortungsdienste insgesamt sind damit nicht die Ursache; 3.4.5 und 3.7.1 lagen falsch.
+- **WebKit-Quelltext (Hauptzweig, nicht iOS 27.3 selbst):** Schritt 1 fragt CoreLocation je Domain der Seite (`CoreLocationGeolocationProvider::requestAuthorization(registrableDomain)`, `initWithWebsiteIdentifier`), Schritt 2 die Website-Einstellung. „granted“ nach 7 ms Ablehnung passt nur zu Schritt 1. Service Worker, Cache, CSP und Seitencode kommen in diesem Weg nicht vor; Permissions-Policy und unsicherer Kontext hätten eine andere Fehlermeldung. Der Server sendet keine Permissions-Policy.
+- **Kandidaten:** (a) Browseransicht einer anderen App: gleiche Kennung wie Safari, eigene Ortungsfreigabe („In-App-Webbrowsing“, Beleg nur Nutzerberichte); (b) Sperre nur für diese Domain.
+- **Änderung:** „In Safari öffnen“ als erster Schritt, öffnet die Seite mit `?standort=place|route`, fragt dort von selbst und kennzeichnet eine weitere Ablehnung mit „direkt in Safari“. Die kopierte Diagnose nennt zusätzlich Fenstermaße, Symbol/Browser, https und Service Worker.
+- *Nicht gebaut:* Ein abgeschotteter Rahmen ohne eigene Domain könnte die Domainprüfung umgehen. Das wäre das Umgehen einer Schutzfunktion.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`. *Rückroll:* `5fbdea42cd89405add0f4da5a100b6a57b536965` (3.7.1).
+
+## 3.7.3 – Standort: versionsübergreifende Analyse, Abfrage wie in 2.7 (26.12.2026, Branch `technik-3.0`; Produktion unverändert)
+| Stand | Abfrage | Rückmeldung vom echten iPhone |
+|---|---|---|
+| 2.7 (`879e3607`, 13.12.) | antippen → `getCurrentPosition` im Hauptdokument, genau, 15 s | GPS bestätigt |
+| 3.0 vor `da509284` (22.12.) | unverändert | Position kommt an, wird nicht übernommen (anderer Fehler) |
+| 3.4.0 (`1f55a4a7`, 24.12.) | `geo.js` identisch mit `da509284` | erste Meldung „verweigert“, Test und Produktion |
+| 3.4.1–3.7.2 | nach Ablehnung unsichtbarer Rahmen, ab 3.4.2 zusätzlich Abfrage nach dem Laden | abgelehnt |
+- **Ursprung:** zwischen 22.12. 17:30 und 24.12. 19:48 aufgetreten, ohne Änderung am Abfragecode. Test und Produktion haben getrennte Speicher, aber dieselbe Domain. Plausibel ist deshalb eine Ablehnung je Domain vor der Website-Freigabe (WebKit `WKGeolocationProviderIOS`, Schritt 1). Unbewiesen; ein Einfluss eines iOS-Updates ist ebenso offen.
+- **Eigene Verschärfung:** Ab 3.4.1 ging kein zweiter Versuch mehr den ursprünglichen Weg. Die Gegenprobe „direkt in Safari“ (3.7.2) fragte beim Laden von selbst und war wertlos.
+- **Korrektur:** kein Rahmen, kein `await` vor der Abfrage, kein automatisches Nachfragen nach Laden oder Rückkehr. Nach einer Ablehnung `standort.html` (neues Hauptdokument, Aufruf wie 2.7, zweiter Versuch ohne Zusatzangaben); Übergabe über `sessionStorage`, beim Lesen gelöscht. „Beim Start“ und „Mitführen“ warten auf dem iPhone, bis die Seite 2 s sichtbar im Vordergrund ist (Vorsichtsmaßnahme, kein Beleg).
+- **Unabhängige Gegenprüfung:** bestätigt Codegleichheit und Vermerk je Dokument; hält die Domainsperre für am plausibelsten und die Wirkung der Korrektur für unbewiesen. Endgültig trennt nur dieselbe Seite unter einer anderen Domain (braucht Freigabe).
+- *Wetter mit echten Daten (26.12., 06:59):* Tesla-Ansicht 8 °C, Rückenwind 5 km/h, 16,0 → 16,9 kWh/100 km, 7 Punkte. iPhone-Lauf: 429 der gemeinsamen Cloud-Adresse, Rückfall greift.
+- *Tests:* `tests/geo341.test.mjs`, `tests/standort344-e2e.mjs`, `tests/hotfix-standort-e2e.mjs`. *Rückroll:* `5efdabda936bf01ade0d5431f4b63cdb87e7502d` (3.7.2).
+
+## 3.7.4 – Verbrauch bei Hitze, Navigationsknopf bei langen Namen (26.12.2026)
+Ab 25 °C +1 % je °C, höchstens +10 % (AAA 2026: rund 10 % schlechtere Effizienz bei 35 °C). Bisher rechnete die App über 15 °C ohne jeden Temperaturzuschlag. Unsichere Vorhersage: 2 °C zur ungünstigen Seite, jetzt auch bei Hitze. *Test:* `tests/energy214.test.mjs`. *Rückroll:* `1a10b265` (3.7.3).
+**Navigationsknopf:** Ein zweizeiliger Name des ersten Stopps schob „Navigation starten“ bei 375–393 px Breite und unter 660 px Höhe bis zu 54 px unter die Leiste. `fitPeek()` in `prototype/cockpit.js` kürzt den ersten Stopp jetzt nur bei Platzmangel (Mehrwertzeile, dann einzeiliger Name; aufgeklappt vollständig). 3.7.5: eingepasst wird auch, wenn Vergleich oder Symbolzeile erst nach dem Plan kommen (`ResizeObserver`); zuvor blieb der Knopf beim allerersten Plan 9 px verdeckt. Rest: bei 375 × 553 px fehlen noch 19 px. *Test:* `tests/profil348-e2e.mjs`.
+
+## 3.7.6 – Unverhältnismäßiger Umweg als Komfortstopp (26.12.2026)
+**Praxisfall (Ortssuche, „Ausgewogen“, 80 kWh, AC):** Firmenstandort mit 21 km Mehrweg, 37,55 €, 8 h 25 empfohlen; eine Station mit 0,5 km Mehrweg, 37,37 €, 8 h 05 nicht.
+- *Ursache 1:* `tooFar()` verglich die frei gewählte Vergleichsmenge mit der Akkugröße. 80 kWh bei 57,5 kWh nutzbar: alle 479 Stationen „zu weit“, `recommend()` leer.
+- *Ursache 2:* `comfortRec()` nahm die billigste gut ausgestattete Station ohne jede Sperre oder Gewichtung und stand dadurch allein auf Platz 1. Die Gewichtung selbst kam nicht zum Zug.
+- *Ursache 3:* Zugang aus dem Gesamtbild eines fremden Betreibers gefolgert. Der Registereintrag des Standorts nennt weder Parkraum noch Öffnungszeiten.
+- *Korrektur:* Umweg darf immer mindestens 15 % der ladbaren Energie verbrauchen; Umwegfahrt zählt in jedem Profil mit dem persönlichen Zeitwert, ersparte Umwegfahrt nicht als Komfortaufpreis; Komfortstopp nur aus zulässigen Stationen und höchstens 3 € Mehraufwand (je aktiviertem Wunsch 3 €); Register-Merkmal `SELF`; Hinweis „Akku fasst …“ mit Ein-Tipp-Umrechnung; Alternativen nennen den Mehrweg; Navigationsknopf auch in der Ortssuche sichtbar.
+- *Wirkung der Zugangsregel:* 1.334 von 72.089 bisher als öffentlich geführten Stationen (1,9 %) sind nicht mehr belegt und ausgeblendet. Darunter können tatsächlich öffentliche sein.
+- *Tests:* `tests/praxis376.test.mjs`, `tests/umweg376-e2e.mjs`. *Rückroll:* `a57a1557d0a0ff244b4802ecf6368153907d5a1d` (3.7.5).
+
+### Produktion 3.7.6 (26.12.2026)
+Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherung-3.6.2-vor-3.7.6` (Stand von `main` vor der Freigabe).
+- Rückweg auf 3.6.2: Merge auf `main` zurücknehmen (`git revert -m 1`), Cachenamen in `app/sw.js` und `VERSION` erhöhen. Rückweg auf 3.6.1: Zweig `sicherung-3.6.1-vor-3.6.2`, gleiches Vorgehen.
+- Offen bei Freigabe: Standortabfrage am echten iPhone; bisher nur in der Emulation bestätigt.
+- Umstieg offener Seiten: Fassungen mit Versionswächter wechseln bei Rückkehr in die App, vor der nächsten Suche oder nach zehn Minuten; `tests/umstieg361-e2e.mjs` prüft die ersten beiden Wege. Am lokalen Testserver bleibt das anschließende Neuladen auf dem iPhone-Profil gelegentlich hängen, genauso beim älteren Umstieg 3.6.1 auf 3.6.2; auf den echten Adressen 20 von 20 Neuladungen unter 0,5 s. Ursache am Testserver nicht geklärt.

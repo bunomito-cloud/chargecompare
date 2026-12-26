@@ -6,8 +6,9 @@ import { NETS } from './accessnets.js';
 const BASE = new URL('../data/access/', import.meta.url).href;
 const STOP = new Set('gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany energy energie service services solution solutions mobility the und der die das charging bv gemeinde stadt stadtwerke strom netz für gesellschaft aktiengesellschaft company beteiligungen verwaltung verwaltungs mit haftung beschränkter international vertrieb unternehmen inc ltd'.split(' '));
 const LEGAL = new Set('gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit'.split(' '));
-const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32, ROAD = 64, ALWAYS = 128;
+const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32, ROAD = 64, ALWAYS = 128, SELF = 256;
 const COMMUNAL = /stadtwerk|gemeindewerk|überlandwerk|überlandzentrale|energieversorgung|elektrizitätswerk|e-werk|betriebswerke|^gemeinde /i;
+const PUBNET = /ladenetz|ladeverbund|technische werke/i; // gemeldeter Betreiber ist nach seiner Bezeichnung selbst ein öffentliches Ladenetz oder ein Versorger (Gattungswörter)
 const AT_ROAD = /(^|[^a-z0-9äöüß])(a ?\d{1,3}(?![0-9a-z])|rastplatz|rastanlage|raststätte)/i; // Meldung nennt selbst Autobahn oder Rastanlage
 const enc = new TextEncoder();
 export function hash(s) {
@@ -56,8 +57,11 @@ export function evidence(st, rows, meta) {
     // 3.6: Zugangszeiten dieser Ladeeinrichtung; fehlt die Angabe, gilt die einer Nachbarsäule desselben Betreibers am selben Standort (150 m) – nie die einer anderen Filiale
     let oh = m.r[5] || '', always = !!(m.r[2] & ALWAYS);
     if (!oh && !always && !(m.r[2] & HOURS)) { const l = [...new Set(rows.filter(r => r[3] === m.r[3] && r[4] === m.r[4] && haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= .15).map(r => r[5] || (r[2] & ALWAYS ? '*' : '')).filter(Boolean))]; if (l.length === 1) { if (l[0] === '*') always = true; else oh = l[0]; } }
-    const rest = hpc && !!(f & ROAD), open = !!(f & (FREE | OPEN)) || net || rest;
-    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), oh, always, priv: !!(m.r[2] & PRIV), hpc, dc: !!(m.r[2] & DC), stand };
+    // 3.7.6: Fremder Betreiber am selben Standort (by 'site'), der nur wegen seiner Angaben an anderen Orten als öffentlich gilt, und hier keine eigene Zugangsangabe: kein Beleg.
+    // Solche Betreiber führen auch Säulen auf Firmengelände. Es zählt dann nur „Keine Beschränkung“ für genau diesen Standort.
+    const self = !!(f & SELF) && !(f & FREE) && m.by === 'site' && !util && !PUBNET.test(st.op || '');
+    const rest = hpc && !!(f & ROAD), open = !!(f & FREE) || (!!(f & OPEN) && !self) || net || rest;
+    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), oh, always, priv: !!(m.r[2] & PRIV), ...(self && !open ? { self } : {}), hpc, dc: !!(m.r[2] & DC), stand };
   }
   if (kind === 'net' || (kind === 'dc' && hpc)) return { k: 'net', stand };
   return { k: 'none', stand };
