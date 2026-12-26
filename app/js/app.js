@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { chargeable, comfortWorth, siteBurden, OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { chargeable, comfortWorth, siteBurden, OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, availAt, LIVE_MAX_MIN, STATUS_MAX_MIN, OUT_EUR, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
 import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheck, teslaCheckText, kwiSpan, geocode, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, offersFor } from './data.js';
 import { CATS, ICO, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
@@ -12,6 +12,7 @@ import { decisionSummary, summaryHtml, stationFacts, factsHtml, nextCheckCode, s
 import { stopAdvice } from './advice.js';
 import { WANT_EUR, gateOf, wants, wantOf, favOf, hasFavs, UNSURE_EUR, UNSURE_STOP_EUR, NOTE_KM, FAV_CORRIDOR_KM } from './wish.js';
 import { fetchWeather, wxTemp, wxDetail, WX_SOURCE } from './weather.js';
+import { liveOf, hasLive, needPoints, needCells, pointQuery, cellQuery, loadLive, LIVE_SOURCE } from './live.js';
 import { effMode, seasonTemp, planRoute, planMain, planRest, isFav, prefSpec, prefBonus, tollsFor, tripCosts } from './planner.js';
 import { roadSegments } from './tolls.js';
 import { corridorCandidates, relevantRoutes, corridorOf } from './routes.js';
@@ -22,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.7.8';
+export const VERSION = '3.7.9';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -437,7 +438,7 @@ function candidate(st, c, detourKm, extra = {}) {
   const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
   // 3.6: Zugangszeit der Ladestation zur Ankunft (Strecke: Ladedauer prüft der Plan je Stopp mit der tatsächlich geladenen Menge)
   const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf, guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = eta || c.date;
-  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, eta, ...extra };
+  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: availAt(st, cur, arrive), unsure: o.unsure, eta, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -686,11 +687,11 @@ function wishUp(res) {
   res.arriveAt = c => whenFor(c, res);
   const info = res.wishInfo = c => {
     const at = whenFor(c, res), k = `${c.st.id}|${Math.floor(at / 6e5)}`; let v = memo.get(k); if (v) return v;
-    const full = c.avail?.kind === 'full' && occRelevant(c) ? FULL_EUR : 0, cf = res.cfOf(c), soft = !c.gate || ['unk', 'unsure'].includes(c.gate.k), gate = soft && c.gateAt ? c.gateAt(at, (c.cost || c.savedCost)?.minutes ?? 30, cf) : c.gate || { k: 'unk', text: '' };
+    const full = c.avail?.kind === 'full' && occRelevant(c) ? FULL_EUR : c.avail?.outHint ? OUT_EUR : 0, cf = res.cfOf(c), soft = !c.gate || ['unk', 'unsure'].includes(c.gate.k), gate = soft && c.gateAt ? c.gateAt(at, (c.cost || c.savedCost)?.minutes ?? 30, cf) : c.gate || { k: 'unk', text: '' };
     const want = W.length ? wantOf(cf, S) : { eur: 0, parts: [] }, fav = hasFavs(spec) ? favOf(spec, c.st, cf) : [];
     memo.set(k, v = { gate, want, fav, lack: want.eur + full + (gate.k === 'unsure' ? (res.mode === 'route' ? UNSURE_STOP_EUR : UNSURE_EUR) : 0) }); return v;
   };
-  for (const c of res.cands) if ((res.mode === 'route' ? c.gate : info(c).gate)?.k === 'unsure' || (c.avail?.kind === 'full' && occRelevant(c))) { unsure = true; break; }
+  for (const c of res.cands) if ((res.mode === 'route' ? c.gate : info(c).gate)?.k === 'unsure' || c.avail?.outHint || (c.avail?.kind === 'full' && occRelevant(c))) { unsure = true; break; }
   res.wish = active || unsure ? c => info(c).lack : null;
   res.wishRec = active || unsure ? { eur: c => info(c).lack - (pref?.(c) || 0), fav: c => info(c).fav.length > 0, risk: c => info(c).gate.k === 'unsure' ? info(c).gate.text : '', why: c => { const i = info(c); return [...i.fav.map(f => `★ ${f.text}`), ...i.want.parts.map(p => p.text).filter(Boolean)]; } } : null;
 }
@@ -717,7 +718,7 @@ app.wish = {
 // Filter anwenden und (bei Strecken) vollständig planen – ohne Darstellung; gilt gleich für Haupt- und Alternativrouten
 function prepare(res, { stage = null } = {}) {
   if (stage === 'rest') { planRest(res, S); res.costs = tripCosts(res, S); return; }
-  res.base ||= res.cands;
+  res.base ||= res.cands; applyLive(res);
   // 3.5.1 Sammelpunkt vor Karte, Liste, Vergleich, Empfehlung und Reiseplan: ohne belegten Zugang kommt hier keine Station vorbei, gleich auf welchem Weg sie ins Ergebnis kam
   res.base = openOnly(res.base, S.profile.customerSites); res.cands = openOnly(res.cands, S.profile.customerSites);
   if (!res.stamp) { res.stamp = priceStamp(); res.at = Date.now(); }
@@ -750,6 +751,44 @@ function preloadComfort(cands, km, sel = cands) {
   const sts = cands.filter(c => c.cur === 'dc' && isPark(c)).slice(0, 120).map(c => c.st); if (!sts.length) return null;
   return Promise.race([ensureFor(sts, S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); }), new Promise(ok => setTimeout(ok, 2000))]).catch(() => { });
 }
+// 3.7.9: Belegung und Störungen (Deutschland) laufen nach der Anzeige: zuerst die empfohlenen Stationen, dann das Gebiet. Neu gerechnet wird nur, wenn sich ein Zustand ändert –
+// ohne erneuten Stationsabruf, Ansicht und Karte bleiben stehen. Fahrten ab dem nächsten Tag fragen nichts ab (keine Prognose möglich).
+const liveSoon = res => { const t = res.when ? new Date(res.when).getTime() : Date.now(); return t - Date.now() < 12 * 36e5 && Date.now() - t < 36e5; };
+const avSig = c => { const a = c.avail; return a ? `${a.kind}|${!!a.outHint}|${a.free}|${a.busy}|${a.down}|${a.unknown}` : ''; };
+function applyLive(res) {
+  let ch = false; const now = Date.now(), set = (c, av) => { ch ||= avSig({ avail: av }) !== avSig(c); c.avail = av; res._prices = null; /* gemerkte Kopien je Ankunftszeit neu bilden, sonst fehlt dort der Zustand */ };
+  // Bleibt die Seite länger offen, altert die Meldung mit: Belegung und Störung gelten dann nicht mehr als aktuell
+  const aged = a => a?.at && (a.live || a.kind === 'down') && now - new Date(a.at) > (a.src === 'OCM' ? STATUS_MAX_MIN : LIVE_MAX_MIN) * 6e4, soon = liveSoon(res);
+  for (const c of new Set([...(res.base || []), ...(res.cands || [])])) {
+    const s = soon ? liveOf(c.st) : null, at = c.eta || c.when;
+    if (!s || (c.st.status?.src === 'bw' && JSON.stringify(c.st.status) === JSON.stringify(s))) { if (aged(c.avail)) set(c, availAt(c.st, c.cur, at)); continue; }
+    const av = availAt({ ...c.st, status: s }, c.cur, at); if (av.kind === 'unk' && !av.outHint && c.avail && (c.avail.kind !== 'unk' || c.avail.outHint) && c.st.status?.src !== 'bw' && !aged(c.avail)) continue; // vorhandene Aussage nie durch „unbekannt“ ersetzen
+    c.st.status = s; set(c, av);
+  }
+  return ch;
+}
+let liveSeq = 0, liveAuto = false, liveRound = 0; // höchstens 12 selbst ausgelöste Nachrechnungen (z. B. gestörter Reisestopp → anderer Stopp → dessen Zustand)
+// Anzeige mit neuem Zustand: Ansicht und Karte bleiben, Empfehlungen und Leitfragen folgen
+const liveShow = res => { res._mapKey = null; liveAuto = true; finish(res, { fromComfort: true }); if (last === res) renderSummary(res, { keepCode: true }); };
+async function queueLive(res) {
+  liveRound = liveAuto ? liveRound + 1 : 0; liveAuto = false; if (!liveSoon(res) || liveRound > 12) return; const my = ++liveSeq, ok = () => my === liveSeq && last === res && !$('#go').disabled, wait = ms => new Promise(f => setTimeout(f, ms));
+  let applied = false; const show = async () => { for (let i = 0; i < 40 && my === liveSeq && last === res && $('#go').disabled; i++) await wait(250); if (!ok() || !applied) return false; liveShow(res); return true; };
+  const all = (res.base || res.cands).filter(c => hasLive(c.st)); if (!all.length) return; const recs = needPoints([...new Set([...res.recs.map(r => r.c.st), ...(res.plan?.stops || []).map(s => s.c.st)])]).slice(0, 12), D = c => c.dist ?? 1e9;
+  const cells = () => res.mode === 'route' ? [] : needCells([...all].sort((a, b) => D(a) - D(b)).map(c => c.st)); if (!recs.length && !cells().length) return;
+  if (res.live?.state !== 'ok') res.live = { state: 'load' }; document.dispatchEvent(new CustomEvent('cc:live'));
+  const done = r => { applied = applyLive(res); res.live = { state: r.ok ? 'ok' : 'err' }; const x = res.sources.find(s => s.name.startsWith('Belegung Deutschland')) || (res.sources.push({ name: 'Belegung Deutschland: ' + LIVE_SOURCE, url: 'https://mobidata-bw.de/dataset/e-ladesaulen' }), res.sources.at(-1)); const n = all.filter(c => c.st.status?.src === 'bw').length; x.ok = !!r.ok; x.info = r.ok ? `Zustandsmeldungen der Betreiber für ${n} von ${all.length} Stationen, Abruf ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'derzeit nicht erreichbar – Belegung unbekannt, bedeutet nicht „defekt“'; };
+  await wait(50); let r = await loadLive(recs.map(pointQuery)); if (my !== liveSeq || last !== res) return; if (recs.length) { done(r); if (await show()) return; } // show() ruft finish() und damit den nächsten Schritt auf
+  for (let n = 0; n < 12; n++) { // nächste Felder zuerst; spätestens alle 3 s erscheint, was schon da ist – ein langsames Feld hält die übrigen nicht auf
+    const rest = cells().slice(0, 6); if (!rest.length) break; r = await Promise.race([loadLive(rest.map(cellQuery)), wait(3000)]); if (my !== liveSeq || last !== res) return;
+    if (r || applyLive(res)) { done(r || { ok: 1 }); if (!r) applied = true; if (await show()) return; } if (r && !r.ok) break;
+  }
+  if (ok()) { renderSources(res); document.dispatchEvent(new CustomEvent('cc:live')); }
+}
+// Geöffnete Station ohne Zustand (z. B. in der Streckenliste): einmal gezielt nachfragen
+document.addEventListener('cc:detail', async e => {
+  const res = last, c = res && liveSoon(res) && (res.base || res.cands).find(x => x.st.id === e.detail); if (!c || !needPoints([c.st]).length) return;
+  await loadLive([pointQuery(c.st)]); if (last !== res || $('#go').disabled || !applyLive(res)) return; liveShow(res);
+});
 async function finishStaged(res, alive = () => true) {
   let t = performance.now(); prepare(res, { stage: 'main' }); await breathe(0); if (!alive()) return; showRoute(res); last = res; res.partial = true; renderTrip(res);
   mark('Hauptplan', 'Rechnen', t); perf.first = Math.round(performance.now() - perf.t0); $('#trip').scrollIntoView({ behavior: 'smooth', block: 'start' }); document.dispatchEvent(new CustomEvent('cc:early'));
@@ -774,7 +813,7 @@ function finish(res, { fromComfort = false, planned = false, staged = false } = 
       const per = c => c.cost.total;
       const cheap = [...win].sort((a, b) => per(a) - per(b))[0];
       if (cheap && recs.length < 5) { used.add(cheap.st.id); recs.push({ key: 'alt', label: 'Alternative zu Stopp 1 (±60 km)', c: cheap, why: `Günstigster Lader im Umfeld von Stopp 1 (km ${Math.round(cheap.kmAlong)}); Vergleichsbasis ${S.car.energyKWh} kWh.` }); }
-      const backup = win.filter(c => !used.has(c.st.id) && c.st.op !== s1.c.st.op).sort((a, b) => haversine(a.st, s1.c.st) - haversine(b.st, s1.c.st))[0];
+      const backup = win.filter(c => !used.has(c.st.id) && c.st.op !== s1.c.st.op).sort((a, b) => !!a.avail?.outHint - !!b.avail?.outHint || haversine(a.st, s1.c.st) - haversine(b.st, s1.c.st))[0];
       if (backup && recs.length < 5) recs.push({ key: 'backup', label: 'Ersatzlader für Stopp 1', c: backup, why: `Anderer Betreiber, ${haversine(backup.st, s1.c.st).toFixed(1).replace('.', ',')} km von Stopp 1 – falls dort belegt/defekt.` });
     }
     res.recs = withFullAlt(annotateRecs(recs), res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));
@@ -803,7 +842,7 @@ function finish(res, { fromComfort = false, planned = false, staged = false } = 
   if (res.mode === 'route') { const run = () => { if (ls !== lateSeq || last !== res) return; const f = late.shift(); if (f) { f(); setTimeout(run, 0); } else { app.lateRuns = (app.lateRuns || 0) + 1; if (perf.steps.length) { perf.all ??= Math.round(performance.now() - perf.t0); renderPerf(); if (perf.block > 600) lowFx(); } } }; setTimeout(run, 0); } else late.forEach(f => f());
   res._mapKey = recKey(res);
   if (!res._rerun && !res.viewport) (res.mode === 'route' ? $('#trip') : $('#status')).scrollIntoView({ behavior: 'smooth', block: 'start' });
-  res._rerun = true;
+  res._rerun = true; queueLive(res);
   if (!fromComfort) enrichComfort(res);
   // Nachgeladene Infrastruktur überschreibt nie eine Fehlermeldung einer späteren (fehlgeschlagenen) Suche
   if (fromComfort && ($('#status').classList.contains('err') || $('#go').disabled)) return;
@@ -1018,10 +1057,10 @@ function cfDetails(c, res, { max = 40, compact = false } = {}) {
 function statusSummary(res) {
   const n = k => res.cands.filter(c => avKind(c) === k).length, live = res.cands.filter(c => c.avail?.live).length, down = n('down');
   // 2.10: Quelle der Belegung je Station benennen (NDW für NL, BFE ich-tanke-strom für CH) statt pauschal „NDW“
-  const SRCN = { ndw: 'NDW (Niederlande)', ch: 'BFE ich-tanke-strom (Schweiz)', odh: 'Open Data Hub (Südtirol/Trentino)' };
+  const SRCN = { ndw: 'NDW (Niederlande)', ch: 'BFE ich-tanke-strom (Schweiz)', odh: 'Open Data Hub (Südtirol/Trentino)', bw: 'MobiData BW (Deutschland)' };
   const liveSrc = [...new Set(res.cands.filter(c => c.avail?.live).map(c => SRCN[c.st.status?.src] || c.st.status?.src).filter(Boolean))];
-  const out = res.sources.filter(s => !s.ok && /NDW|ich-tanke|BFE|Open Data Hub/i.test(s.name)).map(s => s.name);
-  return ` <br><span class="small">Betriebsstatus: ${live ? `${live} Station${live === 1 ? '' : 'en'} mit aktueller Belegung (Momentaufnahme ${liveSrc.join(' und ')}: ${n('free')} frei, ${n('part')} teilweise, ${n('full')} voll belegt)` : 'für keine Station aktuelle Belegungsdaten'}${down ? ` · ${down} laut Quelle außer Betrieb – nicht empfohlen` : ''} · ${n('unk')} Status unbekannt${out.length ? ` (Statusquelle ${out.join(', ')} nicht erreichbar – bedeutet nicht „defekt“)` : ''}. Frei zugängliche Live-Belegung liefern derzeit die Register der Niederlande (NDW) und der Schweiz (BFE) sowie der Open Data Hub für Teile Südtirols/Trentinos; für DE, AT, das übrige Italien, FR und Tesla ist keine offene Belegung verfügbar.</span>`;
+  const out = res.sources.filter(s => !s.ok && /NDW|ich-tanke|BFE|Open Data Hub|MobiData/i.test(s.name)).map(s => s.name);
+  return ` <br><span class="small">Betriebsstatus: ${live ? `${live} Station${live === 1 ? '' : 'en'} mit aktueller Belegung (Momentaufnahme ${liveSrc.join(' und ')}: ${n('free')} frei, ${n('part')} teilweise, ${n('full')} voll belegt)` : 'für keine Station aktuelle Belegungsdaten'}${down ? ` · ${down} laut Quelle außer Betrieb – nicht empfohlen` : ''} · ${n('unk')} Status unbekannt${out.length ? ` (Statusquelle ${out.join(', ')} nicht erreichbar – bedeutet nicht „defekt“)` : ''}. Frei zugängliche Live-Belegung liefern MobiData BW für viele Betreiber in Deutschland, die Register der Niederlande (NDW) und der Schweiz (BFE) sowie der Open Data Hub für Teile Südtirols/Trentinos; für AT, das übrige Italien und FR ist keine offene Belegung verfügbar.</span>`;
 }
 
 function navLinks(c, res) {

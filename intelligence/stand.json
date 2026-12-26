@@ -5,7 +5,7 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "0e6164fb013cf9d3d89e65240ffeacc823c3d431",
+    "testedCommit": "03a027595e704da564cef387a42f6ae30c0d5c1d",
     "deployPinBranch": "main",
     "rollbackCommit": "f803f9b55af4a826620656805a8ee401a1c41d52",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
@@ -16,12 +16,12 @@
       "cockpit/?ui=tesla"
     ],
     "productionChanged": true,
-    "productionVersion": "3.7.8",
-    "productionRollbackBranch": "sicherung-3.7.6-vor-3.7.8",
-    "acceptance": "Produktion 3.7.8 vom Eigentümer am 26.12.2026 freigegeben; Prüfung in Emulation, Standortabfrage am echten iPhone noch offen",
+    "productionVersion": "3.7.9",
+    "productionRollbackBranch": "sicherung-3.7.8-vor-3.7.9",
+    "acceptance": "Produktion 3.7.9 vom Eigentümer am 26.12.2026 freigegeben (Belegung und Störungen; veraltete Störungen schließen nicht aus); Prüfung in Emulation, Standortabfrage am echten iPhone noch offen; keine weiteren Funktionen, Vorrang für Stabilität",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.7.8"
+    "testVersion": "3.7.9"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -82,7 +82,10 @@
     "Das Gesamtbild eines Betreibers belegt keinen öffentlichen Zugang an einem einzelnen Firmenstandort",
     "Freigabe heißt auch Einstellungen: Getrennte Speicher für Test und Produktion brauchen bei jeder Freigabe einen Abgleich gegen den letzten gemeinsamen Stand, sonst zeigt dieselbe Version ein anderes Ergebnis",
     "Ein leeres Feld kann gelöscht oder nie übernommen sein: Löschungen beim Speichern vermerken und ohne Beleg fragen statt wiederherstellen",
-    "Hängt ein Debugger (Playwright) am wartenden Service Worker, blockiert Chromium das Neuladen: vor der Fehlersuche in der App ohne Debugger gegenprüfen"
+    "Hängt ein Debugger (Playwright) am wartenden Service Worker, blockiert Chromium das Neuladen: vor der Fehlersuche in der App ohne Debugger gegenprüfen",
+    "Amtliche Kennungen (AFIR/OCPI) verbinden Preis- und Zustandsquelle exakt: vor teuren oder registrierungspflichtigen Quellen prüfen, ob eine offene Landesplattform dieselben Meldungen bundesweit bündelt (MobiData BW, ohne Schlüssel)",
+    "Nachgeladene Zustände müssen auch gemerkte Kopien erreichen: Zwischenspeicher im Planer hielten sonst eine gestörte Station im Plan",
+    "Störungsmeldungen aus Sammelschnittstellen bleiben stehen, bis genau dieser Ladepunkt neu gemeldet wird: nur Meldungen der letzten 24 h als Ausschluss werten, ältere als Hinweis mit Datum"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",

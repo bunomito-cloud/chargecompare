@@ -83,7 +83,7 @@ Grundsatz: Preise sollen automatisch kommen. Manuelle Preisrecherche und Preisei
 4. **Nutzungsrechte der Tesla-Preisquelle (Kilowatt Index)** abschließend klären, siehe `ABNAHME-2.2.md`. Bei negativer Antwort den Workflow-Schritt entfernen und `app/data/tesla/` löschen.
 5. **OCM-Schlüssel bei Versionsupdates** beobachten. Er liegt in localStorage und hat das Update 2.1 → 2.2 im Test überstanden. iOS kann den Speicher von Web-Apps aber nach längerer Nichtnutzung löschen. Bei Verlust den Schlüssel neu eintragen.
 
-6. **Live-Belegung für Deutschland** über Mobilithek-Abonnements der dynamischen AFIR-Datenangebote (je Betreiber, kostenlos, aber mit Registrierung und Vertragsannahme durch den Nutzer). Erst nach Freigabe; Zugangsdaten nur als GitHub-Secret.
+6. **Live-Belegung für Deutschland:** seit 3.7.9 über MobiData BW ohne Registrierung. Für die dort fehlenden Betreiber blieben Mobilithek-Abonnements (je Betreiber, kostenlos, aber mit Registrierung und Vertragsannahme durch den Nutzer). Erst nach Freigabe; Zugangsdaten nur als GitHub-Secret.
 
 ## Sicherheit, Lizenz und Betrieb
 

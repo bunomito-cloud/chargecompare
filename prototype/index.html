@@ -5,13 +5,13 @@
 <base href="../app/">
 <meta charset="utf-8">
 <meta name="cc-data" content="https://bunomito-cloud.github.io/chargecompare/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://bunomito-cloud.github.io https://s3.amazonaws.com https://uekala.github.io https://api.openchargemap.io https://nominatim.openstreetmap.org https://photon.komoot.io https://router.project-osrm.org https://routing.openstreetmap.de https://api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://bunomito-cloud.github.io https://s3.amazonaws.com https://uekala.github.io https://api.openchargemap.io https://nominatim.openstreetmap.org https://photon.komoot.io https://router.project-osrm.org https://routing.openstreetmap.de https://api.open-meteo.com https://api.mobidata-bw.de; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090F1B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ChargeCompare">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>ChargeCompare 3.7.8 – Praxistest</title>
+<title>ChargeCompare 3.7.9 – Praxistest</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -134,7 +134,7 @@
     <div class="cfreq" role="group" aria-label="Standort"><span class="small">Standort:</span>
       <label class="chk"><input type="checkbox" id="gpsStart"> beim App-Start bestimmen</label>
       <label class="chk"><input type="checkbox" id="gpsFollow"> bei geöffneter App mitführen</label>
-      <span class="small">Die Position wird nicht gespeichert. Für Stationssuche und Straßenentfernungen gehen die auf ≈ 10 m gerundeten Koordinaten wie bei jeder Ortssuche an Open Charge Map und OSRM (nur bei dessen Ausfall zusätzlich an den Routingdienst von OSM Deutschland/FOSSGIS, routing.openstreetmap.de: Start-/Ziel-Koordinaten und IP-Adresse stehen dort im Serverprotokoll, <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">Nutzungs- und Datenschutzhinweise</a>); keine Hintergrundortung.</span>
+      <span class="small">Die Position wird nicht gespeichert. Für Stationssuche und Straßenentfernungen gehen die auf ≈ 10 m gerundeten Koordinaten wie bei jeder Ortssuche an Open Charge Map und OSRM (nur bei dessen Ausfall zusätzlich an den Routingdienst von OSM Deutschland/FOSSGIS, routing.openstreetmap.de: Start-/Ziel-Koordinaten und IP-Adresse stehen dort im Serverprotokoll, <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">Nutzungs- und Datenschutzhinweise</a>); keine Hintergrundortung. Belegung und Störungen in Deutschland kommen von <a href="https://mobidata-bw.de/dataset/e-ladesaulen" target="_blank" rel="noopener">MobiData BW</a> (Datenlizenz Deutschland – Namensnennung 2.0); abgefragt werden Ladestationen und feste Kartenfelder, nicht dein Standort.</span>
     </div>
   </details>
   <div id="tquick" class="tquick" role="group" aria-label="Schnellwahl Tesla-Modus">

@@ -176,9 +176,10 @@ test('TECHNISCHER TESTFALL Status: veraltet / unbekannt / Quellenausfall / ander
 });
 test('TECHNISCHER TESTFALL Status: Open Charge Map (Community, nie Belegung)', () => {
   const o = (code, daysAgo) => stationStatus({ status: { src: 'ocm', code, at: daysAgo == null ? null : new Date(NOW - daysAgo * 864e5).toISOString() } }, 'dc', NOW);
-  assert.equal(o(100, 10).kind, 'down'); assert.match(o(100, 10).betrieb, /Community-Meldung.*nicht live/);
+  assert.equal(o(100, 0.5).kind, 'down'); assert.match(o(100, 0.5).betrieb, /Community-Meldung.*nicht live/);
+  assert.equal(o(100, 10).kind, 'unk', '3.7.9: ältere Störung schließt nicht aus'); assert.ok(o(100, 10).outHint && USABLE({ avail: o(100, 10) })); assert.match(o(100, 10).betrieb, /zuletzt gestört gemeldet.*nicht aktuell bestätigt/);
   assert.equal(o(100, 400).kind, 'unk', 'alte Meldung nicht als defekt');
-  assert.equal(o(30, 5).kind, 'down'); assert.equal(o(30, 60).kind, 'unk');
+  assert.equal(o(30, 0.2).kind, 'down'); assert.ok(o(30, 5).outHint); assert.equal(o(30, 60).kind, 'unk');
   assert.equal(o(50, 1).kind, 'unk'); assert.match(o(50, 1).belegung, /keine Live-Belegung/);
   assert.equal(o(0, null).kind, 'unk'); assert.equal(o(20, 0).kind, 'unk', 'OCM „in use“ nie als Live-Belegung');
 });

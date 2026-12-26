@@ -41,7 +41,7 @@ export const ASSUMED_EUR = 0.79;
 const wrapMemo = new WeakMap(), wrapMemoA = new WeakMap();
 export function planCand(c, { saved = true, assume = false } = {}) {
   if (!c || c.offer) return c;
-  const m = assume ? wrapMemoA : wrapMemo; if (m.has(c)) { const v = m.get(c); if (saved || !v.offer?.aged) return v; }
+  const m = assume ? wrapMemoA : wrapMemo; if (m.has(c)) { const v = m.get(c); if (v.avail !== c.avail) v.avail = c.avail; /* 3.7.9: nachgeladene Störung/Belegung gilt auch für den gemerkten Eintrag */ if (saved || !v.offer?.aged) return v; }
   let v = c;
   if (saved && c.saved) v = { ...c, offer: c.saved, cost: c.savedCost, payOk: true, useOk: true };
   else if (assume && c.cur && c.st?.maxKw > 0 && !(c.offers || []).some(o => o.payOk === false && o.energy != null)) v = { ...c, offer: { kind: 'assumed', assumed: true, energy: ASSUMED_EUR, session: 0, minute: null, status: STATUS.HINT, payOk: null, why: 'Preis unbekannt – nur als Rechenannahme berücksichtigt, weil sonst kein lückenloser Plan möglich ist', source: 'keine' }, payOk: null, useOk: false, unsure: c.unsure };
