@@ -358,3 +358,11 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Reiseberechnung auf dem iPhone: „Abbrechen“ lag unter dem sichtbaren Rand (auch in 3.7.6). Es steht jetzt in der Titelzeile; solange gerechnet wird, weichen der gesperrte Knopf „Reise planen“ und die Komfortleiste dem Fortschritt. Test: `tests/quick31-e2e.mjs` (Tippfläche ≥ 36 px).
 - Sporadischer Hänger beim Neuladen in `tests/umstieg361-e2e.mjs`: kein App-Fehler. Er tritt nur auf, wenn ein Debugger (Playwright) am wartenden Service Worker hängt; ohne Debugger 5 von 5 Neuladungen in rund 1 s. Der Test umgeht den Fall, dann 8 von 8 Läufen fehlerfrei.
 - Produktion 3.7.8: vom Eigentümer am 26.12.2026 freigegeben. Rückweg: Zweig `sicherung-3.7.6-vor-3.7.8` (Stand von `main` vor der Freigabe), Merge mit `git revert -m 1` zurücknehmen, Cachenamen und `VERSION` erhöhen.
+
+## Technik 3.7.9 (26.12.2026): Belegung und Störungen für Deutschland
+- Anlass: Für Deutschland gab es bisher gar keine Belegung (0 von 486 Stationen im Nürnberger Raum), obwohl Anzeige und Auswahlregeln vorhanden waren. Die Preisquelle liefert keinen Zustand.
+- Quelle: MobiData BW (OCPDB) bündelt die AFIR-Zustandsmeldungen bundesweit. Die Kennungen sind dieselben wie in der Preisquelle; rund 91 % der Stationen um Nürnberg lassen sich so exakt zuordnen. Ohne Zustand bleiben vor allem Betreiber über vaylens (z. B. ALDI), eround und lichtblick. EnBW und Tesla lagen bei der Messung 3 bis 5 Stunden zurück: Dort gilt nur eine Störung, keine Belegung.
+- Ablauf: `queueLive()` in `app.js` startet nach der Anzeige, zuerst die empfohlenen Stationen bzw. geplanten Stopps (rund 1 bis 2 s), dann das Gebiet in Feldern, nächste zuerst. Ändert sich ein Zustand, werden Empfehlung und Plan ohne neuen Stationsabruf neu gerechnet; geöffnete Ansicht und Karte bleiben stehen. Auf Strecken werden geplante Stopps und jede geöffnete Station abgefragt.
+- Dabei gefunden: Der Reiseplaner merkt sich Kopien von Stationen mit gespeichertem Preis (`planCand`). Eine nachgeladene Störung hätte einen Supercharger dort nicht erreicht. Die Kopie übernimmt jetzt den Zustand.
+- Die Empfehlungskarte zeigt „x von y frei“ in der Kopfzeile, Alternativen ebenso; die Meldezeit steht in der Zeile „Belegung“.
+- Tests: `tests/live379.test.mjs`, `tests/live379-e2e.mjs`.

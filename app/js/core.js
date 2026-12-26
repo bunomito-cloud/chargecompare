@@ -804,8 +804,8 @@ export function stationStatus(st, cur = 'dc', now = new Date()) {
   const s = st.status;
   const unk = (betrieb = 'unbekannt – Quelle liefert keinen Betriebsstatus', extra = {}) => ({ kind: 'unk', betrieb, belegung: 'unbekannt', src: s?.src || null, ...extra });
   if (!s) return unk();
-  if (s.src === 'ndw' || s.src === 'ch' || s.src === 'odh' || s.src === 'mobi') {
-    const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : s.src === 'odh' ? 'Open Data Hub Südtirol' : s.src === 'mobi' ? 'Mobilithek (AFIR, Betreibermeldung)' : 'NDW';
+  if (s.src === 'ndw' || s.src === 'ch' || s.src === 'odh' || s.src === 'mobi' || s.src === 'bw') {
+    const SL = s.src === 'ch' ? 'BFE ich-tanke-strom' : s.src === 'odh' ? 'Open Data Hub Südtirol' : s.src === 'mobi' ? 'Mobilithek (AFIR, Betreibermeldung)' : s.src === 'bw' ? 'Betreibermeldung über MobiData BW' : 'NDW';
     const rows = (cur === 'any' ? ['dc', 'ac'] : [cur]).concat(s.u ? ['u'] : []); // u: Stromart der Station unbekannt
     let a = 0, c = 0, o = 0, u = 0;
     for (const k of rows) if (s[k]) { a += s[k][0]; c += s[k][1]; o += s[k][2]; u += s[k][3]; }
@@ -820,7 +820,7 @@ export function stationStatus(st, cur = 'dc', now = new Date()) {
     if (age > LIVE_MAX_MIN) return unk(betrieb, { ...base, belegung: `unbekannt – Momentaufnahme älter als ${LIVE_MAX_MIN} min` });
     const known = a + c;
     const occ = `${a} von ${total - o} funktionsfähigen Ladepunkten frei${u ? `, ${u} ohne Meldung` : ''} (Momentaufnahme vor ${Math.max(0, Math.round(age))} min)`;
-    const kind = !known ? 'unk' : a === 0 ? 'full' : c > 0 ? 'part' : 'free';
+    const kind = !known ? 'unk' : a === 0 && !u ? 'full' : c > 0 ? 'part' : 'free'; // 3.7.9: „voll“ nur, wenn alle funktionsfähigen Ladepunkte gemeldet sind
     return { ...base, kind, live: true, partDown: o > 0, betrieb, belegung: kind === 'unk' ? 'unbekannt' : kind === 'full' ? `vollständig belegt – ${occ}` : kind === 'part' ? `teilweise belegt – ${occ}` : `frei – ${occ}` };
   }
   if (s.src === 'ocm') {

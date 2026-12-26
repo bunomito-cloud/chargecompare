@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.7.8",
     "productionRollbackBranch": "sicherung-3.7.6-vor-3.7.8",
-    "acceptance": "Produktion 3.7.8 vom Eigentümer am 26.12.2026 freigegeben; Prüfung in Emulation, Standortabfrage am echten iPhone noch offen",
+    "acceptance": "Produktion 3.7.8 vom Eigentümer am 26.12.2026 freigegeben; 3.7.9 (Belegung und Störungen) in der Testversion, Produktionsfreigabe offen; Prüfung in Emulation, Standortabfrage am echten iPhone noch offen",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.7.8"
+    "testVersion": "3.7.9"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -82,7 +82,9 @@
     "Das Gesamtbild eines Betreibers belegt keinen öffentlichen Zugang an einem einzelnen Firmenstandort",
     "Freigabe heißt auch Einstellungen: Getrennte Speicher für Test und Produktion brauchen bei jeder Freigabe einen Abgleich gegen den letzten gemeinsamen Stand, sonst zeigt dieselbe Version ein anderes Ergebnis",
     "Ein leeres Feld kann gelöscht oder nie übernommen sein: Löschungen beim Speichern vermerken und ohne Beleg fragen statt wiederherstellen",
-    "Hängt ein Debugger (Playwright) am wartenden Service Worker, blockiert Chromium das Neuladen: vor der Fehlersuche in der App ohne Debugger gegenprüfen"
+    "Hängt ein Debugger (Playwright) am wartenden Service Worker, blockiert Chromium das Neuladen: vor der Fehlersuche in der App ohne Debugger gegenprüfen",
+    "Amtliche Kennungen (AFIR/OCPI) verbinden Preis- und Zustandsquelle exakt: vor teuren oder registrierungspflichtigen Quellen prüfen, ob eine offene Landesplattform dieselben Meldungen bundesweit bündelt (MobiData BW, ohne Schlüssel)",
+    "Nachgeladene Zustände müssen auch gemerkte Kopien erreichen: Zwischenspeicher im Planer hielten sonst eine gestörte Station im Plan"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
