@@ -1,14 +1,14 @@
 {
- "at": "2026-12-26T11:54:43.194Z",
+ "at": "2026-12-26T17:08:10.702Z",
  "ref": "https://bunomito-cloud.github.io/chargecompare/",
  "res": [
   {
-   "n": "Nürnberg DC ≥ 50: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
+   "n": "Nürnberg DC ≥ 50: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "90 / 90 Stationen, 8 mit Zeitpreis neu gerechnet"
+   "d": "90 / 90 Stationen"
   },
   {
-   "n": "Nürnberg DC ≥ 50: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
+   "n": "Nürnberg DC ≥ 50: Empfehlungen (Rolle, Station, Kosten) identisch",
    "ok": true,
    "d": "best,cheap,fast,noapp,backup"
   },
@@ -23,12 +23,12 @@
    "d": "{\"pass\":true,\"hero\":\"20,36\",\"want\":\"20,36\",\"alts\":5,\"near\":1}"
   },
   {
-   "n": "Nürnberg AC: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
+   "n": "Nürnberg AC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "391 / 391 Stationen, 0 mit Zeitpreis neu gerechnet"
+   "d": "391 / 391 Stationen"
   },
   {
-   "n": "Nürnberg AC: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
+   "n": "Nürnberg AC: Empfehlungen (Rolle, Station, Kosten) identisch",
    "ok": true,
    "d": "cheap,potential,noapp,backup"
   },
@@ -43,12 +43,12 @@
    "d": "{\"pass\":true,\"hero\":\"13,31\",\"want\":\"13,31\",\"alts\":4,\"near\":1}"
   },
   {
-   "n": "Fürth Alle: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
+   "n": "Fürth Alle: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "332 / 332 Stationen, 6 mit Zeitpreis neu gerechnet"
+   "d": "332 / 332 Stationen"
   },
   {
-   "n": "Fürth Alle: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
+   "n": "Fürth Alle: Empfehlungen (Rolle, Station, Kosten) identisch",
    "ok": true,
    "d": "best,cheap,fast,noapp,backup"
   },
@@ -63,12 +63,12 @@
    "d": "{\"pass\":true,\"hero\":\"25,95\",\"want\":\"25,95\",\"alts\":5,\"near\":1}"
   },
   {
-   "n": "Strecke Nürnberg → Regensburg DC: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
+   "n": "Strecke Nürnberg → Regensburg DC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "116 / 116 Stationen, 5 mit Zeitpreis neu gerechnet"
+   "d": "116 / 116 Stationen"
   },
   {
-   "n": "Strecke Nürnberg → Regensburg DC: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
+   "n": "Strecke Nürnberg → Regensburg DC: Empfehlungen (Rolle, Station, Kosten) identisch",
    "ok": true,
    "d": "cheap,fast,strategic,noapp,backup"
   },
@@ -83,12 +83,12 @@
    "d": "{\"pass\":true,\"expected\":\"missing\",\"count\":0,\"want\":0,\"cost\":null,\"wantCost\":null}"
   },
   {
-   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
+   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "282 / 282 Stationen, 12 mit Zeitpreis neu gerechnet"
+   "d": "282 / 282 Stationen"
   },
   {
-   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
+   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Ladeplan vorhanden (Stoppauswahl weicht seit 3.1 bewusst von der Produktion ab)",
    "ok": true,
    "d": "plan0,alt,backup"
   },
@@ -159,8 +159,7 @@
     "noapp",
     "backup"
    ],
-   "diff": 0,
-   "zeitpreis": 8
+   "diff": 0
   },
   "Nürnberg AC": {
    "ref": 391,
@@ -171,8 +170,7 @@
     "noapp",
     "backup"
    ],
-   "diff": 0,
-   "zeitpreis": 0
+   "diff": 0
   },
   "Fürth Alle": {
    "ref": 332,
@@ -184,8 +182,7 @@
     "noapp",
     "backup"
    ],
-   "diff": 0,
-   "zeitpreis": 6
+   "diff": 0
   },
   "Strecke Nürnberg → Regensburg DC": {
    "ref": 116,
@@ -197,8 +194,7 @@
     "noapp",
     "backup"
    ],
-   "diff": 0,
-   "zeitpreis": 5
+   "diff": 0
   },
   "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan)": {
    "ref": 282,
@@ -208,8 +204,7 @@
     "alt",
     "backup"
    ],
-   "diff": 0,
-   "zeitpreis": 12
+   "diff": 0
   }
  }
 }

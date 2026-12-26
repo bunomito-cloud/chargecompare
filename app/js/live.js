@@ -4,27 +4,29 @@
 // Schonender Abruf: höchstens 3 gleichzeitig, je Antwort unter 500 Einträge, 4 min Zwischenspeicher, bei „zu viele Anfragen“ sofort Schluss. Abgefragt werden Stationspunkte und feste Gitterfelder, nie der eigene Standort.
 export const LIVE_HOST = 'https://api.mobidata-bw.de/ocpdb/api/public', LIVE_SOURCE = 'MobiData BW (dl-de/by-2-0)';
 const UID = { chargecloud: 'datex2_chargecloud', eco_movement: 'datex2_ecomovement', enbw: 'datex2_enbw', wirelane: 'datex2_wirelane', ewe: 'datex2_ewe', e_clearing: 'datex2_e_clearing_net', tesla: 'datex2_tesla', smatrics: 'datex2_smatrics', eulektro: 'datex2_eulektro', inergia: 'datex2_inergia' };
-export const FRESH_MS = 4 * 6e4, CELL = [0.05, 0.08], MAX_CELLS = 24, STUCK_H = 48, OLD_D = 30, LIMIT = 450;
+export const FRESH_MS = 4 * 6e4, CELL = [0.05, 0.08], MAX_CELLS = 24, STUCK_H = 48, OUT_MAX_H = 24, OLD_D = 30, LIMIT = 450;
 // Kennung unserer Station („chargecloud:<id>“) → Schlüssel der Statusquelle; null = Betreiber dort nicht enthalten
 export function liveKey(id) { const i = String(id || '').indexOf(':'), u = i > 0 && Object.hasOwn(UID, id.slice(0, i)) && UID[id.slice(0, i)]; return u ? `${u}|${id.slice(i + 1)}` : null; }
 const keysOf = st => (st.ids?.length ? st.ids : [st.id]).map(liveKey);
 export const hasLive = st => st.src === 'afir' && keysOf(st).some(Boolean);
 
 const FREE = new Set(['AVAILABLE']), BUSY = new Set(['CHARGING', 'BLOCKED', 'RESERVED']), DOWN = new Set(['OUTOFORDER', 'INOPERATIVE']), GONE = new Set(['REMOVED', 'PLANNED']);
-// Zustand eines Ladepunkts: 0 frei, 1 belegt, 2 gestört, 3 unbekannt, null = nicht (mehr) vorhanden. Seit Tagen „lädt“ oder seit Wochen unverändert „frei“ ist keine verlässliche Meldung; eine Störung gilt, solange der Betreiber sie meldet.
+// Zustand eines Ladepunkts: 0 frei, 1 belegt, 2 gestört, 3 unbekannt, null = nicht (mehr) vorhanden. Seit Tagen „lädt“ oder seit Wochen unverändert „frei“ ist keine verlässliche Meldung; eine Störung gilt nur 24 h als aktuell.
+// 4 = ältere Störungsmeldung: Die Quelle behält einen Zustand, bis genau dieser Ladepunkt neu gemeldet wird. Ein frischer Datenstrom belegt deshalb nicht, dass eine alte Störung noch besteht.
 export function pointState(e, now = Date.now()) {
   if (GONE.has(e.status) || (e.presence && e.presence !== 'PRESENT')) return null;
-  const h = e.status_last_updated ? (now - new Date(e.status_last_updated)) / 36e5 : NaN; if (!Number.isFinite(h)) return 3; if (DOWN.has(e.status)) return 2; if (h > OLD_D * 24) return 3;
+  const h = e.status_last_updated ? (now - new Date(e.status_last_updated)) / 36e5 : NaN; if (!Number.isFinite(h)) return 3; if (DOWN.has(e.status)) return h <= OUT_MAX_H ? 2 : 4; if (h > OLD_D * 24) return 3;
   return FREE.has(e.status) ? 0 : BUSY.has(e.status) ? (h > STUCK_H ? 3 : 1) : 3;
 }
+const blank = at => ({ at, dc: [0, 0, 0, 0], ac: [0, 0, 0, 0], old: { dc: 0, ac: 0 }, oldAt: null }); // old: davon früher gestört gemeldet, in „unbekannt“ mitgezählt
 // Antwort → Map Schlüssel → { at, dc:[frei, belegt, gestört, unbekannt], ac:[…] }; Stand = letzter Eingang der Betreibermeldung bei der Quelle
 export function parseLive(items, stamps, now = Date.now()) {
   const out = new Map();
   for (const l of Array.isArray(items) ? items : []) {
-    const at = stamps[l.source]; if (!at || !l.original_id) continue; const all = { at, dc: [0, 0, 0, 0], ac: [0, 0, 0, 0] }, pools = l.charging_pool || [];
+    const at = stamps[l.source]; if (!at || !l.original_id) continue; const all = blank(at), pools = l.charging_pool || [];
     for (const p of pools) {
-      const own = { at, dc: [0, 0, 0, 0], ac: [0, 0, 0, 0] };
-      for (const e of p.evses || []) { const s = pointState(e, now); if (s == null) continue; const k = (e.connectors || []).some(c => /^DC/.test(c.power_type || '')) ? 'dc' : 'ac'; own[k][s]++; all[k][s]++; }
+      const own = blank(at);
+      for (const e of p.evses || []) { const s = pointState(e, now); if (s == null) continue; const k = (e.connectors || []).some(c => /^DC/.test(c.power_type || '')) ? 'dc' : 'ac'; for (const x of [own, all]) { x[k][s === 4 ? 3 : s]++; if (s === 4) { x.old[k]++; if (!x.oldAt || e.status_last_updated > x.oldAt) x.oldAt = e.status_last_updated; } } }
       if (p.original_uid) out.set(`${l.source}|${p.original_uid}`, own);
     }
     out.set(`${l.source}|${l.original_id}`, all);
@@ -33,8 +35,8 @@ export function parseLive(items, stamps, now = Date.now()) {
 }
 // Eintrag im gemeinsamen Statusformat (core.stationStatus). Mehrere zusammengefasste Meldungen werden addiert; fehlt eine, zählen ihre Ladepunkte als „ohne Meldung“.
 export function liveStatus(st, map) {
-  const sum = { src: 'bw', at: null, dc: [0, 0, 0, 0], ac: [0, 0, 0, 0] }; let hit = 0, open = 0; const ids = st.ids?.length ? st.ids : [st.id];
-  for (const id of ids) { const x = map.get(liveKey(id)); if (!x) { open += st.reports?.find(r => r.id === id)?.n || 1; continue; } hit++; for (const k of ['dc', 'ac']) x[k].forEach((n, i) => { sum[k][i] += n; }); if (!sum.at || x.at < sum.at) sum.at = x.at; }
+  const sum = { src: 'bw', ...blank(null) }; let hit = 0, open = 0; const ids = st.ids?.length ? st.ids : [st.id];
+  for (const id of ids) { const x = map.get(liveKey(id)); if (!x) { open += st.reports?.find(r => r.id === id)?.n || 1; continue; } hit++; for (const k of ['dc', 'ac']) x[k].forEach((n, i) => { sum[k][i] += n; }); for (const k of ['dc', 'ac']) sum.old[k] += x.old[k]; if (x.oldAt && (!sum.oldAt || x.oldAt > sum.oldAt)) sum.oldAt = x.oldAt; if (!sum.at || x.at < sum.at) sum.at = x.at; }
   if (!hit) return null; if (open) sum.u = [0, 0, 0, open]; return sum;
 }
 

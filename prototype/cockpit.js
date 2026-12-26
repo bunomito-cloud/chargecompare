@@ -467,15 +467,15 @@ function provText(c) {
 }
 // Belegung: Zahlen mit Uhrzeit nur aus aktueller Momentaufnahme, sonst „unbekannt“; für spätere Ankunft ausdrücklich ohne Prognose
 const occHtml = c => { const o = occText(c); return o.k === 'unk' ? (c.avail?.total && c.avail.at ? `unbekannt (letzte Betreibermeldung ${new Date(c.avail.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })})` : 'unbekannt (keine Echtzeitdaten)') : esc(o.text + (o.note ? ` · ${o.note}` : '')); };
-// 3.7.9: Kurzform für die Empfehlung – nur aus aktueller Meldung, sonst nichts (kein „unbekannt“ an jeder Karte)
-const occShort = c => { const o = occText(c), a = c.avail || {}; if (o.k === 'unk') return ''; const n = (a.total || 0) - (a.down || 0); return `<span class="ccx-occ" data-k="${o.k}">${o.k === 'down' ? 'außer Betrieb' : `${o.soon ? '' : 'jetzt '}${o.k === 'full' ? 'voll belegt' : `${a.free} von ${n} frei`}${a.down ? `<i> · ${a.down} defekt</i>` : ''}`}</span>`; };
+// 3.7.9: Kurzform für die Empfehlung – Zahlen nur aus aktueller Meldung; die Hauptempfehlung sagt auch, wenn der Zustand unbekannt ist
+const occShort = (c, hero = false) => { const o = occText(c), a = c.avail || {}; if (o.k === 'unk') return hero ? '<span class="ccx-occ" data-k="unk">Status unbekannt</span>' : ''; if (o.k === 'hint') return '<span class="ccx-occ" data-k="hint">evtl. gestört</span>'; const n = (a.total || 0) - (a.down || 0); return `<span class="ccx-occ" data-k="${o.k}">${o.k === 'down' ? 'außer Betrieb' : `${o.soon ? '' : 'jetzt '}${o.k === 'full' ? 'voll belegt' : `${a.free} von ${n} frei`}${a.down ? `<i> · ${a.down} defekt</i>` : ''}`}</span>`; };
 const noOccTxt = () => res?.live?.state === 'load' ? 'Belegung wird abgefragt …' : res?.live?.state === 'err' ? 'Belegung unbekannt: Die Statusquelle antwortet gerade nicht.' : res?.mode === 'route' ? 'Belegung hier unbekannt. Abgefragt werden die geplanten Stopps und jede geöffnete Station.' : 'Belegung unbekannt: hier gibt es keine freien Echtzeitdaten.';
 const lab = (k, v, cls = '') => `<span class="ccx-tag lab${cls ? ' ' + cls : ''}"><b>${k}</b>${v}</span>`;
 // Preisqualität (Chip), Zugang und Belegung getrennt – jeweils mit eigener Beschriftung
 function tagsFor(c, noQ = false) {
   const t = noQ ? [] : [qChip(c.offer)], acc = c.access || {};
   t.push(lab('Zugang', esc(acc.text || 'unbekannt'), acc.cls === 'restricted' ? 'warn' : ''));
-  t.push(lab('Belegung', occHtml(c), c.avail?.kind === 'down' || c.avail?.kind === 'full' ? 'warn' : ''));
+  t.push(lab('Belegung', occHtml(c), c.avail?.kind === 'down' || c.avail?.kind === 'full' || c.avail?.outHint ? 'warn' : ''));
   t.push(c.useOk === true ? lab('Zahlung', 'passt zu deinem Profil') : lab('Zahlung', 'ungeklärt', 'warn'));
   if (isSC(c.st)) t.push('<span class="ccx-tag">Tesla Supercharger</span>');
   if (c.offer?.feesUnknown) t.push('<span class="ccx-tag warn">weitere Gebühren möglich</span>');
@@ -594,7 +594,7 @@ function renderDecide() {
   {
     const r = rest[0], c = r.c, k = r.cost || c.cost;
     h += `<article class="ccx-hero seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}">
-      <div class="ccx-eyebrow"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${nearestOption()?.st.id === c.st.id ? '<span class="ccx-also"> · zugleich nächstgelegen</span>' : ''}</span>${occShort(c)}</div>
+      <div class="ccx-eyebrow"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${nearestOption()?.st.id === c.st.id ? '<span class="ccx-also"> · zugleich nächstgelegen</span>' : ''}</span>${occShort(c, true)}</div>
       ${figure(c, k, r.E ? Math.round(r.E) : E)}
       <div class="ccx-name">${esc(readableName(c.st))}</div>
       ${metrics(c, k)}
@@ -679,7 +679,7 @@ function renderList() {
   const cnt = { ok: 0, unsure: 0, none: 0 }; for (const c of all) cnt[qGroup(c)]++;
   const d = c => distOf(c) ?? 1e9, t = c => c.cost?.total ?? c.savedCost?.total ?? 1e9; // 3.5: Supercharger mit letztem bekannten Preis stehen an ihrer Preisstelle (gekennzeichnet), nicht hinter allen anderen
   const cmp = sort === 'dist' ? (a, b) => d(a) - d(b) : sort === 'q' ? (a, b) => QRANK[qcls(shownOf(a))] - QRANK[qcls(shownOf(b))] || t(a) - t(b) || d(a) - d(b) : (a, b) => t(a) - t(b) || d(a) - d(b);
-  const noOcc = !all.some(c => c.avail && c.avail.kind !== 'unk'); // im ganzen Gebiet keine Echtzeitdaten: einmal oben statt in jeder Zeile
+  const noOcc = !all.some(c => c.avail && (c.avail.kind !== 'unk' || c.avail.outHint)); // im ganzen Gebiet keine Echtzeitdaten: einmal oben statt in jeder Zeile
   const L = all.filter(c => listQ === 'all' || qGroup(c) === listQ).sort(cmp);
   const sortLbl = { cost: 'Gesamtkosten, günstigste zuerst', dist: (res.mode === 'route' ? 'Streckenkilometer' : 'Entfernung') + ', nächste zuerst', q: 'Preisqualität, bestätigte zuerst, dann Gesamtkosten' }[sort];
   ui.p.list.innerHTML = `<div class="ccx-h${L.length === all.length ? ' sr' : ''}" style="margin-top:6px"><span>${L.length} von ${all.length} Stationen</span></div>

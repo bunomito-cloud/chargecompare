@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED } from './config.js';
-import { chargeable, comfortWorth, siteBurden, OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { chargeable, comfortWorth, siteBurden, OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, availAt, LIVE_MAX_MIN, STATUS_MAX_MIN, OUT_EUR, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
 import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheck, teslaCheckText, kwiSpan, geocode, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, offersFor } from './data.js';
 import { CATS, ICO, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
@@ -438,7 +438,7 @@ function candidate(st, c, detourKm, extra = {}) {
   const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
   // 3.6: Zugangszeit der Ladestation zur Ankunft (Strecke: Ladedauer prüft der Plan je Stopp mit der tatsächlich geladenen Menge)
   const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf, guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = eta || c.date;
-  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, eta, ...extra };
+  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: availAt(st, cur, arrive), unsure: o.unsure, eta, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -687,11 +687,11 @@ function wishUp(res) {
   res.arriveAt = c => whenFor(c, res);
   const info = res.wishInfo = c => {
     const at = whenFor(c, res), k = `${c.st.id}|${Math.floor(at / 6e5)}`; let v = memo.get(k); if (v) return v;
-    const full = c.avail?.kind === 'full' && occRelevant(c) ? FULL_EUR : 0, cf = res.cfOf(c), soft = !c.gate || ['unk', 'unsure'].includes(c.gate.k), gate = soft && c.gateAt ? c.gateAt(at, (c.cost || c.savedCost)?.minutes ?? 30, cf) : c.gate || { k: 'unk', text: '' };
+    const full = c.avail?.kind === 'full' && occRelevant(c) ? FULL_EUR : c.avail?.outHint ? OUT_EUR : 0, cf = res.cfOf(c), soft = !c.gate || ['unk', 'unsure'].includes(c.gate.k), gate = soft && c.gateAt ? c.gateAt(at, (c.cost || c.savedCost)?.minutes ?? 30, cf) : c.gate || { k: 'unk', text: '' };
     const want = W.length ? wantOf(cf, S) : { eur: 0, parts: [] }, fav = hasFavs(spec) ? favOf(spec, c.st, cf) : [];
     memo.set(k, v = { gate, want, fav, lack: want.eur + full + (gate.k === 'unsure' ? (res.mode === 'route' ? UNSURE_STOP_EUR : UNSURE_EUR) : 0) }); return v;
   };
-  for (const c of res.cands) if ((res.mode === 'route' ? c.gate : info(c).gate)?.k === 'unsure' || (c.avail?.kind === 'full' && occRelevant(c))) { unsure = true; break; }
+  for (const c of res.cands) if ((res.mode === 'route' ? c.gate : info(c).gate)?.k === 'unsure' || c.avail?.outHint || (c.avail?.kind === 'full' && occRelevant(c))) { unsure = true; break; }
   res.wish = active || unsure ? c => info(c).lack : null;
   res.wishRec = active || unsure ? { eur: c => info(c).lack - (pref?.(c) || 0), fav: c => info(c).fav.length > 0, risk: c => info(c).gate.k === 'unsure' ? info(c).gate.text : '', why: c => { const i = info(c); return [...i.fav.map(f => `★ ${f.text}`), ...i.want.parts.map(p => p.text).filter(Boolean)]; } } : null;
 }
@@ -754,10 +754,17 @@ function preloadComfort(cands, km, sel = cands) {
 // 3.7.9: Belegung und Störungen (Deutschland) laufen nach der Anzeige: zuerst die empfohlenen Stationen, dann das Gebiet. Neu gerechnet wird nur, wenn sich ein Zustand ändert –
 // ohne erneuten Stationsabruf, Ansicht und Karte bleiben stehen. Fahrten ab dem nächsten Tag fragen nichts ab (keine Prognose möglich).
 const liveSoon = res => { const t = res.when ? new Date(res.when).getTime() : Date.now(); return t - Date.now() < 12 * 36e5 && Date.now() - t < 36e5; };
-const avSig = c => { const a = c.avail; return a ? `${a.kind}|${a.free}|${a.busy}|${a.down}|${a.unknown}` : ''; };
+const avSig = c => { const a = c.avail; return a ? `${a.kind}|${!!a.outHint}|${a.free}|${a.busy}|${a.down}|${a.unknown}` : ''; };
 function applyLive(res) {
-  if (!liveSoon(res)) return false; let ch = false;
-  for (const c of new Set([...(res.base || []), ...(res.cands || [])])) { const s = liveOf(c.st); if (!s || (c.st.status?.src === 'bw' && c.st.status.at === s.at && JSON.stringify(c.st.status) === JSON.stringify(s))) continue; const old = avSig(c), av = stationStatus({ ...c.st, status: s }, c.cur); if (av.kind === 'unk' && c.avail && c.avail.kind !== 'unk' && c.st.status?.src !== 'bw') continue; /* vorhandene Aussage nie durch „unbekannt“ ersetzen */ c.st.status = s; c.avail = av; res._prices = null; /* gemerkte Kopien je Ankunftszeit neu bilden, sonst fehlt dort der Zustand */ ch ||= avSig(c) !== old; }
+  let ch = false; const now = Date.now(), set = (c, av) => { ch ||= avSig({ avail: av }) !== avSig(c); c.avail = av; res._prices = null; /* gemerkte Kopien je Ankunftszeit neu bilden, sonst fehlt dort der Zustand */ };
+  // Bleibt die Seite länger offen, altert die Meldung mit: Belegung und Störung gelten dann nicht mehr als aktuell
+  const aged = a => a?.at && (a.live || a.kind === 'down') && now - new Date(a.at) > (a.src === 'OCM' ? STATUS_MAX_MIN : LIVE_MAX_MIN) * 6e4, soon = liveSoon(res);
+  for (const c of new Set([...(res.base || []), ...(res.cands || [])])) {
+    const s = soon ? liveOf(c.st) : null, at = c.eta || c.when;
+    if (!s || (c.st.status?.src === 'bw' && JSON.stringify(c.st.status) === JSON.stringify(s))) { if (aged(c.avail)) set(c, availAt(c.st, c.cur, at)); continue; }
+    const av = availAt({ ...c.st, status: s }, c.cur, at); if (av.kind === 'unk' && !av.outHint && c.avail && (c.avail.kind !== 'unk' || c.avail.outHint) && c.st.status?.src !== 'bw' && !aged(c.avail)) continue; // vorhandene Aussage nie durch „unbekannt“ ersetzen
+    c.st.status = s; set(c, av);
+  }
   return ch;
 }
 let liveSeq = 0, liveAuto = false, liveRound = 0; // höchstens 12 selbst ausgelöste Nachrechnungen (z. B. gestörter Reisestopp → anderer Stopp → dessen Zustand)
@@ -806,7 +813,7 @@ function finish(res, { fromComfort = false, planned = false, staged = false } = 
       const per = c => c.cost.total;
       const cheap = [...win].sort((a, b) => per(a) - per(b))[0];
       if (cheap && recs.length < 5) { used.add(cheap.st.id); recs.push({ key: 'alt', label: 'Alternative zu Stopp 1 (±60 km)', c: cheap, why: `Günstigster Lader im Umfeld von Stopp 1 (km ${Math.round(cheap.kmAlong)}); Vergleichsbasis ${S.car.energyKWh} kWh.` }); }
-      const backup = win.filter(c => !used.has(c.st.id) && c.st.op !== s1.c.st.op).sort((a, b) => haversine(a.st, s1.c.st) - haversine(b.st, s1.c.st))[0];
+      const backup = win.filter(c => !used.has(c.st.id) && c.st.op !== s1.c.st.op).sort((a, b) => !!a.avail?.outHint - !!b.avail?.outHint || haversine(a.st, s1.c.st) - haversine(b.st, s1.c.st))[0];
       if (backup && recs.length < 5) recs.push({ key: 'backup', label: 'Ersatzlader für Stopp 1', c: backup, why: `Anderer Betreiber, ${haversine(backup.st, s1.c.st).toFixed(1).replace('.', ',')} km von Stopp 1 – falls dort belegt/defekt.` });
     }
     res.recs = withFullAlt(annotateRecs(recs), res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));

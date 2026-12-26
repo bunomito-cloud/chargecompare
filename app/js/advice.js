@@ -78,7 +78,8 @@ function build(res, car) {
     const unc = [];
     if (k !== 'ok') unc.push(`Preis ${o.aged ? 'gespeichert (nicht aktuell bestätigt)' : PCLASS[k]} – vor dem Laden in der App/am Terminal prüfen.`);
     if (c.detourKm > 0.5 && !c.detourDir) unc.push('Umweg nicht in Fahrtrichtung geprüft.');
-    if (!c.avail || c.avail.kind === 'unk' || c.avail.kind === undefined) unc.push('Belegung unbekannt (keine Echtzeitdaten).');
+    if (c.avail?.outHint) unc.push('Früher gestört gemeldet, nicht aktuell bestätigt – möglicherweise wieder verfügbar.');
+    else if (!c.avail || c.avail.kind === 'unk' || c.avail.kind === undefined) unc.push('Belegung unbekannt (keine Echtzeitdaten).');
     if (c.useOk === undefined && !c.payOk) unc.push('Zahlungsweg nicht belegt.');
     unc.push('Ladezeit ist eine Schätzung (generische Ladekurve, Ladeleistung der Station und Akkustand).');
     if (p.delayMin > 0) unc.push(`Preis zur voraussichtlichen Ankunftszeit (+${Math.round(p.delayMin)} min Verzögerung durch frühere Stopps).`);
