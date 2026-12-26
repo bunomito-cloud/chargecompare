@@ -49,13 +49,122 @@ function mergeCar(o, s, gain) {
     if (!carUnset(k, v) && carUnset(k, o[k])) { o[k] = v; gain.push('car.' + k); }
   }
 }
-export function adoptSettings(st = localStorage, key = lsKey) {
+// 3.7.7 Abgleich mit dem Testzugang bei jeder neuen Produktivversion (Praxisfehler 26.12.2026: Die Übernahme lief nur einmal je Gerät. Was danach im Testzugang eingestellt und
+// geprüft wurde – Tarif, Energiemenge, Ladeprofil –, fehlte nach der Freigabe in der Produktion; gleiche Version, anderes Ergebnis.)
+// Dreiwegevergleich je Feld: übernommen wird nur, was im Testzugang geändert und in der Produktion seit dem letzten gemeinsamen Stand nicht angefasst wurde. Eigene Produktionswerte gewinnen,
+// in der Produktion Entferntes kommt nicht zurück, Standardwerte ersetzen nie etwas, der Testzugang wird nur gelesen.
+const eq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const LABEL = { contracts: 'Tarife', profile: 'Zahlungsprofil', pref: 'Favoriten und Netze', filt: 'Filter', trip: 'Reiseeinstellungen', rt: 'Rückfahrt', hist: 'Vergleichswerte', siteNotes: 'Standortnotizen', ocmKey: 'Open-Charge-Map-Schlüssel', tariffMode: 'Tarifauswahl', comfortReq: 'Komfortwünsche', comfortStrict: 'Komfortwünsche', comfortM: 'Fußweg', corridorKm: 'Korridor',
+  'car.energyKWh': 'Energiemenge', 'car.optMode': 'Ladeprofil', 'car.optChosen': 'Ladeprofil', 'car.current': 'AC/DC', 'car.minKw': 'Mindestleistung', 'car.radiusKm': 'Umkreis', 'car.timeEurH': 'Zeitwert', 'car.comfortPct': 'Komfortgrenze', 'car.reservePct': 'Reserve', 'car.targetPct': 'Akku am Ziel' };
+const label = p => LABEL[p] || LABEL[p.split('.')[0]] || (p.startsWith('car.') ? 'Fahrzeug' : 'Weitere Einstellungen');
+const leaves = (o, p = '') => Object.entries(o || {}).flatMap(([k, v]) => isObj(v) ? leaves(v, p + k + '.') : [[p + k, v]]);
+const at = (o, p) => p.split('.').reduce((x, k) => x?.[k], o);
+const put = (o, p, v) => { const ks = p.split('.'), l = ks.pop(); let x = o; for (const k of ks) x = x[k] = isObj(x[k]) ? { ...x[k] } : {}; x[l] = v; };
+const DEFAULT = p => p.startsWith('car.') ? CAR_DEF[p.slice(4)] : at(DEF, p);
+// 3.7.8: Felder ohne Standardwert (Tarife, Favoriten, Zielreserve, Schalter …) sind leer, wenn sie gelöscht wurden. Fehlt der gemeinsame Stand, lässt sich „gelöscht“ nicht von „nie übernommen“ unterscheiden: dann fragen statt wiederherstellen.
+const deletable = p => [undefined, null, '', false].includes(DEFAULT(p));
+const isUnset = (p, v) => p.startsWith('car.') ? carUnset(p.slice(4), v) : unset(v, at(DEF, p));
+// War der Wert in der Produktion oder im letzten Abgleich schon einmal vorhanden? Dann ist ein leeres Feld eine Löschung.
+const known = (B, p) => !!B?.s?.includes(p) || [B?.p, B?.t, ...(B?.old || [])].some(s => s && !isUnset(p, at(s, p)));
+// Unterschiede Testzugang → Produktion: take = übernehmen, ask = nachfragen, open = in der Produktion bewusst anders oder gelöscht (nur anzeigen)
+function compareTest(P, T, base) {
+  const take = [], open = [], ask = [], cars = ['name', 'capacityKWh', 'consumption', 'dcMaxKw'].some(k => !carUnset(k, P.car?.[k])) && T.car?.capacityKWh != null && !carUnset('capacityKWh', P.car?.capacityKWh) && +T.car.capacityKWh !== +P.car.capacityKWh; // zwei Fahrzeuge nie mischen
+  const chosen = s => !!s?.car?.optChosen;
+  for (const [p, v] of leaves(T)) {
+    if (v == null || JOURNEY.includes(p) || p === 'v' || p.startsWith('adopted.') || p === 'car.optChosen') continue;
+    const cur = at(P, p), b = at(base?.p, p), mode = p === 'car.optMode';
+    if (Array.isArray(v)) { const has0 = new Set([cur, b, at(base?.t, p), ...(base?.old || []).map(s => at(s, p))].flatMap(l => Array.isArray(l) ? l : []).map(ident)), neu = v.filter(x => !has0.has(ident(x)) && !base?.s?.includes(p + '#' + ident(x))); if (neu.length) (base?.t ? take : ask).push([p, [...(cur || []), ...neu], neu.map(ident)]); continue; }
+    if (mode ? !chosen(T) || (chosen(P) && eq(cur, v)) : isUnset(p, v) || eq(cur, v) || (typeof v === 'number' && cur != null && +cur === v)) continue;
+    const own = mode ? chosen(P) || !carUnset('optMode', cur) : !isUnset(p, cur);
+    const still = own ? !!base?.t && eq(cur, b) && (!mode || chosen(P) === chosen(base.p)) : !known(base, p); // Produktion seit dem letzten gemeinsamen Stand unverändert; ohne gesicherten Stand (t) gewinnt der eigene Wert
+    if (still && !(base?.t && eq(at(base.t, p), v)) && !(cars && VEHICLE.includes(p.slice(4)) && p.startsWith('car.'))) (!own && !base?.t && deletable(p) ? ask : take).push([p, v]); else open.push([p, v]);
+  }
+  return { take, open, ask };
+}
+const names = l => [...new Set(l.map(([p]) => label(p)))];
+const TESTP = 'cc4t.', readIn = (st, k) => { try { return JSON.parse(st.getItem(k)); } catch { return null; } };
+function writeTake(st, key, P, take) {
+  const n = { ...P }; for (const [p, v] of take) { put(n, p, v); if (p === 'car.optMode') put(n, 'car.optChosen', true); }
+  if (take.length) st.setItem(key(st.getItem(key('vorUebernahme')) ? 'vorUebernahme2' : 'vorUebernahme'), JSON.stringify(P));
+  return n;
+}
+// gemeinsamer Stand nach einem Abgleich (ohne Schlüssel): Grundlage des nächsten Vergleichs
+// s, l: alles, was je vorhanden war (nur Feldnamen und Kennungen) – so bleibt eine Löschung auch dann bekannt, wenn der Wert im Testzugang zwischendurch fehlte
+const paths = o => leaves(o).flatMap(([p, v]) => p.startsWith('adopted.') || JOURNEY.includes(p) || !deletable(p) ? [] : Array.isArray(v) ? v.map(x => p + '#' + ident(x)) : isUnset(p, v) ? [] : [p]);
+const saveBasis = (st, key, p, t) => {
+  const B = readBase(st, key), all = (...l) => [...new Set(l.flat())];
+  st.setItem(key('basis'), JSON.stringify({ p: { ...p, ocmKey: undefined, adopted: undefined }, t: { ...t, ocmKey: undefined, adopted: undefined }, s: all(B.s || [], paths(p), paths(t), ...B.old.map(paths), ...(B.p ? [paths(B.p), paths(B.t)] : [])), l: Object.fromEntries(['research', 'journal'].map(k => [k, all(B.l?.[k] || [], [].concat(readIn(st, TESTP + k) || [], readIn(st, key(k)) || []).filter(has).map(ident))])) }));
+};
+// letzter gemeinsamer Stand (p, t, l) und frühere Produktionsstände (old) als Beleg für Löschungen
+// 3.7.8: Jede Löschung in der Produktion wird beim Speichern vermerkt (nur Feldname bzw. Kennung, kein Wert) – der sichere Beleg gegen eine Wiederherstellung
+function noteGone(was, now) {
+  if (lsKey('') !== 'cc2.') return; const n = new Set(now), weg = was.filter(p => !n.has(p)); if (!weg.length) return;
+  try { const l = readIn(localStorage, lsKey('entfernt')) || [], neu = weg.filter(p => !l.includes(p)); if (neu.length) localStorage.setItem(lsKey('entfernt'), JSON.stringify([...l, ...neu])); } catch { }
+}
+const readBase = (st, key) => { const B = readIn(st, key('basis')) || {}, e = readIn(st, key('entfernt')) || []; return { ...B, s: [...(B.s || []), ...e], gone: e.filter(p => p.startsWith('research#')).map(p => p.slice(9)), old: ['vor34', 'vorUebernahme', 'vorUebernahme2'].map(k => readIn(st, key(k))).filter(has).map(upgrade) }; };
+function syncTest(st, key, ver) {
+  const P = readIn(st, key('settings')), T0 = readIn(st, TESTP + 'settings'); if (!has(P) || !has(T0) || P.adopted?.ver === ver) return null;
+  const T = upgrade(T0), B = readBase(st, key), { take, ask } = compareTest(upgrade(P), T, B), since = Date.parse(P.adopted?.at) || 0;
+  // Eigene Einträge: beim ersten Abgleich nur, was nachweislich nach der letzten Übernahme entstand. Älteres war schon übernommen und fehlt daher, weil es gelöscht wurde; ohne Datum wird gefragt.
+  // Dieselbe Station im Testzugang später abgelesen: die neuere Ablesung gilt (wie beim Einspielen einer Sicherung).
+  const lists = ['research', 'journal'].map(k => {
+    const cur = [].concat(readIn(st, key(k)) || []), seen = new Set([...cur.map(ident), ...(B.l?.[k] || []), ...(k === 'research' ? B.gone : [])]), all = [].concat(readIn(st, TESTP + k) || []).filter(has), fresh = all.filter(x => !seen.has(ident(x)));
+    const when = x => Date.parse(x.created || (/^user-/.test(x.id || '') ? x.checked : '')), neu = B.t ? fresh : fresh.filter(x => when(x) >= since), newer = k === 'research' ? new Map(all.filter(x => cur.some(c => c?.id && c.id === x.id && String(x.checked || '') > String(c.checked || ''))).map(x => [x.id, x])) : new Map();
+    return { k, neu, n: neu.length + newer.size, out: [...cur.map(c => newer.get(c?.id) || c), ...neu], ask: B.t ? [] : fresh.filter(x => Number.isNaN(when(x))).map(ident) };
+  });
+  try {
+    const n = writeTake(st, key, P, take); n.adopted = { ...P.adopted, at: new Date().toISOString(), from: TESTP, voll: 1, ver };
+    st.setItem(key('settings'), JSON.stringify(n)); for (const l of lists) if (l.n) st.setItem(key(l.k), JSON.stringify(l.out));
+    saveBasis(st, key, n, T);
+    if (ask.length || lists.some(l => l.ask.length)) st.setItem(key('abgleichOffen'), JSON.stringify({ p: ask.map(([p, , ids]) => [p, ids || null]), l: Object.fromEntries(lists.map(l => [l.k, l.ask])) }));
+  } catch { return null; }
+  const w = names(take); if (lists.some(l => l.n)) w.push('eigene Einträge');
+  return w.length ? { from: TESTP, car: false, names: w } : null;
+}
+// Offene Rückfrage nach dem ersten Abgleich: im Testzugang vorhanden, in der Produktion leer. Nichts davon wird ohne Antwort übernommen.
+export function askTest(st = localStorage, key = lsKey) {
+  const o = readIn(st, key('abgleichOffen')); if (key('') !== 'cc2.' || !o || !has(readIn(st, TESTP + 'settings'))) return [];
+  const P = readIn(st, key('settings')) || {}, l = (o.p || []).filter(([p, ids]) => ids || isUnset(p, at(P, p))).map(([p]) => ({ p, name: label(p) })); // inzwischen selbst eingetragen: keine Frage mehr
+  return Object.values(o.l || {}).some(x => x.length) ? [...l, { p: '', name: 'eigene Einträge' }] : l;
+}
+export function answerTest(yes, st = localStorage, key = lsKey) {
+  const o = readIn(st, key('abgleichOffen')); if (key('') !== 'cc2.' || !o) return false;
+  try {
+    if (yes) {
+      const P = readIn(st, key('settings')) || {}, T = upgrade(readIn(st, TESTP + 'settings') || {}), B = readIn(st, key('basis')) || {}, take = [];
+      for (const [p, ids] of o.p || []) { const v = at(T, p), cur = at(P, p); if (ids) { const h = new Set((cur || []).map(ident)), neu = (v || []).filter(x => ids.includes(ident(x)) && !h.has(ident(x))); if (neu.length) take.push([p, [...(cur || []), ...neu]]); } else if (!isUnset(p, v) && isUnset(p, cur)) take.push([p, v]); }
+      st.setItem(key('settings'), JSON.stringify(writeTake(st, key, P, take)));
+      for (const [k, ids] of Object.entries(o.l || {})) { const cur = [].concat(readIn(st, key(k)) || []), h = new Set(cur.map(ident)), neu = [].concat(readIn(st, TESTP + k) || []).filter(x => ids.includes(ident(x)) && !h.has(ident(x))); if (neu.length) st.setItem(key(k), JSON.stringify([...cur, ...neu])); }
+      if (B.p) { for (const [p, v] of take) if (p !== 'ocmKey') put(B.p, p, v); st.setItem(key('basis'), JSON.stringify(B)); }
+    }
+    st.removeItem(key('abgleichOffen')); return true;
+  } catch { return false; }
+}
+// Für „Mehr“: Was weicht im Testzugang desselben Speichers ab? null = kein Testzugang in diesem Speicher (Home-Bildschirm-App: eigener Speicher je Symbol).
+// Beim ausdrücklichen Antippen gelten die Fahrzeug- und Ladewerte des Testzugangs genau, auch wo dort der Standard steht; Tarife, Favoriten usw. werden nur ergänzt, nichts entfernt.
+// In der Produktion Gelöschtes bleibt auch dabei gelöscht (3.7.8) und wird nur benannt.
+const mode = c => c?.optChosen || (c?.optMode && c.optMode !== 'balanced') ? c.optMode : 'auto';
+function exact(P, T, B) {
+  const d = compareTest({ ...P, car: {} }, { ...T, car: {} }, B), car = Object.keys(CAR_DEF).filter(k => k !== 'name' && k !== 'optMode' && !JOURNEY.includes('car.' + k)).concat('timeEurH', 'pauseEveryMin', 'pauseMin', 'homePrice', 'destPrice');
+  const l = [...d.take, ...d.open, ...d.ask], val = (s, k) => s.car?.[k] ?? CAR_DEF[k] ?? { pauseEveryMin: 0, pauseMin: 20 }[k] ?? null; // wie loadSettings/Formular ohne Eingabe
+  for (const k of new Set(car)) if (!eq(val(P, k), val(T, k)) && !(val(P, k) != null && val(T, k) != null && +val(P, k) === +val(T, k))) l.push(['car.' + k, val(T, k)]);
+  if (mode(P.car) !== mode(T.car)) l.push(['car.optMode', T.car?.optMode ?? 'balanced']);
+  const gone = ([p, v, ids]) => !ids && deletable(p) && !isUnset(p, v) && isUnset(p, at(P, p)) && known(B, p);
+  return { l: l.filter(x => !gone(x)), gone: l.filter(gone) };
+}
+export function testDiff(st = localStorage, key = lsKey) { const T = key('') === 'cc2.' ? readIn(st, TESTP + 'settings') : null; return has(T) ? names(exact(upgrade(readIn(st, key('settings')) || {}), upgrade(T), readBase(st, key)).l) : null; }
+export function testGone(st = localStorage, key = lsKey) { const T = key('') === 'cc2.' ? readIn(st, TESTP + 'settings') : null; return has(T) ? names(exact(upgrade(readIn(st, key('settings')) || {}), upgrade(T), readBase(st, key)).gone) : []; }
+export function takeTest(st = localStorage, key = lsKey) {
+  const P = readIn(st, key('settings')) || {}, T0 = readIn(st, TESTP + 'settings'); if (key('') !== 'cc2.' || !has(T0)) return false; const T = upgrade(T0);
+  try { const n = writeTake(st, key, P, exact(upgrade(P), T, readBase(st, key)).l); put(n, 'car.optChosen', !!T.car?.optChosen); st.setItem(key('settings'), JSON.stringify(n)); saveBasis(st, key, n, T); return true; } catch { return false; }
+}
+export function adoptSettings(st = localStorage, key = lsKey, ver = '') {
   const own = key(''); if (own.startsWith('cc2.u.')) return null; // geschützte Benutzerbereiche übernehmen nichts Fremdes
   // Produktivversion: Stand vor dem Umstieg einmalig sichern (cc2.vor34)
   const prod = own === 'cc2.';
   if (prod) try { const old = st.getItem(key('settings')); if (old && !st.getItem(key('vor34'))) st.setItem(key('vor34'), old); } catch { }
   const get = (k, d) => { try { return JSON.parse(st.getItem(k)) ?? d; } catch { return d; } };
-  const T = get(key('settings'), null); if (T?.adopted?.voll) return null;
+  const T = get(key('settings'), null); if (T?.adopted?.voll) return prod && ver ? syncTest(st, key, ver) : null;
   const src = (prod ? ['cc4t.settings', 'cc2.vor34', 'cc3t.settings'] : ['cc3t.settings', 'cc2.settings', 'cc2.vor34'])
     .map(k => ({ p: k.replace(/settings$/, ''), s: get(k, null) })).filter(x => has(x.s)).map(x => ({ p: x.p, s: upgrade(x.s) }));
   const lists = ['research', 'journal'].map(k => {
@@ -75,10 +184,11 @@ export function adoptSettings(st = localStorage, key = lsKey) {
   if (o.car && !ownCar(T?.car)) Object.assign(o.car, { socPct: null, socAt: null, tempC: null, tempAuto: true });
   if (!T) o.rt = { ...(o.rt || {}), on: false, when: '' };
   from ??= src[0]?.p || (prod ? 'cc4t.' : 'cc3t.');
-  o.adopted = { at: new Date().toISOString(), from, voll: 1 };
+  o.adopted = { at: new Date().toISOString(), from, voll: 1, ...(prod && ver ? { ver } : {}) };
   try {
     if (T && changed) st.setItem(key(st.getItem(key('vorUebernahme')) ? 'vorUebernahme2' : 'vorUebernahme'), JSON.stringify(T));
     st.setItem(key('settings'), JSON.stringify(o)); for (const [k, l] of lists) st.setItem(key(k), JSON.stringify(l));
+    if (prod && ver) { const t = get('cc4t.settings', null); if (has(t)) saveBasis(st, key, o, upgrade(t)); }
   } catch { return null; }
   return changed ? { from, car: carTaken } : null;
 }
@@ -99,6 +209,7 @@ export function loadSettings() {
 export function saveSettings(s, { setKey = false } = {}) {
   const cur = read(K.settings, {});
   if (!setKey) s.ocmKey = cur.ocmKey || ''; // gespeicherter Stand gewinnt immer
+  noteGone(paths(cur), paths({ ...cur, ...s }));
   const ok = write(K.settings, { ...cur, ...s }); // Felder, die dieser Stand nicht kennt, bleiben erhalten
   return ok && (!setKey || read(K.settings, {}).ocmKey === s.ocmKey);
 }
@@ -192,7 +303,7 @@ export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note
   return v;
 }
 
-export function removeResearch(id) { saveResearch(loadResearch().filter(x => x.id !== id)); }
+export function removeResearch(id) { noteGone(['research#' + id], []); saveResearch(loadResearch().filter(x => x.id !== id)); }
 
 // Prompt für eine externe KI (Claude, ChatGPT …) mit Websuche
 export function researchPrompt({ place, operators, date }) {
@@ -226,7 +337,11 @@ export function importAll(text) {
   if (j.app !== 'ChargeCompare 2.0') throw new Error('Keine ChargeCompare-Sicherung');
   const keep = read(K.settings, {}).ocmKey; const ns = { ...(j.settings || {}) };
   if (!ns.ocmKey && keep) ns.ocmKey = keep; // vorhandenen Schlüssel nicht durch Sicherung ohne Schlüssel löschen
-  write(K.settings, ns); saveResearch(j.research || []);
+  // 3.7.8: Eine Sicherung löscht nichts mehr, was nur auf diesem Gerät steht (eigene Preise, unbekannte Felder); der Stand davor bleibt einmal erhalten
+  const vor = localStorage.getItem(K.settings); if (vor) { try { localStorage.setItem(lsKey('vorImport'), JSON.stringify({ settings: JSON.parse(vor), research: loadResearch() })); } catch { } }
+  const own = loadResearch(), neu = Array.isArray(j.research) ? j.research : [], ids = new Map(neu.map(e => [e?.id, e]));
+  const hier = read(K.settings, {}); write(K.settings, { ...hier, ...ns, ...(hier.adopted ? { adopted: hier.adopted } : {}) }); // Stand des Abgleichs gehört zum Gerät, nicht zur Sicherung
+  saveResearch([...own.filter(e => !ids.has(e.id) || String(e.checked || '') > String(ids.get(e.id).checked || '')), ...neu.filter(e => { const o = own.find(x => x.id === e?.id); return e && (!o || !(String(o.checked || '') > String(e.checked || ''))); })]);
   if (Array.isArray(j.personal?.journal)) {
     // zusammenführen statt überschreiben (gleiche id = bereits vorhanden)
     const cur = read(lsKey('journal'), []), ids = new Set(cur.map(e => e.id));

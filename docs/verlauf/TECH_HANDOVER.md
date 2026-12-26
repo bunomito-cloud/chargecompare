@@ -330,3 +330,31 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Rückweg auf 3.6.2: Merge auf `main` zurücknehmen (`git revert -m 1`), Cachenamen in `app/sw.js` und `VERSION` erhöhen. Rückweg auf 3.6.1: Zweig `sicherung-3.6.1-vor-3.6.2`, gleiches Vorgehen.
 - Offen bei Freigabe: Standortabfrage am echten iPhone; bisher nur in der Emulation bestätigt.
 - Umstieg offener Seiten: Fassungen mit Versionswächter wechseln bei Rückkehr in die App, vor der nächsten Suche oder nach zehn Minuten; `tests/umstieg361-e2e.mjs` prüft die ersten beiden Wege. Am lokalen Testserver bleibt das anschließende Neuladen auf dem iPhone-Profil gelegentlich hängen, genauso beim älteren Umstieg 3.6.1 auf 3.6.2; auf den echten Adressen 20 von 20 Neuladungen unter 0,5 s. Ursache am Testserver nicht geklärt.
+- Live geprüft (Emulation): Umstieg offener 3.6.2-Seiten 16/16, Oberfläche 15/15, Ladeprofile 18/18, Umweg und Vergleichsmenge 32/32, Standort 26/26. Merge auf `main`: `1bb48784`.
+
+## 3.7.7 – Favorit mit anderem Ergebnis als der Testzugang (26.12.2026)
+**Praxisfall:** Produktion und Testzugang zeigen beide 3.7.6, aber andere Ergebnisse.
+- *Gemessen auf den echten Adressen:* Bei gleichen Einstellungen sind Stationen, Rollen und Kosten identisch und stabil. Version, Service Worker, Cache, Daten und Empfehlungslogik scheiden aus.
+- *Ursache:* Die Produktion übernahm Werte aus dem Testzugang nur einmal je Gerät (`adopted.voll`, seit 3.4.7). Danach im Testzugang geänderte Werte fehlten.
+- *Korrektur (`app/js/store.js`):* Abgleich einmal je Produktivversion (`adopted.ver`), Dreiwegevergleich je Feld gegen den gesicherten gemeinsamen Stand (`cc2.basis`, ohne Schlüssel). Eigene Produktionswerte gewinnen, Entferntes kommt nicht zurück, der Testzugang wird nur gelesen, der Stand vorher liegt in `cc2.vorUebernahme2`. Verbleibende Abweichungen nennt „Mehr“ und übernimmt sie auf Tippen.
+- *Version:* oben unter „Mehr“ mit Aktualität und Speicherort.
+- *Grenze:* Symbole auf dem iPhone-Home-Bildschirm haben je einen eigenen Speicher. Lag der Testzugang in einem anderen Symbol oder in Safari, kann die Produktion ihn nicht lesen; dann hilft nur Sicherung und Import.
+- *Tests:* `tests/abgleich377.test.mjs`, `tests/abgleich377-e2e.mjs`. Lokal müssen die Daten vom Server kommen: der Tarifprüfstand im Repository ist älter und verschiebt die Rolle „Ersatzlader“. *Rückroll:* `c5e4d8ae8d5aa05d78936f46350f2bace89f8719` (3.7.6).
+
+## 3.7.8 – Ergebnisse der unabhängigen Prüfung (26.12.2026)
+- Ortssuche rechnete die Ladedauer mit pauschal 65 % der Leistung, der Reiseplan mit der Ladekurve: 44,7 kWh bezahlt an 50 kW ergaben 83 statt 55 min, an 150 kW 29 statt 36 min. Jetzt eine Rechnung (`siteMinutes`).
+- Änderungen an Akku, Verbrauch, Temperatur, Akkustand, Mindestakku oder Fahrzeugvorgabe wirkten in der Ortssuche erst nach erneuter Suche, die Anzeige nannte aber schon die neuen Werte. Jetzt sofort (`repriceHere`).
+- Supercharger fehlten in der Ortssuche ohne Hinweis, sobald der ausgesetzte Fahrertarif älter als 10 Tage war. Jetzt Hinweis mit Preis, Datum und direkter Eingabe; ein heute abgelesener Preis nimmt an der Rangfolge teil.
+- Ortssuche rechnete mit dem Preis zur Abfahrt statt zur Ankunft; kurz vor einem Preiswechsel sind das verschiedene Beträge (Beispiel: Abfahrt 07:58, Wechsel 08:00: 0,29 statt 0,46 €/kWh). Jetzt gilt die geschätzte Ankunft (`eta`), auch für Tarifwechsel und Preiseingabe.
+- „Am Ziel mindestens“ steht direkt im Streckenformular, in % und kWh. Gespeichert wird weiter `targetPct`; gleich der Reserve = leer. Ist der Wunsch nicht erreichbar, nennt der Plan den höchsten möglichen Wert (`res.arriveMax`) und übernimmt ihn auf Tippen.
+- Sicherung einspielen ersetzte alle eigenen Preise des Geräts. Jetzt wird zusammengeführt, die neuere Ablesung gewinnt, der Stand vorher liegt in `vorImport`.
+- ENERGIE.md an den Programmstand angeglichen (Stoppaufwand, Zeitoptimiert, Hitze, Akkugröße).
+- Tests: `tests/ladedauer378.test.mjs`. Browserprüfung mit aufgezeichneten Daten: `tests/ortssuche378-e2e.mjs`, `tests/strecke378-e2e.mjs`.
+- **Zusammenführung beider 3.7.7-Stände:** Ladezeit, Ankunftspreis und Akku am Ziel bauen auf dem Einstellungsabgleich auf; der Code war konfliktfrei, Übergabe und Projektstand nachgezogen.
+- **Gelöschtes bleibt gelöscht (`app/js/store.js`):** Der erste Abgleich konnte einen in der Produktion gelöschten Tarif einmalig zurückbringen, „Werte aus dem Testzugang übernehmen“ sogar jederzeit. Jetzt: Löschungen werden beim Speichern vermerkt (`cc2.entfernt`, nur Feldnamen), `cc2.basis` merkt sich alles je Vorhandene. Ohne Beleg erscheint eine Rückfrage (`cc2.abgleichOffen`), eine Antwort genügt. Felder mit Standardwert (Energiemenge, Ladeprofil, AC/DC …) kommen weiter automatisch mit.
+- **Eigene Preise:** Dieselbe Station im Testzugang später abgelesen: neuere Ablesung gilt.
+- **Energiemenge in der Ortssuche:** „Eigener Wert …“ erlaubt jede Menge von 5 bis 80 kWh; vorher nur feste Stufen, das freie Feld war in dieser Oberfläche nicht erreichbar.
+- **Tests:** `tests/abgleich377.test.mjs` (12), `tests/abgleich377-e2e.mjs`; dazu Zufallsfolgen aus Abgleich, Löschen, Wiederanlegen und Übernehmen (135.000 Schritte) ohne Wiederherstellung.
+- Reiseberechnung auf dem iPhone: „Abbrechen“ lag unter dem sichtbaren Rand (auch in 3.7.6). Es steht jetzt in der Titelzeile; solange gerechnet wird, weichen der gesperrte Knopf „Reise planen“ und die Komfortleiste dem Fortschritt. Test: `tests/quick31-e2e.mjs` (Tippfläche ≥ 36 px).
+- Sporadischer Hänger beim Neuladen in `tests/umstieg361-e2e.mjs`: kein App-Fehler. Er tritt nur auf, wenn ein Debugger (Playwright) am wartenden Service Worker hängt; ohne Debugger 5 von 5 Neuladungen in rund 1 s. Der Test umgeht den Fall, dann 8 von 8 Läufen fehlerfrei.
+- Produktion 3.7.8: vom Eigentümer am 26.12.2026 freigegeben. Rückweg: Zweig `sicherung-3.7.6-vor-3.7.8` (Stand von `main` vor der Freigabe), Merge mit `git revert -m 1` zurücknehmen, Cachenamen und `VERSION` erhöhen.

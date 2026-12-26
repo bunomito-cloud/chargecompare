@@ -322,10 +322,15 @@ export function chargeMinutes(car, fromPct, toPct, stationKw, cur = 'dc') {
   return min;
 }
 
-// mittlere Ladeleistung (Schätzung): DC-Ladekurve ~65 % der Spitzenleistung im Mittel
-export function avgPower(stationKw, current, car) {
-  if (current === 'ac') return Math.min(stationKw || 11, car.acMaxKw);
-  return Math.max(10, Math.min(stationKw || 50, car.dcMaxKw) * 0.65);
+// 3.7.8 Ladedauer ohne bekannten Ankunftsstand (Ortssuche, Stationsliste): dieselbe Ladekurve wie im Reiseplan. Vorher galt pauschal 65 % der kleineren Leistung –
+// ein 50-kW-Lader wirkte rund 50 % langsamer als im Reiseplan, ein 300-kW-Lader schneller, und Zeitpreise wurden auf der falschen Dauer berechnet.
+// Beginn: bekannter Akkustand, sonst Mindestakku am Ladestopp (Standard 15 %); höchstens so hoch, dass die Menge noch in den Akku passt.
+export function siteMinutes(car, kWh, stationKw, cur, startPct = null) {
+  const need = kWh / (car.capacityKWh || 57.5) * 100; if (!(need > 0)) return 0;
+  if (cur === 'ac') return chargeMinutes(car, 0, need, stationKw, 'ac');
+  if (need >= 100) return chargeMinutes(car, 0, 100, stationKw, cur) * need / 100; // Vergleichsmenge über der Akkugröße: Dauer anteilig, der Hinweis dazu steht in der Oberfläche
+  const known = startPct != null && startPct !== '' && Number.isFinite(+startPct), a = Math.max(0, Math.min(known ? +startPct : car.minStopPct ?? 15, 100 - need));
+  return chargeMinutes(car, a, a + need, stationKw, cur);
 }
 
 // Temperaturfaktor auf Verbrauch (Szenario-Annahme: +1 % je °C unter 15 °C, max +30 %)
@@ -377,16 +382,16 @@ export function overfull(c, car) {
 // Am Steuer sitzt man in jedem Profil selbst, auch in „Sparsam“. Dadurch muss sich jeder Kilometer Mehrweg lohnen, ohne feste Entfernungsgrenze.
 export const siteBurden = (c, car, profile = 'balanced') => c.cost.total + (c.cost.minutes || 0) * weightsFor(profile || 'price', car).time + (c.detourKm || 0) / 1.2 * Math.max(timeRate(car), weightsFor(profile || 'price', car).time);
 // Kosten für gleiche nutzbare Energie E. detourKm = Mehrweg (hin+zurück), gilt als zusätzlich zu ladende Energie.
-export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false, occupancyMin = null, fromPct = null }) {
+export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, precond = false, occupancyMin = null, fromPct = null, startPct = null }) {
   const cons = car.consumption * tempFactor(car.tempC) / 100;
   const detourKWh = detourKm * cons;
   const preKWh = precond ? (car.precondKWh || 0) : 0;
   const lossF = 1 / (1 - lossFor(car, current) / 100);
   const bought = (energyKWh + detourKWh + preKWh) * lossF;
   const p = price.energyHi ?? price.energy;              // konservativ: Obergrenze
-  // occupancyMin: tatsächliche Belegungsdauer (z. B. Kontrollrechnung/Ladeprotokoll); sonst aus mittlerer Ladeleistung geschätzt
-  // 2.14: mit bekanntem Ankunfts-SoC Ladekurve (SoC-abhängig), sonst mittlere Leistung
-  const minutes = occupancyMin ?? (fromPct != null ? chargeMinutes(car, fromPct, Math.min(100, fromPct + (energyKWh + detourKWh) / (car.capacityKWh || 57.5) * 100), kw, current) : bought / avgPower(kw, current, car) * 60);
+  // occupancyMin: tatsächliche Belegungsdauer (z. B. Kontrollrechnung/Ladeprotokoll); sonst aus der Ladekurve geschätzt
+  // fromPct: Ankunftsstand laut Reiseplan · startPct: heutiger Akkustand (Ortssuche), sonst typischer Beginn (siteMinutes)
+  const minutes = occupancyMin ?? (fromPct != null ? chargeMinutes(car, fromPct, Math.min(100, fromPct + (energyKWh + detourKWh) / (car.capacityKWh || 57.5) * 100), kw, current) : siteMinutes(car, energyKWh + detourKWh, kw, current, startPct));
   let timeFee = 0;
   if (price.minute) {
     timeFee = Math.max(0, minutes - (price.minute.from || 0)) * price.minute.v;
@@ -451,6 +456,10 @@ export function withFullAlt(recs, pool, now = Date.now()) {
 }
 // 3.5: Ortssuche folgt demselben Ladeprofil wie die Strecke. Auto: Schnellladen = Ausgewogen (man wartet), reine AC-Suche = Sparsam (das Auto steht ohnehin)
 export const placeProfile = car => { const m = car?.optMode; return m && OPT_MODES[m] && (car.optChosen || m !== 'balanced') ? m : car?.current === 'ac' ? 'price' : 'balanced'; };
+// 3.7.8: Ein heute selbst abgelesener Preis (höchstens FRESH_OWN_H alt) nimmt an der Rangfolge der Ortssuche teil. Er bleibt „eigene Ablesung“ und wird nie „bestätigt“ genannt.
+// Vorher zählte er nur, wenn es gar keinen bestätigten Preis gab: Der in der Tesla-App abgelesene Preis hatte dadurch praktisch keine Wirkung.
+export const FRESH_OWN_H = 24;
+export const freshOwn = (o, now = Date.now()) => { const h = o?.userEntry && o.fetched ? (now - new Date(o.fetched)) / 36e5 : NaN; return h >= -1 && h <= FRESH_OWN_H && priceClass(o) === 'own'; };
 // wish (3.6): { eur(c) → Zu-/Abschlag in der Auswahl, why(c) → Gründe, fav(c) → Favorit? } – Favoriten, Komfortwünsche und unsichere Zufahrt; ohne Wünsche null
 export function recommend(cands, { mode, routeKm, car, profile = null, amen = null, wish = null }) {
   // TECH 02: Stationen ohne numerische Koordinaten sind nie empfehlbar (vorher TypeError in site()); gültige Stationen: Ranking unverändert
@@ -469,7 +478,8 @@ export function recommend(cands, { mode, routeKm, car, profile = null, amen = nu
   // 2.12: Hauptempfehlung = günstigste BESTÄTIGTE nutzbare Option. Unverbindliche Preise/Obergrenzen verdrängen sie nicht,
   // sondern erscheinen gesondert als „potenziell günstiger“. Ohne bestätigte Option: günstigste unverbindliche, gekennzeichnet.
   // 3.5: Preis und Zugang getrennt: „bestätigt“ heißt beides – ein nur laut Verzeichnis öffentlicher Standort (access.level 'dir') ist nie die bestätigte Hauptempfehlung
-  const confirmed = safe.filter(c => priceClass(c.offer) === 'ok' && c.access?.level !== 'dir');
+  const firm = c => priceClass(c.offer) === 'ok' || (mode !== 'route' && freshOwn(c.offer)), confirmed = safe.filter(c => firm(c) && c.access?.level !== 'dir');
+  const note = c => !confirmed.length ? ' Keine Option mit bestätigtem Preis vorhanden.' : priceClass(c.offer) === 'ok' ? ' Preis bestätigt.' : ''; // eigene Ablesung: annotateRecs nennt sie ausdrücklich
   const byCost = confirmed.length ? confirmed : safe;
   const cheapest = byCost[0], load = c => siteBurden(c, car, profile || 'price');
   // 3.5: Hauptempfehlung vor Ort = bester Kompromiss des gewählten Ladeprofils (Kosten + Zeitwert + im Reisekomfort Ausstattung), höchstens um die eingestellte Komfortgrenze teurer als die günstigste Option
@@ -484,16 +494,16 @@ export function recommend(cands, { mode, routeKm, car, profile = null, amen = nu
     if (best !== cheapest && (avoid || v(best) < v(cheapest) - 0.25)) {
       const d = best.cost.total - cheapest.cost.total, t = Math.round(min(cheapest) - min(best)), e = d.toFixed(2).replace('.', ',');
       const g = wEur(cheapest) - wEur(best), dk = (cheapest.detourKm || 0) - (best.detourKm || 0);
-      if (avoid && (!wWhy(best) || g <= 0.5)) take('best', 'Empfohlen · ohne ungewisse Zufahrt', best, `Die günstigste Option (${cheapest.st.op || cheapest.st.name}) ist ${e} € billiger, aber: ${riskOf(cheapest)}.${confirmed.length ? ' Preis bestätigt.' : ''}`);
-      else if (g > 0.5) take('best', wish.fav(best) ? 'Empfohlen · dein Favorit' : 'Empfohlen · passt zu deinen Wünschen', best, `${wWhy(best)}. Gegenüber der günstigsten Option ${d < 0.005 ? 'kein Aufpreis' : e + ' € mehr'}${Math.abs(t) >= 1 ? `, ${Math.abs(t)} min ${t > 0 ? 'schneller' : 'länger'}` : ''} – bewertet mit Preis, Zeit, Umweg, Zugang und deinen Vorlieben.${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}`);
-      else take('best', `Empfohlen · ${W.label}`, best, `${t >= 1 || dk >= 1 ? `${[t >= 1 ? `${t} min schneller fertig` : '', dk >= 1 ? `${dk.toFixed(1).replace('.', ',')} km weniger Umweg` : ''].filter(Boolean).join(' und ')} als die günstigste Option` : 'Besser ausgestatteter Ladestandort als die günstigste Option'} für ${d < 0.005 ? 'keinen Aufpreis' : e + ' € mehr'} (${Math.abs(W.time - timeRate(car)) < 0.001 ? `Ladezeit und Umweg mit ${Math.round(W.time * 60)}` : `Ladezeit mit ${(W.time * 60).toFixed(2).replace('.', ',')}, Umwegfahrt mit ${Math.round(Math.max(timeRate(car), W.time) * 60)}`} € je Stunde bewertet, Aufpreis höchstens ${Math.round(car.comfortPct ?? 15)} %${dk >= 1 ? ' zuzüglich ersparter Umwegfahrt' : ''}).${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}`);
+      if (avoid && (!wWhy(best) || g <= 0.5)) take('best', 'Empfohlen · ohne ungewisse Zufahrt', best, `Die günstigste Option (${cheapest.st.op || cheapest.st.name}) ist ${e} € billiger, aber: ${riskOf(cheapest)}.${confirmed.length ? note(best) : ''}`);
+      else if (g > 0.5) take('best', wish.fav(best) ? 'Empfohlen · dein Favorit' : 'Empfohlen · passt zu deinen Wünschen', best, `${wWhy(best)}. Gegenüber der günstigsten Option ${d < 0.005 ? 'kein Aufpreis' : e + ' € mehr'}${Math.abs(t) >= 1 ? `, ${Math.abs(t)} min ${t > 0 ? 'schneller' : 'länger'}` : ''} – bewertet mit Preis, Zeit, Umweg, Zugang und deinen Vorlieben.${note(best)}`);
+      else take('best', `Empfohlen · ${W.label}`, best, `${t >= 1 || dk >= 1 ? `${[t >= 1 ? `${t} min schneller fertig` : '', dk >= 1 ? `${dk.toFixed(1).replace('.', ',')} km weniger Umweg` : ''].filter(Boolean).join(' und ')} als die günstigste Option` : 'Besser ausgestatteter Ladestandort als die günstigste Option'} für ${d < 0.005 ? 'keinen Aufpreis' : e + ' € mehr'} (${Math.abs(W.time - timeRate(car)) < 0.001 ? `Ladezeit und Umweg mit ${Math.round(W.time * 60)}` : `Ladezeit mit ${(W.time * 60).toFixed(2).replace('.', ',')}, Umwegfahrt mit ${Math.round(Math.max(timeRate(car), W.time) * 60)}`} € je Stunde bewertet, Aufpreis höchstens ${Math.round(car.comfortPct ?? 15)} %${dk >= 1 ? ' zuzüglich ersparter Umwegfahrt' : ''}).${note(best)}`);
     }
   }
-  take('cheap', confirmed.length ? 'Günstigste bestätigte Option' : 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren; Zahlungsweg passt zu deinem Profil.${confirmed.length ? ' Preis bestätigt.' : ' Keine Option mit bestätigtem Preis vorhanden.'}${wWhy(cheapest) && recs.length === 0 ? ` Passt zu deinen Vorlieben: ${wWhy(cheapest)}.` : ''}`);
+  take('cheap', confirmed.length && priceClass(cheapest.offer) === 'ok' ? 'Günstigste bestätigte Option' : 'Günstigste Option', cheapest, cheapest && `Niedrigste Gesamtkosten für ${car.energyKWh} kWh nutzbare Energie inkl. Mehrweg und Gebühren; Zahlungsweg passt zu deinem Profil.${note(cheapest)}${wWhy(cheapest) && recs.length === 0 ? ` Passt zu deinen Vorlieben: ${wWhy(cheapest)}.` : ''}`);
   const fav = wish && mode !== 'route' ? allByCost.filter(c => free(c) && wish.fav(c)).sort((a, b) => a.cost.total + wEur(a) - b.cost.total - wEur(b))[0] : null;
   if (fav && !recs.some(r => wish.fav(r.c))) take('fav', 'Dein Favorit', fav, `${wWhy(fav)}. ${fav.cost.total > cheapest?.cost.total ? `${(fav.cost.total - cheapest.cost.total).toFixed(2).replace('.', ',')} € teurer als die günstigste Option – der Mehrwert als Favorit reicht dafür nicht.` : 'Preis oder Zahlungsweg nicht bestätigt.'}`);
-  const potential = confirmed.length ? safe.filter(c => priceClass(c.offer) !== 'ok' && c.cost.total < cheapest.cost.total - 0.005 && (mode === 'route' || load(c) < load(recs[0]?.c || cheapest))).find(free) : null;
-  if (potential) take('potential', 'Potenziell günstiger', potential, `≈ ${(cheapest.cost.total - potential.cost.total).toFixed(2).replace('.', ',')} € günstiger als die günstigste bestätigte Option – aber nur mit ${priceClass(potential.offer) === 'cap' ? 'Preisobergrenze' : 'unverbindlichem Preis'} belegt; vor dem Laden in App bzw. am Terminal prüfen.`);
+  const potential = confirmed.length ? safe.filter(c => priceClass(c.offer) !== 'ok' && !confirmed.includes(c) && c.cost.total < cheapest.cost.total - 0.005 && (mode === 'route' || load(c) < load(recs[0]?.c || cheapest))).find(free) : null;
+  if (potential) take('potential', 'Potenziell günstiger', potential, `≈ ${(cheapest.cost.total - potential.cost.total).toFixed(2).replace('.', ',')} € günstiger als ${priceClass(cheapest.offer) === 'ok' ? 'die günstigste bestätigte Option' : 'die günstigste Option'} – aber nur mit ${priceClass(potential.offer) === 'cap' ? 'Preisobergrenze' : 'unverbindlichem Preis'} belegt; vor dem Laden in App bzw. am Terminal prüfen.`);
   const unclear = allByCost[0];
   if (unclear && unclear.useOk === false && (!cheapest || unclear.cost.total < cheapest.cost.total - 0.005))
     take('unclear', 'Günstigster Preis – Nutzbarkeit ungeklärt', unclear, `${cheapest ? `${(cheapest.cost.total - unclear.cost.total).toFixed(2).replace('.', ',')} € günstiger als die Empfehlung, aber ` : ''}Zahlungsweg oder Voraussetzungen sind nicht ausreichend belegt (${unclear.offer.useText || 'unbekannt'}) – vor Ort bzw. beim Anbieter prüfen.`);

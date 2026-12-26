@@ -1,7 +1,7 @@
 // 3.0: Reiseplanung über dem unveränderten Rechenkern (core.planStops). Reine Logik ohne Oberfläche/Netz – Hauptroute und Alternativrouten rechnen identisch.
 // Aufgaben: Hin-/Rückplan, Zielladen-Szenarien, Vorlieben (mit Gegenprobe), Belastungsprobe bei ungünstigem Verbrauch, Reisekosten mit Datenstatus, Vergleich der Reiseoptionen.
 import { wxProfile, mergeEnergy } from './weather.js';
-import { STATUS, isSC, MAX_DETOUR_KM, planStops, OPT_MODES, planMetrics, savingPerHour, elevEnergy, elevAt, roundTrip, tempFactor, lossFor, timeRate, priceClass, haversine, STOP_OVERHEAD_MIN, STOP_PENALTY_EUR } from './core.js';
+import { STATUS, USABLE, siteBurden, placeProfile, isSC, MAX_DETOUR_KM, planStops, OPT_MODES, planMetrics, savingPerHour, elevEnergy, elevAt, roundTrip, tempFactor, lossFor, timeRate, priceClass, haversine, STOP_OVERHEAD_MIN, STOP_PENALTY_EUR } from './core.js';
 import { tollModel } from './tolls.js';
 
 import { prefSpec, prefBonus, isPref, isFav, stationText as hay, PREF_EUR, PREF_NEAR_KM } from './wish.js';
@@ -25,6 +25,13 @@ export function superchargerHint(res, S) {
   if (!all.some(c => c.offer && priceClass(c.offer) === 'ok') && res.profile === 'confirmed') return h('bestaetigt', 'Supercharger sind ausgeschlossen: „Nur bestätigte Preise“ ist gewählt, Tesla-Preise sind gespeicherte Werte.', 'Automatisch wählen');
   if (!cur && !old) return h('preis', 'Für die Supercharger an der Strecke liegt kein ausreichend aktueller Tesla-Preis vor – sie bleiben deshalb außen vor. Preis in der Tesla-App prüfen.');
   return null;
+}
+// 3.7.8: dasselbe für die Ortssuche. Ist der gespeicherte Fahrertarif zu alt für die Rangfolge, fehlt der Supercharger dort zu Recht – aber nie stillschweigend.
+// Ändert weder Rangfolge noch Preisstatus; nennt nur den nach Kosten, Zeit und Weg besten Supercharger mit seinem letzten bekannten Preis und Datum.
+export function placeSuperchargerHint(res, S) {
+  if (res?.mode !== 'place' || S.profile?.tesla === false || (res.recs || []).some(r => isSC(r.c.st))) return null;
+  const load = c => siteBurden({ ...c, cost: c.savedCost }, S.car, placeProfile(S.car)), l = (res.cands || []).filter(c => isSC(c.st) && c.cur !== 'ac' && !c.offer && c.saved?.energy != null && c.savedCost && !c.tooFar && USABLE(c)).sort((a, b) => load(a) - load(b)); if (!l.length) return null;
+  const c = l[0]; return { c, n: l.length, price: c.saved.energy, eur: c.savedCost.total, min: c.savedCost.minutes, km: c.detourKm, at: c.saved.fetched, days: c.saved.agedDays };
 }
 const eurT = (v, d = 2) => v.toFixed(d).replace('.', ',');
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -51,7 +58,7 @@ export function planRoute(res, S) { planMain(res, S); return planRest(res, S); }
 export function planMain(res, S) {
   res._rest = null;
   res.planRev = (res.planRev || 0) + 1;
-  Object.assign(res, { plan: null, planPot: null, backPlan: null, rtSum: null, cmp: null, dest: null, prefInfo: [], stress: null, balNote: null, tradeoff: null, pauseInfo: null });
+  Object.assign(res, { plan: null, planPot: null, backPlan: null, rtSum: null, cmp: null, dest: null, prefInfo: [], stress: null, balNote: null, tradeoff: null, pauseInfo: null, arriveMax: null });
   if (!res.trip || res.mode !== 'route') return res;
   const cur = effMode(S.car, res.routeKm), car = { ...S.car, optMode: cur }, eo = { massKg: car.massKg ?? 1900, regen: (car.regenPct ?? 60) / 100 };
   res.profile = cur; S = { ...S, car };
@@ -85,6 +92,8 @@ export function planMain(res, S) {
   }
   // 3.5: „Sparsam“ gleich beim ersten Anzeigen gegen die anderen Profile prüfen (Grund: compareModes) – sonst stünde kurz der teurere Plan da
   if (cur === 'price' && !res.back && !base.infeasible && base.stops.length) for (const m of ['balanced', 'comfort', 'time', 'confirmed']) { const o = out({ mode: m }); if (cheaperThan(o, base, adj)) base = o; }
+  // 3.7.8: Scheitert der Plan nur am gewünschten Akku am Ziel, wird der höchste erreichbare Wert genannt (5-%-Schritte, höchstens fünf Proberechnungen)
+  if (base.infeasible && !res.back) { const t = car.targetPct ?? car.reservePct, L = Array.from({ length: 19 }, (_, i) => 5 + i * 5).filter(v => v < t); let lo = -1, hi = L.length; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (out({}, { ...car, targetPct: L[m] }).infeasible) hi = m; else lo = m; } if (lo >= 0) res.arriveMax = L[lo]; }
   res.planCands = cands;
   res.outPlan = base; const noOut = !base.infeasible && !base.stops.length;
   if (res.back) {

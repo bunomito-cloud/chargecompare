@@ -1,19 +1,14 @@
 {
- "at": "2026-12-26T06:51:04.579Z",
+ "at": "2026-12-26T11:54:43.194Z",
  "ref": "https://bunomito-cloud.github.io/chargecompare/",
  "res": [
   {
-   "n": "Nürnberg DC ≥ 50: gemeinsame Stationen – Preise, Status, Kosten, Zugang identisch",
+   "n": "Nürnberg DC ≥ 50: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
    "ok": true,
-   "d": "90 gemeinsam, 0 entfallen, 0 neu"
+   "d": "90 / 90 Stationen, 8 mit Zeitpreis neu gerechnet"
   },
   {
-   "n": "Nürnberg DC ≥ 50: entfallene Stationen ohne, neue mit belegtem öffentlichem Zugang",
-   "ok": true,
-   "d": "{\"grund\":{},\"offen\":[],\"neu\":[]}"
-  },
-  {
-   "n": "Nürnberg DC ≥ 50: Empfehlungen vorhanden, nur aus belegten Stationen",
+   "n": "Nürnberg DC ≥ 50: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
    "ok": true,
    "d": "best,cheap,fast,noapp,backup"
   },
@@ -28,17 +23,12 @@
    "d": "{\"pass\":true,\"hero\":\"20,36\",\"want\":\"20,36\",\"alts\":5,\"near\":1}"
   },
   {
-   "n": "Nürnberg AC: gemeinsame Stationen – Preise, Status, Kosten, Zugang identisch",
+   "n": "Nürnberg AC: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
    "ok": true,
-   "d": "391 gemeinsam, 2 entfallen, 0 neu"
+   "d": "391 / 391 Stationen, 0 mit Zeitpreis neu gerechnet"
   },
   {
-   "n": "Nürnberg AC: entfallene Stationen ohne, neue mit belegtem öffentlichem Zugang",
-   "ok": true,
-   "d": "{\"grund\":{\"öffentlicher Zugang nicht belegt\":2},\"offen\":[],\"neu\":[]}"
-  },
-  {
-   "n": "Nürnberg AC: Empfehlungen vorhanden, nur aus belegten Stationen",
+   "n": "Nürnberg AC: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
    "ok": true,
    "d": "cheap,potential,noapp,backup"
   },
@@ -53,17 +43,12 @@
    "d": "{\"pass\":true,\"hero\":\"13,31\",\"want\":\"13,31\",\"alts\":4,\"near\":1}"
   },
   {
-   "n": "Fürth Alle: gemeinsame Stationen – Preise, Status, Kosten, Zugang identisch",
+   "n": "Fürth Alle: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
    "ok": true,
-   "d": "332 gemeinsam, 2 entfallen, 0 neu"
+   "d": "332 / 332 Stationen, 6 mit Zeitpreis neu gerechnet"
   },
   {
-   "n": "Fürth Alle: entfallene Stationen ohne, neue mit belegtem öffentlichem Zugang",
-   "ok": true,
-   "d": "{\"grund\":{\"öffentlicher Zugang nicht belegt\":2},\"offen\":[],\"neu\":[]}"
-  },
-  {
-   "n": "Fürth Alle: Empfehlungen vorhanden, nur aus belegten Stationen",
+   "n": "Fürth Alle: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
    "ok": true,
    "d": "best,cheap,fast,noapp,backup"
   },
@@ -78,17 +63,12 @@
    "d": "{\"pass\":true,\"hero\":\"25,95\",\"want\":\"25,95\",\"alts\":5,\"near\":1}"
   },
   {
-   "n": "Strecke Nürnberg → Regensburg DC: gemeinsame Stationen – Preise, Status, Kosten, Zugang identisch",
+   "n": "Strecke Nürnberg → Regensburg DC: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
    "ok": true,
-   "d": "116 gemeinsam, 1 entfallen, 0 neu"
+   "d": "116 / 116 Stationen, 5 mit Zeitpreis neu gerechnet"
   },
   {
-   "n": "Strecke Nürnberg → Regensburg DC: entfallene Stationen ohne, neue mit belegtem öffentlichem Zugang",
-   "ok": true,
-   "d": "{\"grund\":{\"öffentlicher Zugang nicht belegt\":1},\"offen\":[],\"neu\":[]}"
-  },
-  {
-   "n": "Strecke Nürnberg → Regensburg DC: Empfehlungen vorhanden, nur aus belegten Stationen",
+   "n": "Strecke Nürnberg → Regensburg DC: Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
    "ok": true,
    "d": "cheap,fast,strategic,noapp,backup"
   },
@@ -103,17 +83,12 @@
    "d": "{\"pass\":true,\"expected\":\"missing\",\"count\":0,\"want\":0,\"cost\":null,\"wantCost\":null}"
   },
   {
-   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): gemeinsame Stationen – Preise, Status, Kosten, Zugang identisch",
+   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab",
    "ok": true,
-   "d": "282 gemeinsam, 1 entfallen, 0 neu"
+   "d": "282 / 282 Stationen, 12 mit Zeitpreis neu gerechnet"
   },
   {
-   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): entfallene Stationen ohne, neue mit belegtem öffentlichem Zugang",
-   "ok": true,
-   "d": "{\"grund\":{\"öffentlicher Zugang nicht belegt\":1},\"offen\":[],\"neu\":[]}"
-  },
-  {
-   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Empfehlungen vorhanden, nur aus belegten Stationen",
+   "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Empfehlungen vorhanden, nur aus gemeinsamen Stationen",
    "ok": true,
    "d": "plan0,alt,backup"
   },
@@ -184,12 +159,11 @@
     "noapp",
     "backup"
    ],
-   "entfallen": 0,
-   "neu": 0,
-   "diff": 0
+   "diff": 0,
+   "zeitpreis": 8
   },
   "Nürnberg AC": {
-   "ref": 393,
+   "ref": 391,
    "proto": 391,
    "recs": [
     "cheap",
@@ -197,12 +171,11 @@
     "noapp",
     "backup"
    ],
-   "entfallen": 2,
-   "neu": 0,
-   "diff": 0
+   "diff": 0,
+   "zeitpreis": 0
   },
   "Fürth Alle": {
-   "ref": 334,
+   "ref": 332,
    "proto": 332,
    "recs": [
     "best",
@@ -211,12 +184,11 @@
     "noapp",
     "backup"
    ],
-   "entfallen": 2,
-   "neu": 0,
-   "diff": 0
+   "diff": 0,
+   "zeitpreis": 6
   },
   "Strecke Nürnberg → Regensburg DC": {
-   "ref": 117,
+   "ref": 116,
    "proto": 116,
    "recs": [
     "cheap",
@@ -225,21 +197,19 @@
     "noapp",
     "backup"
    ],
-   "entfallen": 1,
-   "neu": 0,
-   "diff": 0
+   "diff": 0,
+   "zeitpreis": 5
   },
   "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan)": {
-   "ref": 283,
+   "ref": 282,
    "proto": 282,
    "recs": [
     "plan0",
     "alt",
     "backup"
    ],
-   "entfallen": 1,
-   "neu": 0,
-   "diff": 0
+   "diff": 0,
+   "zeitpreis": 12
   }
  }
 }

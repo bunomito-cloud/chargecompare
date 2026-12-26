@@ -20,9 +20,9 @@ import { fromHash } from './vehicle.js';
 import * as build from './build.js';
 import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
-import { adoptSettings, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
+import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.7.6';
+export const VERSION = '3.7.8';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -36,7 +36,7 @@ const QB = { ok: ['BESTÄTIGT', STATUS.OK], hint: ['UNVERBINDLICH', STATUS.HINT]
 const qBadge = o => { const k = o ? priceClass(o) : 'unk'; if (o?.userEntry && k !== 'old' && k !== 'unk') return `<span class="badge b-own" title="Eigene Ablesung – nicht offiziell bestätigt">eigene Ablesung</span>`; return `<span class="badge ${BADGE[QB[k][1]] || 'b-unk'}" title="${esc(PCLASS[k])}">${QB[k][0]}</span>`; };
 const PM = { [STATUS.OK]: '', [STATUS.HINT]: 'hint', [STATUS.OLD]: 'old', [STATUS.UNK]: 'unk' };
 
-const adopted = adoptSettings(); // Testversion und Umstieg auf 3.4: einmalige Übernahme vorhandener Werte dieses Geräts
+const adopted = adoptSettings(localStorage, lsKey, VERSION); // Testversion und Umstieg auf 3.4: einmalige Übernahme vorhandener Werte dieses Geräts
 let S = loadSettings();
 let shipped = [];
 let catalog = null; // 2.8: Tarifkatalog Ladekarten/Verträge
@@ -136,9 +136,17 @@ function summarize() {
 // Annahmen der Reiseplanung in einer Zeile – sichtbar und mit einem Tipp änderbar
 function assumeLine() {
   const f = v => String(v).replace('.', ','), cons = +String($('#cons').value).replace(',', '.') || S.car.consumption, tRaw = $('#temp').value.trim(), t = tRaw === '' ? autoTemp() : +tRaw, wxP = $('#wxPct').value.trim(), eff = wxP === '' ? cons * tempF(t) : cons * (1 + +wxP.replace(',', '.') / 100), std = !ownCar({ ...S.car, capacityKWh: +String($('#tCap').value).replace(',', '.') || S.car.capacityKWh, consumption: cons }), nm = S.car.name && !/^Standardprofil/.test(S.car.name) ? S.car.name : 'Dein Fahrzeug';
-  const el = $('#assume'); const html = `<span><b>${std ? 'Fahrzeug: Standardwerte' : esc(nm)}</b> · ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(eff.toFixed(1))} kWh/100 km ${wxP === '' ? `bei ${t} °C${tRaw === '' ? wxT?.when === $('#when').value ? ' (Vorhersage)' : ' (Annahme)' : ''}` : `mit ${f(wxP)} % Wetterzuschlag`} · Reserve\u00a0${esc($('#reserve').value || 20)}\u00a0%</span><u>ändern</u>`; if (el && el._h !== html) { el._h = html; el.innerHTML = html; } // nur bei Änderung – sonst ginge ein Tipp verloren, der das Eingabefeld verlässt
+  const el = $('#assume'); const html = `<span><b>${std ? 'Fahrzeug: Standardwerte' : esc(nm)}</b> · ${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(eff.toFixed(1))} kWh/100 km ${wxP === '' ? `bei ${t} °C${tRaw === '' ? wxT?.when === $('#when').value ? ' (Vorhersage)' : ' (Annahme)' : ''}` : `mit ${f(wxP)} % Wetterzuschlag`}</span><u>ändern</u>`; if (el && el._h !== html) { el._h = html; el.innerHTML = html; } // nur bei Änderung – sonst ginge ein Tipp verloren, der das Eingabefeld verlässt
+  arriveField();
   const cs = $('#carSummary'); if (cs) cs.textContent = `${f($('#tCap').value || S.car.capacityKWh)} kWh · ${f(cons)} kWh/100 km`;
 }
+// 3.7.8: Mindestakku am Ziel direkt im Streckenformular, in % und kWh. Gespeichert wird wie bisher (Zielreserve; gleich der allgemeinen Reserve = leer), kein zweiter Wert.
+function arriveField() {
+  const s = $('#arrive'); if (!s || document.activeElement === s) return; const num = id => { const v = $(id).value.trim(); return v === '' ? null : +v.replace(',', '.'); };
+  const cap = num('#tCap') || S.car.capacityKWh, cur = num('#target') ?? num('#reserve') ?? 20, sig = `${cap}|${cur}`; if (s._sig === sig) return; s._sig = sig;
+  s.innerHTML = [...new Set([...Array.from({ length: 18 }, (_, i) => 5 + i * 5), cur])].sort((a, b) => a - b).map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${String(v).replace('.', ',')} % ≈ ${Math.round(cap * v / 100)} kWh</option>`).join('');
+}
+$('#arrive')?.addEventListener('change', e => { const v = +e.target.value, t = $('#target'); t.value = v === +($('#reserve').value.replace(',', '.') || 20) ? '' : v; e.target.blur(); t.dispatchEvent(new Event('change', { bubbles: true })); });
 $('#assume')?.addEventListener('click', () => { if (!document.dispatchEvent(new CustomEvent('cc:options', { cancelable: true, detail: 'carOpts' }))) return; const d = $('#carOpts'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 function readForm() {
   const n = (id, d = null) => { const v = $(id).value.trim(); return v === '' ? d : Number(v.replace(',', '.')); };
@@ -207,6 +215,9 @@ function reorder() { if (mode === 'route') return; readForm(); summarize(); if (
 $('#cons').addEventListener('input', () => { if (S.trip) S.trip.consBase = null; }); // eigener Wert ersetzt den gemerkten Ausgangsverbrauch
 ['#rtOn', '#rtWhen', '#altOn', '#altVia'].forEach(id => $(id).addEventListener('change', () => { readForm(); summarize(); if (last?.mode === 'route' && !$('#go').disabled) $('#search').requestSubmit(); }));
 let dirty = false;
+// 3.7.8: Fahrzeugangaben gelten auch für ein angezeigtes Ergebnis der Ortssuche – vorher blieben Kosten und Dauer bis zur nächsten Suche auf dem alten Stand, obwohl die neuen Werte schon angezeigt wurden
+function repriceHere() { if (mode === 'route' || last?.mode !== 'place') return; readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } last._rerun = true; rerun(); }
+['#cons', '#temp', '#tCap', '#soc', '#minStop', '#carPreset'].forEach(id => $(id).addEventListener('change', repriceHere));
 function replan() {
   readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } if (last?.mode !== 'route') return; // während einer Berechnung: danach mit den neuen Angaben neu planen
   for (const r of last.optSet?.all || last.optSet?.routes || [last]) {
@@ -368,7 +379,7 @@ $('#search').addEventListener('submit', async e => {
       saveLast({ mode, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
     }
   } catch (err) { if (err === CANCEL || my !== runSeq) return; console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); if (err.retryable) retryOffer(); }
-  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : reorder, 0); } if (last && $('#when').value !== runWhen) setTimeout(depAgain, 0); } }
+  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : repriceHere, 0); } if (last && $('#when').value !== runWhen) setTimeout(depAgain, 0); } }
 });
 // Abfahrt während der Berechnung oder bei sichtbarem Ergebnis der Ortssuche geändert: neu rechnen, damit nie ein Ergebnis zur alten Zeit stehen bleibt. Fertige Strecken rechnet „Reise planen“ neu.
 let runWhen = '', whenT = 0;
@@ -392,21 +403,23 @@ function candidate(st, c, detourKm, extra = {}) {
   // Privat/betriebsintern/Flotte/Mitarbeiter, ungeklärter oder widersprüchlicher Zugang (auch bei AFIR-Meldung) und Kundenparkplätze ohne Freigabe entfallen hier – für alle Länder, Quellen und Suchmodi gleich.
   const acc = accessClass(st);
   if (!accessShown(acc, S.profile.customerSites)) { HID.set(st.id, acc.text); if (acc.cls !== 'private') HLIST.push({ name: st.siteName || st.name || st.op, op: st.op, addr: st.addr || '', text: acc.text, lat: st.lat, lon: st.lon }); if (acc.cls === 'restricted' && acc.kind === 'customers') FO.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') FO.unk++; else FO.priv++; return null; }
-  const o = offersFor(st, c);
+  // 3.7.8 Ortssuche: Es gilt der Preis zur Ankunft (Abfahrt + Anfahrt), nicht der zur Abfahrt – kurz vor einem Preiswechsel sind das zwei verschiedene Beträge
+  const eta = extra.eta || (extra.kmAlong == null ? whenFor(extra, { when: c.date }) : null), o = offersFor(st, eta ? { ...c, date: eta } : c);
   if (!o.groups.length) { FO.n++; if (st.groups.some(g => g.cur === 'ac')) FO.ac++; else FO.slow++; return null; }
   // 2.10: Leistung und Stromart des Ladepunkts, für den der bewertete Preis gilt (nicht aus anderen Ladepunkten zusammensetzen)
   const g = o.best?.grp;
   const cur = g?.cur || (o.groups.some(x => x.cur === 'dc') && c.filters.current !== 'ac' ? 'dc' : 'ac');
   const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
-  let cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond }) : null;
+  const startPct = extra.kmAlong == null && S.car.socPct != null ? S.car.socPct - (detourKm || 0) / 2 * S.car.consumption * tempF(S.car.tempC) / S.car.capacityKWh : null; // 3.7.8 Ortssuche: Ankunft mit dem heutigen Akkustand abzüglich Anfahrt
+  let cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond, startPct }) : null;
   // 2.10: Tarifwechsel während des Ladens bei unveröffentlichter Abrechnungsregel -> konservativ mit dem höheren Preis rechnen (Obergrenze)
   if (o.best && cost && !o.best.energyHi) {
-    const ch = changeDuring(o.best, extra.eta || c.date, cost.minutes);
+    const ch = changeDuring(o.best, eta || c.date, cost.minutes);
     if (ch && !ch.noEffect && ch.hi > o.best.energy + 1e-9) {
       const b = { ...o.best, energyHi: ch.hi, upToWhy: `Tarifwechsel während des Ladens (${ch.text})` };
       b.why = (b.why || '') + ` · Gerechnet mit dem höheren Preis ${eur(ch.hi)} €/kWh als Obergrenze, da die Abrechnung bei Tarifwechsel nicht veröffentlicht ist.`;
       o.all[o.all.indexOf(o.best)] = b; o.best = b;
-      cost = costOf(b, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond });
+      cost = costOf(b, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond, startPct });
     }
   }
   // 2.27: Gesamtpreis inkl. Zeit-/Startgebühr plausibilisieren (Rohdaten-Befund 3,40*: Minutengebühr ab Minute 30 auf die ganze Ladedauer gerechnet) – nie bestätigt, nie empfohlen
@@ -418,13 +431,13 @@ function candidate(st, c, detourKm, extra = {}) {
   // 3.5: jüngster bekannter Fahrertarif (gespeichert oder selbst abgelesen) bis 1 Jahr; das Alter verteuert ihn nur in der Auswahl, es schließt den Supercharger nicht aus
   const sv = !o.best && st.isTesla ? o.all.filter(x => x.kind === 'tesla' && x.status === STATUS.OLD && x.energy != null && x.payOk && x.fetched && c.now - new Date(x.fetched) <= 365 * 864e5).sort((a, b) => new Date(b.fetched) - new Date(a.fetched))[0] : null;
   const saved = sv ? { ...sv, status: STATUS.HINT, aged: true, agedDays: Math.round((c.now - new Date(sv.fetched)) / 864e5), check: sv.kwiRows ? teslaCheck(st, c.now) : null, why: `Gespeicherter Preis (Stand ${new Date(sv.fetched).toLocaleDateString('de-DE')}), nicht aktuell bestätigt – vor dem Laden in der Tesla-App prüfen` } : null;
-  const savedCost = saved ? costOf(saved, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond }) : null;
+  const savedCost = saved ? costOf(saved, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond, startPct }) : null;
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
   const restricted = false; // 2.26: nicht öffentliche/ungeklärte Stationen sind oben bereits entfallen (Feld bleibt für Kompatibilität)
   // 3.6: Zugangszeit der Ladestation zur Ankunft (Strecke: Ladedauer prüft der Plan je Stopp mit der tatsächlich geladenen Menge)
-  const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf, guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = extra.eta || whenFor(extra, { when: c.date });
-  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, ...extra };
+  const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf, guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = eta || c.date;
+  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: stationStatus(st, cur), unsure: o.unsure, eta, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -1122,7 +1135,7 @@ function card(r, i, res) {
       <div class="pos ${esc(c.st.pos?.level || 'unconfirmed')}"><span>Navigationsziel</span>${esc(c.st.pos?.text || 'Position laut Quelle, nicht unabhängig bestätigt')}</div>
       <div><span>Lage</span>${esc(pos)}</div>
       <div><span>Mehrweg (hin+zurück)</span>${detour} = ${eur(k.detourKWh, 1)} kWh</div>
-      <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min bei Ø ≈ ${Math.round(k.bought / k.minutes * 60)} kW (${c.cur === 'dc' ? `65 % von min(Station, Fahrzeug ${S.car.dcMaxKw} kW)` : `min(Station, Fahrzeug ${S.car.acMaxKw} kW)`}, keine Ladekurve)</div>
+      <div><span>Ladezeit (Schätzung)</span>≈ ${Math.round(k.minutes)} min bei Ø ≈ ${Math.round(k.bought / k.minutes * 60)} kW (${c.cur === 'dc' ? `allgemeine Ladekurve, höchstens Station bzw. Fahrzeug ${S.car.dcMaxKw} kW` : `min(Station, Fahrzeug ${S.car.acMaxKw} kW)`})</div>
       <div><span>Kostenaufbau</span>Energie ${eur(k.energyCost)} €${k.timeFee ? ' + Zeit ' + eur(k.timeFee) + ' €' : ''}${k.session ? ' + Start ' + eur(k.session) + ' €' : ''}${k.preKWh ? ' (inkl. ' + eur(k.preKWh, 1) + ' kWh Vorkond.)' : ''}${k.lossKWh > 0.05 ? ' (inkl. ' + eur(k.lossKWh, 1) + ' kWh Verlust)' : ''}${feeStatus(o).known ? '' : ' · <b>Start-/Zeitgebühren nicht gemeldet (nicht 0)</b>'}</div>
       ${feeRisks(o, { endPct: endPctOf(c, k, r) }).filter(x => x.level === 'warn').map(x => `<div class="pay warn"><span>Gebührenhinweis</span>⚠ ${esc(x.text)}</div>`).join('')}
       <div><span>Öffnungszeiten</span>${esc(c.st.oh || 'nicht gemeldet')}</div>
@@ -1474,7 +1487,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ou
 window.addEventListener('pageshow', e => { if (e.persisted) outdated(0, 2000); });
 // Dauerhaft sichtbare Seite (Tesla): alle zehn Minuten, aber nie während einer Eingabe
 setInterval(() => { if (!document.hidden && !$('#go').disabled && !document.activeElement?.matches?.('input,textarea,select')) outdated(); }, 6e5);
-app.build = build.BUILD; app.outdated = outdated;
+app.build = build.BUILD; app.outdated = outdated; const askName = x => { const id = /^contracts\.(.+)$/.exec(x.p)?.[1]; return id ? `Tarif ${(catalog?.providers || []).find(p => p.id === id)?.name || ''}`.trim() : x.name; };
+app.store = { diff: () => testDiff(), gone: () => testGone(), take: () => takeTest(), ask: () => [...new Set(askTest().map(askName))], answer: yes => answerTest(yes), named: askTest().length ? loadCatalog().then(c => { catalog ||= c; }).catch(() => { }) : null, say: (m, bad) => say(m, bad), info: storageInfo, state: () => build.check(5000) };
 
 // ---------- Start ----------
 (async () => {
@@ -1483,7 +1497,7 @@ app.build = build.BUILD; app.outdated = outdated;
   const l = loadLast();
   if (l?.mode === 'route') { setMode('route'); $('#from').value = l.from || ''; $('#to').value = l.to || ''; (l.vias || []).forEach(addVia); }
   else if (l?.place) $('#place').value = l.place;
-  if (adopted) say(`${adopted.car ? `Fahrzeugwerte übernommen: ${eur(S.car.capacityKWh, 1)} kWh · ${eur(S.car.consumption, 1)} kWh/100 km.` : 'Gespeicherte Einstellungen übernommen.'}`);
+  if (adopted) say(`${adopted.names ? `Aus dem Testzugang übernommen: ${adopted.names.join(', ')}.` : adopted.car ? `Fahrzeugwerte übernommen: ${eur(S.car.capacityKWh, 1)} kWh · ${eur(S.car.consumption, 1)} kWh/100 km.` : 'Gespeicherte Einstellungen übernommen.'}`);
   restoreDraft(); // Sitzungsentwurf hat Vorrang vor der letzten Suche
   const veh = fromHash(location.hash); // Akkustand aus einem Link: nur lokal übernehmen, danach aus der Adresse entfernen
   if (veh) { $('#socR').value = veh.socPct; $('#socR').dispatchEvent(new Event('input', { bubbles: true })); if (l?.mode !== 'place') setMode('route'); history.replaceState(null, '', location.pathname + location.search); say(`Akkustand ${veh.socPct} % aus dem Link übernommen.`); }

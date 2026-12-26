@@ -47,7 +47,7 @@ const A = await page(REF, devices['iPhone 13']), B = await page(PROTO, devices['
 const cmp = {};
 // 3.4.8: Umwege werden auf der richtigen Fahrbahn gemessen – gegenüber einer Referenz vor 3.4.8 ändern sich auf Strecken Gesamtkosten und damit Empfehlungen; Preis, Status und Zugang bleiben streng gleich.
 // Voller Vergleich: CC_URL auf einen Stand ab 3.4.8 setzen (Abweichung dann nicht zulässig).
-const refV = await A.p.evaluate(() => window.CC.version || ''), NEU_UMWEG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30408, NEU_ZUGANG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30706; // 3.7.6: strengerer Nachweis bei fremdem Betreiber, Umweg in jedem Profil bewertet
+const refV = await A.p.evaluate(() => window.CC.version || ''), NEU_UMWEG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30408, NEU_ZUGANG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30706, NEU_DAUER = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30708; // 3.7.6: strengerer Nachweis bei fremdem Betreiber, Umweg in jedem Profil bewertet
 // 3.5: Ladestationen ohne belegten öffentlichen Zugang entfallen, belegte Kundenparkplätze (z. B. Handel) kommen hinzu. Gegen eine ältere Referenz wird deshalb je gemeinsamer Station verglichen:
 // Preis, Status, Kosten und Zugang bleiben streng gleich; jede entfallene Station muss ohne Beleg sein, jede neue einen haben. Rollen dürfen sich nur durch die geänderte Auswahl ändern.
 console.log('Referenz', refV, NEU_UMWEG ? '(vor 3.4.8: Gesamtkosten auf Strecken dürfen abweichen)' : '(voller Vergleich)');
@@ -62,7 +62,14 @@ for (const s of SC) {
     ok(`${s.n}: entfallene Stationen ohne, neue mit belegtem öffentlichem Zugang`, why.offen.filter(i => !i.startsWith('osm:')).length === 0 && !why.neu.length, JSON.stringify(why));
     ok(`${s.n}: Empfehlungen vorhanden, nur aus belegten Stationen`, rb.recs.length > 0 && rb.recs.every(r => mb.has(r[2])), rb.recs.map(x => x[0]).join(','));
   }
-  if (!NEU_ZUGANG) {
+  // 3.7.8: Ladedauer nach Ladekurve. Gegen eine ältere Referenz dürfen nur die Gesamtkosten von Angeboten mit Zeitpreis abweichen; Preis, Status und Zugang bleiben je Station streng gleich.
+  if (!NEU_ZUGANG && NEU_DAUER) {
+    const zeit = new Set(await B.p.evaluate(() => window.CC.state().cands.filter(c => c.offer?.minute).map(c => c.st.id))), mb = new Map(rb.cands.map(x => [x[0], x])), oK = x => JSON.stringify(x.map((v, i) => i === 3 ? 0 : v)), bad = ra.cands.filter(x => !mb.has(x[0]) || oK(x) !== oK(mb.get(x[0])) || (x[3] !== mb.get(x[0])[3] && !zeit.has(x[0]))), nur = ra.cands.filter(x => mb.has(x[0]) && x[3] !== mb.get(x[0])[3]).length;
+    cmp[s.n] = { ref: ra.n, proto: rb.n, recs: rb.recs.map(x => x[0]), diff: bad.length, zeitpreis: nur };
+    ok(`${s.n}: Stationen, Preise, Status, Zugang identisch; Kosten weichen nur bei Zeitpreisen ab`, ra.n > 0 && ra.n === rb.n && !bad.length, `${ra.n} / ${rb.n} Stationen, ${nur} mit Zeitpreis neu gerechnet${bad.length ? ' · ' + JSON.stringify(bad.slice(0, 2).map(x => [x, mb.get(x[0])])) : ''}`);
+    ok(`${s.n}: Empfehlungen vorhanden, nur aus gemeinsamen Stationen`, rb.recs.length > 0 && rb.recs.every(r => mb.has(r[2])), rb.recs.map(x => x[0]).join(','));
+  }
+  if (!NEU_ZUGANG && !NEU_DAUER) {
   // 3.1: auf Strecken wird der Umweg zusätzlicher Schnelllader gemessen statt geschätzt – nur deren Gesamtkosten dürfen (bei wenigen Stationen) abweichen, nie Preis, Status oder Zugang
   const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 || i === 7 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && (NEU_UMWEG || nCost <= Math.max(3, ra.n * 0.05)) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = (NEU_UMWEG && s.mode === 'route' && nCost > 0) || JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
   const diff = same ? 0 : ra.cands.filter((x, i) => JSON.stringify(x) !== JSON.stringify(rb.cands[i])).length;

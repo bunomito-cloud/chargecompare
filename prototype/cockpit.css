@@ -991,7 +991,7 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx .ccx-trip button{font-size:15px}.ccx .ccx-trip .tp-name{font-size:15px}
 
 /* ==================== 3.1 Quick-Planung und reaktive Bedienfelder ==================== */
-.ccx .ccx-capsule #search .mode-route{grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center}.ccx .ccx-capsule #search .mode-route>#vias,.ccx .ccx-capsule #search .mode-route>.socline,.ccx .ccx-capsule #search .mode-route>.assume{grid-column:1/-1}
+.ccx .ccx-capsule #search .mode-route{grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center}.ccx .ccx-capsule #search .mode-route>#vias,.ccx .ccx-capsule #search .mode-route>.socline,.ccx .ccx-capsule #search .mode-route>.arrline,.ccx .ccx-capsule #search .mode-route>.assume{grid-column:1/-1}
 .ccx .ccx-capsule #search .mode-route label{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;font-size:13px!important;color:var(--ink-3)!important;border-bottom:1px solid var(--line)}
 .ccx .ccx-capsule .mode-route .acList{grid-column:1/-1}
 .ccx .ccx-capsule #search .mode-route #gpsFrom,.ccx .ccx-capsule #search .mode-route #addVia{width:44px;height:44px;min-height:44px;padding:0;margin:0 2px;border-radius:50%;font-size:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent);position:relative}
@@ -1000,6 +1000,7 @@ html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD
 .ccx .ccx-capsule .mode-route #addVia::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
 .ccx .ccx-capsule .socline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:4px 10px 0 0;margin:0}
 .ccx .ccx-capsule #search .mode-route .socline label{grid-template-columns:72px 58px auto;border:0;gap:0;white-space:nowrap}.ccx .ccx-capsule #search .socline #socR{padding:0 4px;text-align:right;font-weight:var(--fw-bold);font-size:20px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.ccx .ccx-capsule #search .socline label b{font-size:17px;color:var(--ink);padding-left:5px}
+.ccx .ccx-capsule #search .mode-route .arrline label{grid-template-columns:minmax(0,1fr) auto;gap:8px;border:0;border-top:1px solid var(--line);padding:3px 8px 3px 0}.ccx .ccx-capsule #search .arrline select{min-height:44px;width:auto;margin:0;padding:0 30px 0 12px;font-size:16px;font-weight:var(--fw-bold);color:var(--ink)}
 .ccx .ccx-capsule #search .socline input[type=range]{min-height:var(--touch);padding:0;border-radius:0}
 .ccx input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--soc,80%),var(--line-2) var(--soc,80%))}.ccx input[type=range]::-webkit-slider-thumb{border-color:var(--accent)}
 .ccx .ccx-capsule #search .assume{width:100%;height:auto;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink-3);padding:6px 10px;min-height:var(--touch);font-size:12.5px;cursor:pointer}.ccx .assume b{color:var(--ink-2)}.ccx .assume u{color:var(--accent);font-weight:var(--fw-bold);text-decoration:none}
@@ -1116,6 +1117,11 @@ html:root dialog.ccx-dlg{background:var(--surface-solid)}
 .ccx-better b{display:block;font:650 15px/1.25 var(--font-ui)}.ccx-better span{font-size:13.5px;color:var(--ink-2)}.ccx-better .ccx-btn{min-height:48px;padding:0 16px}.ccx-better .ccx-btn::before{display:none}
 /* Rechnen */
 .ccx-busy h2{font:650 24px/1.2 var(--font-display);margin:2px 0 12px;letter-spacing:-.02em}
+/* 3.7.8: „Abbrechen“ in der Titelzeile, sonst liegt es auf kleinen Schirmen unter dem sichtbaren Rand */
+.ccx-bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.ccx .ccx-busy .ccx-bhead h2{margin:0;min-width:0}.ccx .ccx-bhead #cancelRun2{flex:none;min-height:44px;margin:0}
+html:root .ccx[data-form=phone]:has(.ccx-pane.on .ccx-busy) .ccx-sheet[data-detent=peek] .ccx-grip{height:14px}html:root .ccx[data-form=phone] .ccx-bhead h2{font-size:21px}
+/* Während der Reiseberechnung ist „Reise planen“ gesperrt: Platz für Fortschritt und „Abbrechen“ */
+html:root .ccx[data-form=phone][data-smode=route]:has(.ccx-pane.on .ccx-busy) :is(#go,.ccx-wants){display:none!important}html:root .ccx[data-form=phone] .ccx-busy .ccx-eyebrow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ccx-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px;padding:0}.ccx-steps li{padding-top:7px;border-top:3px solid var(--line-2);font-size:12.5px;color:var(--ink-3)}.ccx-steps .done{border-color:var(--cta);color:var(--ink-2)}.ccx-steps .on{border-color:var(--cta);color:var(--ink);font-weight:650}
 .ccx .ccx-busy .ccx-eyebrow{font-size:13.5px;color:var(--ink-2)}
 /* Karte: Route und Planstopps zuerst; übrige Stationen beim Hineinzoomen oder in „Stationen“/„Karte“ */
@@ -1466,3 +1472,9 @@ html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-name{margin-top:1
 html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-metrics{margin:5px 0 4px}
 html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .infra{margin-top:4px}
 html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-actions{margin-top:3px}
+/* 3.7.7: Version oben unter „Mehr“ */
+.ccx .ccx-vnum{margin:0;font-size:20px;font-weight:var(--fw-bold,700);color:var(--ink)}.ccx .ccx-version .ccx-btn{min-height:44px;width:100%;margin:8px 0 0;font-size:15px}
+/* 3.7.8: eigene Energiemenge an der Stelle der Auswahl */
+.ccx-kwh [hidden]{display:none!important}.ccx .ccx-kwh #ccxEnergyOwn{all:unset;width:2.6em;font-size:16px;font-weight:var(--fw-bold);text-align:right;color:var(--ink)}.ccx-kwh:has(#ccxEnergy[hidden])::after{display:none}
+/* Breite unabhängig vom längsten Eintrag, sonst rutscht „Filter“ in die nächste Zeile */
+.ccx .ccx-kwh #ccxEnergy{width:4.35em!important;white-space:nowrap}html:root .ccx[data-form=phone] .ccx-chips{flex-wrap:nowrap}html:root .ccx[data-form=phone] .ccx-chips .ccx-seg button{min-width:0;padding-inline:6px}.ccx .ccx-over[data-ask]{grid-template-columns:1fr 1fr;margin:0 0 12px}.ccx-over[data-ask] p{grid-column:1/-1}
