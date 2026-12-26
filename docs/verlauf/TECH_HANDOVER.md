@@ -331,3 +331,12 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Offen bei Freigabe: Standortabfrage am echten iPhone; bisher nur in der Emulation bestätigt.
 - Umstieg offener Seiten: Fassungen mit Versionswächter wechseln bei Rückkehr in die App, vor der nächsten Suche oder nach zehn Minuten; `tests/umstieg361-e2e.mjs` prüft die ersten beiden Wege. Am lokalen Testserver bleibt das anschließende Neuladen auf dem iPhone-Profil gelegentlich hängen, genauso beim älteren Umstieg 3.6.1 auf 3.6.2; auf den echten Adressen 20 von 20 Neuladungen unter 0,5 s. Ursache am Testserver nicht geklärt.
 - Live geprüft (Emulation): Umstieg offener 3.6.2-Seiten 16/16, Oberfläche 15/15, Ladeprofile 18/18, Umweg und Vergleichsmenge 32/32, Standort 26/26. Merge auf `main`: `1bb48784`.
+
+## 3.7.7 – Favorit mit anderem Ergebnis als der Testzugang (26.12.2026)
+**Praxisfall:** Produktion und Testzugang zeigen beide 3.7.6, aber andere Ergebnisse.
+- *Gemessen auf den echten Adressen:* Bei gleichen Einstellungen sind Stationen, Rollen und Kosten identisch und stabil. Version, Service Worker, Cache, Daten und Empfehlungslogik scheiden aus.
+- *Ursache:* Die Produktion übernahm Werte aus dem Testzugang nur einmal je Gerät (`adopted.voll`, seit 3.4.7). Danach im Testzugang geänderte Werte fehlten.
+- *Korrektur (`app/js/store.js`):* Abgleich einmal je Produktivversion (`adopted.ver`), Dreiwegevergleich je Feld gegen den gesicherten gemeinsamen Stand (`cc2.basis`, ohne Schlüssel). Eigene Produktionswerte gewinnen, Entferntes kommt nicht zurück, der Testzugang wird nur gelesen, der Stand vorher liegt in `cc2.vorUebernahme2`. Verbleibende Abweichungen nennt „Mehr“ und übernimmt sie auf Tippen.
+- *Version:* oben unter „Mehr“ mit Aktualität und Speicherort.
+- *Grenze:* Symbole auf dem iPhone-Home-Bildschirm haben je einen eigenen Speicher. Lag der Testzugang in einem anderen Symbol oder in Safari, kann die Produktion ihn nicht lesen; dann hilft nur Sicherung und Import.
+- *Tests:* `tests/abgleich377.test.mjs`, `tests/abgleich377-e2e.mjs`. Lokal müssen die Daten vom Server kommen: der Tarifprüfstand im Repository ist älter und verschiebt die Rolle „Ersatzlader“. *Rückroll:* `c5e4d8ae8d5aa05d78936f46350f2bace89f8719` (3.7.6).

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T06:48:20.187Z",
+ "at": "2026-12-26T08:31:41.735Z",
  "base": "http://127.0.0.1:8772/chargecompare/techtest-0000000000/",
  "res": [
   {
@@ -45,7 +45,7 @@
   {
    "n": "[iPhone] GPS verweigert: genau ein Versuch, Meldung sichtbar",
    "ok": true,
-   "d": "Der Standort wurde sofort abgelehnt. „Neu abfragen“ öffnet eine einfache Seite, die direkt nach dem Antippen fragt; deine Eingaben bleiben.\nOhne Freigabe geht es weiter mit: Standort auf der Karte wählen. (Diagnose: G1 · Safari · 0 ms · granted · v3.7.6)"
+   "d": "Der Standort wurde sofort abgelehnt. „Neu abfragen“ öffnet eine einfache Seite, die direkt nach dem Antippen fragt; deine Eingaben bleiben.\nOhne Freigabe geht es weiter mit: Standort auf der Karte wählen. (Diagnose: G1 · Safari · 0 ms · granted · v3.7.7)"
   },
   {
    "n": "[iPhone] Nach Ablehnung: erneutes Antippen liefert über die Standortseite den Standort",
@@ -95,7 +95,7 @@
   {
    "n": "[Tesla-Modus] GPS verweigert: genau ein Versuch, Meldung sichtbar",
    "ok": true,
-   "d": "Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Erneutes Antippen fragt neu; Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben. (Diagnose: G1 · Tesla · 0 ms · granted · v3.7.6)"
+   "d": "Standortfreigabe verweigert – bitte Ort oder PLZ eingeben; die Suche funktioniert unverändert. Erneutes Antippen fragt neu; Freigabe ggf. in den Browser-Einstellungen des Fahrzeugs erlauben. (Diagnose: G1 · Tesla · 0 ms · granted · v3.7.7)"
   },
   {
    "n": "[Tesla-Modus] Nach Ablehnung: erneutes Antippen fragt in derselben Seite neu",

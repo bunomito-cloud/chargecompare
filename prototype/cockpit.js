@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.7.6<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.7.7<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,7 +68,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.7.6 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.7.7 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -139,7 +139,8 @@ function build() {
   $('#ccxF2', f).append($('label.automap'), $('#legend'));
   // Mehr
   const m = ui.p.more;
-  m.innerHTML = `<div class="ccx-group"><h3>Darstellung</h3><div class="ccx-seg" role="group" aria-label="Farbschema" id="ccxTheme"><button type="button" data-theme="auto">Automatisch</button><button type="button" data-theme="light">Hell</button><button type="button" data-theme="dark">Dunkel</button></div></div>
+  m.innerHTML = `<div class="ccx-group ccx-version"><p class="ccx-vnum" id="ccxVer"></p><p class="ccx-sub" id="ccxVerInfo"></p><div id="ccxTestDiff"></div></div>
+    <div class="ccx-group"><h3>Darstellung</h3><div class="ccx-seg" role="group" aria-label="Farbschema" id="ccxTheme"><button type="button" data-theme="auto">Automatisch</button><button type="button" data-theme="light">Hell</button><button type="button" data-theme="dark">Dunkel</button></div></div>
     <div class="ccx-group"><h3>Profil &amp; Daten</h3>
       <button type="button" class="ccx-link" data-act="settings">Fahrzeug, Zahlungsprofil, Ladekarten<span>Einstellungen</span></button>
       <button type="button" class="ccx-link" data-act="settings">Eigene Preise, Ladeprotokoll, Sicherung<span>Einstellungen</span></button>
@@ -160,9 +161,9 @@ function build() {
       <li class="seam" data-q="old"><b>veraltet</b><span>grau – nie im Vergleich, nur auf Wunsch sichtbar</span></li>
       <li class="seam" data-q="unk"><b>unbekannt</b><span>grau gepunktet – kein aktueller Preis</span></li></ul></div>
     <div class="ccx-group"><h3>Datenquellen dieser Suche</h3><div id="ccxSources" class="ccx-legacy"><p class="ccx-sub">Noch keine Suche.</p></div></div>
-    <div class="ccx-group"><h3>Version</h3><p class="ccx-sub" id="ccxVer"></p>${REL ? '' : `<a class="ccx-link" href="./?ansicht=klassisch" target="_blank" rel="noopener">Klassische Ansicht öffnen<span>neues Fenster</span></a>`}</div>`;
+    ${REL ? '' : `<div class="ccx-group"><h3>Ansicht</h3><a class="ccx-link" href="./?ansicht=klassisch" target="_blank" rel="noopener">Klassische Ansicht öffnen<span>neues Fenster</span></a></div>`}`;
   const tc = $('#tCheck')?.closest('label'); if (tc) $('#ccxTcheck', m).append(tc);
-  $('#ccxVer', m).textContent = REL ? `ChargeCompare ${CC.version}` : `Testversion ${CC.version}${$('.ccx-build')?.textContent || ''} · nicht freigegeben`;
+  $('#ccxVer', m).textContent = REL ? `Version ${CC.version}` : `Testversion ${CC.version}${$('.ccx-build')?.textContent || ''} · nicht freigegeben`;
   // Energie-Auswahl (Werte wie 2.27-Eingabefeld, 5–80 kWh)
   const sel = $('#ccxEnergy'), cur = +($('#energy').value || S.car.energyKWh || 40);
   const vals = [...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, cur])].sort((a, b) => a - b);
@@ -241,6 +242,7 @@ function wire() {
     const pick = t.closest('.sumPick'); if (pick) { openDetail(pick.dataset.id); return; } // 2.27-Zusammenfassung: Station antippen
     if (t.closest('[data-back]')) { show(ui.backTo || 'decide', detent === 'min' ? 'peek' : detent); return; }
     if (t.closest('[data-wx-edit]')) { openOptions('carOpts'); $('#wxPct').focus(); return; }
+    if (t.closest('[data-take-test]')) { if (CC.store.take()) location.reload(); return; }
     const ef = t.closest('[data-energy-fit]'); if (ef) { const s = $('#ccxEnergy'), v = ef.dataset.energyFit; if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v.replace('.', ',')} kWh`, v)); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
     if (t.closest('[data-act=journey-full]')) { setDetent('full'); return; }
     if (t.closest('[data-done]')) { document.activeElement?.blur?.(); show('decide', 'peek'); if (CC.wish.stale() && !$('#go').disabled) $('#search').requestSubmit(); return; }
@@ -703,7 +705,15 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   markSelected(c); drawThread(c); syncDock();
 }
 
+// 3.7.7: installierte Fassung oben unter „Mehr“: Nummer, Abgleich mit der Auslieferung, Speicherort; Abweichungen vom Testzugang nur, wenn beide denselben Speicher haben
+async function renderVersion() {
+  const i = $('#ccxVerInfo'), box = $('#ccxTestDiff'); if (!i || !CC.store) return;
+  const [s, m] = await Promise.all([CC.store.state().catch(() => null), CC.store.info().catch(() => null)]), d = REL ? CC.store.diff() : null;
+  i.textContent = [s?.s === 'ok' ? 'aktuell' : s?.s === 'old' ? 'neue Version wird bei der nächsten Suche geladen' : 'Aktualität gerade nicht prüfbar', REL ? 'Produktion' : 'Testzugang', m?.standalone ? 'Home-Bildschirm-App mit eigenem Speicher' : 'Browser', ...(REL && d && !d.length ? ['Einstellungen wie im Testzugang'] : [])].join(' · ');
+  box.innerHTML = d?.length ? `<p class="ccx-sub">Anders als im Testzugang: ${d.map(esc).join(', ')}</p><button type="button" class="ccx-btn" data-take-test>Werte aus dem Testzugang übernehmen</button>` : '';
+}
 function renderMore() {
+  renderVersion();
   const s = $('#ccxSources'); if (!s) return;
   s.innerHTML = res?.sources?.length ? `<div class="facts">${res.sources.map(x => `<div><span>${x.ok ? 'OK' : 'FEHLER'}</span><b style="font-weight:var(--fw-medium)">${esc(x.name)}<br><small class="ccx-sub">${esc(x.info || '')}</small></b></div>`).join('')}</div>${CC.perfText ? `<p class="ccx-sub">${esc(CC.perfText)}</p>` : ''}` : '<p class="ccx-sub">Noch keine Suche.</p>';
   renderData();

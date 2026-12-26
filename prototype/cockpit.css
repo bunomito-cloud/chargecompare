@@ -1466,3 +1466,5 @@ html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-name{margin-top:1
 html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-metrics{margin:5px 0 4px}
 html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .infra{margin-top:4px}
 html:root .ccx[data-form=phone][data-tight="2"] .ccx-hero .ccx-actions{margin-top:3px}
+/* 3.7.7: Version oben unter „Mehr“ */
+.ccx .ccx-vnum{margin:0;font-size:20px;font-weight:var(--fw-bold,700);color:var(--ink)}.ccx .ccx-version .ccx-btn{min-height:44px;width:100%;margin:8px 0 0;font-size:15px}

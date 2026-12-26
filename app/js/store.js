@@ -49,13 +49,76 @@ function mergeCar(o, s, gain) {
     if (!carUnset(k, v) && carUnset(k, o[k])) { o[k] = v; gain.push('car.' + k); }
   }
 }
-export function adoptSettings(st = localStorage, key = lsKey) {
+// 3.7.7 Abgleich mit dem Testzugang bei jeder neuen Produktivversion (Praxisfehler 26.12.2026: Die Übernahme lief nur einmal je Gerät. Was danach im Testzugang eingestellt und
+// geprüft wurde – Tarif, Energiemenge, Ladeprofil –, fehlte nach der Freigabe in der Produktion; gleiche Version, anderes Ergebnis.)
+// Dreiwegevergleich je Feld: übernommen wird nur, was im Testzugang geändert und in der Produktion seit dem letzten gemeinsamen Stand nicht angefasst wurde. Eigene Produktionswerte gewinnen,
+// in der Produktion Entferntes kommt nicht zurück, Standardwerte ersetzen nie etwas, der Testzugang wird nur gelesen.
+const eq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const LABEL = { contracts: 'Tarife', profile: 'Zahlungsprofil', pref: 'Favoriten und Netze', filt: 'Filter', trip: 'Reiseeinstellungen', rt: 'Rückfahrt', hist: 'Vergleichswerte', siteNotes: 'Standortnotizen', ocmKey: 'Open-Charge-Map-Schlüssel', tariffMode: 'Tarifauswahl', comfortReq: 'Komfortwünsche', comfortStrict: 'Komfortwünsche', comfortM: 'Fußweg', corridorKm: 'Korridor',
+  'car.energyKWh': 'Energiemenge', 'car.optMode': 'Ladeprofil', 'car.optChosen': 'Ladeprofil', 'car.current': 'AC/DC', 'car.minKw': 'Mindestleistung', 'car.radiusKm': 'Umkreis', 'car.timeEurH': 'Zeitwert', 'car.comfortPct': 'Komfortgrenze', 'car.reservePct': 'Reserve' };
+const label = p => LABEL[p] || LABEL[p.split('.')[0]] || (p.startsWith('car.') ? 'Fahrzeug' : 'Weitere Einstellungen');
+const leaves = (o, p = '') => Object.entries(o || {}).flatMap(([k, v]) => isObj(v) ? leaves(v, p + k + '.') : [[p + k, v]]);
+const at = (o, p) => p.split('.').reduce((x, k) => x?.[k], o);
+const put = (o, p, v) => { const ks = p.split('.'), l = ks.pop(); let x = o; for (const k of ks) x = x[k] = isObj(x[k]) ? { ...x[k] } : {}; x[l] = v; };
+const isUnset = (p, v) => p.startsWith('car.') ? carUnset(p.slice(4), v) : unset(v, at(DEF, p));
+// Unterschiede Testzugang → Produktion: take = übernehmen, open = in der Produktion bewusst anders (nur anzeigen)
+function compareTest(P, T, base) {
+  const take = [], open = [], cars = ['name', 'capacityKWh', 'consumption', 'dcMaxKw'].some(k => !carUnset(k, P.car?.[k])) && T.car?.capacityKWh != null && !carUnset('capacityKWh', P.car?.capacityKWh) && +T.car.capacityKWh !== +P.car.capacityKWh; // zwei Fahrzeuge nie mischen
+  const chosen = s => !!s?.car?.optChosen;
+  for (const [p, v] of leaves(T)) {
+    if (v == null || JOURNEY.includes(p) || p === 'v' || p.startsWith('adopted.') || p === 'car.optChosen') continue;
+    const cur = at(P, p), b = at(base?.p, p), mode = p === 'car.optMode';
+    if (Array.isArray(v)) { const has0 = new Set([...(cur || []), ...(Array.isArray(b) ? b : []), ...(at(base?.t, p) || [])].map(ident)), neu = v.filter(x => !has0.has(ident(x))); if (neu.length) take.push([p, [...(cur || []), ...neu]]); continue; }
+    if (mode ? !chosen(T) || (chosen(P) && eq(cur, v)) : isUnset(p, v) || eq(cur, v) || (typeof v === 'number' && cur != null && +cur === v)) continue;
+    const own = mode ? chosen(P) || !carUnset('optMode', cur) : !isUnset(p, cur), hadBase = base?.p && !isUnset(p, b);
+    const still = own ? !!base?.t && eq(cur, b) && (!mode || chosen(P) === chosen(base.p)) : !hadBase; // Produktion seit dem letzten gemeinsamen Stand unverändert; ohne gesicherten Stand (t) gewinnt der eigene Wert
+    if (still && !(base?.t && eq(at(base.t, p), v)) && !(cars && VEHICLE.includes(p.slice(4)) && p.startsWith('car.'))) take.push([p, v]); else open.push([p, v]);
+  }
+  return { take, open };
+}
+const names = l => [...new Set(l.map(([p]) => label(p)))];
+const TESTP = 'cc4t.', readIn = (st, k) => { try { return JSON.parse(st.getItem(k)); } catch { return null; } };
+function writeTake(st, key, P, take) {
+  const n = { ...P }; for (const [p, v] of take) { put(n, p, v); if (p === 'car.optMode') put(n, 'car.optChosen', true); }
+  if (take.length) st.setItem(key(st.getItem(key('vorUebernahme')) ? 'vorUebernahme2' : 'vorUebernahme'), JSON.stringify(P));
+  return n;
+}
+// gemeinsamer Stand nach einem Abgleich (ohne Schlüssel): Grundlage des nächsten Vergleichs
+const saveBasis = (st, key, p, t) => st.setItem(key('basis'), JSON.stringify({ p: { ...p, ocmKey: undefined, adopted: undefined }, t: { ...t, ocmKey: undefined, adopted: undefined }, l: Object.fromEntries(['research', 'journal'].map(k => [k, [].concat(readIn(st, TESTP + k) || []).map(ident)])) }));
+function syncTest(st, key, ver) {
+  const P = readIn(st, key('settings')), T0 = readIn(st, TESTP + 'settings'); if (!has(P) || !has(T0) || P.adopted?.ver === ver) return null;
+  const T = upgrade(T0), B = readIn(st, key('basis')), base = B || { p: readIn(st, key('vor34')) && upgrade(readIn(st, key('vor34'))), t: null }, { take } = compareTest(upgrade(P), T, base), since = Date.parse(P.adopted?.at) || 0;
+  const lists = ['research', 'journal'].map(k => { const cur = [].concat(readIn(st, key(k)) || []), known = new Set([...cur.map(ident), ...(B?.l?.[k] || [])]), all = [].concat(readIn(st, TESTP + k) || []); return { k, cur, neu: all.filter(x => !known.has(ident(x)) && (B || !(Date.parse(x?.created || x?.added || x?.imported) < since))) }; });
+  try {
+    const n = writeTake(st, key, P, take); n.adopted = { ...P.adopted, at: new Date().toISOString(), from: TESTP, voll: 1, ver };
+    st.setItem(key('settings'), JSON.stringify(n)); for (const l of lists) if (l.neu.length) st.setItem(key(l.k), JSON.stringify([...l.cur, ...l.neu]));
+    saveBasis(st, key, n, T);
+  } catch { return null; }
+  const w = names(take); if (lists.some(l => l.neu.length)) w.push('eigene Einträge');
+  return w.length ? { from: TESTP, car: false, names: w } : null;
+}
+// Für „Mehr“: Was weicht im Testzugang desselben Speichers ab? null = kein Testzugang in diesem Speicher (Home-Bildschirm-App: eigener Speicher je Symbol).
+// Beim ausdrücklichen Antippen gelten die Fahrzeug- und Ladewerte des Testzugangs genau, auch wo dort der Standard steht; Tarife, Favoriten usw. werden nur ergänzt, nichts entfernt.
+const mode = c => c?.optChosen || (c?.optMode && c.optMode !== 'balanced') ? c.optMode : 'auto';
+function exact(P, T) {
+  const d = compareTest({ ...P, car: {} }, { ...T, car: {} }, null), car = Object.keys(CAR_DEF).filter(k => k !== 'name' && k !== 'optMode' && !JOURNEY.includes('car.' + k)).concat('timeEurH', 'pauseEveryMin', 'pauseMin', 'homePrice', 'destPrice');
+  const l = [...d.take, ...d.open], val = (s, k) => s.car?.[k] ?? CAR_DEF[k] ?? { pauseEveryMin: 0, pauseMin: 20 }[k] ?? null; // wie loadSettings/Formular ohne Eingabe
+  for (const k of new Set(car)) if (!eq(val(P, k), val(T, k)) && !(val(P, k) != null && val(T, k) != null && +val(P, k) === +val(T, k))) l.push(['car.' + k, val(T, k)]);
+  if (mode(P.car) !== mode(T.car)) l.push(['car.optMode', T.car?.optMode ?? 'balanced']);
+  return l;
+}
+export function testDiff(st = localStorage, key = lsKey) { const T = key('') === 'cc2.' ? readIn(st, TESTP + 'settings') : null; return has(T) ? names(exact(upgrade(readIn(st, key('settings')) || {}), upgrade(T))) : null; }
+export function takeTest(st = localStorage, key = lsKey) {
+  const P = readIn(st, key('settings')) || {}, T0 = readIn(st, TESTP + 'settings'); if (key('') !== 'cc2.' || !has(T0)) return false; const T = upgrade(T0);
+  try { const n = writeTake(st, key, P, exact(upgrade(P), T)); put(n, 'car.optChosen', !!T.car?.optChosen); st.setItem(key('settings'), JSON.stringify(n)); saveBasis(st, key, n, T); return true; } catch { return false; }
+}
+export function adoptSettings(st = localStorage, key = lsKey, ver = '') {
   const own = key(''); if (own.startsWith('cc2.u.')) return null; // geschützte Benutzerbereiche übernehmen nichts Fremdes
   // Produktivversion: Stand vor dem Umstieg einmalig sichern (cc2.vor34)
   const prod = own === 'cc2.';
   if (prod) try { const old = st.getItem(key('settings')); if (old && !st.getItem(key('vor34'))) st.setItem(key('vor34'), old); } catch { }
   const get = (k, d) => { try { return JSON.parse(st.getItem(k)) ?? d; } catch { return d; } };
-  const T = get(key('settings'), null); if (T?.adopted?.voll) return null;
+  const T = get(key('settings'), null); if (T?.adopted?.voll) return prod && ver ? syncTest(st, key, ver) : null;
   const src = (prod ? ['cc4t.settings', 'cc2.vor34', 'cc3t.settings'] : ['cc3t.settings', 'cc2.settings', 'cc2.vor34'])
     .map(k => ({ p: k.replace(/settings$/, ''), s: get(k, null) })).filter(x => has(x.s)).map(x => ({ p: x.p, s: upgrade(x.s) }));
   const lists = ['research', 'journal'].map(k => {
@@ -75,10 +138,11 @@ export function adoptSettings(st = localStorage, key = lsKey) {
   if (o.car && !ownCar(T?.car)) Object.assign(o.car, { socPct: null, socAt: null, tempC: null, tempAuto: true });
   if (!T) o.rt = { ...(o.rt || {}), on: false, when: '' };
   from ??= src[0]?.p || (prod ? 'cc4t.' : 'cc3t.');
-  o.adopted = { at: new Date().toISOString(), from, voll: 1 };
+  o.adopted = { at: new Date().toISOString(), from, voll: 1, ...(prod && ver ? { ver } : {}) };
   try {
     if (T && changed) st.setItem(key(st.getItem(key('vorUebernahme')) ? 'vorUebernahme2' : 'vorUebernahme'), JSON.stringify(T));
     st.setItem(key('settings'), JSON.stringify(o)); for (const [k, l] of lists) st.setItem(key(k), JSON.stringify(l));
+    if (prod && ver) { const t = get('cc4t.settings', null); if (has(t)) saveBasis(st, key, o, upgrade(t)); }
   } catch { return null; }
   return changed ? { from, car: carTaken } : null;
 }
