@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.7.4<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.7.5<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,7 +68,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.7.4 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.7.5 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -409,6 +409,8 @@ function dragSheet() {
   gr.addEventListener('pointermove', e => { if (g?.mouse) move(e.clientX, e.clientY, () => { }); });
   gr.addEventListener('pointerup', () => { if (g?.mouse) end(); }); gr.addEventListener('pointercancel', end);
   // Antippen des Griffs: nächste Ansicht (Karte → Empfehlung → Details → Empfehlung)
+  // 3.7.5: Vergleich, Symbolzeile und Kopfzeile kommen erst nach dem ersten Plan – bei jeder Größenänderung neu einpassen
+  let fitRaf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => { if (!wide() && detent === 'peek' && pane === 'decide' && res?.mode === 'route' && !sh.classList.contains('drag')) setDetent('peek'); }); }); ro.observe(ui.p.decide); ro.observe(ui.top);
   const cycle = () => setDetent(detent === 'min' ? 'peek' : detent === 'peek' ? 'full' : 'peek');
   gr.addEventListener('click', () => { if (performance.now() - dragEnd > 350) cycle(); });
   gr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });

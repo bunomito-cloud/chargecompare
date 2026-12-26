@@ -11,7 +11,7 @@ def build(src: str) -> str:
     for need in ('<html lang="de">', '<head>', '<title>ChargeCompare</title>', '<link rel="stylesheet" href="styles.css">', '</body>'):
         assert need in src, need
     out = src.replace('<html lang="de">', '<html lang="de" data-cockpit="3.0">', 1).replace('<head>', '<head>\n<base href="../app/">', 1)
-    out = out.replace('<title>ChargeCompare</title>', '<title>ChargeCompare 3.7.4 – Praxistest</title>', 1)
+    out = out.replace('<title>ChargeCompare</title>', '<title>ChargeCompare 3.7.5 – Praxistest</title>', 1)
     # Datenursprung: veröffentlichter Datenstand der Produktivversion (Pages) – gleiche Daten wie die Referenz live
     out = out.replace('<meta name="cc-data" content="">', '<meta name="cc-data" content="https://bunomito-cloud.github.io/chargecompare/">', 1)
     out = out.replace('<meta name="theme-color" content="#0b5d63">', '<meta name="theme-color" content="#090F1B">', 1)

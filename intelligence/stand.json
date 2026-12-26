@@ -5,7 +5,7 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "5efdabda936bf01ade0d5431f4b63cdb87e7502d",
+    "testedCommit": "0f197959cb3d430496344a76c193d4bdc59db168",
     "deployPinBranch": "main",
     "rollbackCommit": "f803f9b55af4a826620656805a8ee401a1c41d52",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.6.2",
     "productionRollbackBranch": "sicherung-3.6.1-vor-3.6.2",
-    "acceptance": "Produktion 3.6.2 freigegeben und live geprüft (25.12.2026); 3.7.4 nur Testversion, Freigabe offen",
+    "acceptance": "Produktion 3.6.2 freigegeben und live geprüft (25.12.2026); 3.7.5 nur Testversion, Freigabe offen",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.7.4"
+    "testVersion": "3.7.5"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
