@@ -35,7 +35,7 @@ test('Firmenlader mit Registereintrag wird nicht pauschal benachteiligt; „nur 
   const thin = cls(0); assert.equal(thin.cls, 'unknown', 'eingetragen, aber ohne jede Zugangsangabe'); assert.match(thin.text, /keine Angabe zur Zugangsbeschränkung/); assert.ok(!accessShown(thin, true));
   assert.equal(accessClass({ ...st, osm: { how: 'op', x: { a: 'yes' } }, reg: evidence(st, [[50.0001, 10, 0, t, '']], meta) }).cls, 'public', 'amtlicher Eintrag und ausdrücklich access=yes');
   assert.equal(cls2([[50.0001, 10, 0, t, ''], [50.0005, 10, 2, t, '']]), 'public', 'gleicher Betreiber nennt am Standort „Keine Beschränkung“'); assert.equal(cls2([[50.0001, 10, 0, t, ''], [50.0005, 10, 1, t, ''], [50.0006, 10, 2, t, '']]), 'restricted', '„nur Kunden“ geht vor');
-  const k = cls(1); assert.equal(k.cls, 'restricted'); assert.equal(k.kind, 'customers'); assert.ok(!accessShown(k, false) && accessShown(k, true));
+  const k = cls(1); assert.equal(k.cls, 'restricted'); assert.equal(k.kind, 'company', '3.8.0: Betrieb, auch mit Freigabe „Kundenparkplätze“ nie'); assert.ok(!accessShown(k, false) && !accessShown(k, true));
   assert.equal(cls(16 | 2).cls, 'conflict', 'Register nennt Mitarbeiterparkplatz'); assert.ok(!accessShown(cls(16), true));
   assert.equal(accessClass({ ...st, reg: evidence(st, [], meta) }).cls, 'unknown');
   assert.equal(evidence(st, [[50.0001, 10, 2, hash('andere'), '']], meta).k, 'none', 'fremder Betreiber nebenan ist kein Beleg');

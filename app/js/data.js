@@ -1,7 +1,7 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
 import { ohText } from './oh.js';
 import { dataUrl } from './config.js';
-import { attachAccess, prefetchAccess } from './access.js';
+import { attachAccess, attachLimits, prefetchAccess } from './access.js';
 import { contractOffers } from './contracts.js';
 import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , aliasDuplicate, curDisjoint } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
@@ -366,9 +366,12 @@ export function teslaCheckText(st, long = false) {
 const CUR = { 10: 'ac', 20: 'ac', 30: 'dc' };
 const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs1' };
 
+// 3.8.0: Einzelne Betreiber hängen Bundesland und Lagebeschreibung an die Straße („Musterweg 7 Hessen Die Ladestation …, 12345 Ort“). Straße, Postleitzahl und Ort bleiben
+const LAND = /\s(?:Baden-Württemberg|Bayern|Berlin|Brandenburg|Bremen|Hamburg|Hessen|Mecklenburg-Vorpommern|Niedersachsen|Nordrhein-Westfalen|Rheinland-Pfalz|Saarland|Sachsen(?:-Anhalt)?|Schleswig-Holstein|Thüringen)(?:\s[^,]*)?(?=,\s\d{5}\s)/;
+export const plainAddr = a => { const s = String(a || ''); return /\d/.test(s.split(LAND)[0]) ? s.replace(LAND, '') : s; };
 export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Standort- und Preismeldung (AFIR); kein Zugangsnachweis' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, id: s.id, src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: ohText(s.oh), updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Standort- und Preismeldung (AFIR); kein Zugangsnachweis' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, lim: s.ac || null, id: s.id, src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: src === 'afir' ? plainAddr(s.a) : s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: ohText(s.oh), updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -564,7 +567,7 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   const geo = await loadRegions();
   if (geo) for (const [i, st] of all.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
   // 3.5: Zugangsnachweis (Deutschland) getrennt vom Preis – Ladesäulenregister der Bundesnetzagentur
-  const ac = await attachAccess(all);
+  const [ac] = await Promise.all([attachAccess(all), attachLimits(all)]);
   if (ac.n) sources.push(ac.ok ? { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: true, info: `Zugangsnachweis für ${ac.n} Stationen in Deutschland, Registerstand ${new Date(ac.stand).toLocaleDateString('de-DE')} (CC BY 4.0, Bundesnetzagentur.de)`, url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html' }
     : { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: false, info: 'nicht vollständig ladbar – Stationen ohne prüfbaren öffentlichen Zugang bleiben ausgeblendet' });
   return { stations: all, sources, teslaFx: ts?.meta?.fx || null };

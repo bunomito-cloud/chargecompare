@@ -93,8 +93,8 @@
 /* ---------- Entscheidungsfläche (Smartphone: Bottom Sheet mit Rastpunkten) ---------- */
 .ccx-sheet{position:absolute;z-index:6;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));height:calc(100dvh - 64px - env(safe-area-inset-bottom) - var(--top-h,150px) - 8px);
   background:var(--surface-solid);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:0 -18px 50px -20px rgba(0,0,0,.6);border:1px solid var(--line);border-bottom:0;
-  transform:translateY(var(--off,60%));transition:transform var(--t-slow) var(--ease-spring);display:flex;flex-direction:column;will-change:transform}
-.ccx-sheet.drag{transition:none}
+  transform:translateY(60%);display:flex;flex-direction:column;will-change:transform}
+.ccx-sheetclip{display:contents}
 .ccx-grip{flex:none;height:26px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .ccx-grip::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line-2)}
 .ccx-progress{position:absolute;left:24px;right:24px;top:0;height:2px;border-radius:2px;overflow:hidden;opacity:0;transition:opacity var(--t-med)}
@@ -250,7 +250,6 @@
 
 /* 2.27-Dialoge im neuen Kleid */
 [data-cockpit] dialog{background:var(--surface-solid);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r-xl);box-shadow:var(--shadow-2);padding:20px;max-width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
-[data-cockpit] dialog::backdrop{background:rgba(5,9,16,.55);backdrop-filter:blur(6px)}
 [data-cockpit] dialog h2{font:var(--fw-bold) 24px/1.1 var(--font-display);letter-spacing:var(--track-tight)}
 [data-cockpit] dialog fieldset{border:0;border-top:1px solid var(--line);padding:12px 0;margin:0}
 [data-cockpit] dialog legend{font-weight:var(--fw-bold);color:var(--ink-3);font-size:13px}
@@ -503,7 +502,6 @@ html[data-ui=tesla] .pm.ccx-sel{animation:none}
 
 /* Dialoge (Einstellungen, Preis erfassen) als Karten-Blatt im Cockpit-Material */
 [data-cockpit] dialog{padding:0;border-radius:var(--r-xl);width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 24px);overflow:hidden;background:var(--surface-solid);border:1px solid var(--line-2);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
-[data-cockpit] dialog[open]{animation:ccx-in var(--t-med) var(--ease)}
 [data-cockpit] dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px);overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 0;gap:10px}
 [data-cockpit] dialog h2{font:var(--fw-bold) 26px/1.05 var(--font-display);letter-spacing:-.03em;margin:2px 4px 4px}
 [data-cockpit] dialog fieldset{border:1px solid var(--line);border-radius:var(--r-l);padding:12px 14px 6px;margin:0;background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 4%,var(--surface-2)),var(--surface-2))}
@@ -520,8 +518,7 @@ html[data-ui=tesla] .pm.ccx-sel{animation:none}
 [data-cockpit] dialog .small{font-size:12.5px;color:var(--ink-3);line-height:1.45}
 [data-cockpit] dialog .jumpnav{margin:0 0 -2px}
 [data-cockpit] dialog .jumpnav button{min-height:36px;font-size:13px}
-[data-cockpit] dialog::backdrop{background:rgba(5,9,16,.62);backdrop-filter:blur(3px)}
-html[data-ui=tesla] [data-cockpit] dialog::backdrop,html[data-ui=tesla] dialog::backdrop{backdrop-filter:none}
+[data-cockpit] dialog::backdrop{background:rgba(5,9,16,.62)}
 
 /* Stationsdetails („Alle Angaben“): Karten statt Textwand */
 .ccx-legacy h3{font-size:16px;letter-spacing:-.01em}
@@ -679,7 +676,7 @@ html[data-ui=tesla] .ccx-nav button[aria-current=page]::before{box-shadow:none}
 .ccx-snaps{margin-top:10px;font-size:13px}.ccx-snap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
 .ccx-snap small{display:block;opacity:.7;margin-top:2px}.ccx-snap button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--seam-mint);background:transparent;color:inherit}
 dialog.ccx-dlg{max-width:min(520px,calc(100vw - 24px));border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;color:var(--ink-1,#EAF0F8);background:linear-gradient(180deg,#14213A,#0B1426);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-dialog.ccx-dlg::backdrop{background:rgba(3,8,18,.62);backdrop-filter:blur(4px)}
+dialog.ccx-dlg::backdrop{background:rgba(3,8,18,.62)}
 [data-cockpit][data-theme=light] dialog.ccx-dlg,[data-cockpit]:not([data-theme=dark]) dialog.ccx-dlg{background:#fff;color:#0B1426;border-color:rgba(10,30,60,.14)}
 dialog.ccx-dlg h3{margin:0 0 10px;font-size:18px}.ccx-implist{margin:6px 0 10px;padding-left:18px;line-height:1.5}
 .ccx-chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;line-height:1.4}.ccx-chk input{width:22px;height:22px;flex:none}
@@ -776,8 +773,11 @@ html[data-ui=tesla] .ccx .ccx-hero,html[data-ui=tesla] .ccx .ccx-alt,html[data-u
 .ccx[data-form=phone] .ccx-nav button{min-height:54px;border-radius:22px}
 .ccx[data-form=phone] .ccx-nav button[aria-current=page]{background:color-mix(in srgb,var(--seam-mint) 13%,transparent)}
 .ccx[data-form=phone] .ccx-nav button[aria-current=page]::before{display:none}
-.ccx[data-form=phone] .ccx-sheet{left:8px;right:8px;bottom:var(--dock);height:calc(100dvh - var(--dock) - var(--top-h,150px) - 6px);border-radius:30px;border:1px solid var(--line-2);background:var(--sheet-glass);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:var(--rim),var(--float);transition:transform 280ms cubic-bezier(.22,.9,.3,1);touch-action:pan-x}
-.ccx[data-form=phone] .ccx-sheet.drag{transition:none}
+/* 3.8.0: Der ruhende Rahmen beschneidet unten über der Navigation, die Fläche darin bewegt sich nur per transform (vorher wanderte der Zuschnitt mit und schnitt beim Senken den unteren Teil sofort ab) */
+.ccx[data-form=phone] .ccx-sheetclip{display:block;position:absolute;z-index:6;left:8px;right:8px;bottom:var(--dock);height:calc(100dvh - var(--dock) - var(--top-h,150px) - 6px);clip-path:inset(-100vh 0 0 0 round 0 0 30px 30px);pointer-events:none}
+.ccx[data-form=phone] .ccx-sheet{left:0;right:0;top:0;bottom:0;height:auto;border-radius:30px 30px 0 0;border:1px solid var(--line-2);border-bottom:0;background:var(--sheet-glass);box-shadow:var(--rim),var(--float);touch-action:pan-x;pointer-events:auto}
+.ccx[data-form=phone] .ccx-sheet::after{content:"";position:absolute;left:-1px;right:-1px;top:100%;height:50vh;background:var(--surface-solid)}
+.ccx[data-form=phone] .ccx-sheet.drag[data-detent=min] .ccx-body{-webkit-mask-image:none!important;mask-image:none!important}
 /* Ziehfläche: großer Griff (volle Breite, 40 px hoch) + gesamte Sheet-Fläche über Touch-Gesten */
 .ccx[data-form=phone] .ccx-grip{height:40px;touch-action:none}
 .ccx[data-form=phone] .ccx-grip::before{content:"";width:46px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 34%,transparent);transition:background var(--t-fast)}
@@ -801,12 +801,9 @@ html[data-ui=tesla] .ccx .ccx-hero,html[data-ui=tesla] .ccx .ccx-alt,html[data-u
 .ccx-capsule.compact .ccx-seg button,.ccx-capsule.compact .ccx-chip{min-height:44px;height:44px;line-height:44px;font-size:15px}
 .ccx-capsule.compact #gpsBtn{display:none}
 .ccx-capsule.compact #go{width:44px;height:44px}
-@media (prefers-reduced-motion: reduce){.ccx[data-form=phone] .ccx-sheet{transition:none}}
 /* Feinschliff Fluid Sheet: Sheet endet sichtbar über der schwebenden Navigation (Rest wird beschnitten, nicht verdeckt) */
 .ccx[data-form=phone]{--dock:calc(80px + env(safe-area-inset-bottom))}
-.ccx[data-form=phone] .ccx-sheet{clip-path:inset(-60px -40px var(--off,0px) -40px round 30px)}
 .ccx[data-form=phone] .ccx-hero::after{display:none!important}
-.ccx[data-form=phone] .ccx-sheet{clip-path:inset(-60px 0 var(--off,0px) 0 round 0 0 30px 30px)}
 
 /* ================= UX 10 – Tesla-Cockpit eigenständig: Instrument statt Karte-in-Karte, große Zahlen, große Tasten (HW3: keine Filter, keine Schatten) ================= */
 html[data-ui=tesla]:not([data-theme=light]) .ccx{--ink-2:#D5DEEA;--ink-3:#AEBBCD}
@@ -1485,3 +1482,20 @@ html:root .ccx .ccx-hero .ccx-eyebrow .ccx-occ{margin-left:auto;flex:none}html:r
 /* Smartphone: Überschrift bleibt einzeilig, damit der Navigationsknopf sichtbar bleibt; Defekte stehen vollständig in der Zeile „Belegung“ */
 html:root .ccx[data-form=phone] .ccx-hero .ccx-eyebrow:has(.ccx-occ){flex-wrap:nowrap}html:root .ccx[data-form=phone] .ccx-hero .ccx-eyebrow:has(.ccx-occ) .role{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html:root .ccx[data-form=phone] .ccx-hero .ccx-eyebrow .ccx-occ i{display:none}html:root .ccx .ccx-alt .ccx-occ{margin-left:8px;font-size:12.5px}
 .ccx .ccx-row .ccx-nb{display:inline-block}
+/* 3.8.0: Dialoge auf dem Smartphone als Blatt von unten, das ebenso weich wieder sinkt (ältere Browser: ohne Bewegung); Abdunkelung ohne Weichzeichner, damit jedes Bild gehalten wird */
+[data-cockpit] dialog{transition:translate 260ms cubic-bezier(.22,.9,.3,1),opacity 180ms linear,overlay 260ms allow-discrete,display 260ms allow-discrete;translate:0 24px;opacity:0;pointer-events:none}
+[data-cockpit] dialog[open]{translate:0 0;opacity:1;pointer-events:auto}
+[data-cockpit] dialog::backdrop{opacity:0;transition:opacity 220ms linear,overlay 260ms allow-discrete,display 260ms allow-discrete}
+[data-cockpit] dialog[open]::backdrop{opacity:1}
+@media(max-width:700px){html[data-cockpit]:not([data-ui=tesla]) dialog{margin:auto 0 0;width:100vw;max-width:100vw;max-height:calc(100dvh - env(safe-area-inset-top) - 14px);border-radius:28px 28px 0 0;border-width:1px 0 0;translate:0 100%;opacity:1}html[data-cockpit]:not([data-ui=tesla]) dialog[open]{translate:0 0}html:not([data-ui=tesla]) dialog.ccx-dlg{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
+@starting-style{[data-cockpit] dialog[open]{translate:0 24px;opacity:0}[data-cockpit] dialog[open]::backdrop{opacity:0}
+@media(max-width:700px){html[data-cockpit]:not([data-ui=tesla]) dialog[open]{translate:0 100%;opacity:1}}}
+@media(prefers-reduced-motion:reduce){[data-cockpit] dialog,[data-cockpit] dialog::backdrop{transition:none}}
+html[data-fx=low] dialog,html[data-fx=low] dialog::backdrop{transition:none!important}
+.ccx-pane{animation-duration:170ms}
+/* Einstellungen: ruhige Zeilen mit Luft um die Felder, zwei gleich hohe Knöpfe */
+html[data-cockpit]:not([data-ui=tesla]) dialog label:not(.chk){padding:7px 0;min-height:58px}html[data-cockpit] dialog:not(.ccx-dlg) input:not([type=checkbox]),html[data-cockpit] dialog:not(.ccx-dlg) select{background:var(--surface-solid)}
+html[data-cockpit]:not([data-ui=tesla]) dialog fieldset{background:var(--journey-quiet);border-color:transparent;border-radius:20px;padding:10px 14px 4px}html[data-cockpit] dialog form>.row:last-child{align-items:stretch}html[data-cockpit] dialog form>.row:last-child button{min-height:50px;margin:0}
+html[data-cockpit] dialog form>.row:last-child{background:var(--surface-solid)}
+/* Unterkante der Fläche: Inhalt läuft weich aus statt mitten in einer Zeile abgeschnitten zu werden */
+.ccx[data-form=phone]:not([data-empty]):not([data-typing]):not(.ccx-picking) .ccx-sheetclip::after{content:"";position:absolute;left:1px;right:1px;bottom:0;height:14px;background:linear-gradient(color-mix(in srgb,var(--surface-solid) 0%,transparent),var(--surface-solid) 45%);pointer-events:none}

@@ -600,6 +600,9 @@ const ptsOf = c => Number.isFinite(c.points) && c.points > 0 ? c.points : null;
 // Parkplätze von Handel und Instituten (ALDI, Fraunhofer u. ä., erkennbar am Betreiber-/Standortnamen): zulässig, aber kein Reisestopp erster Wahl
 const SIDE_SITE = /\b(aldi|lidl|kaufland|rewe|edeka|penny|netto|fraunhofer|ikea|globus|hornbach|obi|bauhaus)\b/i;
 export const isSideSite = c => SIDE_SITE.test(`${c.st?.op || ''} ${c.st?.name || ''} ${c.st?.siteName || ''}`);
+// 3.8.0 Handelsstandort für Zugang und Öffnungszeiten (nicht für die Komfortwertung): amtliche Bezeichnung, Standortfläche oder Handelsname. Institute und Betriebe gehören nicht dazu.
+const RETAIL = /(^|[^a-zäöüß])(aldi|lidl|kaufland|rewe|edeka|penny|netto|norma|tegut|famila|marktkauf|combi|nahkauf|globus|ikea|hornbach|obi|bauhaus|toom|hagebau\w*|rossmann|feneberg|wasgau|v-markt|bio company|dehner|supermarkt|verbrauchermarkt|baumarkt|möbelhaus|einkaufszentrum|einkaufscenter|fachmarkt\w*)(?![a-zäöüß])/i, SHOP_KIND = /^(supermarkt|einkaufs\S*|kaufhaus|baumarkt|möbelhaus|geschäft)$/i;
+export const isRetail = st => !!st?.reg?.shop || SHOP_KIND.test(st?.siteKind || '') || RETAIL.test(`${st?.op || ''} | ${st?.name || ''} | ${st?.siteName || ''}`);
 export function isPark(c) {
   const p = ptsOf(c); if ((c.st?.maxKw || 0) < 150 || isSideSite(c)) return false;
   return p != null && p >= 6 ? true : !!(c.st.isTesla || PARK_NETS.test(c.st.op || '')) && (p == null || p >= 4);

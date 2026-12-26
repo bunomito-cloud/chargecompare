@@ -31,7 +31,7 @@ test('Regel 4: AFIR-Meldung allein übersteuert keine widersprüchliche Zugangsi
 test('Regel 5: Kommunal, Supermarkt, Parkhaus, kleine Betreiber – ohne Betreiber-Whitelist', () => {
   for (const op of ['Stadtwerke Kleinstadt', 'Lidl', 'Parkhaus Mitte GmbH', 'Dorfladen eG', 'Beliebiger Betreiber'])
     assert.ok(shown(ST({ src: 'ocm', usage: 'Public - Membership Required', op, name: op })), op);
-  assert.ok(shown(osm('customers'), true) && !shown(osm('customers'), false), 'Kundenparkplatz nur mit Freigabe, gekennzeichnet');
+  const markt = { ...osm('customers'), siteKind: 'Supermarkt' }; assert.ok(shown(markt, true) && !shown(markt, false) && !shown(osm('customers'), true), 'Kundenparkplatz nur mit Freigabe, gekennzeichnet');
   const code = fs.readFileSync(new URL('../app/js/tariff.js', import.meta.url), 'utf8');
   assert.doesNotMatch(code.slice(code.indexOf('export function accessClass')).replace(/\/\/.*$/gm, ''), /ionity|tesla|enbw|aral|shell/i, 'Zugangsregel kennt keine Anbieternamen');
 });

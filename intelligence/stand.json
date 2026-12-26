@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.7.9",
     "productionRollbackBranch": "sicherung-3.7.8-vor-3.7.9",
-    "acceptance": "Produktion 3.7.9 vom Eigentümer am 26.12.2026 freigegeben (Belegung und Störungen; veraltete Störungen schließen nicht aus); Prüfung in Emulation, Standortabfrage am echten iPhone noch offen; keine weiteren Funktionen, Vorrang für Stabilität",
+    "acceptance": "Produktion 3.7.9 vom Eigentümer am 26.12.2026 freigegeben. Testversion 3.8.0 (Zugang nach Standortart, Bewegung der Fläche) ohne Freigabe; Prüfung in Emulation, echtes iPhone noch offen",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.7.9"
+    "testVersion": "3.8.0"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -85,14 +85,18 @@
     "Hängt ein Debugger (Playwright) am wartenden Service Worker, blockiert Chromium das Neuladen: vor der Fehlersuche in der App ohne Debugger gegenprüfen",
     "Amtliche Kennungen (AFIR/OCPI) verbinden Preis- und Zustandsquelle exakt: vor teuren oder registrierungspflichtigen Quellen prüfen, ob eine offene Landesplattform dieselben Meldungen bundesweit bündelt (MobiData BW, ohne Schlüssel)",
     "Nachgeladene Zustände müssen auch gemerkte Kopien erreichen: Zwischenspeicher im Planer hielten sonst eine gestörte Station im Plan",
-    "Störungsmeldungen aus Sammelschnittstellen bleiben stehen, bis genau dieser Ladepunkt neu gemeldet wird: nur Meldungen der letzten 24 h als Ausschluss werten, ältere als Hinweis mit Datum"
+    "Störungsmeldungen aus Sammelschnittstellen bleiben stehen, bis genau dieser Ladepunkt neu gemeldet wird: nur Meldungen der letzten 24 h als Ausschluss werten, ältere als Hinweis mit Datum",
+    "Praxisfehler 26.12.2026: Eine Einstellung für Kundenparkplätze gab auch Werke frei, weil das Register nur „Kunden/Besucher“ kennt. Eine Sammelkategorie vor der Freigabe in Unterarten zerlegen und ohne belegte Unterart ausschließen (tests/zugang380.test.mjs)",
+    "Widerspricht sich ein Melder selbst über mehrere Einträge, ist sein günstigster Eintrag kein Beleg: die strengere Angabe gilt",
+    "Regeln an der Gesamtmenge gegenrechnen, nicht nur am Einzelfall: Die erste strenge Fassung hätte öffentliche Autobahnlader mit ausgeschlossen",
+    "Animationen nie auf eine Endlage rechnen, deren Bezug sich gleichzeitig ändert: sichtbare Lage messen, Aufbau umstellen, Differenz bewegen (tests/flaeche380-e2e.mjs)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (464/464)",
+    "unit": "node --test tests/*.test.mjs (486/486)",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",
@@ -117,7 +121,8 @@
       "tests/umweg376-e2e.mjs",
       "tests/abgleich377-e2e.mjs",
       "tests/ortssuche378-e2e.mjs",
-      "tests/strecke378-e2e.mjs"
+      "tests/strecke378-e2e.mjs",
+      "tests/flaeche380-e2e.mjs"
     ],
     "realDevices": "3.6.1 und 3.6.2 vom Anwender als erfolgreich gemeldet, nicht selbst geprüft"
   },
@@ -154,6 +159,6 @@
     "Automatischer Akkustand nur mit eigenem Server (TESLA-API.md), Entscheidung offen",
     "Tesla-Preisstand 09./10.12.: automatische Aktualisierung pausiert, Preise werden als „zuletzt bekannt“ bzw. „veraltet“ geführt",
     "Registerstand 08.12.2026: Erneuerung bisher von Hand (pipeline/build_access.py)",
-    "Zugangsnachweis außerhalb Deutschlands nur aus Verzeichnissen bzw. amtlichen Meldungen ohne Zugangsfeld"
+    "Zugangsnachweis außerhalb Deutschlands: Niederlande mit Einschränkungen aus dem amtlichen Verzeichnis, Schweiz erst mit dem nächsten Datenlauf, sonst nur Verzeichnisse und amtliche Meldungen ohne Zugangsfeld"
   ]
 }

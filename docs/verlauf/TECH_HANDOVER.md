@@ -371,3 +371,13 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 
 ### Produktion 3.7.9 (26.12.2026)
 - Vom Eigentümer freigegeben, mit der Auflage zu veralteten Störungen (erledigt, siehe oben). Sicherung: Zweig `sicherung-3.7.8-vor-3.7.9` (Stand von `main` vor der Freigabe). Rückweg: Merge zurücknehmen, Version und Cachenamen erhöhen.
+
+## Technik 3.8.0 (26.12.2026): Zugang nach Standortart, Bewegung der Fläche
+- Anlass: Ein Werk eines Industriebetriebs mit der Registerangabe „Nur für Kunden/Besucher“ stand als beste Empfehlung da. Ursache 1: Die Einstellung „Kundenparkplätze“ gab jede solche Station frei, auch Werke. Ursache 2: Derselbe Betreiber meldet an vielen Adressen einen Teil der Ladepunkte ohne Beschränkung; ein einziger solcher Eintrag genügte bisher als Beleg.
+- Regel: `docs/REGELN.md` (Standortart, Widersprüche, nur Lkw, Niederlande/Schweiz). Daten: neue Merkmale SHOP, GUEST, FIRM, TRUCKS, MIX in `pipeline/build_access.py` (REV 4), Prüfung `pipeline/test_access.py`.
+- Wirkung, gerechnet über alle 54.384 deutschen Stationen der Preisquelle: öffentlich 42.998 → 42.786 (Schnelllader ab 100 kW 9.358 → 9.349), mit „Kundenparkplätze“ zusätzlich 767 → 214. Elf Autobahn-Standorte und Parkhäuser kamen dazu, weil „Fahrtrichtung“ und Parkraumbetreiber jetzt erkannt werden.
+- Niederlande: Im amtlichen Verzeichnis sind 1.692 von 74.504 Standorten eingeschränkt (1.453 Betriebe, 118 privat oder Personal, 121 Handel oder Gäste). Bisher galten alle als öffentlich. Schweiz: gleiche Aufbereitung, Rohdaten hier nicht abrufbar, Wirkung erst mit dem nächsten Datenlauf nach einer Freigabe.
+- Community-Einträge mit dem Platzhalter „Business Owner at Location“ verdoppelten amtlich gemeldete Stationen. Sie zählen jetzt als „Betreiber unbekannt“ in der Dublettenprüfung.
+- Anzeige: Gerätekürzel, Postanschrift im Betreibernamen und Bundesland in der Adresse entfallen; die Tarifzuordnung nutzt weiter den gemeldeten Namen.
+- **Bewegung der Fläche:** Beim Öffnen und Senken sprang sie um die Höhe des Suchkopfs (rund 235 px) und schnitt den unteren Teil sofort ab, weil der Zuschnitt (`clip-path`) mitwanderte. Jetzt: ruhender Rahmen `.ccx-sheetclip`, darin bewegt sich die Fläche nur per `transform` (`spring()`, `glide()`, `place()` in `prototype/cockpit.js`), immer ab der sichtbaren Lage. Sie lässt sich mitten in der Bewegung abfangen, folgt dem Finger bis über den Suchkopf und bleibt auch dann nicht hängen, wenn der Inhalt unter dem Finger neu gezeichnet wird. Dialoge kommen auf dem Smartphone als Blatt von unten. Weichzeichner unter deckenden Flächen sind entfernt.
+- Tests: `tests/zugang380.test.mjs`, `tests/flaeche380-e2e.mjs`, `pipeline/test_access.py`.

@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.7.9<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.8.0<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,7 +68,7 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.7.9 – Praxistest';
+if (!REL) document.title = 'ChargeCompare 3.8.0 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
@@ -103,7 +103,7 @@ function build() {
     </div></div>
     ${wantBar()}
   </header>
-  <section class="ccx-sheet" id="ccxSheet" aria-label="Ladeentscheidung">
+  <div class="ccx-sheetclip"><section class="ccx-sheet" id="ccxSheet" aria-label="Ladeentscheidung">
     <div class="ccx-progress" aria-hidden="true"></div>
     <div class="ccx-grip" role="button" tabindex="0" aria-label="Bereich vergrößern oder verkleinern"></div>
     <div class="ccx-body" id="ccxBody">
@@ -114,7 +114,7 @@ function build() {
       <div class="ccx-pane" data-pane="filter"></div>
       <div class="ccx-pane" data-pane="more"></div>
     </div>
-  </section>
+  </section></div>
   <div class="ccx-dock" id="ccxDock" hidden></div>
   <nav class="ccx-nav" aria-label="Hauptnavigation">
     <button type="button" data-nav="decide" aria-current="page">${ICON.decide}<span>Empfehlung</span></button>
@@ -123,7 +123,7 @@ function build() {
     <button type="button" data-nav="more">${ICON.more}<span>Mehr</span></button>
   </nav>`;
   document.body.prepend(root);
-  ui.root = root; ui.dock = $('#ccxDock'); ui.sheet = $('#ccxSheet'); ui.body = $('#ccxBody'); ui.top = $('.ccx-top', root);
+  ui.root = root; ui.dock = $('#ccxDock'); ui.sheet = $('#ccxSheet'); ui.clip = ui.sheet.parentElement; ui.body = $('#ccxBody'); ui.top = $('.ccx-top', root);
   ui.p = Object.fromEntries([...root.querySelectorAll('.ccx-pane')].map(p => [p.dataset.pane, p]));
   // Karte und Suchformular (2.27) umziehen
   $('.ccx-stage', root).append($('#map'));
@@ -284,7 +284,7 @@ function wire() {
   addEventListener('resize', layout);
   new ResizeObserver(layout).observe(ui.top);
   // Kommen Angaben zum Stopp nach (Gastronomie, Preisprüfung), wächst die Fläche mit – sonst rutscht der Navigationsknopf unter die Kante
-  new ResizeObserver(() => { if (wide() || detent !== 'peek' || pane !== 'decide' || ui.sheet.classList.contains('drag') || ui.body.scrollTop) return; const o = offsets().peek; if (Math.abs(o - (parseFloat(ui.sheet.style.getPropertyValue('--off')) || 0)) > 2) ui.sheet.style.setProperty('--off', `${o}px`); }).observe(ui.p.decide);
+  new ResizeObserver(() => { if (wide() || detent !== 'peek' || pane !== 'decide' || ui.sheet.classList.contains('drag') || ui.body.scrollTop) return; const o = offsets().peek; if (Math.abs(o - GL.to) > 2) glide(sheetY(), o); }).observe(ui.p.decide);
   RM.addEventListener?.('change', () => { });
 }
 
@@ -359,18 +359,17 @@ function layout() {
   if (seg && seg.parentElement !== want) { want === row ? row.append(seg) : chips.prepend(seg); }
   syncDock(); syncProfile();
   const mapBtn = ui.root.querySelector('[data-nav=map]'); if (mapBtn) mapBtn.hidden = wide(); // Breitbild: Karte ist immer sichtbar – kein funktionsloser Eintrag
-  ui.root.style.setProperty('--top-h', `${Math.round(ui.top.getBoundingClientRect().height + (wide() ? 18 : 14))}px`);
+  topH();
   setDetent(detent); setTimeout(() => map.invalidateSize(), 60);
 }
 function offsets() {
-  const H = ui.sheet.getBoundingClientRect().height, body = ui.body.getBoundingClientRect(), off0 = parseFloat(getComputedStyle(ui.sheet).getPropertyValue('--off')) || 0;
+  const H = (wide() ? ui.sheet : ui.clip).getBoundingClientRect().height, body = ui.body.getBoundingClientRect();
   // Ansicht „Empfehlung“: so hoch, dass Betrag, Qualität, Name, Kennzahlen, Hauptaktion und – wenn es passt – die Alternativtickets ohne Scrollen sichtbar sind
   // (Geometrie wird unabhängig von der aktuellen Verschiebung gemessen: getBoundingClientRect bleibt relativ zum Body)
   const act = pane === 'decide' ? (ui.p.decide.querySelector('.ccx-geomore') || ui.p.decide.querySelector('.ccx-nextact') || ui.p.decide.querySelector('.ccx-journey-main') || ui.p.decide.querySelector('.ccx-actions') || ui.p.decide.querySelector('.ccx-band')) : null;
   const rail = pane === 'decide' && !wide() ? ui.p.decide.querySelector('.ccx-rail') : null;
   const rel = el => (el.getBoundingClientRect().bottom - body.top) + ui.body.scrollTop;
   let need = act ? rel(act) + 26 + 14 : 300; const withRail = rail ? rel(rail) + 14 : 0; if (withRail && withRail <= H * .9) need = Math.max(need, withRail);
-  void off0;
   // Im Reiseinstrument ist die Karte Teil der Entscheidung: der Peek bleibt kompakt,
   // Details sind per Griff/Wischen oder Details-Taste jederzeit erreichbar.
   // 3.4.2: hoch genug für Ladestopp und Navigation, aber über der Fläche bleiben immer mindestens 101 px Karte frei (seit 3.6 mit Viertelstufen-Zoom)
@@ -383,39 +382,79 @@ function offsets() {
 // Vollbild auf dem Smartphone: Suchkapsel ausblenden, damit Einstellungen, Listen und Details den ganzen Bildschirm nutzen
 // 3.7.4: „Navigation starten“ muss ohne Scrollen ganz zu sehen sein. Nur wenn der Platz nicht reicht, wird der erste Stopp gekürzt: erst die Zeile „Schneller/Günstiger möglich“, dann der Name auf eine Zeile (aufgeklappt steht beides vollständig da).
 function fitPeek() { for (const k of ['', '1', '2']) { if (k) ui.root.dataset.tight = k; else delete ui.root.dataset.tight; if (offsets().over <= 24) return; } }
-function setDetent(d) { if (d === 'half') d = 'full'; detent = d; ui.root.toggleAttribute('data-focus', !wide() && d === 'full'); ui.sheet.dataset.detent = d; if (d === 'peek' && !wide()) fitPeek(); else delete ui.root.dataset.tight; if (wide()) { ui.sheet.style.removeProperty('--off'); return; } ui.sheet.style.setProperty('--off', `${offsets()[d] ?? 0}px`); }
+// 3.8.0 Bewegung der Fläche: immer von der sichtbaren Lage zur neuen, auch mitten in einer laufenden Bewegung und auch dann, wenn dabei der Suchkopf weicht oder zurückkommt
+// (vorher sprang die Fläche um dessen Höhe). Nur transform, Feder ohne Nachschwingen mit dem Schwung des Fingers; der Browser rechnet sie unabhängig von laufender Arbeit.
+const GL = { to: null, a: null, hold: 0, miss: false }; // hold: Finger liegt auf der Fläche – Nachladen verschiebt sie nicht unter ihm weg
+function spring(from, to, v = 0, W = 28) {
+  const A = from - to, B = v + W * A, K = [];
+  for (let t = 0; t < .5; t += 1 / 60) { const x = (A + B * t) * Math.exp(-W * t); if (t > .1 && Math.abs(x) < .4) break; K.push({ transform: `translate3d(0,${(to + x).toFixed(1)}px,0)` }); }
+  K.push({ transform: `translate3d(0,${to}px,0)` }); return [K, { duration: (K.length - 1) * 1000 / 60, easing: 'linear' }];
+}
+const still = () => RM.matches || document.documentElement.dataset.fx === 'low';
+const sheetY = () => GL.a ? new DOMMatrixReadOnly(getComputedStyle(ui.sheet).transform).m42 : GL.to || 0;
+function place(y) { GL.a?.cancel(); GL.a = null; GL.to = y; ui.sheet.style.bottom = ''; ui.sheet.style.transform = `translate3d(0,${y}px,0)`; }
+function glide(from, to, v) {
+  if (GL.hold && performance.now() - GL.hold < 1500) { GL.miss = true; return; }
+  if (GL.a && Math.abs(to - GL.to) < 1 && Math.abs(from - sheetY()) < 1) return; // läuft bereits dorthin
+  const first = GL.to == null; place(to); if (first || still() || Math.abs(from - to) < 1) return;
+  if (from < 0) ui.sheet.style.bottom = `${from}px`; // Inhalt reicht während der Bewegung bis zur Unterkante
+  const a = GL.a = ui.sheet.animate(...spring(from, to, v)); a.onfinish = () => { if (GL.a === a) { GL.a = null; ui.sheet.style.bottom = ''; } };
+}
+const topH = () => ui.root.style.setProperty('--top-h', `${Math.round(ui.top.getBoundingClientRect().height + (wide() ? 18 : 14))}px`);
+function setDetent(d, v = 0) {
+  if (d === 'half') d = 'full'; const w = wide(), y0 = ui.sheet.getBoundingClientRect().top, focus = !w && d === 'full', turn = !w && focus !== ui.root.hasAttribute('data-focus'), wants = $('.ccx-wants'), w0 = turn && wants?.getBoundingClientRect().top;
+  detent = d; ui.root.toggleAttribute('data-focus', focus); ui.sheet.dataset.detent = d; if (turn) topH();
+  if (d === 'peek' && !w) fitPeek(); else delete ui.root.dataset.tight;
+  if (w) { GL.a?.cancel(); GL.a = null; GL.to = null; ui.sheet.style.removeProperty('transform'); return; }
+  if (d !== 'full' && ui.body.scrollTop && (pane === 'decide' || pane === 'detail')) ui.body.scrollTop = 0; // abgesenkt steht wieder Betrag und Name da
+  const to = offsets()[d] ?? 0, moved = GL.to != null; glide(y0 - ui.clip.getBoundingClientRect().top, to, v);
+  if (turn && moved && !still()) {
+    if (wants) { const dy = w0 - wants.getBoundingClientRect().top; if (dy) wants.animate(...spring(dy, 0)); }
+    if (!focus) $('#ccxCapsule')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  }
+}
 // Flüssiges Sheet: Ziehen auf der gesamten Fläche (Griff, Kopf, Inhalt), Achsenerkennung gegen Konflikte mit vertikalem Scrollen
-// und den horizontalen Alternativkarten, Fingerfolge ohne Übergang (--off wird je Bild gesetzt), Einrasten mit Geschwindigkeit.
+// und den horizontalen Alternativkarten, Fingerfolge ohne Übergang, Einrasten mit Geschwindigkeit. Eine laufende Bewegung lässt sich jederzeit abfangen.
 function dragSheet() {
   const sh = ui.sheet, THR = 7; let g = null, raf = 0, pend = null;
-  const clampRubber = (v, hi) => v < 0 ? v * .25 : v > hi ? hi + (v - hi) * .25 : v; // Gummiband an den Enden
-  const flush = () => { raf = 0; if (pend != null) { sh.style.setProperty('--off', `${pend}px`); pend = null; } };
+  const clampRubber = (v, lo, hi) => v < lo ? lo + (v - lo) * .25 : v > hi ? hi + (v - hi) * .25 : v; // Gummiband an den Enden
+  const flush = () => { raf = 0; if (pend != null) { GL.to = pend; sh.style.transform = `translate3d(0,${pend}px,0)`; pend = null; } };
   const follow = v => { pend = v; if (!raf) raf = requestAnimationFrame(flush); };
-  const begin = (x, y) => { if (wide()) return false; g = { x, y, o0: offsets()[detent], O: offsets(), axis: null, s: [{ t: performance.now(), y }], cur: 0, top: ui.body.scrollTop, moved: false }; return true; };
+  const begin = (x, y) => {
+    if (wide()) return false; const y0 = sheetY(), held = !!GL.a; if (held) place(y0);
+    // Nach oben folgt die Fläche dem Finger bis über den Suchkopf, der in der vollen Ansicht weicht
+    const O = offsets(), up = ui.root.hasAttribute('data-focus') ? 0 : ($('#ccxCapsule')?.getBoundingClientRect().height || -10) + 10; O.full = -up; delete O.over;
+    g = { x, y, o0: y0, O, up, held, axis: null, s: [{ t: performance.now(), y }], cur: y0 }; GL.hold = performance.now(); GL.miss = false; return true;
+  };
   const move = (x, y, prevent) => {
-    if (!g) return; const dx = x - g.x, dy = y - g.y;
+    if (!g) return; const dx = x - g.x, dy = y - g.y; GL.hold = performance.now();
     if (!g.axis) {
       if (Math.hypot(dx, dy) < THR) return;
       if (Math.abs(dx) > Math.abs(dy) * 1.15) { g.axis = 'h'; return; }                    // horizontale Alternativkarten: nativ
       if (detent === 'full' && !(ui.body.scrollTop <= 0 && dy > 0)) { g.axis = 's'; return; } // im Detail erst scrollen, dann herunterziehen
-      g.axis = 'v'; sh.classList.add('drag');
+      g.axis = 'v'; sh.classList.add('drag'); if (g.up) sh.style.bottom = `${-g.up}px`;
     }
-    if (g.axis !== 'v') return; prevent(); g.moved = true;
-    g.cur = clampRubber(g.o0 + dy, g.O.min); follow(g.cur);
+    if (g.axis !== 'v') return; prevent();
+    g.cur = clampRubber(g.o0 + dy, g.O.full, g.O.min); follow(g.cur);
     const now = performance.now(); g.s.push({ t: now, y }); while (g.s.length > 2 && now - g.s[0].t > 110) g.s.shift();
   };
   let dragEnd = 0;
   const end = () => {
-    if (!g) return; const s = g; g = null; if (s.axis !== 'v') return; dragEnd = performance.now(); sh.classList.remove('drag'); cancelAnimationFrame(raf); raf = 0; pend = null;
-    const a = s.s[0], b = s.s[s.s.length - 1], v = b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0; // px/ms, positiv = nach unten
+    if (!g) return; const s = g; g = null; GL.hold = 0; if (s.axis !== 'v') { if (s.held || GL.miss) setDetent(detent); return; } dragEnd = performance.now(); sh.classList.remove('drag'); cancelAnimationFrame(raf); raf = 0; pend = null; place(s.cur); sh.style.bottom = '';
+    const a = s.s[0], b = s.s[s.s.length - 1], v = b.t > a.t && performance.now() - b.t < 90 ? (b.y - a.y) / (b.t - a.t) : 0; // px/ms, positiv = nach unten; angehalten = kein Schwung
     const O = s.O, proj = s.cur + v * 240, order = Object.entries(O).sort((p, q) => p[1] - q[1]);
     let best = order.reduce((m, e) => Math.abs(e[1] - proj) < Math.abs(m[1] - proj) ? e : m)[0];
     if (Math.abs(v) > .55) { const i = order.findIndex(e => e[0] === best); const base = order.findIndex(e => e[0] === detent); const want = Math.max(0, Math.min(order.length - 1, base + (v > 0 ? 1 : -1))); best = order[(v > 0 ? Math.max(i, want) : Math.min(i, want))][0]; }
-    setDetent(best); if (best === 'peek' || best === 'min') setTimeout(() => revealSelected(), 320);
+    setDetent(best, v * 1000); if (best === 'peek' || best === 'min') setTimeout(() => revealSelected(), 320);
   };
   // Touch (iPhone): nicht passiv, damit das Ziehen das Scrollen sicher übersteuert
-  sh.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY); else g = null; }, { passive: true });
-  sh.addEventListener('touchmove', e => { if (g && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, () => e.cancelable && e.preventDefault()); }, { passive: false });
+  const touch = e => { if (g && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, () => e.cancelable && e.preventDefault()); };
+  sh.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { end(); return; } if (!begin(e.touches[0].clientX, e.touches[0].clientY)) return;
+    // Wird das berührte Element während der Geste neu gezeichnet, meldet der Browser nur noch dort – sonst bliebe die Fläche auf halber Höhe stehen
+    const t = e.target, out = f => x => { if (!sh.contains(t)) f(x); }; t.addEventListener('touchmove', out(touch), { passive: false }); for (const k of ['touchend', 'touchcancel']) t.addEventListener(k, out(end), { once: true });
+  }, { passive: true });
+  sh.addEventListener('touchmove', touch, { passive: false });
   sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
   // Maus/Stift: nur am Griff (Entwicklung, Tests ohne Touch)
   const gr = $('.ccx-grip');
@@ -806,7 +845,7 @@ function importDialog() {
     $('#ccxImpText', d)?.addEventListener('input', e => { if (e.target.value.trim().length > 20) take(e.target.value); });
     $('#ccxImpFile', d)?.addEventListener('change', async e => { const f = e.target.files[0]; if (f) take(await f.text()); });
   };
-  draw(); d.showModal(); d.addEventListener('close', () => d.remove());
+  draw(); d.showModal(); d.addEventListener('close', () => setTimeout(() => d.remove(), 300));
 }
 
 // ---------- Farbschema (automatisch | hell | dunkel; Tesla standardmäßig dunkel) ----------

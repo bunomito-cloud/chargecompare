@@ -6,7 +6,7 @@ import { NETS } from './accessnets.js';
 const BASE = new URL('../data/access/', import.meta.url).href;
 const STOP = new Set('gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany energy energie service services solution solutions mobility the und der die das charging bv gemeinde stadt stadtwerke strom netz für gesellschaft aktiengesellschaft company beteiligungen verwaltung verwaltungs mit haftung beschränkter international vertrieb unternehmen inc ltd'.split(' '));
 const LEGAL = new Set('gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit'.split(' '));
-const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32, ROAD = 64, ALWAYS = 128, SELF = 256;
+const CUST = 1, FREE = 2, DC = 4, HOURS = 8, PRIV = 16, OPEN = 32, ROAD = 64, ALWAYS = 128, SELF = 256, SHOP = 512, GUEST = 1024, FIRM = 2048, TRUCKS = 4096, MIX = 8192;
 const COMMUNAL = /stadtwerk|gemeindewerk|überlandwerk|überlandzentrale|energieversorgung|elektrizitätswerk|e-werk|betriebswerke|^gemeinde /i;
 const PUBNET = /ladenetz|ladeverbund|technische werke/i; // gemeldeter Betreiber ist nach seiner Bezeichnung selbst ein öffentliches Ladenetz oder ein Versorger (Gattungswörter)
 const AT_ROAD = /(^|[^a-z0-9äöüß])(a ?\d{1,3}(?![0-9a-z])|rastplatz|rastanlage|raststätte)/i; // Meldung nennt selbst Autobahn oder Rastanlage
@@ -59,9 +59,13 @@ export function evidence(st, rows, meta) {
     if (!oh && !always && !(m.r[2] & HOURS)) { const l = [...new Set(rows.filter(r => r[3] === m.r[3] && r[4] === m.r[4] && haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= .15).map(r => r[5] || (r[2] & ALWAYS ? '*' : '')).filter(Boolean))]; if (l.length === 1) { if (l[0] === '*') always = true; else oh = l[0]; } }
     // 3.7.6: Fremder Betreiber am selben Standort (by 'site'), der nur wegen seiner Angaben an anderen Orten als öffentlich gilt, und hier keine eigene Zugangsangabe: kein Beleg.
     // Solche Betreiber führen auch Säulen auf Firmengelände. Es zählt dann nur „Keine Beschränkung“ für genau diesen Standort.
+    // 3.8.0: Meldet derselbe Betrieb am selben Standort für dieselbe Stromart teils „Keine Beschränkung“, teils „Nur für Kunden/Besucher“, gilt die Einschränkung (nicht für Ladenetze, Versorger und den Handel).
+    const kin = q => rows.filter(r => r !== m.r && (r[3] === m.r[3] || r[3].split(' ').some(x => m.r[3].split(' ').includes(x))) && q(r) && ((m.r[4] && r[4] === m.r[4]) || haversine({ lat: m.r[0], lon: m.r[1] }, { lat: r[0], lon: r[1] }) <= .15));
+    const mixed = !net && !!(f & FREE) && !(f & SHOP) && (!(f & OPEN) || !!(f & SELF)) && kin(r => r[2] & CUST && !(r[2] & ROAD) && !(r[2] & DC) === !(f & DC)).length > 0; if (mixed) f = f & ~FREE | CUST;
+    const truck = !!(f & TRUCKS) && !kin(r => !(r[2] & TRUCKS)).length; // Lkw-Säulen neben Pkw-Säulen desselben Betreibers sperren die Pkw-Säulen nicht
     const self = !!(f & SELF) && !(f & FREE) && m.by === 'site' && !util && !PUBNET.test(st.op || '');
     const rest = hpc && !!(f & ROAD), open = !!(f & FREE) || (!!(f & OPEN) && !self) || net || rest;
-    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), oh, always, priv: !!(m.r[2] & PRIV), ...(self && !open ? { self } : {}), hpc, dc: !!(m.r[2] & DC), stand };
+    return { k: open || f & CUST ? 'reg' : 'thin', by: m.by, net, open, cust: !!(f & CUST), free: !!(f & FREE), road: rest, hours: !!(m.r[2] & HOURS), oh, always, priv: !!(m.r[2] & PRIV), ...(f & SHOP ? { shop: true } : {}), ...(f & GUEST ? { guest: true } : {}), ...(f & FIRM ? { firm: true } : {}), ...(truck ? { truck } : {}), ...(mixed || f & MIX ? { mix: true } : {}), ...(self && !open ? { self } : {}), hpc, dc: !!(m.r[2] & DC), stand };
   }
   if (kind === 'net' || (kind === 'dc' && hpc)) return { k: 'net', stand };
   return { k: 'none', stand };
@@ -88,6 +92,18 @@ export async function attachAccess(stations) {
     if (e.k === 'reg' && s.groups?.length && s.groups.every(g => g.cur === 'unk')) s.groups = s.groups.map(g => ({ ...g, cur: e.dc ? 'dc' : 'ac', curSrc: 'reg' }));
   }
   return { ok: !failed, n: list.length, failed, stand: meta.stand };
+}
+// 3.8.0 Niederlande und Schweiz: Das amtliche Verzeichnis führt auch Ladepunkte „nur für Kunden/Besucher“, Personal- und Privatlader. Kennzeichen je Station (ac aus der Aufbereitung)
+// oder, solange der Datenstand es nicht enthält, aus der mitgelieferten Liste (Prüfkürzel der Kennung). Danach gilt dieselbe Regel wie in Deutschland (accessClass).
+const LIM_SRC = { ndw: 'NDW-Verzeichnis', ch: 'ich-tanke-strom.ch' };
+let limP = null;
+const limList = () => limP ||= again(`${BASE}ndw.json`).then(j => new Map(['p', 'f', 's', 'g'].flatMap(a => (j[a] || []).map(k => [k, a])))).catch(() => { limP = null; return null; });
+export function limitReg(a, st) { const hpc = (st.groups || []).some(g => (g.cur === 'dc' || g.cur === 'unk') && (g.kw || 0) >= 50); return { k: 'reg', by: 'op', src: LIM_SRC[st.src], net: a === 's', open: true, cust: a !== 'p', free: false, road: false, hours: false, oh: '', always: false, priv: a === 'p', ...(a === 's' ? { shop: true } : a === 'g' ? { guest: true } : a === 'f' ? { firm: true } : {}), hpc, dc: hpc }; }
+export async function attachLimits(stations) {
+  const l = stations.filter(s => LIM_SRC[s.src]); if (!l.length) return 0;
+  const m = l.some(s => s.src === 'ndw' && !s.lim) ? await limList() : null; let n = 0;
+  for (const s of l) { const a = s.lim || (s.src === 'ndw' && m?.get(hash(s.id))); if (a) { s.reg = limitReg(a, s); n++; } }
+  return n;
 }
 const cell = (la, lo) => Math.round(la * 200) * 1e5 + Math.round(lo * 200);
 function index(rows) { const m = new Map(); for (const r of rows) { const k = cell(r[0], r[1]); (m.get(k) || m.set(k, []).get(k)).push(r); } return m; }

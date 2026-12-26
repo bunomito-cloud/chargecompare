@@ -12,7 +12,9 @@ const meet = (a, b) => { for (const x of a) if (b.has(x)) return true; return fa
 export const sameOperator = (a, b) => !!a && !!b && (a.trim().toLowerCase() === b.trim().toLowerCase() || meet(opTokens(a), opTokens(b)));
 const normAddr = a => String(a || '').toLowerCase().replace(/straße/g, 'str').replace(/[^a-z0-9äöüß]/g, '');
 // Rechtsform am Ende weglassen – der vollständige Betreibername bleibt in den Details sichtbar
-export const shortOp = op => String(op || '').replace(/\s*(?:&\s*Co\.?\s*)?\b(GmbH(?:\s*&\s*Co\.?\s*KG)?|AG\s*(?:und|&)\s*Co\.?\s*KG|mbH|AG|SE|KG|KGaA|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?K\.|S\.p\.A\.|SpA|S\.r\.l\.|Srl|B\.V\.|BV|N\.V\.|Ltd\.?)\s*$/i, '').replace(/[,\s]+$/, '').trim() || String(op || '');
+// 3.8.0: auch Gerätekürzel und Postanschrift, die manche Betreiber in ihr Namensfeld schreiben. Nur Anzeige; die Tarifzuordnung nutzt weiter den gemeldeten Namen.
+const plainOp = s => /business owner at location/i.test(s) ? 'Betreiber vor Ort' : s.replace(/_+/g, ' ').replace(/\s*multi ?cluster\s*$/i, '').replace(/\s+(?:[\wäöüß.-]*(?:str\.?|straße|strasse|weg|platz|hof|ring|allee|gasse))\s+\d+\s?[a-z]?,?\s+\d{5}\s.*$/i, '').trim();
+export const shortOp = op => plainOp(String(op || '')).replace(/\s*(?:&\s*Co\.?\s*)?\b(GmbH(?:\s*&\s*Co\.?\s*KG)?|AG\s*(?:und|&)\s*Co\.?\s*KG|mbH|AG|SE|KG|KGaA|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?K\.|S\.p\.A\.|SpA|S\.r\.l\.|Srl|B\.V\.|BV|N\.V\.|Ltd\.?)\s*$/i, '').replace(/[,\s]+$/, '').trim() || String(op || '');
 const m = km => Math.round(km * 1000);
 
 // Preisgleichheit je Stromart: nur Meldungen mit identischen Tarifen werden zu einem Standort zusammengeführt
@@ -67,7 +69,7 @@ export function groupSites(list) {
 
 // OCM-Einträge, die eine Maschinendaten-Station doppeln: gleicher Betreiber ≤ 80 m, Betreiber unbekannt ≤ 80 m, oder ≤ 25 m in jedem Fall
 // 2.19: Roaming-/Ladekarten-Netze statt Betreiber (OCM/OSM nennen oft den Kartenanbieter): für die Dublettenprüfung wie „Betreiber unbekannt“
-export const ROAMING_NAME = /^(shell recharge( solutions)?( \([a-z]{2}\))?|(the ?)?new ?motion|charge ?it( mobility)?|charge ?& ?fuel|ladenetz(\.de)?|park ?& ?charge( \(d\))?|intercharge|hubject|nomadpower|charge ?now|plugsurfing|eliso|elvah|e-?charge ?up|ladefuchs)$/i;
+export const ROAMING_NAME = /^(shell recharge( solutions)?( \([a-z]{2}\))?|(the ?)?new ?motion|charge ?it( mobility)?|charge ?& ?fuel|ladenetz(\.de)?|park ?& ?charge( \(d\))?|intercharge|hubject|nomadpower|charge ?now|plugsurfing|eliso|elvah|e-?charge ?up|ladefuchs|\(?business owner at location\)?)$/i;
 // 2.20: Roaming-Dublette nur am selben Standort: keine Autobahn (gegenüberliegende Fahrbahnen), gleiche Straße falls beide bekannt,
 // verträgliche Technik (gemeinsame Stromart, falls beide bekannt)
 const MW = /autobahn|rast(stätte|anlage|platz|hof)|autohof|tank\s?&\s?rast|(^|[\s,(\/])A ?\d{1,3}(?![\d.,])/i;
@@ -205,7 +207,7 @@ function posInfo(st, osm, am, ok) {
 }
 
 // Anzeige: „Standort – Betreiber“ (Standort nur, wenn belegt)
-export const stTitle = st => st.siteName ? `${st.siteName} – ${shortOp(st.op) || st.name}` : (st.op || st.name || '');
+export const stTitle = st => st.siteName ? `${st.siteName} – ${shortOp(st.op) || st.name}` : (/_|\d{5}|^\(business owner/i.test(st.op || '') ? shortOp(st.op) : st.op) || st.name || '';
 export const navPoint = st => st.nav || { lat: st.lat, lon: st.lon, src: st.src };
 const KIND = { Parkplatz: 'Parkplatz', Parkhaus: 'Parkhaus' };
 export const siteLine = st => st.siteName ? `${st.siteName}${st.siteKind ? ' (' + (KIND[st.siteKind] || st.siteKind) + ')' : ''} · Betreiber ${st.op}` : '';

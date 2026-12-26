@@ -15,7 +15,7 @@ test('Zugang: privat/betriebsintern/ungeklärt werden nie als öffentlich einges
   assert.equal(accessClass(S({ src: 'osm', osm: { how: 'self', x: {} } })).cls, 'unknown');
   assert.equal(accessClass(S({ src: 'osm', osm: { how: 'self', x: { a: 'yes' } } })).cls, 'public');
   assert.equal(accessClass(S({ src: 'osm', osm: { how: 'self', x: { a: 'permit' } } })).kind, 'permit');
-  assert.equal(accessClass(S({ src: 'osm', osm: { how: 'self', x: { a: 'customers' } } })).kind, 'customers');
+  assert.equal(accessClass(S({ src: 'osm', osm: { how: 'self', x: { a: 'customers' } }, siteKind: 'Supermarkt' })).kind, 'customers');
   assert.equal(accessClass(S({ src: 'afir', reg: { k: 'reg', by: 'op' } })).cls, 'public');
   assert.equal(accessClass(S({ src: 'kwi', isTesla: true })).cls, 'public');
 });

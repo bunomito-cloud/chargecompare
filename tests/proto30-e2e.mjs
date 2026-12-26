@@ -47,7 +47,7 @@ const A = await page(REF, devices['iPhone 13']), B = await page(PROTO, devices['
 const cmp = {};
 // 3.4.8: Umwege werden auf der richtigen Fahrbahn gemessen – gegenüber einer Referenz vor 3.4.8 ändern sich auf Strecken Gesamtkosten und damit Empfehlungen; Preis, Status und Zugang bleiben streng gleich.
 // Voller Vergleich: CC_URL auf einen Stand ab 3.4.8 setzen (Abweichung dann nicht zulässig).
-const refV = await A.p.evaluate(() => window.CC.version || ''), NEU_UMWEG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30408, NEU_ZUGANG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30706, NEU_DAUER = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30708; // 3.7.6: strengerer Nachweis bei fremdem Betreiber, Umweg in jedem Profil bewertet
+const refV = await A.p.evaluate(() => window.CC.version || ''), NEU_UMWEG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30408, NEU_ZUGANG = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30800, NEU_DAUER = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30708; // 3.7.6: strengerer Nachweis bei fremdem Betreiber, Umweg in jedem Profil bewertet; 3.8.0: Zugang nach Standortart
 // 3.5: Ladestationen ohne belegten öffentlichen Zugang entfallen, belegte Kundenparkplätze (z. B. Handel) kommen hinzu. Gegen eine ältere Referenz wird deshalb je gemeinsamer Station verglichen:
 // Preis, Status, Kosten und Zugang bleiben streng gleich; jede entfallene Station muss ohne Beleg sein, jede neue einen haben. Rollen dürfen sich nur durch die geänderte Auswahl ändern.
 console.log('Referenz', refV, NEU_UMWEG ? '(vor 3.4.8: Gesamtkosten auf Strecken dürfen abweichen)' : '(voller Vergleich)');

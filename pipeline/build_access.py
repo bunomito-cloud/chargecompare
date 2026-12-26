@@ -14,13 +14,28 @@ STOP = set("gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany ener
 LEGAL = set("gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit".split())
 GENERIC = {"mobil", "network", "connect", "metering", "recharge", "park", "drive"}
 UTIL = re.compile(r"stadtwerk|gemeindewerk|energie|versorg|strom|netz|kraftwerk|elektrizit|infra\b|stadtdienst", re.I)
-PRIV = re.compile(r"mitarbeiter|belegschaft|betriebsgelände|werksgelände|firmengelände|dienstwagen|fuhrpark|nicht öffentlich|nur für bewohner|employees", re.I)
+PRIV = re.compile(r"mitarbeiter|belegschaft|personalpark|betriebsgelände|betriebshof|betriebspark|werks(?:gelände|parkpl|tor|zufahrt)|werkstatthof|firmen-?gel|firmen-?park|innengelände|(?:zufahrts?|zugangs?|park)-?berechtig|dienstwagen|dienstfahrz|firmenwagen|fuhrpark|ladeflotte|fleet ?spot|nicht öffentlich|nur für bewohner|(?<!neben )privat ?parkpl|privat(?:es)? grundstück|employees|pförtner|\binterne?r?\b|haupttor|(?<!stadt)\bwerk \d|(?:^|[/,·|-] ?|gebäude \S{1,6} |abfahrt |einfahrt |zufahrt )tor \d|(?:montage|produktions|lager|fahrzeug|auslieferungs|flash)halle", re.I)
+SAYS_OPEN = re.compile(r"öffentlich(?:er?|es)? (?:zugänglich|auf|parkplatz)|öffentl\. ?(?:zug|park)|kostenpflichtiger parkplatz|jederzeit zugänglich|frei zugänglich", re.I)  # ausdrückliche Gegenangabe in der Standortbezeichnung
+FACTORY = re.compile(r"(?:,| -) (?:Werk|Standort) [A-ZÄÖÜ][a-zäöü]")  # Betreiber ist nach seinem Namen selbst ein Werk („… AG, Werk Musterstadt“)
 CUST, FREE, DC, HOURS, PRIVTXT, OPEN, ROAD, ALWAYS, SELF = 1, 2, 4, 8, 16, 32, 64, 128, 256  # Merkmale; HOURS: Zugangszeit eingeschränkt, ALWAYS: vom Betreiber als rund um die Uhr gemeldet
-REV = 3  # Kachelformat: seit 2 mit Zugangszeiten je Ladeeinrichtung (6. Feld, OSM-Schreibweise), seit 3 mit Merkmal SELF
+SHOP, GUEST, FIRM, TRUCKS, MIX = 512, 1024, 2048, 4096, 8192
+REV = 4  # Kachelformat: seit 2 mit Zugangszeiten je Ladeeinrichtung (6. Feld, OSM-Schreibweise), seit 3 mit Merkmal SELF, seit 4 mit Standortart (SHOP, GUEST, FIRM, TRUCKS) und MIX
+# 3.8.0 Standortart, nur aus amtlichen Bezeichnungen. „Nur für Kunden/Besucher“ heißt am Supermarkt etwas anderes als am Werk: Beim Handel, in Gastronomie, Hotel, Freizeit
+# oder im öffentlichen Parkhaus kann jeder Kunde sein (SHOP, GUEST), bei einem Betrieb nur, wer dort zu tun hat. Ohne eines dieser Merkmale bleibt die Bedingung unerfüllt.
+SHOPS = re.compile(r"supermarkt|verbrauchermarkt|verbrauchermärkte|discounter|nahversorg|einkaufs(?:zentrum|center|markt|park|passage)|\bekz\b|shopping|fachmarkt|baumarkt|bauzentrum|garten-?center|gartenmarkt|getränkemarkt|möbelhaus|einrichtungshaus|kaufhaus|kaufhalle|warenhaus|drogeriemarkt|lebensmittelm|\be-?center\b|hofladen|outlet|(?:^|[^a-zäöüß])(?:aldi|lidl|kaufland|kland|k-?land|rewe|edeka|penny|netto|norma|tegut|famila|marktkauf|combi|globus|toom|obi|hornbach|bauhaus|hagebau\w*|ikea|rossmann|metro|feneberg|v-?markt|wasgau|nahkauf|bio company|media ?markt|saturn|dehner)(?![a-zäöüß])", re.I)
+GUESTS = re.compile(r"hotel|\bmotel|gasthof|gasthaus|gaststätte|gästehaus|restaurant|\bcaf[eé]\b|pizzeria|brauhaus|weingut|ferienwohnung|ferienhof|mcdonald|burger king|freizeit|erlebnis|schwimmbad|hallenbad|freibad|schwimmhalle|strandbad|therme|sauna|museum|\bzoo\b|tierpark|spieleland|\bgolf|stadion|\bkino|theater|camping|wohnmobil|seilbahn|bergbahn|skilift|rasthof|autohof|raststätte|tankstelle|besucherzentrum|schloss\b|\bburg\b|rathaus|bürgerhaus|\bflughafen|\bmesse\b|festhalle|stadthalle|kongress", re.I)
+PARKOP = re.compile(r"parkraum|parkhaus|parkgarage|parkhochhaus|contipark|servipark|\bpark one\b|\bapcoa\b|\bgoldbeck parking|\bparking\b", re.I)  # Betreiber bewirtschaftet öffentlichen Parkraum
+GARAGE = re.compile(r"parkhaus|parkgarage|tiefgarage|parkdeck", re.I)  # nur zusammen mit einem Versorger oder Ladenetz; Werke haben eigene Parkhäuser
+VISITORS = re.compile(r"besucher(?!parkhaus|parkgarage|bergwerk|zentrum)|gäste ?(?:&|und|u\.) ?besucher|geschäftskunden", re.I)
+CIVIC = re.compile(r"rathaus|gemeinde|\bstadt\b|landratsamt|bürgerhaus|klinik|krankenhaus|hospital|universität|hochschule|schule|friedhof|kirche|bad\b|manufaktur|halle\b|natur|eichen|quartier|\bsee\b|strand|hafen", re.I)
+# Reine Lkw-Ladeplätze sind öffentlich, für Pkw aber nicht nutzbar. Milence sperrt Pkw ausdrücklich aus (auto-motor-und-sport.de, „Günstiger Ladestrom für E-Autos bei Milence verboten“).
+TRUCKSITE = re.compile(r"truck (?:only|charging|parking)|park your truck|nur (?:für )?lkw|lkw[- ]?(?:lade|only|wache)|\(lkw\)", re.I)
+TRUCKOP = re.compile(r"\bmilence\b", re.I)  # Tatsachenliste mit Quelle (oben): Betreiber, deren Ladeparks für Pkw gesperrt sind
+TRUCKPARK = re.compile(r"lkw[- ]?parkpl|truck\s*(?:/|$)", re.I)  # nur bei Schnellladern: Wechselstromsäulen am Lkw-Parkplatz sind für Pkw gedacht
 # SELF (nur zusammen mit OPEN): Der Betreiber gilt allein wegen seiner Angaben an ANDEREN Standorten als öffentlich, nicht nach seiner Art. Solche Betreiber führen oft Säulen auf Firmengelände.
 # Für einen Standort ohne eigene Zugangsangabe ist das kein Beleg, sobald dort eine andere Firma als Betreiber gemeldet ist (access.js).
 # ROAD: Schnelllader an einer Rastanlage oder einem Rastplatz (amtliche Standortbezeichnung). „Nur für Kunden/Besucher“ meint dort die Reisenden; LKW-Lader ausgenommen.
-REST = re.compile(r"rastplatz|rastanlage|raststätte|autobahn-?rasthaus", re.I)
+REST = re.compile(r"rastplatz|rastanlage|raststätte|autobahn-?rasthaus|\bfahrtr(?:\.|ichtung)", re.I)
 TRUCK = re.compile(r"\blkw\b|truck", re.I)
 # OPEN: der Betreiber ist nach seiner Art auf öffentliches Laden ausgerichtet (Versorger, Kommune, Lade- oder Parkraumbetreiber; Gattungsbegriffe, keine Firmennamen)
 # oder erklärt seine Standorte im Register überwiegend selbst als „Keine Beschränkung“. Firmenwerke, Institute, Autohäuser stehen oft OHNE Angabe im Register
@@ -97,24 +112,35 @@ def load(path):
     num = lambda x: float(x.replace(",", ".")) if x else None
     sites = {}
     n = 0
-    decl = collections.defaultdict(lambda: [set(), 0, 0])  # Selbstauskunft je Betreiber: Orte ohne Beschränkung, Einträge frei, Einträge nur Kunden
+    decl = collections.defaultdict(lambda: [set(), 0, 0, set()])  # Selbstauskunft je Betreiber: Adressen ohne Beschränkung, Einträge frei, Einträge nur Kunden, Adressen nur Kunden
     for r in csv.DictReader(lines[i:], delimiter=";"):
         park = (r["Informationen zum Parkraum"] or "").lower(); d = decl[r["Betreiber"]]
         if "keine besch" in park: d[0].add((r["Postleitzahl"], r["Straße"])); d[1] += 1
-        elif "kunden" in park: d[2] += 1
+        elif "kunden" in park: d[2] += 1; d[3].add((r["Postleitzahl"], r["Straße"]))
     total = collections.Counter(); adr = collections.defaultdict(set); orte = collections.defaultdict(set)
     for r in csv.DictReader(lines[i:], delimiter=";"):
         b = r["Betreiber"]; total[b] += 1; adr[b].add((r["Postleitzahl"], r["Straße"], r["Hausnummer"])); orte[b].add(r["Ort"])
     # Flächennetz: viele Adressen in vielen Gemeinden mit je ein bis zwei Säulen. Werke, Institute und Handelsketten haben viele Säulen an wenigen Adressen.
     spread = lambda b: len(adr[b]) >= 20 and len(orte[b]) >= 8 and total[b] <= 2 * len(adr[b]) and not NOPUB.search(b)
     own_open = lambda b: len(decl[b][0]) >= 5 and decl[b][1] >= 9 * decl[b][2] and (decl[b][1] >= .2 * total[b] or spread(b))
+    # 3.8.0: Betrieb, dessen Einträge „Keine Beschränkung“ kein belastbarer Beleg sind: Er meldet seine Standorte weit überwiegend „nur für Kunden/Besucher“ (mindestens 3 Adressen, 3-mal so viele Einträge)
+    # oder widerspricht sich an mindestens 3 Adressen selbst. Ausgenommen sind Lade-, Energie- und Parkraumbetreiber: Dort unterscheiden sich die Standorte tatsächlich.
+    unreliable = lambda b: len(decl[b][3]) >= 3 and (decl[b][2] >= 3 * decl[b][1] or (decl[b][2] >= decl[b][1] and len(decl[b][0] & decl[b][3]) >= 3)) and not (PUBOP.search(b) and not NOPUB.search(b)) and not re.search(r"strom|energ|\blade|charg|mobili|park", b, re.I)
     for r in csv.DictReader(lines[i:], delimiter=";"):
         la, lo = num(r["Breitengrad"]), num(r["Längengrad"])
         if not la or not lo or not (47 <= la <= 55.2 and 5.5 <= lo <= 15.3):
             continue
         n += 1
         park = (r["Informationen zum Parkraum"] or "").lower()
-        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else ALWAYS if r["Öffnungszeiten"] == "247" else 0) | (OPEN if PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"]) else OPEN | SELF if own_open(r["Betreiber"]) else 0) | (PRIVTXT if PRIV.search(f"{r['Standortbezeichnung']} {r['Adresszusatz']}") else 0)
+        f = (CUST if "kunden" in park else FREE if "keine besch" in park else 0) | (DC if "schnell" in r["Art der Ladeeinrichtung"].lower() else 0) | (HOURS if r["Öffnungszeiten"] == "Eingeschränkt" else ALWAYS if r["Öffnungszeiten"] == "247" else 0) | (OPEN if PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"]) else OPEN | SELF if own_open(r["Betreiber"]) else 0) | (PRIVTXT if PRIV.search(label := f"{r['Standortbezeichnung']} / {r['Adresszusatz']}") and not SAYS_OPEN.search(label) or FACTORY.search(r["Betreiber"]) else 0)
+        name = f"{label} / {r['Anzeigename (Karte)']} / {r['Betreiber']}"
+        f |= (SHOP if SHOPS.search(name) else 0) | (GUEST if GUESTS.search(name) or PARKOP.search(r["Betreiber"]) or (GARAGE.search(label) and PUBOP.search(r["Betreiber"]) and not NOPUB.search(r["Betreiber"])) else 0)
+        if VISITORS.search(label) and not f & (SHOP | GUEST) and not SAYS_OPEN.search(label) and (f & CUST or (not CIVIC.search(f"{label} {r['Straße']}") and not (f & DC and f & OPEN and not f & SELF))):
+            f |= FIRM
+        if (TRUCKSITE.search(name) or TRUCKOP.search(r["Betreiber"]) or f & DC and TRUCKPARK.search(name)) and not re.search(r"\bpkw\b", name, re.I):
+            f |= TRUCKS
+        if f & FREE and not f & (SHOP | GUEST) and unreliable(r["Betreiber"]):
+            f = f & ~FREE | MIX
         where = f"{r['Standortbezeichnung']} {r['Adresszusatz']} {r['Anzeigename (Karte)']} {r['Straße']}"
         if f & DC and REST.search(where) and not TRUCK.search(where + r["Betreiber"]):
             f |= ROAD

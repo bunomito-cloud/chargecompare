@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.7.9';
+export const VERSION = '3.8.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -919,10 +919,10 @@ function coverageSummary(res) {
   const b = res.base || res.cands, noPrice = b.filter(c => !c.offer).length, sup = b.filter(c => c.st.supplement).length, uns = b.filter(c => c.unsure).length;
   const parts = [];
   if (res.filteredOut) parts.push(`${res.filteredOut} weitere Station${res.filteredOut === 1 ? '' : 'en'} durch den Filter „${filterText(S.car)}“ ausgeblendet${res.filteredAc ? ` (davon ${res.filteredAc} nur AC)` : ''}`);
-  if (res.filteredPrivate) parts.push(`${res.filteredPrivate} nicht öffentlich zugängliche Ladepunkt${res.filteredPrivate === 1 ? '' : 'e'} (privat/betriebsintern/Flotte/Mitarbeiter/Genehmigung) ausgeschlossen`);
+  if (res.filteredPrivate) parts.push(`${res.filteredPrivate} nicht öffentlich zugängliche Ladepunkt${res.filteredPrivate === 1 ? '' : 'e'} (privat, Betriebe und deren Besucher, Mitarbeiter, Flotte, nur Lkw, Genehmigung) ausgeschlossen`);
   if (res.sources?.some(x => /^Ladesäulenregister/.test(x.name) && !x.ok)) parts.push('Zugangsnachweis gerade nicht vollständig abrufbar: Gezeigt werden vorsorglich nur bekannte öffentliche Ladenetze – bitte später erneut suchen');
   if (res.filteredUnk) parts.push(`${res.filteredUnk} ohne belegten oder mit widersprüchlichem öffentlichen Zugang ausgeblendet (z. B. Firmen- und Wohnanlagenlader; ein gemeldeter Preis ist kein Zugangsnachweis)`);
-  if (res.filteredCust) parts.push(`${res.filteredCust} Kundenparkplätze ausgeblendet (Freigabe unter Einstellungen → Kundenparkplätze)`);
+  if (res.filteredCust) parts.push(`${res.filteredCust} Kundenparkplätze von Handel, Hotels oder Parkhäusern ausgeblendet (Freigabe unter Einstellungen → Kundenparkplätze)`);
   if (noPrice) parts.push(`${noPrice} ohne aktuellen Preis (grau, „Preis unbekannt“${S.filt.grey ? ' – derzeit ausgeblendet' : ' – bleiben sichtbar'})`);
   if (sup) parts.push(`${sup} nur ergänzend erfasst (OpenStreetMap bzw. Open Charge Map, nicht im AFIR-/NDW-Register gemeldet)`);
   if (uns) parts.push(`${uns} mit unbekannter Stromart/Leistung – Filter weder bestätigt noch widerlegt`);
