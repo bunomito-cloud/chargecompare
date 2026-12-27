@@ -1,7 +1,7 @@
 // 3.6: Persönlich bester Ladestopp – Favoriten, Komfortwünsche, Zugangszeiten und Tarifzeitfenster an einer Stelle bewertet.
 // Reine Logik ohne Oberfläche und Netz. Alle Beträge wirken nur auf die AUSWAHL, nie auf ausgewiesene Kosten. Grenzen, die kein Wunsch aufhebt:
 // Zugangsnachweis (tariff.accessShown), belegte Schließzeiten (gateOf → shut), Akkureserven und Erreichbarkeit (Planung in core.js).
-import { haversine, isSideSite, MAX_DETOUR_KM } from './core.js';
+import { haversine, isSideSite, isRetail, MAX_DETOUR_KM } from './core.js';
 import { ohState, parseOH } from './oh.js';
 import { segments, isTimed } from './tariff.js';
 import { shortOp } from './sites.js';
@@ -22,8 +22,28 @@ const dayDE = d => d ? d.split('-').reverse().join('.') : '';
 const LODGING = /hotel|hostel|gasthof|g[äa]stehaus|(^|[^a-zäöüß])(motel|pension|resort|inn|lodge|ferienwelt|ferienpark|apart(ment)?haus|auberge|albergo|agriturismo)(?![a-zäöüß])/i;
 export const hotelBound = st => !st?.reg?.road && (/^(hotel|motel)$/i.test(st?.siteKind || '') || LODGING.test([st?.name, st?.siteName, st?.op].filter(Boolean).join(' | ').replace(/(^|\s)(am|a\.|im|den|vom|ob\.?)\s+inn(?![a-zäöüß])/gi, ' ')));
 export const HOTEL_TXT = 'Am Hotel: Zufahrt ohne Übernachtung zur Ankunftszeit nicht belegt (Schranke oder Gästeparkplatz möglich)';
-export function gateOf(st, at, minutes = 0, { notes = [], cf = null, guest = false } = {}) {
-  const cc = st.cc || 'DE', end = new Date(+at + Math.max(0, minutes) * 6e4), rules = [];
+// 3.8.0 Höchstparkdauer aus OpenStreetMap: nur eindeutige Werte („2 hours“, „90 minutes“); Angaben mit Zeitbedingung oder ohne Einheit bleiben unberücksichtigt
+export const stayMin = s => { const m = /^\s*(\d+(?:[.,]\d+)?)\s*(h|hours?|std|stunden?|min|minutes?|minuten)\s*$/i.exec(String(s || '')); return m ? Math.round(parseFloat(m[1].replace(',', '.')) * (/^(h|s)/i.test(m[2]) ? 60 : 1)) : null; };
+export function gateOf(st, at, minutes = 0, opt = {}) {
+  const g = gateCore(st, at, minutes, opt), max = st.osm?.how === 'op' || st.src === 'osm' ? stayMin(st.osm?.x?.ms) : null;
+  if (!max || max < 15 || g.shut || !(minutes > max)) return g; // länger laden als erlaubt parken: Hinweis und nachrangig, kein Ausschluss
+  return { ...g, k: 'unsure', stay: max, text: `Höchstparkdauer ${max % 60 ? `${max} min` : `${max / 60} h`} (OpenStreetMap), Ladung dauert etwa ${Math.round(minutes)} min · ${g.text}` };
+}
+// Zustand über die ganze Ladedauer: offen erst, wenn keine Sperrzeit dazwischen liegt (über Nacht). Das Ende zählt nicht mehr mit – bis 24:00 geladen ist nicht „nach Mitternacht“.
+function overStay(oh, at, minutes, cc) {
+  for (let m = 30; m < minutes; m += 30) { const x = ohState(oh, new Date(+at + m * 6e4), { cc }); if (!x.known || !x.open) return x; }
+  return ohState(oh, minutes > 0 ? new Date(+at + minutes * 6e4 - 1) : at, { cc });
+}
+// 3.8.0 Markt am Ladeplatz: Trägt der Standort den Namen eines Markts, zählt dieser; sonst genügt ein geöffneter. „Geschlossen“ nur, wenn alle bekannten Märkte vor Ort zu sind und keiner ohne Zeiten bleibt.
+function shopAt(st, cf, at, minutes, cc) {
+  let l = (cf?.items || []).filter(i => i.kat === 's' && i.onsite); const own = norm([st.siteName, st.name, st.op].filter(Boolean).join(' ')), named = l.filter(i => { const w = norm(i.name).split(/[^a-z0-9]+/)[0]; return w.length > 2 && own.split(/[^a-z0-9]+/).includes(w); });
+  if (named.length) l = named;
+  const k = l.filter(i => i.state && i.state.open !== undefined && i.oh).map(i => ({ i, a: ohState(i.oh, at, { cc }), b: overStay(i.oh, at, minutes, cc) })).filter(x => x.a.open !== undefined);
+  const best = k.find(x => x.a.open && x.b.open) || k.find(x => x.a.open) || k[0]; if (!best) return null;
+  return { ...best, shut: k.length === l.length && k.every(x => x.a.known && !x.a.open) };
+}
+function gateCore(st, at, minutes, { notes = [], cf = null, guest = false }) {
+  const cc = st.cc || 'DE', rules = [];
   const n = notes.find(x => Number.isFinite(x?.lat) && haversine(x, st) <= NOTE_KM); if (n?.oh) rules.push({ oh: n.oh, src: 'own', by: 'laut deiner Notiz' });
   if (st.reg?.oh) rules.push({ oh: st.reg.oh, src: 'reg', by: `laut Ladesäulenregister${st.reg.stand ? ` (Stand ${dayDE(st.reg.stand)})` : ''}` });
   if (st.oh) rules.push({ oh: st.oh, src: 'op', by: 'laut Stationsmeldung' });
@@ -31,7 +51,7 @@ export function gateOf(st, at, minutes = 0, { notes = [], cf = null, guest = fal
   for (const r of rules) { // mehrere Angaben: die strengere gilt
     // Nennt die Angabe alle sieben Tage mit gleicher Zeit, gilt sie auch am Feiertag; fehlen Sonntag oder Feiertag, bleibt der Feiertag ungewiss
     const w = parseOH(r.oh), daily = w && !w.ph && w.week.every(d => d?.length && JSON.stringify(d) === JSON.stringify(w.week[6])), x = daily ? r.oh + `; PH ${w.week[6].map(t => t.map(m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`).join('-')).join(',')}` : r.oh;
-    const a = ohState(x, at, { cc }), b = ohState(x, end, { cc }), base = { src: r.src, oh: r.oh, hours: wdDE(r.oh), by: r.by };
+    const a = ohState(x, at, { cc }), b = overStay(x, at, minutes, cc), base = { src: r.src, oh: r.oh, hours: wdDE(r.oh), by: r.by };
     if (a.open === undefined) continue;
     if (!a.known) { unsure ||= { k: 'unsure', shut: false, ...base, text: `Zugang ${wdDE(r.oh)} ${r.by}; heute Feiertag – Zugang ungewiss` }; continue; }
     if (!a.open) return { k: 'closed', shut: true, ...base, text: `Bei Ankunft nicht zugänglich: Zugang ${wdDE(r.oh)} ${r.by}` };
@@ -39,16 +59,24 @@ export function gateOf(st, at, minutes = 0, { notes = [], cf = null, guest = fal
     ok ||= /durchgehend/.test(a.text) ? { k: 'always', shut: false, ...base, text: `Durchgehend zugänglich ${r.by}` } : { k: 'open', shut: false, ...base, until: a.until, text: `Bei Ankunft zugänglich (${wdDE(r.oh)}) ${r.by}` };
   }
   if (ok?.src === 'op' && st.src === 'osm' && hotelBound(st)) ok = null; // Verzeichniseintrag (OpenStreetMap) ist am Hotel kein Nachweis der Zufahrt; Sperrzeiten daraus gelten weiter (oben)
-  if (unsure) return unsure; if (ok) return ok;
-  if (st.reg?.always) return { k: 'always', shut: false, src: 'reg', text: `Rund um die Uhr zugänglich laut Ladesäulenregister${st.reg.stand ? ` (Stand ${dayDE(st.reg.stand)})` : ''}` };
+  if (unsure) return unsure;
+  // 3.8.0: „Rund um die Uhr“ und zugleich „nur für Kunden“ (Register) am Markt: Nach Ladenschluss ist dort niemand Kunde. Dann zählen die Ladenzeiten, nicht die Betriebszeit der Säule.
+  const retail = isRetail(st), custShop = !!st.reg?.cust && !st.reg.road && retail;
+  const shop = retail || isSideSite({ st }) || (st.reg?.cust && !st.reg.road) ? shopAt(st, cf, at, minutes, cc) : null, nm = shop ? `${shop.i.name || shop.i.art}: ${wdDE(shop.i.oh)}` : '';
+  if (custShop && shop?.shut && ok?.src !== 'own') return { k: 'closed', shut: true, src: 'shop', text: `Nur für Kunden des Markts (${st.reg.src || 'Ladesäulenregister'}), bei Ankunft geschlossen (${nm}, OpenStreetMap)` };
+  if (ok && !(custShop && ok.k === 'always' && ok.src !== 'own')) return ok;
+  if (st.reg?.always && !custShop) return { k: 'always', shut: false, src: 'reg', text: `Rund um die Uhr zugänglich laut Ladesäulenregister${st.reg.stand ? ` (Stand ${dayDE(st.reg.stand)})` : ''}` };
   // 3.7: „öffentlich“ laut Verzeichnis sagt nichts über Schranke und Uhrzeit. Am Hotel zählt nur eine Zugangszeit aus Register, Stationsmeldung oder eigener Notiz (oben); sonst keine Empfehlung.
   // Freigabe „Kundenparkplätze einbeziehen (als Hotelgast)“: höchstens ungewiss, also nur ohne brauchbare Alternative.
   if (hotelBound(st)) return guest ? { k: 'unsure', shut: false, hotel: true, src: 'none', text: HOTEL_TXT } : { k: 'hotel', shut: true, hotel: true, src: 'none', text: `${HOTEL_TXT} – nicht empfohlen` };
   // Händler- und Kundenparkplätze ohne eigene Zugangsangabe: nach Ladenschluss kann die Zufahrt gesperrt sein – unbekannt, nicht „geschlossen“
-  if (isSideSite({ st }) || st.reg?.cust) {
-    const shop = cf?.items?.find(i => i.kat === 's' && i.onsite && i.state && i.state.open !== undefined), oh = shop?.oh || SHOP_HOURS, a = ohState(oh, at, { cc }), b = ohState(oh, end, { cc });
-    if (!a.open || !b.open || !a.known) return { k: 'unsure', shut: false, src: 'none', text: shop ? `Zufahrt nach Ladenschluss nicht belegt (${shop.name || shop.art}: ${wdDE(shop.oh)}) – Parkplatz kann gesperrt sein` : 'Händler- oder Kundenparkplatz: Zufahrt außerhalb der Ladenzeiten nicht belegt' };
+  if (retail || isSideSite({ st }) || (st.reg?.cust && !st.reg.road)) {
+    const a = shop?.a || ohState(SHOP_HOURS, at, { cc }), b = shop?.b || overStay(SHOP_HOURS, at, minutes, cc);
+    if (!a.open || !b.open || !a.known) return { k: 'unsure', shut: false, src: 'none', text: shop ? a.open && a.known ? `Markt schließt vor Ladeende (${nm}, OpenStreetMap) – Parkplatz kann danach gesperrt sein` : !a.known ? `Heute Feiertag, Öffnung des Markts ungewiss (${nm}, OpenStreetMap) – Parkplatz kann gesperrt sein` : `Zufahrt nach Ladenschluss nicht belegt (${nm}) – Parkplatz kann gesperrt sein` : `${custShop ? 'Nur für Kunden des Markts' : 'Händler- oder Kundenparkplatz'}: Zufahrt außerhalb der Ladenzeiten nicht belegt` };
+    if (custShop || (retail && shop)) return { k: 'unk', shut: false, src: 'none', text: `${shop ? `Markt bei Ankunft geöffnet (${nm}, OpenStreetMap)` : 'Ankunft in üblichen Ladenzeiten'}. ${custShop ? `Laut ${st.reg.src || 'Ladesäulenregister'} nur für Kunden; ` : ''}Zufahrtszeiten der Ladestation nicht angegeben` };
   }
+  // Register nennt eine zeitliche Einschränkung ohne Uhrzeiten: tagsüber nur Hinweis, sonst ungewiss
+  if (st.reg?.hours && !st.reg.oh) { const day = ohState(SHOP_HOURS, at, { cc }).open && overStay(SHOP_HOURS, at, minutes, cc).open; return { k: day ? 'unk' : 'unsure', shut: false, src: 'reg', text: 'Zugang zeitlich eingeschränkt laut Ladesäulenregister, Uhrzeiten dort nicht angegeben' }; }
   return { k: 'unk', shut: false, src: 'none', text: 'Zugangszeiten der Ladestation nicht angegeben' };
 }
 

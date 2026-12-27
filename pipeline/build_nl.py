@@ -172,6 +172,50 @@ def opening(loc: dict) -> str | None:
     return None
 
 
+# 3.8.0 Zugang: „publish“ heißt nur, dass der Ladepunkt gelistet werden darf. Eigene Angaben im selben Eintrag gehen vor:
+# p = privat oder Personal (Bezeichnung oder Auffahrt), f = nur Kunden/Besucher ohne belegte Standortart, s = nur Kunden eines Markts, g = nur Gäste (Hotel, Gastronomie, Parkhaus)
+HOME = re.compile(r"\bfam\b|\bfamilie\b|\bthuis(?! ?&)|\bhome$", re.I)  # nur bei höchstens drei Ladepunkten
+STAFF = re.compile(r"\bpriv[eé]\b|\bprivaat|personeel(?!s?\s?(?:diensten|zaken))|medewerkers?\b|werknemer|wagenpark|bedrijfsterrein|niet openbaar|\bemployees?\b|\bstaff\b|mitarbeiter|firmenpark", re.I)
+SHOP = re.compile(r"\b(?:lidl|aldi|albert heijn|jumbo|plus supermarkt|dirk van|coop|spar|migros|denner|landi|gamma|praxis|karwei|hornbach|ikea|intratuin|makro|sligro|supermarkt|winkelcentrum|einkaufszentrum|shopping)\b", re.I)
+GUEST = re.compile(r"hotel|\bmotel|restaurant|\bcaf[eé]\b|brasserie|camping|vakantiepark|zwembad|museum|theater|bioscoop|pretpark|dierentuin|parkeergarage|parkhaus|parking\b|van der valk", re.I)
+
+
+def limit(loc: dict) -> str | None:
+    name = str(loc.get("name") or "")
+    evses = [e for e in loc.get("evses") or [] if e.get("status") != "REMOVED"]
+    if loc.get("parking_type") == "ON_DRIVEWAY" or STAFF.search(name) or (HOME.search(name) and len(evses) <= 3):
+        return "p"
+    if not evses or not all("CUSTOMERS" in (e.get("parking_restrictions") or []) for e in evses):
+        return None
+    fac = set(loc.get("facilities") or [])
+    where = f"{name} {(loc.get('operator') or {}).get('name') or ''}"
+    return "s" if SHOP.search(where) or fac & {"SUPERMARKET", "MALL"} else "g" if GUEST.search(where) or fac & {"HOTEL", "RESTAURANT", "CAFE", "FUEL_STATION", "MUSEUM", "SPORT", "RECREATION_AREA"} else "f"
+
+
+def fnv(s: str) -> str:  # wie hash() in app/js/access.js
+    x = 0x811C9DC5
+    for c in s.encode():
+        x = ((x ^ c) * 0x01000193) & 0xFFFFFFFF
+    x &= 0x3FFFFFFF; out = ""
+    while True:
+        x, r = divmod(x, 36); out = "0123456789abcdefghijklmnopqrstuvwxyz"[r] + out
+        if not x:
+            return out
+
+
+def write_limits(locs, prefix: str, path: Path, stand: str | None) -> dict:
+    """Liste der eingeschränkten Standorte (Prüfkürzel der Kennung, keine Namen und Adressen) für Datenstände ohne das Feld „ac“."""
+    by: dict[str, list[str]] = {}
+    free = set()
+    for loc in locs:
+        k = fnv(f"{prefix}:{loc['id']}")
+        a = limit(loc) if loc.get("publish") is not False else None
+        by.setdefault(a, []).append(k) if a else free.add(k)
+    out = {"stand": (stand or "")[:10], **{a: sorted(k for k in v if k not in free) for a, v in sorted(by.items())}}
+    path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    return {a: len(v) for a, v in out.items() if a != "stand"}
+
+
 def build(locs, tariffs, out: Path, *, prefix: str, cc: str, bbox, source: str, license: str, status_at: str | None, default_vat: float = 21.0, label: str = "NL") -> int:
     tmap: dict[tuple, dict] = {}
     for t in tariffs:
@@ -230,6 +274,9 @@ def build(locs, tariffs, out: Path, *, prefix: str, cc: str, bbox, source: str, 
             "id": f"{prefix}:{loc['id']}", "s": prefix, "la": round(la, 5), "lo": round(lo, 5), "o": op,
             "a": addr, "g": list(groups.values()), "r": rates, "u": loc.get("last_updated"), "cc": cc,
         }
+        ac = limit(loc)
+        if ac:
+            st["ac"] = ac
         if caps:
             st["pc"] = sorted(caps)  # vom Betreiber gemeldete Zahlungsfähigkeiten des Ladepunkts (OCPI capabilities)
         if status:
@@ -253,7 +300,7 @@ def build(locs, tariffs, out: Path, *, prefix: str, cc: str, bbox, source: str, 
         dc = [s for s in sts if any(g["c"] == "dc" for g in s["g"])]
         (out / "dc" / f"{key}.json").write_text(
             json.dumps({"v": 1, "tile": key, "generated": gen, "status_at": status_at, "stations": dc}, ensure_ascii=False, separators=(",", ":")))
-    meta = {"v": 1, "generated": gen, "tile_deg": TILE, "tiles": sorted(tiles), "stations": n_st, "with_price": n_pr,
+    meta = {"v": 1, "ac": 1, "generated": gen, "tile_deg": TILE, "tiles": sorted(tiles), "stations": n_st, "with_price": n_pr,
             "source": source, "license": license, "status_at": status_at}
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     print(f"{label}: {n_st} Stationen, {n_pr} mit Tarif, {len(tiles)} Kacheln", file=sys.stderr)
@@ -262,9 +309,12 @@ def build(locs, tariffs, out: Path, *, prefix: str, cc: str, bbox, source: str, 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--out", type=Path, default=Path("app/data/nl"))
     ap.add_argument("--src", type=Path)
+    ap.add_argument("--limits", type=Path, help="nur die Liste eingeschränkter Standorte schreiben (app/data/access/ndw.json)")
     a = ap.parse_args()
+    if a.limits:
+        print(write_limits(load(a.src, FILES[0]), "ndw", a.limits, SNAPSHOT.get(FILES[0]))); return 0
     locs, tariffs = (load(a.src, f) for f in FILES)
     return build(locs, tariffs, a.out, prefix="ndw", cc="NL", bbox=((50.5, 53.8), (3.0, 7.4)),
                  source="NDW Open Data (opendata.ndw.nu), OCPI 2.2", license="NDW Open Data – frei nutzbar", status_at=SNAPSHOT.get(FILES[0]))

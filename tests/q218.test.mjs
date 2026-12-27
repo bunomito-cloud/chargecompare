@@ -31,9 +31,10 @@ test('EZE: Zeitgebühr in den Gesamtkosten (40 kWh an 11 kW ≈ 3,6 h)', () => {
   assert.ok(c.total > 40 * 0.38 + 3.5);
 });
 test('Zugang: Kundenparkplatz-Freigabe nur für Kunden/Gäste – nie privat, Mitarbeiter, Genehmigung, Lieferverkehr', () => {
-  const s = a => ({ src: 'osm', osm: { how: 'op', x: { a } } });
+  const s = a => ({ src: 'osm', siteKind: 'Hotel', osm: { how: 'op', x: { a } } });
   assert.equal(accessClass(s('customers')).kind, 'customers');
   assert.equal(accessClass(s('destination')).kind, 'customers');
+  assert.equal(accessClass({ ...s('customers'), siteKind: null }).kind, 'company', '3.8.0: ohne belegte Standortart (Handel, Gastronomie, Hotel, Parkhaus) keine Freigabe');
   assert.equal(accessClass(s('permit')).kind, 'permit');
   assert.equal(accessClass(s('delivery')).kind, 'permit');
   for (const a of ['private', 'no', 'employees', 'staff', 'residents']) assert.equal(accessClass(s(a)).cls, 'private', a);

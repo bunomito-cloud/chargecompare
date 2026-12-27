@@ -32,7 +32,7 @@ test('Zugang: Feiertag, unbekannt, rund um die Uhr und eigene Notiz bleiben unte
 });
 test('Registerkacheln: Zugangszeiten sind auswertbar; Kaufland Ansbach nach 20 Uhr zu, Kaufland Feuchtwangen nicht belegt', async () => {
   let n = 0; const bad = []; for (const f of fs.readdirSync(new URL('../app/data/access/t/', import.meta.url))) for (const r of JSON.parse(fs.readFileSync(new URL(`../app/data/access/t/${f}`, import.meta.url)))) if (r[5]) { n++; if (!parseOH(r[5])) bad.push(r[5]); }
-  assert.ok(n > 1000, String(n)); assert.deepEqual(bad, []); assert.equal(JSON.parse(fs.readFileSync(new URL('../app/data/access/meta.json', import.meta.url))).rev, 3);
+  assert.ok(n > 1000, String(n)); assert.deepEqual(bad, []); assert.equal(JSON.parse(fs.readFileSync(new URL('../app/data/access/meta.json', import.meta.url))).rev, 4);
   globalThis.fetch = async u => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(new URL('../app/data/access/' + String(u).split('/data/access/')[1].split('?')[0], import.meta.url))) });
   const mkK = (addr, lat, lon, kw) => ({ id: addr + kw, src: 'afir', cc: 'DE', op: 'Kaufland', name: 'Kaufland', addr, lat, lon, groups: [{ n: 2, cur: 'dc', kw, conn: ['ccs'], r: [] }] });
   const an = mkK('Ritter-von-Lang-Allee 7, 91522 Ansbach', 49.306436, 10.589467, 180), alt = mkK('Ritter-von-Lang-Allee 7, 91522 Ansbach', 49.305606, 10.588904, 93), fw = mkK('Dinkelsbühler Str. 34, 91555 Feuchtwangen', 49.161871, 10.326288, 82);
