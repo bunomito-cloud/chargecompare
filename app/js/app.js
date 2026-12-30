@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.8.0';
+export const VERSION = '3.8.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -825,6 +825,12 @@ function finish(res, { fromComfort = false, planned = false, staged = false } = 
     res.recs = withFullAlt(annotateRecs(recs), res.cands.filter(c => c.offer && RANKABLE(c.offer.status) && c.payOk !== false && (c.socArrive == null || c.socArrive >= 10)));
   } else {
     res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car, profile: res.profile = placeProfile(S.car), amen: res.amen, wish: res.wishRec });
+    // 3.8.1: Gibt es vor Ort gar keinen aktuellen Preis, wird mit dem gekennzeichneten gespeicherten Preis empfohlen statt gar nicht (Einstellung wie bei der Planung)
+    if (!res.recs.length && res.mode !== 'route' && S.trip?.saved !== false) {
+      const old = res.cands.filter(c => !c.offer && c.saved && c.savedCost).map(c => ({ ...c, offer: c.saved, cost: c.savedCost, payOk: true, useOk: true }));
+      res.recs = recommend(old, { mode: res.mode, car: S.car, profile: res.profile, amen: res.amen, wish: res.wishRec });
+      for (const r of res.recs) { r.why = `Kein aktueller Preis verfügbar. Gerechnet wird mit dem gespeicherten Preis vom ${new Date(r.c.offer.fetched).toLocaleDateString('de-DE')} – vor dem Laden in der App prüfen. ${r.why || ''}`.trim(); }
+    }
   }
   // Komfort-Empfehlung: günstigster Lader mit Toilette + (geöffneter) Verpflegung/Einkauf, Mehrkosten ggü. günstigster Option
   const cr = comfortRec(res);

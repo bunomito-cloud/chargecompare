@@ -6,8 +6,8 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.8.0** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 27.12.2026 freigegeben; Speicher `cc2.` wie bisher |
-| **Testversion 3.8.0** (gleicher Stand) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | bis 3.8.0 in `main` |
+| **Testversion 3.8.1** (Freigabe offen) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | bis 3.8.0 in `main`; 3.8.1 nur Test |
 
 - **Rückweg auf 3.7.9:** Zweig `sicherung-3.7.9-vor-3.8.0` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar. Ältere: `docs/verlauf/TECH_HANDOVER.md`.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
