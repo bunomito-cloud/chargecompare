@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.8.1';
+export const VERSION = '3.8.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -440,7 +440,7 @@ function candidate(st, c, detourKm, extra = {}) {
   // 3.8.0: Kundenparkplatz eines Markts – die Ladenzeiten gehören auch ohne ausdrückliche Übergabe dazu (Empfehlung, Reiseplan, Rückweg)
   const env = () => { if (!st.reg?.cust) return null; const v = cfAt(st, ENV_T); return v?.nodata ? null : v; };
   const gateAt = (t, m = 0, cf = null) => gateOf(st, t, m, { notes: S.siteNotes, cf: cf || env(), guest: !!S.profile.customerSites }), mins = (cost || savedCost)?.minutes ?? 30, arrive = eta || c.date;
-  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: availAt(st, cur, arrive), unsure: o.unsure, eta, ...extra };
+  return { gateAt, gate: gateAt(arrive, extra.kmAlong != null ? 0 : mins), tooFar: far, access: acc, restricted, st: { ...st, maxKw: o.maxKw, ownKw: o.ownKw }, offers: o.all, offer: o.best, saved, savedCost, groups: o.groups, points: o.points, cost, detourKm, cur, precond, when: c.date, payOk: o.best?.payOk, useOk: o.best ? RECOMMENDABLE(o.best.use) : undefined, avail: availAt(st, cur, arrive), unsure: o.unsure, eta, ...extra };
 }
 
 async function runPlace(p, when) {
@@ -1331,7 +1331,7 @@ function popupHtml(c, res, o, price, old) {
   <br><b>Preis:</b> ${o ? esc(priceMark(o)) + ' €/kWh · ' + esc(kindLabel(o)) + ' · ' + qBadge(o) + '<br><b>Zeitfenster:</b> ' + esc(windowInfo(o, c.eta || res.when || new Date()).short) : c.saved ? `≈ ${eur(c.saved.energyHi ?? c.saved.energy)} €/kWh · ${esc(PSTATE[priceState(c.saved).k])}, Stand ${priceState(c.saved).at} (nicht im Vergleich)` : old ? 'nur veralteter Preis ' + eur(old.energy) + ' €/kWh (nicht im Vergleich)' : 'kein aktueller Preis (UNBEKANNT)'}${!o && !c.saved ? `<br><span class="small"><b>Warum kein Preis?</b> ${esc(priceGapText(c))}</span>` : ''}
   ${c.st.siteName ? `<br><span class="small">Betreiber: ${esc(c.st.op)}</span>` : ''}
   ${c.st.supplement ? `<br><span class="small gap">⚠ ${esc(gapText(c.st))}</span>` : ''}
-  <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}
+  <br><b>Leistung:</b> ${c.unsure ? 'Stromart/Leistung unbekannt – Filter nicht bestätigt' : (c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' + (c.st.ownKw ? '(selbst erfasst) ' : '') : 'Leistung unbekannt · ') + c.cur.toUpperCase()} · ${esc(pointsInfo(c.st, c.points).text)}${c.st.osmUrl ? ` · <a href="${safeUrl(c.st.osmUrl)}" target="_blank" rel="noopener">OSM</a>` : ''}
   <br><b>Position:</b> ${esc(POSL[c.st.pos?.level] || POSL.unconfirmed)}
   <br><b>Zugang:</b> ${esc(c.access?.text || 'unbekannt')}${c.restricted ? ' – keine reguläre Empfehlung' : ''}
   <br><b>Zahlung:</b> ${o ? useBadge(o) + esc(payShort(o, c.st)) : esc(payFallback(c))}
@@ -1382,7 +1382,7 @@ function openPrice(id, at = null) {
   $('#pTitle').textContent = `Preis eintragen: ${stTitle(c.st).replace(/ – Tesla, Inc\.$/, '')}`;
   $('#pSub').textContent = `${span ? `Preis für ${span.from}–${span.to} Uhr${span.days ? ' an den markierten Wochentagen' : ''} – Preisfenster der geplanten Ankunft.` : 'Aktueller Preis an dieser Station.'}${known != null ? ` Bisher: ${f(known)} ${cur === 'EUR' ? '€' : cur}/kWh, ${st.text}${st.at ? ` (${st.at})` : ''}.` : ' Bisher kein Preis bekannt.'}`;
   $('#pKind').value = c.st.isTesla ? 'tesla' : o?.kind && [...$('#pKind').options].some(x => x.value === o.kind) ? o.kind : 'adhoc'; $('#pPay').value = c.st.isTesla ? 'tesla' : 'card'; // Standard „Karte (Form unklar)“ – Terminal nur, wenn selbst gesehen
-  $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = span?.from || ''; $('#pTo').value = span?.to || ''; $('#pNote').value = ''; $('#pCur').value = cur; document.querySelectorAll('.pDay').forEach(x => { x.checked = !!span?.days?.includes(+x.value); }); $('#pUntil').value = '';
+  $('#pKwRow').hidden = !!c.st.maxKw && !c.st.ownKw; $('#pKw').value = c.st.ownKw || ''; $('#pScope').checked = false; $('#pScope').disabled = !c.st.cc || !c.st.op; $('#pVal').value = ''; $('#pFrom').value = span?.from || ''; $('#pTo').value = span?.to || ''; $('#pNote').value = ''; $('#pCur').value = cur; document.querySelectorAll('.pDay').forEach(x => { x.checked = !!span?.days?.includes(+x.value); }); $('#pUntil').value = '';
   const same = $('#pSame'); same.hidden = known == null; same.dataset.v = known ?? ''; same.textContent = known == null ? '' : `${f(known)} ${cur === 'EUR' ? '€' : cur} stimmt noch`; $('#pMore').open = false;
   $('#dlgPrice').showModal();
 }
@@ -1391,7 +1391,8 @@ $('#dlgPrice').addEventListener('close', () => {
   if ($('#dlgPrice').returnValue !== 'save' || !priceSt) return;
   const v = Number($('#pVal').value.replace(',', '.'));
   const from = $('#pFrom').value, to = $('#pTo').value;
-  const r = addUserPrice(priceSt, { energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null, scope: $('#pScope').checked ? 'operator' : 'station', days: [...document.querySelectorAll('.pDay:checked')].map(x => +x.value), validUntil: $('#pUntil').value || null, current: priceCur });
+  const kw = $('#pKwRow').hidden ? null : Number($('#pKw').value) || null;
+  const r = addUserPrice(priceSt, { kw, energy: v, currency: $('#pCur').value.toUpperCase() || 'EUR', kind: $('#pKind').value, payment: [$('#pPay').value], note: $('#pNote').value, window: from && to ? { from, to } : null, scope: $('#pScope').checked ? 'operator' : 'station', days: [...document.querySelectorAll('.pDay:checked')].map(x => +x.value), validUntil: $('#pUntil').value || null, current: priceCur });
   if (!r.ok) { say(r.error, true); return; }
   renderResearch(); rerun(); say('Eigener Preis gespeichert – Ladeplan neu berechnet.');
 });

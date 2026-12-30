@@ -3,7 +3,7 @@ import { ohText } from './oh.js';
 import { dataUrl } from './config.js';
 import { attachAccess, attachLimits, prefetchAccess } from './access.js';
 import { contractOffers } from './contracts.js';
-import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator , aliasDuplicate, curDisjoint } from './sites.js';
+import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator, sameFamily, opTokens, aliasDuplicate, curDisjoint } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { loadRegions, placeStation } from './region.js';
@@ -651,8 +651,16 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
   return out;
 }
 
+// 3.8.2: Kennung geändert (Datenquelle gewechselt)? Nähe allein genügt nicht – sonst wandert der Preis zum Nachbarbetreiber am selben Standort.
+function sameStation(e, st) {
+  if (!e.lat || /tesla/i.test(e.operator || '') !== (!!st.isTesla || /tesla/i.test(st.op || ''))) return false;
+  const d = haversine(e, st);
+  if (opTokens(e.operator).size && opTokens(st.op).size) return d < 0.15 && (sameOperator(e.operator, st.op) || sameFamily(e.operator, st.op));
+  return d < 0.025; // eine Seite ohne Betreiberangabe: nur die unmittelbar selbe Stelle
+}
+
 function researchMatches(e, st, groups) {
-  if (e.stationId) return e.stationId === st.id || (e.lat && haversine(e, st) < 0.15);
+  if (e.stationId) return e.stationId === st.id || sameStation(e, st);
   if (e.country && e.country !== '*' && st.cc && e.country !== st.cc) return false;
   if (e.country && e.country !== '*' && !st.cc) return false;
   let re; try { re = new RegExp(e.match || e.operator, 'i'); } catch { return false; }
@@ -681,6 +689,9 @@ function researchOffer(e, now, fxRates, date, tz) {
 
 // Alle Angebote einer Station + das für den Nutzer maßgebliche (best)
 export function offersFor(st, { date, now, filters, research, profile, fxRates, contracts = null, tariffMode = 'all' }) {
+  // 3.8.2: Meldet keine Quelle die Leistung, zählt die selbst abgelesene dieser Station (nur auf diesem Gerät, als solche gekennzeichnet)
+  const ownKw = (st.groups || []).some(g => !g.kw) ? research.find(e => e.stationKw && e.stationId && researchMatches(e, st, []))?.stationKw : null;
+  if (ownKw) st = { ...st, groups: st.groups.map(g => g.kw ? g : { ...g, kw: ownKw, cur: g.cur === 'unk' ? (ownKw > 22 ? 'dc' : 'ac') : g.cur }) };
   let groups = matchingGroups(st, filters), unsure = false;
   if (!groups.length) { const u = unsureGroups(st, filters); if (u.length) { groups = u; unsure = true; } }
   const all = machineOffers(st, groups, date, now, fxRates);
@@ -720,5 +731,5 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
   if (st.npoints && groups.length === st.groups.length) points = Math.min(points, st.npoints); // OCM: Anschlüsse ≠ gleichzeitig nutzbare Ladepunkte
   // 3.5: Open Charge Map meldet bei Superchargern oft „1 Ladepunkt“ für den ganzen Standort – dann gilt die Stellplatzzahl des Tesla-Standortverzeichnisses
   if (st.src === 'ocm' && st.isTesla && st.kwi?.stalls > points) points = st.kwi.stalls;
-  return { all, best, groups, maxKw: kw, points, unsure };
+  return { all, best, groups, maxKw: kw, points, unsure, ownKw: ownKw || null };
 }

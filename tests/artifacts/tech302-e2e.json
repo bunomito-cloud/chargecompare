@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T17:08:16.657Z",
+ "at": "2026-12-30T19:23:26.747Z",
  "proto": "http://127.0.0.1:8771/prototype/",
  "res": [
   {
@@ -30,7 +30,7 @@
   {
    "n": "Cockpit – Instrument: Station, Gesamtkosten und Preisqualität identisch zum Kanon (erste Empfehlung)",
    "ok": true,
-   "d": "{\"hero\":\"20,35€\",\"q\":\"ok\"}"
+   "d": "{\"hero\":\"19,49€\",\"q\":\"ok\"}"
   },
   {
    "n": "Cockpit – Tickets: nur kanonische Stationen in kanonischer Reihenfolge (die „nächstgelegene Option“ darf zusätzlich erscheinen)",
@@ -50,7 +50,7 @@
   {
    "n": "Cockpit – Detail: Gesamtkosten und Preisqualität der ersten drei empfohlenen Stationen identisch zum Kanon",
    "ok": true,
-   "d": "[[\"vaylens:51c7\",\"20,35\",\"20,35\",\"ok\",\"ok\"],[\"eround:3eb8f\",\"17,51\",\"17,51\",\"ok\",\"ok\"],[\"vaylens:ec67\",\"19,59\",\"19,59\",\"ok\",\"ok\"]]"
+   "d": "[[\"vaylens:51c7\",\"19,49\",\"19,49\",\"ok\",\"ok\"],[\"eround:3eb8f\",\"17,51\",\"17,51\",\"ok\",\"ok\"],[\"vaylens:6c05\",\"19,82\",\"19,82\",\"ok\",\"ok\"]]"
   },
   {
    "n": "Strecke: Reiseinstrument (UX 12): Ladestopps = kanonische Stopps (IDs, Reihenfolge, kWh und Kosten je Stopp), Rollen wie res.recs, Ladezeiten als Schätzung",

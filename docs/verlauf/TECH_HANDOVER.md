@@ -392,3 +392,12 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Offen: Ladeleistung nur laut OSM; ohne sie nie sichere Empfehlung.
 - Tests: `tests/luecke381.test.mjs`.
 - Produktion 3.8.1 vom Eigentümer freigegeben. Sicherung: Zweig `sicherung-3.8.0-vor-3.8.1` (Stand von `main` vor der Freigabe).
+
+## Technik 3.8.2: eigene Stationsangaben, Quellenlage Österreich
+
+- Fehler: Ein erfasster Preis galt für jede Station im Umkreis von 150 m. Jetzt zählt die Kennung, sonst Nähe nur bei passendem Betreiber.
+- Ohne gemeldete Leistung wurde eine Station trotz eigenem Preis nie empfohlen: neues freiwilliges Feld im Preisdialog.
+- OSM-Aufbereitung liest ohne Steckerangabe die Leistung der ganzen Säule (wirkt mit dem nächsten Datenlauf von `main`).
+- E-Control-Ladestellenverzeichnis: Schnittstelle kostenlos, Registrierung mit eigenen Domains und Annahme der Nutzungsbedingungen nötig; ohne Schlüssel Antwort 401, Abfrage aus dem Browser wäre möglich. Die Bedingungen selbst waren nicht abrufbar; laut Zusammenfassung Dritter: kein Weitergeben als Datei oder Dienst, Quellenangabe, Logo, Veröffentlichung melden, Besuchszahlen je Quartal, Vertragsstrafe. Entscheidung des Eigentümers offen; nichts registriert, nichts eingebaut.
+- Tanken24: nennt selbst das E-Control-Verzeichnis als Quelle, keine auffindbare Erlaubnis zur Weiterverwendung: nicht genutzt.
+- Tests: `tests/eigenpreis382.test.mjs`.

@@ -1,11 +1,11 @@
 {
- "at": "2026-12-26T17:08:10.702Z",
+ "at": "2026-12-30T19:23:18.731Z",
  "ref": "https://bunomito-cloud.github.io/chargecompare/",
  "res": [
   {
    "n": "Nürnberg DC ≥ 50: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "90 / 90 Stationen"
+   "d": "89 / 89 Stationen"
   },
   {
    "n": "Nürnberg DC ≥ 50: Empfehlungen (Rolle, Station, Kosten) identisch",
@@ -20,7 +20,7 @@
   {
    "n": "Nürnberg DC ≥ 50: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)",
    "ok": true,
-   "d": "{\"pass\":true,\"hero\":\"20,36\",\"want\":\"20,36\",\"alts\":5,\"near\":1}"
+   "d": "{\"pass\":true,\"hero\":\"19,50\",\"want\":\"19,50\",\"alts\":5,\"near\":1}"
   },
   {
    "n": "Nürnberg AC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
@@ -60,12 +60,12 @@
   {
    "n": "Fürth Alle: Prototyp zeigt Kernwerte (Hauptbetrag, Alternativen, vollständiger Ladeplan)",
    "ok": true,
-   "d": "{\"pass\":true,\"hero\":\"25,95\",\"want\":\"25,95\",\"alts\":5,\"near\":1}"
+   "d": "{\"pass\":true,\"hero\":\"24,85\",\"want\":\"24,85\",\"alts\":5,\"near\":1}"
   },
   {
    "n": "Strecke Nürnberg → Regensburg DC: Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "116 / 116 Stationen"
+   "d": "115 / 115 Stationen"
   },
   {
    "n": "Strecke Nürnberg → Regensburg DC: Empfehlungen (Rolle, Station, Kosten) identisch",
@@ -85,7 +85,7 @@
   {
    "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Kandidaten, Preise, Status, Kosten, Zugang identisch",
    "ok": true,
-   "d": "282 / 282 Stationen"
+   "d": "280 / 280 Stationen"
   },
   {
    "n": "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan): Ladeplan vorhanden (Stoppauswahl weicht seit 3.1 bewusst von der Produktion ab)",
@@ -110,7 +110,7 @@
   {
    "n": "Stationsliste vollständig und nach Entfernung sortierbar",
    "ok": true,
-   "d": "282 Zeilen"
+   "d": "280 Zeilen"
   },
   {
    "n": "Detail: Kostenanatomie und vollständige 2.27-Angaben auf Abruf",
@@ -150,8 +150,8 @@
  ],
  "cmp": {
   "Nürnberg DC ≥ 50": {
-   "ref": 90,
-   "proto": 90,
+   "ref": 89,
+   "proto": 89,
    "recs": [
     "best",
     "cheap",
@@ -185,8 +185,8 @@
    "diff": 0
   },
   "Strecke Nürnberg → Regensburg DC": {
-   "ref": 116,
-   "proto": 116,
+   "ref": 115,
+   "proto": 115,
    "recs": [
     "cheap",
     "fast",
@@ -197,8 +197,8 @@
    "diff": 0
   },
   "Strecke Nürnberg → München DC, Akku 25 % (Ladeplan)": {
-   "ref": 282,
-   "proto": 282,
+   "ref": 280,
+   "proto": 280,
    "recs": [
     "plan0",
     "alt",

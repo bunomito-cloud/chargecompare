@@ -6,15 +6,17 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.8.1** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 30.12.2026 freigegeben; Speicher `cc2.` wie bisher |
-| **Testversion 3.8.1** (gleicher Stand) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | bis 3.8.1 in `main` |
+| **Testversion 3.8.2** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | bis 3.8.1 in `main`, 3.8.2 offen |
 
-- **Rückweg auf 3.8.0:** Zweig `sicherung-3.8.0-vor-3.8.1` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar. Ältere: `docs/verlauf/TECH_HANDOVER.md`.
+- **Rückweg auf 3.8.0:** Zweig `sicherung-3.8.0-vor-3.8.1` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse zeigt dieselbe Fassung direkt (Skript deploy_link auf `main`). Rückweg der Testversion: `f803f9b55af4a826620656805a8ee401a1c41d52` (3.6.2).
 
+- **3.8.2 (nur Testversion):** eigene Preise je Station, Leistung nachtragbar; Produktionsfreigabe offen. E-Control: Entscheidung offen (`docs/verlauf/TECH_HANDOVER.md`).
+
 ## Aufbau des Reiseplaners
-`app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Die Testversion entsteht mit `prototype/deploy_tech.py`.
+`app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Testversion: `prototype/deploy_tech.py`.
 
 ## Was man wissen muss
 - **Reiseantritt, Wetter, Belegung, Hotels (3.7):** Abfahrt „Jetzt/Planen“ steht im Formular (`#dep`); „Jetzt“ wird bei jeder Berechnung neu gesetzt, eine geplante Zeit nie überschrieben. `app/js/weather.js` legt das Wetter als Zusatzenergie auf die Höhenkurve (`res.elev`), damit Plan, Belastungsprobe und Akkukurve dasselbe rechnen; Dienst: Open-Meteo, direkt aus dem Browser, höchstens 3 s Wartezeit. Hotelstandorte ohne belegte Zugangszeit empfiehlt `gateOf` nicht. Regeln: `docs/REGELN.md`.
@@ -28,8 +30,7 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 - **Ladeprofile (3.4.7):** `effMode()` in `planner.js`; ohne eigene Wahl ab 300 km „Reisekomfort“. Gewichte in `comfortCost()` (`core.js`) wirken nur auf die Auswahl; Unbekanntes ist neutral. Auswahl seit 3.4.8 im Streckenformular und über dem Ergebnis (`#ccxProfile` in `prototype/cockpit.js`), Quelle bleibt `#optMode`.
 - **Umwege (3.4.8):** immer ab `exactRoute()` mit Fahrtrichtung messen, nie ab dem vereinfachten Verlauf (Gegenfahrbahn). Fehlen Supercharger wegen einer Einstellung, nennt `superchargerHint()` Grund und Abhilfe.
 - **Übernahme (3.4.7):** `adoptSettings` übernimmt einmal je Gerät feldweise (`adopted.voll`); nichts wird gelöscht. Safari, Home-Bildschirm-Symbol und Tesla haben getrennte Speicher, dort hilft nur Export/Import.
-- **Standort (3.4.1):** WebKit merkt sich eine Ablehnung, bis die Seite neu geladen wird. `app/js/geo.js` fragt danach über `app/geo.html` neu, höchstens einmal je Antippen.
-- **Standort (3.4.4):** Außerhalb von Safari verlängert jede Abfrage eine bestehende iOS-Sperre um 24 Stunden. Deshalb nach einer Ablehnung nie ungefragt abfragen (Ausnahme ab 3.7.1: in Safari einmal je Rückkehr, wenn die Website erlaubt ist, `retryOnReturn`); der Ersatzweg ist „Auf Karte wählen“.
+- **Standort (3.4.1/3.4.4):** Nach einer Ablehnung neu über `app/geo.html`, nie ungefragt abfragen (verlängert außerhalb Safari die iOS-Sperre; Ausnahme `retryOnReturn`), Ersatzweg „Auf Karte wählen“.
 - **Standort, iPhone lehnt sofort ab (3.7.3):** Ursprung offen: 3.4.0 rief genauso ab wie 2.7 und wurde trotzdem abgelehnt. Plausibel ist eine iOS-Sperre für diese Domain, unbewiesen. Eigene Verschärfung ab 3.4.1 (Rahmen, Abfrage nach dem Laden) ist entfernt: antippen → sofort `getCurrentPosition` im Hauptdokument; nach einer Ablehnung `standort.html`. Nie wieder Rahmen, automatisches Nachfragen oder pauschale Einstellungshinweise.
 - **Vor dem Setzen von `TECH_COMMIT`** prüfen, dass der Commit auf GitHub liegt.
 - **Eigener Speicher der Testversion** (`cc4t.`): Werte werden beim ersten Start einmalig aus `cc3t.` oder `cc2.` übernommen, nur lesend. Eigene Werte der Testversion gewinnen immer.
@@ -37,7 +38,7 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 - **Mindestakku am Ladestopp 15 %.** Mit 10 % waren 32 von 36 nachgerechneten Fällen bei 12 % Mehrverbrauch riskant, mit 15 % keiner.
 - **Zuerst der Hauptplan,** Vergleich und Karte danach. Die Berechnung lässt sich abbrechen.
 - Routingdienste sind öffentliche Dienste ohne Zusage; der Ausweichdienst hat ein reserviertes Zeitbudget und höchstens eine Anfrage je Sekunde.
-- Lokal bauen: `python3 prototype/build.py`; Server `cd app && python3 -m http.server 8765`.
+- Lokal: `python3 prototype/build.py`, dann `python3 -m http.server` in `app`.
 
 ## Preisdaten (seit 3.3)
 - **Automatik auf `main` in `pages.yml`:** Niederlande, Schweiz, Südtirol und Kurse etwa stündlich; Frankreich, Qwello und Vertragstarife ab 5,5 Stunden Alter (Fälligkeitsprüfung `due.py`, nur auf `main`). Deutschland und Open Charge Map lädt die App bei Bedarf (`freshen()`).
