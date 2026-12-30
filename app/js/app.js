@@ -1495,6 +1495,10 @@ $('#researchList').addEventListener('click', e => { const b = e.target.closest('
 const PAYS = [['tesla', 'Tesla-Konto'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['girocard', 'Girocard'], ['maestro', 'Maestro'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['paypal', 'PayPal'], ['apps', 'Betreiber-Apps'], ['rfid', 'Ladekarte']];
 $('#btnSettings').onclick = async () => {
   if (!catalog) catalog = await loadCatalog(); // Einstellungen direkt nach dem Start: Tarifkatalog abwarten
+  fillDlg(); $('#backupMsg').textContent = '';
+  $('#dlgSettings').showModal();
+};
+function fillDlg() {
   $('#sCap').value = S.car.capacityKWh; $('#sDc').value = S.car.dcMaxKw; $('#sAc').value = S.car.acMaxKw; $('#sLossDc').value = S.car.lossPct ?? S.car.lossDcPct; $('#sLossAc').value = S.car.lossPct ?? S.car.lossAcPct; $('#sMaxChg').value = S.car.maxChargePct ?? 90; $('#sMass').value = S.car.massKg ?? 1900; $('#sRegen').value = S.car.regenPct ?? 60; $('#sHome').value = S.car.homePrice ?? ''; $('#sDest').value = S.car.destPrice ?? ''; $('#sPre').value = S.car.precondKWh;
   $('#sOcm').value = S.ocmKey; $('#sFx').value = Object.entries(S.fx).map(([k, v]) => `${k}=${v}`).join('; ');
   $('#sContracts').innerHTML = catalog ? catalog.providers.map(p => p.auto
@@ -1512,8 +1516,7 @@ $('#btnSettings').onclick = async () => {
     : i.standalone ? `Gespeichert in dieser Home-Bildschirm-App${i.persisted ? ' (dauerhafter Speicher gewährt)' : ''}. Safari-Tabs haben einen eigenen, getrennten Speicher.`
     : 'Gespeichert in Safari auf diesem Gerät. Achtung: Safari löscht Website-Daten nach 7 Tagen ohne Nutzung, im privaten Modus beim Schließen des Tabs. Die Home-Bildschirm-App ist davon nicht betroffen, hat aber einen eigenen Speicher – Schlüssel dort einmal eintragen.'; }).catch(() => { });
   renderHist();
-  $('#dlgSettings').showModal();
-};
+}
 $('#dlgSettings').addEventListener('close', () => {
   if ($('#dlgSettings').returnValue !== 'save') return;
   const n = id => Number($(id).value.replace(',', '.'));
@@ -1528,11 +1531,27 @@ $('#dlgSettings').addEventListener('close', () => {
   rerun();
 });
 $('#exportBtn').onclick = async () => { const t = exportAll({ withJournal: $('#exJournal').checked }); $('#backup').value = t; try { await navigator.clipboard.writeText(t); } catch { } };
-$('#restoreBtn').onclick = () => { try { importAll($('#backup').value); S = loadSettings(); fillForm(); renderResearch(); renderJournal(); say('Sicherung eingespielt.'); } catch (e) { say(e.message, true); } };
+// 3.9.0: Der Dialog zeigt danach die eingespielten Werte. Vorher blieben die alten stehen, und „Speichern“ überschrieb damit Fahrzeug, Verträge, Zahlungswege und Kurse der Sicherung.
+$('#restoreBtn').onclick = () => {
+  const m = $('#backupMsg'), w = $('#when').value; let t = 'Sicherung eingespielt.';
+  try { importAll($('#backup').value); S = loadSettings(); fillForm(); if (planned) $('#when').value = w; fillDlg(); renderResearch(); renderJournal(); rerun(); m.className = 'small'; }
+  catch (e) { t = e instanceof SyntaxError ? 'Keine ChargeCompare-Sicherung: Der Text ist unvollständig oder kein Export dieser App.' : e.message; m.className = 'small warn'; }
+  m.textContent = t; say(t, m.className !== 'small');
+};
 
 // Änderungen aus einem anderen Fenster übernehmen; nach Rückkehr aus dem Seiten-Cache neu lesen
-window.addEventListener('storage', e => { if (e.key === lsKey('settings') || e.key === null) S = loadSettings(); });
-window.addEventListener('pageshow', e => { if (e.persisted) S = loadSettings(); });
+// 3.9.0: auch ins Formular. Sonst zeigte es weiter die alten Werte, und die nächste Suche in diesem Fenster speicherte sie über die neueren. Hier Eingetipptes, noch nicht Gespeichertes bleibt stehen.
+let foreign = false, seen = null;
+const stored = () => { try { return localStorage.getItem(lsKey('settings')); } catch { return null; } };
+const showForeign = () => { if (foreign && last && !document.hidden && !$('#go').disabled) { foreign = false; rerun(); } };
+function takeStored() {
+  const F = [...document.querySelectorAll('#search input[id],#search select[id]')].filter(e => e.id !== 'when' || planned), get = e => e.type === 'checkbox' ? e.checked : e.value, put = (e, v) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; };
+  const here = F.map(get); fillForm(); const old = F.map(get); S = loadSettings(); fillForm(); F.forEach((e, i) => { if (here[i] !== old[i]) put(e, here[i]); });
+  socPaint(); summarize(); depPaint(); foreign = true; showForeign();
+}
+window.addEventListener('storage', e => { if (e.key === lsKey('settings') || e.key === null) takeStored(); });
+window.addEventListener('pageshow', e => { if (e.persisted) takeStored(); });
+document.addEventListener('visibilitychange', () => { const v = stored(); if (document.hidden) seen = v; else { if (seen !== null && v !== seen) takeStored(); showForeign(); } }); // eingefrorene Fenster (iPhone) erhalten keine Meldung
 
 // ---------- Eingabe-Entwurf (nur Sitzung) ----------
 // Ort/Start/Ziel bleiben bei Neuladen derselben Sitzung (z. B. nach Rückkehr aus den iPhone-Einstellungen oder Service-Worker-Update) erhalten; vor „letzte Suche“.
