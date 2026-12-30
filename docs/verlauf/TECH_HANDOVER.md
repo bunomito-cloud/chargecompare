@@ -402,3 +402,10 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Tanken24: nennt selbst das E-Control-Verzeichnis als Quelle, keine auffindbare Erlaubnis zur Weiterverwendung: nicht genutzt.
 - Tests: `tests/eigenpreis382.test.mjs`.
 - Produktion 3.8.2 vom Eigentümer freigegeben. Sicherung: Zweig `sicherung-3.8.1-vor-3.8.2`.
+
+## Datenwacht (nach 3.8.2, nur Abläufe, App unverändert)
+
+- Ursache der OSM-Lücke: Ein nicht ladbares Länderpaket verwarf den Wochenstand; der spätere Neuversuch scheiterte an nach zwei Tagen gelöschten Teilpaketen; das Alter prüfte niemand.
+- Jetzt: je Paket letzter guter Stand aus dem Cache, Teilpakete sieben Tage, sechs Downloadversuche, begrenzte Wiederholung, tägliche Altersprüfung.
+- Grenze: Der Rückgriff auf den Paketstand wirkt ab dem ersten erfolgreichen Lauf mit dieser Fassung.
+- Zugangsnachweis bleibt Handarbeit (`pipeline/build_access.py`), Grenze 45 Tage.

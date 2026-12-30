@@ -1,0 +1,56 @@
+name: Datenwacht (Alter der Datenstände, erneuter Abruf)
+# 1) Scheitert die OSM-Aufbereitung, werden nur die fehlgeschlagenen Pakete erneut abgerufen (höchstens zweimal, mit Pause).
+# 2) Täglich: Alter aller veröffentlichten Stände prüfen, überfällige neu anstoßen und den Lauf dann rot markieren.
+# Nutzt nur das Workflow-eigene Token und kostenlose Actions-Minuten des öffentlichen Repositorys.
+on:
+  workflow_run:
+    workflows: ['Infrastrukturdaten aufbereiten (OSM)']
+    types: [completed]
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write   # fehlgeschlagene Jobs wiederholen, Datenläufe anstoßen
+jobs:
+  retry:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Fehlgeschlagene Pakete erneut abrufen
+        run: |
+          for pause in 900 3600; do
+            sleep $pause
+            gh run rerun "$RUN" --failed || exit 1
+            sleep 60
+            if gh run watch "$RUN" --exit-status --interval 120 >/dev/null; then echo "Nachgeholt."; exit 0; fi
+          done
+          echo "::error::OSM-Aufbereitung auch nach zwei Wiederholungen unvollständig"; exit 1
+  age:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Alter prüfen
+        id: age
+        run: python3 pipeline/datenalter.py --github | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Überfällige Preis- und Standortdaten neu anstoßen
+        if: steps.age.outputs.pages == '1'
+        run: gh workflow run pages.yml --ref main
+      - name: Überfällige OpenStreetMap-Daten neu anstoßen (nicht während eines laufenden Laufs)
+        if: steps.age.outputs.poi == '1'
+        run: |
+          busy=$(gh run list --workflow poi.yml --limit 5 --json status -q '[.[]|select(.status!="completed")]|length')
+          [ "$busy" = "0" ] && gh workflow run poi.yml --ref main || echo "OSM-Lauf läuft bereits"
+      - name: Überfälligen Stand als Fehler melden
+        if: steps.age.outputs.alarm == '1'
+        run: echo "::error::Mindestens ein Datenstand ist überfällig (Tabelle in der Zusammenfassung)"; exit 1

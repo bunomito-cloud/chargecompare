@@ -14,6 +14,7 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse zeigt dieselbe Fassung direkt (Skript deploy_link auf `main`). Rückweg der Testversion: `f803f9b55af4a826620656805a8ee401a1c41d52` (3.6.2).
 
 - **3.8.2:** eigene Preise je Station, Leistung nachtragbar. E-Control: Entscheidung offen (`docs/verlauf/TECH_HANDOVER.md`).
+- **Datenwacht:** `.github/workflows/datenwacht.yml` wiederholt fehlgeschlagene OSM-Pakete und prüft täglich das Alter aller Stände (`pipeline/datenalter.py`). E-Control nur vorgemerkt: keine Registrierung ohne Freigabe.
 
 ## Aufbau des Reiseplaners
 `app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Testversion: `prototype/deploy_tech.py`.
@@ -34,10 +35,10 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 - **Standort, iPhone lehnt sofort ab (3.7.3):** Ursprung offen: 3.4.0 rief genauso ab wie 2.7 und wurde trotzdem abgelehnt. Plausibel ist eine iOS-Sperre für diese Domain, unbewiesen. Eigene Verschärfung ab 3.4.1 (Rahmen, Abfrage nach dem Laden) ist entfernt: antippen → sofort `getCurrentPosition` im Hauptdokument; nach einer Ablehnung `standort.html`. Nie wieder Rahmen, automatisches Nachfragen oder pauschale Einstellungshinweise.
 - **Vor dem Setzen von `TECH_COMMIT`** prüfen, dass der Commit auf GitHub liegt.
 - **Eigener Speicher der Testversion** (`cc4t.`): Werte werden beim ersten Start einmalig aus `cc3t.` oder `cc2.` übernommen, nur lesend. Eigene Werte der Testversion gewinnen immer.
-- **Pflichtangaben** vor der Berechnung am Feld melden. Akkustand gilt 3 Stunden als „jetzt“.
+- **Pflichtangaben** am Feld melden. Akkustand gilt 3 Stunden als „jetzt“.
 - **Mindestakku am Ladestopp 15 %.** Mit 10 % waren 32 von 36 nachgerechneten Fällen bei 12 % Mehrverbrauch riskant, mit 15 % keiner.
 - **Zuerst der Hauptplan,** Vergleich und Karte danach. Die Berechnung lässt sich abbrechen.
-- Routingdienste sind öffentliche Dienste ohne Zusage; der Ausweichdienst hat ein reserviertes Zeitbudget und höchstens eine Anfrage je Sekunde.
+- Routingdienste: ohne Zusage; Ausweichdienst mit Zeitbudget, höchstens eine Anfrage je Sekunde.
 - Lokal: `python3 prototype/build.py`, dann `python3 -m http.server` in `app`.
 
 ## Preisdaten (seit 3.3)

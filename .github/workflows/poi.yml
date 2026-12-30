@@ -20,6 +20,8 @@ jobs:
   country:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # Fällt der Abruf eines Pakets aus, geht sein letzter guter Stand (mit seinem älteren Datum) in die Zusammenführung; der Lauf
+    # bleibt rot, und datenwacht.yml ruft die fehlgeschlagenen Pakete selbst erneut ab.
     strategy:
       fail-fast: false   # übrige Regionen laufen weiter; übernommen wird trotzdem nur ein vollständiger Stand
       matrix:
@@ -38,17 +40,44 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Letzten guten Stand dieses Pakets holen
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/poi-${{ matrix.id }}
+          key: poi-part-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: poi-part-${{ matrix.id }}-
+      - name: Beiseitelegen
+        run: if [ -d /tmp/poi-${{ matrix.id }} ]; then mv /tmp/poi-${{ matrix.id }} /tmp/alt-${{ matrix.id }}; fi
       - name: ${{ matrix.region }} – Geofabrik-Auszug laden und aufbereiten
+        id: build
+        continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
           python pipeline/build_poi.py --countries ${{ matrix.region }} --out /tmp/poi-${{ matrix.id }} --work /tmp/osm
+      - name: Neuen Paketstand merken
+        if: steps.build.outcome == 'success'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/poi-${{ matrix.id }}
+          key: poi-part-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Sonst letzten guten Stand verwenden
+        if: steps.build.outcome != 'success'
+        run: |
+          rm -rf /tmp/poi-${{ matrix.id }}
+          if [ -f /tmp/alt-${{ matrix.id }}/meta.json ]; then mv /tmp/alt-${{ matrix.id }} /tmp/poi-${{ matrix.id }}; echo "::warning::${{ matrix.region }}: letzter guter Stand wird verwendet"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: poi-${{ matrix.id }}
           path: /tmp/poi-${{ matrix.id }}
-          retention-days: 2
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: ignore
+      - name: Fehlschlag melden
+        if: steps.build.outcome != 'success'
+        run: exit 1
   merge:
     needs: country
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

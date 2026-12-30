@@ -34,7 +34,8 @@
     "Produktivversion nur nach ausdrücklicher Freigabe ändern",
     "Keine neuen Kosten oder Dienste ohne Freigabe",
     "Darstellung: Farbe nur für Aktion, eigene Wahl und Warnung; optisch vereinfachen, nie funktional reduzieren",
-    "Hotelstandorte nur mit belegter Zugangszeit zur Ankunft empfehlen; Verzeichniseintrag ist kein Nachweis"
+    "Hotelstandorte nur mit belegter Zugangszeit zur Ankunft empfehlen; Verzeichniseintrag ist kein Nachweis",
+    "E-Control-Ladestellenverzeichnis nur vorgemerkt: Registrierung oder Vertragsannahme erst nach gesonderter Freigabe und Prüfung der Originalbedingungen"
   ],
   "findings": [
     "Zeitzonenformatierung (Intl) kostete zwei Drittel der Planungszeit: Versatz je UTC-Stunde zwischenspeichern",
@@ -89,7 +90,8 @@
     "Praxisfehler 26.12.2026: Eine Einstellung für Kundenparkplätze gab auch Werke frei, weil das Register nur „Kunden/Besucher“ kennt. Eine Sammelkategorie vor der Freigabe in Unterarten zerlegen und ohne belegte Unterart ausschließen (tests/zugang380.test.mjs)",
     "Widerspricht sich ein Melder selbst über mehrere Einträge, ist sein günstigster Eintrag kein Beleg: die strengere Angabe gilt",
     "Regeln an der Gesamtmenge gegenrechnen, nicht nur am Einzelfall: Die erste strenge Fassung hätte öffentliche Autobahnlader mit ausgeschlossen",
-    "Animationen nie auf eine Endlage rechnen, deren Bezug sich gleichzeitig ändert: sichtbare Lage messen, Aufbau umstellen, Differenz bewegen (tests/flaeche380-e2e.mjs)"
+    "Animationen nie auf eine Endlage rechnen, deren Bezug sich gleichzeitig ändert: sichtbare Lage messen, Aufbau umstellen, Differenz bewegen (tests/flaeche380-e2e.mjs)",
+    "Ein einziger nicht ladbarer Teil darf einen Datenstand nicht verwerfen: je Teil den letzten guten Stand behalten, Alter täglich gegen eine Grenze prüfen, Wiederholung begrenzen"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",

@@ -131,7 +131,7 @@ def tile(lat, lon): return f'{math.floor(lat / DEG)}_{math.floor(lon / DEG)}'
 
 def download(c, dst):
     url = GEOFABRIK.format(c=c)
-    for attempt in range(4):
+    for attempt in range(6):  # Wartezeiten 30 s bis 150 s: kurze Netzausfälle des Runners überbrücken
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
             with urllib.request.urlopen(req, timeout=120) as r, open(dst, 'wb') as f:
@@ -268,6 +268,11 @@ def merge(dirs, out):
     write_out(out, tiles, cstiles, stats, sources)
 
 
+def oldest_first(sources):
+    """Ältestes Paket zuerst: Die App nennt als „OSM-Stand“ den ersten Eintrag – bei gemischten Ständen also den vorsichtigen."""
+    return dict(sorted(sources.items(), key=lambda kv: str(kv[1].get('osm_timestamp') or '')))
+
+
 def write_out(out, tiles, cstiles, stats, sources):
     os.makedirs(os.path.join(out, 't'), exist_ok=True)
     os.makedirs(os.path.join(out, 'cs'), exist_ok=True)
@@ -284,7 +289,7 @@ def write_out(out, tiles, cstiles, stats, sources):
         total += len(s.encode())
         with open(os.path.join(out, 't', k + '.json'), 'w', encoding='utf-8') as f: f.write(s)
     meta = {'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'schema': SCHEMA, 'deg': DEG, 'license': 'ODbL-1.0',
-            'attribution': '© OpenStreetMap-Mitwirkende (ODbL) · Auszüge: Geofabrik', 'sources': sources,
+            'attribution': '© OpenStreetMap-Mitwirkende (ODbL) · Auszüge: Geofabrik', 'sources': oldest_first(sources),
             'tiles': sorted(tiles), 'cs_deg': 0.25, 'cs_tiles': cskeys, 'stats': dict(stats), 'bytes': total}
     with open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8') as f: json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'LICENSE.txt'), 'w', encoding='utf-8') as f: f.write(LICENSE)
