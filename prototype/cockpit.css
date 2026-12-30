@@ -1503,4 +1503,4 @@ html[data-cockpit] dialog form>.row:last-child{background:var(--surface-solid)}
 @media(max-height:640px){html:root .ccx[data-form=phone][data-smode=route]:has(.ccx-pane.on .ccx-busy) .ccx-capsule :is(.arrline,.assume,#dep,#ccxProfile){display:none!important}}
 /* 3.9.0 Hinweis auf fehlende Daten oder ausgeblendete Stationen */
 .ccx .ccx-nt{display:flex;align-items:center;gap:4px 10px;margin:6px 0 0}.ccx .ccx-nt .ccx-textbtn{margin-left:auto;text-align:right}.ccx .ccx-legacy [data-nt]{display:none}
-.ccx .ccx-gap{color:var(--warn);font-weight:600;white-space:nowrap}.ccx[data-form=phone] .ccx-jlabel:has(.ccx-gap) .ccx-jchg{display:none}
+.ccx .ccx-gap{color:var(--warn);font-weight:600;white-space:nowrap}.ccx[data-form=phone] .ccx-jlabel:has(.ccx-gap) .ccx-jchg{display:none}.ccx .ccx-cust{font-style:normal;font-weight:600;color:var(--warn)}
