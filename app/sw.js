@@ -31,7 +31,7 @@ const heal = async () => {
 // 3.4: Preisdaten immer zuerst aktuell aus dem Netz; nur bei Ausfall (Fehler, Serverstörung, keine Antwort in 8 s) der zuletzt auf diesem Gerät geladene Stand.
 // Die Zeitstempel in den Daten bleiben unverändert, die App kennzeichnet das Alter.
 const D = 'cc2-preise', MAX = 500; let puts = 0;
-const isPrice = u => (u.origin === 'https://uekala.github.io' && u.pathname.startsWith('/ladekrone/')) || (u.origin === location.origin && /\/data\/(nl|ch|fr|odh|mobi|qwello|tesla|contracts|research|access|fx\.json)/.test(u.pathname));
+const isPrice = u => (u.origin === 'https://uekala.github.io' && u.pathname.startsWith('/ladekrone/')) || (u.origin === location.origin && /\/data\/(nl|ch|fr|odh|mobi|qwello|tesla|contracts|research|access|geo|fx\.json)/.test(u.pathname));
 async function price(req, u, e) {
   const key = u.origin + u.pathname, old = async r => (await (await caches.open(D)).match(key)) || (await caches.match(key)) || r || Response.error();
   const net = fetch(req).then(r => { if (revoked(r)) { wipe(); return r; } if (r.ok) { const cp = r.clone(); e.waitUntil(caches.open(D).then(async c => { await c.put(key, cp); if (++puts % 100 === 0) { const ks = await c.keys(); await Promise.all(ks.slice(0, Math.max(0, ks.length - MAX)).map(k => c.delete(k))); } }).catch(() => { })); } return r.status >= 500 || r.status === 429 ? old(r) : r; }, () => old());

@@ -4,6 +4,16 @@ import { dataUrl, fetchIn } from './config.js';
 // größer als der Vereinfachungsfehler der Grenzlinie) eindeutig im selben Gebiet liegen. Grenznahe Punkte bleiben unbekannt.
 // Die Zuordnung leitet sich nie aus dem eingegebenen Suchort ab.
 let P = null;
+// 3.9.0: Gebiet der Länderquellen als enge Rechtecke [Süd, Nord, West, Ost], ohne Abruf verfügbar. Geprüft gegen die Grenzen (tests/gebiete390.test.mjs): Jeder Punkt des Landes liegt darin,
+// Orte im Landesinneren der Nachbarn nicht. Ein Ausfall außerhalb betrifft die Suche nicht.
+export const AREA = {
+  DE: [[47.53, 49.1, 7.5, 12.95], [47.27, 47.53, 9.9, 10.6], [47.38, 47.53, 10.6, 12.3], [47.45, 47.85, 12.7, 13.1], [48.2, 49.1, 12.95, 13.5], [48.5, 49.1, 13.5, 13.9], [49.1, 50.3, 6.1, 12.6], [49.1, 49.8, 12.6, 13.3], [50.3, 50.8, 5.95, 13.4], [50.6, 50.8, 13.3, 13.9], [50.75, 55.1, 5.85, 15.1]],
+  NL: [[50.75, 51.5, 5.55, 6.25], [51.2, 51.5, 3.35, 5.55], [51.5, 51.85, 3.4, 6.45], [51.85, 53.6, 3.9, 7.25]],
+  CH: [[46.1, 47.1, 5.95, 10.5], [45.8, 46.1, 6.8, 9.2], [47.1, 47.82, 6.8, 9.7]],
+  FR: [[42.3, 49.55, -5.3, 6.1], [49.5, 50.2, -2, 4.95], [49.5, 49.85, 4.95, 5.45], [50.2, 51.1, 1.5, 3.75], [50.2, 50.4, 3.7, 4.25], [42.9, 46.45, 6.1, 7.2], [43.6, 44.45, 7.1, 7.75], [46.4, 46.85, 6.1, 6.5], [46.8, 47.4, 6.1, 7.05], [47.35, 48.05, 6.1, 7.65], [48, 48.65, 6.1, 7.85], [48.6, 49.1, 6.1, 8.25], [49.05, 49.2, 6.9, 7.5], [49.05, 49.55, 6.1, 6.95], [41.3, 43.1, 8.5, 9.65]],
+  ST: [[46.2, 47.1, 10.3, 12.5]],
+};
+export const inArea = (boxes, la, lo) => boxes.some(b => la >= b[0] && la <= b[1] && lo >= b[2] && lo <= b[3]);
 // 3.9.0: Ein Ausfall gilt nur für diesen Aufruf – vorher fehlte die Länderzuordnung danach bis zum Neuladen der Seite
 export function loadRegions() { P ||= fetchIn(dataUrl('data/geo/regions.json')).then(prep).catch(() => { P = null; return null; }); return P; }
 

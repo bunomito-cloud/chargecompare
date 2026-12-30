@@ -4,6 +4,7 @@
 import { haversine } from './core.js';
 import { NETS } from './accessnets.js';
 import { fetchIn } from './config.js';
+import { AREA, inArea } from './region.js';
 const BASE = new URL('../data/access/', import.meta.url).href;
 const STOP = new Set('gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany energy energie service services solution solutions mobility the und der die das charging bv gemeinde stadt stadtwerke strom netz für gesellschaft aktiengesellschaft company beteiligungen verwaltung verwaltungs mit haftung beschränkter international vertrieb unternehmen inc ltd'.split(' '));
 const LEGAL = new Set('gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit'.split(' '));
@@ -78,24 +79,30 @@ const tile = (k, meta) => { let p = mem.get(k); if (!p) mem.set(k, p = again(`${
 export function prefetchAccess(tiles25) { accessMeta().then(m => { const have = new Set(m.tiles); for (const k of new Set(tiles25.map(t => { const [y, x] = t.split('_').map(Number); return `${Math.floor(y * .25 / m.deg)}_${Math.floor(x * .25 / m.deg)}`; }))) if (have.has(k)) tile(k, m).catch(() => { }); }).catch(() => { }); }
 const LIMITED = new Set(NETS.lim), limited = s => LIMITED.has(addrKey(s.addr)) || LIMITED.has(hash(s.id)); // Standorte bekannter Ladenetze mit Einschränkung laut Register: auch ohne Registerabruf nicht zeigen
 const inDE = st => !st.cc || st.cc === 'DE';
+// 3.9.0: Wartegrenze des Aufrufers (left → verbleibende ms). Die Abrufe laufen weiter und stehen dem nächsten Versuch bereit
+const within = (p, left) => !left ? p : Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('keine rechtzeitige Antwort')), left()))]);
 // Beleg an alle deutschen Stationen hängen (st.reg). Fällt das Register aus, gilt der Zugang nur für bekannte Ladenetze als belegt (bzw. mit Gerätestand).
-export async function attachAccess(stations) {
-  const list = stations.filter(s => inDE(s) && s.lat >= 47.2 && s.lat <= 55.1 && s.lon >= 5.8 && s.lon <= 15.1 && s.src !== 'kwi' && !(s.cc !== 'DE' && !['afir', 'mobi'].includes(s.src)));
+// 3.9.0: Fehlen die Ländergrenzen (geo = false), ist bei Stationen ohne Landesangabe im Raum Deutschland offen, ob sie den Nachweis brauchen. Ohne Eintrag bleiben sie dann ausgeblendet –
+// vorher erschienen dort auch nicht belegte Firmenlader als „öffentlich laut Verzeichnis“. noLand zählt sie für den sichtbaren Hinweis.
+export async function attachAccess(stations, { geo = true, left = null } = {}) {
+  const open = s => !geo && !s.cc && inArea(AREA.DE, s.lat, s.lon);
+  const list = stations.filter(s => inDE(s) && s.lat >= 47.2 && s.lat <= 55.1 && s.lon >= 5.8 && s.lon <= 15.1 && s.src !== 'kwi' && !(s.cc !== 'DE' && !['afir', 'mobi'].includes(s.src) && !open(s))); let noLand = 0;
   if (!list.length) return { ok: true, n: 0 };
-  let meta; try { meta = await accessMeta(); } catch (e) { for (const s of list) { const v = evidence(s, [], { ...NETS, tiles: [] }); s.reg = v.k === 'net' && !limited(s) ? v : { k: 'fail' }; } return { ok: false, n: list.length, error: e }; }
+  let meta; try { meta = await within(accessMeta(), left); } catch (e) { for (const s of list) { const v = evidence(s, [], { ...NETS, tiles: [] }); s.reg = v.k === 'net' && !limited(s) ? v : { k: 'fail' }; } return { ok: false, n: list.length, error: e, noLand: 0 }; }
   const have = new Set(meta.tiles), key = (la, lo) => `${Math.floor(la / meta.deg)}_${Math.floor(lo / meta.deg)}`, by = new Map(), need = new Set(); let failed = 0;
   const keys = s => new Set([key(s.lat - .003, s.lon - .005), key(s.lat - .003, s.lon + .005), key(s.lat + .003, s.lon - .005), key(s.lat + .003, s.lon + .005)]);
   for (const s of list) { const k = keys(s); by.set(s, k); for (const x of k) if (have.has(x)) need.add(x); }
   const T = new Map();
-  await Promise.all([...need].map(async k => { try { T.set(k, await tile(k, meta)); } catch { failed++; T.set(k, null); } }));
+  await Promise.all([...need].map(async k => { try { T.set(k, await within(tile(k, meta), left)); } catch { failed++; T.set(k, null); } }));
   for (const s of list) {
     const rows = []; let bad = false;
     for (const k of by.get(s)) { if (!have.has(k)) continue; const t = T.get(k); if (!t) { bad = true; continue; } near(t, s, rows); }
     const e = evidence(s, rows, meta); s.reg = bad && (e.k === 'none' || (e.k === 'net' && limited(s))) ? { k: 'fail' } : e;
+    if (open(s) && s.reg.k === 'none') { s.reg = { k: 'fail', land: true }; noLand++; }
     // Stromart nur aus OSM/OCM unbekannt: das Register nennt Normal- oder Schnellladeeinrichtung – damit greift der AC/DC-Filter
     if (e.k === 'reg' && s.groups?.length && s.groups.every(g => g.cur === 'unk')) s.groups = s.groups.map(g => ({ ...g, cur: e.dc ? 'dc' : 'ac', curSrc: 'reg' }));
   }
-  return { ok: !failed, n: list.length, failed, stand: meta.stand };
+  return { ok: !failed, n: list.length, failed, stand: meta.stand, noLand };
 }
 // 3.8.0 Niederlande und Schweiz: Das amtliche Verzeichnis führt auch Ladepunkte „nur für Kunden/Besucher“, Personal- und Privatlader. Kennzeichen je Station (ac aus der Aufbereitung)
 // oder, solange der Datenstand es nicht enthält, aus der mitgelieferten Liste (Prüfkürzel der Kennung). Danach gilt dieselbe Regel wie in Deutschland (accessClass).
@@ -103,9 +110,9 @@ const LIM_SRC = { ndw: 'NDW-Verzeichnis', ch: 'ich-tanke-strom.ch' };
 let limP = null;
 const limList = () => limP ||= again(`${BASE}ndw.json`).then(j => new Map(['p', 'f', 's', 'g'].flatMap(a => (j[a] || []).map(k => [k, a])))).catch(() => { limP = null; return null; });
 export function limitReg(a, st) { const hpc = (st.groups || []).some(g => (g.cur === 'dc' || g.cur === 'unk') && (g.kw || 0) >= 50); return { k: 'reg', by: 'op', src: LIM_SRC[st.src], net: a === 's', open: true, cust: a !== 'p', free: false, road: false, hours: false, oh: '', always: false, priv: a === 'p', ...(a === 's' ? { shop: true } : a === 'g' ? { guest: true } : a === 'f' ? { firm: true } : {}), hpc, dc: hpc }; }
-export async function attachLimits(stations) {
+export async function attachLimits(stations, left = null) {
   const l = stations.filter(s => LIM_SRC[s.src]); if (!l.length) return { ok: true, n: 0 };
-  const nl = l.some(s => s.src === 'ndw' && !s.lim), m = nl ? await limList() : null; let n = 0;
+  const nl = l.some(s => s.src === 'ndw' && !s.lim), m = nl ? await within(limList(), left).catch(() => null) : null; let n = 0;
   for (const s of l) { const a = s.lim || (s.src === 'ndw' && m?.get(hash(s.id))); if (a) { s.reg = limitReg(a, s); n++; } else s.limUnk = s.src === 'ndw' && !m; }
   return { ok: !nl || !!m, n };
 }

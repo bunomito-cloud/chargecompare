@@ -256,7 +256,7 @@ function wire() {
     const ef = t.closest('[data-energy-fit]'); if (ef) { const s = $('#ccxEnergy'), v = ef.dataset.energyFit; if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v.replace('.', ',')} kWh`, v)); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
     const ar = t.closest('[data-arrive]'); if (ar) { const s = $('#arrive'); s.value = ar.dataset.arrive; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
     if (t.closest('[data-act=journey-full]')) { setDetent('full'); return; }
-    if (t.closest('[data-done]')) { document.activeElement?.blur?.(); show('decide', 'peek'); if (CC.wish.stale() && !$('#go').disabled) $('#search').requestSubmit(); return; }
+    if (t.closest('[data-done]')) { document.activeElement?.blur?.(); show('decide', 'peek'); if (CC.wish.stale()) CC.restart(); return; }
     if (t.closest('#cancelRun2')) { $('#cancelRun').click(); return; }
     if (t.closest('[data-go]')) { if (!$('#go').disabled) $('#search').requestSubmit(); show('decide', 'peek'); return; }
     const so = t.closest('[data-sort]'); if (so) { sort = so.dataset.sort; renderList(); return; }
@@ -321,7 +321,7 @@ function wishAction(t) {
   if (c && t.closest('[data-fstation]')) { W.station(c.st); again(); return true; }
   if (c && t.closest('[data-ndel]')) { W.note(c.st, null); again(); return true; }
   if (c && t.closest('[data-nsave]')) { const b = t.closest('.ccx-noterow'), v = k => b.querySelector(`[data-${k}]`).value; if (v('nfrom') && v('nto') && v('nfrom') !== v('nto')) { W.note(c.st, `Mo-Su,PH ${v('nfrom')}-${v('nto') === '23:59' ? '24:00' : v('nto')}`); again(); } return true; }
-  const pa = t.closest('[data-plan-at]'); if (pa) { if ($('#go').disabled) return true; const w = $('#when'); w.value = pa.dataset.planAt; w.dispatchEvent(new Event('change', { bubbles: true })); $('#search').requestSubmit(); return true; }
+  const pa = t.closest('[data-plan-at]'); if (pa) { if ($('#go').disabled) return true; const w = $('#when'); w.value = pa.dataset.planAt; w.dispatchEvent(new Event('change', { bubbles: true })); CC.restart(); return true; }
   return false;
 }
 function pickProfile(m) {
@@ -615,7 +615,7 @@ function render(fresh = false) {
     sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; sum.setAttribute('aria-label', `Strecke bearbeiten: ${sum.querySelector('b').textContent}`); cap.classList.add('collapsed'); layout(); }
   if (res.mode !== 'route') { cap.classList.remove('collapsed'); if (fresh) setCompact(true); }
   ui.root.dataset.mode = res.mode; ui.root.dataset.resultId = CC.result?.resultId || ''; renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore(); syncProfile();
-  tuneMap2(); setTimeout(() => revealSelected(), 700);
+  tuneMap2(); if (CC.softRun !== CC.runs) setTimeout(() => revealSelected(), 700); // Nachgeholtes oder Nachgerechnetes verschiebt die Karte nicht
   if (pane !== 'detail' && !(fresh && !res.viewport && res.mode==='route')) { const j = journeyView(res, S.car); const c = j ? j.stops[0]?.c : recsOf()[0]?.c; drawThread(c || null); markSelected(c || null); }
   if (pane === 'detail' && sel && findC(sel)) openDetail(sel, { pan: false, keep: true });
   else if (fresh && !res.viewport && (CC.softRun !== CC.runs || ui.fitFor !== (res.coords || res.where))) { ui.fitFor = res.coords || res.where; show('decide', wide() ? detent : 'peek'); fit(); } // Nachrechnen derselben Suche lässt Ansicht und Karte stehen, die erste Anzeige passt sie immer ein

@@ -11,12 +11,13 @@ import json, os, shutil, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-SHARE, HOLD_H = 0.7, 72  # weniger als 70 % des veröffentlichten Bestands gilt höchstens 72 h lang als Störung der Quelle, danach als echt
+SHARE, HOLD_H = 0.7, 72  # weniger als 70 % des veröffentlichten Bestands gilt als Störung der Quelle. Als echt gilt ein Rückgang erst, wenn er mindestens 72 h besteht und ein späterer Abruf ihn bestätigt
+LOG = 'halten.json'  # seit wann ein Rückgang besteht und welcher Abruf ihn zuerst zeigte; wird mit den Daten veröffentlicht. Das Alter des veröffentlichten Stands taugt dafür nicht: OSM wird wöchentlich erneuert, Orte monatlich
 # Quelle: (Verzeichnis je Kachelliste, Bestand)
 STATIONS = (lambda m: {'tiles': m['tiles'], 'dc': m['tiles']}, lambda m: m['stations'])  # dc: dieselben Kacheln nur mit Schnellladern
 TILED = {
     'nl': STATIONS, 'ch': STATIONS, 'odh': STATIONS, 'fr': STATIONS,
-    'poi': (lambda m: {'t': m['tiles'], 'cs': m.get('cs_tiles', [])}, lambda m: m.get('stats', {}).get('cs', 0)),
+    'poi': (lambda m: {'t': m['tiles'], 'cs': m.get('cs_tiles', [])}, lambda m: m.get('stats', {}).get('cs', 0), lambda m: {r: s['cs'] for r, s in m.get('sources', {}).items() if 'cs' in s}),  # dazu je Region: Ein fast leeres Länderpaket fällt in der Summe nicht auf
 }
 FILES = {
     'fx.json': lambda d: len(d['rates']), 'qwello/de.json': lambda d: len(d['entries']), 'contracts/status.json': lambda d: len(d['plans']),
@@ -45,7 +46,7 @@ PAUSE = float(os.environ.get('BEWAHREN_PAUSE', 5))  # Sekunden zwischen den Vers
 
 
 def stamp(m):
-    t = datetime.fromisoformat(str(m.get('generated') or m.get('checked') or m.get('date')).replace('Z', '+00:00'))
+    t = datetime.fromisoformat(str(m.get('generated') or m.get('checked') or m.get('date') or m.get('meta', {}).get('generated')).replace('Z', '+00:00'))
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
@@ -61,15 +62,19 @@ def local_tiled(d, spec):
     return m
 
 
-def verdict(new, live, count, now):
-    """→ None (neuer Stand gilt) oder der Grund, den veröffentlichten zu behalten"""
-    n, o = count(new), count(live)
+def verdict(new, live, counts, now, seen):
+    """→ (Grund, den veröffentlichten Stand zu behalten, oder None; Vermerk für LOG oder None)"""
+    gen = None
     try:
-        if stamp(new) < stamp(live): return 'älter als der veröffentlichte Stand'
-        held = (now - stamp(live)).total_seconds() / 3600
-    except Exception: held = 0
-    if n < SHARE * o and (held < HOLD_H or not n): return f'nur {n} statt {o} Einträge'
-    return None
+        gen = stamp(new)
+        if gen < stamp(live): return 'älter als der veröffentlichte Stand', seen
+    except Exception: pass
+    a, b = counts(new), counts(live); less = [(k, a.get(k, 0), o) for k, o in b.items() if a.get(k, 0) < SHARE * o]
+    if not less: return None, None
+    seen = seen or {'seit': now.isoformat(), 'stand': gen.isoformat() if gen else ''}
+    k, n, o = min(less, key=lambda x: x[1] / x[2]); later = not gen or not seen['stand'] or gen > datetime.fromisoformat(seen['stand'])
+    if all(x[1] for x in less) and later and (now - datetime.fromisoformat(seen['seit'])).total_seconds() / 3600 >= HOLD_H: return None, None
+    return f'nur {n} statt {o} Einträge' + (f' in {k}' if k else ''), seen
 
 
 def mirror(name, meta_raw, spec, root, dst):
@@ -88,9 +93,12 @@ def mirror(name, meta_raw, spec, root, dst):
 
 
 def run(data, root, now=None):
-    now = now or datetime.now(timezone.utc); bad = 0
+    now = now or datetime.now(timezone.utc); bad = 0; log = {}
+    try: before = json.loads(fetch(f'{root}/{LOG}'))
+    except Exception: before = {}  # noch keiner veröffentlicht oder nicht lesbar: Die Frist beginnt neu
     for name, spec in list(TILED.items()) + [(k, None) for k in FILES]:
         path = os.path.join(data, name); new = why = live = None; count = spec[1] if spec else FILES[name]
+        counts = lambda m: {'': count(m), **(spec[2](m) if spec and len(spec) > 2 else {})}
         try: new = local_tiled(path, spec) if spec else read(path); count(new)
         except Exception as e: new, why = None, 'kein neuer Stand' if isinstance(e, FileNotFoundError) else f'neuer Stand unbrauchbar ({e or type(e).__name__})'
         try:
@@ -100,7 +108,9 @@ def run(data, root, now=None):
             if new is not None and count(new) > 0: print(f'{name}: neuer Stand, Vergleich nicht möglich ({e})'); continue
             print(f'::error::{name}: {why or "leer"}, veröffentlichter Stand nicht ladbar ({e})'); bad += 1; continue
         if live is None: print(f'{name}: ' + ('erster Stand' if new is not None else 'bisher nicht veröffentlicht')); continue
-        why = why or verdict(new, live, count, now)
+        if not why: why, note = verdict(new, live, counts, now, before.get(name))
+        else: note = before.get(name)
+        if note: log[name] = note
         if not why: print(f'{name}: neu, {count(new)} Einträge'); continue
         try:
             if spec: mirror(name, raw, spec, root, path)
@@ -109,6 +119,7 @@ def run(data, root, now=None):
                 with open(path, 'wb') as f: f.write(raw)
             print(f'::warning::{name}: {why} – veröffentlichter Stand vom {stamp(live):%d.%m.%Y %H:%M} bleibt')
         except Exception as e: print(f'::error::{name}: {why}, Übernahme des veröffentlichten Stands gescheitert ({type(e).__name__}: {e})'); bad += 1
+    with open(os.path.join(data, LOG), 'w', encoding='utf-8') as f: json.dump(log, f)
     return bad
 
 

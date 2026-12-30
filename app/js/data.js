@@ -6,7 +6,7 @@ import { contractOffers } from './contracts.js';
 import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator, sameFamily, opTokens, aliasDuplicate, curDisjoint } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
-import { loadRegions, placeStation } from './region.js';
+import { loadRegions, placeStation, AREA as GEBIET } from './region.js';
 import { nearestOnRoute, tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
 
 export const SRC = {
@@ -21,9 +21,8 @@ export const SRC = {
   kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: dataUrl('data/tesla/sites.json'), info: 'https://kilowattindex.com/about/' },
 };
 
-// Gebiet der Länderquellen (Süd, Nord, West, Ost): Ein Ausfall außerhalb davon betrifft die Suche nicht
-const DE = [[47.27, 55.1, 5.8, 13.1], [48.5, 55.1, 13.1, 15.1]]; // zwei Rechtecke, damit Österreich und Slowenien nicht dazugehören
-const AREA = { afir: DE, mobi: DE, ndw: [[50.7, 53.7, 3.2, 7.3]], ch: [[45.7, 47.9, 5.9, 10.6]], fr: [[41.3, 51.2, -5.3, 9.7]], odh: [[46.2, 47.1, 10.3, 12.5]] };
+// Gebiet der Länderquellen: Ein Ausfall außerhalb davon betrifft die Suche nicht
+const AREA = { afir: GEBIET.DE, mobi: GEBIET.DE, ndw: GEBIET.NL, ch: GEBIET.CH, fr: GEBIET.FR, odh: GEBIET.ST };
 
 // Hauptthread kurz freigeben (Eingaben, Anzeige), wenn seit der letzten Pause länger gerechnet wurde
 let lastBreath = 0;
@@ -475,8 +474,10 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   prefetchAccess(tiles);
   // 3.9.0: Jede Quelle für sich. Antwortet eine nicht rechtzeitig oder fällt sie aus, erscheinen die Stationen der übrigen; die Lücke steht in gaps (sichtbarer Hinweis, selbsttätiges
   // Nachholen in app.js) – vorher fehlten Stationen ohne Hinweis, und eine hängende Quelle hielt die ganze Suche an.
-  const sources = [], gaps = [], late = [], budget = profile ? 20000 : 10000; let closed = false;
-  const here = area => !area || tiles.some(t => { const [y, x] = t.split('_').map(v => v * 0.25); return area.some(b => y + 0.25 >= b[0] && y <= b[1] && x + 0.25 >= b[2] && x <= b[3]); });
+  const sources = [], gaps = [], late = [], budget = profile ? 20000 : 10000, t0 = performance.now(), regionsP = loadRegions(); let closed = false;
+const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? tiles.map(t => { const [y, x] = t.split('_').map(v => v * 0.25); return [y, y + 0.25, x, x + 0.25]; })
+    : [bounds ? [bounds.s, bounds.n, bounds.w, bounds.e] : [center.lat - radiusKm / 111, center.lat + radiusKm / 111, center.lon - radiusKm / 111 / cosLa, center.lon + radiusKm / 111 / cosLa]]; // das gesuchte Gebiet selbst, nicht seine größeren Kacheln
+  const here = area => !area || field.some(q => area.some(b => q[1] >= b[0] && q[0] <= b[1] && q[3] >= b[2] && q[2] <= b[3]));
   const miss = (key, box) => { if (here(box) && !gaps.includes(SRC[key].name)) gaps.push(SRC[key].name); };
   const err = (key, box) => e => { if (closed) return; sources.push({ name: SRC[key].name, ok: false, info: String(e.message || e), url: SRC[key].info }); miss(key, box); };
   const within = (key, p, empty, box) => { let t; return Promise.race([p, new Promise(r => { t = setTimeout(() => r(within), here(box) ? budget : 3000); })]).then(v => { clearTimeout(t); if (v !== within) return v;
@@ -573,14 +574,18 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   if (!cs.late) sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, ${sup.length} nur in OSM erfasst (ergänzt), Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}${cs.failed ? ` · ${cs.failed} Teilgebiet${cs.failed === 1 ? '' : 'e'} nicht ladbar – dort Abgleich und Ergänzung ausgesetzt` : ''}${cs.stale || cs.meta.offline ? ' · gerade nicht aktualisierbar, letzter Stand vom Gerät' : ''}`, url: SRC.osmcs.info }
     : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
   // 2.10: Land/Region aus Koordinaten (fehlende oder widersprüchliche Community-Länderangaben)
-  const geo = await loadRegions();
-  if (geo) for (const [i, st] of all.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
+  // 3.9.0: Ländergrenzen und Ladesäulenregister sind seit Beginn angefragt und haben dieselbe Wartegrenze; vorher kamen bis zu 21 s hinzu
+  const until = Math.max(t0 + budget, performance.now() + 1500), left = () => Math.max(0, until - performance.now()), geo = await Promise.race([regionsP, new Promise(r => setTimeout(r, left(), null))]);
+  const checked = [...all, ...noCur]; // auch Stationen ohne Stromart: gezählt wird nur, was nach derselben Zugangsprüfung erscheinen dürfte
+  if (geo) for (const [i, st] of checked.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
   // 3.5: Zugangsnachweis (Deutschland) getrennt vom Preis – Ladesäulenregister der Bundesnetzagentur
-  const [ac, lm] = await Promise.all([attachAccess(all), attachLimits(all)]);
+  const [ac, lm] = await Promise.all([attachAccess(checked, { geo: !!geo, left }), attachLimits(checked, left)]);
+  if (noCur.length) { const known = x => x.groups.some(g => g.cur !== 'unk'); all.push(...noCur.filter(known)); noCur = noCur.filter(x => !known(x)); } // Stromart steht im Register
   if (!lm.ok) sources.push({ name: 'Zugangsangaben Niederlande (NDW)', ok: false, info: 'nicht ladbar – Einschränkungen (Firmen- und Besucherparkplätze) dort gerade nicht prüfbar' });
   if (ac.n) sources.push(ac.ok ? { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: true, info: `Zugangsnachweis für ${ac.n} Stationen in Deutschland, Registerstand ${new Date(ac.stand).toLocaleDateString('de-DE')} (CC BY 4.0, Bundesnetzagentur.de)`, url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html' }
     : { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: false, info: 'nicht vollständig ladbar – Stationen ohne prüfbaren öffentlichen Zugang bleiben ausgeblendet' });
-  closed = true; if (ac.n && !ac.ok) gaps.push('Ladesäulenregister'); if (!lm.ok) gaps.push('NDW-Zugangsangaben');
+  if (ac.noLand) sources.push({ name: 'Länderzuordnung', ok: false, info: `nicht ladbar – ${ac.noLand} Station${ac.noLand === 1 ? '' : 'en'} im Raum Deutschland ohne prüfbaren öffentlichen Zugang ausgeblendet` });
+  closed = true; if (ac.noLand) gaps.push('Länderzuordnung'); if (ac.n && !ac.ok) gaps.push('Ladesäulenregister'); if (!lm.ok) gaps.push('NDW-Zugangsangaben');
   return { stations: all, sources, gaps, late, noCur, teslaFx: ts?.meta?.fx || null };
 }
 

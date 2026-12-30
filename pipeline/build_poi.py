@@ -256,17 +256,43 @@ AREA = {'germany': (47.2, 55.1, 5.8, 15.1), 'austria': (46.3, 49.1, 9.5, 17.2), 
         'italy/centro': (40.7, 44.5, 9.6, 14.0), 'italy/sud': (37.9, 42.9, 13.0, 18.6), 'italy/isole': (35.4, 41.4, 8.0, 15.7)}
 
 
+def land(memo={}):
+    """→ Land eines Punkts laut mitgelieferten Grenzen (Raster 0,05°); None in Grenznähe (≈ 5 km), auf See oder außerhalb"""
+    if not memo:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'data', 'geo', 'regions.json'), encoding='utf-8') as f: memo['g'] = [(cc, r, min(r[1::2]), max(r[1::2]), min(r[::2]), max(r[::2])) for cc, rs in json.load(f)['countries'].items() for r in rs]
+
+    def raw(la, lo):
+        for cc, r, s, n, w, o in memo['g']:
+            if not (s <= la <= n and w <= lo <= o): continue
+            c = False; j = len(r) - 2
+            for i in range(0, len(r), 2):
+                if (r[i + 1] > la) != (r[j + 1] > la) and lo < (r[j] - r[i]) * (la - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]: c = not c
+                j = i
+            if c: return cc
+
+    def at(la, lo):
+        k = (round(la * 20), round(lo * 20))
+        if k not in memo: s = {raw(k[0] / 20 + a, k[1] / 20 + b) for a, b in ((0, 0), (.05, .07), (-.05, .07), (.05, -.07), (-.05, -.07))}; memo[k] = s.pop() if len(s) == 1 else None
+        return memo[k]
+    return at
+
+
+LAND = {'germany': 'DE', 'austria': 'AT', 'netherlands': 'NL'}  # übrige Regionen: Italien
+
+
 def fill(prev, regions, tiles, cstiles, sources):
     """3.9.0: Eine Region ohne Paket (Abruf gescheitert, Paket-Zwischenspeicher geräumt) hielt vorher die Aktualisierung aller anderen auf. Ihre
     Einträge kommen jetzt aus dem letzten Gesamtstand, mit dessen Datum; was die neuen Pakete an derselben Stelle führen, gilt."""
     with open(os.path.join(prev, 'meta.json'), encoding='utf-8') as f: m = json.load(f)
     if m.get('schema') != SCHEMA: return
     regions = [r for r in regions if r in m['sources'] and r in AREA]
-    inside = lambda la, lo: any(s <= la <= n and w <= lo <= o for s, n, w, o in (AREA[r] for r in regions))
     if not regions: return
+    # Was eindeutig in einem Land mit neuem Paket liegt, gehört nicht zur fehlenden Region (die Gebiete überlappen): sonst kehrten dort abgebaute Stationen zurück und versetzte erschienen doppelt
+    box = lambda la, lo: any(s <= la <= n and w <= lo <= o for s, n, w, o in (AREA[r] for r in regions)); at = land()
+    want = {LAND.get(r, 'IT') for r in regions}; fresh = {LAND.get(r, 'IT') for r in sources} - want; inside = lambda la, lo: box(la, lo) and at(la, lo) not in fresh
     for k in m['tiles']:
         y, x = (int(v) * DEG for v in k.split('_'))
-        if not any(inside(y + a * DEG, x + b * DEG) for a in (0, 1) for b in (0, 1)): continue
+        if not any(box(y + a * DEG, x + b * DEG) for a in (0, 1) for b in (0, 1)): continue
         have = {(r[0], r[2], r[3]) for r in tiles.get(k, [])}
         with open(os.path.join(prev, 't', k + '.json'), encoding='utf-8') as f: add = [r for r in json.load(f) if (r[0], r[2], r[3]) not in have and inside(r[2], r[3])]
         if add: tiles[k] += add
@@ -284,6 +310,7 @@ def merge(dirs, out, prev=None, require=()):
     for d in dirs:
         with open(os.path.join(d, 'meta.json'), encoding='utf-8') as f: m = json.load(f)
         if m.get('schema') != SCHEMA: raise RuntimeError(f'{d}: Schema {m.get("schema")} statt {SCHEMA}')
+        if len(m['sources']) == 1: next(iter(m['sources'].values()))['cs'] = m['stats'].get('cs', 0)  # Bestand je Region: bewahren.py erkennt damit ein fast leeres Paket
         sources.update(m['sources'])
         for k, v in m['stats'].items():
             if k != 'cs_bytes': stats[k] += v

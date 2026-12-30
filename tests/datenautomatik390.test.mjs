@@ -32,10 +32,22 @@ test('Ausgefallene, leere, abgeschnittene und unvollständige Quellen behalten d
   assert.equal(get(neu, 'qwello/de.json').entries.length, 10); assert.ok(get(neu, 'contracts/status.json').plans.a); assert.equal(get(neu, 'fr/tiles/1_1.json').von, 0, 'gesunde Quelle wird erneuert');
   assert.equal((r.out.match(/::warning::/g) || []).length, 6, r.out);
 });
-test('Starker Rückgang gilt zuerst als Störung, nach drei Tagen als echt; leer wird nie übernommen; ein älterer Stand ersetzt keinen neueren', async () => {
-  let live = all(tmp(), 5), neu = all(tmp(), 0); stations(neu, 'fr', 400, 0); await guard(neu, live); assert.equal(get(neu, 'fr/meta.json').stations, 1000);
-  live = all(tmp(), 80); neu = all(tmp(), 0); stations(neu, 'fr', 400, 0); stations(neu, 'nl', 0, 0, []); await guard(neu, live); assert.equal(get(neu, 'fr/meta.json').stations, 400); assert.equal(get(neu, 'nl/meta.json').stations, 1000);
-  live = all(tmp(), 2); neu = all(tmp(), 0); osm(neu, 95000, 200); await guard(neu, live); assert.equal(get(neu, 'poi/meta.json').stats.cs, 90000);
+// Vorher zählte das Alter des veröffentlichten Stands statt der Dauer der Störung. Bei Quellen im Wochen- oder Monatstakt ging deshalb schon der erste schlechte Abruf hinaus.
+test('Starker Rückgang bleibt eine Störung, bis er drei Tage besteht und ein späterer Abruf ihn bestätigt – auch bei Quellen im Wochen- und Monatstakt', async () => {
+  const live = all(tmp(), 5), neu = all(tmp(), 0); osm(live, 90000, 168); put(live, 'places/places.json', { generated: ago(720), p: Array(50000).fill(1) }); stations(live, 'nl', 50000, 96);
+  osm(neu, 31000, 1); put(neu, 'places/places.json', { generated: ago(1), p: Array(500).fill(1) }); stations(neu, 'nl', 1, 1);
+  let r = await guard(neu, live); assert.equal(r.code, 0, r.out); assert.equal(get(neu, 'poi/meta.json').stats.cs, 90000); assert.equal(get(neu, 'places/places.json').p.length, 50000); assert.equal(get(neu, 'nl/meta.json').stations, 50000);
+  const log = get(neu, 'halten.json'); assert.deepEqual(Object.keys(log).sort(), ['nl', 'places/places.json', 'poi']); assert.ok(Date.now() - new Date(log.poi.seit) < 6e4); // geht mit den Daten hinaus
+  const again = async (seit, stand, n, h) => { put(live, 'halten.json', { poi: { seit: ago(seit), stand: ago(stand) } }); const d = all(tmp(), 0); osm(d, n, h); const x = await guard(d, live); assert.equal(x.code, 0, x.out); return [get(d, 'poi/meta.json').stats.cs, get(d, 'halten.json').poi]; };
+  let [cs, note] = await again(100, 101, 31000, 101.01); assert.equal(cs, 90000, 'derselbe Abruf bestätigt sich nicht selbst'); assert.ok(Math.abs(new Date(note.seit) - new Date(ago(100))) < 6e4, 'Frist läuft weiter');
+  [cs] = await again(50, 51, 31000, 1); assert.equal(cs, 90000, 'noch keine drei Tage'); [cs, note] = await again(100, 101, 31000, 1); assert.equal(cs, 31000, 'bestätigt'); assert.equal(note, undefined);
+  [cs, note] = await again(100, 101, 88000, 1); assert.equal(cs, 88000); assert.equal(note, undefined, 'erholt: Vermerk entfällt'); [cs] = await again(1000, 1001, 0, 1); assert.equal(cs, 90000, 'leer wird nie übernommen');
+});
+test('OSM: Ein fast leeres Länderpaket fällt auf, auch wenn die Summe kaum sinkt; ein älterer Stand ersetzt keinen neueren (auch Tesla-Preise mit Datum unter meta)', async () => {
+  const live = all(tmp(), 5), neu = all(tmp(), 0), R = (d, at) => { const m = get(d, 'poi/meta.json'); put(d, 'poi/meta.json', { ...m, sources: { germany: { cs: 80000 }, austria: { cs: at } } }); }; R(live, 9000); osm(neu, 85000, 0); R(neu, 40);
+  const r = await guard(neu, live); assert.match(r.out, /poi: nur 40 statt 9000 Einträge in austria/); assert.equal(get(neu, 'poi/meta.json').stats.cs, 90000);
+  const l2 = all(tmp(), 2), n2 = all(tmp(), 0); osm(n2, 95000, 200); put(l2, 'tesla/sites.json', { meta: { generated: ago(400) }, sites: Array(10).fill(1) }); put(n2, 'tesla/sites.json', { meta: { generated: ago(4000) }, sites: Array(10).fill(2) });
+  await guard(n2, l2); assert.equal(get(n2, 'poi/meta.json').stats.cs, 90000); assert.equal(get(n2, 'tesla/sites.json').sites[0], 1);
 });
 test('Neue Quelle ausgefallen und veröffentlichter Stand nicht ladbar: Lauf bricht ab, die bisherige Fassung bleibt online', async () => {
   const live = all(tmp(), 5), neu = all(tmp(), 0); fs.rmSync(path.join(neu, 'poi'), { recursive: true }); assert.equal((await guard(neu, live, u => u.startsWith('/poi/cs'))).code, 1);
@@ -49,6 +61,11 @@ test('OSM: Eine Region ohne Paket kommt aus dem letzten Gesamtstand und hält di
   assert.match(log, /italy\/isole: aus dem letzten Gesamtstand/); assert.deepEqual(Object.keys(m.sources), ['italy/isole', 'austria'], 'ältestes zuerst'); assert.equal(m.sources['italy/isole'].osm_timestamp, '2026-12-20'); assert.equal(m.sources.austria.osm_timestamp, '2026-12-29');
   const names = m.cs_tiles.flatMap(k => get(out, `cs/${k}.json`).c.map(x => x[2])).sort(); assert.deepEqual(names, ['Insel', 'neu AT']); assert.equal(m.stats.cs, 2); assert.deepEqual(m.tiles.flatMap(k => get(out, `t/${k}.json`).map(x => x[4])).sort(), ['Insel', 'neu AT']);
   const o2 = tmp(); execFileSync('python3', ['pipeline/build_poi.py', '--merge', at, '--out', o2, '--previous', '/gibt/es/nicht', '--require', 'austria,italy/isole'], { cwd: root }); assert.throws(() => execFileSync('python3', ['pipeline/check_poi.py', o2, '--require', 'austria,italy/isole'], { cwd: root, stdio: 'pipe' }), 'ohne Gesamtstand weiterhin keine Übernahme');
+});
+test('OSM: Beim Auffüllen kehrt im Nachbarland nichts zurück, was dessen neues Paket nicht mehr führt', () => {
+  const de = pkg(tmp(), 'germany', [[48.14, 11.58, 'bleibt DE'], [48.301, 11.9, 'versetzt DE']], '2026-12-29'), alt = pkg(tmp(), ['germany', 'austria'], [[48.14, 11.58, 'bleibt DE'], [48.2, 11.8, 'abgebaut DE'], [48.3, 11.9, 'versetzt DE'], [47.07, 15.43, 'Graz AT'], [47.8, 13.04, 'Grenze AT']], '2026-12-20'), out = tmp();
+  execFileSync('python3', ['pipeline/build_poi.py', '--merge', de, '--out', out, '--previous', alt, '--require', 'germany,austria'], { cwd: root }); const m = get(out, 'meta.json');
+  assert.deepEqual(m.cs_tiles.flatMap(k => get(out, `cs/${k}.json`).c.map(x => x[2])).sort(), ['Graz AT', 'Grenze AT', 'bleibt DE', 'versetzt DE']); assert.equal(m.stats.cs, 4); assert.equal(m.sources.germany.cs, 2, 'Bestand je Region für bewahren.py');
 });
 test('Qwello: Ändert die Quelle ihr Format, gilt der Abruf als gescheitert statt eine leere Preisdatei zu liefern', () => {
   const d = tmp(), src = path.join(d, 'DE.json'), out = path.join(d, 'de.json'), good = { address: { street: 'Testweg', num: '1', zipcode: '90001' }, tariff: { currency: 'EUR', prices_include_vat: true, elements: [{ prices: [{ dimension: 'ENERGY', unit: 'KWH', price: '0.5' }] }] } };
