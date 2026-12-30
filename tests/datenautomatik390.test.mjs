@@ -38,10 +38,18 @@ test('Starker Rückgang bleibt eine Störung, bis er drei Tage besteht und ein s
   osm(neu, 31000, 1); put(neu, 'places/places.json', { generated: ago(1), p: Array(500).fill(1) }); stations(neu, 'nl', 1, 1);
   let r = await guard(neu, live); assert.equal(r.code, 0, r.out); assert.equal(get(neu, 'poi/meta.json').stats.cs, 90000); assert.equal(get(neu, 'places/places.json').p.length, 50000); assert.equal(get(neu, 'nl/meta.json').stations, 50000);
   const log = get(neu, 'halten.json'); assert.deepEqual(Object.keys(log).sort(), ['nl', 'places/places.json', 'poi']); assert.ok(Date.now() - new Date(log.poi.seit) < 6e4); // geht mit den Daten hinaus
-  const again = async (seit, stand, n, h) => { put(live, 'halten.json', { poi: { seit: ago(seit), stand: ago(stand) } }); const d = all(tmp(), 0); osm(d, n, h); const x = await guard(d, live); assert.equal(x.code, 0, x.out); return [get(d, 'poi/meta.json').stats.cs, get(d, 'halten.json').poi]; };
+  const again = async (seit, stand, n, h) => { put(live, 'halten.json', { poi: { seit: ago(seit), stand: ago(stand), n: { '': 31000 } } }); const d = all(tmp(), 0); osm(d, n, h); const x = await guard(d, live); assert.equal(x.code, 0, x.out); return [get(d, 'poi/meta.json').stats.cs, get(d, 'halten.json').poi]; };
   let [cs, note] = await again(100, 101, 31000, 101.01); assert.equal(cs, 90000, 'derselbe Abruf bestätigt sich nicht selbst'); assert.ok(Math.abs(new Date(note.seit) - new Date(ago(100))) < 6e4, 'Frist läuft weiter');
   [cs] = await again(50, 51, 31000, 1); assert.equal(cs, 90000, 'noch keine drei Tage'); [cs, note] = await again(100, 101, 31000, 1); assert.equal(cs, 31000, 'bestätigt'); assert.equal(note, undefined);
   [cs, note] = await again(100, 101, 88000, 1); assert.equal(cs, 88000); assert.equal(note, undefined, 'erholt: Vermerk entfällt'); [cs] = await again(1000, 1001, 0, 1); assert.equal(cs, 90000, 'leer wird nie übernommen');
+});
+// Vorher bestätigte jeder beliebige spätere Rückgang den ersten: Nach einer Woche mit wenig Österreich ging ein fast leeres Deutschland hinaus.
+test('Bestätigt wird nur derselbe Rückgang: Eine andere Region oder ein deutlich tieferer Fall beginnt die Frist neu', async () => {
+  const live = all(tmp(), 200), S = (d, h, de, at) => { osm(d, de + at, h); put(d, 'poi/meta.json', { ...get(d, 'poi/meta.json'), sources: { germany: { cs: de }, austria: { cs: at } } }); }; S(live, 200, 50000, 12000);
+  const lauf = async (seit, n, de, at) => { put(live, 'halten.json', { poi: { seit: ago(seit), stand: ago(seit + 1), n } }); const d = all(tmp(), 0); S(d, 1, de, at); const x = await guard(d, live); assert.equal(x.code, 0, x.out); return [get(d, 'poi/meta.json').sources, get(d, 'halten.json').poi]; }, frisch = v => Date.now() - new Date(v.seit) < 6e4, alt = { germany: { cs: 50000 }, austria: { cs: 12000 } };
+  let [s, v] = await lauf(168, { austria: 5000 }, 300, 12000); assert.deepEqual(s, alt, 'andere Region'); assert.ok(frisch(v)); assert.equal(v.n.germany, 300);
+  [s, v] = await lauf(168, { '': 44000, germany: 32000 }, 1, 12000); assert.deepEqual(s, alt, 'viel tiefer als beim ersten Mal'); assert.ok(frisch(v)); assert.equal(v.n.germany, 1);
+  [s, v] = await lauf(168, { '': 44000, germany: 32000 }, 31000, 12000); assert.equal(s.germany.cs, 31000, 'derselbe Rückgang, bestätigt'); assert.equal(v, undefined);
 });
 test('OSM: Ein fast leeres Länderpaket fällt auf, auch wenn die Summe kaum sinkt; ein älterer Stand ersetzt keinen neueren (auch Tesla-Preise mit Datum unter meta)', async () => {
   const live = all(tmp(), 5), neu = all(tmp(), 0), R = (d, at) => { const m = get(d, 'poi/meta.json'); put(d, 'poi/meta.json', { ...m, sources: { germany: { cs: 80000 }, austria: { cs: at } } }); }; R(live, 9000); osm(neu, 85000, 0); R(neu, 40);

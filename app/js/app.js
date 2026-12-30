@@ -373,6 +373,8 @@ for (const ev of ['change', 'ccpick']) $('#search').addEventListener(ev, e => { 
 app.warm = () => warm;
 async function routeFor(pts) { const k = warmKey(pts); if (warm?.k === k && Date.now() - warm.t < WARM_MS) { try { return await warm.p; } catch { } } const w = warm = { k, t: Date.now(), p: route(pts) }; try { return await w.p; } catch (e) { if (warm === w) warm = null; throw e; } } // auch für den Neustart nach einem Filterwechsel
 let runSeq = 0; const CANCEL = Symbol('abgebrochen');
+// Letzte Berechnung gescheitert oder abgebrochen: `last` ist dann noch das ältere Ergebnis. Nichts darf es von selbst wieder nach vorn holen, sonst verschwindet die Fehlermeldung
+const stale = () => !last || app.result?.status === 'stale';
 $('#search').addEventListener('submit', async e => {
   e.preventDefault(); const m = force || mode; force = null; runMode = m; const when = depWhen(); runWhen = $('#when').value; wxT = null; readForm(); freshen(); perf.steps = []; perf.t0 = performance.now(); perf.block = 0; perf.first = null; perf.all = null;
   const btn = $('#go'), my = ++runSeq; optSeq++; dirty = false; btn.disabled = true; summaryState('busy'); $('#cancelRun').hidden = false;
@@ -393,7 +395,7 @@ $('#search').addEventListener('submit', async e => {
       saveLast({ mode: m, from: qs[0], to: qs[qs.length - 1], vias: qs.slice(1, -1) });
     }
   } catch (err) { if (err === CANCEL || my !== runSeq) return; console.error(err); say(err.message || String(err), true); summaryState('error', err.message || String(err)); if (err.retryable) retryOffer(); }
-  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (dirty && last) { dirty = false; setTimeout(last.mode === 'route' ? replan : repriceHere, 0); } if (last && $('#when').value !== runWhen) setTimeout(depAgain, 0); if (foreign) setTimeout(showForeign, 0); } }
+  finally { if (my === runSeq) { btn.disabled = false; $('#cancelRun').hidden = true; if (stale()) dirty = false; else { if (dirty) { dirty = false; setTimeout(last.mode === 'route' ? replan : repriceHere, 0); } if ($('#when').value !== runWhen) setTimeout(depAgain, 0); if (foreign) setTimeout(showForeign, 0); } } }
 });
 // Abfahrt während der Berechnung oder bei sichtbarem Ergebnis der Ortssuche geändert: neu rechnen, damit nie ein Ergebnis zur alten Zeit stehen bleibt. Fertige Strecken rechnet „Reise planen“ neu.
 let runWhen = '', whenT = 0;
@@ -479,7 +481,7 @@ async function runPlace(p, when, { stage = say, quiet = null } = {}) {
   finish({ mode: 'place', key, where: p, origin: p, when, cands, sources, trip, routeKm: null, ...cnt, gaps, late, ...(quiet ? { _rerun: true, still: true, gapTry: quiet.n } : {}) }); return true;
 }
 
-async function loadViewport(refilter = false) {
+async function loadViewport(refilter = false, soft = false) {
   if (!last || last.mode !== 'place' || $('#go').disabled) return; // keine Konkurrenz zu einer laufenden Suche
   if (vpBusy) { vpQueued ||= refilter ? 'filter' : true; return; } // nie parallel: nach Abschluss nur den neuesten Ausschnitt laden
   const b = map.getBounds(), sizeOf = x => haversine({ lat: x.s, lon: x.w }, { lat: x.n, lon: x.e }); let box = { s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() };
@@ -506,6 +508,7 @@ async function loadViewport(refilter = false) {
     }
     if (seq !== vpSeq || !last || last.mode !== 'place' || $('#go').disabled) return; // überholt
     const newer = app.runs !== runs; // Angaben während des Ladens geändert: mit den neuen Werten nachrechnen
+    if (soft) app.softRun = app.runs + 1; // selbst nachgeholt: Karte bleibt stehen
     finish({ mode: 'place', key, where: origin, origin, when: last.when, cands, sources, trip: last.trip, routeKm: null, viewport: { ...box, km: Math.round(diag) }, farFrom, _rerun: true, ...cnt, gaps, late }); if (newer) rerun();
   } catch (e) { say('Kartenausschnitt konnte nicht geladen werden: ' + (e.message || e), true); }
   finally { vpBusy = false; if (vpQueued) { const f = vpQueued === 'filter'; vpQueued = false; loadViewport(f); } }
@@ -528,7 +531,7 @@ async function heal(res) {
     if (gone()) return; res.gapTry = n + 1; if (!r || r.gaps.length >= res.gaps.length || !free() || typing()) continue;
     app.healed = (app.healed || 0) + 1;
     if (res.mode === 'route') { res.healed = true; return noticed(); }
-    if (v) return loadViewport(true); const runs = app.runs;
+    if (v) return loadViewport(true, true); const runs = app.runs;
     const done = await runPlace(res.where, res.when, { stage: () => { }, quiet: { n: n + 1, stop: () => !free() || typing() || app.runs !== runs } }).catch(() => null); // Eingabe während des Nachholens: verwerfen, danach erneut
     if (done || gone()) return; if (done === false) n--;
   }
@@ -1557,7 +1560,7 @@ $('#restoreBtn').onclick = () => {
 // 3.9.0: auch ins Formular. Sonst zeigte es weiter die alten Werte, und die nächste Suche in diesem Fenster speicherte sie über die neueren. Hier Eingetipptes, noch nicht Gespeichertes bleibt stehen.
 let foreign = false, seen = null;
 const stored = () => { try { return localStorage.getItem(lsKey('settings')); } catch { return null; } };
-const showForeign = () => { if (foreign && last && !document.hidden && !$('#go').disabled) { foreign = false; rerun(); } };
+const showForeign = () => { if (foreign && !stale() && !document.hidden && !$('#go').disabled) { foreign = false; rerun(); } };
 function takeStored() {
   const F = [...document.querySelectorAll('#search input[id],#search select[id]')].filter(e => e.id !== 'when' || planned), get = e => e.type === 'checkbox' ? e.checked : e.value, put = (e, v) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; };
   const here = F.map(get); fillForm(); const old = F.map(get); S = loadSettings(); fillForm(); F.forEach((e, i) => { if (here[i] !== old[i]) put(e, here[i]); });
@@ -1588,7 +1591,7 @@ document.addEventListener('ccpick', saveDraft); $('#when').addEventListener('cha
 const SNAP = lsKey('weiter'); let renewing = null;
 function keepInputs(run) {
   saveDraft();
-  try { sessionStorage.setItem(SNAP, JSON.stringify({ t: Date.now(), run, dep: planned, mode, gps: gpsPos && { ...gpsPos }, vias: [...document.querySelectorAll('.viaIn')].map(i => i.value), skip: [...skip], f: [...document.querySelectorAll('#search input[id],#search select[id]')].filter(e => e.type !== 'file').map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value]) })); } catch { }
+  try { sessionStorage.setItem(SNAP, JSON.stringify({ t: Date.now(), run, rm: shownMode(), dep: planned, mode, gps: gpsPos && { ...gpsPos }, vias: [...document.querySelectorAll('.viaIn')].map(i => i.value), skip: [...skip], f: [...document.querySelectorAll('#search input[id],#search select[id]')].filter(e => e.type !== 'file').map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value]) })); } catch { }
 }
 // true = Seite wird neu geladen. Neustart erst, wenn das Ergebnis gesichert ist; ohne Antwort in ms wird normal gerechnet und die späte Antwort nachgeholt.
 function outdated(ms = 0, maxAge = 30e3) {
@@ -1615,7 +1618,7 @@ function resume(noRun = false) {
   setMode(s.mode); for (const [id, v] of s.f) { const e = document.getElementById(id); if (!e) continue; if (e.type === 'checkbox') e.checked = v; else if (e.value !== v) e.value = v; }
   if (s.dep) { planned = true; depPaint(); } else depNow();
   if (s.vias.length && !document.querySelector('.viaIn')) s.vias.forEach(addVia); if (s.gps) gpsPos = s.gps; for (const [k, v] of s.skip) skip.set(k, v);
-  if (s.run && !noRun) $('#search').requestSubmit();
+  if (s.run && !noRun) restart(s.rm || mode); // gezeigtes oder laufendes Ergebnis, auch wenn der andere Reiter gewählt war
 }
 build.watchWorker();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { outdated(0, 2000); build.updateWorker(); } });

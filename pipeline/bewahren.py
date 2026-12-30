@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 SHARE, HOLD_H = 0.7, 72  # weniger als 70 % des veröffentlichten Bestands gilt als Störung der Quelle. Als echt gilt ein Rückgang erst, wenn er mindestens 72 h besteht und ein späterer Abruf ihn bestätigt
-LOG = 'halten.json'  # seit wann ein Rückgang besteht und welcher Abruf ihn zuerst zeigte; wird mit den Daten veröffentlicht. Das Alter des veröffentlichten Stands taugt dafür nicht: OSM wird wöchentlich erneuert, Orte monatlich
+LOG = 'halten.json'  # seit wann ein Rückgang besteht, welcher Abruf ihn zuerst zeigte und wie weit; wird mit den Daten veröffentlicht. Das Alter des veröffentlichten Stands taugt dafür nicht: OSM wird wöchentlich erneuert, Orte monatlich
 # Quelle: (Verzeichnis je Kachelliste, Bestand)
 STATIONS = (lambda m: {'tiles': m['tiles'], 'dc': m['tiles']}, lambda m: m['stations'])  # dc: dieselben Kacheln nur mit Schnellladern
 TILED = {
@@ -69,9 +69,10 @@ def verdict(new, live, counts, now, seen):
         gen = stamp(new)
         if gen < stamp(live): return 'älter als der veröffentlichte Stand', seen
     except Exception: pass
-    a, b = counts(new), counts(live); less = [(k, a.get(k, 0), o) for k, o in b.items() if a.get(k, 0) < SHARE * o]
+    a, b = counts(new), counts(live); less = [(k, a[k], o) for k, o in b.items() if k in a and a[k] < SHARE * o]  # fehlende Regionen prüft check_poi.py
     if not less: return None, None
-    seen = seen or {'seit': now.isoformat(), 'stand': gen.isoformat() if gen else ''}
+    was = (seen or {}).get('n', {})  # Bestand beim ersten Mal. Fehlt eine Region dort oder ist sie seither noch einmal stark gefallen, ist es eine neue Störung
+    if any(k not in was or n < SHARE * was[k] for k, n, _ in less): seen = {'seit': now.isoformat(), 'stand': gen.isoformat() if gen else '', 'n': {k: n for k, n, _ in less}}
     k, n, o = min(less, key=lambda x: x[1] / x[2]); later = not gen or not seen['stand'] or gen > datetime.fromisoformat(seen['stand'])
     if all(x[1] for x in less) and later and (now - datetime.fromisoformat(seen['seit'])).total_seconds() / 3600 >= HOLD_H: return None, None
     return f'nur {n} statt {o} Einträge' + (f' in {k}' if k else ''), seen
