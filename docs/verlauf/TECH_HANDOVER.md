@@ -391,3 +391,4 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Keine Empfehlung trotz sichtbarem Tesla-Preis: Abruf seit 13.12. ausgesetzt, Fahrerpreise älter als 10 Tage und damit außerhalb der Rangfolge.
 - Offen: Ladeleistung nur laut OSM; ohne sie nie sichere Empfehlung.
 - Tests: `tests/luecke381.test.mjs`.
+- Produktion 3.8.1 vom Eigentümer freigegeben. Sicherung: Zweig `sicherung-3.8.0-vor-3.8.1` (Stand von `main` vor der Freigabe).
