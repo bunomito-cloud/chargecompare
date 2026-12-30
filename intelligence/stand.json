@@ -5,7 +5,7 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "5a72a1812300bfc577a7cf4102a5b002c40552f7",
+    "testedCommit": "a3cdbde4c081305ec26aded24069c172b0877215",
     "deployPinBranch": "main",
     "rollbackCommit": "f803f9b55af4a826620656805a8ee401a1c41d52",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Produktion 3.8.2 (eigene Stationsangaben) vom Eigentümer am 30.12.2026 freigegeben; Prüfung in Emulation, echtes iPhone noch offen",
+    "acceptance": "Testversion 3.9.0 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; Freigabe für die Produktion und Prüfung auf echtem iPhone und Tesla offen. Produktion bleibt 3.8.2",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.8.2"
+    "testVersion": "3.9.0"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -91,7 +91,10 @@
     "Widerspricht sich ein Melder selbst über mehrere Einträge, ist sein günstigster Eintrag kein Beleg: die strengere Angabe gilt",
     "Regeln an der Gesamtmenge gegenrechnen, nicht nur am Einzelfall: Die erste strenge Fassung hätte öffentliche Autobahnlader mit ausgeschlossen",
     "Animationen nie auf eine Endlage rechnen, deren Bezug sich gleichzeitig ändert: sichtbare Lage messen, Aufbau umstellen, Differenz bewegen (tests/flaeche380-e2e.mjs)",
-    "Ein einziger nicht ladbarer Teil darf einen Datenstand nicht verwerfen: je Teil den letzten guten Stand behalten, Alter täglich gegen eine Grenze prüfen, Wiederholung begrenzen"
+    "Ein einziger nicht ladbarer Teil darf einen Datenstand nicht verwerfen: je Teil den letzten guten Stand behalten, Alter täglich gegen eine Grenze prüfen, Wiederholung begrenzen",
+    "Bestandene Tests übersahen Fehler, weil sie nur frische Profile, eine einzelne Suche und erreichbare Quellen kannten: Pflichtszenarien prüfen Ausfall, Hängen, Filterwechsel während der Suche, zweites Fenster und Versionswechsel (tests/gate390-*.mjs)",
+    "Ein Test, der seinen Sollwert aus der App liest, prüft nichts: Sollwerte aus der Testwelt ableiten und die Prüfung an einer absichtlich verfälschten Kopie nachweisen",
+    "Veröffentlichte Daten nie durch leere, geschrumpfte oder ältere ersetzen; einen Rückgang erst glauben, wenn ein späterer Abruf denselben Rückgang bestätigt (pipeline/bewahren.py)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
