@@ -107,6 +107,11 @@ def cs_record(t, lon, lat):
             p = power_kw(v)
             if p and k.rsplit(':', 1)[0] in DC_SOCKETS: kw = max(kw, p)
             elif p: akw = max(akw, p)
+    # 3.8.2: ohne Leistung je Stecker zählt die Angabe zur ganzen Säule; ab 40 kW ist es ein Schnelllader
+    if not (kw or akw):
+        p = power_kw(t.get('charging_station:output') or t.get('maxpower') or '')
+        if p and (dc or p >= 40): kw, dc = p, True
+        elif p: akw = p
     x = {}
     if brand and norm(brand) != norm(op): x['b'] = brand[:40]
     if t.get('access'): x['a'] = t['access'][:20]

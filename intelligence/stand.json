@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "chargecompare.project-state",
-  "asOf": "2026-12-26",
+  "asOf": "2026-12-30",
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.1",
     "productionRollbackBranch": "sicherung-3.8.0-vor-3.8.1",
-    "acceptance": "Produktion 3.8.1 (Stationsabdeckung) vom Eigentümer am 30.12.2026 freigegeben; Prüfung in Emulation, echtes iPhone noch offen",
+    "acceptance": "Testversion 3.8.2 (eigene Stationsangaben) geprüft in Emulation, Produktionsfreigabe offen; Produktion 3.8.1",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.8.1"
+    "testVersion": "3.8.2"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -96,7 +96,7 @@
     "limitation": "Maut-Primärquellen nicht direkt abrufbar (Netzsperre); Werte über Websuche, vor Nutzung prüfen"
   },
   "tests": {
-    "unit": "node --test tests/*.test.mjs (486/486)",
+    "unit": "node --test tests/*.test.mjs",
     "browserEmulation": [
       "tests/venedig-e2e.mjs",
       "tests/trip30-e2e.mjs",
@@ -159,6 +159,7 @@
     "Automatischer Akkustand nur mit eigenem Server (TESLA-API.md), Entscheidung offen",
     "Tesla-Preisstand 09./10.12.: automatische Aktualisierung pausiert, Preise werden als „zuletzt bekannt“ bzw. „veraltet“ geführt",
     "Registerstand 08.12.2026: Erneuerung bisher von Hand (pipeline/build_access.py)",
-    "Zugangsnachweis außerhalb Deutschlands: Niederlande mit Einschränkungen aus dem amtlichen Verzeichnis, Schweiz erst mit dem nächsten Datenlauf, sonst nur Verzeichnisse und amtliche Meldungen ohne Zugangsfeld"
+    "Zugangsnachweis außerhalb Deutschlands: Niederlande mit Einschränkungen aus dem amtlichen Verzeichnis, Schweiz erst mit dem nächsten Datenlauf, sonst nur Verzeichnisse und amtliche Meldungen ohne Zugangsfeld",
+    "Österreich: E-Control-Verzeichnis erst nach Registrierung und Prüfung der Bedingungen durch den Eigentümer"
   ]
 }

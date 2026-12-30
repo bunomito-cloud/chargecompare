@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.8.1<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.8.2<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -519,6 +519,7 @@ function tagsFor(c, noQ = false) {
   if (isSC(c.st)) t.push('<span class="ccx-tag">Tesla Supercharger</span>');
   if (c.offer?.feesUnknown) t.push('<span class="ccx-tag warn">weitere Gebühren möglich</span>');
   if (c.unsure) t.push('<span class="ccx-tag warn">Stromart/Leistung unbestätigt</span>');
+  if (c.st.ownKw) t.push(`<span class="ccx-tag">${Math.round(c.st.ownKw)} kW selbst erfasst</span>`);
   return t.join('');
 }
 function figure(c, k, E) {

@@ -254,6 +254,7 @@ export function validateEntry(raw, origin) {
   if (e.payUrl && !/^https:\/\//.test(e.payUrl)) return err('payUrl muss mit https:// beginnen');
   if (e.current && !['dc', 'ac', '*'].includes(e.current)) return err('current muss dc, ac oder * sein');
   if (e.minute && typeof e.minute.v !== 'number') return err('minute.v fehlt');
+  if (e.stationKw != null && !(typeof e.stationKw === 'number' && e.stationKw >= 3 && e.stationKw <= 1000 && e.stationId)) delete e.stationKw;
   const checked = e.checked ? new Date(e.checked) : null;
   if (!checked || isNaN(checked)) return err('checked (Prüfdatum ISO) fehlt');
   if (checked > new Date(Date.now() + 864e5)) return err('checked liegt in der Zukunft');
@@ -288,7 +289,7 @@ export function importResearch(text, origin = 'ai') {
   return { added, replaced, errors, total: list.length };
 }
 
-export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note, window, scope = 'station', current = 'dc', days = null, validUntil = null }) {
+export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note, window, scope = 'station', current = 'dc', days = null, validUntil = null, kw = null }) {
   if (scope === 'operator' && st.op && st.cc) {
     const op = { operator: st.op, match: st.op.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), country: st.cc, current, energy, currency, kind, payment, note, window: window || null, checked: localISO(), confidence: 'bestaetigt', source: { title: 'Selbst abgelesen, Betreibertarif (Säule/App)' } };
     const v = validateEntry(op, 'user'); if (!v.ok) return v;
@@ -299,6 +300,9 @@ export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note
   const v = validateEntry(e, 'user');
   if (!v.ok) return v;
   v.entry.id = `user-${st.id}-${kind}${window ? '-' + window.from : ''}${e.days ? '-d' + e.days.join('') : ''}`;
+  // 3.8.2: vom Nutzer abgelesene Ladeleistung – nur an dieser Station; ohne neue Eingabe bleibt die bisherige
+  const stationKw = kw ?? loadResearch().find(x => x.id === v.entry.id)?.stationKw;
+  if (stationKw >= 3 && stationKw <= 1000) v.entry.stationKw = stationKw;
   const list = loadResearch().filter(x => x.id !== v.entry.id); list.push(v.entry); saveResearch(list);
   return v;
 }

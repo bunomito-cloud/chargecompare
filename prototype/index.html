@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ChargeCompare">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>ChargeCompare 3.8.1 – Praxistest</title>
+<title>ChargeCompare 3.8.2 – Praxistest</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -290,6 +290,7 @@
     <p id="pSub" class="small"></p>
     <div class="row"><label>Preis je kWh<input id="pVal" type="number" inputmode="decimal" step="0.01" min="0" max="5" required></label>
     <label>Währung<input id="pCur" value="EUR" maxlength="3"></label></div>
+    <label id="pKwRow" hidden>Ladeleistung in kW (optional, wie an der Säule angegeben)<input id="pKw" type="number" inputmode="numeric" step="1" min="3" max="1000"></label>
     <button type="submit" id="pSame" value="save" hidden></button>
     <details id="pMore"><summary>Zeitfenster, Tarifart und Zahlungsweg</summary>
     <label>Art<select id="pKind"><option value="tesla">Tesla-Fahrertarif (Tesla-App/Fahrzeug)</option><option value="tesla-adhoc">Tesla-Fremdfahrertarif (Nicht-Tesla-Fahrzeug)</option><option value="adhoc">Ad-hoc-Preis (Säule/Karte/QR)</option><option value="operator">Direkttarif mit Betreiberkonto</option><option value="app">App-/Mitgliedschaftstarif</option><option value="roaming">Roamingtarif (Fremdanbieter-Karte)</option><option value="promo">Aktionstarif</option><option value="contract">sonstiger Vertragstarif</option></select></label>
