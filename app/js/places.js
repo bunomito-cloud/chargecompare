@@ -1,6 +1,6 @@
 // 2.22: Orts-/PLZ-Vorschläge (Autocomplete) – lokal aus dem GeoNames-Verzeichnis (data/places, CC BY 4.0).
 // Keine Abfrage externer Dienste je Tastendruck; die bestehende Geocodierung (Nominatim/Photon beim Absenden) bleibt unverändert.
-import { dataUrl } from './config.js';
+import { dataUrl, fetchIn } from './config.js';
 
 export const CC_DE = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', LU: 'Luxemburg', FR: 'Frankreich', IT: 'Italien', NL: 'Niederlande', BE: 'Belgien', DK: 'Dänemark', PL: 'Polen', CZ: 'Tschechien', SI: 'Slowenien', HR: 'Kroatien' };
 const HOME = { DE: 1, AT: 0.6, CH: 0.6 }; // leichte Bevorzugung der Kernländer bei gleich guter Übereinstimmung
@@ -82,7 +82,7 @@ export function suggest(idx, q, limit = 5) {
 
 // ---------- Laden (einmal, verzögert) ----------
 let idxP = null, zipP = null;
-const fetchJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(`Ortsverzeichnis: HTTP ${r.status}`); return r.json(); });
+const fetchJSON = u => fetchIn(u, {}, 15000).catch(e => { throw new Error(`Ortsverzeichnis: ${e.message}`); });
 export function loadIndex() { idxP ??= fetchJSON(dataUrl('data/places/places.json')).then(buildIndex).catch(e => { idxP = null; throw e; }); return idxP; }
 export function loadZips(idx) { zipP ??= fetchJSON(dataUrl('data/places/plz.json')).then(d => addZips(idx, d)).catch(e => { zipP = null; throw e; }); return zipP; }
 

@@ -94,18 +94,21 @@ def main() -> int:
         with urllib.request.urlopen(req, timeout=120) as r:
             data = json.loads(r.read().decode('utf-8'))
     by: dict[str, dict] = {}
-    skipped = 0
+    skipped = 0; why: dict[str, int] = {}
     for e in data:
         ad = e.get('address') or {}
         k = addr_key(ad.get('street'), ad.get('num'), ad.get('zipcode'))
         r = convert(e.get('tariff') or {})
         if not k or not r:
-            skipped += 1; continue
+            skipped += 1; w = 'Adresse' if not k else 'kein Tarif' if not e.get('tariff') else 'Tarifform ' + ','.join(sorted(e['tariff']))[:200]; why[w] = why.get(w, 0) + 1; continue
         if k in by and json.dumps(by[k]['r']['p'], sort_keys=True) != json.dumps(r['p'], sort_keys=True):
             hi = max(by[k]['r'], r, key=lambda x: max(c['v'] for c in x['p'] if c['t'] == 'kwh'))
             by[k] = {'k': k, 'r': {**hi, 'mix': 1}}  # unterschiedliche Säulentarife: konservativ höherer Energiepreis
         elif k not in by:
             by[k] = {'k': k, 'r': r}
+    # 3.9.0: seit 30.12.2026 war kein Eintrag mehr verwertbar, und die leere Datei ersetzte 878 Preise. Ein solcher Abruf gilt als gescheitert, der letzte Stand bleibt (bewahren.py)
+    if skipped * 2 > len(data) or not data:
+        print(f'Qwello: {skipped} von {len(data)} Einträgen nicht verwertbar – Format geändert? {dict(sorted(why.items(), key=lambda x: -x[1])[:5])}', file=sys.stderr); return 1
     gen = datetime.now(timezone.utc).isoformat(timespec='seconds')
     out = {'v': 1, 'generated': gen, 'source': 'Qwello – offizielle Preissuche (qwello.de/de/preise), Tariffeed DE', 'url': URL, 'info': 'https://qwello.de/de/preise',
            'n': len(data), 'skipped': skipped, 'entries': sorted(by.values(), key=lambda x: x['k'])}

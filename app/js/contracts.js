@@ -3,7 +3,7 @@
 // Zuordnung zu einer Station ausschließlich über den im amtlichen Register/Community-Datensatz gemeldeten Betreiber
 // (eigenes Netz bzw. belegtes Verbundnetz), optional Land und Leistungsstufe. Partner-/Roamingpreise ohne belegte
 // Stationszugehörigkeit erscheinen nur als Hinweis („an dieser Station nicht belegt“) und nie im Ranking.
-import { dataUrl } from './config.js';
+import { dataUrl, fetchIn } from './config.js';
 // 3.5: Testversionen bringen ihren eigenen Tarifkatalog mit (<meta name="cc-catalog">), damit neue Tarife geprüft werden können, ohne den Datenbestand der Produktivversion zu ändern
 const OWN_CAT = typeof document !== 'undefined' && document.querySelector?.('meta[name="cc-catalog"]')?.content || '';
 import { STATUS, localParts, stationTz } from './core.js';
@@ -13,7 +13,7 @@ let catP = null, statusP = null, catT = 0, catV = null;
 const CAT_MS = 18e5; // 3.3: höchstens 30 min alt (unverändert = kein neuer Download); schlägt die Erneuerung fehl, bleibt der geladene Stand mit seinem Prüfdatum
 export function loadCatalog() {
   // 2.15: Fehlschlag nicht für die ganze Sitzung merken – beim nächsten Aufruf erneut laden
-  const fresh = Date.now() - catT < CAT_MS, get = (u, old) => fetch(OWN_CAT && /catalog\.json$/.test(u) ? new URL(OWN_CAT, import.meta.url).href : dataUrl(u), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(x => { if (!x) catT = 0; return x || old; });
+  const fresh = Date.now() - catT < CAT_MS, get = (u, old) => fetchIn(OWN_CAT && /catalog\.json$/.test(u) ? new URL(OWN_CAT, import.meta.url).href : dataUrl(u), { cache: 'no-cache' }, 10000).catch(() => null).then(x => { if (!x) catT = 0; return x || old; });
   if (!fresh || !catP || !statusP) { catT = Date.now(); const c0 = catP, s0 = statusP; catP = get('data/contracts/catalog.json', c0); statusP = get('data/contracts/status.json', s0); }
   return Promise.all([catP, statusP]).then(([c, s]) => { if (!c) return null; if (catV?.c !== c || catV.s !== s) catV = { c, s, v: { ...c, status: s?.plans || {}, statusAt: s?.checked || null } }; return catV.v; }); // unveränderter Stand = dasselbe Objekt
 }

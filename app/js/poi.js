@@ -2,7 +2,7 @@
 // Daten: eigene, wöchentlich aus Geofabrik-OSM-Auszügen gebaute Kacheln (data/poi, ODbL) – keine Live-Abfrageserver,
 // keine Abfragen beim Verschieben der Karte. Geladen wird nur für Empfehlungen, geöffnete Stationen und aktive Filter;
 // Kacheln bleiben im Gerätespeicher (Cache Storage), bis ein neuer Datenstand erscheint.
-import { dataUrl } from './config.js';
+import { dataUrl, fetchIn } from './config.js';
 import { haversine, tilesForRadius } from './core.js';
 import { wcOf } from './wish.js';
 
@@ -153,24 +153,27 @@ export function toiletText(i) {
 const BASE = dataUrl('data/poi');
 const CACHE = 'cc2-poi';
 const mem = new Map(); // Kachel -> Promise<Array>
-let metaP = null;
-export const poiStats = { fetched: 0, fromDevice: 0, failed: 0 };
+let metaP = null, metaT = 0, metaOk = null;
+export const poiStats = { fetched: 0, fromDevice: 0, failed: 0, stale: 0 };
 const hasCaches = () => typeof caches !== 'undefined' && typeof location !== 'undefined' && /^https:|^http:\/\/(localhost|127\.)/.test(location.href);
+// 3.9.0: Der Datenstand gilt 15 min (vorher bis zum Neuladen der Seite: eine offene Seite sah neue Stationen nie). Bei Ausfall gilt der geladene bzw. auf dem Gerät liegende Stand
+// und wird nach 30 s erneut angefragt; ohne jeden Stand ein zweiter Versuch, dann ein Fehler – nie ein Warten ohne Ende.
+const META_MS = 9e5;
 export function poiMeta() {
-  if (metaP) return metaP;
-  metaP = (async () => {
+  if (metaP && Date.now() - metaT < META_MS) return metaP;
+  metaT = Date.now(); const url = `${BASE}/meta.json`;
+  const device = async () => { if (metaOk) return metaOk; if (hasCaches()) try { const hit = await (await caches.open(CACHE)).match(url); if (hit) return await hit.json(); } catch { } return null; };
+  return metaP = (async () => {
+    const old = await device(), get = ms => fetchIn(url, { cache: 'no-cache' }, ms);
     try {
-      const r = await fetch(`${BASE}/meta.json`, { cache: 'no-cache' });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const m = await r.json();
-      if (hasCaches()) caches.open(CACHE).then(c => c.put(`${BASE}/meta.json`, new Response(JSON.stringify(m)))).catch(() => { });
-      return m;
+      const m = await get(old ? 6000 : 10000).catch(e => { if (old) throw e; return new Promise(r => setTimeout(r, 600)).then(() => get(10000)); });
+      if (hasCaches()) caches.open(CACHE).then(c => c.put(url, new Response(JSON.stringify(m)))).catch(() => { });
+      return metaOk = m;
     } catch (e) {
-      if (hasCaches()) { try { const c = await caches.open(CACHE), hit = await c.match(`${BASE}/meta.json`); if (hit) { const m = await hit.json(); m.offline = true; return m; } } catch { } }
+      if (old) { metaT = Date.now() - META_MS + 3e4; return { ...old, offline: true }; }
       metaP = null; throw e;
     }
   })();
-  return metaP;
 }
 export function tilesNear(st, radiusM) { return tilesForRadius(st.lat, st.lon, radiusM / 1000 + 0.05, DEG); }
 // Kacheln sicherstellen (mit Gerätespeicher). Fehlende Kacheln laut meta = keine OSM-Einträge (leeres Array).
@@ -178,19 +181,20 @@ export async function loadTiles(keys, onProgress, dir = 't') {
   const meta = await poiMeta();
   const have = new Set(dir === 'cs' ? meta.cs_tiles || [] : meta.tiles), g = encodeURIComponent(meta.generated);
   let cache = null; if (hasCaches()) { try { cache = await caches.open(CACHE); } catch { } }
-  let done = 0;
+  let done = 0, stale = 0;
+  // 3.9.0: Lässt sich eine Kachel nicht laden, gilt ihr letzter Stand vom Gerät, gleich aus welcher Datenaufbereitung – vorher verschwanden dann alle nur in OpenStreetMap geführten Stationen
   const one = k => {
-    const mk = dir + k;
+    const mk = `${dir}${k}|${g}`;
     if (mem.has(mk)) return mem.get(mk);
     const p = (async () => {
       if (!have.has(k)) return [];
-      const url = `${BASE}/${dir}/${k}.json?g=${g}`;
-      if (cache) { try { const hit = await cache.match(url); if (hit) { poiStats.fromDevice++; return await hit.json(); } } catch { } }
-      const r = await fetch(url);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const txt = await r.text(); poiStats.fetched++;
-      if (cache) cache.put(url, new Response(txt, { headers: { 'Content-Type': 'application/json' } })).catch(() => { });
-      return JSON.parse(txt);
+      const path = `${BASE}/${dir}/${k}.json`, url = `${path}?g=${g}`; let old = null;
+      if (cache) { try { const hit = await cache.match(url); if (hit) { poiStats.fromDevice++; return await hit.json(); } old = await cache.match(url, { ignoreSearch: true }) || null; } catch { } }
+      let txt; try { txt = await fetchIn(url, {}, old ? 6000 : 12000, r => r.text()); }
+      catch (e) { if (!old) throw e; const v = await old.json(); mem.delete(mk); poiStats.stale++; stale++; return v; }
+      const v = JSON.parse(txt); poiStats.fetched++;
+      if (cache) cache.put(url, new Response(txt, { headers: { 'Content-Type': 'application/json' } })).then(() => dropOld(cache, path, url)).catch(() => { });
+      return v;
     })().catch(e => { mem.delete(mk); poiStats.failed++; throw e; });
     mem.set(mk, p); return p;
   };
@@ -200,13 +204,13 @@ export async function loadTiles(keys, onProgress, dir = 't') {
   await Promise.all(Array.from({ length: Math.min(16, list.length) }, work));
   // 2.7.1: Einzelausfälle (Mobilfunk) einmal nach kurzer Pause erneut laden
   if (miss.length) { await new Promise(r => setTimeout(r, 800)); const again = miss; miss = []; await Promise.all(again.map(k => one(k).then(v => out.set(k, v)).catch(() => { miss.push(k); }))); }
-  if (cache && !meta.offline) pruneOld(cache, g);
-  return { tiles: out, failed: miss.length, failedKeys: new Set(miss), meta };
+  return { tiles: out, failed: miss.length, failedKeys: new Set(miss), stale, meta };
 }
-let pruned = '';
-async function pruneOld(cache, g) {
-  if (pruned === g) return; pruned = g;
-  try { for (const req of await cache.keys()) { const u = new URL(req.url); if (/\/(t|cs)\//.test(u.pathname) && u.searchParams.get('g') !== decodeURIComponent(g)) cache.delete(req); } } catch { }
+// ältere Fassung einer Kachel erst entfernen, wenn die neue auf dem Gerät liegt (vorher wurde der alte Bestand gelöscht, bevor der neue geladen war)
+let puts = 0; const KEEP = 1200;
+async function dropOld(cache, path, url) {
+  for (const req of await cache.keys(path, { ignoreSearch: true })) if (new URL(req.url).href !== new URL(url, location.href).href) await cache.delete(req);
+  if (++puts % 100 === 0) { const l = (await cache.keys()).filter(r => !/meta\.json/.test(r.url)); await Promise.all(l.slice(0, Math.max(0, l.length - KEEP)).map(r => cache.delete(r))); } // Gerätespeicher begrenzen, älteste zuerst
 }
 // synchron: Daten der Station, falls alle nötigen Kacheln bereits geladen sind – sonst null (= unbekannt, nicht „keine“)
 const ready = new Map();

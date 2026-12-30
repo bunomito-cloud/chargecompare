@@ -231,8 +231,9 @@ def main():
     ap.add_argument('--out', default='app/data/poi')
     ap.add_argument('--pbf', help='lokale Datei statt Download (Tests); Format land=pfad[,land=pfad]')
     ap.add_argument('--merge', help='Länderausgaben zusammenführen statt bauen: verzeichnis[,verzeichnis …]')
+    ap.add_argument('--previous', help='letzter Gesamtstand: ersetzt Regionen, die in --merge fehlen'); ap.add_argument('--require', default='')
     a = ap.parse_args()
-    if a.merge: return merge(a.merge.split(','), a.out)
+    if a.merge: return merge(a.merge.split(','), a.out, a.previous, a.require.split(',') if a.require else [])
     os.makedirs(a.work, exist_ok=True)
     local = dict(x.split('=', 1) for x in a.pbf.split(',')) if a.pbf else {}
     tiles, stats, sources, cstiles = defaultdict(list), defaultdict(int), {}, defaultdict(list)
@@ -250,7 +251,34 @@ def main():
     write_out(a.out, tiles, cstiles, stats, sources)
 
 
-def merge(dirs, out):
+# Umriss (S, N, W, O) je Region, nur um eine ausgefallene Region aus dem letzten Gesamtstand zu ergänzen
+AREA = {'germany': (47.2, 55.1, 5.8, 15.1), 'austria': (46.3, 49.1, 9.5, 17.2), 'netherlands': (50.7, 53.8, 3.2, 7.3), 'italy/nord-ovest': (43.7, 46.7, 6.6, 11.5), 'italy/nord-est': (43.7, 47.1, 9.1, 14.0),
+        'italy/centro': (40.7, 44.5, 9.6, 14.0), 'italy/sud': (37.9, 42.9, 13.0, 18.6), 'italy/isole': (35.4, 41.4, 8.0, 15.7)}
+
+
+def fill(prev, regions, tiles, cstiles, sources):
+    """3.9.0: Eine Region ohne Paket (Abruf gescheitert, Paket-Zwischenspeicher geräumt) hielt vorher die Aktualisierung aller anderen auf. Ihre
+    Einträge kommen jetzt aus dem letzten Gesamtstand, mit dessen Datum; was die neuen Pakete an derselben Stelle führen, gilt."""
+    with open(os.path.join(prev, 'meta.json'), encoding='utf-8') as f: m = json.load(f)
+    if m.get('schema') != SCHEMA: return
+    regions = [r for r in regions if r in m['sources'] and r in AREA]
+    inside = lambda la, lo: any(s <= la <= n and w <= lo <= o for s, n, w, o in (AREA[r] for r in regions))
+    if not regions: return
+    for k in m['tiles']:
+        y, x = (int(v) * DEG for v in k.split('_'))
+        if not any(inside(y + a * DEG, x + b * DEG) for a in (0, 1) for b in (0, 1)): continue
+        have = {(r[0], r[2], r[3]) for r in tiles.get(k, [])}
+        with open(os.path.join(prev, 't', k + '.json'), encoding='utf-8') as f: add = [r for r in json.load(f) if (r[0], r[2], r[3]) not in have and inside(r[2], r[3])]
+        if add: tiles[k] += add
+    for k in m.get('cs_tiles', []):
+        with open(os.path.join(prev, 'cs', k + '.json'), encoding='utf-8') as f: b = json.load(f)
+        for key, part in ((k, 'c'), ('a:' + k, 'a')):
+            have = {(r[0], r[1]) for r in cstiles.get(key, [])}; add = [r for r in b.get(part, []) if (r[0], r[1]) not in have and inside(r[0], r[1])]
+            if add: cstiles[key] += add
+    for r in regions: sources[r] = {**m['sources'][r], 'kept': True}; print(f'{r}: aus dem letzten Gesamtstand, OSM {m["sources"][r].get("osm_timestamp")}', flush=True)
+
+
+def merge(dirs, out, prev=None, require=()):
     """Getrennt (parallel) gebaute Länderausgaben zu einem Datenbestand vereinen – Ergebnis wie ein Gesamtlauf."""
     tiles, stats, sources, cstiles = defaultdict(list), defaultdict(int), {}, defaultdict(list)
     for d in dirs:
@@ -265,6 +293,8 @@ def merge(dirs, out):
             with open(os.path.join(d, 'cs', k + '.json'), encoding='utf-8') as f: b = json.load(f)
             cstiles[k] += b.get('c', []); cstiles['a:' + k] += b.get('a', [])
     if not sources: raise RuntimeError('keine Länderausgaben')
+    miss = [r for r in require if r not in sources]
+    if miss and prev and os.path.exists(os.path.join(prev, 'meta.json')): fill(prev, miss, tiles, cstiles, sources); stats['cs'] = sum(len(v) for k, v in cstiles.items() if not k.startswith('a:'))
     write_out(out, tiles, cstiles, stats, sources)
 
 

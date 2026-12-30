@@ -21,6 +21,10 @@ export const SRC = {
   kwi: { name: 'Kilowatt Index (Tesla-Preise)', url: dataUrl('data/tesla/sites.json'), info: 'https://kilowattindex.com/about/' },
 };
 
+// Gebiet der Länderquellen (Süd, Nord, West, Ost): Ein Ausfall außerhalb davon betrifft die Suche nicht
+const DE = [[47.27, 55.1, 5.8, 13.1], [48.5, 55.1, 13.1, 15.1]]; // zwei Rechtecke, damit Österreich und Slowenien nicht dazugehören
+const AREA = { afir: DE, mobi: DE, ndw: [[50.7, 53.7, 3.2, 7.3]], ch: [[45.7, 47.9, 5.9, 10.6]], fr: [[41.3, 51.2, -5.3, 9.7]], odh: [[46.2, 47.1, 10.3, 12.5]] };
+
 // Hauptthread kurz freigeben (Eingaben, Anzeige), wenn seit der letzten Pause länger gerechnet wurde
 let lastBreath = 0;
 export async function breathe(ms = 24) { const t = performance.now(); if (t - lastBreath < ms) return; await new Promise(r => { if (typeof MessageChannel === 'undefined') return setTimeout(r, 0); const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); lastBreath = performance.now(); }
@@ -181,19 +185,19 @@ export async function roadSteps(points, service = 'osrm', { ms = 25000, pick = 0
 // Entfernungstabellen: erster Dienst, bei Ausfall derselbe Abruf beim Ausweichdienst (10 min gemerkt) – sonst wären alle Umwege nur grob geschätzt
 const TABLES = ['https://router.project-osrm.org/table/v1/driving', 'https://routing.openstreetmap.de/routed-car/table/v1/driving'];
 let tableDown = 0;
-async function table(query, ms = 30000) {
+async function table(query, ms = 12000) {
   if (Date.now() - tableDown > 6e5) { try { const r = await getJSON(`${TABLES[0]}/${query}`, {}, ms); if (r?.distances) return r; } catch { } tableDown = Date.now(); }
   return getJSON(`${TABLES[1]}/${query}`, {}, ms);
 }
 
 // Straßen-Distanzen ab einem Punkt zu vielen Zielen (OSRM table), km
-export async function roadDistances(from, dests) {
+export async function roadDistances(from, dests, ms = 6000) { // 3.9.0: nur eine Verfeinerung der Luftlinie – darf das Ergebnis der Ortssuche nicht aufhalten
   const out = new Array(dests.length).fill(null);
   for (let i = 0; i < dests.length; i += 90) {
     const chunk = dests.slice(i, i + 90);
     const c = [from, ...chunk].map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
     try {
-      const r = await table(`${c}?sources=0&annotations=distance`);
+      const r = await table(`${c}?sources=0&annotations=distance`, ms);
       r?.distances?.[0]?.slice(1).forEach((d, j) => { out[i + j] = d == null ? null : d / 1000; });
     } catch { /* Luftlinie-Fallback */ }
   }
@@ -282,7 +286,7 @@ export const KWI_PAUSED = 'automatische Aktualisierung ausgesetzt (Nutzungsbedin
 let kwiHit = null;
 async function teslaSites(tiles) {
   if (!kwiHit || Date.now() - kwiHit.t > 18e5) {
-    const get = () => getJSON(SRC.kwi.url, { cache: 'no-cache' }), d = await get().catch(e => { if (kwiHit) return kwiHit.d; return get().catch(() => { throw e; }); }); // Ausfall: geladener Bestand bleibt, sonst ein zweiter Versuch – ohne diese Datei fehlt jeder Supercharger im Plan
+    const get = () => getJSON(SRC.kwi.url, { cache: 'no-cache' }, 15000), d = await get().catch(e => { if (kwiHit) return kwiHit.d; return get().catch(() => { throw e; }); }); // Ausfall: geladener Bestand bleibt, sonst ein zweiter Versuch – ohne diese Datei fehlt jeder Supercharger im Plan
     if (!d || !d.sites) throw new Error('Tesla-Preisdaten nicht verfügbar');
     kwiHit = { t: Date.now(), d };
   }
@@ -396,17 +400,17 @@ function encodePolyline(pts) {
 }
 
 async function ocm(params, key) {
-  if (!key) throw new Error('Kein OCM-Schlüssel (Einstellungen)');
   const u = new URL(SRC.ocm.url);
   u.search = new URLSearchParams({ maxresults: '2000', distanceunit: 'KM', verbose: 'false', compact: 'false', ...params });
-  const r = await getJSON(u, { headers: { 'X-API-Key': key } }, 40000);
-  return (r || []).map(normOCM).filter(s => s.lat && s.lon);
+  // 3.9.0: antwortet der Dienst bei derselben Abfrage später nicht, bleibt ihr letztes Ergebnis dieser Sitzung gültig
+  const id = u.search; let r; try { r = await getJSON(u, { headers: { 'X-API-Key': key } }, 25000); } catch (e) { if (!ocmLast.has(id)) throw e; ocmStats.old++; return ocmLast.get(id); }
+  const l = (r || []).map(normOCM).filter(s => s.lat && s.lon); ocmLast.delete(id); ocmLast.set(id, l); if (ocmLast.size > 8) ocmLast.delete(ocmLast.keys().next().value); return l;
 }
 
 // OCM für einen Kartenausschnitt: Ergebnisse 10 min je abgefragtem Rechteck merken. Liegt ein neuer Ausschnitt
 // vollständig in einem schon geladenen Rechteck, wird nichts abgefragt. Abgefragt wird der Ausschnitt + 30 % Rand (Vorrat fürs Verschieben).
 const ocmBoxes = [];
-export const ocmStats = { requests: 0, reused: 0 };
+export const ocmStats = { requests: 0, reused: 0, old: 0 }, ocmLast = new Map();
 async function ocmBox(b, key, current) {
   const now = Date.now();
   for (let i = ocmBoxes.length - 1; i >= 0; i--) if (now - ocmBoxes[i].t > 6e5 || ocmBoxes[i].current !== current) ocmBoxes.splice(i, 1);
@@ -469,24 +473,27 @@ export async function warmTiles(profile, corridorKm) {
 export async function loadStations({ center, radiusKm, bounds, profile, corridorKm, ocmKey, current }) {
   const tiles = profile ? tilesForRoute(profile, corridorKm) : bounds ? tilesForBox(bounds.s, bounds.w, bounds.n, bounds.e) : tilesForRadius(center.lat, center.lon, radiusKm);
   prefetchAccess(tiles);
-  const sources = [];
-  const err = name => e => sources.push({ name, ok: false, info: String(e.message || e) });
+  // 3.9.0: Jede Quelle für sich. Antwortet eine nicht rechtzeitig oder fällt sie aus, erscheinen die Stationen der übrigen; die Lücke steht in gaps (sichtbarer Hinweis, selbsttätiges
+  // Nachholen in app.js) – vorher fehlten Stationen ohne Hinweis, und eine hängende Quelle hielt die ganze Suche an.
+  const sources = [], gaps = [], late = [], budget = profile ? 20000 : 10000; let closed = false;
+  const here = area => !area || tiles.some(t => { const [y, x] = t.split('_').map(v => v * 0.25); return area.some(b => y + 0.25 >= b[0] && y <= b[1] && x + 0.25 >= b[2] && x <= b[3]); });
+  const miss = (key, box) => { if (here(box) && !gaps.includes(SRC[key].name)) gaps.push(SRC[key].name); };
+  const err = (key, box) => e => { if (closed) return; sources.push({ name: SRC[key].name, ok: false, info: String(e.message || e), url: SRC[key].info }); miss(key, box); };
+  const within = (key, p, empty, box) => { let t; return Promise.race([p, new Promise(r => { t = setTimeout(() => r(within), here(box) ? budget : 3000); })]).then(v => { clearTimeout(t); if (v !== within) return v;
+    if (here(box)) { sources.push({ name: SRC[key].name, ok: false, info: 'antwortet noch nicht – wird nachgeladen', url: SRC[key].info }); miss(key, box); late.push(p); } return empty; }); };
+  const none = { meta: null, stations: [] }, tileOf = (key, cur) => within(key, tileSource(key, SRC[key].url, tiles, err(key, AREA[key]), cur), none, AREA[key]);
   // OSM-Ladestationen für den Standortabgleich (gleiche 0,25°-Kacheln); Ausfall = Abgleich nicht verfügbar, Stationen bleiben
-  const csP = loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.tiles.size > 0, partial: r.failed > 0, failedKeys: r.failedKeys || new Set(), failed: r.failed, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e, failedKeys: new Set() }));
-  const mobiP = tileSource('mobi', SRC.mobi.url, tiles, () => { }, current).catch(() => ({ meta: null, stations: [] }));
-  const odhP = tileSource('odh', SRC.odh.url, tiles, () => { }, current).catch(() => ({ meta: null, stations: [] }));
-  const qwP = qwelloPrices();
+  const csP = within('osmcs', loadPoiTiles(tiles, null, 'cs').then(r => ({ tiles: r.tiles, ok: !!r.meta.cs_tiles && r.tiles.size > 0, partial: r.failed > 0, failedKeys: r.failedKeys || new Set(), failed: r.failed, stale: r.stale, meta: r.meta })).catch(e => ({ tiles: new Map(), ok: false, error: e, failedKeys: new Set() })), { tiles: new Map(), ok: false, late: true, failedKeys: new Set() });
+  const mobiP = tileOf('mobi', current).catch(() => none), odhP = tileOf('odh', current).catch(() => none);
+  const qwP = Promise.race([qwelloPrices(), new Promise(r => setTimeout(r, budget, null))]);
+  // Open Charge Map ergänzt nur: ohne eigenen Schlüssel ist sie nicht eingerichtet, das ist kein Ausfall
+  const ocmP = ocmKey ? (profile ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
+    : bounds ? ocmBox(bounds, ocmKey, current) : ocm({ latitude: center.lat, longitude: center.lon, distance: String(radiusKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey))
+    : ocmCentralTiles(tiles).then(r => { if (closed) return []; sources.push(r ? { name: SRC.ocm.name + ' (zentraler Tagesstand)', ok: true, info: `${r.stations.length} Stationen, Stand ${new Date(r.meta.generated).toLocaleString('de-DE')}`, url: SRC.ocm.info } : { name: SRC.ocm.name, ok: true, off: true, info: 'freiwillige Zusatzquelle, nicht eingerichtet – für die Suche nicht erforderlich', url: SRC.ocm.info }); return r ? r.stations.filter(st => current !== 'dc' || st.groups.some(g => (g.kw || 0) >= 40)) : []; });
   const [de, nl, ch, frx, oc, ts] = await Promise.all([
-    tileSource('afir', SRC.afir.url, tiles, err(SRC.afir.name)),
-    tileSource('ndw', SRC.ndw.url, tiles, err(SRC.ndw.name), current),
-    tileSource('ch', SRC.ch.url, tiles, err(SRC.ch.name), current),
-    tileSource('fr', SRC.fr.url, tiles, err(SRC.fr.name), current),
-    (!ocmKey ? ocmCentralTiles(tiles).then(r => { if (!r) throw new Error('Kein OCM-Schlüssel (Einstellungen)'); sources.push({ name: SRC.ocm.name + ' (zentraler Tagesstand)', ok: true, info: `${r.stations.length} Stationen, Stand ${new Date(r.meta.generated).toLocaleString('de-DE')}`, url: SRC.ocm.info }); return r.stations.filter(st => current !== 'dc' || st.groups.some(g => (g.kw || 0) >= 40)); }) : profile
-      ? ocm({ polyline: encodePolyline(profile.pts.filter((_, i) => i % 4 === 0 || i === profile.pts.length - 1)), distance: String(corridorKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
-      : bounds ? ocmBox(bounds, ocmKey, current)
-      : ocm({ latitude: center.lat, longitude: center.lon, distance: String(radiusKm), ...(current === 'dc' ? { minpowerkw: '40' } : {}) }, ocmKey)
-    ).catch(e => { err(SRC.ocm.name)(e); return []; }),
-    teslaSites(tiles).catch(e => { err(SRC.kwi.name)(e); return null; }),
+    tileOf('afir'), tileOf('ndw', current), tileOf('ch', current), tileOf('fr', current),
+    within('ocm', ocmP.catch(e => { err('ocm')(e); return []; }), []),
+    within('kwi', teslaSites(tiles).catch(e => { err('kwi')(e); return null; }), null),
   ]);
   // 3.1: Strecke – nur Stationen in Routennähe weiterverarbeiten (Korridor + 3 km Rand für Zusammenführungen); die Quellenangaben nennen weiter alle geladenen Stationen
   const cnt = { de: de.stations.length, frx: frx.stations.length, nl: nl.stations.length, ch: ch.stations.length };
@@ -556,12 +563,14 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   }
   // 2.9: Stromart unbekannt + DC-Suche: nur dort ergänzen, wo ein vollständiges amtliches Register (AFIR/NDW/BFE) das Gebiet abdeckt.
   // Sonst sind es meist AC-Säulen, die nur deshalb „fehlen“, weil Open Charge Map bei DC-Suche nur Schnelllader liefert.
+  let noCur = [];
   if (current === 'dc') {
     const reg = new Set([...de.stations, ...nl.stations, ...ch.stations, ...frx.stations, ...odh.stations].map(x => `${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`));
-    sup = sup.filter(x => x.groups[0]?.cur !== 'unk' || reg.has(`${Math.floor(x.lat / 0.25)}_${Math.floor(x.lon / 0.25)}`));
+    const known = x => x.groups[0]?.cur !== 'unk' || reg.has(`${Math.floor(x.lat / 0.25)}_${Math.floor(x.lon / 0.25)}`); noCur = sup.filter(x => !known(x)); sup = sup.filter(known); // 3.9.0: nicht stillschweigend – die Anzeige nennt ihre Zahl
   }
   all.push(...sup);
-  sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, ${sup.length} nur in OSM erfasst (ergänzt), Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}${cs.failed ? ` · ${cs.failed} Teilgebiet${cs.failed === 1 ? '' : 'e'} nicht ladbar – dort Abgleich und Ergänzung ausgesetzt` : ''}`, url: SRC.osmcs.info }
+  if (!cs.ok && !cs.late || cs.failed) miss('osmcs');
+  if (!cs.late) sources.push(cs.ok ? { name: SRC.osmcs.name, ok: true, info: `${os.matched} von ${os.checked} Stationen einer OSM-Ladestation zugeordnet, ${os.named} mit belegtem Standortnamen, ${sup.length} nur in OSM erfasst (ergänzt), Stand ${new Date(cs.meta.generated).toLocaleDateString('de-DE')}${cs.failed ? ` · ${cs.failed} Teilgebiet${cs.failed === 1 ? '' : 'e'} nicht ladbar – dort Abgleich und Ergänzung ausgesetzt` : ''}${cs.stale || cs.meta.offline ? ' · gerade nicht aktualisierbar, letzter Stand vom Gerät' : ''}`, url: SRC.osmcs.info }
     : { name: SRC.osmcs.name, ok: false, info: cs.error ? `nicht erreichbar (${cs.error.message}) – Positionen und Namen nur laut Betreiber` : cs.partial ? 'nicht ladbar – Abgleich ausgesetzt' : 'für diesen Datenstand noch nicht verfügbar' });
   // 2.10: Land/Region aus Koordinaten (fehlende oder widersprüchliche Community-Länderangaben)
   const geo = await loadRegions();
@@ -571,7 +580,8 @@ export async function loadStations({ center, radiusKm, bounds, profile, corridor
   if (!lm.ok) sources.push({ name: 'Zugangsangaben Niederlande (NDW)', ok: false, info: 'nicht ladbar – Einschränkungen (Firmen- und Besucherparkplätze) dort gerade nicht prüfbar' });
   if (ac.n) sources.push(ac.ok ? { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: true, info: `Zugangsnachweis für ${ac.n} Stationen in Deutschland, Registerstand ${new Date(ac.stand).toLocaleDateString('de-DE')} (CC BY 4.0, Bundesnetzagentur.de)`, url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html' }
     : { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: false, info: 'nicht vollständig ladbar – Stationen ohne prüfbaren öffentlichen Zugang bleiben ausgeblendet' });
-  return { stations: all, sources, teslaFx: ts?.meta?.fx || null };
+  closed = true; if (ac.n && !ac.ok) gaps.push('Ladesäulenregister'); if (!lm.ok) gaps.push('NDW-Zugangsangaben');
+  return { stations: all, sources, gaps, late, noCur, teslaFx: ts?.meta?.fx || null };
 }
 
 // ---------- Angebote je Station ----------

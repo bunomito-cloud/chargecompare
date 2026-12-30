@@ -40,14 +40,9 @@ jobs:
       - name: Unit-Tests
         run: node --test tests/*.test.mjs && python pipeline/test_mobilithek.py && python pipeline/test_fr.py && python pipeline/test_qwello.py && python pipeline/test_due.py && python pipeline/make_tesla_page.py --check && python prototype/build.py --check
       - name: NL-Daten bauen (NDW Open Data)
-        run: python pipeline/build_nl.py --out app/data/nl
+        run: python pipeline/build_nl.py --out app/data/nl || echo "::warning::NDW-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"  # vorher hielt ein Ausfall die Veröffentlichung aller Quellen an
       - name: Schweiz-Daten bauen (ich-tanke-strom.ch, BFE – Standorte, Tarife, Status)
-        run: |
-          LIVE=https://bunomito-cloud.github.io/chargecompare/data/ch
-          python pipeline/build_ch.py --out app/data/ch || {
-            echo "::warning::BFE-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
-            mkdir -p app/data/ch && curl -sf $LIVE/meta.json -o app/data/ch/meta.json && python3 -c "import json,os,urllib.request as u;m=json.load(open('app/data/ch/meta.json'));[os.makedirs(f'app/data/ch/{d}',exist_ok=True) or open(f'app/data/ch/{d}/{t}.json','wb').write(u.urlopen(f'$LIVE/{d}/{t}.json').read()) for d in ('tiles','dc') for t in m['tiles']]" || true
-          }
+        run: python pipeline/build_ch.py --out app/data/ch || echo "::warning::BFE-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
       - name: Mobilithek AFIR (eigenes Abonnement – nur aktiv, wenn Zertifikat und Abonnements hinterlegt sind)
         env:
           MOBILITHEK_CERT: ${{ secrets.MOBILITHEK_CERT }}
@@ -57,12 +52,7 @@ jobs:
           if [ -z "$MOBILITHEK_CERT" ]; then echo "Mobilithek-Bezug nicht eingerichtet – Ladekrone-Stand bleibt maßgeblich"; exit 0; fi
           python pipeline/build_mobilithek.py --out app/data/mobi || echo "::warning::Mobilithek-Abruf fehlgeschlagen – Ladekrone-Stand bleibt maßgeblich"
       - name: Südtirol/Trentino-Daten bauen (Open Data Hub, CC0 – Standorte, Leistung, Belegung)
-        run: |
-          LIVE=https://bunomito-cloud.github.io/chargecompare/data/odh
-          python pipeline/build_odh.py --out app/data/odh || {
-            echo "::warning::Open-Data-Hub-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
-            mkdir -p app/data/odh && curl -sf $LIVE/meta.json -o app/data/odh/meta.json && python3 -c "import json,os,urllib.request as u;m=json.load(open('app/data/odh/meta.json'));[os.makedirs(f'app/data/odh/{d}',exist_ok=True) or open(f'app/data/odh/{d}/{t}.json','wb').write(u.urlopen(f'$LIVE/{d}/{t}.json').read()) for d in ('tiles','dc') for t in m['tiles']]" || true
-          }
+        run: python pipeline/build_odh.py --out app/data/odh || echo "::warning::Open-Data-Hub-Abruf fehlgeschlagen – letzter veröffentlichter Stand bleibt"
       - name: Frankreich-Daten – letzten Stand aus dem Cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -144,6 +134,9 @@ jobs:
             command -v pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
             python pipeline/check_tariffs.py --prev https://bunomito-cloud.github.io/chargecompare/data/contracts/status.json || curl -sf https://bunomito-cloud.github.io/chargecompare/data/contracts/status.json -o app/data/contracts/status.json || echo '{"plans":{}}' > app/data/contracts/status.json
           fi
+      - name: Kein Datenstand geht schlechter hinaus, als er veröffentlicht ist (sonst bleibt der veröffentlichte)
+        # Ohne continue-on-error: Ist auch der veröffentlichte Stand nicht ladbar, wird nichts veröffentlicht und die bisherige Fassung bleibt online.
+        run: python pipeline/bewahren.py app/data https://bunomito-cloud.github.io/chargecompare/data
       - name: Kompatibilität Programm ↔ Infrastruktur-Datenformat prüfen
         run: python pipeline/check_poi.py app/data/poi
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)

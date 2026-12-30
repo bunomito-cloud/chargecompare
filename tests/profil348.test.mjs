@@ -49,7 +49,7 @@ test('Supercharger werden nie stillschweigend ausgeschlossen: Grund und Abhilfe 
 });
 test('Filter „Stationen ohne Preis ausblenden“ behält Supercharger mit gespeichertem Preis; Umweg für bis zu 5 je Abschnitt gemessen', () => {
   const a = fs.readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8');
-  assert.match(a, /!S\.filt\.grey \|\| c\.offer \|\| \(res\.mode === 'route' && c\.saved/); assert.match(a, /!x\.offer && x\.st\.maxKw >= 150\)\.slice\(0, 5\)/);
+  assert.match(a, /!S\.filt\.grey \|\| c\.offer \|\| \(c\.saved && S\.trip\?\.saved !== false\)/); assert.match(a, /!x\.offer && x\.st\.maxKw >= 150\)\.slice\(0, 5\)/);
 });
 test('Ladeprofil steht in der Routenplanung (nicht nur in den Einstellungen) und nutzt das gespeicherte Feld', () => {
   const c = fs.readFileSync(new URL('../prototype/cockpit.js', import.meta.url), 'utf8');

@@ -16,7 +16,7 @@ oder sagt „kein Ladestopp nötig“.
 | Frankreich (ab 2.9) | nationale IRVE-Basis (transport.data.gouv.fr, Licence Ouverte) | Preis nur, wo das Freitextfeld einen eindeutigen Energiepreis nennt (HINWEIS) | täglich |
 | Öffentliche Ad-hoc-Angebote (ab 2.9) | Tarifkatalog: IONITY-Länderobergrenzen („bis zu“), ČEZ (CZ, CZK) | veröffentlichte Preise mit Quelle und Prüfdatum | täglich geprüft, sonst Ablauf nach 45/90 Tagen |
 | Wechselkurse (ab 2.9) | EZB-Referenzkurse (täglich) | Umrechnung CHF/CZK → EUR, Original immer mit angezeigt | täglich |
-| AT/IT/SI/HR/CZ/BE/übriges Europa | Open Charge Map (kostenloser Schlüssel) | Katalog, Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
+| AT/IT und übriges Europa | OpenStreetMap-Ladestationen (AT/IT, ohne Schlüssel); Open Charge Map freiwillig zusätzlich (kostenloser Schlüssel) | Katalog, Recherche-Import, Vor-Ort-Erfassung, OCM-Freitext | live bzw. mit Prüfdatum |
 | Ergänzend erfasste Stationen (ab 2.7) | OpenStreetMap-Ladestationen ohne Gegenstück in AFIR/NDW/OCM; OCM-Stationen in DE/NL, die nicht im Register stehen | – (Preis unbekannt) | wöchentlich bzw. live |
 | Persönliche Vertragstarife (ab 2.8) | Tarifkatalog `app/data/contracts/catalog.json` (veröffentlichte Tarife EWE Go, EnBW S, IONITY Passport, Aral pulse Klassik; übrige Anbieter als „Preis nur je Ladepunkt in der App“); Zuordnung nur zum eigenen Netz laut Betreiber im Register | Vertragspreis inkl. MwSt. | täglich gegen die offizielle Tarifseite geprüft (`pipeline/check_tariffs.py`) |
 | Karte/Geocoding/Route | OpenStreetMap, Nominatim (Rückfall Photon), OSRM | – | live |

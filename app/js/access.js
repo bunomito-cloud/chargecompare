@@ -3,6 +3,7 @@
 // ein Eintrag in OpenStreetMap, OCM oder einem Kartendienst ist kein Zugangsnachweis.
 import { haversine } from './core.js';
 import { NETS } from './accessnets.js';
+import { fetchIn } from './config.js';
 const BASE = new URL('../data/access/', import.meta.url).href;
 const STOP = new Set('gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany energy energie service services solution solutions mobility the und der die das charging bv gemeinde stadt stadtwerke strom netz für gesellschaft aktiengesellschaft company beteiligungen verwaltung verwaltungs mit haftung beschränkter international vertrieb unternehmen inc ltd'.split(' '));
 const LEGAL = new Set('gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit'.split(' '));
@@ -25,7 +26,7 @@ export function addrKey(addr) {
   return /\d/.test(s) ? hash(`${s}|${m[2]}`) : '';
 }
 let metaP = null; const mem = new Map(), memo = new Map();
-const get = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+const get = (u, o) => fetchIn(u, o, 10000);
 const again = (u, o) => get(u, o).catch(() => new Promise(r => setTimeout(r, 600)).then(() => get(u, o))); // Einzelausfall (Mobilfunk) einmal wiederholen
 export const accessMeta = () => metaP ||= again(BASE + 'meta.json', { cache: 'no-cache' }).catch(e => { metaP = null; throw e; });
 // Betreiberklasse: net | dc | plat | none | ''

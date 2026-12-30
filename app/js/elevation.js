@@ -1,5 +1,6 @@
 // 2.14: Höhenprofil entlang der Route aus offenen Terrain Tiles (AWS Open Data „Terrain Tiles“, Terrarium-Format;
 // Quellen u. a. SRTM, GMTED, ETOPO1 – Attribution: Mapzen/Amazon). Kostenlos, ohne Schlüssel; bei Fehler ohne Höhenkorrektur.
+import { fetchIn } from './config.js';
 const Z = 9, BASE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const tiles = new Map();
 function tileXY(lat, lon) {
@@ -9,8 +10,7 @@ function tileXY(lat, lon) {
 async function loadTile(tx, ty) {
   const k = `${tx}/${ty}`; if (tiles.has(k)) return tiles.get(k);
   const p = (async () => {
-    const r = await fetch(`${BASE}/${Z}/${tx}/${ty}.png`, { mode: 'cors' }); if (!r.ok) throw new Error('Höhendaten ' + r.status);
-    const bmp = await createImageBitmap(await r.blob());
+    const bmp = await createImageBitmap(await fetchIn(`${BASE}/${Z}/${tx}/${ty}.png`, { mode: 'cors' }, 8000, r => r.blob()));
     const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(256, 256) : Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
     const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0); return g.getImageData(0, 0, 256, 256).data;
   })();

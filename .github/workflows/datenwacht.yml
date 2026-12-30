@@ -1,6 +1,6 @@
 name: Datenwacht (Alter der Datenstände, erneuter Abruf)
 # 1) Scheitert die OSM-Aufbereitung, werden nur die fehlgeschlagenen Pakete erneut abgerufen (höchstens zweimal, mit Pause).
-# 2) Täglich: Alter aller veröffentlichten Stände prüfen, überfällige neu anstoßen und den Lauf dann rot markieren.
+# 2) Täglich: Alter und Inhalt aller veröffentlichten Stände prüfen, überfällige, leere oder unvollständige neu anstoßen und den Lauf dann rot markieren.
 # Nutzt nur das Workflow-eigene Token und kostenlose Actions-Minuten des öffentlichen Repositorys.
 on:
   workflow_run:
@@ -46,11 +46,13 @@ jobs:
       - name: Überfällige Preis- und Standortdaten neu anstoßen
         if: steps.age.outputs.pages == '1'
         run: gh workflow run pages.yml --ref main
-      - name: Überfällige OpenStreetMap-Daten neu anstoßen (nicht während eines laufenden Laufs)
-        if: steps.age.outputs.poi == '1'
+      - name: OpenStreetMap-Daten neu anstoßen, wenn überfällig oder der letzte Lauf unvollständig blieb (nicht während eines laufenden Laufs)
+        env:
+          LATE: ${{ steps.age.outputs.poi }}
         run: |
           busy=$(gh run list --workflow poi.yml --limit 5 --json status -q '[.[]|select(.status!="completed")]|length')
-          [ "$busy" = "0" ] && gh workflow run poi.yml --ref main || echo "OSM-Lauf läuft bereits"
+          last=$(gh run list --workflow poi.yml --limit 1 --json conclusion -q '.[0].conclusion')
+          if [ "$busy" != "0" ]; then echo "OSM-Lauf läuft bereits"; elif [ "$LATE" = "1" ] || [ "$last" = "failure" ]; then gh workflow run poi.yml --ref main; else echo "OSM-Stand in Ordnung"; fi
       - name: Überfälligen Stand als Fehler melden
         if: steps.age.outputs.alarm == '1'
         run: echo "::error::Mindestens ein Datenstand ist überfällig (Tabelle in der Zusammenfassung)"; exit 1
