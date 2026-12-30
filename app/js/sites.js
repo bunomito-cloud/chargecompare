@@ -14,7 +14,9 @@ const normAddr = a => String(a || '').toLowerCase().replace(/straße/g, 'str').r
 // Rechtsform am Ende weglassen – der vollständige Betreibername bleibt in den Details sichtbar
 // 3.8.0: auch Gerätekürzel und Postanschrift, die manche Betreiber in ihr Namensfeld schreiben. Nur Anzeige; die Tarifzuordnung nutzt weiter den gemeldeten Namen.
 const plainOp = s => /business owner at location/i.test(s) ? 'Betreiber vor Ort' : s.replace(/_+/g, ' ').replace(/\s*multi ?cluster\s*$/i, '').replace(/\s+(?:[\wäöüß.-]*(?:str\.?|straße|strasse|weg|platz|hof|ring|allee|gasse))\s+\d+\s?[a-z]?,?\s+\d{5}\s.*$/i, '').trim();
-export const shortOp = op => plainOp(String(op || '')).replace(/\s*(?:&\s*Co\.?\s*)?\b(GmbH(?:\s*&\s*Co\.?\s*KG)?|AG\s*(?:und|&)\s*Co\.?\s*KG|mbH|AG|SE|KG|KGaA|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?K\.|S\.p\.A\.|SpA|S\.r\.l\.|Srl|B\.V\.|BV|N\.V\.|Ltd\.?)\s*$/i, '').replace(/[,\s]+$/, '').trim() || String(op || '');
+// „Salzburg AG“ ohne Rechtsform läse sich wie der Ort
+export const placeNamed = op => /^(salzburg|tirol|kärnten|vorarlberg|burgenland) ag$/i.test(String(op || '').trim());
+export const shortOp = op => placeNamed(op) ? String(op).trim() : plainOp(String(op || '')).replace(/\s*(?:&\s*Co\.?\s*)?\b(GmbH(?:\s*&\s*Co\.?\s*KG)?|AG\s*(?:und|&)\s*Co\.?\s*KG|mbH|AG|SE|KG|KGaA|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?K\.|S\.p\.A\.|SpA|S\.r\.l\.|Srl|B\.V\.|BV|N\.V\.|Ltd\.?)\s*$/i, '').replace(/[,\s]+$/, '').trim() || String(op || '');
 const m = km => Math.round(km * 1000);
 
 // Preisgleichheit je Stromart: nur Meldungen mit identischen Tarifen werden zu einem Standort zusammengeführt
@@ -251,18 +253,31 @@ export function crossCheck(st, points) {
 // (AFIR, NDW, OCM, Tesla) vorkommen, werden als eigene, auswählbare Station aufgenommen – gekennzeichnet als
 // Erfassungslücke der Primärquellen. Preis, Zahlung und (sofern nicht in OSM) Leistung bleiben „unbekannt“.
 // Abgedeckt gilt ein OSM-Objekt, wenn eine Primärstation ≤ 60 m entfernt ist oder derselbe Betreiber ≤ 200 m.
+// 3.8.1: Nähe allein genügt nicht, wenn beide Seiten verschiedene Betreiber nennen (sonst fehlt ein fremder Schnelllader neben einem anderen Betreiber ganz).
+// Schnelllader ohne Steckerangabe: Die Bezeichnung nennt ihn als solchen.
+const DC_NAME = /hyper-?charger|super-?charger|\bhpc\b|schnell[- ]?lade|fast ?charg|ultra[- ]?fast/i;
+const dcHint = c => !!c.x.dc || (c.x.kw || 0) >= 40 || DC_NAME.test(`${c.name} ${c.x.b || ''}`);
 const SUP_CLOSED = new Set(['private', 'no', 'delivery', 'agricultural', 'forestry']);
+// Beide nennen einen Betreiber und nichts verbindet die Namen (Kartenanbieter und frühere Namen zählen nicht als Betreiber).
+// Amtliche Register führen oft eine andere Firma als OSM für dieselbe Säule – dort bleibt die Nähe maßgeblich, außer bei Tesla (nie fremde Säulen).
+const REGISTER_SRC = new Set(['afir', 'ndw', 'ch', 'fr']);
+function otherOperator(name, ct, s) {
+  const tesla = /\btesla\b/i, st = opTokens(s.op);
+  if (REGISTER_SRC.has(s.src) && tesla.test(name) === tesla.test(s.op || '')) return false;
+  if (!ct.size || !st.size || ROAMING_NAME.test(name) || ROAMING_NAME.test(s.op) || HISTORIC_NAME.test(name) || HISTORIC_NAME.test(s.op) || sameFamily(name, s.op)) return false;
+  return !meet(ct, st) && !meet(ct, opTokens(s.name));
+}
 export function osmSupplements(stations, csTiles, tiles, inArea = null) { // inArea: nur Punkte in Routennähe prüfen (Strecken)
   const grid = new Map(), gk = (la, lo) => `${Math.floor(la * 100)}_${Math.floor(lo * 100)}`;
   for (const s of stations) { const k = gk(s.lat, s.lon); (grid.get(k) || grid.set(k, []).get(k)).push(s); }
   const covered = c => {
     const ct = new Set([...opTokens(c.op), ...opTokens(c.x.b)]);
     const y = Math.floor(c.lat * 100), x = Math.floor(c.lon * 100);
-    const oc = c.x.dc ? 'dc' : c.x.s ? 'ac' : null; // 2.25: Stromart des OSM-Punkts (Typ-2-Steckdosen ohne DC = AC)
+    const oc = dcHint(c) ? 'dc' : c.x.s ? 'ac' : null; // 2.25: Stromart des OSM-Punkts (Typ-2-Steckdosen ohne DC = AC)
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get(`${y + a}_${x + b}`) || []) {
       if (oc && curs(s).size && !curs(s).has(oc)) continue; // eine reine DC-Station deckt keine AC-Säule ab (und umgekehrt)
       if (Math.abs(s.lat - c.lat) > 0.0019) continue; const d = haversine(s, c) * 1000; // > 200 m
-      if (d <= 60) return true;
+      if (d <= 60 && !otherOperator(c.op || c.x.b || '', ct, s)) return true;
       if (d <= 100 && ROAMING_NAME.test(c.op || c.x.b || '')) return true; // 2.19: Kartenanbieter statt Betreiber
       if (d <= 200 && ct.size && (meet(ct, opTokens(s.op)) || meet(ct, opTokens(s.name)))) return true;
     }
@@ -288,7 +303,7 @@ function supStation(grp) {
   const lat = grp.reduce((s, c) => s + c.lat, 0) / grp.length, lon = grp.reduce((s, c) => s + c.lon, 0) / grp.length;
   const op = grp.find(c => c.op)?.op || '', brand = grp.find(c => c.x.b)?.x.b || '';
   const caps = grp.map(c => c.cap), cap = caps.every(c => c != null && c >= 1 && c <= CAP_MAX) ? caps.reduce((s, c) => s + c, 0) : null;
-  const dc = grp.some(c => c.x.dc), kw = Math.max(0, ...grp.map(c => c.x.kw || 0)) || null, akw = Math.max(0, ...grp.map(c => c.x.akw || 0)) || null;
+  const dc = grp.some(dcHint), kw = Math.max(0, ...grp.map(c => c.x.kw || 0)) || null, akw = Math.max(0, ...grp.map(c => c.x.akw || 0)) || null;
   const sockets = grp.some(c => c.x.s);
   const groups = dc ? [{ n: cap, cur: 'dc', kw, conn: ['ccs'], r: [] }] : sockets ? [{ n: cap, cur: 'ac', kw: akw, conn: ['type2'], r: [] }] : [{ n: cap, cur: 'unk', kw: null, conn: [], r: [] }];
   const site = grp.map(c => c.site).find(n => n && !isGenericSite(n)) || '', name = grp.map(c => c.name).find(n => n && !isGenericSite(n)) || '';

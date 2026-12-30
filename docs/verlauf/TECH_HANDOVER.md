@@ -384,3 +384,11 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - Kleine iPhones: Während der Reiseberechnung verdeckte das Formular Fortschritt und „Abbrechen“ (auch in 3.7.9). Es tritt jetzt auf Start, Ziel und Akku zurück.
 - Produktion 3.8.0: vom Eigentümer am 27.12.2026 freigegeben. Sicherung: Zweig `sicherung-3.7.9-vor-3.8.0` (Stand von `main` vor der Freigabe). Rückweg: Merge zurücknehmen, Version und Cachenamen erhöhen.
 - Tests: `tests/zugang380.test.mjs`, `tests/zugang380-e2e.mjs`, `tests/flaeche380-e2e.mjs`, `pipeline/test_access.py`.
+
+## Technik 3.8.1: Abdeckung in Ländern ohne amtliche Quelle
+
+- Ursache: Ohne amtliche Quelle kommen Stationen nur aus OSM, Open Charge Map (eigener Schlüssel) und der Tesla-Liste (E-Control braucht eine Registrierung). Die OSM-Ergänzung verwarf jede Station ≤ 60 m neben einer anderen, auch bei fremdem Betreiber. Schnelllader ohne Steckerangabe hatten keine Stromart und fielen in der DC-Suche weg.
+- Keine Empfehlung trotz sichtbarem Tesla-Preis: Abruf seit 13.12. ausgesetzt, Fahrerpreise älter als 10 Tage und damit außerhalb der Rangfolge.
+- Offen: Ladeleistung nur laut OSM; ohne sie nie sichere Empfehlung.
+- Tests: `tests/luecke381.test.mjs`.
+- Produktion 3.8.1 vom Eigentümer freigegeben. Sicherung: Zweig `sicherung-3.8.0-vor-3.8.1` (Stand von `main` vor der Freigabe).

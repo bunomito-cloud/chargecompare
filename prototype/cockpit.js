@@ -8,7 +8,7 @@ import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, priceState, isSC, effPerKWh, occText, overfull } from '../app/js/core.js';
 import { wxLine, wxDetail, WX_SOURCE } from '../app/js/weather.js';
 import { infraHtml, infraOf, ensureFor } from '../app/js/poi.js';
-import { shortOp } from '../app/js/sites.js';
+import { shortOp, placeNamed } from '../app/js/sites.js';
 import { wantBar, favCount, favChips, favStations, favPanel, fitHtml, placeHtml, shutText, tariffHtml, departHtml, stopWindow, favLine } from '../app/js/wishui.js';
 import { teslaCheckText } from '../app/js/data.js';
 import { lsKey } from '../app/js/config.js';
@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.8.0<span class="ccx-build"> · Vorschau</span>';
+const TESTLABEL = 'Test 3.8.1<span class="ccx-build"> · Vorschau</span>';
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -44,7 +44,7 @@ const cityOf = st => clean(String(st.addr || '').split(',').pop().replace(/^\s*\
 const siteOf = st => st.siteName && !/^lade/i.test(st.siteName) ? clean(st.siteName.replace(/\s*(tesla\s*)?supercharger\s*/ig, ' ').replace(/,\s*(?:Kreisfreie Stadt|Landeshauptstadt|Stadt)\s.*$/i, '')) : '';
 function readableName(st) {
   const rawOp = clean(st.op || st.name || 'Ladestation'), rm = rawOp.match(REGIONAL), base = rm ? rm[1] : rawOp;
-  const brand = clean(stripLegal(shortOp(base) || base) || stripLegal(base) || base), street = clean(String(st.addr || '').split(',')[0]), city = cityOf(st), site = siteOf(st);
+  const brand = placeNamed(base) ? base : clean(stripLegal(shortOp(base) || base) || stripLegal(base) || base), street = clean(String(st.addr || '').split(',')[0]), city = cityOf(st), site = siteOf(st);
   if (st.isTesla && isSC(st)) return `Tesla Supercharger ${site || street || ''}`.trim();
   if (site && !AREA.test(site)) return `${site} · ${brand}`;
   const withStreet = street && !brand.toLowerCase().includes(street.toLowerCase()) ? ` · ${street}` : '';
