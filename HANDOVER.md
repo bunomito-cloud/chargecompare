@@ -5,15 +5,15 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht w�
 ## Stand (26.12.2026)
 | Fassung | Wo | Stand |
 |---|---|---|
-| **Produktion 3.8.1** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 30.12.2026 freigegeben; Speicher `cc2.` wie bisher |
-| **Testversion 3.8.2** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | bis 3.8.1 in `main`, 3.8.2 offen |
+| **Produktion 3.8.2** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 30.12.2026 freigegeben; Speicher `cc2.` wie bisher |
+| **Testversion 3.8.2** (gleicher Stand) | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | bis 3.8.2 in `main` |
 
-- **Rückweg auf 3.8.0:** Zweig `sicherung-3.8.0-vor-3.8.1` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar.
+- **Rückweg auf 3.8.1:** Zweig `sicherung-3.8.1-vor-3.8.2` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse zeigt dieselbe Fassung direkt (Skript deploy_link auf `main`). Rückweg der Testversion: `f803f9b55af4a826620656805a8ee401a1c41d52` (3.6.2).
 
-- **3.8.2 (nur Testversion):** eigene Preise je Station, Leistung nachtragbar; Produktionsfreigabe offen. E-Control: Entscheidung offen (`docs/verlauf/TECH_HANDOVER.md`).
+- **3.8.2:** eigene Preise je Station, Leistung nachtragbar. E-Control: Entscheidung offen (`docs/verlauf/TECH_HANDOVER.md`).
 
 ## Aufbau des Reiseplaners
 `app/js/app.js`: `buildRoute` (Netz) → `prepare` (Filter und Plan) → `finish` (Anzeige). Reine Logik ohne Oberfläche: `app/js/planner.js`, `app/js/tolls.js`, `app/js/routes.js`; eine Ansicht für alle Oberflächen: `app/js/tripview.js`. Fahrzeugdaten nur über `app/js/vehicle.js`. Testversion: `prototype/deploy_tech.py`.

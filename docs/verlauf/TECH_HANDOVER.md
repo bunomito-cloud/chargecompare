@@ -401,3 +401,4 @@ Vom Eigentümer freigegeben; umfasst 3.7.0 bis 3.7.6. Sicherung: Zweig `sicherun
 - E-Control-Ladestellenverzeichnis: Schnittstelle kostenlos, Registrierung mit eigenen Domains und Annahme der Nutzungsbedingungen nötig; ohne Schlüssel Antwort 401, Abfrage aus dem Browser wäre möglich. Die Bedingungen selbst waren nicht abrufbar; laut Zusammenfassung Dritter: kein Weitergeben als Datei oder Dienst, Quellenangabe, Logo, Veröffentlichung melden, Besuchszahlen je Quartal, Vertragsstrafe. Entscheidung des Eigentümers offen; nichts registriert, nichts eingebaut.
 - Tanken24: nennt selbst das E-Control-Verzeichnis als Quelle, keine auffindbare Erlaubnis zur Weiterverwendung: nicht genutzt.
 - Tests: `tests/eigenpreis382.test.mjs`.
+- Produktion 3.8.2 vom Eigentümer freigegeben. Sicherung: Zweig `sicherung-3.8.1-vor-3.8.2`.
