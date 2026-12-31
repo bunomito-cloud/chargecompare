@@ -6,8 +6,8 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres: `docs/v
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.8.2** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 30.12.2026 freigegeben; Speicher `cc2.` wie bisher |
-| **Testversion 3.9.4** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | 3.9.4, Freigabe für `main` offen |
+| **Testversion 3.9.5** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | 3.9.5, Freigabe für `main` offen |
 
 - **Rückweg auf 3.8.1:** Zweig `sicherung-3.8.1-vor-3.8.2` hält den Stand von `main` vor der Freigabe. `git revert -m 1`, dann Cachenamen in `app/sw.js` und `VERSION` erhöhen; Einstellungen bleiben lesbar.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.

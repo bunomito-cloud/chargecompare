@@ -5,9 +5,9 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "a8da33df745bb84e1d92745b95f90fdd5ac99aea",
+    "testedCommit": "fb4d3d0b7b6d48055e167e9ed712784290047525",
     "deployPinBranch": "main",
-    "rollbackCommit": "ec68dc262c6aacc50cb4c0cc37d0ee7a2a3a89ec",
+    "rollbackCommit": "a8da33df745bb84e1d92745b95f90fdd5ac99aea",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Testversion 3.9.4 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; 3.9.3 auf dem Gerät abgenommen, Tarifkorrekturen aus 3.9.4 noch nicht. Produktion bleibt 3.8.2 bis zur Freigabe",
+    "acceptance": "Testversion 3.9.5 (Kartenhinweis zu Filtern) in Emulation und mit echten Daten geprüft, am Gerät noch nicht. Tarifkorrekturen aus 3.9.4 ebenfalls ohne Geräteabnahme. Produktion bleibt 3.8.2 bis zur Freigabe",
     "olderRollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.9.4"
+    "testVersion": "3.9.5"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
