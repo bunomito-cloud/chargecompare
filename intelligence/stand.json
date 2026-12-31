@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "chargecompare.project-state",
-  "asOf": "2026-12-31",
+  "asOf": "2027-01-01",
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "aaaccacd856b0950c84969715027a21786bf4fab",
+    "testedCommit": "22943f50347d20cb4899f6c666278c8573252ee5",
     "deployPinBranch": "main",
-    "rollbackCommit": "fb4d3d0b7b6d48055e167e9ed712784290047525",
+    "rollbackCommit": "aaaccacd856b0950c84969715027a21786bf4fab",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Testversion 3.9.6 (Gebühren, Betreiberschreibweisen, Küstenorte, Preisbegründungen) in Emulation und mit echten Preisdaten geprüft, am Gerät noch nicht; 3.9.4 und 3.9.5 ebenfalls ohne Geräteabnahme. Produktion bleibt 3.8.2 bis zur Freigabe",
+    "acceptance": "Testversion 3.9.7 (Widersprüche in Preismeldungen, Zuordnung je Ladepunkt und Betreiber, doppelt gemeldete Standorte, DC-Filter) in Emulation und mit echten Daten geprüft, am Gerät noch nicht; 3.9.4 bis 3.9.6 ebenfalls ohne Geräteabnahme. Produktion bleibt 3.8.2 bis zur Freigabe",
     "olderRollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.9.6"
+    "testVersion": "3.9.7"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -104,7 +104,9 @@
     "Versionsangaben an mehreren Stellen von Hand gepflegt widersprechen sich irgendwann: eine Quelle, alle Anzeigen lesen sie (tests/version393.test.mjs)",
     "Service-Worker-Wechsel im ferngesteuerten Chromium kann beim Neuladen stehen bleiben (10 von 62), ohne Fernsteuerung nie (0 von 74): Hänger im Übergangstest zuerst mit einem Browser ohne Entwicklerprotokoll gegenprüfen, bevor die App geändert wird",
     "Bleibt nach gescheitertem Abruf das alte Datum stehen, macht eine Fälligkeit nach Datenalter aus einem Sechs-Stunden- einen Stundentakt: den Abrufversuch getrennt vom Datenstand vermerken (pipeline/due.py)",
-    "Regeln mit scope own stehen auch bei Anbietern, die fremde Säulen als Partner abdecken: „erster passender Anbieter“ ist nicht der Betreiber; Hinweise mit gemeldeter und unbekannter Leistung prüfen (tests/tarif394.test.mjs)"
+    "Regeln mit scope own stehen auch bei Anbietern, die fremde Säulen als Partner abdecken: „erster passender Anbieter“ ist nicht der Betreiber; Hinweise mit gemeldeter und unbekannter Leistung prüfen (tests/tarif394.test.mjs)",
+    "Widersprüchliche Meldungen derselben Quelle nie über die Reihenfolge auflösen: je Ladepunkt vergleichen, den höchsten plausiblen Wert nennen und den Widerspruch anzeigen; ein unplausibler Wert darf den plausiblen nicht löschen (tests/widerspruch397.test.mjs, tests/gegen397.test.mjs)",
+    "Kennungen aus Fremdquellen sind nicht eindeutig und wechseln: Betreiber einbeziehen, gespeicherte Nutzerwerte über Ort und frühere Kennungen wiederfinden (tests/kennung397.test.mjs)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
