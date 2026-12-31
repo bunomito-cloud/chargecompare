@@ -467,6 +467,14 @@ export function qwelloPrices() {
   const old = qwelloP; qwelloT = Date.now();
   return qwelloP = getJSON(dataUrl('data/qwello/de.json'), { cache: 'no-cache' }).then(d => ({ meta: d, map: new Map((d.entries || []).map(e => [e.k, e.r])) })).catch(() => { qwelloT = 0; return old; });
 }
+// 3.9.3: Liefert die Preissuche nichts Verwertbares, gilt ihr letzter gesicherter Stand (mitgeliefert, höchstens 60 Tage alt) – nur als „zuletzt bekannt“ mit Datum, nie als aktueller Preis
+let qwLastP = null; const QW_DAYS = 60;
+const qwelloLast = () => qwLastP ||= getJSON(new URL('../data/qwello/bestand.json', import.meta.url).href).then(d => ({ meta: d, map: new Map(d.entries.map(e => [e.k, e.r])) })).catch(() => { qwLastP = null; return null; });
+export function lastQwello(stations, q, now = new Date()) {
+  if (!q || now - new Date(q.meta.generated) > QW_DAYS * 864e5) return 0; let n = 0;
+  for (const s of stations) { const r = !s.r?.length && q.map.get(afirAddrKey(s.a)); if (!r) continue; s.r = [{ ...r, u: q.meta.generated, last: q.meta.generated }]; s.g = (s.g || []).map(g => ({ ...g, r: [0] })); n++; }
+  return n;
+}
 const isQwello = s => /qwello/i.test(`${s.s || ''} ${s.o || ''}`);
 export function enrichQwello(stations, q) {
   if (!q) return 0;
@@ -524,7 +532,8 @@ const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? 
   // 3.9.1: Liefert die Preissuche nichts Verwertbares, steht das bei den Quellen und an jeder betroffenen Station – nicht nur „Preis unbekannt“
   const noQw = [...de.stations, ...mobi.stations].filter(s => isQwello(s) && !s.r?.length), qwGap = qw?.map.size ? null : qw ? `Die Preissuche von Qwello lieferte beim letzten Abruf (${new Date(qw.meta.generated).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}) keine auswertbaren Preise` : 'Die Preissuche von Qwello ist gerade nicht erreichbar';
   for (const s of noQw) s.noPrice = qwGap;
-  if (qwGap && noQw.length) sources.push({ name: 'Qwello – offizielle Preissuche', ok: false, info: `${qwGap}. ${noQw.length} Qwello-Stationen bleiben sichtbar, aber ohne Preis; der Abruf wird automatisch wiederholt`, url: 'https://qwello.de/de/preise' });
+  const qwL = qwGap && noQw.length && !profile ? await Promise.race([qwelloLast(), new Promise(r => setTimeout(r, 1500, null))]) : null, nL = lastQwello(noQw, qwL), dL = nL ? new Date(qwL.meta.generated).toLocaleDateString('de-DE') : '';
+  if (qwGap && noQw.length) sources.push({ name: 'Qwello – offizielle Preissuche', ok: false, info: `${qwGap}. ${nL ? `${nL} von ${noQw.length} Qwello-Stationen zeigen den letzten bekannten Preis vom ${dL} (unverbindlich)${nL < noQw.length ? ', die übrigen keinen' : ''}` : `${noQw.length} Qwello-Stationen bleiben sichtbar, aber ohne Preis`}; der Abruf wird automatisch wiederholt`, url: 'https://qwello.de/de/preise' });
   if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}${feedNote('qwello', qw.meta.generated)}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
   // 2.12: eigener Mobilithek-Bezug (falls eingerichtet) ersetzt für dieselben Betreiber den Ladekrone-Stand – keine Doppelungen
   if (mobi.meta?.operators?.length) {
@@ -674,14 +683,14 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
     const cur = rate.cur || 'EUR', cv = v => v == null ? null : fx(v, cur, fxRates);
     const p = cur === 'EUR' ? p0 : { ...p0, energy: cv(p0.energy), session: cv(p0.session) || 0, minute: p0.minute && { ...p0.minute, v: cv(p0.minute.v), cap: p0.minute.cap != null ? cv(p0.minute.cap) : null }, idle: p0.idle && { ...p0.idle, v: cv(p0.idle.v) } };
     if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
-    const q = gone ? { status: STATUS.OLD, why: `Der gemeldete Preis galt bis ${gone.until.toLocaleDateString('de-DE', { timeZone: tz })}; ein neuer Preis liegt noch nicht vor` } : machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
+    const q = gone ? { status: STATUS.OLD, why: `Der gemeldete Preis galt bis ${gone.until.toLocaleDateString('de-DE', { timeZone: tz })}; ein neuer Preis liegt noch nicht vor` } : rate.last ? { status: STATUS.OLD, why: `Letzter bekannter Preis der Qwello-Preissuche vom ${new Date(rate.last).toLocaleDateString('de-DE')}; der laufende Abruf liefert derzeit keine auswertbaren Preise` } : machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;
     const nx = () => { const nc = nextChange(rate, date, tz); return nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc; }, ahd = () => { const ah = cheapestAhead(rate, date, tz), a2 = ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah; return a2 && a2.energy != null && a2.energy < p.energy ? a2 : null; };
     out.push(lazyTimes({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
       status: q.status, why: (rate.q === 'qwello' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizieller Direktpreis des Betreibers (Qwello-Preissuche)') : rate.q === 'qc' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizielle Betreibermeldung im französischen QualiCharge-Register') : q.why) + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.q === 'qwello' ? ` · Direktpreis laut offizieller Qwello-Preissuche (Energiepreis + Infrastruktur-Nutzungsgebühr; Zuordnung über Straße, Hausnummer, PLZ) · Infrastrukturgebühr läuft laut Qwello, solange das Fahrzeug verbunden ist – Gesamtkosten gelten bei Abstecken direkt nach Ladeende · ${(rate.p || []).some(c => c.t === 'min' && c.cap != null) ? 'Nachtdeckelung laut Tarif dieser Station' : 'ohne Nachtdeckelung (z. B. Berlin)'}${rate.mix ? ' – an dieser Adresse unterschiedliche Säulentarife, höherer Wert' : ''}` : '') + (rate.q === 'qc' ? ` · Tarif aus dem staatlichen QualiCharge-Register (OCPI je Ladepunkt, Licence Ouverte 2.0)${rate.vq === 'unklar' ? ' – MwSt-Ausweis nicht eindeutig, Obergrenze inkl. 20 % MwSt.' : ''}${rate.alt ? ` · „${rate.alt.slice(0, 120)}“` : ''}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: rate.q === 'qwello' ? 'Qwello – offizielle Preissuche' : rate.q === 'qc' ? 'QualiCharge-Tarifregister (Frankreich)' : SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: rate.q === 'qwello' ? 'https://qwello.de/de/preise' : rate.q === 'qc' ? 'https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes' : SRC[MSRC[st.src] || 'ndw'].info,
-      vatIncl: rate.vq === 'unklar' ? null : true, updated: rate.u, fetched: st.gen, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
+      vatIncl: rate.vq === 'unklar' ? null : true, updated: rate.u, fetched: rate.last || st.gen, last: rate.last ? 'Qwello' : undefined, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
       alt: rate.alt || null, rate, tz, grp: grpOf(gs), step: !gone && stepsSoon(rate, date, tz), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
     }, nx, ahd));
   }

@@ -133,6 +133,9 @@ form.jact input{max-width:9em}
 .pm.nop .bolt{font-size:14px;line-height:1;filter:grayscale(1) brightness(2.2)}
 .pm.unk.sup{background:#9aa3a9;border:2px dashed #fff;outline:1px solid #5b6670}
 .leaflet-marker-icon .pm{cursor:pointer}
+/* 3.9.3: Marken stehen mittig auf der Position (vorher lag dort ihre linke obere Ecke); Betreibername ohne Preis nur, wenn Platz ist */
+.pmi{translate:-50% -50%;pointer-events:none!important}.pmi>*{pointer-events:auto}
+.pm .nm{display:none;max-width:112px;overflow:hidden;text-overflow:ellipsis;font-weight:600;margin-left:4px}.pm:is(.ccx-nm,.sel,.ccx-sel) .nm{display:block}
 .contracts label{display:block;margin:.25em 0}.contracts select{max-width:100%}.facts .save{color:var(--ok,#1e7a3c)}
 /* 2.9: Lesbarkeit – Ersparniszeile in hellem und dunklem Modus kontrastreich; lange Tarifnamen umbrechen */
 .facts .save{color:light-dark(#14532d,#b7f5cc);background:light-dark(#e8f7ee,#12301f);border-radius:6px;padding:2px 6px}

@@ -1504,3 +1504,7 @@ html[data-cockpit] dialog form>.row:last-child{background:var(--surface-solid)}
 /* 3.9.0 Hinweis auf fehlende Daten oder ausgeblendete Stationen */
 .ccx .ccx-nt{display:flex;align-items:center;gap:4px 10px;margin:6px 0 0}.ccx .ccx-nt .ccx-textbtn{margin-left:auto;text-align:right}.ccx .ccx-legacy [data-nt]{display:none}
 .ccx .ccx-gap{color:var(--warn);font-weight:600;white-space:nowrap}.ccx[data-form=phone] .ccx-jlabel:has(.ccx-gap) .ccx-jchg{display:none}.ccx .ccx-cust{font-style:normal;font-weight:600;color:var(--warn)}
+/* 3.9.3: Linie von der versetzten Marke zur echten Position */
+.ccx-lead{position:absolute;left:50%;top:50%;height:2px;margin-top:-1px;transform-origin:0 50%;background:var(--ink-2);opacity:.8;pointer-events:none}
+.ccx-lead::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface-solid)}
+.pm.nop:is(.ccx-nm,.sel,.ccx-sel){padding:2px 9px 2px 5px}

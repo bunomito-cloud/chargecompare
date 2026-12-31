@@ -31,7 +31,7 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.9.1<span class="ccx-build"> · Vorschau</span>';
+const testLabel = () => `Test ${CC.version}<span class="ccx-build"> · Vorschau</span>`; // 3.9.3: aus dem laufenden Programm; ein von Hand gepflegter Text blieb bei 3.9.1 stehen, während 3.9.2 lief
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
@@ -68,11 +68,11 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.8.0 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
   CC = window.CC; S = CC.settings(); map = CC.map();
+  if (!REL) document.title = `ChargeCompare ${CC.version} – Praxistest`;
   applyTheme(); build(); wire(); tuneMap(); layout();
   radiusLabel();
   const r = CC.state(); if (r) { res = r; seenRuns = CC.runs; render(); } else renderHello(); wantPick();
@@ -92,7 +92,7 @@ function build() {
   <div class="ccx-mapctx" aria-hidden="true"></div>
   <div class="ccx-mapnote" id="ccxMapNote" role="status"></div>
   <header class="ccx-top">
-    <div class="ccx-brandrow"><div class="ccx-brand">${ICON.logo}<span>ChargeCompare</span>${REL ? '' : `<em class="ccx-badge">${TESTLABEL}</em>`}</div><div class="ccx-ctx" id="ccxCtx"></div></div>
+    <div class="ccx-brandrow"><div class="ccx-brand">${ICON.logo}<span>ChargeCompare</span>${REL ? '' : `<em class="ccx-badge">${testLabel()}</em>`}</div><div class="ccx-ctx" id="ccxCtx"></div></div>
     <div class="ccx-capsule" id="ccxCapsule">
     <div class="ccx-chips" role="toolbar" aria-label="Suche einstellen">
       <div class="ccx-seg" id="ccxModeSeg" role="group" aria-label="Suchart"><button type="button" data-mode="place" aria-pressed="true">Ort</button><button type="button" data-mode="route" aria-pressed="false">Strecke</button></div>
@@ -351,7 +351,7 @@ function show(name, d = detent) {
   setDetent(d); ui.body.scrollTop = 0; syncDock();
 }
 function syncDock() { const on = wide() && ui.dock.innerHTML.trim() && (pane === 'decide' || pane === 'detail'); ui.dock.hidden = !on; ui.root.toggleAttribute('data-dock', !!on); }
-function setNav(k) { document.querySelectorAll('.ccx-nav [data-nav]').forEach(b => b.dataset.nav === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
+function setNav(k) { document.querySelectorAll('.ccx-nav [data-nav]').forEach(b => b.dataset.nav === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); updateNote(); }
 const wide = () => document.documentElement.dataset.ui === 'tesla' || matchMedia('(min-width: 1000px) and (min-aspect-ratio: 5/4)').matches;
 function layout() {
   ui.root.dataset.form = wide() ? 'wide' : 'phone';
@@ -500,7 +500,7 @@ function accessBasis(c) {
 const dDE = d => (d ? new Date(d).toLocaleDateString('de-DE') : null);
 // Herkunft und zeitliche Gültigkeit des Preises (nur vorhandene Angaben des Kerns); für Tesla/unverbindliche Preise immer sichtbar
 function provText(c) {
-  const f = stationFacts(c, res, S), o = c.offer; if (!o) return c.saved ? '' : `Kein aktueller Preis. ${CC.priceGap(c)}`;
+  const f = stationFacts(c, res, S), o = c.offer; if (!o) return c.saved ? `${c.saved.why}${c.st.noPrice ? `. ${c.st.noPrice}` : ''}` : `Kein aktueller Preis. ${CC.priceGap(c)}`;
   const parts = [`Quelle: ${f.source || 'nicht angegeben'}`, f.sourceFetched ? `Datenstand ${f.sourceFetched}` : null, f.tariffChanged ? `letzte Preisänderung ${f.tariffChanged}` : null, f.validUntil ? `gültig bis ${f.validUntil}` : 'Gültigkeitsende nicht angegeben'].filter(Boolean);
   if (c.st.isTesla && /kilowatt/i.test(f.source || '') && qcls(o) !== 'ok') parts.push('automatische Aktualisierung ausgesetzt – Preis kann abweichen', ...[teslaCheckText(c.st, true)].filter(Boolean));
   return parts.join(' · ');
@@ -524,9 +524,9 @@ function tagsFor(c, noQ = false) {
   return t.join('');
 }
 function figure(c, k, E) {
-  const o = c.offer, eff = o && (o.minute || o.session) && k?.bought > 0 ? effPerKWh(k) : null;
-  const unit = `<div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · für ${E} kWh${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}${res.mode !== 'route' && E === S.car.energyKWh && overfull(c, S.car) ? ` · <b class="ccx-ovr">Akku fasst ${String(overfull(c, S.car).fit).replace('.', ',')} kWh</b>` : ''}` : ' · Preis unbekannt'}</span></div>`;
-  return `<div class="ccx-figure"><div class="ccx-total">${k ? n2(k.total) : '–'}<small>€</small></div>
+  const o = shownOf(c), sv = !c.offer && c.saved ? c.savedCost : null, eff = o && (o.minute || o.session) && k?.bought > 0 ? effPerKWh(k) : null; // 3.9.3: letzter bekannter Preis steht im Detail wie in Liste und Karte (≈, mit Datum)
+  const unit = `<div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · für ${E} kWh${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}${res.mode !== 'route' && E === S.car.energyKWh && overfull(c, S.car) ? ` · <b class="ccx-ovr">Akku fasst ${String(overfull(c, S.car).fit).replace('.', ',')} kWh</b>` : ''}` : sv ? ` · für ${S.car.energyKWh} kWh, unverbindlich` : ' · Preis unbekannt'}</span></div>`;
+  return `<div class="ccx-figure"><div class="ccx-total">${k ? n2(k.total) : sv ? `≈ ${n2(sv.total)}` : '–'}<small>€</small></div>
     <div class="ccx-fcol">${unit}${qChip(o)}</div></div>`;
 }
 function metrics(c, k) {
@@ -754,7 +754,7 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   const p = k ? (c.offer.energyHi ?? c.offer.energy) : 0;
   const seg = k ? [['c-e', 'Strom für nutzbare Energie', E * p], ['c-d', `Mehrweg (${n2(k.detourKWh, 1)} kWh)`, k.detourKWh * p], ['c-l', `Ladeverluste (${n2(k.lossKWh, 1)} kWh)`, k.lossKWh * p], ['c-p', `Vorkonditionierung (${n2(k.preKWh, 1)} kWh)`, k.preKWh * p], ['c-t', 'Zeitgebühr', k.timeFee], ['c-s', 'Startgebühr', k.session]].filter(x => x[2] > 0.0049) : [];
   const legacy = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
-  ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(c.offer)}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
+  ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(shownOf(c))}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
     <div class="ccx-eyebrow">${r ? `<span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}</span>` : ''}</div>
     ${figure(c, k, E)}
     <div class="ccx-name">${esc(readableName(c.st))}</div><div class="ccx-sub">${esc(c.st.addr || '')}</div>
@@ -880,16 +880,25 @@ function clusterIcon(cl) {
   for (const m of ms) { const t = tierOfHtml(m.options.icon?.options?.html || ''); if (t === 'rec') rec++; else c[t]++; if (m.options.sc) sc++; if (t === 'rec' && !m.options.price) c.unk++; else if (t === 'rec') c.cheap += 0; }
   const tot = Math.max(1, c.cheap + c.mid + c.dear + c.unk), strip = ['cheap', 'mid', 'dear', 'unk'].filter(k => c[k]).map(k => `<i style="flex:${c[k]};background:${SEG[k]}"></i>`).join('');
   const title = `${n} Stationen (${c.cheap} günstig, ${c.mid} mittel, ${c.dear} teuer, ${c.unk} ohne Preisstufe${rec ? `, ${rec} Empfehlung${rec > 1 ? 'en' : ''}` : ''}) – hineinzoomen für Preise`;
-  return L.divIcon({ className: '', html: `<div class="ccx-cl${rec ? ' hasrec' : ''}" title="${esc(title)}" aria-label="${esc(title)}"><b>${n}</b>${sc ? '<i class="tt">T</i>' : ''}<span class="strip">${strip}</span></div>`, iconSize: null });
+  return L.divIcon({ className: 'pmi', html: `<div class="ccx-cl${rec ? ' hasrec' : ''}" title="${esc(title)}" aria-label="${esc(title)}"><b>${n}</b>${sc ? '<i class="tt">T</i>' : ''}<span class="strip">${strip}</span></div>`, iconSize: null });
 }
 let clusterLayer = null;
 function tuneMap() {
   map.eachLayer(l => { if (L.MarkerClusterGroup && l instanceof L.MarkerClusterGroup) clusterLayer = l; });
-  if (clusterLayer) { clusterLayer.options.maxClusterRadius = z => (z < 11 ? 110 : z < 13 ? 84 : 52); clusterLayer.options.iconCreateFunction = clusterIcon; }
+  if (clusterLayer) { clusterLayer.options.maxClusterRadius = z => (z < 11 ? 110 : z < 13 ? 84 : 52); clusterLayer.options.iconCreateFunction = clusterIcon;
+    // 3.9.3: Bei wenigen Stationen keine Sammelmarken: verschiedene Betreiber am selben Platz standen in der Startansicht sonst nur als Zahl auf der Karte
+    CC.soloZoom = n => n <= 40 ? 12 : n <= 150 ? 14 : 15;
+    // Antippen einer Sammelmarke zeigt immer ihre Stationen am wahren Ort im freien Teil der Karte – kein Auffächern zu namenlosen Kleinstmarken
+    clusterLayer.options.spiderfyOnMaxZoom = clusterLayer.options.zoomToBoundsOnClick = false;
+    clusterLayer.on('clusterclick clusterkeypress', e => { if (e.type === 'clusterkeypress' && e.originalEvent?.keyCode !== 13) return;
+      const p = pads(), rand = L.point(40, 0), tl = L.point(p.tl).add(rand), br = L.point(p.br).add(rand), b = e.layer.getBounds(), z = Math.min(17, Math.max(map.getZoom() + 1, map.getBoundsZoom(b, false, tl.add(br)))); ui.moved = true;
+      map.setView(map.unproject(map.project(b.getCenter(), z).add(br.subtract(tl).divideBy(2)), z), z, { animate: !RM.matches }); });
+  }
   const zl = () => { const z = map.getZoom(); map.getContainer().dataset.zl = z < 12 ? 'far' : z < 14 ? 'mid' : 'near'; };
   zl(); map.on('zoomend', zl);
   let t = 0; const queue = () => { clearTimeout(t); t = setTimeout(() => requestAnimationFrame(declutter), 90); };
-  map.on('moveend zoomend layeradd', e => { if (e.type === 'layeradd' && !(e.layer instanceof L.Marker)) return; queue(); });
+  map.on('moveend zoomend layeradd layerremove', e => { if (/^layer/.test(e.type) && !(e.layer instanceof L.Marker)) return; queue(); });
+  clusterLayer?.on('animationend', queue); // 3.9.3: Beim Hineinzoomen verdrängten noch ausblendende Sammelmarken die Stationen; ohne neue Anordnung danach blieben sie als Punkte auf freier Fläche stehen
   ui.declutterQueue = queue;
   for (const ev of ['pointerdown', 'touchstart', 'wheel']) map.getContainer().addEventListener(ev, () => { ui.moved = true; }, { passive: true, capture: true });
 }
@@ -901,46 +910,63 @@ function decorateMarkers() {
     if (m) { const i = document.createElement('i'); i.className = 'rnum'; i.textContent = m[1]; tn.data = m[2]; el.insertBefore(i, tn); }
   }
 }
-// 3.9.1: Eine Station, die unter dem Schild der Empfehlung oder Auswahl liegt (zwei Betreiber am selben Platz), rückt an dessen Rand statt unsichtbar zu sein
+// 3.9.3: Jede Station im Bild behält eine eigene, erkennbare Marke. Praxisfehler: Berührte sie ein anderes Schild nur am Rand, schrumpfte sie zum 12-px-Punkt; lag sie mitten darunter, rückte sie ohne Bezug zur Position weg.
+// Jetzt rückt sie an den nächsten freien Platz, eine Linie zeigt auf die echte Position, und ohne Preis steht der Betreiber darauf. Punkt nur noch, wenn in der Nähe kein Platz ist (dichte Innenstadt).
 const over = (a, b, g = 0) => a.left < b.right + g && b.left < a.right + g && a.top < b.bottom + g && b.top < a.bottom + g;
 const under = (r, k) => { const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; return x > k.left - 2 && x < k.right + 2 && y > k.top - 2 && y < k.bottom + 2; };
-function beside(r, k, taken, far = 64) {
-  const w = r.width / 2, h = r.height / 2, x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, lx = k.left - w - 4, rx = k.right + w + 4, ty = k.top - h - 4, by = k.bottom + h + 4;
-  const mv = (cx, cy) => ({ dx: cx - x, dy: cy - y, d: Math.hypot(cx - x, cy - y), left: cx - w, right: cx + w, top: cy - h, bottom: cy + h, width: r.width, height: r.height });
-  return [mv(x, by), mv(x, ty), mv(lx, y), mv(rx, y), mv(lx, by), mv(rx, by), mv(lx, ty), mv(rx, ty)].filter(c => c.d <= far).sort((a, b) => a.d - b.d).find(c => !taken.some(t => over(c, t, 2))) || null;
+const RING = [26, 36, 48, 62, 78, 96, 116].flatMap(d => Array.from({ length: 12 }, (_, i) => [d * Math.sin(i * Math.PI / 6), d * Math.cos(i * Math.PI / 6)]));
+function spot(r, taken, far, w2 = r.width, h2 = r.height) {
+  const w = w2 / 2, h = h2 / 2, x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, mv = (cx, cy) => ({ dx: cx - x, dy: cy - y, d: Math.hypot(cx - x, cy - y), left: cx - w, right: cx + w, top: cy - h, bottom: cy + h, width: w2, height: h2 });
+  const here = mv(x, y), near = taken.filter(t => over(here, t, far + 4)), free = c => !near.some(t => over(c, t, 2)); if (free(here)) return here;
+  const l = near.filter(t => over(here, t, 2)).flatMap(k => { const lx = k.left - w - 4, rx = k.right + w + 4, ty = k.top - h - 4, by = k.bottom + h + 4; return [[x, by], [x, ty], [lx, y], [rx, y], [lx, by], [rx, by], [lx, ty], [rx, ty]]; }).concat(RING.map(([dx, dy]) => [x + dx, y + dy]));
+  return l.map(c => mv(...c)).filter(c => c.d <= far).sort((a, b) => a.d - b.d).find(free) || null;
 }
-const nudge = (it, c) => { it.e.style.translate = `${Math.round(c.dx)}px ${Math.round(c.dy)}px`; it.r = c; };
+// Marke versetzen; ab 16 px zeigt eine Linie auf die echte Position (Mitte des Trägers)
+function nudge(it, c) {
+  it.r = c; if (!c.dx && !c.dy) return; it.e.style.translate = `${Math.round(c.dx)}px ${Math.round(c.dy)}px`; if (it.cluster) return;
+  const x = Math.max(0, Math.abs(c.dx) - c.width / 2), y = Math.max(0, Math.abs(c.dy) - c.height / 2); if (Math.hypot(x, y) < 4) return; // Position liegt unter der Marke selbst
+  const i = document.createElement('i'); i.className = 'ccx-lead'; i.setAttribute('aria-hidden', 'true'); i.style.width = `${Math.round(c.d)}px`; i.style.transform = `rotate(${Math.atan2(c.dy, c.dx).toFixed(3)}rad)`; it.e.before(i);
+}
 function declutter() {
   if (!res) return;
   decorateMarkers();
-  const els = [...document.querySelectorAll('.leaflet-marker-pane .pm')]; if (!els.length) return;
-  for (const e of els) e.classList.remove('ccx-dot', 'ccx-dup'); for (const e of document.querySelectorAll('.leaflet-marker-pane :is(.pm,.ccx-cl)[style*=translate]')) e.style.translate = '';
+  const pane = '.leaflet-marker-pane', els = [...document.querySelectorAll(`${pane} .pm`)]; if (!els.length) return;
+  for (const e of document.querySelectorAll(`${pane} .ccx-lead`)) e.remove(); for (const e of els) e.classList.remove('ccx-dot', 'ccx-dup', 'ccx-nm'); for (const e of document.querySelectorAll(`${pane} :is(.pm,.ccx-cl)[style*=translate]`)) e.style.translate = '';
   // Strecke: geplante Stopps haben eine eigene Marke – dieselbe Station nicht zusätzlich als Empfehlungsmarke zeigen
   if (res.mode === 'route') { const at = journeyView(res, S.car).stops.map(s => map.latLngToLayerPoint([s.c.st.lat, s.c.st.lon])); for (const e of els) { const p = e.closest('.leaflet-marker-icon')?._leaflet_pos; if (p && at.some(q => Math.abs(q.x - p.x) < 2 && Math.abs(q.y - p.y) < 2)) e.classList.add('ccx-dup'); } }
-  const vw = innerWidth, vh = innerHeight, items = [];
-  for (const e of els) { const r = e.getBoundingClientRect(); if (r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20) items.push({ e, r, p: e.classList.contains('sel') ? 0 : e.classList.contains('pmrec') ? 1 : e.classList.contains('cheap') && !e.classList.contains('hint') ? 2 : e.classList.contains('mid') && !e.classList.contains('hint') ? 3 : e.classList.contains('dear') && !e.classList.contains('hint') ? 4 : /\b(cheap|mid|dear)\b/.test(e.className) ? 5 : 6 }); }
-  // Cluster-Symbole sind feste Hindernisse (höchste Priorität): Einzelmarker, die sie überdecken würden, werden zum Punkt verdichtet
-  for (const e of document.querySelectorAll('.leaflet-marker-pane .ccx-cl')) { const r = e.getBoundingClientRect(); if (r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20) items.push({ e, r, p: -1, cluster: true }); }
-  items.sort((a, b) => a.p - b.p);
-  const tops = items.filter(i => i.p === 0 || i.p === 1), dots = [];
-  for (const it of items) if (it.cluster) { const k = tops.find(t => under(it.r, t.r)); const c = k && (beside(it.r, k.r, items.filter(o => o !== it && (o.cluster || o.p < 2)).map(o => o.r)) || beside(it.r, k.r, tops.map(o => o.r), 130)); if (c) nudge(it, c); }
-  const kept = [], cell = 90, grid = new Map(), key = (x, y) => `${x}_${y}`; let dotted = 0;
+  // Ort aus der Karte statt vom Bildschirm: Während Marken aus einer Sammelmarke herausgleiten, misst der Browser Zwischenpositionen, und die Anordnung bliebe falsch stehen
+  const vw = innerWidth, vh = innerHeight, zl = map.getContainer().dataset.zl, box = map.getContainer().getBoundingClientRect(), o = map.layerPointToContainerPoint([0, 0]);
+  const at = (e, w = e.offsetWidth, h = e.offsetHeight) => { const p = e.closest('.leaflet-marker-icon')?._leaflet_pos; if (!p) return e.getBoundingClientRect(); const x = box.left + o.x + p.x, y = box.top + o.y + p.y; return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2, width: w, height: h }; };
+  const inView = (q, f = at) => [...document.querySelectorAll(q)].map(e => ({ e, r: f(e) })).filter(({ r }) => r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20);
+  const items = inView(`${pane} .pm`).map(({ e, r }) => { const k = e.classList, hint = k.contains('hint'); return { e, r, p: k.contains('sel') || k.contains('ccx-sel') ? 0 : k.contains('pmrec') ? 1 : k.contains('cheap') && !hint ? 3 : k.contains('mid') && !hint ? 4 : k.contains('dear') && !hint ? 5 : /\b(cheap|mid|dear)\b/.test(e.className) ? 6 : 7 }; }).concat(inView(`${pane} .ccx-cl`).map(i => ({ ...i, p: 2, cluster: true }))).sort((a, b) => a.p - b.p);
+  // feste Hindernisse: eigener Standort und Streckenstopps
+  const kept = inView(`${pane} .ccx-origin, ${pane} .ccx-route-stop, .leaflet-gps-pane path`, e => e.getBoundingClientRect()).map(i => i.r).filter(r => r.width < 200 && r.height < 40), n = items.length, room = zl === 'near' ? (n > 40 ? 48 : 92) : zl === 'mid' && n <= 40 ? 64 : 0; let dotted = 0; const tops = [];
   for (const it of items) {
-    const { left, right, top, bottom } = it.r, x0 = Math.floor(left / cell), x1 = Math.floor(right / cell), y0 = Math.floor(top / cell), y1 = Math.floor(bottom / cell); let hit = false;
-    for (let x = x0; x <= x1 && !hit; x++) for (let y = y0; y <= y1 && !hit; y++) for (const k of grid.get(key(x, y)) || []) if (left < k.right + 3 && k.left < right + 3 && top < k.bottom + 3 && k.top < bottom + 3) { hit = true; break; }
-    if (hit && it.p > 1 && !it.cluster) {
-      const k = tops.find(t => under(it.r, t.r)), c = k && beside(it.r, k.r, kept.map(o => o.r));
-      if (!c) { it.e.classList.add('ccx-dot'); dots.push(it); dotted++; continue; }
-      nudge(it, c); kept.push(it); for (let x = Math.floor(c.left / cell); x <= Math.floor(c.right / cell); x++) for (let y = Math.floor(c.top / cell); y <= Math.floor(c.bottom / cell); y++) { const kk = key(x, y); (grid.get(kk) || grid.set(kk, []).get(kk)).push(c); }
-      continue;
-    }
-    kept.push(it); for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const kk = key(x, y); (grid.get(kk) || grid.set(kk, []).get(kk)).push(it.r); }
+    const top = it.p < 2, c = spot(it.r, kept, top || it.cluster ? 130 : room || (tops.some(t => under(it.r, t)) ? 64 : 0));
+    if (c) nudge(it, c); else if (!top && !it.cluster) { it.e.classList.add('ccx-dot'); it.dot = true; dotted++; continue; }
+    kept.push(it.r); if (top) tops.push(it.r);
   }
   // auch ein verdichteter Punkt darf nicht unter einem Schild verschwinden
-  if (dots.length) { const all = kept.map(o => o.r); for (const it of dots) it.r = it.e.getBoundingClientRect(); for (const it of dots) { const k = all.find(t => under(it.r, t)), c = k && beside(it.r, k, all, 90); if (c) nudge(it, c); all.push(it.r); } }
+  for (const it of items) if (it.dot) { it.r = at(it.e, 12, 12); if (kept.some(t => under(it.r, t))) { const c = spot(it.r, kept, 90); if (c) nudge(it, c); } kept.push(it.r); }
+  // Stationen ohne Preis tragen den Namen des Betreibers, solange die Karte dafür Platz hat
+  const nameless = zl === 'far' ? [] : items.filter(i => i.p === 7 && !i.dot && i.e.querySelector('.nm'));
+  if (nameless.length && nameless.length <= 16) {
+    for (const it of nameless) it.e.classList.add('ccx-nm'); const wide = nameless.map(it => it.e.offsetWidth);
+    nameless.forEach((it, i) => {
+      const rest = kept.filter(t => t !== it.r), r = it.r, g = (wide[i] - r.width) / 2, dx = r.dx || 0, dy = r.dy || 0, base = { left: r.left - dx, right: r.right - dx, top: r.top - dy, bottom: r.bottom - dy, width: r.width, height: r.height };
+      const c = [0, g, -g].map(s => ({ ...r, dx: dx + s, dy, d: Math.hypot(dx + s, dy), left: r.left + s - g, right: r.right + s + g, width: wide[i] })).find(c => !rest.some(t => over(c, t, 2))) || spot(base, rest, room || 48, wide[i]);
+      if (!c) { it.e.classList.remove('ccx-nm'); return; }
+      it.e.parentNode.querySelector('.ccx-lead')?.remove(); it.e.style.translate = ''; kept[kept.indexOf(r)] = c; nudge(it, c);
+    });
+  }
   ui.dotted = dotted; updateNote();
 }
-function updateNote() { const n = $('#ccxMapNote'); if (n) n.textContent = [ui.threadNote || ''].filter(Boolean).join(' · '); }
+// 3.9.3: Zeigt die Grundkarte eine Ladestation, die wegen fehlender Angabe zu AC/DC oder wegen der Auswahl „AC“ keine Marke hat, steht der Grund auch auf der Karte (bisher nur in Liste und Empfehlung)
+function updateNote() {
+  const n = $('#ccxMapNote'); if (!n) return; let why = '';
+  if (res && res.mode !== 'route' && !wide() && $('.ccx-nav [data-nav=map][aria-current]')) why = S.car.current === 'ac' ? CC.notices(res).find(x => x.act === 'any')?.text || '' : res.noCur ? `${res.noCur} Station${res.noCur === 1 ? '' : 'en'} ohne Angabe zu AC/DC ausgeblendet – unter „Alle“ sichtbar` : '';
+  n.textContent = [ui.threadNote, why].filter(Boolean).join(' · ');
+}
 function tuneMap2() { decorateMarkers(); if (clusterLayer) { try { clusterLayer.refreshClusters(); } catch { } } ui.declutterQueue?.(); }
 
 // UX 12: ein Reiseinstrument, alle Stopps, alternative Stationen nur als Einzelvergleich.

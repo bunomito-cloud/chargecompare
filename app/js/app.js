@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, localTyped, doubtful, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.9.2';
+export const VERSION = '3.9.3';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -58,7 +58,7 @@ const cfLayer = L.layerGroup().addTo(map); // Infrastruktur der geöffneten Stat
 const cluster = L.markerClusterGroup({ removeOutsideVisibleBounds: false, /* 2.7.3: Marker beim Verschieben (z. B. autoPan eines Detailfensters) nicht entfernen – sonst schließt sich das Fenster */ maxClusterRadius: 38, disableClusteringAtZoom: 15, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
   iconCreateFunction: cl => { const ms = cl.getAllChildMarkers().filter(m => m.options.price != null).sort((a, b) => a.options.price - b.options.price); const min = ms.length ? ms[0].options.price : null;
     const nsc = cl.getAllChildMarkers().filter(m => m.options.sc).length; // 2.13.2: Supercharger im Cluster erkennbar halten
-    return L.divIcon({ className: '', html: `<div class="pmc ${min == null ? 'unk' : tierOf(min)}"${nsc ? ` title="enthält ${nsc} Tesla Supercharger"` : ''}><b>${cl.getChildCount()}</b>${nsc ? '<i class="tt" aria-label="Tesla Supercharger">T</i>' : ''}${min != null ? '<br>ab ' + esc(ms[0].options.pmark || eur(min)) : ''}</div>`, iconSize: null }); } }).addTo(map);
+    return L.divIcon({ className: 'pmi', html: `<div class="pmc ${min == null ? 'unk' : tierOf(min)}"${nsc ? ` title="enthält ${nsc} Tesla Supercharger"` : ''}><b>${cl.getChildCount()}</b>${nsc ? '<i class="tt" aria-label="Tesla Supercharger">T</i>' : ''}${min != null ? '<br>ab ' + esc(ms[0].options.pmark || eur(min)) : ''}</div>`, iconSize: null }); } }).addTo(map);
 let tiers = [0, 0];
 // Nur echte Gesten auf der Karte (Ziehen, Pinch/Scroll-Zoom, Zoomtasten, Doppeltipp) lösen das Nachladen aus –
 // eigene Bewegungen der App (Einpassen nach Suche, Auswahl aus der Liste) nie.
@@ -455,8 +455,8 @@ function candidate(st, c, detourKm, extra = {}) {
   }
   // 3.0: gespeicherter Tesla-Fahrertarif (> 10, höchstens 60 Tage alt) – bleibt überall „veraltet“ und außerhalb der Rangfolge; nur die Reiseplanung darf ihn gekennzeichnet verwenden
   // 3.5: jüngster bekannter Fahrertarif (gespeichert oder selbst abgelesen) bis 1 Jahr; das Alter verteuert ihn nur in der Auswahl, es schließt den Supercharger nicht aus
-  const sv = !o.best && st.isTesla ? o.all.filter(x => x.kind === 'tesla' && x.status === STATUS.OLD && x.energy != null && x.payOk && x.fetched && c.now - new Date(x.fetched) <= 365 * 864e5).sort((a, b) => new Date(b.fetched) - new Date(a.fetched))[0] : null;
-  const saved = sv ? { ...sv, status: STATUS.HINT, aged: true, agedDays: Math.round((c.now - new Date(sv.fetched)) / 864e5), check: sv.kwiRows ? teslaCheck(st, c.now) : null, why: `Gespeicherter Preis (Stand ${new Date(sv.fetched).toLocaleDateString('de-DE')}), nicht aktuell bestätigt – vor dem Laden in der Tesla-App prüfen` } : null;
+  const sv = !o.best && st.isTesla ? o.all.filter(x => x.kind === 'tesla' && x.status === STATUS.OLD && x.energy != null && x.payOk && x.fetched && c.now - new Date(x.fetched) <= 365 * 864e5).sort((a, b) => new Date(b.fetched) - new Date(a.fetched))[0] : !o.best && extra.kmAlong == null ? o.all.find(x => x.last && x.energy != null) : null; // 3.9.3: auch der letzte bekannte Preis eines Betreibers, dessen Quelle ausgefallen ist – nur Anzeige in der Ortssuche: Empfehlung und Ladeplan rechnen nicht damit
+  const saved = sv ? { ...sv, status: STATUS.HINT, aged: true, agedDays: Math.round((c.now - new Date(sv.fetched)) / 864e5), check: sv.kwiRows ? teslaCheck(st, c.now) : null, why: `Gespeicherter Preis (Stand ${new Date(sv.fetched).toLocaleDateString('de-DE')}), nicht aktuell bestätigt – vor dem Laden ${sv.last ? `in der ${sv.last}-App oder an der Säule` : 'in der Tesla-App'} prüfen` } : null;
   const savedCost = saved ? costOf(saved, { energyKWh: S.car.energyKWh, detourKm, kw: o.maxKw, current: cur, car: S.car, precond, startPct }) : null;
   const far = !extra.kmAlong && tooFar(S.car, detourKm); // nur Ortssuche: Mehrweg ab Startpunkt
   // 2.17: Zugang – private nie, Kundenparkplätze nur mit Einstellung als reguläre Empfehlung
@@ -915,7 +915,7 @@ function finish(res, { fromComfort = false, planned = false, staged = false } = 
     res.recs = recommend(res.cands, { mode: res.mode, routeKm: res.routeKm, car: S.car, profile: res.profile = placeProfile(S.car), amen: res.amen, wish: res.wishRec });
     // 3.8.1: Gibt es vor Ort gar keinen aktuellen Preis, wird mit dem gekennzeichneten gespeicherten Preis empfohlen statt gar nicht (Einstellung wie bei der Planung)
     if (!res.recs.length && res.mode !== 'route' && S.trip?.saved !== false) {
-      const old = res.cands.filter(c => !c.offer && c.saved && c.savedCost).map(c => ({ ...c, offer: c.saved, cost: c.savedCost, payOk: true, useOk: true }));
+      const old = res.cands.filter(c => !c.offer && c.saved && !c.saved.last && c.savedCost).map(c => ({ ...c, offer: c.saved, cost: c.savedCost, payOk: true, useOk: true }));
       res.recs = recommend(old, { mode: res.mode, car: S.car, profile: res.profile, amen: res.amen, wish: res.wishRec });
       for (const r of res.recs) { r.why = `Kein aktueller Preis verfügbar. Gerechnet wird mit dem gespeicherten Preis vom ${new Date(r.c.offer.fetched).toLocaleDateString('de-DE')} – vor dem Laden in der App prüfen. ${r.why || ''}`.trim(); }
     }
@@ -1366,6 +1366,7 @@ function renderMap(res, { noFit = false } = {}) {
   if (!$('#map').getClientRects().length) { mapStale = true; return; } // Tesla-Modus: Karte erst aufbauen, wenn sie eingeblendet wird
   mapStale = false; const bulk = [];
   cfLayer.clearLayers();
+  cluster.options.disableClusteringAtZoom = app.soloZoom?.(res.cands.length) ?? 15; // 3.9.3: nur wo Marken entzerrt werden (Cockpit), dürfen Sammelmarken früher entfallen
   layer.clearLayers(); cluster.clearLayers(); markers.clear();
   const recIds = new Map(res.recs.map((r, i) => [r.c.st.id, i + 1]));
   const bounds = [];
@@ -1394,8 +1395,8 @@ function renderMap(res, { noFit = false } = {}) {
     const sb = `<i class="sb ${ak}" title="${AV[ak][1]}">${AV[ak][0]}</i>`;
     const tt = isSC(c.st) ? '<i class="tt" title="Tesla Supercharger" aria-label="Tesla Supercharger">T</i>' : '';
     // 2.7.3: einheitlicher Marker für alle Stationen; Preis unbekannt = graues Ladesymbol ⚡ (antippbar), Betriebsstatus bleibt eigenes Zeichen
-    const body = txt ? esc(txt) : `<span class="bolt" aria-label="Preis unbekannt">${ICO.bolt}</span>`;
-    const icon = L.divIcon({ className: '', html: `<div class="pm ${txt ? cls : 'unk nop'}${!txt && c.st.supplement ? ' sup' : ''}${ak === 'down' ? ' isdown' : ''}" title="${txt ? '' : 'Preis unbekannt – antippen für Details'}">${body}${tt}${sb}</div>`, iconSize: null });
+    const who = c.st.op || c.st.name || '', body = txt ? esc(txt) : `<span class="bolt" aria-label="Preis unbekannt">${ICO.bolt}</span>${who ? `<b class="nm">${esc(who)}</b>` : ''}`; // 3.9.3: Betreiber statt eines namenlosen Zeichens (sichtbar, sobald die Karte Platz hat)
+    const icon = L.divIcon({ className: 'pmi', html: `<div class="pm ${txt ? cls : 'unk nop'}${!txt && c.st.supplement ? ' sup' : ''}${ak === 'down' ? ' isdown' : ''}" title="${txt ? '' : `${who ? `${esc(who)}: ` : ''}Preis unbekannt – antippen für Details`}">${body}${tt}${sb}</div>`, iconSize: null });
     const m = L.marker([c.st.lat, c.st.lon], { icon, sc: !!tt, zIndexOffset: n ? 1000 : o ? 100 : 0, title: stTitle(c.st), price: o ? price : null, pmark: pmk, avail: ak });
     m.bindPopup(() => popupHtml(c, res, o, price, old), { maxWidth: Math.max(200, Math.min(300, $('#map').clientWidth - 110)), minWidth: Math.min(200, $('#map').clientWidth - 110), maxHeight: Math.max(200, Math.min(360, $('#map').clientHeight - 90)), autoPanPaddingTopLeft: L.point(56, 14), autoPanPaddingBottomRight: L.point(14, 14) });
     m.on('popupopen', () => { if (cfOf(c, res)) return showCfOnMap(c, res); ensureFor([c.st], S.comfortM).then(r => { cfMeta = r.meta; if (r.added) cfMemo.clear(); if (m.isPopupOpen()) { m.setPopupContent(popupHtml(c, res, o, price, old)); showCfOnMap(c, res); } }).catch(e => { cfErr = e; if (m.isPopupOpen()) m.setPopupContent(popupHtml(c, res, o, price, old)); }); });
