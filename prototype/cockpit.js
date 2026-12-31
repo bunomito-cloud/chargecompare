@@ -929,7 +929,7 @@ function nudge(it, c) {
 }
 function declutter() {
   if (!res) return;
-  decorateMarkers();
+  updateNote(); decorateMarkers(); // auch ohne eine einzige Marke aktuell
   const pane = '.leaflet-marker-pane', els = [...document.querySelectorAll(`${pane} .pm`)]; if (!els.length) return;
   for (const e of document.querySelectorAll(`${pane} .ccx-lead`)) e.remove(); for (const e of els) e.classList.remove('ccx-dot', 'ccx-dup', 'ccx-nm'); for (const e of document.querySelectorAll(`${pane} :is(.pm,.ccx-cl)[style*=translate]`)) e.style.translate = '';
   // Strecke: geplante Stopps haben eine eigene Marke – dieselbe Station nicht zusätzlich als Empfehlungsmarke zeigen
@@ -959,13 +959,15 @@ function declutter() {
       it.e.parentNode.querySelector('.ccx-lead')?.remove(); it.e.style.translate = ''; kept[kept.indexOf(r)] = c; nudge(it, c);
     });
   }
-  ui.dotted = dotted; updateNote();
+  ui.dotted = dotted;
 }
-// 3.9.3: Zeigt die Grundkarte eine Ladestation, die wegen fehlender Angabe zu AC/DC oder wegen der Auswahl „AC“ keine Marke hat, steht der Grund auch auf der Karte (bisher nur in Liste und Empfehlung)
+// 3.9.3/3.9.5: Fehlt auf der Grundkarte eine Ladestation wegen eines Filters, der Auswahl AC/DC oder fehlender Angaben, steht der Grund auch auf der Karte – auf beiden Geräten (bisher nur am Telefon und nur zu AC/DC)
 function updateNote() {
-  const n = $('#ccxMapNote'); if (!n) return; let why = '';
-  if (res && res.mode !== 'route' && !wide() && $('.ccx-nav [data-nav=map][aria-current]')) why = S.car.current === 'ac' ? CC.notices(res).find(x => x.act === 'any')?.text || '' : res.noCur ? `${res.noCur} Station${res.noCur === 1 ? '' : 'en'} ohne Angabe zu AC/DC ausgeblendet – unter „Alle“ sichtbar` : '';
-  n.textContent = [ui.threadNote, why].filter(Boolean).join(' · ');
+  const n = $('#ccxMapNote'); if (!n) return; let why = [];
+  if (res && res.mode !== 'route' && (wide() || $('.ccx-nav [data-nav=map][aria-current]'))) { const l = CC.notices(res), kurz = t => t?.split('. ')[0].replace('durch Filter', '').replace(' :', ':').replace(/\.$/, ''), f = CC.cfWait(res) ? '' : kurz(l.find(x => x.act === 'filter')?.text), ac = S.car.current === 'ac' ? l.find(x => x.act === 'any')?.text || '' : '';
+    // zwei Gründe zugleich: der zweite in Kurzform, damit der Hinweis die Kartenmitte freilässt
+    why = [f, S.car.current === 'ac' ? f ? ac.replace(/Schnellladestation(en)? ausgeblendet: Auswahl „AC“\./, 'Schnelllader: Auswahl „AC“') : ac : !res.noCur ? '' : f ? `${res.noCur} ohne Angabe zu AC/DC` : `${res.noCur} Station${res.noCur === 1 ? '' : 'en'} ohne Angabe zu AC/DC ausgeblendet – unter „Alle“ sichtbar`].filter(Boolean); }
+  n.textContent = [ui.threadNote, ...why].filter(Boolean).join(' · ');
 }
 function tuneMap2() { decorateMarkers(); if (clusterLayer) { try { clusterLayer.refreshClusters(); } catch { } } ui.declutterQueue?.(); }
 
