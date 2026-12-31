@@ -5,9 +5,9 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "ec68dc262c6aacc50cb4c0cc37d0ee7a2a3a89ec",
+    "testedCommit": "a8da33df745bb84e1d92745b95f90fdd5ac99aea",
     "deployPinBranch": "main",
-    "rollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
+    "rollbackCommit": "ec68dc262c6aacc50cb4c0cc37d0ee7a2a3a89ec",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Testversion 3.9.3 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; Freigabe für die Produktion und Prüfung auf echtem iPhone und Tesla offen. Produktion bleibt 3.8.2",
-    "olderRollbackCommit": "5c07abf6775b5674146f879f5877fcecc1b6220f",
+    "acceptance": "Testversion 3.9.4 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; 3.9.3 auf dem Gerät abgenommen, Tarifkorrekturen aus 3.9.4 noch nicht. Produktion bleibt 3.8.2 bis zur Freigabe",
+    "olderRollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.9.3"
+    "testVersion": "3.9.4"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -103,7 +103,8 @@
     "Praxisfehler 3.9.2, übertragbar: Ein Kartentest, der Punkte, Sammelsymbole und namenlose Zeichen als „sichtbar“ zählt, besteht, während der Anwender nichts erkennt. Sichtbarkeit heißt: eigene, lesbare, benannte Marke im Startausschnitt, am Bild geprüft (tests/karte393-e2e.mjs)",
     "Versionsangaben an mehreren Stellen von Hand gepflegt widersprechen sich irgendwann: eine Quelle, alle Anzeigen lesen sie (tests/version393.test.mjs)",
     "Service-Worker-Wechsel im ferngesteuerten Chromium kann beim Neuladen stehen bleiben (10 von 62), ohne Fernsteuerung nie (0 von 74): Hänger im Übergangstest zuerst mit einem Browser ohne Entwicklerprotokoll gegenprüfen, bevor die App geändert wird",
-    "Bleibt nach gescheitertem Abruf das alte Datum stehen, macht eine Fälligkeit nach Datenalter aus einem Sechs-Stunden- einen Stundentakt: den Abrufversuch getrennt vom Datenstand vermerken (pipeline/due.py)"
+    "Bleibt nach gescheitertem Abruf das alte Datum stehen, macht eine Fälligkeit nach Datenalter aus einem Sechs-Stunden- einen Stundentakt: den Abrufversuch getrennt vom Datenstand vermerken (pipeline/due.py)",
+    "Regeln mit scope own stehen auch bei Anbietern, die fremde Säulen als Partner abdecken: „erster passender Anbieter“ ist nicht der Betreiber; Hinweise mit gemeldeter und unbekannter Leistung prüfen (tests/tarif394.test.mjs)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
