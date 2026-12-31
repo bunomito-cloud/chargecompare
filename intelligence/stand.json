@@ -5,7 +5,7 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
+    "testedCommit": "ec68dc262c6aacc50cb4c0cc37d0ee7a2a3a89ec",
     "deployPinBranch": "main",
     "rollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
@@ -18,7 +18,7 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Testversion 3.9.2 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; Freigabe für die Produktion und Prüfung auf echtem iPhone und Tesla offen. Produktion bleibt 3.8.2",
+    "acceptance": "Testversion 3.9.3 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; Freigabe für die Produktion und Prüfung auf echtem iPhone und Tesla offen. Produktion bleibt 3.8.2",
     "olderRollbackCommit": "5c07abf6775b5674146f879f5877fcecc1b6220f",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
     "testVersion": "3.9.3"
@@ -101,7 +101,8 @@
     "Tarifgültigkeit sind Kalendertage am Ort der Station; Vergleiche in UTC oder Gerätezeit erzeugen um Mitternacht Lücken und falsche Preise (tests/tarifwechsel391.test.mjs)",
     "Einzelne Zeitgrenzen addieren sich: Schweigen zwei Dienste nacheinander, wartet der Anwender 40 s. Regel: Gesamtbudget je Ergebnis, zweiten Dienst zusätzlich statt nacheinander fragen, Nachzügler einarbeiten (tests/ausfall392-e2e.mjs)",
     "Praxisfehler 3.9.2, übertragbar: Ein Kartentest, der Punkte, Sammelsymbole und namenlose Zeichen als „sichtbar“ zählt, besteht, während der Anwender nichts erkennt. Sichtbarkeit heißt: eigene, lesbare, benannte Marke im Startausschnitt, am Bild geprüft (tests/karte393-e2e.mjs)",
-    "Versionsangaben an mehreren Stellen von Hand gepflegt widersprechen sich irgendwann: eine Quelle, alle Anzeigen lesen sie (tests/version393.test.mjs)"
+    "Versionsangaben an mehreren Stellen von Hand gepflegt widersprechen sich irgendwann: eine Quelle, alle Anzeigen lesen sie (tests/version393.test.mjs)",
+    "Service-Worker-Wechsel im ferngesteuerten Chromium kann beim Neuladen stehen bleiben (10 von 62), ohne Fernsteuerung nie (0 von 74): Hänger im Übergangstest zuerst mit einem Browser ohne Entwicklerprotokoll gegenprüfen, bevor die App geändert wird"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
