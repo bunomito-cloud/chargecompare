@@ -20,5 +20,9 @@ await Promise.all(['iPhone', 'Tesla'].flatMap(dev => { const T = t => `${dev}: $
     const c = await p.evaluate(() => { const c = CC.state().cands.find(c => c.st.op === 'Salzburg AG'); return { best: c.offer?.energy, all: c.offers.filter(o => o.energy != null).map(o => o.energy).sort() }; });
     R.ok(T('… eigene Direktzahlung 0,70 gespeichert, Vertragstarif bleibt maßgeblich'), c.best === .58 && c.all.join() === '0.58,0.7', c);
     await p.evaluate(() => { const e = document.querySelector('#fGrey'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); }); await search(p, Q); await nav(p, 'list'); R.ok(T('… auch mit „Stationen ohne Preis ausblenden“ sichtbar'), /0,58/.test(await row(p)), await row(p)); await end(); })(),
+  // 3.9.6: gemeldet, aber nicht wertbar – der wahre Grund statt „meldet keinen Tarif“
+  (async () => { const { p, end } = await run(dev, {}); const g = await p.evaluate(() => { const gap = (offers, st = {}) => CC.priceGap({ st: { op: 'Musterwerke', cc: 'DE', groups: [{ cur: 'ac', kw: 22, r: [0] }], rates: [{}], ...st }, filters: { current: 'ac', minKw: 0 }, offers });
+      return [gap([{ energy: 2.5, sanity: 'Arbeitspreis 2,50 €/kWh ungewöhnlich hoch' }]), gap([{ energy: .55, kind: 'tesla-adhoc' }], { isTesla: true }), gap([])]; });
+    R.ok(T('Grund bei auffälligem Preis, Fremdfahrzeugpreis und Tarif ohne kWh-Preis'), /auffällig/.test(g[0]) && /Fremdfahrzeuge/.test(g[1]) && /ohne derzeit gültigen Preis je kWh/.test(g[2]), g); await end(); })(),
 ]; }).map(x => x.catch(e => R.ok('Ablauf ohne Abbruch', false, String(e.message).slice(0, 400)))));
 await b.close(); process.exit(R.end());

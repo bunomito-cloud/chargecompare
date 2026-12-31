@@ -681,7 +681,7 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
     const p1 = evalRate(rate, date, tz), gone = p1 ? null : lapsedRate(rate, date, tz), p0 = p1 || gone; if (!p0) continue; // 3.9.1: Preis abgelaufen, Nachfolger noch nicht gemeldet – letzten Stand mit Enddatum zeigen, nicht vergleichen
     const gs = groups.filter(g => (g.r || []).includes(i)); // 2.10: Preis gilt nur für diese Ladepunkte (Leistung/Stromart nicht mischen)
     const cur = rate.cur || 'EUR', cv = v => v == null ? null : fx(v, cur, fxRates);
-    const p = cur === 'EUR' ? p0 : { ...p0, energy: cv(p0.energy), session: cv(p0.session) || 0, minute: p0.minute && { ...p0.minute, v: cv(p0.minute.v), cap: p0.minute.cap != null ? cv(p0.minute.cap) : null }, idle: p0.idle && { ...p0.idle, v: cv(p0.idle.v) } };
+    const p = cur === 'EUR' ? p0 : { ...p0, energy: cv(p0.energy), session: cv(p0.session) || 0, minute: p0.minute && { ...p0.minute, v: cv(p0.minute.v), cap: p0.minute.cap != null ? cv(p0.minute.cap) : null, ...(p0.minute.more ? { more: p0.minute.more.map(x => ({ ...x, v: cv(x.v) })) } : {}) }, idle: p0.idle && { ...p0.idle, v: cv(p0.idle.v) } };
     if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
     const q = gone ? { status: STATUS.OLD, why: `Der gemeldete Preis galt bis ${gone.until.toLocaleDateString('de-DE', { timeZone: tz })}; ein neuer Preis liegt noch nicht vor` } : rate.last ? { status: STATUS.OLD, why: `Letzter bekannter Preis der Qwello-Preissuche vom ${new Date(rate.last).toLocaleDateString('de-DE')}; der laufende Abruf liefert derzeit keine auswertbaren Preise` } : machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;

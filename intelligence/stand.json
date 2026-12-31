@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Testversion 3.9.5 (Kartenhinweis zu Filtern) in Emulation und mit echten Daten geprüft, am Gerät noch nicht. Tarifkorrekturen aus 3.9.4 ebenfalls ohne Geräteabnahme. Produktion bleibt 3.8.2 bis zur Freigabe",
+    "acceptance": "Testversion 3.9.6 (Gebühren, Betreiberschreibweisen, Küstenorte, Preisbegründungen) in Emulation und mit echten Preisdaten geprüft, am Gerät noch nicht; 3.9.4 und 3.9.5 ebenfalls ohne Geräteabnahme. Produktion bleibt 3.8.2 bis zur Freigabe",
     "olderRollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.9.5"
+    "testVersion": "3.9.6"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",

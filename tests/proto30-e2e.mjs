@@ -70,6 +70,9 @@ for (const s of SC) {
     ok(`${s.n}: Empfehlungen vorhanden, nur aus gemeinsamen Stationen`, rb.recs.length > 0 && rb.recs.every(r => mb.has(r[2])), rb.recs.map(x => x[0]).join(','));
   }
   if (!NEU_ZUGANG && !NEU_DAUER) {
+  // 3.9.6: Zeit- und Startgebühren werden vollständig gerechnet. Gegen eine ältere Referenz dürfen nur die Gesamtkosten solcher Angebote abweichen, nie Preis, Status oder Zugang
+  const NEU_GEB = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30906;
+  if (NEU_GEB) { const geb = new Set(await B.p.evaluate(() => window.CC.state().cands.filter(c => c.offer?.minute || c.offer?.session).map(c => c.st.id))); for (const l of [ra.cands, rb.cands]) for (const x of l) if (geb.has(x[0])) x[3] = 'gebühr'; if (geb.size) for (const r of [...ra.recs, ...rb.recs]) r[3] = null; }
   // 3.1: auf Strecken wird der Umweg zusätzlicher Schnelllader gemessen statt geschätzt – nur deren Gesamtkosten dürfen (bei wenigen Stationen) abweichen, nie Preis, Status oder Zugang
   const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 || i === 7 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && (NEU_UMWEG || nCost <= Math.max(3, ra.n * 0.05)) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = (NEU_UMWEG && s.mode === 'route' && nCost > 0) || JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
   const diff = same ? 0 : ra.cands.filter((x, i) => JSON.stringify(x) !== JSON.stringify(rb.cands[i])).length;

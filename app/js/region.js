@@ -78,7 +78,9 @@ export function placeStation(g, st) {
   {
     const community = st.src === 'ocm' || st.src === 'osm' || !st.src;
     // amtliche Register nur mit großem Abstand (8 km) zur Grenze korrigieren – grobe Grenzgeometrie (1:50 m) z. B. am Hochrhein
-    const c = countryAt(g, st.lat, st.lon, community || !st.cc ? 2.5 : 8);
+    // 3.9.6: Küstenpunkte liegen in der vereinfachten Geometrie oft im Meer und blieben ohne Land (ganze Küsten ohne Preisliste). Gibt es im Umkreis nur ein Land, ist es dieses
+    const coast = () => { if (rawCountry(g, st.lat, st.lon)) return null; const l = [...landsNear(g, st.lat, st.lon)]; return l.length === 1 && l[0] !== '?' ? l[0] : null; };
+    const c = countryAt(g, st.lat, st.lon, community || !st.cc ? 2.5 : 8) || (!st.cc && coast());
     if (c && st.cc && c !== st.cc) { st.ccWas = st.cc; st.cc = c; st.ccHow = 'Koordinaten (Angabe der Quelle widersprach der Lage)'; }
     else if (c && !st.cc) { st.cc = c; st.ccHow = 'Koordinaten (Quelle ohne Länderangabe)'; }
   }

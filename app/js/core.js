@@ -196,6 +196,17 @@ export function lapsedRate(rate, date, tz = DEFAULT_TZ) {
 export const stepsSoon = (rate, date, tz = DEFAULT_TZ) => { const w = [rate.w, ...(rate.p || []).map(c => c.w)].filter(x => x && (x.s || x.e)); if (!w.length) return false; const a = localParts(date, tz), n = new Date(+date + 864e5), b = localParts(n, tz); return w.some(x => (x.s && notYet(x.s, date, a) && !notYet(x.s, n, b)) || (x.e && !ended(x.e, date, a) && ended(x.e, n, b))); };
 
 // Tarif (Kachelschema) zum Zeitpunkt auswerten. Konservativ: bei Überlappung der höhere kWh-Preis.
+// Zeitgebühr für die Ladedauer: je Stufe die Minuten bis zur nächsten Stufe, begrenzt durch den Höchstbetrag
+export function timeFee(m, minutes) {
+  if (!m) return 0;
+  const l = [{ v: m.v, from: m.from || 0, to: m.to }, ...(m.more || [])];
+  const fee = l.reduce((s, x, i) => s + Math.max(0, Math.min(minutes, l[i + 1]?.from ?? minutes, x.to ?? minutes) - x.from) * x.v, 0);
+  return m.cap != null ? Math.min(fee, m.cap) : fee;
+}
+// Preis, der ohne maßgebliches Angebot als Preis der Station genannt werden darf: nie der Fremdfahrzeugpreis an Tesla-Standorten, nie ein auffälliger
+export const listedOffer = (offers, st) => offers.find(x => x.energy != null && !x.sanity && !(st.isTesla && x.kind === 'tesla-adhoc'));
+// weitere Stufen und Ende einer gestaffelten Zeitgebühr als Text
+export const moreFees = m => (m?.to != null && !m.more ? ` bis ${m.to} min` : '') + (m?.more || []).map(x => `, ab ${x.from} min ${x.v.toFixed(2).replace('.', ',')} €/min`).join('');
 export function evalRate(rate, date, tz = DEFAULT_TZ) {
   const lp = localParts(date, tz);
   if (!validAt(rate.w, date, lp)) return null;
@@ -210,11 +221,16 @@ export function evalRate(rate, date, tz = DEFAULT_TZ) {
     energy = Math.max(...(restricted.length ? restricted : kwh).map(c => c.v));
   } else if (free) energy = 0; else return null;
   const out = { energy, session: 0, minute: null, idle: null };
-  const mins = act.filter(c => c.t === 'min');
-  if (mins.length) { const m = mins.reduce((a, b) => ((a.f || 0) <= (b.f || 0) ? a : b)); out.minute = { v: m.v, from: m.f || 0, cap: m.cap ?? null }; }
-  const idle = act.filter(c => c.t === 'idle');
-  if (idle.length) out.idle = { v: idle[0].v, from: idle[0].f || 0 };
-  out.session = act.filter(c => c.t === 'base' || c.t === 'flat').reduce((s, c) => s + c.v, 0);
+  // 3.9.6: Zeit- und Nebengebühren wie beim kWh-Preis: der zeitlich eingegrenzte Eintrag geht dem allgemeinen vor. Eine 0-€-Vorstufe („bis Minute 240 frei“) darf die Gebühr danach nicht verschlucken.
+  const narrow = l => { const r = l.filter(c => c.w && (c.w.in || c.w.ex)); if (!r.length) return l; const first = Math.min(...r.map(c => c.f || 0)); return [...r, ...l.filter(c => !r.includes(c) && (c.f || 0) < first)]; };
+  // Je Schwelle gilt die zuerst gemeldete Angabe (OCPI-Reihenfolge); führende 0-€-Stufen stecken im „ab Minute“, eine spätere 0-€-Stufe beendet die Gebühr
+  const steps = t => { const by = new Map(); for (const c of narrow(act.filter(c => c.t === t))) { const f = c.f || 0; if (!by.has(f)) by.set(f, c); } const l = [...by.values()].sort((a, b) => (a.f || 0) - (b.f || 0)), i = l.findIndex(c => c.v > 0); return l.slice(Math.max(i, 0)); };
+  const [m, ...more] = steps('min');
+  if (m) { const all = [m, ...more], caps = all.filter(c => c.v > 0).map(c => c.cap); out.minute = { v: m.v, from: m.f || 0, cap: caps.length && caps.every(c => c != null) ? Math.max(...caps) : null, ...(m.to > (m.f || 0) ? { to: m.to } : {}) }; if (more.length) out.minute.more = more.map(c => ({ v: c.v, from: c.f, ...(c.to > (c.f || 0) ? { to: c.to } : {}) })); }
+  const [idle] = steps('idle');
+  if (idle) out.idle = { v: idle.v, from: idle.f || 0 };
+  // Startgebühr je Ladevorgang einmal (nicht je Meldung des Zeitfensters). „ab Minute 2–3“ fällt bei jedem Ladevorgang an; erst nach längerer Dauer fällige Beträge sind keine Startgebühr
+  out.session = ['base', 'flat'].reduce((s, t) => s + [...new Set(narrow(act.filter(c => c.t === t && !(c.f > 5))).map(c => c.v))].reduce((x, v) => x + v, 0), 0);
   return out;
 }
 
@@ -442,14 +458,10 @@ export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, preco
   // occupancyMin: tatsächliche Belegungsdauer (z. B. Kontrollrechnung/Ladeprotokoll); sonst aus der Ladekurve geschätzt
   // fromPct: Ankunftsstand laut Reiseplan · startPct: heutiger Akkustand (Ortssuche), sonst typischer Beginn (siteMinutes)
   const minutes = occupancyMin ?? (fromPct != null ? chargeMinutes(car, fromPct, Math.min(100, fromPct + (energyKWh + detourKWh) / (car.capacityKWh || 57.5) * 100), kw, current) : siteMinutes(car, energyKWh + detourKWh, kw, current, startPct));
-  let timeFee = 0;
-  if (price.minute) {
-    timeFee = Math.max(0, minutes - (price.minute.from || 0)) * price.minute.v;
-    if (price.minute.cap != null) timeFee = Math.min(timeFee, price.minute.cap);
-  }
+  const fee = timeFee(price.minute, minutes);
   const energyCost = bought * p;
-  const total = energyCost + (price.session || 0) + timeFee;
-  return { total, energyCost, session: price.session || 0, timeFee, bought, detourKWh, preKWh, lossKWh: bought - (energyKWh + detourKWh + preKWh), minutes, perKWh: total / energyKWh };
+  const total = energyCost + (price.session || 0) + fee;
+  return { total, energyCost, session: price.session || 0, timeFee: fee, bought, detourKWh, preKWh, lossKWh: bought - (energyKWh + detourKWh + preKWh), minutes, perKWh: total / energyKWh };
 }
 
 // ---------- Energiemodell Route ----------
@@ -762,7 +774,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
     const M = minTab(cj), lossF = 1 / (1 - lossFor(car, cj.cur) / 100), pre = cj.cur === 'dc' && car.tempC != null && car.tempC < 10 ? car.precondKWh || 0 : 0, rk = risk(cj) + (cj.useOk === true || cj.useOk === undefined ? 0 : UNSURE_PAY_EUR_KWH);
     const fixed = (o.session || 0) + pre * lossF * p + (cj.detourDir || cj.detourKm == null || !cj.offRoute ? 0 : UNSURE_DETOUR_EUR) + (W.risk && cj.access?.cls === 'conflict' ? ACCESS_CONFLICT_EUR : 0) + (STOP_OVERHEAD_MIN + (cj.detourKm || 0) / 1.2) * W.time + W.stop + (cj.detourKm || 0) * cons * p - bj + (W.risk ? site(cj) : 0) + lack(cj);
     const early = a => W.risk ? Math.max(0, a * GRID - EARLY_FROM_PCT) * EARLY_EUR_PER_PCT : 0;
-    const charge = (a, d, f) => { const E = (d - a) * kwhStep, min = M[d] - M[a]; let tf = 0; if (o.minute) { tf = Math.max(0, min - (o.minute.from || 0)) * o.minute.v; if (o.minute.cap != null) tf = Math.min(tf, o.minute.cap); } return fixed + early(a) + E * lossF * (p + rk) + tf + (min - (f ? Math.min(min, pause.min) : 0)) * W.time; };
+    const charge = (a, d, f) => { const E = (d - a) * kwhStep, min = M[d] - M[a]; const tf = timeFee(o.minute, min); return fixed + early(a) + E * lossF * (p + rk) + tf + (min - (f ? Math.min(min, pause.min) : 0)) * W.time; };
     // kleinster Abfahrts-Akkustand, mit dem das Ziel erreicht wird – darüber hinaus lohnt Laden nicht
     let dDest = 0; while (dDest <= hiLv && dDest * kwhStep < needDest) dDest++; const canEnd = !(m >= 0 && j < m);
     depBest.fill(INF);

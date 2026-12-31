@@ -1,5 +1,5 @@
 // 2.7: Freiwilliges persönliches Ladeprotokoll mit Soll-Ist-Vergleich.
-import { priceClass } from './core.js';
+import { priceClass, timeFee as stepFee } from './core.js';
 // Nur lokal (localStorage dieses Geräts), keine Übertragung. Prognosen sind unveränderliche Momentaufnahmen:
 // spätere Preisaktualisierungen ändern gespeicherte Einträge nicht.
 import { localISO } from './store.js';
@@ -22,7 +22,7 @@ export function snapshot({ st, offer: o, cost: k, when, kindLabel, risks = [], f
     station: { id: st.id, name: st.siteName || st.name || st.op || '', op: st.op || '', addr: st.addr || '', lat: st.lat, lon: st.lon },
     forecast: {
       kind: o.kind, kindLabel, label: o.label, payText: o.payText || '', use: o.use || null, status: o.status, pclass: priceClass(o), upTo: !!(o.upTo || o.energyHi != null), source: o.source || '', priceDate: o.updated || o.fetched || null,
-      energy: o.energyHi ?? o.energy, currency: 'EUR', session: o.session || 0, minute: o.minute ? { v: o.minute.v, from: o.minute.from || 0, cap: o.minute.cap ?? null } : null,
+      energy: o.energyHi ?? o.energy, currency: 'EUR', session: o.session || 0, minute: o.minute ? { v: o.minute.v, from: o.minute.from || 0, cap: o.minute.cap ?? null, ...(o.minute.more ? { more: o.minute.more } : {}) } : null,
       kWh: r2(k.bought), minutes: Math.round(k.minutes), energyCost: r2(k.energyCost), timeFee: r2(k.timeFee), total: r2(k.total),
       feesKnown, risks: risks.map(x => x.text),
     },
@@ -59,7 +59,7 @@ export function evaluate(e) {
   const f = e.forecast, a = e.actual;
   let timeFee = 0, limited = false, why = [];
   if (f.minute) {
-    if (a.minutes != null) { timeFee = Math.max(0, a.minutes - (f.minute.from || 0)) * f.minute.v; if (f.minute.cap != null) timeFee = Math.min(timeFee, f.minute.cap); }
+    if (a.minutes != null) timeFee = stepFee(f.minute, a.minutes);
     else { timeFee = f.timeFee; limited = true; why.push('Zeitpreis ohne tatsächliche Ladedauer – Prognosewert übernommen'); }
   }
   if (!f.feesKnown) { limited = true; why.push('Nebenkosten waren in der Prognose nicht gemeldet'); }

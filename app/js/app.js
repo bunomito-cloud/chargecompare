@@ -1,5 +1,5 @@
 import { dataUrl, lsKey, PROTECTED, fetchIn } from './config.js';
-import { listedOnly, chargeable, comfortWorth, siteBurden, OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, availAt, LIVE_MAX_MIN, STATUS_MAX_MIN, OUT_EUR, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
+import { moreFees, listedOffer, listedOnly, chargeable, comfortWorth, siteBurden, OPT_MODES, placeProfile, isPark, planMetrics, savingPerHour, exactRoute, elevEnergy, elevAt, tempFactor as tempF, roundTrip, CAP_NOTE, lossFor, isSC, tooFar, haversine, routeProfile, nearestOnRoute, costOf, recommend, effPerKWh, effSanity, tripModel, socAtKm, ownCar, planStops, STATUS, RANKABLE, parseToll, stationStatus, availAt, LIVE_MAX_MIN, STATUS_MAX_MIN, OUT_EUR, USABLE, withFullAlt, occRelevant, FULL_EUR, annotateRecs, priceClass, priceState, PSTATE, priceMark, stationClass, PCLASS, timeAt, stationTz } from './core.js';
 import { elevationProfile } from './elevation.js';
 import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheck, teslaCheckText, kwiSpan, geocode, inEurope, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, matchingGroups, offersFor } from './data.js';
 import { CATS, ICO, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, localTyped, doubtful, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.9.5';
+export const VERSION = '3.9.6';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -1219,7 +1219,7 @@ function tariffDetails(o, c, k, res, when, r = null) {
 
 function offerLine(o, at, st = null) {
   const val = o.energy == null ? (o.freeText ? `„${esc(o.freeText)}“` : 'kein Preis') : `${eur(o.energy)}${o.energyHi ? '–' + eur(o.energyHi) : ''} €/kWh${o.currency && o.currency !== 'EUR' ? ` (${eur(o.energyOrig)} ${esc(o.currency)})` : ''}`;
-  const fees = [o.idleNote ? esc(o.idleNote) : '', o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
+  const fees = [o.idleNote ? esc(o.idleNote) : '', o.minute ? `+ ${eur(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}${moreFees(o.minute)}` : '', o.session ? `+ ${eur(o.session)} € Start` : '', o.idle ? `Blockiergebühr ${eur(o.idle.v)} €/min ab ${o.idle.from} min` : ''].filter(Boolean).join(' · ');
   const kw = o.source === 'Kilowatt Index';
   const when = o.updated ? `${kw ? 'letzte Preisänderung' : 'Tarif gemeldet'} ${new Date(o.updated).toLocaleDateString('de-DE')}` : '';
   const fetched = o.fetched ? `${kw ? 'geprüft' : 'abgerufen'} ${new Date(o.fetched).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
@@ -1322,10 +1322,15 @@ function sourceGapText(res) {
 // 2.10: Preisqualität als kurze Marke (bestätigt / unverbindlich / Obergrenze / veraltet / unbekannt)
 // 2.11: Ursache eines fehlenden Preises (je Station eine Hauptursache, ehrlich unterschieden)
 function priceGapText(c) {
-  const st = c.st, g = st.groups || [], priced = c.offers.filter(o => o.energy != null);
+  const st = c.st, g = st.groups || [], foreign = o => st.isTesla && o.kind === 'tesla-adhoc', priced = c.offers.filter(o => o.energy != null && !foreign(o));
   const old = priced.find(o => o.status === STATUS.OLD); if (old) return / galt bis /.test(old.why || '') ? `${old.why}.` : 'Die vorhandene Preisangabe ist veraltet (Quelle nicht mehr aktuell bestätigt).';
   if (st.noPrice) return `${st.noPrice}. Der Abruf wird automatisch wiederholt; bis dahin gilt der Preis in der Betreiber-App oder an der Säule.`;
   if (priced.some(o => o.payOk === false)) return 'Preis vorhanden, aber kein Zahlungsweg aus deinem Zahlungsprofil belegt.';
+  // 3.9.6: gemeldet, aber nicht wertbar ist etwas anderes als „kein Tarif gemeldet“
+  const bad = priced.find(o => o.sanity); if (bad) return `Die gemeldete Preisangabe ist auffällig und nicht im Vergleich: ${bad.sanity}. Preis vor Ort prüfen.`;
+  if (c.offers.some(o => foreign(o) && o.energy != null)) return 'Gemeldet ist nur der Preis für Fremdfahrzeuge; er gilt nicht für Tesla-Fahrer. Preis in der Tesla-App prüfen.';
+  // nur Tarife der zum Filter passenden Anschlüsse: Ein Tarif allein für andere Ladepunkte ist kein „ohne Preis je kWh“
+  if (st.rates?.length && !priced.length && matchingGroups(st, c.filters || S.filt).some(x => x.r?.length)) return 'Gemeldet ist ein Tarif ohne derzeit gültigen Preis je kWh (z. B. nur Pauschale oder abgelaufen) – nicht vergleichbar.';
   if (!st.op || /^(\(|unknown|unbekannt|business owner)/i.test(st.op)) return 'Betreiber nicht gemeldet – ohne Betreiber ist keine Preisliste zuordenbar.';
   if (!st.cc) return 'Land nicht eindeutig (grenznah bzw. ohne Länderangabe) – länderspezifische Preislisten werden nicht übertragen.';
   const cur = g.filter(x => !c.cur || x.cur === c.cur || x.cur === 'unk'), only = S.tariffMode === 'adhoc' ? null : contractOnly({ ...st, groups: cur.length ? cur : g }, catalog, S.contracts, c.eta || last?.when || new Date());
@@ -1342,7 +1347,7 @@ const clockDiffers = (d, tz) => /Ortszeit/.test(timeAt(d, tz));
 const pcBadge = k => k && k !== 'ok' ? ` <span class="pc ${k}">${PCLASS[k]}</span>` : '';
 function stLine(c, res) {
   const o = c.offer;
-  const best = c.offers.find(x => x.energy != null);
+  const best = listedOffer(c.offers, c.st); // 3.9.6
   const price = o ? `${priceMark(o)} €` : best ? `${eur(best.energy)} € ${best.status === STATUS.OLD ? '(veraltet)' : ''}` : 'Preis unbekannt';
   const qb = o ? qBadge(o) : badge(best ? best.status : STATUS.UNK);
   const pos = res.mode === 'route' ? `km ${Math.round(c.kmAlong)}` : `${eur(c.roadKm ?? c.dist, 1)} km`;

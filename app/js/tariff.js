@@ -1,7 +1,7 @@
 // 2.6 – Tariftransparenz und Zahlungssicherheit.
 // Tarifart, zeitliche Gültigkeit, konkrete Zahlungswege, Nutzungsvoraussetzungen und Nutzbarkeitsstufe je Angebot.
 // Grundsatz: nur ausweisen, was eine Quelle belegt. Ad-hoc-Laden wird nie mit physischer Bankkartenzahlung gleichgesetzt,
-import { timeAt, clock, isRetail } from './core.js';
+import { moreFees, timeAt, clock, isRetail } from './core.js';
 import { opTokens } from './access.js';
 // allgemeine Zahlungswege eines Betreibers werden nicht ungeprüft auf einzelne Ladepunkte übertragen.
 
@@ -113,7 +113,7 @@ export function feeRisks(o, { endPct = null } = {}) {
     out.push({ level: 'info', text: `Nach Ladeende: An einem ausgelasteten Supercharger fällt nach 5 Minuten Karenz eine Gebühr je Minute an, solange das Fahrzeug angeschlossen bleibt.${amt} Bedingtes Risiko – nicht in den Gesamtkosten; maßgeblich ist die Anzeige in Tesla-App bzw. Fahrzeug vor dem Ladestart.`, url: TESLA_FEES });
   }
   if (o.idle) out.push({ level: 'info', text: `Blockiergebühr laut Quelle ${eurS(o.idle.v)} €/min${o.idle.from ? ` ab ${o.idle.from} min` : ''}${o.idle.cap != null ? `, höchstens ${eurS(o.idle.cap)} €` : ''} – fällt nur bei Überschreitung bzw. Standzeit nach dem Laden an; nicht in den Gesamtkosten.` });
-  if (o.minute?.from) out.push({ level: 'info', text: `Zeitpreis ${eurS(o.minute.v)} €/min erst ab ${o.minute.from} min${o.minute.cap != null ? `, höchstens ${eurS(o.minute.cap)} €` : ''} – in den Gesamtkosten nur, soweit die geschätzte Ladedauer darüber liegt.` });
+  if (o.minute?.from) out.push({ level: 'info', text: `Zeitpreis ${eurS(o.minute.v)} €/min erst ab ${o.minute.from} min${moreFees(o.minute)}${o.minute.cap != null ? `, höchstens ${eurS(o.minute.cap)} €` : ''} – in den Gesamtkosten nur, soweit die geschätzte Ladedauer darüber liegt.` });
   return out;
 }
 // Sind die Nebenkosten (Start/Zeit) von der Quelle gemeldet oder unbekannt? Unbekannt ≠ 0.
@@ -232,7 +232,7 @@ export function requirements(o, st) {
   if (acc) out.push(['Konto/App/Karte', acc]);
   if (o.requires) out.push(['Voraussetzung laut Quelle', o.requires]);
   if (o.membership) out.push(['Mitgliedschaft/Abo', o.membership]);
-  const fees = [o.session ? `Start-/Grundgebühr ${eurS(o.session)} €` : '', o.minute ? `Zeitpreis ${eurS(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}` : '', o.idle ? `Blockiergebühr ${eurS(o.idle.v)} €/min ab ${o.idle.from} min${o.idle.cap != null ? `, max. ${eurS(o.idle.cap)} €` : ''}` : '', o.monthly ? `Grundgebühr ${eurS(o.monthly)} €/Monat (nicht je Ladevorgang eingerechnet)` : '', o.idleNote || ''].filter(Boolean);
+  const fees = [o.session ? `Start-/Grundgebühr ${eurS(o.session)} €` : '', o.minute ? `Zeitpreis ${eurS(o.minute.v)} €/min${o.minute.from ? ' ab ' + o.minute.from + ' min' : ''}${moreFees(o.minute)}` : '', o.idle ? `Blockiergebühr ${eurS(o.idle.v)} €/min ab ${o.idle.from} min${o.idle.cap != null ? `, max. ${eurS(o.idle.cap)} €` : ''}` : '', o.monthly ? `Grundgebühr ${eurS(o.monthly)} €/Monat (nicht je Ladevorgang eingerechnet)` : '', o.idleNote || ''].filter(Boolean);
   out.push(['Gebühren', fees.length ? fees.join(' · ') : 'keine Start-, Zeit- oder Blockiergebühr gemeldet (nicht ausgeschlossen)']);
   const x = st?.osm?.how === 'op' ? st.osm.x : null;
   const park = [x?.pf ? `Parken ${x.pf === 'no' ? 'kostenlos' : x.pf === 'yes' ? 'kostenpflichtig' : x.pf}` : '', x?.ms ? `Höchstparkdauer ${x.ms}` : '', x?.chg ? `Preistext: ${x.chg}` : '', x?.pfc ? `Parkgebühr zeitabhängig: ${x.pfc}` : '', x?.ac ? `Zugang zeitabhängig: ${x.ac}` : '', x?.bar ? `Zufahrt: ${({ lift_gate: 'Schranke', gate: 'Tor', toll_booth: 'Kassenhäuschen' })[x.bar] || x.bar}` : ''].filter(Boolean);
