@@ -7,7 +7,7 @@ import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator, same
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { loadRegions, placeStation, AREA as GEBIET } from './region.js';
-import { nearestOnRoute, tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, lapsedRate, stepsSoon, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
+import { nearestOnRoute, tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, lapsedRate, stepsSoon, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity, timeFee } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
@@ -388,9 +388,12 @@ const OCM_CONN = { 33: 'ccs', 25: 'type2', 1036: 'type2', 2: 'chademo', 32: 'ccs
 // 3.8.0: Einzelne Betreiber hängen Bundesland und Lagebeschreibung an die Straße („Musterweg 7 Hessen Die Ladestation …, 12345 Ort“). Straße, Postleitzahl und Ort bleiben
 const LAND = /\s(?:Baden-Württemberg|Bayern|Berlin|Brandenburg|Bremen|Hamburg|Hessen|Mecklenburg-Vorpommern|Niedersachsen|Nordrhein-Westfalen|Rheinland-Pfalz|Saarland|Sachsen(?:-Anhalt)?|Schleswig-Holstein|Thüringen)(?:\s[^,]*)?(?=,\s\d{5}\s)/;
 export const plainAddr = a => { const s = String(a || ''); return /\d/.test(s.split(LAND)[0]) ? s.replace(LAND, '') : s; };
+// 3.9.7: In den Registern der Niederlande und der Schweiz vergibt jeder Betreiber eigene laufende Nummern; dieselbe Zahl bezeichnet dann mehrere fremde Stationen (NL 1411, CH 5 Nummern).
+// Kurze Zahlen bekommen den Betreiber angehängt, sonst überschrieben sich Marker, Details und eigene Preise. rid = gemeldete Nummer (Zugangsliste).
+const uid = (s, src) => (src === 'ndw' || src === 'ch') && /^\w+:\d{1,9}$/.test(s.id) ? `${s.id}~${String(s.o || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}` : s.id;
 export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Standort- und Preismeldung (AFIR); kein Zugangsnachweis' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, lim: s.ac || null, noPrice: s.noPrice || null, id: s.id, src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: src === 'afir' ? plainAddr(s.a) : s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: ohText(s.oh), updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Standort- und Preismeldung (AFIR); kein Zugangsnachweis' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, lim: s.ac || null, noPrice: s.noPrice || null, id: uid(s, src), rid: s.id, feed: s.s || String(s.id || '').split(':')[0], src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: src === 'afir' ? plainAddr(s.a) : s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: ohText(s.oh), updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -594,10 +597,13 @@ const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? 
   }
   // 2.9: Stromart unbekannt + DC-Suche: nur dort ergänzen, wo ein vollständiges amtliches Register (AFIR/NDW/BFE) das Gebiet abdeckt.
   // Sonst sind es meist AC-Säulen, die nur deshalb „fehlen“, weil Open Charge Map bei DC-Suche nur Schnelllader liefert.
-  let noCur = [];
+  let noCur = [], inReg = () => false;
   if (current === 'dc') {
-    const reg = new Set([...de.stations, ...nl.stations, ...ch.stations, ...frx.stations, ...odh.stations].map(x => `${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`));
-    const known = x => x.groups[0]?.cur !== 'unk' || reg.has(`${Math.floor(x.lat / 0.25)}_${Math.floor(x.lon / 0.25)}`); noCur = sup.filter(x => !known(x)); sup = sup.filter(known); for (let i = all.length - 1; i >= 0; i--) if (unkOnly(all[i])) noCur.push(...all.splice(i, 1)); // 3.9.0: nicht stillschweigend – die Anzeige nennt ihre Zahl
+    // 3.9.7: In den Niederlanden, der Schweiz und Frankreich kommen bei DC nur die Schnelllader des Registers – ein OSM-Punkt ohne Stromart ist dort meist eine der nicht geladenen AC-Säulen
+    // (Praxisbefund Niederlande: 100 davon standen als „Leistung unbekannt“ zwischen den Schnellladern). Er wird gezählt und erscheint über „Mit AC anzeigen“; anderswo bleibt er sichtbar.
+    const cell = (la, lo) => `${Math.floor(la / 0.25)}_${Math.floor(lo / 0.25)}`, cells = l => new Set(l.map(x => cell(x.la, x.lo))), part = cells([...nl.stations, ...ch.stations, ...frx.stations]), reg = cells([...de.stations, ...nl.stations, ...ch.stations, ...frx.stations, ...odh.stations]);
+    inReg = (x, geo) => reg.has(cell(x.lat, x.lon)) && !(geo && x.cc ? ['NL', 'CH', 'FR'].includes(x.cc) : part.has(cell(x.lat, x.lon)));
+    const unk = x => x.groups[0]?.cur === 'unk'; noCur = sup.filter(unk); sup = sup.filter(x => !unk(x)); for (let i = all.length - 1; i >= 0; i--) if (unkOnly(all[i])) noCur.push(...all.splice(i, 1)); // 3.9.0: nicht stillschweigend – die Anzeige nennt ihre Zahl
   }
   all.push(...sup);
   if (!cs.ok && !cs.late || cs.failed) miss('osmcs');
@@ -611,7 +617,7 @@ const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? 
   const netWait = attachNets(checked, geo); // 3.9.1: Länder ohne amtliches Verzeichnis
   // 3.5: Zugangsnachweis (Deutschland) getrennt vom Preis – Ladesäulenregister der Bundesnetzagentur
   const [ac, lm] = await Promise.all([attachAccess(checked, { geo: !!geo, left }), attachLimits(checked, left)]);
-  if (noCur.length) { const known = x => x.groups.some(g => g.cur !== 'unk'); all.push(...noCur.filter(known)); noCur = noCur.filter(x => !known(x)); } // Stromart steht im Register
+  if (noCur.length) { const show = x => x.groups.some(g => g.cur !== 'unk') || (x.src !== 'odh' && inReg(x, geo)); all.push(...noCur.filter(show)); noCur = noCur.filter(x => !show(x)); } // Stromart steht im Register, oder das geladene Register deckt die Stelle ab
   if (!lm.ok) sources.push({ name: 'Zugangsangaben Niederlande (NDW)', ok: false, info: 'nicht ladbar – Einschränkungen (Firmen- und Besucherparkplätze) dort gerade nicht prüfbar' });
   if (ac.n) sources.push(ac.ok ? { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: true, info: `Zugangsnachweis für ${ac.n} Stationen in Deutschland, Registerstand ${new Date(ac.stand).toLocaleDateString('de-DE')} (CC BY 4.0, Bundesnetzagentur.de)`, url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html' }
     : { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: false, info: 'nicht vollständig ladbar – Stationen ohne prüfbaren öffentlichen Zugang bleiben ausgeblendet' });
@@ -672,24 +678,41 @@ export function lazyTimes(o, next, ahead) {
 }
 function machineOffers(st, groups, date, now, fxRates = {}) {
   const out = [];
-  const idx = new Set(groups.flatMap(g => g.r)), tz = stationTz(st);
+  const tz = stationTz(st), ev = new Map(), evalAt = i => { if (!ev.has(i)) { const r = st.rates[i], p = r && !/^PROFILE_/.test(r.tt || '') ? evalRate(r, date, tz) : null; ev.set(i, p && { p, i, r, old: machineStatus({ generated: st.gen, updated: r.u, now, vq: r.vq }).status === STATUS.OLD }); } return ev.get(i); };
   // 2.10: OCPI-Tarifart. AD_HOC_PAYMENT = gilt bei Ad-hoc-Zahlung; PROFILE_* = nur mit Ladeprofil (Smart Charging) -> nicht als Ad-hoc-Preis.
-  const hasAdhocType = [...idx].some(i => st.rates[i]?.tt === 'AD_HOC_PAYMENT');
-  for (const i of idx) {
-    const rate = st.rates[i]; if (!rate) continue;
-    if (/^PROFILE_/.test(rate.tt || '') || (hasAdhocType && rate.tt && rate.tt !== 'AD_HOC_PAYMENT')) continue;
-    const p1 = evalRate(rate, date, tz), gone = p1 ? null : lapsedRate(rate, date, tz), p0 = p1 || gone; if (!p0) continue; // 3.9.1: Preis abgelaufen, Nachfolger noch nicht gemeldet – letzten Stand mit Enddatum zeigen, nicht vergleichen
-    const gs = groups.filter(g => (g.r || []).includes(i)); // 2.10: Preis gilt nur für diese Ladepunkte (Leistung/Stromart nicht mischen)
+  // 3.9.7: je Ladepunkt entschieden: Der ausdrückliche Ad-hoc-Tarif geht jedem anderen vor (auch einem ohne Tarifart), solange er gilt. Bleiben danach verschiedene Preise für denselben
+  // Ladepunkt übrig, ist offen, welcher zutrifft: Es zählt der teuerste als Obergrenze, die übrigen bleiben als abweichende Meldung sichtbar und werden nie verglichen.
+  const use = new Map(), put = (i, role, g, clash = null) => { const k = `${i}|${role}`; if (!use.has(k)) use.set(k, { i, role, gs: [], clash }); use.get(k).gs.push(g); };
+  const full = x => x.p.energy * (x.r.vq === 'unklar' ? x.r.vhi || 1.21 : 1), load = (x, min = 90) => 30 * full(x) + x.p.session + timeFee(x.p.minute, min), late = x => load(x, 720) + (x.p.idle?.v || 0) * 60, same = x => JSON.stringify([x.p, x.r.cur, x.r.vq]);
+  const odd = x => fx(x.p.energy, x.r.cur, fxRates) == null || !!priceSanity({ energy: fx(x.p.energy, x.r.cur, fxRates), energyHi: x.r.vq === 'unklar' ? fx(x.p.energy, x.r.cur, fxRates) * (x.r.vhi || 1.21) : null, session: x.p.session, minute: x.p.minute, rate: x.r });
+  for (const g of groups) {
+    const ix = [...new Set(g.r || [])].filter(i => st.rates[i]), now1 = ix.map(evalAt).filter(Boolean), adhoc = now1.filter(x => x.r.tt === 'AD_HOC_PAYMENT' && !x.old && !odd(x));
+    const all = adhoc.length ? adhoc : now1, by = new Map(); // gleichlautende Meldungen nur einmal, die jüngste
+    for (const x of all) { const k = same(x), o = by.get(k); if (!o || String(x.r.u || '') > String(o.r.u || '')) by.set(k, x); }
+    // Ein unplausibler Wert (Cent statt Euro, 0 € ohne Gebühr) führt nie und bildet keine Obergrenze, solange ein plausibler vorliegt; der Widerspruch bleibt am Preis stehen
+    const few = [...by.values()], good = few.filter(x => !odd(x)), out1 = good.length && good.length < few.length ? few.filter(x => !good.includes(x)) : [];
+    const cur0 = x => x.r.cur || 'EUR', L = (out1.length ? good : few).sort((a, b) => a.old - b.old || load(b) - load(a) || late(b) - late(a) || a.i - b.i), A = [...L, ...out1], one = A.every(x => cur0(x) === cur0(L[0])), far = f => Math.max(...A.map(f)) - Math.min(...A.map(f)) > .005; // veraltete Angaben führen nie, begrenzen den Preis aber nach oben
+    const fee = x => JSON.stringify([x.p.session, x.p.minute, x.p.idle]), what = !one || far(x => x.p.energy) ? 'kwh' : new Set(A.map(fee)).size > 1 ? 'fee' : far(full) ? 'vat' : '', E = [...new Set(A.map(x => x.p.energy))].sort((a, b) => a - b), dec = what === 'kwh' && new Set(E.map(v => v.toFixed(2))).size < E.length ? 4 : 2;
+    const diff = !L[0]?.old && !!what, clash = diff ? { text: what === 'kwh' ? A.map(x => [x.p.energy, cur0(x)]).filter((x, i, l) => l.findIndex(y => y[0] === x[0] && y[1] === x[1]) === i).sort((a, b) => a[0] - b[0]).map(([v, c], i, l) => v.toFixed(dec).replace('.', ',') + (one ? i === l.length - 1 ? ` ${c}/kWh` : '' : ` ${c}/kWh`)).join(' / ') : what === 'fee' ? 'gleicher kWh-Preis, verschiedene Nebengebühren' : 'gleicher kWh-Preis, MwSt. verschieden angegeben', hi: one ? Math.max(...L.map(full)) : 0, odd: out1.length > 0 } : null;
+    (diff || L[0]?.old ? L : [L.find(x => x.p.clash) || L[0]].filter(Boolean)).forEach((x, n) => put(x.i, diff ? (n ? 'neben' : 'hoch') : '', g, clash)); for (const x of out1) put(x.i, diff ? 'neben' : '', g, clash);
+    if (!now1.length) for (const i of ix) if (!/^PROFILE_/.test(st.rates[i].tt || '')) put(i, '', g);
+  }
+  for (const { i, role, gs, clash } of use.values()) { // 2.10: Preis gilt nur für diese Ladepunkte (Leistung/Stromart nicht mischen)
+    const rate = st.rates[i], p1 = evalAt(i)?.p, gone = p1 ? null : lapsedRate(rate, date, tz), p0 = p1 || gone; if (!p0) continue; // 3.9.1: Preis abgelaufen, Nachfolger noch nicht gemeldet – letzten Stand mit Enddatum zeigen, nicht vergleichen
     const cur = rate.cur || 'EUR', cv = v => v == null ? null : fx(v, cur, fxRates);
     const p = cur === 'EUR' ? p0 : { ...p0, energy: cv(p0.energy), session: cv(p0.session) || 0, minute: p0.minute && { ...p0.minute, v: cv(p0.minute.v), cap: p0.minute.cap != null ? cv(p0.minute.cap) : null, ...(p0.minute.more ? { more: p0.minute.more.map(x => ({ ...x, v: cv(x.v) })) } : {}) }, idle: p0.idle && { ...p0.idle, v: cv(p0.idle.v) } };
     if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
     const q = gone ? { status: STATUS.OLD, why: `Der gemeldete Preis galt bis ${gone.until.toLocaleDateString('de-DE', { timeZone: tz })}; ein neuer Preis liegt noch nicht vor` } : rate.last ? { status: STATUS.OLD, why: `Letzter bekannter Preis der Qwello-Preissuche vom ${new Date(rate.last).toLocaleDateString('de-DE')}; der laufende Abruf liefert derzeit keine auswertbaren Preise` } : machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;
+    // 3.9.7: Widerspruch in der Meldung oder Tarif nur für Karte/App (REGULAR) -> nie „bestätigt“
+    const split = role ? `${role === 'hoch' ? 'Für denselben Ladepunkt sind verschiedene Preise gemeldet' : 'Abweichende Meldung für denselben Ladepunkt'} (${clash.text})${role === 'hoch' ? ` – gerechnet mit dem höchsten${clash.odd ? ' plausiblen' : ''}` : ' – nicht im Vergleich'}` : p0.clash ? `Der Betreiber meldet gleichzeitig ${p0.clash} – gerechnet mit dem höheren Wert` : null;
+    if (q.status === STATUS.OK && split) Object.assign(q, { status: STATUS.HINT, why: split }); else if (split) q.why = `${split} · ${q.why}`;
+    if (q.status === STATUS.OK && rate.tt === 'REGULAR') Object.assign(q, { status: STATUS.HINT, why: 'Vom Betreiber als Tarif mit Ladekarte oder App gemeldet – bei Direktzahlung kann der Preis abweichen' });
     const nx = () => { const nc = nextChange(rate, date, tz); return nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc; }, ahd = () => { const ah = cheapestAhead(rate, date, tz), a2 = ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah; return a2 && a2.energy != null && a2.energy < p.energy ? a2 : null; };
     out.push(lazyTimes({
       kind: st.isTesla ? 'tesla-adhoc' : 'adhoc', label: st.isTesla ? 'Ad-hoc-Preis (Fremdfahrzeuge/ohne Tesla-Konto)' : 'Ad-hoc-Preis (ohne Vertrag)',
-      energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
-      status: q.status, why: (rate.q === 'qwello' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizieller Direktpreis des Betreibers (Qwello-Preissuche)') : rate.q === 'qc' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizielle Betreibermeldung im französischen QualiCharge-Register') : q.why) + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.q === 'qwello' ? ` · Direktpreis laut offizieller Qwello-Preissuche (Energiepreis + Infrastruktur-Nutzungsgebühr; Zuordnung über Straße, Hausnummer, PLZ) · Infrastrukturgebühr läuft laut Qwello, solange das Fahrzeug verbunden ist – Gesamtkosten gelten bei Abstecken direkt nach Ladeende · ${(rate.p || []).some(c => c.t === 'min' && c.cap != null) ? 'Nachtdeckelung laut Tarif dieser Station' : 'ohne Nachtdeckelung (z. B. Berlin)'}${rate.mix ? ' – an dieser Adresse unterschiedliche Säulentarife, höherer Wert' : ''}` : '') + (rate.q === 'qc' ? ` · Tarif aus dem staatlichen QualiCharge-Register (OCPI je Ladepunkt, Licence Ouverte 2.0)${rate.vq === 'unklar' ? ' – MwSt-Ausweis nicht eindeutig, Obergrenze inkl. 20 % MwSt.' : ''}${rate.alt ? ` · „${rate.alt.slice(0, 120)}“` : ''}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: rate.q === 'qwello' ? 'Qwello – offizielle Preissuche' : rate.q === 'qc' ? 'QualiCharge-Tarifregister (Frankreich)' : SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: rate.q === 'qwello' ? 'https://qwello.de/de/preise' : rate.q === 'qc' ? 'https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes' : SRC[MSRC[st.src] || 'ndw'].info,
+      energy: p.energy, energyHi: hiF || (split && !gone) ? +Math.max(p.energy * (hiF || 1), role === 'hoch' ? cv(clash.hi) || 0 : 0).toFixed(4) : null, clash: split && !gone ? split : undefined, aside: role === 'neben' || undefined, minute: p.minute, session: p.session, idle: p.idle,
+      cardOnly: rate.tt === 'REGULAR', status: q.status, why: (rate.q === 'qwello' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizieller Direktpreis des Betreibers (Qwello-Preissuche)') : rate.q === 'qc' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizielle Betreibermeldung im französischen QualiCharge-Register') : q.why) + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.q === 'qwello' ? ` · Direktpreis laut offizieller Qwello-Preissuche (Energiepreis + Infrastruktur-Nutzungsgebühr; Zuordnung über Straße, Hausnummer, PLZ) · Infrastrukturgebühr läuft laut Qwello, solange das Fahrzeug verbunden ist – Gesamtkosten gelten bei Abstecken direkt nach Ladeende · ${(rate.p || []).some(c => c.t === 'min' && c.cap != null) ? 'Nachtdeckelung laut Tarif dieser Station' : 'ohne Nachtdeckelung (z. B. Berlin)'}${rate.mix ? ' – an dieser Adresse unterschiedliche Säulentarife, höherer Wert' : ''}` : '') + (rate.q === 'qc' ? ` · Tarif aus dem staatlichen QualiCharge-Register (OCPI je Ladepunkt, Licence Ouverte 2.0)${rate.vq === 'unklar' ? ' – MwSt-Ausweis nicht eindeutig, Obergrenze inkl. 20 % MwSt.' : ''}${rate.alt ? ` · „${rate.alt.slice(0, 120)}“` : ''}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: rate.q === 'qwello' ? 'Qwello – offizielle Preissuche' : rate.q === 'qc' ? 'QualiCharge-Tarifregister (Frankreich)' : SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: rate.q === 'qwello' ? 'https://qwello.de/de/preise' : rate.q === 'qc' ? 'https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes' : SRC[MSRC[st.src] || 'ndw'].info,
       vatIncl: rate.vq === 'unklar' ? null : true, updated: rate.u, fetched: rate.last || st.gen, last: rate.last ? 'Qwello' : undefined, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
       alt: rate.alt || null, rate, tz, grp: grpOf(gs), step: !gone && stepsSoon(rate, date, tz), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
     }, nx, ahd));
@@ -705,8 +728,9 @@ function sameStation(e, st) {
   return d < 0.025; // eine Seite ohne Betreiberangabe: nur die unmittelbar selbe Stelle
 }
 
-function researchMatches(e, st, groups) {
-  if (e.stationId) return e.stationId === st.id || sameStation(e, st);
+export function researchMatches(e, st, groups) {
+  // 3.9.7: frühere Kennung (ohne oder mit anderem Betreiberzusatz) zählt nur am selben Ort; ohne Koordinaten nur beim selben Betreiber, weil dieselbe Nummer mehreren gehört
+  if (e.stationId) { const d = e.lat ? haversine(e, st) : null, nr = String(e.stationId).split('~')[0] === (st.rid || st.id); return (e.stationId === st.id && !(d > 1)) || (nr && (d == null ? sameOperator(e.operator, st.op) : d < .05)) || sameStation(e, st); }
   if (e.country && e.country !== '*' && st.cc && e.country !== st.cc) return false;
   if (e.country && e.country !== '*' && !st.cc) return false;
   let re; try { re = new RegExp(e.match || e.operator, 'i'); } catch { return false; }
@@ -734,14 +758,20 @@ function researchOffer(e, now, fxRates, date, tz) {
 }
 
 // Alle Angebote einer Station + das für den Nutzer maßgebliche (best)
-export function offersFor(st, { date, now, filters, research, profile, fxRates, contracts = null, tariffMode = 'all' }) {
+export function offersFor(st, { date, now, filters, research, profile, fxRates, contracts = null, tariffMode = 'all', total = null }) {
+  const exact = e => e.stationId === st.id || !!st.ids?.includes(e.stationId);
   // 3.8.2: Meldet keine Quelle die Leistung, zählt die selbst abgelesene dieser Station (nur auf diesem Gerät, als solche gekennzeichnet)
-  const ownKw = (st.groups || []).some(g => !g.kw) ? research.find(e => e.stationKw && e.stationId && researchMatches(e, st, []))?.stationKw : null;
+  const ownKw = (st.groups || []).some(g => !g.kw) ? research.filter(e => e.stationKw && e.stationId && researchMatches(e, st, [])).sort((a, b) => exact(b) - exact(a) || String(b.checked || '').localeCompare(String(a.checked || '')))[0]?.stationKw : null;
   if (ownKw) st = { ...st, groups: st.groups.map(g => g.kw ? g : { ...g, kw: ownKw, cur: g.cur === 'unk' ? (ownKw > 22 ? 'dc' : 'ac') : g.cur }) };
   let groups = matchingGroups(st, filters), unsure = false;
   if (!groups.length) { const u = unsureGroups(st, filters); if (u.length) { groups = u; unsure = true; } }
   const all = machineOffers(st, groups, date, now, fxRates);
-  for (const e of research) if (researchMatches(e, st, groups)) { const o = researchOffer(e, now, fxRates, date, stationTz(st)); if (o) all.push(o); }
+  // 3.9.7: Mehrere eigene Ablesungen derselben Art (frühere Kennung, Nachbarsäule desselben Betreibers): die an genau dieser Station gilt, sonst die jüngste – die übrigen bleiben sichtbar, ohne mitzurechnen
+  const mine = new Map();
+  for (const e of research) if (researchMatches(e, st, groups)) {
+    const o = researchOffer(e, now, fxRates, date, stationTz(st)); if (!o) continue; all.push(o); if (!e.stationId || !String(e.id).startsWith(`user-${e.stationId}-`)) continue;
+    const k = String(e.id).slice(6 + String(e.stationId).length), x = { o, r: `${+exact(e)}|${e.checked || ''}` }, a = mine.get(k); if (!a || x.r >= a.r) { if (a) a.o.aside = true; mine.set(k, x); } else o.aside = true;
+  }
   if (st.src === 'ocm' && st.usageCost) {
     const p = parseFreeText(st.usageCost);
     const age = st.verified ? (now - new Date(st.verified)) / 864e5 : Infinity;
@@ -764,19 +794,20 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
     // 2.10: Zahlungsweg-Text aus denselben Daten wie die Zahlungsmatrix (kein „unbekannt“ neben „Zahlung belegt“)
     if (o.payText === PAY.unknown && u.pm?.known) o.payText = payTextFrom(u.pm);
   }
-  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && o.payOk !== false && o.kind !== 'average' && !(tariffMode === 'adhoc' && o.mine) && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
+  const pool = all.filter(o => RANKABLE(o.status) && o.energy != null && !o.aside && o.payOk !== false && o.kind !== 'average' && !(tariffMode === 'adhoc' && o.mine) && (st.isTesla ? o.kind === 'tesla' : o.kind !== 'tesla'));
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
   // 2.10: offizielle Betreiberpreislisten (Katalog) gleichrangig mit Registerdaten und eigenen Verträgen -> günstigste nutzbare Zahlung gewinnt
   // 2.19: userEntry = eigene Ablesung (own bedeutet bei Katalogangeboten „Eigennetz“ und gibt keinen Vorrang)
   // 3.9.4: Die selbst abgelesene Direktzahlung ersetzt andere Ad-hoc-Angaben, nicht den günstigeren eigenen Vertrag – mit ihm zahlt man weniger
   // Maßstab ist die Ablesung, die ohne Vertrag gelten würde (nutzbar, dann Zeitfenster, dann Preis). Mit Startgebühr kann ein Vertrag trotz kleinerem kWh-Preis teurer sein -> dann bleibt die Ablesung vorn
   const ownAdhoc = pool.filter(o => o.userEntry && o.kind === 'adhoc').sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || (b.specific ? 1 : 0) - (a.specific ? 1 : 0) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy))[0];
-  const cheaperOwn = o => !!ownAdhoc && o.mine && !o.userEntry && !o.session && (o.energyHi ?? o.energy) <= (ownAdhoc.energyHi ?? ownAdhoc.energy);
+  // 3.9.7: Hat eines der Angebote Zeit- oder Startgebühren, entscheidet der Gesamtbetrag des Ladevorgangs, nicht der kWh-Preis allein
+  const kw = Math.max(0, ...groups.map(g => g.kw || 0)), byTotal = total && pool.length > 1 && pool.some(o => o.session || o.minute?.v), sums = new Map(), val = o => { if (!byTotal) return o.energyHi ?? o.energy; if (!sums.has(o)) sums.set(o, total(o, kw, groups)); return sums.get(o); };
+  const cheaperOwn = o => !!ownAdhoc && o.mine && !o.userEntry && (byTotal || !o.session) && val(o) <= val(ownAdhoc);
   const prio = o => (cheaperOwn(o) || o.userEntry || o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name || o.source === 'Qwello – offizielle Preissuche' || o.source === 'QualiCharge-Tarifregister (Frankreich)')) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
   // 2.17: eigene Ablesung für ein bestimmtes Zeitfenster/Wochentag geht der allgemeinen eigenen Ablesung derselben Station vor
-  pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.userEntry && b.userEntry && a.kind === b.kind ? (b.specific ? 1 : 0) - (a.specific ? 1 : 0) : 0) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
+  pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.userEntry && b.userEntry && a.kind === b.kind ? (b.specific ? 1 : 0) - (a.specific ? 1 : 0) : 0) || val(a) - val(b));
   const best = pool[0] || null;
-  const kw = Math.max(0, ...groups.map(g => g.kw || 0));
   let points = groups.reduce((s, g) => s + (g.n || 0), 0);
   if (st.npoints && groups.length === st.groups.length) points = Math.min(points, st.npoints); // OCM: Anschlüsse ≠ gleichzeitig nutzbare Ladepunkte
   // 3.5: Open Charge Map meldet bei Superchargern oft „1 Ladepunkt“ für den ganzen Standort – dann gilt die Stellplatzzahl des Tesla-Standortverzeichnisses

@@ -14,10 +14,14 @@ export const sameOperator = (a, b) => !!a && !!b && (a.trim().toLowerCase() === 
 const normAddr = a => String(a || '').toLowerCase().replace(/straße/g, 'str').replace(/[^a-z0-9äöüß]/g, '');
 // Rechtsform am Ende weglassen – der vollständige Betreibername bleibt in den Details sichtbar
 // 3.8.0: auch Gerätekürzel und Postanschrift, die manche Betreiber in ihr Namensfeld schreiben. Nur Anzeige; die Tarifzuordnung nutzt weiter den gemeldeten Namen.
-const plainOp = s => /business owner at location/i.test(s) ? 'Betreiber vor Ort' : s.replace(/_+/g, ' ').replace(/\s*multi ?cluster\s*$/i, '').replace(/\s+(?:[\wäöüß.-]*(?:str\.?|straße|strasse|weg|platz|hof|ring|allee|gasse))\s+\d+\s?[a-z]?,?\s+\d{5}\s.*$/i, '').trim();
+const plainOp = s => /business owner at location/i.test(s) ? 'Betreiber vor Ort' : /^\s*\d+\s*$/.test(s) ? 'Betreiber nicht genannt' : s.replace(/_+/g, ' ').replace(/\s*multi ?cluster\s*$/i, '').replace(/\s+(?:[\wäöüß.-]*(?:str\.?|straße|strasse|weg|platz|hof|ring|allee|gasse))\s+\d+\s?[a-z]?,?\s+\d{5}\s.*$/i, '').trim();
 // „Salzburg AG“ ohne Rechtsform läse sich wie der Ort
 export const placeNamed = op => /^(salzburg|tirol|kärnten|vorarlberg|burgenland) ag$/i.test(String(op || '').trim());
 export const shortOp = op => placeNamed(op) ? String(op).trim() : plainOp(String(op || '')).replace(/\s*(?:&\s*Co\.?\s*)?\b(GmbH(?:\s*&\s*Co\.?\s*KG)?|AG\s*(?:und|&)\s*Co\.?\s*KG|mbH|AG|SE|KG|KGaA|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?K\.|S\.p\.A\.|SpA|S\.r\.l\.|Srl|B\.V\.|BV|N\.V\.|Ltd\.?)\s*$/i, '').replace(/[,\s]+$/, '').trim() || String(op || '');
+// Rechtsformen im ganzen Namen weglassen (nur Anzeige). 3.9.7: nur als eigenes Wort – sonst wurde aus „Aral pulse“ ein „Aral pul“ und aus „Suisse“ ein „Suis“ (2543 Stationen).
+const LEGAL = /(^|[\s,.&|(-])(?:(?:g?GmbH|mbH|AG|SE|UG)\s*(?:&|\+|u\.|und)\s*Co\.?\s*KG(?:aA)?|(?:&|\+|u\.)\s*Co\.?\s*KG|g?GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
+const oneLine = t => String(t ?? '').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+export const stripLegal = t => { let o = oneLine(t), p; do { p = o; o = oneLine(o.replace(LEGAL, '$1 ')); } while (o !== p); return o.replace(/^[,.\s&-]+|[,.\s&-]+$/g, ''); };
 const m = km => Math.round(km * 1000);
 
 // Preisgleichheit je Stromart: nur Meldungen mit identischen Tarifen werden zu einem Standort zusammengeführt
@@ -31,32 +35,62 @@ const groupSig = st => JSON.stringify(st.groups.map(g => [g.cur, g.kw, [...g.con
 
 // AFIR-Meldungen desselben Betreibers an derselben Stelle (≤ 30 m oder gleiche Adresse ≤ 120 m) zu einem Standort zusammenführen.
 // Unterschiedliche Betreiber, Preise oder Fahrzeugtypen (Tesla) bleiben getrennte Einträge; Leistungsstufen bleiben getrennte Gruppen.
-export function groupSites(list) {
-  const out = [], grid = new Map(), key = (la, lo) => `${Math.round(la * 500)}_${Math.round(lo * 500)}`;
-  for (const st of list) {
-    if (st.src !== 'afir') { out.push(st); continue; }
-    const [ky, kx] = key(st.lat, st.lon).split('_').map(Number), sig = priceSig(st);
-    let host = null;
-    for (let a = -1; a <= 1 && !host; a++) for (let b = -1; b <= 1 && !host; b++) for (const h of grid.get(`${ky + a}_${kx + b}`) || []) {
-      if (h.isTesla !== st.isTesla || !sameOperator(h.op, st.op) || !sigCompatible(h._sig, sig) || !sigCompatible(sig, h._sig)) continue;
-      const d = haversine(h, st) * 1000;
-      if (d <= 30 || (d <= 120 && h.addr && normAddr(h.addr) === normAddr(st.addr))) { host = h; break; }
-    }
-    if (!host) { const h = { ...st, ids: [st.id], reports: [{ id: st.id, lat: st.lat, lon: st.lon, sig: groupSig(st), n: st.groups.reduce((s, g) => s + (g.n || 0), 0) }], _sig: sig }; out.push(h); (grid.get(key(st.lat, st.lon)) || grid.set(key(st.lat, st.lon), []).get(key(st.lat, st.lon))).push(h); continue; }
-    // zusammenführen: Tarife entdoppeln, Gruppen umnummerieren
-    const rates = [...host.rates], rkey = rates.map(r => JSON.stringify([r?.p || null, r?.w || null]));
-    const map = st.rates.map(r => { const k = JSON.stringify([r?.p || null, r?.w || null]); let i = rkey.indexOf(k); if (i < 0) { i = rates.push(r) - 1; rkey.push(k); } else if (r?.u && (!rates[i].u || r.u > rates[i].u)) rates[i] = { ...rates[i], u: r.u }; return i; });
-    host.groups = [...host.groups, ...st.groups.map(g => ({ ...g, r: g.r.map(i => map[i]) }))];
-    host.rates = rates; host.ids.push(st.id);
-    host.reports.push({ id: st.id, lat: st.lat, lon: st.lon, sig: groupSig(st), n: st.groups.reduce((s, g) => s + (g.n || 0), 0) });
-    if (st.updated > host.updated) host.updated = st.updated;
+// 3.9.7: Ein Betreiber meldet dieselben Säulen über zwei Plattformen (feed). Dann gilt je Stromart und Leistung die größere gemeldete Zahl, nicht die Summe, und verschiedene Preise sind ein Widerspruch
+// an einem Standort (machineOffers rechnet mit dem höheren) statt zweier Stationen. Mehrere Meldungen derselben Plattform bleiben wie bisher zusätzliche Ladepunkte.
+const opName = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, ''), pointsOf = l => l.reduce((s, g) => s + (g.n || 0), 0);
+// dieselbe Technik: gleiche Stromart, Leistung bis auf Rundung gleich (149/150 kW) oder auf einer Seite nicht gemeldet
+const likeTech = (a, b) => a.cur === b.cur && (!a.kw || !b.kw || Math.abs(a.kw - b.kw) <= .05 * Math.max(a.kw, b.kw));
+const twiceReported = (h, st) => !!opName(h.op) && opName(h.op) === opName(st.op) && st.groups.some(g => h.groups.some(x => likeTech(x, g)));
+function mergeFeeds(h) {
+  const sets = [], price = i => JSON.stringify(h.rates[i]?.p || null), feeds = [...new Set(h.groups.map(g => g.feed))]; // je Säulenart: Plattform → ihre Gruppen; nur bei vollständig gleichem Betreibernamen
+  const put = (m, g) => (m.by.get(g.feed) || m.by.set(g.feed, []).get(g.feed)).push(g), of = (f, kw) => h.groups.filter(g => g.feed === f && !!g.kw === kw), fits = (m, g) => m.op === g.op && m.first.cur === g.cur;
+  const add = g => { let m = sets.find(x => fits(x, g) && x.first.kw === g.kw) || sets.find(x => fits(x, g) && !x.by.has(g.feed) && likeTech(x.first, g)); if (!m) sets.push(m = { op: g.op, first: g, by: new Map() }); put(m, g); };
+  for (const f of feeds) { const rest = of(f, true).filter(g => { const m = sets.find(x => fits(x, g) && x.first.kw === g.kw); if (m) put(m, g); return !m; }); rest.forEach(add); } // gleiche Leistung zuerst, dann die gerundete
+  for (const f of feeds) { // ohne gemeldete Leistung: der Reihe nach auf die Säulen der anderen Plattformen verteilen, die diese Plattform nicht genauer beschreibt
+    const free = sets.filter(m => !m.by.has(f)).map(m => ({ m, left: Math.max(0, ...[...m.by.values()].map(pointsOf)) }));
+    for (const g of of(f, false)) { const l = free.filter(x => fits(x.m, g)); let n = g.n || 0; if (!l.length) { add(g); continue; } const open = l.filter(x => x.left > 0), to = open.length ? open : l.slice(-1); to.forEach((x, i) => { const k = i === to.length - 1 ? n : Math.min(n, x.left); if (k > 0 || !i) put(x.m, { ...g, n: k }); x.left -= k; n -= k; }); }
   }
+  h.groups = sets.flatMap(({ first, by }) => {
+    const all = [...by.values()]; if (all.length < 2) return all[0]; const has = l => l.some(g => g.r.length); all.sort((a, b) => has(b) - has(a) || pointsOf(b) - pointsOf(a));
+    const lead = all[0].map(g => ({ ...g, kw: g.kw || first.kw })), have = new Set(lead.flatMap(g => g.r.map(price))), rest = all.slice(1).filter(has).map(l => [...new Set(l.flatMap(g => g.r))]);
+    // Widerspruch: ein Preis der anderen Plattform fehlt hier ganz, oder sie kennt den Preis dieser Säulengruppe nicht
+    for (const g of lead) if (g.r.length) { const own = new Set(g.r.map(price)); for (const r of rest) { const add = r.some(i => own.has(price(i))) ? r.filter(i => !have.has(price(i))) : r; g.r = [...new Set([...g.r, ...add])]; } }
+    const more = Math.max(...all.map(pointsOf)) - pointsOf(lead); return more > 0 ? [...lead, { ...lead[0], n: more, r: has(lead) ? [] : lead[0].r }] : lead;
+  });
+}
+export function groupSites(list) {
+  const key = (la, lo) => `${Math.round(la * 500)}_${Math.round(lo * 500)}`, rk = r => JSON.stringify([r?.p || null, r?.w || null]);
+  const near = (grid, st) => { const [ky, kx] = key(st.lat, st.lon).split('_').map(Number), l = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const h of grid.get(`${ky + a}_${kx + b}`) || []) { if (h.isTesla !== st.isTesla || !sameOperator(h.op, st.op)) continue; const d = haversine(h, st) * 1000; if (d <= 30 || (d <= 120 && h.addr && normAddr(h.addr) === normAddr(st.addr))) l.push([h, d]); } return l; };
+  const put = (grid, h) => { const k = key(h.lat, h.lon); (grid.get(k) || grid.set(k, []).get(k)).push(h); }, fits = (a, b) => sigCompatible(a, b) && sigCompatible(b, a);
+  const join = (host, st) => { // Tarife entdoppeln, Gruppen umnummerieren
+    const rates = [...host.rates], rkey = rates.map(rk), map = st.rates.map(r => { const k = rk(r); let i = rkey.indexOf(k); if (i < 0) { i = rates.push(r) - 1; rkey.push(k); } else if (r?.u && (!rates[i].u || r.u > rates[i].u)) rates[i] = { ...rates[i], u: r.u }; return i; });
+    host.groups = [...host.groups, ...st.groups.map(g => ({ ...g, r: g.r.map(i => map[i]) }))]; for (const f of st.feeds) host.feeds.add(f); host.rates = rates; host.ids.push(...st.ids); host.reports.push(...st.reports); host._sig = { ...st._sig, ...host._sig };
+    if (st.updated > host.updated) host.updated = st.updated; if (st._i < host._i) host._i = st._i;
+  };
+  // 3.9.7: zuerst je Plattform, dann plattformübergreifend in fester Reihenfolge – so hängt das Ergebnis nicht davon ab, welche Meldung zuerst eintrifft
+  const rest = [], hosts = [], g1 = new Map(), g2 = new Map();
+  for (const [i, st] of list.entries()) {
+    if (st.src !== 'afir') { st._i = i; rest.push(st); continue; }
+    const h = { ...st, _i: i, feeds: new Set([st.feed]), groups: st.groups.map(g => ({ ...g, feed: st.feed, op: opName(st.op) })), ids: [st.id], reports: [{ id: st.id, feed: st.feed, lat: st.lat, lon: st.lon, sig: groupSig(st), n: pointsOf(st.groups) }], _sig: priceSig(st) };
+    const host = near(g1, h).find(([x]) => x.feed === h.feed && fits(x._sig, h._sig))?.[0]; if (host) join(host, h); else { hosts.push(h); put(g1, h); }
+  }
+  const all = rest, gone = new Set(), pts = (l, cur) => pointsOf(l.filter(g => g.cur === cur)), room = (x, h) => { const f = [...h.feeds][0], o = [...x.feeds].filter(y => y !== f); return ['ac', 'dc', 'unk'].every(k => !pts(h.groups, k) || pts(x.groups.filter(g => g.feed === f), k) + pts(h.groups, k) <= Math.max(0, ...o.map(y => pts(x.groups.filter(g => g.feed === y), k)))); };
+  for (const h of hosts.sort((a, b) => a.feed < b.feed ? -1 : a.feed > b.feed ? 1 : a.id < b.id ? -1 : 1)) {
+    const l = near(g2, h).filter(([x]) => !gone.has(x)).map(([x, d]) => ({ x, d, same: fits(x._sig, h._sig), twice: twiceReported(x, h), own: [...h.feeds].some(f => x.feeds.has(f)) }))
+      .filter(y => y.own ? y.twice && room(y.x, h) : y.same || y.twice).sort((a, b) => a.own - b.own || b.same - a.same || a.d - b.d || (a.x.id < b.x.id ? -1 : 1)), c = l[0];
+    if (!c) { all.push(h); put(g2, h); continue; }
+    // Teilmeldungen: Was eine Plattform in einem Stück meldet, kann die andere auf mehrere Einträge verteilt haben – solange die Zahl der Ladepunkte je Stromart reicht, ist es derselbe Standort
+    const parts = [c.x]; if (c.twice && !c.own) for (const y of l.slice(1)) if (y.twice && !y.own && y.x.feeds.size === 1 && c.x.feeds.size === 1 && [...y.x.feeds][0] === [...c.x.feeds][0] && ['ac', 'dc', 'unk'].every(k => pts([...parts, y.x].flatMap(p => p.groups), k) <= pts(h.groups, k))) { parts.push(y.x); gone.add(y.x); }
+    for (const p of parts.slice(1)) join(c.x, p); join(c.x, h);
+  }
+  const out = all.filter(h => !gone.has(h)).sort((a, b) => a._i - b._i); for (const h of out) delete h._i;
   for (const h of out) {
     if (!h.reports) continue;
     delete h._sig;
     // identische Tarife entdoppeln (AFIR meldet je Ladepunkt einen eigenen Tarifeintrag)
     const rk = [], rates = [], map = h.rates.map(r => { const k = JSON.stringify([r?.p || null, r?.w || null]); let i = rk.indexOf(k); if (i < 0) { i = rates.push(r) - 1; rk.push(k); } else if (r?.u && (!rates[i].u || r.u > rates[i].u)) rates[i] = { ...rates[i], u: r.u }; return i; });
     h.rates = rates; h.groups = h.groups.map(g => ({ ...g, r: [...new Set(g.r.map(i => map[i]))] }));
+    if (h.feeds.size > 1) mergeFeeds(h); h.multi = h.feeds.size > 1 && new Set(h.groups.map(g => g.op)).size === 1; delete h.feeds; for (const g of h.groups) { delete g.feed; delete g.op; }
     if (h.reports.length === 1) { delete h.reports; delete h.ids; }
     // gleiche Stromart/Leistung/Stecker/Tarif -> eine Gruppe; Steckertypen zählen nie als zusätzliche Ladepunkte
     const gm = new Map();
@@ -64,7 +98,7 @@ export function groupSites(list) {
     h.groups = [...gm.values()];
     if (!h.reports) continue;
     // identische Meldungen an exakt gleicher Position: möglicherweise doppelt gemeldet – nicht still abziehen, sondern kennzeichnen
-    const same = h.reports.filter(r => haversine(r, h.reports[0]) * 1000 < 3 && r.sig === h.reports[0].sig).length;
+    const same = h.reports.filter(r => r.feed === h.reports[0].feed && haversine(r, h.reports[0]) * 1000 < 3 && r.sig === h.reports[0].sig).length;
     h.twins = same >= 2 ? same : 0;
   }
   return out;

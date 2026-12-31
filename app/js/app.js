@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, localTyped, doubtful, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.9.6';
+export const VERSION = '3.9.7';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -427,21 +427,22 @@ function candidate(st, c, detourKm, extra = {}) {
   // 2.26 Datenqualitäts-Firewall: nur nachweislich öffentlich nutzbare Ladepunkte erreichen Ergebnisse, Karte, Liste und Empfehlungen.
   // Privat/betriebsintern/Flotte/Mitarbeiter, ungeklärter oder widersprüchlicher Zugang (auch bei AFIR-Meldung) und Kundenparkplätze ohne Freigabe entfallen hier – für alle Länder, Quellen und Suchmodi gleich.
   const acc = accessClass(st), T = c.tally;
-  if (!accessShown(acc, S.profile.customerSites)) { if (extra.curless) return null; T.hid.set(st.id, acc.text); if (acc.cls !== 'private') T.list.push({ name: st.siteName || st.name || st.op, op: st.op, addr: st.addr || '', text: acc.text, lat: st.lat, lon: st.lon }); if (acc.cls === 'restricted' && acc.kind === 'customers') T.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') T.unk++; else T.priv++; return null; }
+  if (!accessShown(acc, S.profile.customerSites)) { T.hid.set(st.id, acc.text); if (acc.cls !== 'private') T.list.push({ name: st.siteName || st.name || st.op, op: st.op, addr: st.addr || '', text: acc.text, lat: st.lat, lon: st.lon }); if (acc.cls === 'restricted' && acc.kind === 'customers') T.cust++; else if (acc.cls === 'unknown' || acc.cls === 'conflict') T.unk++; else T.priv++; return null; }
   if (extra.curless) { T.cur++; return null; }
   // 3.7.8 Ortssuche: Es gilt der Preis zur Ankunft (Abfahrt + Anfahrt), nicht der zur Abfahrt – kurz vor einem Preiswechsel sind das zwei verschiedene Beträge
-  const eta = extra.eta || (extra.kmAlong == null ? whenFor(extra, { when: c.date }) : null), o = offersFor(st, eta ? { ...c, date: eta } : c);
+  const eta = extra.eta || (extra.kmAlong == null ? whenFor(extra, { when: c.date }) : null), startPct = extra.kmAlong == null && S.car.socPct != null ? S.car.socPct - (detourKm || 0) / 2 * S.car.consumption * tempF(S.car.tempC) / S.car.capacityKWh : null, // 3.7.8 Ortssuche: Ankunft mit dem heutigen Akkustand abzüglich Anfahrt
+    curOf = gs => gs.some(x => x.cur === 'dc') && c.filters.current !== 'ac' ? 'dc' : 'ac', cold = cur => cur === 'dc' && S.car.tempC != null && S.car.tempC < 10,
+    o = offersFor(st, { ...c, ...(eta ? { date: eta } : {}), total: (x, kw, gs) => { const cur = x.grp?.cur || curOf(gs); return costOf(x, { energyKWh: S.car.energyKWh, detourKm, kw: x.grp?.kw || kw, current: cur, car: S.car, precond: cold(cur), startPct }).total; } });
   if (!o.groups.length) { T.n++; if (st.groups.some(g => g.cur === 'ac')) T.ac++; else if (matchingGroups(st, { ...c.filters, ccsOnly: false }).length) T.plug++; else T.slow++; return null; }
   // 2.10: Leistung und Stromart des Ladepunkts, für den der bewertete Preis gilt (nicht aus anderen Ladepunkten zusammensetzen)
   const g = o.best?.grp;
-  const cur = g?.cur || (o.groups.some(x => x.cur === 'dc') && c.filters.current !== 'ac' ? 'dc' : 'ac');
-  const precond = cur === 'dc' && S.car.tempC != null && S.car.tempC < 10;
-  const startPct = extra.kmAlong == null && S.car.socPct != null ? S.car.socPct - (detourKm || 0) / 2 * S.car.consumption * tempF(S.car.tempC) / S.car.capacityKWh : null; // 3.7.8 Ortssuche: Ankunft mit dem heutigen Akkustand abzüglich Anfahrt
+  const cur = g?.cur || curOf(o.groups);
+  const precond = cold(cur);
   let cost = o.best ? costOf(o.best, { energyKWh: S.car.energyKWh, detourKm, kw: g?.kw || o.maxKw, current: cur, car: S.car, precond, startPct }) : null;
   // 2.10: Tarifwechsel während des Ladens bei unveröffentlichter Abrechnungsregel -> konservativ mit dem höheren Preis rechnen (Obergrenze)
-  if (o.best && cost && !o.best.energyHi) {
+  if (o.best && cost && (!o.best.energyHi || o.best.rate)) { // 3.9.7: auch bei widersprüchlicher Meldung oder ungeklärter MwSt. (dann mit deren Aufschlag)
     const ch = changeDuring(o.best, eta || c.date, cost.minutes);
-    if (ch && !ch.noEffect && ch.hi > o.best.energy + 1e-9) {
+    if (ch && !ch.noEffect && (ch.hi = +(ch.hi * (o.best.rate?.vq === 'unklar' ? o.best.rate.vhi || 1.21 : 1)).toFixed(4)) > (o.best.energyHi ?? o.best.energy) + 1e-9) {
       const b = { ...o.best, energyHi: ch.hi, upToWhy: `Tarifwechsel während des Ladens (${ch.text})` };
       b.why = (b.why || '') + ` · Gerechnet mit dem höheren Preis ${eur(ch.hi)} €/kWh als Obergrenze, da die Abrechnung bei Tarifwechsel nicht veröffentlicht ist.`;
       o.all[o.all.indexOf(o.best)] = b; o.best = b;

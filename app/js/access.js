@@ -114,7 +114,7 @@ export function limitReg(a, st) { const hpc = (st.groups || []).some(g => (g.cur
 export async function attachLimits(stations, left = null) {
   const l = stations.filter(s => LIM_SRC[s.src]); if (!l.length) return { ok: true, n: 0 };
   const nl = l.some(s => s.src === 'ndw' && !s.lim), m = nl ? await within(limList(), left).catch(() => null) : null; let n = 0;
-  for (const s of l) { const a = s.lim || (s.src === 'ndw' && m?.get(hash(s.id))); if (a) { s.reg = limitReg(a, s); n++; } else s.limUnk = s.src === 'ndw' && !m; }
+  for (const s of l) { const a = s.lim || (s.src === 'ndw' && m?.get(hash(s.rid || s.id))); if (a) { s.reg = limitReg(a, s); n++; } else s.limUnk = s.src === 'ndw' && !m; }
   return { ok: !nl || !!m, n };
 }
 const cell = (la, lo) => Math.round(la * 200) * 1e5 + Math.round(lo * 200);

@@ -8,7 +8,7 @@ import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, priceState, isSC, effPerKWh, occText, overfull } from '../app/js/core.js';
 import { wxLine, wxDetail, WX_SOURCE } from '../app/js/weather.js';
 import { infraHtml, infraOf, ensureFor } from '../app/js/poi.js';
-import { shortOp, placeNamed } from '../app/js/sites.js';
+import { shortOp, placeNamed, stripLegal } from '../app/js/sites.js';
 import { wantBar, favCount, favChips, favStations, favPanel, fitHtml, placeHtml, shutText, tariffHtml, departHtml, stopWindow, favLine } from '../app/js/wishui.js';
 import { teslaCheckText } from '../app/js/data.js';
 import { lsKey } from '../app/js/config.js';
@@ -34,8 +34,6 @@ const REL = document.documentElement.dataset.release || ''; // Produktivversion 
 const testLabel = () => `Test ${CC.version}<span class="ccx-build"> · Vorschau</span>`; // 3.9.3: aus dem laufenden Programm; ein von Hand gepflegter Text blieb bei 3.9.1 stehen, während 3.9.2 lief
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
-const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
-const stripLegal = t => { let o = clean(t), p; do { p = o; o = clean(o.replace(LEGAL, ' ')); } while (o !== p); return o.replace(/^[,.\s&-]+|[,.\s&-]+$/g, ''); };
 // Alltagsnamen: Rechtsform und angehängter Verwaltungsort entfernen („ALDI SE & Co. KG Adelsdorf“ → Marke + Ort aus der Adresse), Bereichsnamen
 // („Gewerbegebiet …“) nie als Stationsname, sondern Betreiber + Straße; Standortnamen mit Betrieb („McDonald's“) bleiben. Alle Originalangaben stehen im Detail.
 const AREA = /^(gewerbe(gebiet|park|hof)|industrie(gebiet|park)|ortsmitte|innenstadt|stadtteil|parkplatz|parkhaus|einkaufszentrum|rastplatz)\b/i;
@@ -719,7 +717,7 @@ function legacyBlock(title, sel, open, cls = '', note = '') {
 
 // 3.9.0: Kundenparkplätze (nur mit eigener Freigabe sichtbar) sind auch in Liste, Alternativen und Reisestopps gekennzeichnet, nicht erst im Detail
 const custTxt = c => c.access?.cls === 'restricted' ? ' · <em class="ccx-cust">nur für Kunden</em>' : '';
-const QRANK = { ok: 0, own: 1, hint: 2, cap: 3, old: 4, unk: 5 }, QGROUP = { ok: 'ok', last: 'unsure', old: 'none', conflict: 'none', unk: 'none' }, qGroup = c => QGROUP[priceState(shownOf(c)).k];
+const QRANK = { ok: 0, own: 1, hint: 2, cap: 3, old: 4, unk: 5 }, QGROUP = { ok: 'ok', last: 'unsure', old: 'none', conflict: 'none', unk: 'none' }, qGroup = c => shownOf(c)?.clash ? 'unsure' : QGROUP[priceState(shownOf(c)).k];
 const rowHtml = (c, n, noOcc) => { const k = c.cost, q = qcls(c.offer); return `<div class="ccx-row seam" data-q="${q}" data-id="${esc(c.st.id)}" role="button" tabindex="0">
       <span class="c"><span class="n">${res.wishInfo?.(c).fav.length ? '<i class="ccx-favst" title="Favorit">★</i>' : ''}${n ? `<i class="rtag" title="Empfehlung: ${esc(recOf(c.st.id).label)}">${esc(roleShort(c.st.id))}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))}${custTxt(c)}${shutText(c) || !noOcc ? ' · ' : ''}<span class="ccx-nb">${esc(shutText(c) || (noOcc ? '' : occText(c).text))}</span></span><span class="m ccx-jpr" data-ps="${priceState(shownOf(c)).k}"><i aria-hidden="true"></i>${esc(stateTxt(shownOf(c)))}</span></span>
       <span class="r">${k ? n2(k.total) + ' €' : c.savedCost ? `≈ ${n2(c.savedCost.total)} €` : '–'}<small>${shownOf(c) ? `${priceTxt(shownOf(c))} €/kWh` : 'Preis unbekannt'}</small></span></div>`; };

@@ -49,8 +49,5 @@ test('Staffelenden, spätere 0-€-Stufe, allgemeine erste Stufe und Startgebüh
   assert.equal(fee([{ t: 'min', v: 0.15, f: 241 }, { t: 'min', v: 0, f: 407 }], 600), 24.9);
   assert.equal(fee([{ t: 'min', v: 0.02 }, { t: 'min', v: 0.02, f: 180, w: win }], 60), 1.2);
   assert.equal(evalRate({ p: [kwh, { t: 'base', v: 0.5, f: 2 }] }, day, tz).session, 0.5);
-  assert.equal(+evalRate({ p: [kwh, { t: 'flat', v: 0.8 }, { t: 'flat', v: 1.2 }] }, day, tz).session.toFixed(2), 2);
-});
-test('Bei gleicher Schwelle gilt die zuerst gemeldete Angabe; ein später Nachtrag erfindet keine Gebühr', () => {
-  assert.equal(evalRate({ p: [{ t: 'min', v: 0 }, kwh, { t: 'min', v: 0.3, e: { fromKWh: 0 } }] }, day, tz).minute.v, 0);
+  assert.equal(evalRate({ p: [kwh, { t: 'flat', v: 0.8 }, { t: 'flat', v: 1.2 }] }, day, tz).session, 1.2); // 3.9.7: widersprüchliche Startgebühren – die höchste zählt, nicht die Summe
 });

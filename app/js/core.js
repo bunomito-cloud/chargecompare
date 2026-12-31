@@ -207,6 +207,7 @@ export function timeFee(m, minutes) {
 export const listedOffer = (offers, st) => offers.find(x => x.energy != null && !x.sanity && !(st.isTesla && x.kind === 'tesla-adhoc'));
 // weitere Stufen und Ende einer gestaffelten Zeitgebühr als Text
 export const moreFees = m => (m?.to != null && !m.more ? ` bis ${m.to} min` : '') + (m?.more || []).map(x => `, ab ${x.from} min ${x.v.toFixed(2).replace('.', ',')} €/min`).join('');
+const deNum = v => v.toFixed(v < .1 || Math.abs(v * 100 - Math.round(v * 100)) > .01 ? 3 : 2).replace('.', ',');
 export function evalRate(rate, date, tz = DEFAULT_TZ) {
   const lp = localParts(date, tz);
   if (!validAt(rate.w, date, lp)) return null;
@@ -215,22 +216,23 @@ export function evalRate(rate, date, tz = DEFAULT_TZ) {
   if (!kwh.length) kwh = act.filter(c => c.t === 'kwh');
   if (!kwh.length && rate.alt) { const v = altPrice(rate, date, lp); if (v != null) kwh = [{ v }]; }
   const free = act.some(c => c.t === 'free');
-  let energy;
+  let energy; const coin = !rate.cur || rate.cur === 'EUR' ? '€' : rate.cur, clash = []; // 3.9.7: Nennt eine Meldung für denselben Zeitpunkt verschiedene Werte, zählt der höhere, und der Widerspruch steht am Preis
   if (kwh.length) {
-    const restricted = kwh.filter(c => c.w && (c.w.in || c.w.ex));
-    energy = Math.max(...(restricted.length ? restricted : kwh).map(c => c.v));
+    const restricted = kwh.filter(c => c.w && (c.w.in || c.w.ex)), V = (restricted.length ? restricted : kwh).map(c => c.v);
+    energy = Math.max(...V); if (energy - Math.min(...V) > .005) clash.push(`${[...new Set(V)].sort((a, b) => a - b).map(deNum).join(' und ')} ${coin}/kWh`);
   } else if (free) energy = 0; else return null;
   const out = { energy, session: 0, minute: null, idle: null };
   // 3.9.6: Zeit- und Nebengebühren wie beim kWh-Preis: der zeitlich eingegrenzte Eintrag geht dem allgemeinen vor. Eine 0-€-Vorstufe („bis Minute 240 frei“) darf die Gebühr danach nicht verschlucken.
   const narrow = l => { const r = l.filter(c => c.w && (c.w.in || c.w.ex)); if (!r.length) return l; const first = Math.min(...r.map(c => c.f || 0)); return [...r, ...l.filter(c => !r.includes(c) && (c.f || 0) < first)]; };
-  // Je Schwelle gilt die zuerst gemeldete Angabe (OCPI-Reihenfolge); führende 0-€-Stufen stecken im „ab Minute“, eine spätere 0-€-Stufe beendet die Gebühr
-  const steps = t => { const by = new Map(); for (const c of narrow(act.filter(c => c.t === t))) { const f = c.f || 0; if (!by.has(f)) by.set(f, c); } const l = [...by.values()].sort((a, b) => (a.f || 0) - (b.f || 0)), i = l.findIndex(c => c.v > 0); return l.slice(Math.max(i, 0)); };
+  // Je Schwelle gilt bei Widerspruch der höhere Betrag; führende 0-€-Stufen stecken im „ab Minute“, eine spätere 0-€-Stufe beendet die Gebühr
+  const steps = t => { const by = new Map(); for (const c of narrow(act.filter(c => c.t === t))) { const f = c.f || 0, o = by.get(f); if (o && t === 'min' && Math.abs(o.v - c.v) > .0005) clash.push(`Zeitgebühr ${[o.v, c.v].sort((a, b) => a - b).map(deNum).join(' und ')} ${coin}/min`); if (!o || c.v > o.v) by.set(f, c); } const l = [...by.values()].sort((a, b) => (a.f || 0) - (b.f || 0)), i = l.findIndex(c => c.v > 0); return l.slice(Math.max(i, 0)); };
   const [m, ...more] = steps('min');
   if (m) { const all = [m, ...more], caps = all.filter(c => c.v > 0).map(c => c.cap); out.minute = { v: m.v, from: m.f || 0, cap: caps.length && caps.every(c => c != null) ? Math.max(...caps) : null, ...(m.to > (m.f || 0) ? { to: m.to } : {}) }; if (more.length) out.minute.more = more.map(c => ({ v: c.v, from: c.f, ...(c.to > (c.f || 0) ? { to: c.to } : {}) })); }
   const [idle] = steps('idle');
   if (idle) out.idle = { v: idle.v, from: idle.f || 0 };
   // Startgebühr je Ladevorgang einmal (nicht je Meldung des Zeitfensters). „ab Minute 2–3“ fällt bei jedem Ladevorgang an; erst nach längerer Dauer fällige Beträge sind keine Startgebühr
-  out.session = ['base', 'flat'].reduce((s, t) => s + [...new Set(narrow(act.filter(c => c.t === t && !(c.f > 5))).map(c => c.v))].reduce((x, v) => x + v, 0), 0);
+  out.session = ['base', 'flat'].reduce((s, t) => { const V = [...new Set(narrow(act.filter(c => c.t === t && !(c.f > 5))).map(c => c.v))].filter(v => v > 0); if (V.length > 1) clash.push(`Startgebühr ${V.sort((a, b) => a - b).map(deNum).join(' und ')} ${coin}`); return s + Math.max(0, ...V); }, 0);
+  if (clash.length) out.clash = [...new Set(clash)].join(', ');
   return out;
 }
 
@@ -300,6 +302,7 @@ export function priceSanity(o) {
   const L = PRICE_LIMITS, hi = o.energyHi ?? o.energy;
   if (!Number.isFinite(o.energy) || !Number.isFinite(hi)) return 'Preis keine gültige Zahl';
   if (o.currency && o.currency !== L.currency && o.energyOrig == null) return `Währung ${o.currency} ohne Umrechnung`;
+  if (o.rate && hi === 0 && !o.session && !(o.minute?.v > 0 || o.minute?.more?.some(x => x.v > 0))) return '0,00 €/kWh ohne jede Gebühr gemeldet; ob das Laden wirklich kostenlos ist, belegt die Meldung nicht'; // 3.9.7: oft Platzhalter – nie günstigste Empfehlung
   if (o.energy < 0 || hi > L.energyHard) return `Arbeitspreis ${hi.toFixed(2).replace('.', ',')} €/kWh außerhalb jeder plausiblen Größenordnung (Einheit/Währung prüfen)`;
   if (hi > L.energyMax) return `Arbeitspreis ${hi.toFixed(2).replace('.', ',')} €/kWh ungewöhnlich hoch (über ${String(L.energyMax).replace('.', ',')} €/kWh)`;
   if (o.energy > 0 && o.energy < L.energyMin) return `Arbeitspreis ${o.energy.toFixed(3).replace('.', ',')} €/kWh ungewöhnlich niedrig (Einheit prüfen: ct/kWh oder €/Wh?)`;
@@ -328,7 +331,9 @@ export function priceState(o) {
   const c = priceClass(o), f = o?.fetched || o?.updated, at = f && !isNaN(new Date(f)) ? new Date(f).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '', S = (k, note = '') => ({ k, text: PSTATE[k], at, note });
   if (c === 'unk') return S('unk', o?.assumed ? 'nur Rechenannahme' : '');
   if (o.check?.state === 'changed') return S('conflict', 'Tesla hat laut Register seither Preise geändert');
+  if (o.clash && c !== 'old') return S('conflict', 'Betreiber meldet verschiedene Preise, gerechnet mit dem höchsten');
   if (c === 'ok') return S('ok');
+  if (o.cardOnly && o.status === STATUS.HINT && !o.aged) return { ...S('last', 'bei Direktzahlung kann der Preis abweichen'), text: 'Karten-/App-Tarif' }; // 3.9.7: aktuell gemeldet, aber nicht für die Direktzahlung
   if (c === 'own') return S('last', 'selbst abgelesen');
   if (o.aged) return S(o.agedDays <= 30 || o.check?.state === 'same' ? 'last' : 'old', o.check?.state === 'same' ? 'Register seither unverändert' : '');
   return c === 'old' ? S('old') : S('last', c === 'cap' ? 'Obergrenze' : 'nicht offiziell bestätigt');
@@ -613,7 +618,8 @@ export function annotateRecs(recs) {
     const k = priceClass(r.c.offer); r.pclass = k;
     if (k === 'own') { r.label += ' – eigene Ablesung'; r.why = `Preis aus deiner eigenen Ablesung – nicht offiziell bestätigt. ${r.why || ''}`.trim(); }
     if (k === 'hint') { r.label += ' – Preis unverbindlich'; r.why = `Preis nur als unverbindlicher Hinweis belegt (${r.c.offer.status === STATUS.HINT ? r.c.offer.why || 'Status HINWEIS' : 'Zahlungsweg nicht gesichert'}) – Orientierung, vor dem Laden in App/Terminal prüfen. ` + (r.why || ''); }
-    if (k === 'cap') { r.label += ' – Preisobergrenze'; r.why = 'Nur eine Preisobergrenze ist belegt („bis zu“); gerechnet wird mit der Obergrenze, der tatsächliche Preis kann niedriger sein. ' + (r.why || ''); }
+    if (k === 'cap' && r.c.offer.clash) { r.label += ' – Preis widersprüchlich gemeldet'; r.why = `${r.c.offer.clash}. ${r.why || ''}`.trim(); }
+    else if (k === 'cap') { r.label += ' – Preisobergrenze'; r.why = 'Nur eine Preisobergrenze ist belegt („bis zu“); gerechnet wird mit der Obergrenze, der tatsächliche Preis kann niedriger sein. ' + (r.why || ''); }
   }
   return recs;
 }
@@ -718,14 +724,14 @@ function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct =
   if (noStop >= targetPct) return { stops: [], infeasible: false, arrivePct: noStop, total: 0, minutes: 0, ...balance([], car, routeKm, cons, noStop, elev) };
   // 3.6: Der fertige Plan wird je Stopp zur tatsächlichen Ankunft und Ladedauer gegen die Zugangszeiten geprüft; ein dann geschlossener Lader wird gestrichen und neu geplant.
   // 3.6.1: Stopps mit ungewisser Zufahrt werden ebenso ersetzt; nur wenn es ohne sie nicht geht, bleibt der Plan mit Kennzeichnung.
-  let plan = null, keep = null; const shut = new Set(), gateOfStop = s => s.c.gateAt && s.c.eta ? s.c.gateAt(new Date(+s.c.eta + ((s.delayMin || 0) - (s.c.delayMin || 0)) * 6e4), s.cost.minutes) : null;
+  let plan = null, keep = null; const far = { km: 0 }, shut = new Set(), gateOfStop = s => s.c.gateAt && s.c.eta ? s.c.gateAt(new Date(+s.c.eta + ((s.delayMin || 0) - (s.c.delayMin || 0)) * 6e4), s.cost.minutes) : null;
   for (let round = 0; round < 6; round++) {
     let delayAt = () => 0; plan = null; const open = shut.size ? pool0.filter(c => !shut.has(c.st.id)) : pool0;
     for (let pass = 0; pass < (reprice ? 2 : 1); pass++) {
       let pool = open;
       if (pass > 0) pool = open.map(c => { const d = delayAt(c.kmAlong); return d > 0 ? reprice(c, d) : c; }).filter(c => c && c.offer && RANKABLE(c.offer.status) && c.payOk !== false && USABLE(c));
-      const res = dpPlan(pool.filter(c => !W.onlyOk || priceClass(c.offer) === 'ok'), car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W, pref, wish, mustId, pause, minPerKm, amen });
-      if (!res) { plan ||= { stops: [], infeasible: true, atKm: 0, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) }; break; }
+      const res = dpPlan(pool.filter(c => !W.onlyOk || priceClass(c.offer) === 'ok'), car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W, pref, wish, mustId, pause, minPerKm, amen, far });
+      if (!res) { plan ||= { stops: [], infeasible: true, atKm: far.km, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) }; break; }
       plan = res;
       if (!reprice) break;
       const marks = []; let acc = 0; for (const s of plan.stops) { marks.push([s.c.kmAlong, acc]); acc += s.cost.minutes + STOP_OVERHEAD_MIN + (s.c.detourKm || 0) / 1.2; marks.push([s.c.kmAlong + 0.001, acc]); }
@@ -735,14 +741,14 @@ function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct =
     if (plan.infeasible) return keep || plan;
     let bad = plan.stops.filter(s => gateOfStop(s)?.shut);
     if (!bad.length) { bad = plan.stops.filter(s => s.c.st.id !== mustId && gateOfStop(s)?.k === 'unsure'); if (!bad.length) return plan; keep ||= plan; }
-    if (round === 5) return keep || { stops: [], infeasible: true, atKm: 0, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) };
+    if (round === 5) return keep || { stops: [], infeasible: true, atKm: far.km, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) };
     for (const s of bad) shut.add(s.c.st.id);
   }
   return plan;
 }
 // 3.0: pref(c) → Bonus in € (nur Auswahl): bevorzugte Station/Anbieter; mustId: Pflichtstopp (Gegenprobe „was kostet mein Wunschstopp?“);
 // pause {everyMin, min}: ohnehin gewünschte Pause – Ladezeit bis zu dieser Dauer zählt nach ausreichend langer Fahrt nicht als Zeitverlust.
-function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W = OPT_MODES.balanced, pref = null, wish = null, mustId = null, pause = null, minPerKm = 0.6, amen = null }) {
+function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W = OPT_MODES.balanced, pref = null, wish = null, mustId = null, pause = null, minPerKm = 0.6, amen = null, far = null }) {
   const bonus = c => pref ? pref(c) || 0 : 0, lack = c => wish ? wish(c) || 0 : 0; // lack ≥ 0: fehlender Wunschkomfort bzw. unsichere Zufahrt je Stopp
   // Standorteignung: Reisekomfort nach comfortCost (deine Wunschstationen bleiben ohne Aufschlag), sonst wie bisher siteEffort
   const cfm = new Map(), site = !W.comfort ? siteEffort : c => { let v = cfm.get(c); if (v === undefined) cfm.set(c, v = bonus(c) > 0 ? Math.max(0, Math.min(2, comfortCost(c, amen) + 2)) : Math.max(0, comfortCost(c, amen) + 2)); return v; }; // nie negativ: kein Zusatzstopp nur wegen eines schönen Standorts
@@ -793,7 +799,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
       }
     }
   }
-  if (!fin) return null;
+  if (!fin) { if (far) { let j = n - 1; while (j >= 0 && best[j].every(x => x === INF)) j--; far.km = j < 0 ? 0 : st[j].kmAlong; } return null; } // 3.9.7: letzter erreichbarer Lader – dahinter liegt die Lücke (vorher stand immer „ab km 0“)
   // Rückverfolgung
   const seq = []; let cur = [fin.j, fin.x, fin.d];
   while (cur && cur[0] >= 0) { seq.unshift(cur); const p = prev[cur[0]][cur[1]]; cur = p; }

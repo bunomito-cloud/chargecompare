@@ -238,7 +238,7 @@ const CURRENCIES = /^[A-Z]{3}$/;
 
 // Validiert einen Recherche-Eintrag. Liefert {ok, entry|error}
 export function validateEntry(raw, origin) {
-  const e = { ...raw };
+  const e = { ...raw }; for (const k of ['stationId', 'operator', 'stationName', 'match']) if (typeof e[k] === 'number') e[k] = String(e[k]); // 3.9.7: Zahl statt Text im Import
   const err = m => ({ ok: false, error: `${e.operator || e.stationName || 'Eintrag'}: ${m}` });
   if (!e.operator && !e.stationId) return err('operator oder stationId fehlt');
   if (typeof e.energy !== 'number' || !(e.energy >= 0 && e.energy < 5)) return err('energy (Preis je kWh) fehlt oder unplausibel');
@@ -299,11 +299,14 @@ export function addUserPrice(st, { energy, currency = 'EUR', kind, payment, note
   const e = { stationId: st.id, stationName: st.name || st.op, lat: st.lat, lon: st.lon, operator: st.op, energy, currency, kind, payment, note, window: window || null, days: days && days.length && days.length < 7 ? days : null, validUntil: validUntil || null, checked: localISO(), confidence: 'bestaetigt', source: { title: kind === 'tesla' ? 'Tesla-App/Fahrzeug (eigene Ablesung)' : kind === 'tesla-adhoc' ? 'Tesla-Fremdfahrertarif (eigene Ablesung)' : 'Eigene Ablesung (Säule/App)' } };
   const v = validateEntry(e, 'user');
   if (!v.ok) return v;
-  v.entry.id = `user-${st.id}-${kind}${window ? '-' + window.from : ''}${e.days ? '-d' + e.days.join('') : ''}`;
+  const suffix = `-${kind}${window ? '-' + window.from : ''}${e.days ? '-d' + e.days.join('') : ''}`; v.entry.id = `user-${st.id}${suffix}`;
+  // 3.9.7: dieselbe Ablesung unter einer früheren Kennung dieser Station (ohne oder mit anderem Betreiberzusatz) wird ersetzt, sonst gälte der alte Preis neben dem neuen weiter
+  const before = x => x.id === v.entry.id || (!!x.stationId && x.id === `user-${x.stationId}${suffix}` && ((st.ids || []).includes(x.stationId) ? Math.abs(x.lat - st.lat) < .002 && Math.abs(x.lon - st.lon) < .003 : String(x.stationId).split('~')[0] === (st.rid || st.id).split('~')[0] && Math.abs(x.lat - st.lat) < .0005 && Math.abs(x.lon - st.lon) < .0008));
   // 3.8.2: vom Nutzer abgelesene Ladeleistung – nur an dieser Station; ohne neue Eingabe bleibt die bisherige
-  const stationKw = kw ?? loadResearch().find(x => x.id === v.entry.id)?.stationKw;
+  const stationKw = kw ?? loadResearch().find(x => before(x) && x.stationKw)?.stationKw;
   if (stationKw >= 3 && stationKw <= 1000) v.entry.stationKw = stationKw;
-  const list = loadResearch().filter(x => x.id !== v.entry.id); list.push(v.entry); saveResearch(list);
+  const all = loadResearch(), old = all.filter(x => before(x) && x.id !== v.entry.id).map(x => 'research#' + x.id); if (old.length) noteGone(old, []);
+  saveResearch([...all.filter(x => !before(x)), v.entry]);
   return v;
 }
 
