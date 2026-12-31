@@ -37,7 +37,7 @@ async function getJSON(url, opts = {}, ms = 25000) {
       throw new Error(ctl.signal.aborted ? `${host} antwortet nicht (Zeitüberschreitung ${Math.round(ms / 1000)} s)` : navigator.onLine === false ? 'Keine Internetverbindung' : `${host} nicht erreichbar (Netzwerkfehler)`);
     }
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error(`${host}: HTTP ${r.status}${r.status === 429 ? ' (zu viele Anfragen – bitte kurz warten)' : r.status === 401 || r.status === 403 ? ' (Zugriff verweigert – Schlüssel ungültig oder gesperrt?)' : ''}`);
+    if (!r.ok) throw Object.assign(new Error(`${host}: HTTP ${r.status}${r.status === 429 ? ' (zu viele Anfragen – bitte kurz warten)' : r.status === 401 || r.status === 403 ? ' (Zugriff verweigert – Schlüssel ungültig oder gesperrt?)' : ''}`), { status: r.status });
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -101,8 +101,8 @@ export class RouteError extends Error {
   constructor(kind, message, extra = {}) { super(message); this.name = 'RouteError'; this.kind = kind; this.retryable = ['network', 'timeout', 'busy', 'server', 'offline'].includes(kind); Object.assign(this, extra); }
 }
 const RETRY_KINDS = new Set(['network', 'timeout', 'busy', 'server']);
-async function routeRequest(url, ms, svc) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+async function routeRequest(url, ms, svc, stop = null) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms); if (stop?.aborted) ctl.abort(); stop?.addEventListener('abort', () => ctl.abort());
   try {
     let r;
     try { r = await globalThis.fetch(url, { signal: ctl.signal }); }
@@ -143,6 +143,7 @@ export function routeErrorText(err, probe = null, tried = []) {
 }
 // Fahrtrichtung für Stützpunkte auf Autobahnen (sonst rastet der Punkt evtl. auf der Gegenfahrbahn ein)
 const bearingsOf = points => points.some(p => p.bearing != null) ? '&bearings=' + points.map(p => p.bearing != null ? `${p.bearing},50` : '').join(';') : '';
+const ROUTE_NEXT = 5000;
 export async function route(points, { backoffMs = 700, budgetMs = 110000, probe = true, prefer = null } = {}) {
   const c = points.map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
   let straight = 0; for (let i = 1; i < points.length; i++) straight += KM(points[i - 1], points[i]);
@@ -150,12 +151,12 @@ export async function route(points, { backoffMs = 700, budgetMs = 110000, probe 
   const t0 = Date.now(); let last = null;
   // 3.0: Für den Ausweichdienst bleibt immer Zeit reserviert – sonst verbrauchten zwei lange Zeitüberschreitungen des ersten Dienstes das ganze Budget
   const order = prefer ? [...ROUTERS].sort((a, b) => (b.id === prefer) - (a.id === prefer)) : ROUTERS;
-  for (const [i, s] of order.entries()) {
-    const reserve = i < order.length - 1 ? Math.min(attemptMs, budgetMs * 0.35) : 0;
+  const stop = new AbortController(), via = async i => { // liefert die Route oder undefined (vorübergehender Fehler in last); endgültige Fehler werden geworfen
+    const s = order[i], reserve = i < order.length - 1 ? Math.min(attemptMs, budgetMs * 0.35) : 0;
     for (let n = 0; n < s.tries; n++) {
       const left = budgetMs - reserve - (Date.now() - t0); if (left < Math.min(5000, budgetMs * 0.05)) break;
       try {
-        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false&alternatives=true${bearingsOf(points)}`, Math.min(attemptMs, left), s);
+        const r = await routeRequest(`${s.base}/${c}?overview=full&geometries=geojson&steps=false&alternatives=true${bearingsOf(points)}`, Math.min(attemptMs, left), s, stop.signal);
         const rt = r.routes[0]; if (!rt.geometry?.coordinates?.length) throw new RouteError('server', '', { service: s.id });
         // Alternative Straßenroute desselben Dienstes (echte Straßengeometrie); nur wenn deutlich anders (≥ 2 km oder ≥ 3 min Unterschied) und plausibel – sonst keine
         const a = r.routes.slice(1).find(x => x?.geometry?.coordinates?.length > 1 && x.distance > 0 && (Math.abs(x.distance - rt.distance) >= 2000 || Math.abs(x.duration - rt.duration) >= 180) && x.distance < rt.distance * 1.5 + 5000);
@@ -167,7 +168,14 @@ export async function route(points, { backoffMs = 700, budgetMs = 110000, probe 
         if (n + 1 < s.tries && backoffMs) await new Promise(r => setTimeout(r, backoffMs * (e.kind === 'busy' ? 3 : 1)));
       }
     }
-  }
+  };
+  // 3.9.2: Schweigt der erste Dienst 5 s lang, wird der zweite zusätzlich gefragt und die erste Route zählt – vorher erst nach der vollen Zeitgrenze (25–75 s)
+  let timer; const first = via(0), early = await Promise.race([first, new Promise(f => { timer = setTimeout(f, ROUTE_NEXT, ROUTE_NEXT); })]).finally(() => clearTimeout(timer));
+  let got = early;
+  if (early === ROUTE_NEXT) got = await new Promise((ok, no) => { let open = 2, hard = null; const lost = e => { if (!hard || e?.kind === 'noroute') hard = e || hard; if (!--open) hard ? no(hard) : ok(); else if (e?.kind === 'noroute') setTimeout(no, 10000, e); }; // keine Straßenverbindung: dem anderen Dienst bleiben noch 10 s; bei jeder anderen Absage zählt er wie bisher
+    for (const p of [first, via(1)]) p.then(r => r ? ok(r) : lost(), lost); }).catch(e => { stop.abort(); throw e; });
+  else if (!early) got = await via(1);
+  if (got) { stop.abort(); return got; }
   last ??= new RouteError('timeout', '', {});
   const pr = probe && last.kind !== 'offline' ? await probeRouters({ ms: 6000 }).catch(() => null) : null;
   last.probe = pr; last.message = routeErrorText(last, pr); throw last;
@@ -184,10 +192,16 @@ export async function roadSteps(points, service = 'osrm', { ms = 25000, pick = 0
 }
 // Entfernungstabellen: erster Dienst, bei Ausfall derselbe Abruf beim Ausweichdienst (10 min gemerkt) – sonst wären alle Umwege nur grob geschätzt
 const TABLES = ['https://router.project-osrm.org/table/v1/driving', 'https://routing.openstreetmap.de/routed-car/table/v1/driving'];
+// 3.9.2: Antwortet ein Dienst nach 2,5 s nicht, wird der andere zusätzlich gefragt und die erste Antwort zählt. plain = dieselbe Abfrage ohne Fahrtrichtung, falls ein Dienst sie ablehnt (HTTP 400).
 let tableDown = 0;
-async function table(query, ms = 12000) {
-  if (Date.now() - tableDown > 6e5) { try { const r = await getJSON(`${TABLES[0]}/${query}`, {}, ms); if (r?.distances) return r; } catch { } tableDown = Date.now(); }
-  return getJSON(`${TABLES[1]}/${query}`, {}, ms);
+function table(query, ms = 8000, plain = null) {
+  const i = Date.now() - tableDown > 6e5 ? 0 : 1, end = Date.now() + ms, one = (k, q) => getJSON(`${TABLES[k]}/${q}`, {}, Math.max(500, end - Date.now())).then(r => { if (!r?.distances) throw new Error('keine Entfernungen'); return r; });
+  const ask = k => one(k, query).catch(e => { if (e.status !== 400 || !plain) throw e; return one(k, plain); });
+  return new Promise((ok, fail) => {
+    let open = 2, asked = false, done = false; const lost = e => { if (!--open) fail(e); };
+    const other = () => { if (asked || done) return; asked = true; clearTimeout(timer); ask(1 - i).then(r => { if (!done) { done = true; tableDown = i ? 0 : Date.now(); } ok(r); }, lost); }; // der andere war schneller: künftig umgekehrt fragen
+    const timer = setTimeout(other, 2500); ask(i).then(r => { done = true; clearTimeout(timer); ok(r); }, e => { other(); lost(e); });
+  });
 }
 
 // Straßen-Distanzen ab einem Punkt zu vielen Zielen (OSRM table), km
@@ -207,21 +221,23 @@ export async function roadDistances(from, dests, ms = 6000) { // 3.9.0: nur eine
 // Paarweise: Routenpunkt -> Station (Hin), mal 2 = Mehrweg (Annahme symmetrisch)
 // 2.15: richtungsgebundener Umweg: Route-Punkt A (vor der Station) → Station → Route-Punkt B (danach), minus Strecke A→B entlang der Route.
 // A/B liegen auf der befahrenen Richtungsfahrbahn (OSRM-Geometrie) – Rastanlagen der Gegenrichtung erhalten so ihren echten Umweg.
-export async function detoursDir(items) {
-  const out = new Array(items.length).fill(null), jobs = [], N = 33; // 3.9.1: Hin- und Rückweg in einer Abfrage (je Station A, Station, B; höchstens 99 Punkte) – weniger Abfragen und eine Warterunde weniger
+// 3.9.2: Die ganze Messung endet nach ms – vorher addierten sich die Zeitgrenzen (bis 40 s ohne Plan). Was bis dahin fehlt, bleibt null und damit gekennzeichnete Schätzung.
+export async function detoursDir(items, ms = 9000) {
+  const out = new Array(items.length).fill(null), jobs = [], N = 33, end = Date.now() + ms, left = () => end - Date.now();
+  // 3.9.1: Hin- und Rückweg in einer Abfrage (je Station A, Station, B; höchstens 99 Punkte) – weniger Abfragen und eine Warterunde weniger
   for (let i = 0; i < items.length; i += N) jobs.push(async () => {
     const ch = items.slice(i, i + N), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`, n = ch.length, idx = (...k) => k.flatMap(m => ch.map((_, j) => 3 * j + m)).join(';');
     const c = ch.flatMap(x => [x.a, x.st, x.b]).map(f).join(';'), q = `${c}?sources=${idx(0, 1)}&destinations=${idx(1, 2)}&annotations=distance`;
     // Fahrtrichtung mitgeben, damit der Messpunkt auf der richtigen Fahrbahn einrastet; unterstützt der Dienst das nicht, ohne Richtung
     const bg = p => p.brg == null ? '' : `${p.brg},45`, b = ch.flatMap(x => [bg(x.a), '', bg(x.b)]).join(';');
     try {
-      const r = /\d/.test(b) ? await table(`${q}&bearings=${b}`).then(r => { if (!r?.distances) throw new Error('ohne Richtung'); return r; }).catch(() => table(q)) : await table(q);
+      const r = /\d/.test(b) ? await table(`${q}&bearings=${b}`, left(), q) : await table(q, left());
       ch.forEach((x, j) => { const d1 = r?.distances?.[j]?.[j], d2 = r?.distances?.[n + j]?.[n + j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
     } catch { }
   });
-  const work = async () => { for (let j; (j = jobs.shift());) await j(); };
-  await Promise.all([work(), work(), work(), work()]); // höchstens vier Abfragen gleichzeitig wie bisher (freier Dienst)
-  return out;
+  const work = async () => { for (let j; left() > 300 && (j = jobs.shift());) await j(); };
+  let t; await Promise.race([Promise.all([work(), work(), work(), work()]), new Promise(f => { t = setTimeout(f, ms); })]); clearTimeout(t); // höchstens vier Abfragen gleichzeitig wie bisher (freier Dienst)
+  return out.slice();
 }
 export async function detours(pairs) {
   const out = new Array(pairs.length).fill(null);

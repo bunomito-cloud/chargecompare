@@ -62,6 +62,7 @@ export function planMain(res, S) {
   if (!res.trip || res.mode !== 'route') return res;
   const cur = effMode(S.car, res.routeKm), car = { ...S.car, optMode: cur }, eo = { massKg: car.massKg ?? 1900, regen: (car.regenPct ?? 60) / 100 };
   res.profile = cur; S = { ...S, car };
+  if (!res.elev) res.elevBack = null; // 3.9.2: sonst zählte jede Neuplanung ohne Höhenprofil das Wetter der Rückfahrt noch einmal dazu
   if (res.elevSamples && !res.elev) { // elev = null (neue Fahrzeugangaben): Höhen- und Wetterenergie neu aufbauen
     const e = res.elevSamples, end = e[e.length - 1].km;
     res.elev = elevEnergy(e, eo); res.elevBack = elevEnergy(e.slice().reverse().map(p => ({ km: end - p.km, h: p.h })), eo);

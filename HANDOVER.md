@@ -6,15 +6,15 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres steht in
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.8.2** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 30.12.2026 freigegeben; Speicher `cc2.` wie bisher |
-| **Testversion 3.9.1** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
-| **Entwicklung** | Branch `technik-3.0` | 3.9.1, Freigabe für `main` offen |
+| **Testversion 3.9.2** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Entwicklung** | Branch `technik-3.0` | 3.9.2, Freigabe für `main` offen |
 
 - **Rückweg auf 3.8.1:** Zweig `sicherung-3.8.1-vor-3.8.2` hält den Stand von `main` vor der Freigabe. Merge zurücknehmen (`git revert -m 1`) und Cachenamen in `app/sw.js` sowie `VERSION` erhöhen; Einstellungen bleiben lesbar.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die alte Praxistest-Adresse zeigt dieselbe Fassung direkt (Skript deploy_link auf `main`). Rückweg der Testversion: `a3cdbde4c081305ec26aded24069c172b0877215` (3.9.0).
 
 - **Datenlücken (3.9.0):** Jede Quelle hat in `data.js` ein Zeitbudget; Ausfälle stehen in `gaps`, `heal()` holt sie nach, `notices()` nennt jeden Ausblendgrund mit Zahl. Filterwechsel laufen über `research()`, auch während einer Suche. Pflichtszenarien: `tests/gate390-*`, `tests/gate391-*`; Versionswechsel: `tests/wechsel390-e2e.mjs`.
-- **Länder ohne Register (3.9.1):** `app/js/osmnets.js` (öffentliche Ladenetze, nur Prüfkürzel) monatlich mit `pipeline/build_osmnets.mjs` erneuern. Tempo: `tests/tempo391-e2e.mjs`, allein laufen lassen.
+- **Länder ohne Register (3.9.1):** `app/js/osmnets.js` (öffentliche Ladenetze, nur Prüfkürzel) monatlich mit `pipeline/build_osmnets.mjs` erneuern. Tempo: `tests/tempo391-e2e.mjs` (allein), `ausfall392-e2e.mjs`.
 - **Datenwacht:** `datenwacht.yml` wiederholt fehlgeschlagene OSM-Pakete und prüft täglich das Alter (`pipeline/datenalter.py`); `pipeline/bewahren.py` ersetzt gute Daten nie durch leere. **Qwello:** Anbieter hat das Format am 30.12.2026 geändert; robuster Leser ab 3.9.1, wirkt erst mit Freigabe auf `main`. E-Control vorgemerkt.
 
 ## Aufbau des Reiseplaners

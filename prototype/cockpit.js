@@ -612,7 +612,7 @@ function render(fresh = false) {
   // Strecke: nach der Berechnung Eingabe zu einer Zeile verdichten (antippen = bearbeiten), damit Karte und Ladeplan Raum haben
   const cap = $('#ccxCapsule'); let sum = $('#ccxRouteSum');
   if (res.mode === 'route' && fresh) { if (!sum) { sum = document.createElement('button'); sum.type = 'button'; sum.id = 'ccxRouteSum'; sum.className = 'ccx-routesum'; cap.prepend(sum); sum.addEventListener('click', () => { cap.classList.remove('collapsed'); layout(); $('#from').focus(); }); }
-    sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; sum.setAttribute('aria-label', `Strecke bearbeiten: ${sum.querySelector('b').textContent}`); cap.classList.add('collapsed'); layout(); }
+    sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; sum.setAttribute('aria-label', `Strecke bearbeiten: ${sum.querySelector('b').textContent}`); if (CC.softRun !== CC.runs) cap.classList.add('collapsed'); layout(); } // Nachgerechnetes klappt eine gerade offene Eingabe nicht zu
   if (res.mode !== 'route') { cap.classList.remove('collapsed'); if (fresh) setCompact(true); }
   ui.root.dataset.mode = res.mode; ui.root.dataset.resultId = CC.result?.resultId || ''; renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore(); syncProfile();
   tuneMap2(); if (CC.softRun !== CC.runs) setTimeout(() => revealSelected(), 700); // Nachgeholtes oder Nachgerechnetes verschiebt die Karte nicht
@@ -1006,7 +1006,8 @@ function fillInfra(stops, jt) {
 const depTxt = () => { const d = new Date(res.when); if (isNaN(d)) return ''; const t = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return `<span class="ccx-jdep">ab ${days ? `${days > 0 && days < 7 ? d.toLocaleDateString('de-DE', { weekday: 'short' }) : d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })} ` : ''}${t}</span> · `; };
 function wxHtml() {
   const l = wxLine(res.wxInfo); if (!l) return ''; const b = res.wxBack && wxLine(res.wxBack);
-  return `<details class="ccx-wx" data-warn="${l.warn}"><summary><span><b>${l.base} → ${l.total} kWh/100 km</b> <span>${esc(l.text)}</span></span></summary><p>${esc(wxDetail(res.wxInfo))}${b ? `<br>Rückfahrt ${b.total} kWh/100 km: ${esc(b.text)}` : ''}${res.wxInfo.why ? `<br>${esc(res.wxInfo.why)}.` : ''}${res.wxInfo.state === 'ok' ? `<br>Vorhersage zur Durchfahrtszeit: ${WX_SOURCE}, Abruf ${new Date(res.wxInfo.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : ''}</p><button type="button" class="ccx-btn" data-wx-edit>Selbst anpassen</button></details>`;
+  const flat = res.elevSamples ? '' : 'ohne Höhenprofil'; // 3.9.2: fehlende Höhenmeter stehen am Verbrauch, nicht nur bei den Quellen
+  return `<details class="ccx-wx" data-warn="${l.warn || !!flat}"><summary><span><b>${l.base} → ${l.total} kWh/100 km</b> <span>${esc([l.text, flat].filter(Boolean).join(' · '))}</span></span></summary><p>${esc(wxDetail(res.wxInfo))}${b ? `<br>Rückfahrt ${b.total} kWh/100 km: ${esc(b.text)}` : ''}${res.wxInfo.why ? `<br>${esc(res.wxInfo.why)}.` : ''}${res.wxInfo.state === 'ok' ? `<br>Vorhersage zur Durchfahrtszeit: ${WX_SOURCE}, Abruf ${new Date(res.wxInfo.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : ''}</p><button type="button" class="ccx-btn" data-wx-edit>Selbst anpassen</button></details>`;
 }
 function renderJourney() {
   JADV = res.partial ? null : stopAdvice(res, S); const jt = stopTimes(res, res.plan, res.when);

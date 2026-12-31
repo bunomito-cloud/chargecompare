@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, localTyped, doubtful, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.9.1';
+export const VERSION = '3.9.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -228,6 +228,7 @@ function reorder() { if (mode === 'route') return; readForm(); summarize(); if (
 ['#optMode', '#timeEur'].forEach(id => $(id).addEventListener('change', reorder));
 $('#cons').addEventListener('input', () => { if (S.trip) S.trip.consBase = null; }); // eigener Wert ersetzt den gemerkten Ausgangsverbrauch
 ['#rtOn', '#rtWhen', '#altOn', '#altVia'].forEach(id => $(id).addEventListener('change', () => { if (shownMode() === 'route') research(); else { readForm(); summarize(); } }));
+let typedAt = 0, runAt = 0; document.addEventListener('input', e => { if (e.isTrusted) typedAt = Date.now(); }, true); // letzte echte Eingabe, Start der letzten Suche
 let dirty = false;
 // 3.7.8: Fahrzeugangaben gelten auch für ein angezeigtes Ergebnis der Ortssuche – vorher blieben Kosten und Dauer bis zur nächsten Suche auf dem alten Stand, obwohl die neuen Werte schon angezeigt wurden
 function repriceHere() { if (mode === 'route' || last?.mode !== 'place') return; readForm(); summarize(); if ($('#go').disabled) { dirty = true; return; } last._rerun = true; rerun(); }
@@ -384,7 +385,7 @@ let runSeq = 0; const CANCEL = Symbol('abgebrochen');
 const stale = () => !last || app.result?.status === 'stale';
 $('#search').addEventListener('submit', async e => {
   e.preventDefault(); const m = force || mode; force = null; runMode = m; const when = depWhen(); runWhen = $('#when').value; wxT = null; readForm(); freshen(); perf.steps = []; perf.t0 = performance.now(); perf.block = 0; perf.first = null; perf.all = null;
-  const btn = $('#go'), my = ++runSeq; optSeq++; dirty = false; btn.disabled = true; summaryState('busy'); $('#cancelRun').hidden = false;
+  const btn = $('#go'), my = ++runSeq; optSeq++; dirty = false; app.softRun = null; runAt = Date.now(); btn.disabled = true; summaryState('busy'); $('#cancelRun').hidden = false;
   const stage = t => { if (my !== runSeq) throw CANCEL; say(t); };
   try {
     if (await outdated(2500)) return; // veraltetes Programm liefert keine Empfehlung mehr: neu laden, gleiche Suche wird fortgesetzt
@@ -579,7 +580,9 @@ async function runRoute(pts, when, stage = say) {
   const r = await timed('Straßenroute', 'Netz', routeFor(pts)).then(r => { document.dispatchEvent(new CustomEvent('cc:route', { detail: { coords: r.coords, km: r.km, min: r.min, pts } })); return r; }), res = await buildRoute(r, pts, when, stage, true), seq = ++optSeq; stage('Ladeplan wird berechnet …');
   res.optSet = { routes: [res], status: S.trip?.alt === false ? 'off' : 'loading', note: '' };
   await finishStaged(res, () => seq === optSeq); if (seq !== optSeq) return;
-  res.wxLate?.then(w => { if (!w?.pts || seq !== optSeq || last !== res) return; res.wx = w; useWx(res, w); replan(); }); // verspätete Wetterdaten: nur neu planen, keine Netzabrufe
+  // verspätete Wetter-, Höhen- und Straßendaten: gesammelt einarbeiten und nur neu planen, keine Netzabrufe – Ansicht, Karte und eine laufende Eingabe bleiben, wie sie sind
+  const puts = [], join = () => { if (seq !== optSeq || last?.optSet !== res.optSet || !puts.length) return; if ($('#go').disabled || mode !== 'route' || Date.now() - typedAt < 2500 || (typedAt > runAt && document.activeElement?.matches?.('input:not([type=checkbox]),textarea,select'))) { setTimeout(join, 400); return; } for (const put of puts.splice(0)) put(res); app.softRun = app.runs + 1; replan(); };
+  for (const p of res.later) p.then(put => { if (put) { puts.push(put); setTimeout(join, 150); } });
   loadOptions(res, r, pts, when, seq); // Straßenalternativen im Hintergrund – das Hauptergebnis ist sofort nutzbar
 }
 // 3.0: Straßenalternativen mit eigenen Stationen, eigenem Ladeplan und eigener Kostenrechnung (nacheinander, um die freien Dienste zu schonen)
@@ -605,9 +608,11 @@ async function loadOptions(main, r, pts, when, seq) {
   } catch (e) { set.status = 'error'; set.note = 'Straßenalternativen konnten nicht geladen werden – die Hauptroute ist davon nicht betroffen.'; console.warn(e); }
   if (live()) { renderTrip(last); renderSummary(last, { keepCode: true }); renderMap(last, { noFit: true }); app.result = canonicalResult(last, S, { runId: app.runs, advice: stopAdvice(last, S) }); app.optRuns = (app.optRuns || 0) + 1; }
 }
-// 3.7: Wetter läuft neben dem Stationsabruf; gewartet wird höchstens bis 3 s nach dem Start, danach gilt der vorsichtige Ersatz und das Wetter wird nachgereicht
-const WX_WAIT = 3000;
+// 3.7: Wetter läuft neben dem Stationsabruf. 3.9.2: Der angezeigte Plan wartet höchstens 1,5 s auf das Wetter und 4 s auf Höhenprofil und Straßennummern (ab Start des Stationsabrufs); danach gilt der vorsichtige Ersatz und die Daten werden nachgereicht.
+// Straßenalternativen entstehen im Hintergrund und warten die volle Zeitgrenze ab, damit der Vergleich auf denselben Daten beruht.
+const WX_WAIT = 1500, ROAD_WAIT = 4000, LATE = Symbol('verspätet');
 const useWx = (res, w) => { wxT = w?.pts && S.car.tempAuto !== false ? { when: $('#when').value, t: wxTemp(w) } : null; if (wxT) S.car.tempC = wxT.t; assumeLine(); };
+const ELEV_SRC = 'Höhenprofil (AWS Terrain Tiles)', srcWx = wx => (wx?.pts ? { name: `Wetter: ${WX_SOURCE}`, ok: true, info: `${wx.pts.length} gerundete Punkte entlang der Route zur Durchfahrtszeit, Abruf ${new Date(wx.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` } : { name: `Wetter: ${WX_SOURCE}`, ok: false, info: `${wx?.why || 'antwortet verzögert'} – vorsichtig gerechnet (Monatsmittel und Sicherheitszuschlag)` });
 async function buildRoute(r, pts, when, say, main = false) {
   const prof = r._prof || routeProfile(r.coords), regionsP = loadRegions().catch(() => null);
   const stepsP = roadSteps(r.pts || pts, r.service, { pick: r.pick || 0 }).catch(() => null); // parallel, unkritisch
@@ -621,7 +626,9 @@ async function buildRoute(r, pts, when, say, main = false) {
   const rt2 = S.rt?.on ? S.rt.when ? new Date(S.rt.when) : new Date(when.getTime() + 3 * 864e5) : null, wxB = rt2 ? wxOf({ km: prof.km, pts: prof.pts.slice().reverse().map(p => ({ ...p, km: prof.km - p.km })) }, rt2) : null;
   const { stations, sources, gaps, late } = await timed('Stationsdaten', 'Netz+Rechnen', loadStations({ profile: prof, corridorKm: reach, ocmKey: S.ocmKey, current: 'dc' }));
   await freshSoon();
-  const wait = p => Promise.race([p, new Promise(f => setTimeout(f, Math.max(0, WX_WAIT - (performance.now() - wxGo)), null))]), wx = await timed('Wetter', 'Netz', wait(wxP)), wxb = wxB && await wait(wxB); if (main) useWx(null, wx);
+  const later = [], held = async (p, ms, put) => { const v = main ? await Promise.race([p, new Promise(f => setTimeout(f, Math.max(0, ms - (performance.now() - wxGo)), LATE))]) : await p; if (v !== LATE) return v; later.push(p.then(v => v && put(v), () => null)); return null; };
+  const swap = (res, x) => { res.sources = res.sources.map(s => s.name === x.name ? x : s); };
+  const wx = await timed('Wetter', 'Netz', held(wxP, WX_WAIT, w => w.pts && (res => { res.wx = w; swap(res, srcWx(w)); useWx(res, w); }))), wxb = wxB && await held(wxB, WX_WAIT, w => w.pts && (res => { if (res.back) res.back.wx = w; })); if (main) useWx(null, wx);
   say(`${stations.length} Stationen werden bewertet …`); const tc = performance.now(); let cands = []; // bricht eine überholte Berechnung ab
   for (const st of stations) {
     if (st.operational === false) continue;
@@ -671,16 +678,17 @@ async function buildRoute(r, pts, when, say, main = false) {
     const bc = cands.map(x => { const k = r.km - x.kmAlong, dk = x.detourDir ? 2 * (x.offRoute || 0) * 1.3 : x.detourKm, cd = candidate(x.st, bAt(k), dk, { eta: bAt(k).date, kmAlong: k, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourDir ? false : x.detourExact }); return cd; }).filter(Boolean);
     // 2.15: Rückrichtung – richtungsgebundene Umwege neu messen (Gegenfahrbahn)
     { const segB = new Map(); for (const x of bc.filter(x => x.cost && x.offer || x.saved)) { const k = Math.floor(x.kmAlong / 20); (segB.get(k) || segB.set(k, []).get(k)).push(x); } const selB = [...segB.values()].flatMap(withWish);
-      const dB = await detoursDir(selB.map(x => { const ka = Math.max(0, x.kmAlong - W), kb = Math.min(prof.km, x.kmAlong + W); return { a: onRoad(prof.km - ka, true), b: onRoad(prof.km - kb, true), st: x.st, baseKm: kb - ka }; }));
+      const dB = await detoursDir(selB.map(x => { const ka = Math.max(0, x.kmAlong - W), kb = Math.min(prof.km, x.kmAlong + W); return { a: onRoad(prof.km - ka, true), b: onRoad(prof.km - kb, true), st: x.st, baseKm: kb - ka }; }), dt.length && dt.every(d => d == null) ? 3000 : 9000); // Hinweg ganz ohne Antwort: nicht noch einmal voll warten
       selB.forEach((x, i) => { if (dB[i] != null) { Object.assign(x, candidate(x.st, bAt(x.kmAlong), dB[i], { eta: x.eta, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp })); x.detourExact = true; x.detourDir = true; x.wrongSide = (x.offRoute || 0) < 0.4 && dB[i] > 8; } }); }
     back = { when: w2, wx: wxb || { pts: null, why: 'Wetterdaten nicht rechtzeitig verfügbar' }, cands: bc, reprice: (x, delayMin) => { const d = bAt(x.kmAlong); d.date = new Date(d.date.getTime() + delayMin * 60000); return candidate(x.st, d, x.detourKm, { eta: d.date, kmAlong: x.kmAlong, offRoute: x.offRoute, rp: x.rp, detourExact: x.detourExact, detourDir: x.detourDir, wrongSide: x.wrongSide, delayMin }); } };
   }
-  const elevSamples = await elevP;
-  if (main) sources.push(wx?.pts ? { name: `Wetter: ${WX_SOURCE}`, ok: true, info: `${wx.pts.length} gerundete Punkte entlang der Route zur Durchfahrtszeit, Abruf ${new Date(wx.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` } : { name: `Wetter: ${WX_SOURCE}`, ok: false, info: `${wx?.why || 'antwortet verzögert'} – vorsichtig gerechnet (Monatsmittel und Sicherheitszuschlag)` });
-  if (!elevSamples) sources.push({ name: 'Höhenprofil (AWS Terrain Tiles)', ok: false, info: 'nicht abrufbar – Planung ohne Höhenkorrektur' });
-  say('Ladeplan wird vorbereitet …'); const [sr, G] = await Promise.all([stepsP, regionsP]); await breathe();
-  const segments = sr && G && Math.abs(sr.km - r.km) < Math.max(3, r.km * 0.02) ? roadSegments(sr.steps, prof, (la, lo) => countryAt(G, la, lo, 0)) : null; // nur, wenn es nachweislich dieselbe Route ist
-  return { gaps, late, reach, key, ...cnt, mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, altRoute: r.alt || null, prof, reprice, back, wx: wx || { pts: null, why: 'Wetterdaten nicht rechtzeitig verfügbar' }, wxLate: wx ? null : wxP, elevSamples, segments, service: r.service };
+  const elevSrc = { name: ELEV_SRC, ok: false, info: 'nicht abrufbar – Planung ohne Höhenkorrektur' }, nl = later.length, elevSamples = await timed('Höhenprofil', 'Netz', held(elevP, ROAD_WAIT, e => res => { res.elevSamples = e; res.sources = res.sources.filter(s => s.name !== ELEV_SRC); }));
+  if (main) sources.push(srcWx(wx));
+  if (!elevSamples) sources.push(elevSrc);
+  if (later.length > nl) { const end = elevSrc.info; elevSrc.info = 'antwortet verzögert – Planung vorerst ohne Höhenkorrektur, wird automatisch ergänzt'; elevP.then(e => { if (!e) { elevSrc.info = end; if (last?.sources?.includes(elevSrc)) renderSources(last); } }); }
+  say('Ladeplan wird vorbereitet …'); const G = await regionsP, segOf = sr => (sr && G && Math.abs(sr.km - r.km) < Math.max(3, r.km * 0.02) ? roadSegments(sr.steps, prof, (la, lo) => countryAt(G, la, lo, 0)) : null); // nur, wenn es nachweislich dieselbe Route ist
+  const segments = segOf(await held(stepsP, ROAD_WAIT, sr => { const x = segOf(sr); return x && (res => { res.segments = x; }); })); await breathe();
+  return { gaps, late, reach, key, ...cnt, mode: 'route', pts, when, cands, sources, trip, routeKm: r.km, routeMin: r.min, coords: r.coords, altRoute: r.alt || null, prof, reprice, back, wx: wx || { pts: null, why: 'Wetterdaten nicht rechtzeitig verfügbar' }, later, elevSamples, segments, service: r.service };
 }
 
 document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = CATS[e.dataset.ic]?.sym || ICO[e.dataset.ic] || ''; }); // 3.5: Vektorsymbole statt Emojis
