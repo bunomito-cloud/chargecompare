@@ -768,7 +768,11 @@ export function offersFor(st, { date, now, filters, research, profile, fxRates, 
   // Vorrang: eigene Erfassung > Maschinendaten > Recherche > Community; innerhalb gleicher Stufe günstigster
   // 2.10: offizielle Betreiberpreislisten (Katalog) gleichrangig mit Registerdaten und eigenen Verträgen -> günstigste nutzbare Zahlung gewinnt
   // 2.19: userEntry = eigene Ablesung (own bedeutet bei Katalogangeboten „Eigennetz“ und gibt keinen Vorrang)
-  const prio = o => (o.userEntry || o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name || o.source === 'Qwello – offizielle Preissuche' || o.source === 'QualiCharge-Tarifregister (Frankreich)')) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
+  // 3.9.4: Die selbst abgelesene Direktzahlung ersetzt andere Ad-hoc-Angaben, nicht den günstigeren eigenen Vertrag – mit ihm zahlt man weniger
+  // Maßstab ist die Ablesung, die ohne Vertrag gelten würde (nutzbar, dann Zeitfenster, dann Preis). Mit Startgebühr kann ein Vertrag trotz kleinerem kWh-Preis teurer sein -> dann bleibt die Ablesung vorn
+  const ownAdhoc = pool.filter(o => o.userEntry && o.kind === 'adhoc').sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || (b.specific ? 1 : 0) - (a.specific ? 1 : 0) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy))[0];
+  const cheaperOwn = o => !!ownAdhoc && o.mine && !o.userEntry && !o.session && (o.energyHi ?? o.energy) <= (ownAdhoc.energyHi ?? ownAdhoc.energy);
+  const prio = o => (cheaperOwn(o) || o.userEntry || o.source === 'Eigene Erfassung' ? 0 : (o.kind === 'adhoc' && (o.source === SRC.afir.name || o.source === SRC.ndw.name || o.source === 'Qwello – offizielle Preissuche' || o.source === 'QualiCharge-Tarifregister (Frankreich)')) || o.mine || o.official ? 1 : o.kind === 'tesla' ? 0 : o.source === SRC.ocm.name ? 3 : 2);
   // 2.17: eigene Ablesung für ein bestimmtes Zeitfenster/Wochentag geht der allgemeinen eigenen Ablesung derselben Station vor
   pool.sort((a, b) => (RECOMMENDABLE(a.use) ? 0 : 1) - (RECOMMENDABLE(b.use) ? 0 : 1) || prio(a) - prio(b) || (a.userEntry && b.userEntry && a.kind === b.kind ? (b.specific ? 1 : 0) - (a.specific ? 1 : 0) : 0) || (a.energyHi ?? a.energy) - (b.energyHi ?? b.energy));
   const best = pool[0] || null;

@@ -226,6 +226,20 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
   return out;
 }
 
+// 3.9.4: Kein Preis, weil Tarife für diese Station nur mit (nicht ausgewähltem) Vertrag gelten -> als Grund nennen, nie im Vergleich.
+// Auch Anbieter, die fremde Säulen als Partner mitabdecken, führen „eigene“ Regeln – deshalb alle, die günstigsten zwei (der Betreiber selbst ist in der Regel darunter)
+export function contractOnly(st, catalog, mine, date = new Date()) {
+  REG = catalog?.operators || null;
+  const found = (catalog?.providers || []).filter(p => !mine?.[p.id]).map(provider => {
+    const plans = provider.plans.filter(p => p.type !== 'adhoc').map(plan => {
+      const r = (plan.rules || []).filter(r => r.scope === 'own' && (r.currency || plan.currency || 'EUR') === 'EUR' && fits(r, st, provider, st.groups || [], date) && planStatus(provider, plan, catalog, date, plan.rules.indexOf(r)).status !== STATUS.OLD);
+      return r.length ? { name: plan.name.replace(/\s*\(.*$/, ''), monthly: plan.monthly || 0, energy: Math.max(...r.map(x => x.energy)), upTo: r.some(x => x.upTo || x.energy !== r[0].energy) } : null;
+    }).filter(Boolean);
+    return plans.length ? { provider: provider.name.replace(/\s*\(.*$/, ''), plans, low: Math.min(...plans.map(p => p.energy)) } : null;
+  }).filter(Boolean).sort((a, b) => a.low - b.low).slice(0, 2);
+  return found.length ? found : null;
+}
+
 // Ersparnis des persönlichen Tarifs gegenüber dem besten Angebot ohne Vertrag (gleiche Energiemenge, nur Energiepreis)
 export function contractSaving(offers, kWh) {
   const c = offers.filter(o => o.mine && o.kind === 'contract' && o.energy != null).sort((a, b) => a.energy - b.energy)[0];

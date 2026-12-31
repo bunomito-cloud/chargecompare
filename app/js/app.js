@@ -4,7 +4,7 @@ import { elevationProfile } from './elevation.js';
 import { breathe, warmUp, freshenPrices, priceStamp, feedNote, teslaCheck, teslaCheckText, kwiSpan, geocode, inEurope, route, roadSteps, roadDistances, detours, detoursDir, warmTiles, loadStations, matchingGroups, offersFor } from './data.js';
 import { CATS, ICO, WALK_FACTOR, ONSITE_M, checkAge, comfortOf, comfortScore, toiletAny, foodAny, shopAny, toiletText, ensureFor, recsFor, poiMeta, tilesNeeded, poiStats } from './poi.js';
 import { stTitle, navPoint, siteLine, pointsInfo, crossCheck } from './sites.js';
-import { loadCatalog, contractSaving, planTypeText, operatorIds } from './contracts.js';
+import { loadCatalog, contractSaving, contractOnly, planTypeText, operatorIds } from './contracts.js';
 import { loadJournal, snapshot, addSnapshot, setActual, addObservation, removeEntry, clearJournal, evaluate, aggregate } from './journal.js';
 import { accessClass, accessShown, openOnly, kindLabel, windowInfo, isTimed, changeDuring, payMatrix, requirements, spread, RECOMMENDABLE, billingRule, feeRisks, feeStatus, terminalInfo } from './tariff.js';
 import { locate, follow, asPlace, errText, GPS_LABEL, lastDenied, needsPage, spent, settled } from './geo.js';
@@ -23,7 +23,7 @@ import { loadRegions, countryAt } from './region.js';
 import { attachAutocomplete, localExact, localTyped, doubtful, pickedPlace, setFieldValue, guardNow } from './places.js';
 import { adoptSettings, testDiff, testGone, takeTest, askTest, answerTest, loadSettings, saveSettings, loadResearch, importResearch, addUserPrice, removeResearch, researchPrompt, exportAll, importAll, loadLast, saveLast, localISO, storageInfo } from './store.js';
 
-export const VERSION = '3.9.3';
+export const VERSION = '3.9.4';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links aus Fremddaten nur als http(s) – nie javascript: o. Ä.
@@ -1328,6 +1328,8 @@ function priceGapText(c) {
   if (priced.some(o => o.payOk === false)) return 'Preis vorhanden, aber kein Zahlungsweg aus deinem Zahlungsprofil belegt.';
   if (!st.op || /^(\(|unknown|unbekannt|business owner)/i.test(st.op)) return 'Betreiber nicht gemeldet – ohne Betreiber ist keine Preisliste zuordenbar.';
   if (!st.cc) return 'Land nicht eindeutig (grenznah bzw. ohne Länderangabe) – länderspezifische Preislisten werden nicht übertragen.';
+  const cur = g.filter(x => !c.cur || x.cur === c.cur || x.cur === 'unk'), only = S.tariffMode === 'adhoc' ? null : contractOnly({ ...st, groups: cur.length ? cur : g }, catalog, S.contracts, c.eta || last?.when || new Date());
+  if (only) return `Preis nur mit Vertrag: ${only.map(o => `${o.provider} – ${o.plans.map(p => `${p.name} ${p.upTo ? 'bis ' : ''}${eur(p.energy)} €/kWh${p.monthly ? ` (${eur(p.monthly)} €/Monat)` : ''}`).join(', ')}`).join('; ')}. Start-/Zeitgebühren und Bedingungen des Anbieters beachten. Vorhandenen Vertrag in den Einstellungen unter „Meine Ladekarten & Tarife“ auswählen; ohne Vertrag den Preis an der Säule ablesen und erfassen.`;
   if (g.length && g.every(x => x.cur === 'unk')) return 'Stromart nicht gemeldet – leistungs-/stromartabhängige Preise nicht sicher zuordenbar.';
   if (g.length && g.every(x => x.kw == null)) return 'Ladeleistung nicht gemeldet – die Preisliste unterscheidet Leistungsklassen, eine Obergrenze ist nicht belegt.';
   const info = c.offers.find(o => o.kind === 'info');
