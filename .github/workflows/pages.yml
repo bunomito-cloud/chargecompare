@@ -137,6 +137,9 @@ jobs:
       - name: Kein Datenstand geht schlechter hinaus, als er veröffentlicht ist (sonst bleibt der veröffentlichte)
         # Ohne continue-on-error: Ist auch der veröffentlichte Stand nicht ladbar, wird nichts veröffentlicht und die bisherige Fassung bleibt online.
         run: python pipeline/bewahren.py app/data https://bunomito-cloud.github.io/chargecompare/data
+      - name: Qwello-Abruf vermerken (auch ein gescheiterter zählt für den Sechs-Stunden-Takt)
+        if: steps.due.outputs.qwello == '1'
+        run: python pipeline/due.py --versuch app/data/qwello/de.json
       - name: Kompatibilität Programm ↔ Infrastruktur-Datenformat prüfen
         run: python pipeline/check_poi.py app/data/poi
       - name: Programmdateien minifizieren (nur Veröffentlichung, Quelltext im Repository bleibt lesbar)

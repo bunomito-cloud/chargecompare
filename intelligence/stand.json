@@ -102,7 +102,8 @@
     "Einzelne Zeitgrenzen addieren sich: Schweigen zwei Dienste nacheinander, wartet der Anwender 40 s. Regel: Gesamtbudget je Ergebnis, zweiten Dienst zusätzlich statt nacheinander fragen, Nachzügler einarbeiten (tests/ausfall392-e2e.mjs)",
     "Praxisfehler 3.9.2, übertragbar: Ein Kartentest, der Punkte, Sammelsymbole und namenlose Zeichen als „sichtbar“ zählt, besteht, während der Anwender nichts erkennt. Sichtbarkeit heißt: eigene, lesbare, benannte Marke im Startausschnitt, am Bild geprüft (tests/karte393-e2e.mjs)",
     "Versionsangaben an mehreren Stellen von Hand gepflegt widersprechen sich irgendwann: eine Quelle, alle Anzeigen lesen sie (tests/version393.test.mjs)",
-    "Service-Worker-Wechsel im ferngesteuerten Chromium kann beim Neuladen stehen bleiben (10 von 62), ohne Fernsteuerung nie (0 von 74): Hänger im Übergangstest zuerst mit einem Browser ohne Entwicklerprotokoll gegenprüfen, bevor die App geändert wird"
+    "Service-Worker-Wechsel im ferngesteuerten Chromium kann beim Neuladen stehen bleiben (10 von 62), ohne Fernsteuerung nie (0 von 74): Hänger im Übergangstest zuerst mit einem Browser ohne Entwicklerprotokoll gegenprüfen, bevor die App geändert wird",
+    "Bleibt nach gescheitertem Abruf das alte Datum stehen, macht eine Fälligkeit nach Datenalter aus einem Sechs-Stunden- einen Stundentakt: den Abrufversuch getrennt vom Datenstand vermerken (pipeline/due.py)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",
