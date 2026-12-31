@@ -3,8 +3,9 @@
 // ein Eintrag in OpenStreetMap, OCM oder einem Kartendienst ist kein Zugangsnachweis.
 import { haversine } from './core.js';
 import { NETS } from './accessnets.js';
+import { OSMNETS } from './osmnets.js';
 import { fetchIn } from './config.js';
-import { AREA, inArea } from './region.js';
+import { AREA, inArea, countryAt, landsNear } from './region.js';
 const BASE = new URL('../data/access/', import.meta.url).href;
 const STOP = new Set('gmbh co kg ag se mbh ev eg ohg kgaa holding deutschland germany energy energie service services solution solutions mobility the und der die das charging bv gemeinde stadt stadtwerke strom netz für gesellschaft aktiengesellschaft company beteiligungen verwaltung verwaltungs mit haftung beschränkter international vertrieb unternehmen inc ltd'.split(' '));
 const LEGAL = new Set('gmbh co kg ag se mbh ev eg ohg kgaa bv und der die das the für mit'.split(' '));
@@ -119,3 +120,23 @@ export async function attachLimits(stations, left = null) {
 const cell = (la, lo) => Math.round(la * 200) * 1e5 + Math.round(lo * 200);
 function index(rows) { const m = new Map(); for (const r of rows) { const k = cell(r[0], r[1]); (m.get(k) || m.set(k, []).get(k)).push(r); } return m; }
 function near(m, s, out) { const y = Math.round(s.lat * 200), x = Math.round(s.lon * 200); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = m.get((y + i) * 1e5 + x + j); if (l) out.push(...l); } }
+
+// 3.9.1 Länder ohne amtliches Ladepunktverzeichnis (z. B. Österreich, Italien): Den meisten Stationen fehlt dort in OpenStreetMap die Zugangsangabe, auch denen großer öffentlicher Ladenetze. Ohne weiteren
+// Beleg verschwanden sie alle. Wie im deutschen Register gilt ein Betreiber als öffentliches Ladenetz, wenn seine ausdrücklich gekennzeichneten Standorte nachweislich fast durchgehend öffentlich sind.
+// Die Liste entsteht allein aus diesen Angaben (pipeline/build_osmnets.mjs, Prüfkürzel in osmnets.js), ohne Auswahl von Namen. Angaben am Standort selbst gehen immer vor (accessClass).
+export const BIKE = /e-?bikes?(?![a-z])|(^|[^a-z])bikes?([^a-z]|$)|fahrr[aä]d|pedelec|bicicl|(^|[^a-z])bici([^a-z]|$)/i; // Ladepunkte für Fahrräder (Gattungswörter)
+const REGISTER = new Set(['DE', 'NL', 'CH', 'FR']); // dort belegt das amtliche Verzeichnis den Zugang; was nicht darin steht, bleibt ungeklärt
+// Verglichen wird die vollständige Schreibweise. Verkürzte Namen träfen Fremde: „TU Wien“ ist nicht „Wien Energie“, „Stadt Linz“ nicht „Linz AG“. Welche Schreibweisen zusammengehören, entscheidet die Aufbereitung.
+export const netKey = op => [...new Set(String(op || '').toLowerCase().split(/[^a-z0-9äöüß]+/).filter(Boolean))].sort().join('+');
+// Grenznah (2,5 km) zu einem Land mit amtlichem Verzeichnis zählt dessen Regel: was dort nicht eingetragen ist, bleibt ungeklärt
+export const freeOfRegister = (geo, st) => { if (REGISTER.has(st.cc)) return false; if (!geo) return st.cc ? true : null; const c = countryAt(geo, st.lat, st.lon); if (c) return !REGISTER.has(c); let l = landsNear(geo, st.lat, st.lon); if (!l.size && st.cc) return true; if (!l.size) l = landsNear(geo, st.lat, st.lon, 8); return l.size ? ![...l].some(x => x === '?' || REGISTER.has(x)) : null; };
+export const osmNet = (st, ops = OSMNETS.ops) => { const k = netKey(st.op || st.brand || ''), wd = st.osm?.x?.wd; return (k && ops[hash(k)]) || (wd && ops[hash(wd)]) || ''; };
+const ROAD_KIND = /^(raststätte|rastplatz|tankstelle)$/i;
+export function attachNets(stations, geo, ops = OSMNETS.ops) {
+  let open = 0;
+  for (const s of stations) {
+    if (!['osm', 'ocm'].includes(s.src)) continue; const k = osmNet(s, ops), road = ROAD_KIND.test(s.osm?.kind || ''); if (!k && !road) continue;
+    const free = freeOfRegister(geo, s); if (free) s.onet = { k: road ? 'road' : k, stand: OSMNETS.stand }; else if (!geo && free == null) open++; // Ländergrenzen gerade nicht ladbar: ungeklärt lassen und nachholen
+  }
+  return open;
+}

@@ -2,17 +2,14 @@
 // mit gesetzlichen Feiertagen je Land, Zeiten über Mitternacht und nächster Öffnung. Alles Unbekannte bleibt unbekannt (Originaltext wird gezeigt).
 // Wichtig: Ergebnis ist immer „laut veröffentlichten Öffnungszeiten“ – eine tatsächliche, aktuelle Öffnung bestätigt keine Quelle.
 
-import { TZ_BY_CC, DEFAULT_TZ } from './core.js';
+import { TZ_BY_CC, DEFAULT_TZ, localParts } from './core.js';
 // 2.10: ausgewertet in der Ortszeit des Landes (Sommer-/Winterzeit über IANA-Zeitzone)
 const WD = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const WDDE = { Mo: 'Mo', Tu: 'Di', We: 'Mi', Th: 'Do', Fr: 'Fr', Sa: 'Sa', Su: 'So' };
-const fmts = new Map();
-const fmtOf = tz => { if (!fmts.has(tz)) fmts.set(tz, new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })); return fmts.get(tz); };
-const WDX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 // Ortszeit-Bestandteile: Wochentag (Mo=0), Minuten seit Mitternacht, Kalenderdatum
 export function local(date, tz = DEFAULT_TZ) {
-  const p = Object.fromEntries(fmtOf(tz).formatToParts(date).map(x => [x.type, x.value]));
-  return { wd: WDX[p.weekday], min: +p.hour * 60 + +p.minute, y: +p.year, m: +p.month, d: +p.day };
+  const p = localParts(date, tz), n = p.ymd; // 3.9.1: gemerkte Zeitverschiebung statt einer Datumsformatierung je Einrichtung und Ankunftszeit
+  return { wd: p.wd, min: +p.hm.slice(0, 2) * 60 + +p.hm.slice(3, 5), y: +n.slice(0, 4), m: +n.slice(5, 7), d: +n.slice(8, 10) };
 }
 const ymd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 function addDays(y, m, d, k) { const t = new Date(Date.UTC(y, m - 1, d + k)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }

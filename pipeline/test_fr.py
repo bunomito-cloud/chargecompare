@@ -35,7 +35,12 @@ check(r['vq'] == 'unklar' and abs(r['p'][0]['v'] - 0.552) < 0.001, 'netto ohne M
 # abgelaufen -> None; künftig -> Gültigkeitsfenster
 check(qc_tariff({'id': 'F', 'currency': 'EUR', 'tax_included': 'YES', 'end_date_time': '2026-12-07T00:00:00Z', 'elements': [el({'type': 'ENERGY', 'price': 0.551})]}, NOW) is None, 'abgelaufener Tarif entfällt')
 r = qc_tariff({'id': 'G', 'currency': 'EUR', 'tax_included': 'YES', 'start_date_time': '2027-01-01T00:00:00Z', 'elements': [el({'type': 'ENERGY', 'price': 0.5})]}, NOW)
-check(r['w'] == {'s': '2027-01-01T00:00:00'}, 'künftiger Tarif mit Startdatum')
+check(r['w'] == {'s': '2027-01-01T00:00:00Z'}, 'künftiger Tarif mit Startzeitpunkt samt Zeitzone')
+from build_nl import convert_tariff  # noqa: E402
+O = {'id': 'I', 'currency': 'EUR', 'elements': [el({'type': 'ENERGY', 'price': 0.36, 'vat': 21.0})]}
+check(convert_tariff({**O, 'start_date_time': '2026-12-31T23:00:00Z'}, now=NOW).get('w') == {'s': '2026-12-31T23:00:00Z'}, 'OCPI (NL/CH): künftiger Tarif gilt nicht sofort')
+check(convert_tariff({**O, 'start_date_time': '2026-01-01T00:00:00Z', 'end_date_time': '2027-03-31T22:00:00Z'}, now=NOW).get('w') == {'e': '2027-03-31T22:00:00Z'}, 'OCPI (NL/CH): Tarifende bleibt erhalten')
+check('w' not in convert_tariff({**O, 'start_date_time': '2026-01-01T00:00:00Z'}, now=NOW), 'OCPI: längst begonnener Tarif ohne Fenster')
 # Tageszeitfenster
 r = qc_tariff({'id': 'H', 'currency': 'EUR', 'type': 'AD_HOC_PAYMENT', 'elements': [el({'type': 'ENERGY', 'price': 0.4916, 'step_size': 1}, start_time='06:00', end_time='21:59'), el({'type': 'ENERGY', 'price': 0.325, 'step_size': 1}, start_time='22:00', end_time='23:59')], 'party_id': 'DRV', 'country_code': 'FR', 'last_updated': '2026-12-10T16:01:25Z'}, NOW)
 check(len([c for c in r['p'] if c['t'] == 'kwh' and c.get('w')]) == 2, 'Zeitfenster bleiben erhalten')

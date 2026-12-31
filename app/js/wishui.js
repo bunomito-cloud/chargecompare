@@ -1,6 +1,7 @@
 // 3.6: Bausteine der Oberfläche für Favoriten, Komfortwünsche und Zugang (reines HTML, keine Bewertung – die steht in wish.js)
 import { WANT, wants, wcOf, foodOf, shopOf, wantText, ratingOf, poiKey, gateOf, isFav, netOf, cheaperWindow, inCheapWindow, shiftDeparture, hotelBound } from './wish.js';
 import { comparable, stationName } from './summary.js';
+import { listedOnly } from './core.js';
 import { CATS, comfortOf, recsFor } from './poi.js';
 import { shortOp } from './sites.js';
 
@@ -70,7 +71,7 @@ const planBtn = (at, label) => `<button type="button" class="ccx-btn" data-plan-
 export function laterTip(hero, res, { minEur = 1.5 } = {}) { // bestes späteres Fenster unter allen passenden Stationen gegenüber der jetzigen Empfehlung
   if (!hero?.cost || res.mode === 'route') return null; let best = null;
   for (const c of comparable(res)) {
-    if (c.useOk === false || c.unsure || c.access?.level === 'dir') continue;
+    if (c.useOk === false || c.unsure || listedOnly(c.access)) continue;
     const at = res.arriveAt?.(c) || res.when, w = cheaperWindow(c.offer, at, { kWh: c.cost.bought, gate: (t, m) => c.gateAt?.(t, m), minutes: c.cost.minutes }); if (!w) continue;
     const total = c.cost.total - w.save, save = hero.cost.total - total; if (save >= minEur && (!best || save > best.save + 0.3)) best = { c, w, total, save, leave: new Date(+res.when + w.waitMin * 6e4) };
   }

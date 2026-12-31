@@ -22,9 +22,12 @@ export async function elevationProfile(prof, stepKm = 1) {
     const pts = []; let next = 0;
     for (const p of prof.pts) if (p.km >= next) { pts.push(p); next = p.km + stepKm; }
     if (pts[pts.length - 1] !== prof.pts[prof.pts.length - 1]) pts.push(prof.pts[prof.pts.length - 1]);
+    // 3.9.1: Kacheln höchstens zu fünft gleichzeitig laden – nacheinander (rund 0,2 s je Kachel) hielten sie den fertigen Ladeplan langer Strecken bis zu 3 s auf
+    const at = pts.map(p => tileXY(p.lat, p.lon)), need = [...new Map(at.map(t => [`${t.tx}/${t.ty}`, t])).values()];
+    const work = async () => { for (let t; (t = need.shift());) await loadTile(t.tx, t.ty); }; await Promise.all(Array.from({ length: 5 }, work));
     const out = [];
-    for (const p of pts) { const { tx, ty, px, py } = tileXY(p.lat, p.lon); const d = await loadTile(tx, ty), i = (py * 256 + px) * 4;
-      out.push({ km: p.km, h: d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768 }); }
+    for (let k = 0; k < pts.length; k++) { const { tx, ty, px, py } = at[k], d = await loadTile(tx, ty), i = (py * 256 + px) * 4;
+      out.push({ km: pts[k].km, h: d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768 }); }
     return out;
   } catch { return null; }
 }

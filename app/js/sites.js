@@ -4,6 +4,7 @@
 // benannten Fläche liegt (Parkplatz, Markt, Hotel …) oder selbst so benannt ist – nie wegen bloßer Nähe.
 // Widersprüche zwischen Quellen werden angezeigt, nicht still aufgelöst.
 import { haversine } from './core.js';
+import { BIKE } from './access.js';
 
 export const SDEG = 0.25;
 const STOP = new Set(('gmbh ag se co kg mbh kgaa ug aktiengesellschaft gesellschaft und the of service services solutions solution mobility emobility e mobil mobilität elektromobilität energie energy energies charging charge charger stadtwerke werke gruppe group deutschland germany holding international europe netz netze strom ladeinfrastruktur smart power plus inc ltd bv b v nv sa spa srl s r l stations station de der die das für fuer').split(' '));
@@ -43,8 +44,8 @@ export function groupSites(list) {
     }
     if (!host) { const h = { ...st, ids: [st.id], reports: [{ id: st.id, lat: st.lat, lon: st.lon, sig: groupSig(st), n: st.groups.reduce((s, g) => s + (g.n || 0), 0) }], _sig: sig }; out.push(h); (grid.get(key(st.lat, st.lon)) || grid.set(key(st.lat, st.lon), []).get(key(st.lat, st.lon))).push(h); continue; }
     // zusammenführen: Tarife entdoppeln, Gruppen umnummerieren
-    const rates = [...host.rates], rkey = rates.map(r => JSON.stringify(r?.p || null));
-    const map = st.rates.map(r => { const k = JSON.stringify(r?.p || null); let i = rkey.indexOf(k); if (i < 0) { i = rates.push(r) - 1; rkey.push(k); } else if (r?.u && (!rates[i].u || r.u > rates[i].u)) rates[i] = { ...rates[i], u: r.u }; return i; });
+    const rates = [...host.rates], rkey = rates.map(r => JSON.stringify([r?.p || null, r?.w || null]));
+    const map = st.rates.map(r => { const k = JSON.stringify([r?.p || null, r?.w || null]); let i = rkey.indexOf(k); if (i < 0) { i = rates.push(r) - 1; rkey.push(k); } else if (r?.u && (!rates[i].u || r.u > rates[i].u)) rates[i] = { ...rates[i], u: r.u }; return i; });
     host.groups = [...host.groups, ...st.groups.map(g => ({ ...g, r: g.r.map(i => map[i]) }))];
     host.rates = rates; host.ids.push(st.id);
     host.reports.push({ id: st.id, lat: st.lat, lon: st.lon, sig: groupSig(st), n: st.groups.reduce((s, g) => s + (g.n || 0), 0) });
@@ -54,7 +55,7 @@ export function groupSites(list) {
     if (!h.reports) continue;
     delete h._sig;
     // identische Tarife entdoppeln (AFIR meldet je Ladepunkt einen eigenen Tarifeintrag)
-    const rk = [], rates = [], map = h.rates.map(r => { const k = JSON.stringify(r?.p || null); let i = rk.indexOf(k); if (i < 0) { i = rates.push(r) - 1; rk.push(k); } else if (r?.u && (!rates[i].u || r.u > rates[i].u)) rates[i] = { ...rates[i], u: r.u }; return i; });
+    const rk = [], rates = [], map = h.rates.map(r => { const k = JSON.stringify([r?.p || null, r?.w || null]); let i = rk.indexOf(k); if (i < 0) { i = rates.push(r) - 1; rk.push(k); } else if (r?.u && (!rates[i].u || r.u > rates[i].u)) rates[i] = { ...rates[i], u: r.u }; return i; });
     h.rates = rates; h.groups = h.groups.map(g => ({ ...g, r: [...new Set(g.r.map(i => map[i]))] }));
     if (h.reports.length === 1) { delete h.reports; delete h.ids; }
     // gleiche Stromart/Leistung/Stecker/Tarif -> eine Gruppe; Steckertypen zählen nie als zusätzliche Ladepunkte
@@ -158,9 +159,10 @@ export function attachOSM(stations, csTiles, okAll, failedKeys = new Set()) {
     // 2.7.1: nur aussetzen, wenn eine der 3×3 Nachbarkacheln dieser Station nicht geladen werden konnte
     let ok = okAll;
     if (ok && failedKeys.size) for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1; b++) if (failedKeys.has(`${y + a}_${x + b}`)) { ok = false; break; }
-    st.pos = posInfo(st, null, null, ok); if (!ok) continue;
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-      const t = tileParts(csTiles.get(`${y + a}_${x + b}`));
+    st.pos = posInfo(st, null, null, ok); st.tight = ok ? null : '?'; if (!ok) continue;
+    // 3.9.1: nur Kacheln, die der Suchbereich (0,004° × 0,006°) wirklich berührt – meist eine statt neun
+    for (let a = Math.floor((st.lat - .004) / SDEG); a <= (st.lat + .004) / SDEG; a++) for (let b = Math.floor((st.lon - .006) / SDEG); b <= (st.lon + .006) / SDEG; b++) {
+      const t = tileParts(csTiles.get(`${a}_${b}`));
       for (const r of nearRows(t.c, st.lat)) if (Math.abs(r[0] - st.lat) < 0.0015 && Math.abs(r[1] - st.lon) < 0.0025) near.push(csObj(r));
       for (const r of nearRows(t.a, st.lat)) if (Math.abs(r[0] - st.lat) < 0.004 && Math.abs(r[1] - st.lon) < 0.006) addrs.push(r);
     }
@@ -168,6 +170,7 @@ export function attachOSM(stations, csTiles, okAll, failedKeys = new Set()) {
     const ot = opTokens(st.op), hit = [], anon = [];
     for (const c of near) {
       const d = haversine(st, c) * 1000, ct = new Set([...opTokens(c.op), ...opTokens(c.x.b)]);
+      if (!st.tight && d <= 60 && c.x.a && !OPEN_TAG.test(c.x.a) && (!ct.size || meet(ot, ct))) st.tight = c.x.a; // 3.9.1: Einschränkung am selben Platz, auch wenn die nächste Säule keine Angabe trägt
       if (ct.size && ot.size && meet(ot, ct) && d <= 80) hit.push({ ...c, d });
       else if (!ct.size && d <= 25) anon.push({ ...c, d });
     }
@@ -257,6 +260,7 @@ export function crossCheck(st, points) {
 // Schnelllader ohne Steckerangabe: Die Bezeichnung nennt ihn als solchen.
 const DC_NAME = /hyper-?charger|super-?charger|\bhpc\b|schnell[- ]?lade|fast ?charg|ultra[- ]?fast/i;
 const dcHint = c => !!c.x.dc || (c.x.kw || 0) >= 40 || DC_NAME.test(`${c.name} ${c.x.b || ''}`);
+const OPEN_TAG = /^(yes|permissive|public)$/;
 const SUP_CLOSED = new Set(['private', 'no', 'delivery', 'agricultural', 'forestry']);
 // Beide nennen einen Betreiber und nichts verbindet die Namen (Kartenanbieter und frühere Namen zählen nicht als Betreiber).
 // Amtliche Register führen oft eine andere Firma als OSM für dieselbe Säule – dort bleibt die Nähe maßgeblich, außer bei Tesla (nie fremde Säulen).
@@ -283,18 +287,21 @@ export function osmSupplements(stations, csTiles, tiles, inArea = null) { // inA
     }
     return false;
   };
-  const free = [];
+  const free = [], tight = []; // tight: Säulen mit genannter Einschränkung – gilt am selben Platz (60 m) auch für Säulen desselben Betreibers ohne Angabe
   for (const t of tiles) for (const r of tileParts(csTiles.get(t)).c) {
-    if (inArea && !inArea(r[0], r[1])) continue; const c = csObj(r);
-    if (!(c.op || c.x.b || c.x.s || c.x.dc) || SUP_CLOSED.has(c.x.a) || covered(c)) continue; // 2.25: auch Ladepunkte ohne Betreiber/Marke, sofern als Ladepunkt mit Steckerangabe erfasst
+    if (inArea && !inArea(r[0], r[1])) continue; const c = csObj(r); if (c.x.a && !OPEN_TAG.test(c.x.a)) tight.push(c);
+    if (!(c.op || c.x.b || c.x.s || c.x.dc) || SUP_CLOSED.has(c.x.a) || (BIKE.test(`${c.name} ${c.op} ${c.x.b || ''}`) && !dcHint(c) && !((c.x.akw || 0) >= 11)) || covered(c)) continue; // 3.9.1: Ladepunkte für Fahrräder sind keine Ladestation fürs Auto
+    // 2.25: auch Ladepunkte ohne Betreiber/Marke, sofern als Ladepunkt mit Steckerangabe erfasst
     free.push(c);
   }
-  // mehrere OSM-Ladesäulen desselben Betreibers/derselben Marke ≤ 60 m = ein Standort
+  if (tight.length) for (const c of free) if (!c.x.a) { const k = c.op || c.x.b || '', l = tight.find(t => { const o = t.op || t.x.b || ''; return Math.abs(t.lat - c.lat) < 0.0006 && (!k || !o || sameOperator(k, o)) && haversine(c, t) * 1000 <= 60; }); if (l) c.lim = l.x.a; }
+  // mehrere OSM-Ladesäulen desselben Betreibers/derselben Marke ≤ 60 m = ein Standort; ausdrücklich öffentliche und ausdrücklich eingeschränkte Säulen bleiben getrennt
+  const said = c => c.x.a ? OPEN_TAG.test(c.x.a) ? 'o' : 'l' : '';
   const out = [], used = new Set();
   for (let i = 0; i < free.length; i++) {
     if (used.has(i)) continue;
     const a = free[i], key = (a.op || a.x.b || '').toLowerCase(), grp = [a]; used.add(i);
-    for (let j = i + 1; j < free.length; j++) if (!used.has(j) && Math.abs(free[j].lat - a.lat) < 0.0006 && (free[j].op || free[j].x.b || '').toLowerCase() === key && haversine(a, free[j]) * 1000 <= 60) { grp.push(free[j]); used.add(j); }
+    for (let j = i + 1; j < free.length; j++) if (!used.has(j) && Math.abs(free[j].lat - a.lat) < 0.0006 && (free[j].op || free[j].x.b || '').toLowerCase() === key && !(said(free[j]) && grp.some(g => said(g) && said(g) !== said(free[j]))) && haversine(a, free[j]) * 1000 <= 60) { grp.push(free[j]); used.add(j); }
     out.push(supStation(grp));
   }
   return out;
@@ -307,14 +314,14 @@ function supStation(grp) {
   const sockets = grp.some(c => c.x.s);
   const groups = dc ? [{ n: cap, cur: 'dc', kw, conn: ['ccs'], r: [] }] : sockets ? [{ n: cap, cur: 'ac', kw: akw, conn: ['type2'], r: [] }] : [{ n: cap, cur: 'unk', kw: null, conn: [], r: [] }];
   const site = grp.map(c => c.site).find(n => n && !isGenericSite(n)) || '', name = grp.map(c => c.name).find(n => n && !isGenericSite(n)) || '';
-  const x = grp[0].x;
+  const tag = grp.find(c => c.x.a)?.x.a, x = tag && !grp[0].x.a ? { ...grp[0].x, a: tag } : grp[0].x, lim = tag ? null : grp.find(c => c.lim)?.lim || null; // Angabe einer Säule gilt für den Standort, unabhängig von der Reihenfolge
   return {
     id: `osm:${lat.toFixed(5)}_${lon.toFixed(5)}`, src: 'osm', supplement: true, op: op || brand, brand, name: name || op || brand || 'Ladepunkt (Betreiber unbekannt)', addr: '',
     lat, lon, cc: '', groups, nconn: null, npoints: cap, rates: [], extra: [], oh: x.oh || null, nObj: grp.length,
     access: x.a ? `Zugang laut OSM: ${x.a}` : 'Zugang nicht angegeben (OSM)', verified: grp.map(c => c.x.cd).filter(Boolean).sort().pop() || null,
     status: null, isTesla: /tesla/i.test(op + ' ' + brand), operational: true,
     siteName: site || '', siteKind: site ? grp.find(c => c.site === site)?.kind || '' : '', siteSrc: site ? 'area' : '',
-    nav: { lat, lon, src: 'osm' }, osm: { ...grp[0], how: 'self', n: grp.length },
+    nav: { lat, lon, src: 'osm' }, tight: lim, osm: { ...grp[0], x, how: 'self', n: grp.length },
     pos: { level: 'osm', text: 'Position laut OpenStreetMap (nur dort erfasst)' },
     osmUrl: `https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)}#map=19/${lat.toFixed(5)}/${lon.toFixed(5)}`,
   };

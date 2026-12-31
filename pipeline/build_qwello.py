@@ -35,53 +35,148 @@ def hm(x: str) -> str:
     return x[:5]
 
 
-def convert(t: dict) -> dict | None:
-    if (t.get('currency') or 'EUR') != 'EUR':
-        return None
+DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
+EMPTY = (None, '', [], {})
+ENERGY, MINUTE, FLAT = (0.05, 1.3), 0.6, 10  # €/kWh, €/min und € je Vorgang: außerhalb liegt eine falsch verstandene Einheit vor (gleiche Grenzen wie PRICE_LIMITS der App)
+
+
+# Bekannte Felder ohne Einfluss auf den Preis; ein unbekanntes Feld, das nach Preis, Grenze oder Gültigkeit klingt, macht den Tarif unverwertbar statt still übergangen zu werden
+KNOWN = {'name', 'currency', 'elements', 'prices_include_vat', 'tax_included', 'vat_percent', 'grace_period_minutes', 'type', 'start_date_time', 'end_date_time',
+         'prices', 'price_components', 'restrictions', 'max_cost', 'dimension', 'unit', 'price', 'vat', 'step_size', 'last_updated'}
+DECIDES = re.compile(r'price|cost|fee|min|max|cap|valid|date|start|end|percent|discount|surcharge|tax|vat|type', re.I)
+
+
+def known(o: dict) -> None:
+    odd = [k for k, v in o.items() if k not in KNOWN and v not in EMPTY and DECIDES.search(k) and not re.match(r'(last_?)?(updated?|created)', k, re.I)]
+    if odd:
+        raise ValueError('unbekanntes Feld ' + ','.join(sorted(odd))[:60])
+
+
+def period(t: dict, now: datetime | None = None) -> dict | None:
+    """Gültigkeit des ganzen Tarifs (fester Zeitpunkt). Abgelaufen -> ValueError, künftig -> Zeitfenster."""
+    now, w = now or datetime.now(timezone.utc), {}
+    for key, name in (('s', 'start_date_time'), ('e', 'end_date_time')):
+        if t.get(name) in EMPTY:
+            continue
+        at = datetime.fromisoformat(str(t[name]).replace('Z', '+00:00'))
+        at = (at if at.tzinfo else at.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+        if key == 'e' and at <= now:
+            raise ValueError('Tarif abgelaufen')
+        if key == 'e' or at > now:
+            w[key] = at.strftime('%Y-%m-%dT%H:%M:%SZ')
+    return w or None
+
+
+def cost(r: dict) -> float:
+    """Vergleichswert zweier Säulentarife an einer Adresse: 40 kWh in 60 Minuten, je Preisart der höchste gemeldete Wert. Ein erst künftig geltender Tarif verdrängt nie den heutigen."""
+    top = lambda k: max([c['v'] for c in r['p'] if c['t'] == k] or [0])
+    return 40 * top('kwh') + 60 * top('min') + top('flat') - (1000 if (r.get('w') or {}).get('s') else 0)
+
+
+def window(r: dict) -> dict | None:
+    """Einschränkungen eines Preises -> Zeitfenster. 3.9.1: leere Felder („day_of_week“: null) sind keine Einschränkung; Wochentage und Datumsgrenzen
+    werden übernommen. Alles andere (Dauer, Leistung, Energiemenge) bildet die App nicht ab -> ValueError, also kein Preis statt eines falschen."""
+    r = {k: v for k, v in (r or {}).items() if v not in EMPTY}
+    per, w = {}, {}
+    s, e = hm(r.pop('start_time', '00:00')), hm(r.pop('end_time', '24:00'))
+    if not (s == e or (s == '00:00' and e in ('23:59', '24:00'))):
+        per['t'] = [[s, '24:00' if e in ('23:59', '00:00') else e]] if s < e or e == '00:00' else [[s, '24:00'], ['00:00', e]]
+    days = r.pop('day_of_week', None)
+    if days:
+        d = sorted({DAYS.index(str(x).upper()) for x in days})
+        if len(d) < 7:
+            per['d'] = d
+    if per:
+        w['in'] = [per]
+    for k, name, t in (('s', 'start_date', '00:00:00'), ('e', 'end_date', '23:59:59')):
+        if r.get(name):
+            w[k] = f"{datetime.strptime(r.pop(name)[:10], '%Y-%m-%d'):%Y-%m-%d}T{t}"
+    if r:
+        raise ValueError('Einschränkung ' + ','.join(sorted(r)))
+    return w or None
+
+
+def vat_of(t: dict) -> tuple[float, float]:
+    """-> (Faktor auf Brutto, MwSt-Satz); ohne eindeutige Angabe ValueError."""
     incl = t.get('prices_include_vat')
+    if incl is None:  # Schreibweise nach OCPI 2.3
+        incl = {'YES': True, 'NO': False}.get(str(t.get('tax_included') or '').upper())
     vat = float(t.get('vat_percent') or 0)
-    f = 1.0 if incl is True else (1 + vat / 100 if incl is False and vat else None)
-    if f is None:
+    if not vat:
+        rates = {float(p['vat']) for el in t.get('elements') or [] for p in prices(el) if p.get('vat') not in EMPTY}
+        vat = rates.pop() if len(rates) == 1 else 0
+    if vat and not 5 <= vat <= 30:
+        raise ValueError(f'MwSt-Satz {vat}')
+    if incl is True:
+        return 1.0, vat
+    if incl is False and vat:
+        return 1 + vat / 100, vat
+    raise ValueError('MwSt')
+
+
+def prices(el: dict) -> list:
+    return el.get('prices') or el.get('price_components') or []
+
+
+def convert(t: dict) -> dict | None:
+    """Tarif -> Kachelschema oder None. Der Grund einer Ablehnung steht im Protokoll des Abrufs (reason)."""
+    try:
+        return read(t)
+    except (ValueError, TypeError, KeyError, AttributeError) as e:
+        convert.reason = str(e)[:80] or type(e).__name__
         return None
+
+
+convert.reason = ''
+
+
+def read(t: dict) -> dict:
+    if (t.get('currency') or 'EUR') != 'EUR':
+        raise ValueError('Währung')
+    if str(t.get('type') or 'REGULAR').upper() not in ('REGULAR', 'AD_HOC_PAYMENT'):
+        raise ValueError(f"Tarifart {str(t['type'])[:20]}")
+    known(t); whole = period(t)
+    f, vat = vat_of(t)
     grace = int(t.get('grace_period_minutes') or 0)
     comps = []
     for el in t.get('elements') or []:
-        r = el.get('restrictions') or {}
-        w = None
-        if r.get('start_time') and r.get('end_time'):
-            s, e = hm(r['start_time']), hm(r['end_time'])
-            if not (s == e or (s == '00:00' and e in ('23:59', '24:00'))):
-                w = {'in': [{'t': [[s, '24:00' if e in ('23:59', '00:00') else e]] if s < e or e == '00:00' else [[s, '24:00'], ['00:00', e]]}]}
-        if set(r) - {'start_time', 'end_time'}:
-            return None  # weitere Einschränkungen (Wochentag, Dauer, Leistung) nicht abgebildet -> kein Preis statt falscher Preis
-        for p in el.get('prices') or []:
-            dim, unit = (p.get('dimension') or '').upper(), (p.get('unit') or '').upper()
-            try:
-                v = float(p.get('price'))
-            except (TypeError, ValueError):
-                return None
+        w = window(el.get('restrictions')); known(el)
+        for p in prices(el):
+            known(p)
+            ocpi = not p.get('dimension') and p.get('type')  # OCPI-Schreibweise: Einheit ist festgelegt (kWh bzw. Stunde)
+            dim = str(p.get('dimension') or p.get('type') or '').upper()
+            unit = str(p.get('unit') or ({'ENERGY': 'KWH', 'TIME': 'HOUR', 'PARKING_TIME': 'HOUR'}.get(dim, '') if ocpi else '')).upper()
+            v = float(p.get('price'))
             if dim == 'ENERGY' and unit == 'KWH':
                 c = {'t': 'kwh', 'v': round(v * f, 4)}
+                if not ENERGY[0] <= c['v'] <= ENERGY[1]:
+                    raise ValueError(f"Energiepreis {c['v']} unplausibel")
             elif dim in ('TIME', 'PARKING_TIME') and unit in ('MINUTE', 'MIN', 'HOUR'):
                 if not v:
                     continue
                 c = {'t': 'min', 'v': round(v * f / (60 if unit == 'HOUR' else 1), 4)}
+                if not 0 < c['v'] <= MINUTE:
+                    raise ValueError(f"Zeitpreis {c['v']} unplausibel")
                 if grace:
                     c['f'] = grace
-                if el.get('max_cost') not in (None, ''):
-                    c['cap'] = round(float(el['max_cost']) * (1 if incl else f), 2)
+                if el.get('max_cost') not in EMPTY:
+                    c['cap'] = round(float(el['max_cost']) * f, 2)
+                    if c['cap'] <= 0:
+                        raise ValueError(f"Deckel {c['cap']} unplausibel")
             elif dim in ('FLAT', 'SESSION') and v:
                 c = {'t': 'flat', 'v': round(v * f, 4)}
+                if not 0 < c['v'] <= FLAT:
+                    raise ValueError(f"Startgebühr {c['v']} unplausibel")
             elif not v:
                 continue
             else:
-                return None
+                raise ValueError(f'Preisart {dim[:20]}/{unit[:10]}')
             if w:
                 c['w'] = w
             comps.append(c)
     if not any(c['t'] == 'kwh' for c in comps):
-        return None
-    return {'p': comps, 'vq': 'incl', 'vat': vat, 'q': 'qwello', 'alt': (t.get('name') or '')[:80]}
+        raise ValueError('kein Energiepreis')
+    return {'p': comps, 'vq': 'incl', 'vat': vat, 'q': 'qwello', 'alt': (t.get('name') or '')[:80], **({'w': whole} if whole else {})}
 
 
 def main() -> int:
@@ -100,10 +195,10 @@ def main() -> int:
         k = addr_key(ad.get('street'), ad.get('num'), ad.get('zipcode'))
         r = convert(e.get('tariff') or {})
         if not k or not r:
-            skipped += 1; w = 'Adresse' if not k else 'kein Tarif' if not e.get('tariff') else 'Tarifform ' + ','.join(sorted(e['tariff']))[:200]; why[w] = why.get(w, 0) + 1; continue
-        if k in by and json.dumps(by[k]['r']['p'], sort_keys=True) != json.dumps(r['p'], sort_keys=True):
-            hi = max(by[k]['r'], r, key=lambda x: max(c['v'] for c in x['p'] if c['t'] == 'kwh'))
-            by[k] = {'k': k, 'r': {**hi, 'mix': 1}}  # unterschiedliche Säulentarife: konservativ höherer Energiepreis
+            skipped += 1; w = 'Adresse' if not k else 'kein Tarif' if not e.get('tariff') else 'Tarifform ' + ','.join(sorted(e['tariff']))[:200] + ': ' + convert.reason; why[w] = why.get(w, 0) + 1; continue
+        same = lambda x: json.dumps([x['p'], x.get('w')], sort_keys=True)
+        if k in by and same(by[k]['r']) != same(r):
+            by[k] = {'k': k, 'r': {**max(by[k]['r'], r, key=cost), 'mix': 1}}  # unterschiedliche Säulentarife: konservativ der insgesamt teurere, samt Zeitgebühr
         elif k not in by:
             by[k] = {'k': k, 'r': r}
     # 3.9.0: seit 30.12.2026 war kein Eintrag mehr verwertbar, und die leere Datei ersetzte 878 Preise. Ein solcher Abruf gilt als gescheitert, der letzte Stand bleibt (bewahren.py)

@@ -2,6 +2,7 @@
 // Tarifart, zeitliche Gültigkeit, konkrete Zahlungswege, Nutzungsvoraussetzungen und Nutzbarkeitsstufe je Angebot.
 // Grundsatz: nur ausweisen, was eine Quelle belegt. Ad-hoc-Laden wird nie mit physischer Bankkartenzahlung gleichgesetzt,
 import { timeAt, clock, isRetail } from './core.js';
+import { opTokens } from './access.js';
 // allgemeine Zahlungswege eines Betreibers werden nicht ungeprüft auf einzelne Ladepunkte übertragen.
 
 export const KIND_LABEL = {
@@ -40,6 +41,7 @@ export function segments(priceAt, date, { hours = 24, step = 15 } = {}) {
 const hasWin = w => !!(w && ((w.in && w.in.length) || (w.ex && w.ex.length)));
 // Hat das Angebot veröffentlichte Zeitfenster?
 export function isTimed(o) {
+  if (o.step) return true; // 3.9.1: Preiswechsel zu einem Datum innerhalb von 24 h
   if (o.rate) return hasWin(o.rate.w) || (o.rate.p || []).some(c => hasWin(c.w));
   if (o.kwiRows) return o.kwiRows.some(r => r && r.some(v => v !== o.kwiRows[0][0]));
   if (o.tod) return true; // 2.10: Tag-/Nachtpreise aus dem Tarifkatalog
@@ -267,9 +269,9 @@ export function terminalInfo(o, st) {
 // 2.17: Zugangsbewertung unabhängig von Preis/Zahlung/Betrieb. Quellen: OSM access (nur bei Betreiber-Zuordnung oder OSM-eigener Station),
 // OCM-Nutzungstyp. Ergebnis: public | restricted (Kunden/Gäste/Mitglieder) | private | unknown. Preisangabe ist kein Zugangsnachweis.
 // 2.26 Datenqualitäts-Firewall: Zugangstexte (Name/Standortname/Zugangshinweis, alle Quellen) – Firmen-, Mitarbeiter-, Flotten- und Privatlader
-const TEXT_PRIVATE = /(^|[^a-zäöüß])(mitarbeiter\w*|belegschaft|personalparkpl\w*|fuhrpark|flotte\w*|ladeflotte\w*|dienstfahrzeug\w*|dienstwagen|firmenfahrzeug\w*|firmenlad\w*|firmenpark\w*|firmen-?gelände|betriebsgelände|betriebshof|werksgelände|werksparkpl\w*|werkstor|haupttor|innengelände|werkstatthof|(?:fahrzeug|auslieferungs|montage|produktions|lager|flash)halle|parkplatz tor \w+|werksverkehr|privé|priv[ée]{1,2}|nur für (?:mitarbeiter|bewohner|mieter|angestellte)|employees?|staff|fleet|company cars?|privatparkplatz|privat(?:e)?|nicht öffentlich\w*|reserviert)(?![a-zäöüß])/i;
+const TEXT_PRIVATE = /(^|[^a-zäöüß])(mitarbeiter\w*|belegschaft|personalparkpl\w*|fuhrpark|flotte\w*|ladeflotte\w*|dienstfahrzeug\w*|dienstwagen|firmenfahrzeug\w*|firmenlad\w*|firmenpark\w*|firmen-?gelände|betriebsgelände|betriebshof|werksgelände|werksparkpl\w*|werkstor|haupttor|innengelände|werkstatthof|(?:fahrzeug|auslieferungs|montage|produktions|lager|flash)halle|parkplatz tor \w+|werksverkehr|privé|priv[ée]{1,2}|nur für (?:mitarbeiter|bewohner|mieter|angestellte)|employees?|staff|fleet|company cars?|privatparkplatz|privat(?:e|o|a|i)?|nicht öffentlich\w*|reserviert|riservat[oaie](?! a)|dipendenti|(?:solo|esclusivamente) (?:per )?(?:i )?(?:residenti|condomini))(?![a-zäöüß])/i;
 const ADDR_PRIVATE = /nicht öffentlich|nur für mitarbeiter|mitarbeiterpark/i; // in der Adresse nur eindeutige Zusätze: „Am Werkstor“ oder „Betriebshof“ sind dort Straßennamen
-const TEXT_CUSTOMERS = /(^|[^a-zäöüß])(nur für (?:kunden|gäste|besucher|patienten)|kundenparkplatz|gästeparkplatz|customers? only|guests? only)(?![a-zäöüß])/i;
+const TEXT_CUSTOMERS = /(^|[^a-zäöüß])(nur für (?:kunden|gäste|besucher|patienten)|kundenparkplatz|gästeparkplatz|customers? only|guests? only|(?:solo|esclusivamente|riservat[oaie] a[li]*) (?:per )?(?:i )?(?:clienti|ospiti))(?![a-zäöüß])/i;
 // 3.8.0 „Kunden“ ist nicht gleich „Kunden“: Im Handel, in Gastronomie, Hotel, Freizeit und öffentlichem Parkhaus kann jeder Kunde sein. Bei einem Betrieb nur, wer dort zu tun hat.
 // Welche Art Standort es ist, muss belegt sein: amtliche Bezeichnung (Register, reg.shop/guest), Standortfläche aus OpenStreetMap oder der Name eines Handelsparkplatzes.
 const GUEST_KIND = /^(hotel|motel|restaurant|schnellrestaurant|café|raststätte|rastplatz|tankstelle)$/i;
@@ -278,6 +280,17 @@ export const siteType = st => FIRM_SITE.test(st?.siteName || '') && !st?.reg?.sh
 // Reine Lkw-Ladeplätze: öffentlich, aber nicht für Pkw. Hier nur Gattungswörter; Betreiber, die Pkw grundsätzlich ausschließen, kennzeichnet die Registeraufbereitung (reg.truck).
 const TRUCK_TXT = /(^|[^a-zäöüß])(truck only|truck charging|park your truck|nur (?:für )?lkw|nur für lastwagen)(?![a-zäöüß])/i;
 const TRUCK_ADDR = /\((?:nur )?lkw\)|nur (?:für )?lkw/i; // „LKW Autohof“ in der Adresse ist nur eine Ortsangabe
+// 3.9.1: Standort eines Betriebs (Gattungswörter, Standortfläche oder Firmenname mit Rechtsform, der nicht zum Betreiber gehört)
+const FIRM_KIND = /^(autohaus|hotel|motel|geschäftsgebäude)$/i;
+// Gattungswörter für Betriebs-, Büro-, Hotel- und Dienstgelände oder eine genannte Einschränkung, auch in Zusammensetzungen („Sporthotel“, „Betriebsparkplatz“). Wörter, die zum Betreiber selbst gehören, zählen nicht.
+const HOUSE = /(^|[^a-zäöüß])(autohaus|autosalone|autofficina|concession(?:ario|aria)|albergo|[a-zäöüß]*(?:hotel|motel|novotel|gasthof|gasthaus|gästehaus|pension|resort|wirt)|residence|agriturismo|chalet|[a-zäöüß]*büro(?:s|haus|gebäude|park|zentrum)?|offices?|headquarters?|hauptsitz|verwaltung|(?:konzern|unternehmens|firmen|verwaltungs)[a-zäöüß]+|firma|uffici[oa]?|sede|aziend[ae]|aziendal[ei]|stabilimento|betriebs?[a-zäöüß]*|personal[a-zäöüß]*|bedienstete[a-zäöüß]*|mitarbeit[a-zäöüß]*|lehrer[a-zäöüß]*|wohn(?!mobil|wagen)[a-zäöüß]*|residenz(?:en|e)?|condomini[oa]?|mieter[a-zäöüß]*|bewohner[a-zäöüß]*|anrainer[a-zäöüß]*|mitglieder[a-zäöüß]*|soci|zentrale(?=\s*$)|werke|werk(?= [a-z0-9])|werks?(?:gelände|parkplatz|tor|verkehr|ausfahrt|einfahrt)|fabrik[a-zäöüß]*|produktion[a-zäöüß]*|logistik[a-zäöüß]*|lager(?!haus)[a-zäöüß]*|magazzino|[a-zäöüß]*kammer|rotes kreuz|croce rossa|feuerwehr[a-zäöüß]*|polizei[a-zäöüß]*|bauhof|[a-zäöüß]*meisterei|kaserne|reserved|reserviert[a-zäöüß]*|riservat[oaie]|ospiti|dipendenti|clienti|nur für|only|solo per)(?![a-zäöüß])/gi;
+const STREET = /(stra(?:ß|ss)e|str|gasse|weg|allee|ring|platz)$/; // „Lagerstraße“, „Feuerwehrplatz“ sind Adressen
+const houseOf = st => { const own = `${st.op || ''}`.toLowerCase().split(/[^a-z0-9äöüß]+/); return [st.name, st.siteName, st.osm?.name, st.osm?.site].some(n => n && (FIRM_SITE.test(n) || [...String(n).replace(/e[- ]werk/gi, 'ewerk').matchAll(HOUSE)].some(m => { const w = m[2].toLowerCase(); return !own.includes(w) && !(STREET.test(w) && !/(park|stell|lade)platz$/.test(w)); }))); };
+const LEGAL_FORM = /(^|[^a-zäöüß(])(gmbh|mbh|kgaa|se|ges\.? ?m\.? ?b\.? ?h|gen\.? ?m\.? ?b\.? ?h|e?gen|kg|ohg|og|ag|e\. ?[uv]\.?|eu|ltd|s\.? ?p\.? ?a|s\.? ?r\.? ?l|s\.? ?n\.? ?c|s\.? ?a\.? ?s)(?![a-zäöüß])/i;
+// Zum Betreiber gehört ein Firmenname nur, wenn er alle Betreiberwörter enthält; besteht der Betreiber aus einem einzigen Wort (oft der Ort), auch dessen Rechtsform: „Linz Textil GmbH“ ist nicht „Linz AG“
+const FORM = /^(gmbh|mbh|kgaa|se|ges|gen|kg|ohg|og|ag|co|ltd|spa|srl|snc|sas|s|p|a|r|l)$/, nameWords = s => String(s || '').toLowerCase().split(/[^a-z0-9äöüß]+/).filter(Boolean);
+const ownName = (n, op) => { const o = nameWords(op), w = o.filter(x => !FORM.test(x)), l = nameWords(n); return w.length > 0 && w.every(x => l.includes(x)) && (w.length > 1 || o.length === 1 || l.join(' ').includes(o.slice(0, 2).join(' '))); };
+const foreignFirm = st => [st.name, st.siteName, st.osm?.name].some(n => n && LEGAL_FORM.test(String(n).replace(/\d+\.?\s*og(?![a-zäöüß])/gi, '')) && !ownName(n, st.op)); // „1. OG“ ist ein Stockwerk
 // Nach der Bezeichnung selbst ein Lade- oder Energieanbieter (Gattungswörter)
 const LADER = /lade|charg|strom|energie|power|netz|mobil|stadtwerk|e-?werk/i;
 const dDE = d => d ? new Date(d).toLocaleDateString('de-DE') : 'unbekannt';
@@ -321,6 +334,13 @@ export function accessClass(st) {
   }
   if (/\b(business owner|private residence|private owner)\b/i.test(`${st?.op || ''}`)) return { cls: 'unknown', text: 'Betreiber ist ein Betrieb/Privatperson – öffentlicher Zugang nicht belegt' };
   if (/^(yes|permissive)$/.test(a) || saysPublic) return { cls: 'public', level: official ? 'reg' : 'dir', ...(st?.limUnk ? { note: 'Zugangseinschränkungen gerade nicht prüfbar' } : {}), text: official ? st?.limUnk ? 'öffentlich laut Verzeichnis; Einschränkungen gerade nicht prüfbar' : 'öffentlich' : 'öffentlich laut Verzeichnis (nicht amtlich bestätigt)' };
+  // 3.9.1 Land ohne amtliches Verzeichnis, keine Angabe am Standort (access.js attachNets): Beleg ist das nachweislich öffentliche Ladenetz oder die Rastanlage bzw. Tankstelle. Auf Firmengelände genügt das nicht.
+  if (st?.onet && !a && (!u || /unknown/.test(u))) {
+    const firm = site === 'firm' || FIRM_KIND.test(st.osm?.kind || st.siteKind || '') || houseOf(st) || (site !== 'shop' && foreignFirm(st)), dc = (st.groups || []).some(g => g.cur === 'dc');
+    if (firm) return { cls: 'unknown', kind: 'firm', text: 'Zugang ungeklärt (Standort eines Betriebs, keine Zugangsangabe)' };
+    if (st.tight) return { cls: 'unknown', text: st.tight === '?' ? 'Zugang gerade nicht prüfbar (OpenStreetMap nicht erreichbar)' : `Zugang ungeklärt (Nachbarsäule laut OSM: ${st.tight})` }; // Säule desselben oder eines ungenannten Betreibers am selben Platz nennt eine Einschränkung
+    if (st.onet.k !== 'dc' || dc) return { cls: 'public', level: 'onet', note: 'Zugang an dieser Station nicht einzeln angegeben', text: st.onet.k === 'road' ? 'öffentlich (Rastanlage oder Tankstelle, Zugang an dieser Station nicht einzeln angegeben)' : 'öffentliches Ladenetz (Zugang an dieser Station nicht einzeln angegeben)' };
+  }
   return { cls: 'unknown', text: 'Zugang ungeklärt' };
 }
 // 2.26: einzige Regel für „darf in Ergebnissen/Karte/Empfehlungen erscheinen“: nachweislich öffentlich (oder Kundenparkplatz von Handel, Gastronomie, Hotel, Parkhaus mit ausdrücklicher Freigabe; Betriebe, Lkw-Plätze und genehmigungspflichtige nie)

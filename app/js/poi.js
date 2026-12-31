@@ -62,7 +62,9 @@ export function distToPoly(pt, flat) {
 // recs: Datensätze der Kacheln rund um die Station. Liefert Einträge im Umkreis (Luftlinie) mit Öffnungszustand.
 export const ONSITE_M = 75; // „direkt am Ladestandort“: ≤ 75 m Luftlinie vom Ladeplatz oder gleiche Adresse wie die Ladestation
 const addrKey = a => { const m = String(a || '').split(',')[0].toLowerCase().replace(/ß/g, 'ss').replace(/strasse/g, 'str').replace(/str\./g, 'str').replace(/\s+/g, ' ').trim().match(/^(.*?)\s*(\d+\s*[a-z]?)$/); return m ? m[1].replace(/[^a-z0-9äöü]/g, '') + '|' + m[2].replace(/\s/g, '') : ''; };
-export function comfortOf(st, recs, radiusM, date, cc = st.cc || 'DE') {
+const nearC = new WeakMap(); // Einträge im Umkreis mit Entfernung: hängen nicht von der Ankunftszeit ab
+function nearOf(st, recs, radiusM) {
+  const h = nearC.get(recs), k = `${radiusM}|${(st.nav || st).lat}|${(st.nav || st).lon}|${st.addr || ''}`; if (h?.k === k) return h.items;
   const dLat = radiusM / 111000 + 1e-6, seen = new Set(), items = [], p0 = st.nav || st, stAddr = addrKey(st.addr);
   for (const r of recs) {
     const x = r[6] || {}; if (!Array.isArray(x.p) && Math.abs(r[2] - p0.lat) > dLat) continue; // außerhalb des Umkreises (Breitengrad) – ohne Entfernungsrechnung
@@ -70,10 +72,12 @@ export function comfortOf(st, recs, radiusM, date, cc = st.cc || 'DE') {
     const d = Array.isArray(x.p) ? distToPoly(p0, x.p) : haversine(p0, { lat: r[2], lon: r[3] }) * 1000;
     if (d > radiusM) continue;
     const sameAddr = !!stAddr && !!x.ad && addrKey(x.ad) === stAddr;
-    items.push({ key, kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, onsite: d <= ONSITE_M || sameAddr, sameAddr,
-      state: r[0] === 'g' || r[0] === 'd' ? null : ohState(r[5], date, { cc }) });
+    items.push({ key, kat: r[0], art: artName(r), raw: r[1], name: r[4] || '', oh: r[5] || '', d: Math.round(d), lat: r[2], lon: r[3], x, onsite: d <= ONSITE_M || sameAddr, sameAddr });
   }
-  items.sort((a, b) => a.d - b.d);
+  items.sort((a, b) => a.d - b.d); nearC.set(recs, { k, items }); return items;
+}
+export function comfortOf(st, recs, radiusM, date, cc = st.cc || 'DE') {
+  const items = nearOf(st, recs, radiusM).map(i => ({ ...i, state: i.kat === 'g' || i.kat === 'd' ? null : ohState(i.oh, date, { cc }) }));
   const has = {};
   for (const i of items) (has[i.kat] ||= []).push(i);
   // je Kategorie: nächstgelegene Einrichtung und – falls verschieden – nächstgelegene laut Öffnungszeiten geöffnete
@@ -219,11 +223,13 @@ const ready = new Map();
 let cover = null;
 function setMeta(m) { if (m && (!cover || cover.g !== m.generated)) { cover = new Set(m.tiles.map(k => { const [y, x] = k.split('_').map(Number); return `${Math.floor(y / 5)}_${Math.floor(x / 5)}`; })); cover.g = m.generated; } }
 export function covered(st) { return cover ? cover.has(`${Math.floor(st.lat / (DEG * 5))}_${Math.floor(st.lon / (DEG * 5))}`) : null; }
+const recC = new WeakMap();
 export function recsFor(st, radiusM) {
   if (cover && !covered(st)) return { nodata: true };
-  const out = [];
-  for (const k of tilesNear(st, radiusM)) { if (!ready.has(k)) return null; out.push(...ready.get(k)); }
-  return out;
+  const h = recC.get(st), p0 = st.nav || st; if (h && h.gen === ready.size && h.R === radiusM && h.p0 === p0) return h.out;
+  const out = [], dLat = radiusM / 111000 + 1e-6; // 3.9.1: nur Einträge auf Höhe der Station, je Station gemerkt – der Ladeplan fragt dieselbe Station für viele Ankunftszeiten
+  for (const k of tilesNear(st, radiusM)) { if (!ready.has(k)) return null; for (const r of ready.get(k)) if (Array.isArray(r[6]?.p) || Math.abs(r[2] - p0.lat) <= dLat) out.push(r); }
+  recC.set(st, { gen: ready.size, R: radiusM, p0, out }); return out;
 }
 export async function ensureFor(stations, radiusM, onProgress) {
   const keys = new Set(); for (const st of stations) for (const k of tilesNear(st, radiusM)) if (!ready.has(k)) keys.add(k);

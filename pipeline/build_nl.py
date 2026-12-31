@@ -85,7 +85,24 @@ def window(restr: dict | None) -> dict | None:
     return w or None
 
 
-def convert_tariff(t: dict, default_vat: float = 21.0) -> dict | None:
+def tariff_window(t: dict, now: datetime | None = None) -> dict | None:
+    """3.9.1: Gesamtgültigkeit des Tarifs (OCPI start_date_time/end_date_time, fester Zeitpunkt in UTC). Ein erst künftig gültiger Tarif
+    galt bisher sofort, ein endender über sein Ende hinaus. Das „Z“ bleibt erhalten, damit der Zeitpunkt in jeder Zeitzone derselbe ist."""
+    now, w = now or datetime.now(timezone.utc), {}
+    for key, name in (("s", "start_date_time"), ("e", "end_date_time")):
+        if not t.get(name):
+            continue
+        try:
+            at = datetime.fromisoformat(t[name].replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        at = (at if at.tzinfo else at.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+        if key == "e" or at > now:
+            w[key] = at.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return w or None
+
+
+def convert_tariff(t: dict, default_vat: float = 21.0, now: datetime | None = None) -> dict | None:
     """OCPI-Tarif -> kompakter Tarif. Fremdwährung bleibt erhalten (cur); Umrechnung erst in der App (EZB-Kurs).
     OCPI 2.3 tax_included=NO: Preise zzgl. MwSt -> hier auf Brutto umgerechnet.
     Kostenfreie Anfangszeit (TIME 0 € mit max_duration) gilt als Freiminuten für spätere Zeitpreise."""
@@ -157,6 +174,8 @@ def convert_tariff(t: dict, default_vat: float = 21.0) -> dict | None:
         rate["vhi"] = round(1 + vat / 100, 4)  # Faktor für Obergrenze
     if txt:
         rate["alt"] = txt
+    if tw := tariff_window(t, now):
+        rate["w"] = tw
     if t.get("type"):
         rate["tt"] = t["type"]  # 2.10: OCPI-Tarifart (AD_HOC_PAYMENT, REGULAR, PROFILE_*)
     return rate

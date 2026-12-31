@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "chargecompare.project-state",
-  "asOf": "2026-12-30",
+  "asOf": "2026-12-31",
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
     "testedCommit": "a3cdbde4c081305ec26aded24069c172b0877215",
     "deployPinBranch": "main",
-    "rollbackCommit": "f803f9b55af4a826620656805a8ee401a1c41d52",
+    "rollbackCommit": "a3cdbde4c081305ec26aded24069c172b0877215",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Testversion 3.9.0 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; Freigabe für die Produktion und Prüfung auf echtem iPhone und Tesla offen. Produktion bleibt 3.8.2",
+    "acceptance": "Testversion 3.9.1 bereitgestellt und in Emulation, mit echten Daten und an der Testadresse geprüft; Freigabe für die Produktion und Prüfung auf echtem iPhone und Tesla offen. Produktion bleibt 3.8.2",
     "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.9.0"
+    "testVersion": "3.9.1"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -94,7 +94,11 @@
     "Ein einziger nicht ladbarer Teil darf einen Datenstand nicht verwerfen: je Teil den letzten guten Stand behalten, Alter täglich gegen eine Grenze prüfen, Wiederholung begrenzen",
     "Bestandene Tests übersahen Fehler, weil sie nur frische Profile, eine einzelne Suche und erreichbare Quellen kannten: Pflichtszenarien prüfen Ausfall, Hängen, Filterwechsel während der Suche, zweites Fenster und Versionswechsel (tests/gate390-*.mjs)",
     "Ein Test, der seinen Sollwert aus der App liest, prüft nichts: Sollwerte aus der Testwelt ableiten und die Prüfung an einer absichtlich verfälschten Kopie nachweisen",
-    "Veröffentlichte Daten nie durch leere, geschrumpfte oder ältere ersetzen; einen Rückgang erst glauben, wenn ein späterer Abruf denselben Rückgang bestätigt (pipeline/bewahren.py)"
+    "Veröffentlichte Daten nie durch leere, geschrumpfte oder ältere ersetzen; einen Rückgang erst glauben, wenn ein späterer Abruf denselben Rückgang bestätigt (pipeline/bewahren.py)",
+    "Praxisfehler 3.9.0, übertragbar: Ein Szenario galt als bestanden, weil der Test Koordinaten statt des getippten Ortsnamens nutzte, ein frisches Profil hatte, interne Listen statt des sichtbaren Bildschirms verglich und „mindestens ein Treffer“ genügte. Abnahme: Eingabe wie der Anwender, gewachsenes Profil, nur Sichtbares werten, vollständig gegen die Quelldaten zählen (tests/gate391-suche-e2e.mjs)",
+    "Eine richtige Liste reicht nicht: Auf der Karte lag der zweite Betreiber am selben Platz unter dem Preisschild des ersten. Sichtbarkeit an der Mitte jeder Marke prüfen, nicht am Vorhandensein im Dokument",
+    "Leistungsgrenzen mit fest aufgezeichneten Dienstlatenzen prüfen und den eigenen Anteil getrennt ausweisen; Messungen gegen echte Dienste schwanken und verdecken eigene Engpässe (tests/tempo391-e2e.mjs)",
+    "Tarifgültigkeit sind Kalendertage am Ort der Station; Vergleiche in UTC oder Gerätezeit erzeugen um Mitternacht Lücken und falsche Preise (tests/tarifwechsel391.test.mjs)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",

@@ -54,6 +54,14 @@ export function countryAt(g, lat, lon, margin = 2.5) {
   for (const [a, b] of around(lat, lon, margin)) { const o = rawCountry(g, a, b); if (o && o !== c) return null; }
   return c;
 }
+// 3.9.1: wahrscheinliches Land auch grenznah und an der Küste (Lage selbst, sonst das einzige Land in der Umgebung) – nur für die Frage, ob es dort ein amtliches Verzeichnis gibt
+export function likelyCountry(g, st) {
+  if (st.cc) return st.cc; if (!g || st.lat == null) return null;
+  const c = rawCountry(g, st.lat, st.lon); if (c && c !== '?') return c;
+  const l = new Set(around(st.lat, st.lon, 2.5).map(([a, b]) => rawCountry(g, a, b)).filter(Boolean)); return l.size === 1 && !l.has('?') ? [...l][0] : null;
+}
+// Alle Länder im Umkreis (Lage selbst und je acht Punkte in halber und voller Entfernung). Die Grenzlinien sind vereinfacht: 299 von 75.690 deutschen Registerstandorten liegen danach knapp im Nachbarland
+export function landsNear(g, lat, lon, km = 2.5) { const l = new Set([[lat, lon], ...around(lat, lon, km / 2), ...around(lat, lon, km)].map(([a, b]) => rawCountry(g, a, b))); l.delete(null); return l; }
 // Region: true (eindeutig innen), false (eindeutig außen), null (grenznah)
 export function inRegion(g, code, lat, lon, margin = 1) {
   const rs = g?.regions?.[code]; if (!rs) return null;

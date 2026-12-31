@@ -6,7 +6,7 @@
 import { dataUrl, fetchIn } from './config.js';
 // 3.5: Testversionen bringen ihren eigenen Tarifkatalog mit (<meta name="cc-catalog">), damit neue Tarife geprüft werden können, ohne den Datenbestand der Produktivversion zu ändern
 const OWN_CAT = typeof document !== 'undefined' && document.querySelector?.('meta[name="cc-catalog"]')?.content || '';
-import { STATUS, localParts, stationTz } from './core.js';
+import { STATUS, localParts, stationTz, dayValid } from './core.js';
 const grpOf = gs => gs.length ? { kw: Math.max(0, ...gs.map(g => g.kw || 0)) || null, cur: gs.some(g => g.cur === 'dc') ? 'dc' : gs.every(g => g.cur === 'ac') ? 'ac' : null } : null;
 
 let catP = null, statusP = null, catT = 0, catV = null;
@@ -79,7 +79,9 @@ function regionFits(r, st) {
   if (r.regionUnsure && v(r.regionUnsure) != null) return false;
   return true;
 }
-const validAt = (r, now) => (!r.from || now >= new Date(r.from)) && (!r.to || now <= new Date(r.to + 'T23:59:59'));
+// 3.9.1: „von/bis Tag“ gilt in der Ortszeit der Station und schließt beide Tage ein. Vorher galt „von“ ab Mitternacht UTC, „bis“ nach Gerätezeit –
+// in Mitteleuropa fehlte dadurch bei jedem Tarifwechsel von 0 bis 1 Uhr (Sommer: 2 Uhr) jeder Preis.
+const validAt = (r, date, st) => dayValid(r, date, stationTz(st));
 
 // Gültigkeit der Tarifangabe nach Datenqualität (2.9): automatisch auf der offiziellen Seite bestätigt ≤ 10 Tage -> BESTÄTIGT;
 // Seite weicht ab -> VERALTET (nicht im Vergleich); offizielle Seite bei der Pflege gelesen ≤ 90 Tage -> HINWEIS;
@@ -130,6 +132,12 @@ export function motorwayOf(st, provider = null) {
 }
 const mwFits = (r, st, provider) => r.motorway == null ? true : r.motorway === 'unsure' ? motorwayOf(st, provider) == null : motorwayOf(st, provider) === r.motorway;
 
+// 3.9.1: Regel, die zum Zeitpunkt t gilt – dieselbe, sonst (Tarifwechsel zu einem Datum) die Nachfolgeregel desselben Tarifs für diese Station
+function ruleOn(r, t, provider, plan, groups, st, mine) {
+  if (!(r.from || r.to) || validAt(r, t, st)) return r;
+  const f = (plan.rules || []).filter(x => (!mine || x.scope === 'own') && fits(x, st, provider, groups, t));
+  return f.sort((a, b) => ruleEnergyAt(a, t, stationTz(st)) - ruleEnergyAt(b, t, stationTz(st)))[0] || unknownPowerCap(plan, st, provider, groups, t, mine);
+}
 function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = [], date = now, st = null) {
   const cur = r.currency || plan.currency || 'EUR', tz = stationTz(st), e = fxConv(ruleEnergyAt(r, date, tz), cur, rates);
   if (e == null) return null;
@@ -148,17 +156,18 @@ function offerFromRule(r, provider, plan, catalog, now, rates, mine, groups = []
     idle: r.idle ? { v: fxConv(r.idle.v, cur, rates), from: r.idle.from, cap: r.idle.cap != null ? fxConv(r.idle.cap, cur, rates) : null, note: r.idle.note || null } : null,
     methods: mine ? ['contract'] : (plan.methods || null), payText: mine ? `${provider.name}: deine Ladekarte/App (${plan.name})` : (plan.payText || 'Ad-hoc laut Anbieter (Zahlungsform je Ladepunkt nicht belegt)'),
     requires: mine ? `${provider.name} – ${plan.name} (${planTypeText(plan)}; laut deinem Profil vorhanden)` : null, preauth: plan.preauth ?? null, payUrl: plan.payUrl || null,
-    payBasis: null, official: plan.source?.quality === 'official', tz, tod: !!r.times, window: null, priceAt: t => fxConv(ruleEnergyAt(r, t, tz), cur, rates), grp: grpOf(groups.filter(g => ruleFits(r, [g]))) || (r.upToWhy?.startsWith('Ladeleistung unbekannt') ? grpOf(groups.filter(g => g.kw == null)) : null), payStatus: adhocPay ? STATUS.OK : undefined,
+    payBasis: null, official: plan.source?.quality === 'official', tz, tod: !!r.times, step: ruleOn(r, new Date(+date + 864e5), provider, plan, groups, st, mine) !== r, window: null,
+    priceAt: t => { const x = ruleOn(r, t, provider, plan, groups, st, mine); return x ? fxConv(ruleEnergyAt(x, t, tz), x.currency || plan.currency || 'EUR', rates) : null; }, grp: grpOf(groups.filter(g => ruleFits(r, [g]))) || (r.upToWhy?.startsWith('Ladeleistung unbekannt') ? grpOf(groups.filter(g => g.kw == null)) : null), payStatus: adhocPay ? STATUS.OK : undefined,
   };
 }
-const fits = (r, st, provider, groups, date) => r.energy != null && opFits(r, st, provider) && ccFits(r.cc ? r : { ...r, cc: provider.cc }, st) && mwFits(r, st, provider) && validAt(r, date) && ruleFits(r, groups);
+const fits = (r, st, provider, groups, date) => r.energy != null && opFits(r, st, provider) && ccFits(r.cc ? r : { ...r, cc: provider.cc }, st) && mwFits(r, st, provider) && validAt(r, date, st) && ruleFits(r, groups);
 const eff = o => o.energyHi ?? o.energy;
 // 2.10: unbekannte Leistung – nur wenn die Regeln des Tarifs für diese Station ALLE Leistungsklassen lückenlos abdecken,
 // ist der höchste Preis eine belegte Obergrenze. Fehlt eine Klasse (z. B. ELEN außerhalb der Autobahn über 50 kW), kein Preis.
 function unknownPowerCap(plan, st, provider, groups, date, scopeOwn) {
   const ug = groups.filter(g => g.kw == null); if (!ug.length) return null;
   const curs = [...new Set(ug.map(g => g.cur))];
-  const base = (plan.rules || []).filter(r => r.energy != null && (!scopeOwn || r.scope === 'own') && (scopeOwn || r.scope !== 'partner') && opFits(r, st, provider) && ccFits(r, st) && mwFits(r, st, provider) && validAt(r, date));
+  const base = (plan.rules || []).filter(r => r.energy != null && (!scopeOwn || r.scope === 'own') && (scopeOwn || r.scope !== 'partner') && opFits(r, st, provider) && ccFits(r, st) && mwFits(r, st, provider) && validAt(r, date, st));
   let best = null, lo = Infinity;
   for (const cur of curs) {
     const rs = base.filter(r => cur === 'unk' ? true : (r.cur === 'any' || !r.cur || r.cur === cur));
@@ -200,7 +209,7 @@ export function contractOffers(st, groups, catalog, mine, now = new Date(), rate
       if (best) { out.push(best); continue; }
     }
     // nicht zuordenbar: Partner/Roaming – nur Hinweis, nie Ranking
-    const part = (plan.rules || []).find(r => r.scope === 'partner' && validAt(r, date));
+    const part = (plan.rules || []).find(r => r.scope === 'partner' && validAt(r, date, st));
     if (part || plan.unknownStation || plan.unknown) {
       const f = v => v.toFixed(2).replace('.', ',');
       const range = part?.energyLo != null ? ` (${f(part.energyLo)}–${f(part.energyHi)} €/kWh je Ladepunkt)` : part?.energy != null ? ` (Partner-/Roamingpreis ${f(part.energy)}${part.energyDc != null ? ' AC / ' + f(part.energyDc) + ' DC' : ''} €/kWh, falls die Station zum Partnernetz gehört)` : '';

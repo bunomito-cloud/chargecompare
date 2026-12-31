@@ -70,17 +70,11 @@ def qc_tariff(raw: dict, now: datetime) -> dict | None:
             vat = vats.pop()
             if all(_clean(v * (1 + vat / 100)) for v in kwh) and not all(_clean(v) for v in kwh):
                 t['tax_included'] = 'NO'  # OCPI 2.2.1: Preise netto; Bruttowert glatt -> belegt
-    rate = convert_tariff(t, default_vat=20.0)
+    rate = convert_tariff(t, default_vat=20.0, now=now)
     if not rate:
         return None
     if tax == 'NO' and not any(pc.get('vat') is not None for el in t.get('elements') or [] for pc in el.get('price_components') or []):
         rate['vq'] = 'unklar'; rate['vhi'] = 1.0  # netto ohne gemeldeten Satz: 20 % angenommen -> nur Obergrenze
-    if t.get('start_date_time'):
-        try:
-            if datetime.fromisoformat(t['start_date_time'].replace('Z', '+00:00')) > now:
-                rate['w'] = {'s': t['start_date_time'].replace('Z', '')[:19]}
-        except ValueError:
-            pass
     if any(pc.get('type') == 'CONGESTION_TIME' and pc.get('price') for el in t.get('elements') or [] for pc in el.get('price_components') or []):
         rate['alt'] = ((rate.get('alt') or '') + ' · Auslastungsgebühr möglich (CONGESTION_TIME, nur bei hoher Auslastung; nicht eingerechnet)').strip(' ·')
     rate['q'] = 'qc'

@@ -1,13 +1,13 @@
 // Datenzugriff: Geocoding, Routing, Stationsquellen (AFIR-DE, NDW-NL, OCM) und Normalisierung.
 import { ohText } from './oh.js';
 import { dataUrl } from './config.js';
-import { attachAccess, attachLimits, prefetchAccess } from './access.js';
+import { attachAccess, attachLimits, attachNets, prefetchAccess } from './access.js';
 import { contractOffers } from './contracts.js';
 import { groupSites, ocmDuplicate, attachOSM, osmSupplements, sameOperator, sameFamily, opTokens, aliasDuplicate, curDisjoint } from './sites.js';
 import { loadTiles as loadPoiTiles } from './poi.js';
 import { usability, RECOMMENDABLE, KIND_LABEL } from './tariff.js';
 import { loadRegions, placeStation, AREA as GEBIET } from './region.js';
-import { nearestOnRoute, tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
+import { nearestOnRoute, tilesForRadius, tilesForRoute, tilesForBox, haversine, evalRate, lapsedRate, stepsSoon, nextChange, cheapestAhead, machineStatus, researchStatus, parseFreeText, STATUS, RANKABLE, stationTz, localParts, priceSanity } from './core.js';
 
 export const SRC = {
   afir: { name: 'Mobilithek AFIR (via Ladekrone)', url: 'https://uekala.github.io/ladekrone/v1', info: 'https://github.com/uekala/ladekrone' },
@@ -43,7 +43,8 @@ async function getJSON(url, opts = {}, ms = 25000) {
 }
 
 // ---------- Geocoding (Nominatim) ----------
-const EU = 'de,at,ch,it,nl,be,lu,fr,es,pt,hr,si,cz,pl,dk,hu,sk';
+const EU = 'de,at,ch,li,it,sm,va,nl,be,lu,fr,mc,ad,es,pt,gb,ie,dk,se,no,fi,is,pl,cz,sk,hu,si,hr,ba,rs,me,xk,mk,al,gr,cy,mt,bg,ro,md,ua,ee,lv,lt,gi,im,je,gg,fo,ax'; // 3.9.1: zuerst in Europa suchen, weltweit nur, wenn dort nichts so heißt
+export const inEurope = cc => !cc || EU.split(',').includes(cc.toLowerCase());
 const BIG = ['state', 'province', 'region', 'country', 'state_district', 'continent'];
 const CITY = ['city', 'town', 'village'];
 // Ergebnisse je Sitzung merken (keine Wiederholungsanfragen); Rückfall auf Photon (komoot, OSM-Daten), wenn Nominatim
@@ -53,7 +54,7 @@ export async function geocode(q) {
   const key = q.trim().toLowerCase();
   if (geoCache.has(key)) return geoCache.get(key);
   let res;
-  try { res = await nominatim(q); }
+  try { res = await nominatim(q); if (!res.length && !/^\s*\d{4,5}\s*$/.test(q)) res = await nominatim(q, true); }
   catch (e) {
     try { res = await photon(q); }
     catch { await new Promise(r => setTimeout(r, 1500)); res = await nominatim(q).catch(() => { throw e; }); } // ein zweiter Versuch, dann verständlicher Fehler
@@ -66,17 +67,17 @@ async function photon(q) {
   const u = new URL('https://photon.komoot.io/api/');
   u.search = new URLSearchParams({ q: q.trim(), limit: '6', lang: 'de' });
   const j = await getJSON(u, {}, 15000);
-  const f = (j?.features || []).filter(x => x.geometry?.type === 'Point');
+  const f = (j?.features || []).filter(x => x.geometry?.type === 'Point'); if (f.some(x => inEurope(x.properties.countrycode))) f.splice(0, f.length, ...f.filter(x => inEurope(x.properties.countrycode)));
   f.sort((a, b) => PH_BIG.includes(a.properties.type) - PH_BIG.includes(b.properties.type));
   return f.map(x => { const p = x.properties, [lon, lat] = x.geometry.coordinates;
-    return { lat, lon, label: [p.name, p.street && `${p.street} ${p.housenumber || ''}`.trim(), p.postcode, p.city, p.country].filter(Boolean).join(', '), type: p.type, short: [p.city || p.name, p.postcode, p.countrycode].filter(Boolean).join(' · '), cc: p.countrycode, via: 'photon' }; });
+    return { lat, lon, label: [p.name, p.street && `${p.street} ${p.housenumber || ''}`.trim(), p.postcode, p.city, p.country].filter(Boolean).join(', '), nm: p.name, type: p.type, short: [p.city || p.name, p.postcode, p.countrycode].filter(Boolean).join(' · '), cc: p.countrycode, via: 'photon' }; });
 }
 let lastNom = 0;
-async function nominatim(q) {
+async function nominatim(q, world = false) {
   { const w = lastNom + 1100 - Date.now(); lastNom = Date.now() + Math.max(0, w); if (w > 0) await new Promise(r => setTimeout(r, w)); } // höchstens 1 Anfrage je Sekunde – nur, wenn wirklich abgefragt wird
   const u = new URL('https://nominatim.openstreetmap.org/search');
   const plz = /^\s*\d{4,5}\s*$/.test(q);
-  u.search = new URLSearchParams({ q: q.trim(), format: 'jsonv2', limit: '6', addressdetails: '1', 'accept-language': 'de', ...(plz ? { countrycodes: EU } : {}) });
+  u.search = new URLSearchParams({ q: q.trim(), format: 'jsonv2', limit: '6', addressdetails: '1', 'accept-language': 'de', ...(world ? {} : { countrycodes: EU }) });
   let res = (await getJSON(u, { headers: { Accept: 'application/json' } })) || [];
   if (plz) res = [...res].sort((x, y) => (x.address?.country_code !== 'de') - (y.address?.country_code !== 'de'));
   res = [...res].sort((x, y) => BIG.includes(x.addresstype) - BIG.includes(y.addresstype));
@@ -86,7 +87,7 @@ async function nominatim(q) {
     const c = res.find(r => CITY.includes(r.addresstype) && r.name?.split(/[ ,-]/)[0] === n0 && Math.hypot(r.lat - res[0].lat, (r.lon - res[0].lon) * 0.7) < 0.45);
     if (c) res = [c, ...res.filter(r => r !== c)];
   }
-  return res.map(r => ({ lat: +r.lat, lon: +r.lon, label: r.display_name, type: r.addresstype, short: [r.address?.city || r.address?.town || r.address?.village || r.address?.county || r.name, r.address?.postcode, r.address?.country_code?.toUpperCase()].filter(Boolean).join(' · '), cc: r.address?.country_code?.toUpperCase() }));
+  return res.map(r => ({ lat: +r.lat, lon: +r.lon, label: r.display_name, nm: r.name, type: r.addresstype, short: [r.address?.city || r.address?.town || r.address?.village || r.address?.county || r.name, r.address?.postcode, r.address?.country_code?.toUpperCase()].filter(Boolean).join(' · '), cc: r.address?.country_code?.toUpperCase() }));
 }
 
 // ---------- Routing (OSRM, Rückfall FOSSGIS/OSM Deutschland) ----------
@@ -207,20 +208,19 @@ export async function roadDistances(from, dests, ms = 6000) { // 3.9.0: nur eine
 // 2.15: richtungsgebundener Umweg: Route-Punkt A (vor der Station) → Station → Route-Punkt B (danach), minus Strecke A→B entlang der Route.
 // A/B liegen auf der befahrenen Richtungsfahrbahn (OSRM-Geometrie) – Rastanlagen der Gegenrichtung erhalten so ihren echten Umweg.
 export async function detoursDir(items) {
-  const out = new Array(items.length).fill(null), jobs = [];
-  for (let i = 0; i < items.length; i += 48) jobs.push(async () => {
-    const ch = items.slice(i, i + 48), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`;
-    const c1 = ch.flatMap(x => [x.a, x.st]).map(f).join(';'), c2 = ch.flatMap(x => [x.st, x.b]).map(f).join(';');
-    const src = ch.map((_, j) => 2 * j).join(';'), dst = ch.map((_, j) => 2 * j + 1).join(';');
+  const out = new Array(items.length).fill(null), jobs = [], N = 33; // 3.9.1: Hin- und Rückweg in einer Abfrage (je Station A, Station, B; höchstens 99 Punkte) – weniger Abfragen und eine Warterunde weniger
+  for (let i = 0; i < items.length; i += N) jobs.push(async () => {
+    const ch = items.slice(i, i + N), f = p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`, n = ch.length, idx = (...k) => k.flatMap(m => ch.map((_, j) => 3 * j + m)).join(';');
+    const c = ch.flatMap(x => [x.a, x.st, x.b]).map(f).join(';'), q = `${c}?sources=${idx(0, 1)}&destinations=${idx(1, 2)}&annotations=distance`;
     // Fahrtrichtung mitgeben, damit der Messpunkt auf der richtigen Fahrbahn einrastet; unterstützt der Dienst das nicht, ohne Richtung
-    const bg = p => p.brg == null ? '' : `${p.brg},45`, b1 = ch.flatMap(x => [bg(x.a), '']).join(';'), b2 = ch.flatMap(x => ['', bg(x.b)]).join(';'), ask = (c, b) => { const q = `${c}?sources=${src}&destinations=${dst}&annotations=distance`; return /\d/.test(b) ? table(`${q}&bearings=${b}`).then(r => { if (!r?.distances) throw new Error('ohne Richtung'); return r; }).catch(() => table(q)) : table(q); };
+    const bg = p => p.brg == null ? '' : `${p.brg},45`, b = ch.flatMap(x => [bg(x.a), '', bg(x.b)]).join(';');
     try {
-      const [r1, r2] = await Promise.all([ask(c1, b1), ask(c2, b2)]);
-      ch.forEach((x, j) => { const d1 = r1?.distances?.[j]?.[j], d2 = r2?.distances?.[j]?.[j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
+      const r = /\d/.test(b) ? await table(`${q}&bearings=${b}`).then(r => { if (!r?.distances) throw new Error('ohne Richtung'); return r; }).catch(() => table(q)) : await table(q);
+      ch.forEach((x, j) => { const d1 = r?.distances?.[j]?.[j], d2 = r?.distances?.[n + j]?.[n + j]; out[i + j] = d1 == null || d2 == null ? null : Math.max(0, (d1 + d2) / 1000 - x.baseKm); });
     } catch { }
   });
   const work = async () => { for (let j; (j = jobs.shift());) await j(); };
-  await Promise.all([work(), work()]); // höchstens zwei Pakete gleichzeitig (freier Dienst)
+  await Promise.all([work(), work(), work(), work()]); // höchstens vier Abfragen gleichzeitig wie bisher (freier Dienst)
   return out;
 }
 export async function detours(pairs) {
@@ -374,7 +374,7 @@ const LAND = /\s(?:Baden-Württemberg|Bayern|Berlin|Brandenburg|Bremen|Hamburg|H
 export const plainAddr = a => { const s = String(a || ''); return /\d/.test(s.split(LAND)[0]) ? s.replace(LAND, '') : s; };
 export function normTile(s, src) {
   const groups = (s.g || []).map(g => ({ n: g.n, cur: g.c, kw: g.kw || null, conn: g.k || [], r: g.r || [] }));
-  return { access: src === 'afir' ? 'Standort- und Preismeldung (AFIR); kein Zugangsnachweis' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, lim: s.ac || null, id: s.id, src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: src === 'afir' ? plainAddr(s.a) : s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: ohText(s.oh), updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
+  return { access: src === 'afir' ? 'Standort- und Preismeldung (AFIR); kein Zugangsnachweis' : src === 'ch' ? 'Öffentlich zugänglich (Verzeichnis ich-tanke-strom.ch, BFE)' : src === 'fr' ? 'Öffentlich zugänglich (nationale IRVE-Basis, Betreibermeldung)' : src === 'odh' ? 'Öffentlich zugänglich (Open Data Hub Südtirol)' : 'Öffentlich zugänglich (NDW-Register öffentlicher Ladepunkte)', payCaps: s.pc || null, lim: s.ac || null, noPrice: s.noPrice || null, id: s.id, src, op: s.o || '', name: s.b || s.o || '', brand: s.b || '', addr: src === 'afir' ? plainAddr(s.a) : s.a || '', lat: s.la, lon: s.lo, cc: s.cc || (src === 'afir' ? 'DE' : ''), groups, rates: s.r || [], extra: s.x || [], oh: ohText(s.oh), updated: s.u, gen: s._gen, status: s.st && s._stAt ? { src: src === 'ch' || src === 'odh' ? src : s.s === 'mobi' ? 'mobi' : 'ndw', at: src === 'odh' || s.s === 'mobi' ? (s.st.t || s._stAt) : s._stAt, dc: s.st.dc, ac: s.st.ac, u: s.st.u, changed: s.st.t } : null, isTesla: /tesla/i.test(s.o || '') || s.s === 'tesla' };
 }
 
 export function normOCM(p) {
@@ -451,11 +451,12 @@ export function qwelloPrices() {
   const old = qwelloP; qwelloT = Date.now();
   return qwelloP = getJSON(dataUrl('data/qwello/de.json'), { cache: 'no-cache' }).then(d => ({ meta: d, map: new Map((d.entries || []).map(e => [e.k, e.r])) })).catch(() => { qwelloT = 0; return old; });
 }
+const isQwello = s => /qwello/i.test(`${s.s || ''} ${s.o || ''}`);
 export function enrichQwello(stations, q) {
   if (!q) return 0;
   let n = 0;
   for (const s of stations) {
-    if (!/qwello/i.test(`${s.s || ''} ${s.o || ''}`) || (s.r && s.r.length)) continue;
+    if (!isQwello(s) || (s.r && s.r.length)) continue;
     const r = q.map.get(afirAddrKey(s.a));
     if (!r) continue;
     s.r = [{ ...r, u: q.meta.generated }]; s.g = (s.g || []).map(g => ({ ...g, r: [0] })); n++;
@@ -504,6 +505,10 @@ const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? 
   const odh = await odhP, mobi = await mobiP, qw = await qwP;
   if (profile) { const m = corridorKm + 3; for (const s of [odh, mobi]) s.stations = s.stations.filter(x => nearestOnRoute(profile, { lat: x.la, lon: x.lo }, m).d <= m); }
   const nQw = enrichQwello([...de.stations, ...mobi.stations], qw);
+  // 3.9.1: Liefert die Preissuche nichts Verwertbares, steht das bei den Quellen und an jeder betroffenen Station – nicht nur „Preis unbekannt“
+  const noQw = [...de.stations, ...mobi.stations].filter(s => isQwello(s) && !s.r?.length), qwGap = qw?.map.size ? null : qw ? `Die Preissuche von Qwello lieferte beim letzten Abruf (${new Date(qw.meta.generated).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}) keine auswertbaren Preise` : 'Die Preissuche von Qwello ist gerade nicht erreichbar';
+  for (const s of noQw) s.noPrice = qwGap;
+  if (qwGap && noQw.length) sources.push({ name: 'Qwello – offizielle Preissuche', ok: false, info: `${qwGap}. ${noQw.length} Qwello-Stationen bleiben sichtbar, aber ohne Preis; der Abruf wird automatisch wiederholt`, url: 'https://qwello.de/de/preise' });
   if (qw && nQw) sources.push({ name: 'Qwello – offizielle Preissuche', ok: true, info: `${nQw} Qwello-Stationen mit Direktpreis (Zuordnung über Adresse), Stand ${new Date(qw.meta.generated).toLocaleString('de-DE')}${feedNote('qwello', qw.meta.generated)}`, generated: qw.meta.generated, url: 'https://qwello.de/de/preise' });
   // 2.12: eigener Mobilithek-Bezug (falls eingerichtet) ersetzt für dieselben Betreiber den Ladekrone-Stand – keine Doppelungen
   if (mobi.meta?.operators?.length) {
@@ -567,7 +572,7 @@ const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? 
   let noCur = [];
   if (current === 'dc') {
     const reg = new Set([...de.stations, ...nl.stations, ...ch.stations, ...frx.stations, ...odh.stations].map(x => `${Math.floor(x.la / 0.25)}_${Math.floor(x.lo / 0.25)}`));
-    const known = x => x.groups[0]?.cur !== 'unk' || reg.has(`${Math.floor(x.lat / 0.25)}_${Math.floor(x.lon / 0.25)}`); noCur = sup.filter(x => !known(x)); sup = sup.filter(known); // 3.9.0: nicht stillschweigend – die Anzeige nennt ihre Zahl
+    const known = x => x.groups[0]?.cur !== 'unk' || reg.has(`${Math.floor(x.lat / 0.25)}_${Math.floor(x.lon / 0.25)}`); noCur = sup.filter(x => !known(x)); sup = sup.filter(known); for (let i = all.length - 1; i >= 0; i--) if (unkOnly(all[i])) noCur.push(...all.splice(i, 1)); // 3.9.0: nicht stillschweigend – die Anzeige nennt ihre Zahl
   }
   all.push(...sup);
   if (!cs.ok && !cs.late || cs.failed) miss('osmcs');
@@ -578,6 +583,7 @@ const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? 
   const until = Math.max(t0 + budget, performance.now() + 1500), left = () => Math.max(0, until - performance.now()), geo = await Promise.race([regionsP, new Promise(r => setTimeout(r, left(), null))]);
   const checked = [...all, ...noCur]; // auch Stationen ohne Stromart: gezählt wird nur, was nach derselben Zugangsprüfung erscheinen dürfte
   if (geo) for (const [i, st] of checked.entries()) { if (profile && nearestOnRoute(profile, st, corridorKm).d > corridorKm) continue; placeStation(geo, st); if (i % 150 === 149) await breathe(); }
+  const netWait = attachNets(checked, geo); // 3.9.1: Länder ohne amtliches Verzeichnis
   // 3.5: Zugangsnachweis (Deutschland) getrennt vom Preis – Ladesäulenregister der Bundesnetzagentur
   const [ac, lm] = await Promise.all([attachAccess(checked, { geo: !!geo, left }), attachLimits(checked, left)]);
   if (noCur.length) { const known = x => x.groups.some(g => g.cur !== 'unk'); all.push(...noCur.filter(known)); noCur = noCur.filter(x => !known(x)); } // Stromart steht im Register
@@ -585,7 +591,7 @@ const cosLa = center && Math.cos(center.lat * Math.PI / 180), field = profile ? 
   if (ac.n) sources.push(ac.ok ? { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: true, info: `Zugangsnachweis für ${ac.n} Stationen in Deutschland, Registerstand ${new Date(ac.stand).toLocaleDateString('de-DE')} (CC BY 4.0, Bundesnetzagentur.de)`, url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html' }
     : { name: 'Ladesäulenregister (Bundesnetzagentur)', ok: false, info: 'nicht vollständig ladbar – Stationen ohne prüfbaren öffentlichen Zugang bleiben ausgeblendet' });
   if (ac.noLand) sources.push({ name: 'Länderzuordnung', ok: false, info: `nicht ladbar – ${ac.noLand} Station${ac.noLand === 1 ? '' : 'en'} im Raum Deutschland ohne prüfbaren öffentlichen Zugang ausgeblendet` });
-  closed = true; if (ac.noLand) gaps.push('Länderzuordnung'); if (ac.n && !ac.ok) gaps.push('Ladesäulenregister'); if (!lm.ok) gaps.push('NDW-Zugangsangaben');
+  closed = true; if (ac.noLand || netWait) gaps.push('Länderzuordnung'); if (ac.n && !ac.ok) gaps.push('Ladesäulenregister'); if (!lm.ok) gaps.push('NDW-Zugangsangaben');
   return { stations: all, sources, gaps, late, noCur, teslaFx: ts?.meta?.fx || null };
 }
 
@@ -612,10 +618,10 @@ function groupMatches(g, f) {
 }
 
 export function matchingGroups(st, f) { return st.groups.filter(g => groupMatches(g, f)); }
-// Gruppen, deren Stromart oder Leistung unbekannt ist (nur ergänzte Stationen): Filter weder bestätigt noch widerlegt
+// Gruppen, deren Stromart oder Leistung unbekannt ist: Filter weder bestätigt noch widerlegt. 3.9.1: für alle Quellen, vorher nur für ergänzte Stationen –
+// Register ohne Leistungsangabe (z. B. Südtirol) fielen mit jeder Mindestleistung ohne Hinweis heraus
 export function unsureGroups(st, f) {
-  if (!st.supplement) return [];
-  return st.groups.filter(g => !groupMatches(g, f) && (g.cur === 'unk' || (g.kw == null && (!f.current || f.current === 'any' || g.cur === f.current))));
+  return st.groups.filter(g => !groupMatches(g, f) && (g.cur === 'unk' || (g.cur === 'dc' && !g.conn?.length && groupMatches(g, { ...f, ccsOnly: false })) || (g.kw == null && (!f.current || f.current === 'any' || g.cur === f.current))));
 }
 
 export function fxText(cur, rates) { const r = rates?.[cur]; return r ? `1 EUR = ${String(r).replace('.', ',')} ${cur} (${rates._src || 'EZB-Referenzkurs'}${rates._date ? ', ' + new Date(rates._date).toLocaleDateString('de-DE') : ''}; Kartenabrechnung kann abweichen)` : `kein Kurs für ${cur}`; }
@@ -647,12 +653,12 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
   for (const i of idx) {
     const rate = st.rates[i]; if (!rate) continue;
     if (/^PROFILE_/.test(rate.tt || '') || (hasAdhocType && rate.tt && rate.tt !== 'AD_HOC_PAYMENT')) continue;
-    const p0 = evalRate(rate, date, tz); if (!p0) continue;
+    const p1 = evalRate(rate, date, tz), gone = p1 ? null : lapsedRate(rate, date, tz), p0 = p1 || gone; if (!p0) continue; // 3.9.1: Preis abgelaufen, Nachfolger noch nicht gemeldet – letzten Stand mit Enddatum zeigen, nicht vergleichen
     const gs = groups.filter(g => (g.r || []).includes(i)); // 2.10: Preis gilt nur für diese Ladepunkte (Leistung/Stromart nicht mischen)
     const cur = rate.cur || 'EUR', cv = v => v == null ? null : fx(v, cur, fxRates);
     const p = cur === 'EUR' ? p0 : { ...p0, energy: cv(p0.energy), session: cv(p0.session) || 0, minute: p0.minute && { ...p0.minute, v: cv(p0.minute.v), cap: p0.minute.cap != null ? cv(p0.minute.cap) : null }, idle: p0.idle && { ...p0.idle, v: cv(p0.idle.v) } };
     if (p.energy == null) continue; // kein Wechselkurs -> kein erfundener Europreis
-    const q = machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
+    const q = gone ? { status: STATUS.OLD, why: `Der gemeldete Preis galt bis ${gone.until.toLocaleDateString('de-DE', { timeZone: tz })}; ein neuer Preis liegt noch nicht vor` } : machineStatus({ generated: st.gen, updated: rate.u, now, vq: rate.vq });
     const hiF = rate.vq === 'unklar' ? rate.vhi || 1.21 : null;
     const nx = () => { const nc = nextChange(rate, date, tz); return nc && cur !== 'EUR' ? { ...nc, energy: cv(nc.energy) } : nc; }, ahd = () => { const ah = cheapestAhead(rate, date, tz), a2 = ah && cur !== 'EUR' ? { ...ah, energy: cv(ah.energy) } : ah; return a2 && a2.energy != null && a2.energy < p.energy ? a2 : null; };
     out.push(lazyTimes({
@@ -660,7 +666,7 @@ function machineOffers(st, groups, date, now, fxRates = {}) {
       energy: p.energy, energyHi: hiF ? +(p.energy * hiF).toFixed(4) : null, minute: p.minute, session: p.session, idle: p.idle,
       status: q.status, why: (rate.q === 'qwello' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizieller Direktpreis des Betreibers (Qwello-Preissuche)') : rate.q === 'qc' ? q.why.replace(/^Offizielle AFIR-\/OCPI-Meldung des Betreibers/, 'Offizielle Betreibermeldung im französischen QualiCharge-Register') : q.why) + (st.cc === 'DE' && rate.vq !== 'unklar' && !rate.ft && cur === 'EUR' ? ` · Bruttopreis inkl. 19 % MwSt. (netto ≈ ${(p.energy / 1.19).toFixed(3).replace('.', ',')} €/kWh)` : '') + (rate.ft ? ` · Preis aus dem Freitext der Betreibermeldung („${(rate.alt || '').slice(0, 80)}“) – MwSt-Ausweis nicht strukturiert gemeldet${rate.xf ? '; weitere Gebühren laut Text, nicht eingerechnet' : ''}` : '') + (cur !== 'EUR' ? ` · Originalpreis ${p0.energy.toFixed(4).replace('.', ',')} ${cur}/kWh, umgerechnet ${fxText(cur, fxRates)}` : '') + (rate.q === 'qwello' ? ` · Direktpreis laut offizieller Qwello-Preissuche (Energiepreis + Infrastruktur-Nutzungsgebühr; Zuordnung über Straße, Hausnummer, PLZ) · Infrastrukturgebühr läuft laut Qwello, solange das Fahrzeug verbunden ist – Gesamtkosten gelten bei Abstecken direkt nach Ladeende · ${(rate.p || []).some(c => c.t === 'min' && c.cap != null) ? 'Nachtdeckelung laut Tarif dieser Station' : 'ohne Nachtdeckelung (z. B. Berlin)'}${rate.mix ? ' – an dieser Adresse unterschiedliche Säulentarife, höherer Wert' : ''}` : '') + (rate.q === 'qc' ? ` · Tarif aus dem staatlichen QualiCharge-Register (OCPI je Ladepunkt, Licence Ouverte 2.0)${rate.vq === 'unklar' ? ' – MwSt-Ausweis nicht eindeutig, Obergrenze inkl. 20 % MwSt.' : ''}${rate.alt ? ` · „${rate.alt.slice(0, 120)}“` : ''}` : '') + (rate.tt === 'AD_HOC_PAYMENT' ? ' · Tarifart laut Betreiber: Ad-hoc-Zahlung' : rate.tt === 'REGULAR' ? ' · Tarifart laut Betreiber: regulär' : ''), adhocTariff: rate.tt === 'AD_HOC_PAYMENT', source: rate.q === 'qwello' ? 'Qwello – offizielle Preissuche' : rate.q === 'qc' ? 'QualiCharge-Tarifregister (Frankreich)' : SRC[MSRC[st.src] || 'ndw'].name, sourceUrl: rate.q === 'qwello' ? 'https://qwello.de/de/preise' : rate.q === 'qc' ? 'https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes' : SRC[MSRC[st.src] || 'ndw'].info,
       vatIncl: rate.vq === 'unklar' ? null : true, updated: rate.u, fetched: st.gen, currency: cur, feesUnknown: !!rate.xf, energyOrig: cur !== 'EUR' ? p0.energy : undefined, methods: null, payBasis: EU_AFIR(st.cc) ? 'afir' : null, payText: EU_AFIR(st.cc) ? PAY.adhoc : PAY.unknown, payStatus: STATUS.HINT,
-      alt: rate.alt || null, rate, tz, grp: grpOf(gs), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
+      alt: rate.alt || null, rate, tz, grp: grpOf(gs), step: !gone && stepsSoon(rate, date, tz), priceAt: t => cv(evalRate(rate, t, tz)?.energy ?? null),
     }, nx, ahd));
   }
   return out;
@@ -688,7 +694,7 @@ function researchOffer(e, now, fxRates, date, tz) {
   if (e.window && !(e.window.from <= hm && hm < e.window.to) && !(e.window.from > e.window.to && (hm >= e.window.from || hm < e.window.to))) return null;
   // 2.17: Wochentage (1 = Mo … 7 = So, Ortszeit der Station)
   if (Array.isArray(e.days) && e.days.length) { const wd = ({ Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 })[new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz || 'Europe/Berlin' }).format(date)]; if (!e.days.includes(wd)) return null; }
-  const q = researchStatus(e, now, date);
+  const q = researchStatus(e, now, date, tz);
   const conv = fx(e.energy, e.currency, fxRates);
   const status = conv == null ? STATUS.UNK : q.status;
   return {

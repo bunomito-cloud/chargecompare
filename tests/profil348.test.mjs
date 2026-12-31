@@ -64,7 +64,7 @@ test('Umwegmessung: Messpunkt liegt exakt auf der Fahrbahn (auch in Kurven) und 
 });
 test('Umwegmessung: Fahrtrichtung geht an den Dienst; lehnt er sie ab, folgt derselbe Abruf ohne Richtung', async () => {
   const { detoursDir } = await import('../app/js/data.js'), f0 = globalThis.fetch, urls = [], it = [{ a: { lat: 48, lon: 11, brg: 90 }, b: { lat: 48, lon: 11.1, brg: 95 }, st: { lat: 48.001, lon: 11.05 }, baseKm: 6 }];
-  const mk = strict => async u => { urls.push(String(u)); const bad = strict && /bearings/.test(u); return { ok: !bad, status: bad ? 400 : 200, json: async () => ({ distances: [[4000]] }) }; };
-  try { globalThis.fetch = mk(false); assert.deepEqual(await detoursDir(it), [2]); assert.ok(urls.some(u => /bearings=90,45;$/.test(u)) && urls.some(u => /bearings=;95,45$/.test(u)), urls.join(' '));
-    urls.length = 0; globalThis.fetch = mk(true); assert.deepEqual(await detoursDir(it), [2]); assert.ok(urls.some(u => !/bearings/.test(u))); } finally { globalThis.fetch = f0; }
+  const mk = strict => async u => { urls.push(String(u)); const bad = strict && /bearings/.test(u); return { ok: !bad, status: bad ? 400 : 200, json: async () => ({ distances: [[5000, 9], [9, 3000]] }) }; };
+  try { globalThis.fetch = mk(false); assert.deepEqual(await detoursDir(it), [2]); assert.ok(urls.some(u => /bearings=90,45;;95,45$/.test(u) && /sources=0;1&destinations=1;2/.test(u)), urls.join(' ')); // 3.9.1: Hinweg (A → Station) und Rückweg (Station → B) in einer Abfrage, beide mit Fahrtrichtung
+    urls.length = 0; globalThis.fetch = mk(true); assert.deepEqual(await detoursDir(it), [2]); assert.ok(urls.some(u => !/bearings/.test(u))); urls.length = 0; const l = Array.from({ length: 70 }, () => it[0]); await detoursDir(l); assert.ok(urls.length >= 3 && urls.every(u => u.split('driving/')[1].split('?')[0].split(';').length <= 100), 'höchstens 100 Punkte je Abfrage'); } finally { globalThis.fetch = f0; }
 });

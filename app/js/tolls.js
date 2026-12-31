@@ -1,6 +1,7 @@
 // 3.0: Maut- und Vignettenmodell für Pkw bis 3,5 t – abgeleitet aus den tatsächlich befahrenen Straßen (Straßennummern des Routingdienstes je Land).
 // Grundsätze: jeder Betrag trägt Quelle, Prüfdatum und Status; fehlende Beträge bleiben „unbekannt“ (nie 0 €); Vignetten je Reise nur einmal; Nutzereingabe ersetzt das Modell.
 // Beträge: Recherchewerte aus öffentlichen Übersichten (am PRÜFDATUM über Suchergebnisse gelesen, Primärseite nicht direkt abrufbar) – Planungswerte, keine Kaufzusage.
+import { dayIn, daysBetween } from './core.js';
 export const TOLL_CHECKED = '2026-12-25';
 const ASF = 'ADAC/ASFINAG-Mautordnung V89', ASFU = 'https://www.adac.de/fahrzeugwelt/maut-vignette/oesterreich/maut-oesterreich-kaufen/';
 // Österreich: je Kalenderjahr. d1/d10/year = 1-Tages-, 10-Tages-, Jahresvignette
@@ -64,7 +65,7 @@ const passes = (prof, [la, lo], tol = 2.5) => { let d = 1e9; for (const p of pro
 export function tollModel({ segments, prof, when, backWhen = null, have = {}, fx = {}, user = null }) {
   if (user) return { source: 'user', items: [{ key: 'user', label: 'Maut/Vignette (deine Angabe für die Reise)', lo: user.eur, hi: user.eur, status: 'user', why: `Eingabe: ${user.orig}` }] };
   if (!segments) return { source: 'none', items: [{ key: 'unk', label: 'Maut/Vignetten', lo: null, hi: null, status: 'unk', why: 'Straßenangaben des Routingdienstes nicht verfügbar – Maut nicht ermittelt' }] };
-  const items = [], dirs = backWhen ? 2 : 1, y = d => Math.min(2027, Math.max(2026, new Date(d).getFullYear())), old = d => new Date(d).getFullYear() > 2027 || new Date(d).getFullYear() < 2026;
+  const items = [], dirs = backWhen ? 2 : 1, yr = d => +dayIn(new Date(d)).slice(0, 4), y = d => Math.min(2027, Math.max(2026, yr(d))), old = d => yr(d) > 2027 || yr(d) < 2026; // 3.9.1: Kalendertag in Mitteleuropa, nicht nach Gerätezeit
   const byCc = {}; for (const s of segments) { const c = byCc[s.cc] ||= { km: 0, mw: 0, refs: {} }; c.km += s.km; if (s.ref) { c.mw += s.km; c.refs[s.ref] = (c.refs[s.ref] || 0) + s.km; } }
   const south = prof.pts[0].lat > prof.pts[prof.pts.length - 1].lat;
   for (const [cc, c] of Object.entries(byCc)) {
@@ -92,7 +93,7 @@ export function tollModel({ segments, prof, when, backWhen = null, have = {}, fx
       const v = VIG[cc];
       if (have[cc]) items.push({ key: 'vig-' + cc, cc, label: v.name, lo: 0, hi: 0, status: 'have', why: 'laut deiner Angabe bereits vorhanden', once: true });
       else {
-        const eur = v.eur ?? (v.orig && fx[v.cur] > 0 ? v.orig / fx[v.cur] : null), days = backWhen ? (new Date(backWhen) - new Date(when)) / 864e5 + 1 : 1, n = v.days ? Math.min(Math.ceil(days / v.days), dirs) : 1;
+        const eur = v.eur ?? (v.orig && fx[v.cur] > 0 ? v.orig / fx[v.cur] : null), days = backWhen ? daysBetween(new Date(when), new Date(backWhen)) + 1 : 1, n = v.days ? Math.min(Math.ceil(days / v.days), dirs) : 1;
         items.push({ key: 'vig-' + cc, cc, label: v.name + (n > 1 ? ` × ${n}` : ''), lo: eur == null ? null : eur * n, hi: eur == null ? null : eur * n, status: eur == null ? 'unk' : 'model', src: v.src, why: eur == null ? (v.orig ? `${v.orig} ${v.cur} – kein Wechselkurs verfügbar` : 'Vignette nötig, Preis nicht hinterlegt') : v.orig ? `${v.orig} ${v.cur}, umgerechnet mit 1 EUR = ${String(fx[v.cur]).replace('.', ',')} ${v.cur}` : 'Planungswert', once: true });
       }
     } else items.push({ key: 'unk-' + cc, cc, label: `${nm}: Autobahnmaut (≈ ${Math.round(c.mw * dirs)} km Autobahn)`, lo: null, hi: null, status: 'unk', why: 'möglich bzw. üblich, Betrag nicht hinterlegt' });
@@ -103,7 +104,7 @@ export function tollModel({ segments, prof, when, backWhen = null, have = {}, fx
 function vignetteAT(when, backWhen, have, y) {
   const base = { key: 'vig-AT', cc: 'AT', once: true, src: 'https://www.oesterreich.gv.at/de/themen/mobilitaet/kfz/10/Vignette-und-Maut/Vignette-fuer-Fahrzeuge-bis-3%2C5-t' };
   if (have) return { ...base, label: 'Österreich: Vignette', lo: 0, hi: 0, status: 'have', why: 'laut deiner Angabe bereits vorhanden' };
-  const p = AT_VIGNETTE[y(when)], q = AT_VIGNETTE[y(backWhen || when)], days = backWhen ? Math.floor((new Date(backWhen) - new Date(when)) / 864e5) + 1 : 1;
+  const p = AT_VIGNETTE[y(when)], q = AT_VIGNETTE[y(backWhen || when)], days = backWhen ? daysBetween(new Date(when), new Date(backWhen)) + 1 : 1; // Vignetten zählen Kalendertage
   const o = backWhen ? [['1-Tages-Vignette × 2', p.d1 + q.d1], ...(days <= 10 ? [['10-Tages-Vignette (deckt Hin- und Rückfahrt)', p.d10]] : [['10-Tages-Vignette × 2', p.d10 + q.d10]]), ['Jahresvignette', p.year]] : [['1-Tages-Vignette', p.d1], ['10-Tages-Vignette', p.d10]];
   const b = o.sort((a, c) => a[1] - c[1])[0];
   return { ...base, label: `Österreich: ${b[0]}`, lo: b[1], hi: b[1], status: 'model', why: `günstigste passende Variante, Preisstand ${y(when)} (${ASF}); weitere: ${o.slice(1).map(x => `${x[0]} ${x[1].toFixed(2).replace('.', ',')} €`).join(', ')}` };

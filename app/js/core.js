@@ -137,24 +137,72 @@ function periodMatches(per, date, lp) {
   return true;
 }
 
+// 3.9.1 Gültigkeitsgrenzen: Angaben mit Zeitzone sind ein fester Zeitpunkt, Angaben ohne (z. B. „2026-12-31T23:59:59“) gelten in der Ortszeit der Station. Vorher zählte dafür die Zeitzone des Geräts.
+// Ein Ende „…:59“ schließt die Minute ein; jedes andere Ende gehört schon zum nächsten Tarif – sonst galten zum vollen Wechselzeitpunkt beide Preise oder keiner.
 const dateMs = new Map(); // Datumsangaben der Tarife nur einmal auswerten
-const msOf = s => { let v = dateMs.get(s); if (v === undefined) { if (dateMs.size > 20000) dateMs.clear(); dateMs.set(s, v = +new Date(s)); } return v; };
+const bound = s => { let v = dateMs.get(s); if (v === undefined) { const z = /(Z|[+-]\d\d:?\d\d)$/.test(s), full = s.length <= 10, inc = full || /:\d\d:59/.test(s);
+  v = z ? { ms: +new Date(s.replace(/(\.\d{3})\d+/, '$1')) + (inc ? 1000 : 0) } : { day: s.slice(0, 10), from: full ? s + 'T00:00' : s.slice(0, 16), to: full ? s + 'T23:59' : s.slice(0, 16), inc };
+  if (dateMs.size > 20000) dateMs.clear(); dateMs.set(s, v); } return v; };
+const wall = lp => `${lp.ymd}T${lp.hm}`;
+const notYet = (s, date, lp) => { const b = bound(s); return b.ms != null ? +date < (/:\d\d:59/.test(s) ? b.ms - 1000 : b.ms) : wall(lp) < b.from; };
+const ended = (s, date, lp) => { const b = bound(s); return b.ms != null ? +date >= b.ms : b.inc ? wall(lp) > b.to : wall(lp) >= b.to; };
+// Kalendertag „YYYY-MM-DD“ in einer Zeitzone; Gültigkeit „von/bis Tag“ jeweils einschließlich
+export const dayIn = (date, tz = DEFAULT_TZ) => localParts(date, tz).ymd;
+export const dayValid = (r, date, tz = DEFAULT_TZ) => { if (!r.from && !r.to) return true; const d = dayIn(date, tz); return (!r.from || d >= String(r.from).slice(0, 10)) && (!r.to || d <= String(r.to).slice(0, 10)); };
+export const daysBetween = (a, b, tz = DEFAULT_TZ) => Math.round((Date.parse(dayIn(b, tz)) - Date.parse(dayIn(a, tz))) / 864e5); // Kalendertage
 export function validAt(w, date, lp = localParts(date)) {
   if (!w) return true;
-  if (w.s && +date < msOf(w.s)) return false;
-  if (w.e && +date > msOf(w.e)) return false;
+  if (w.s && notYet(w.s, date, lp)) return false;
+  if (w.e && ended(w.e, date, lp)) return false;
   if (w.in && w.in.length && !w.in.some(p => periodMatches(p, date, lp))) return false;
   if (w.ex && w.ex.some(p => periodMatches(p, date, lp))) return false;
   return true;
 }
 
+// Tagesweise gemeldete Preise nennen als Ende oft den Tag, an dem schon der Nachfolger beginnt (OCPI: Ende ausschließlich). Beginnt am Endtag ein gleichartiger Preis, gilt an diesem Tag nur der neue;
+// ohne Nachfolger bleibt der Endtag eingeschlossen (Quartalspreise „bis 31.12.“). Meldet ein Tarif seine Tage nachweislich so verkettet, gilt das auch für den letzten Tag der Kette.
+// Nachfolger ist nur, wer dieselbe Zeit abdeckt: Beginnt am Endtag des Tagpreises bloß ein Nachtpreis, gilt der Tagpreis bis zum Abend weiter.
+const starts = new WeakMap(), part = w => w.in || w.ex ? JSON.stringify([w.in, w.ex]) : '';
+function succeeded(rate, c, date, lp) {
+  const e = c.w?.e; if (!e) return false; const b = bound(e); if (b.ms != null || b.day !== lp.ymd || !b.inc) return false;
+  const first = x => bound(x.w?.s || '0000-00-00').day;
+  let m = starts.get(rate); if (!m) { m = new Map(); for (const x of rate.p || []) if (x.w?.s) { const y = bound(x.w.s); if (y.ms == null) (m.get(x.t + y.day) || m.set(x.t + y.day, []).get(x.t + y.day)).push(x); }
+    m.chain = new Set((rate.p || []).filter(x => { const y = x.w?.e && bound(x.w.e); return y && y.ms == null && y.inc && first(x) !== y.day && (m.get(x.t + y.day) || []).some(n => ['', part(x.w)].includes(part(n.w))); }).map(x => x.t)); starts.set(rate, m); }
+  return first(c) !== lp.ymd && (m.chain.has(c.t) || (m.get(c.t + lp.ymd) || []).some(n => validAt(n.w, date, lp)));
+}
+// Dieselbe Betreibermeldung nennt den Preis je Uhrzeit zusätzlich als Text („Day (07:00-23:00): 0.62 EUR/kWh … Night (23:00-07:00): 0.62 EUR/kWh“), strukturiert fehlt aber ein Zeitfenster:
+// Dann gilt für die Lücke der Textpreis – nur wenn der Text den strukturiert gemeldeten Preis eines anderen Fensters bestätigt (gleiche Währung und MwSt).
+// Gelesen wird nur diese eine Form: Fenster, die den Tag genau einmal abdecken. Jeder weitere Zusatz (Startgebühr, AC/DC, Wochentage, Mitglieder …) macht den Text unbrauchbar.
+const ALT = /(?:day|night|peak|off-?peak|dag|nacht|tag)\s*\((\d\d:\d\d)\s*[-–]\s*(\d\d:\d\d)\)\s*:?\s*(\d+[.,]\d+)\s*(?:EUR|€|CHF)\s*\/\s*kWh(\s*\+\s*\d+[.,]\d+\s*(?:EUR|€|CHF) per \d+ min)?/gi;
+function altWindows(t) {
+  if (t.replace(ALT, '').replace(/[\s,;.|]+/g, '')) return []; const l = [...t.matchAll(ALT)].map(m => ({ s: m[1], e: m[2], v: +m[3].replace(',', '.'), fee: !!m[4] })), min = x => +x.slice(0, 2) * 60 + +x.slice(3);
+  return l.length > 1 && l.every(x => x.s !== x.e && l.filter(y => y.s === x.e).length === 1) && l.reduce((n, x) => n + (min(x.e) - min(x.s) + 1440) % 1440, 0) === 1440 ? l : [];
+}
+const altC = new WeakMap();
+function altPrice(rate, date, lp) {
+  let a = altC.get(rate); if (!a) altC.set(rate, a = altWindows(String(rate.alt)));
+  const hit = a.find(x => inClock(lp.hm, x.s, x.e)); if (!hit || hit.fee) return null; // Zeitgebühr im selben Fenster: unvollständig gemeldet, also unbekannt
+  const T = (rate.p || []).filter(c => c.t === 'kwh' && c.w?.in && !(c.w.s && notYet(c.w.s, date, lp)) && !(c.w.e && ended(c.w.e, date, lp))); // an diesem Tag gültige Fensterpreise
+  const same = T.find(c => Math.abs(c.v - hit.v) < .006); if (same) return same.v;
+  return T.some(c => a.some(x => x !== hit && Math.abs(c.v - x.v) < .006)) ? hit.v : null;
+}
+// Alle Energiepreise abgelaufen, Nachfolger nicht gemeldet: letzter gültiger Preis mit Enddatum (nur zur gekennzeichneten Anzeige, nie im Vergleich) – sonst null
+export function lapsedRate(rate, date, tz = DEFAULT_TZ) {
+  const l = (rate.p || []).filter(c => c.t === 'kwh'), lp = localParts(date, tz), over = w => !!w?.e && ended(w.e, date, lp); if (!l.length || !(over(rate.w) || l.every(c => over(c.w) || succeeded(rate, c, date, lp)))) return null;
+  for (let t = Math.floor(+date / 36e5) * 36e5 - 6e4, n = 0; n < 24 * 45; n++, t -= 36e5) { const p = evalRate(rate, new Date(t), tz); if (p?.energy != null) return { ...p, until: new Date(t) }; } // höchstens 45 Tage zurück
+  return null;
+}
+// Beginnt oder endet innerhalb der nächsten 24 h ein Preis (Datumswechsel)?
+export const stepsSoon = (rate, date, tz = DEFAULT_TZ) => { const w = [rate.w, ...(rate.p || []).map(c => c.w)].filter(x => x && (x.s || x.e)); if (!w.length) return false; const a = localParts(date, tz), n = new Date(+date + 864e5), b = localParts(n, tz); return w.some(x => (x.s && notYet(x.s, date, a) && !notYet(x.s, n, b)) || (x.e && !ended(x.e, date, a) && ended(x.e, n, b))); };
+
 // Tarif (Kachelschema) zum Zeitpunkt auswerten. Konservativ: bei Überlappung der höhere kWh-Preis.
 export function evalRate(rate, date, tz = DEFAULT_TZ) {
   const lp = localParts(date, tz);
   if (!validAt(rate.w, date, lp)) return null;
-  const act = (rate.p || []).filter(c => validAt(c.w, date, lp));
+  const act = (rate.p || []).filter(c => validAt(c.w, date, lp) && !succeeded(rate, c, date, lp));
   let kwh = act.filter(c => c.t === 'kwh' && !c.f);
   if (!kwh.length) kwh = act.filter(c => c.t === 'kwh');
+  if (!kwh.length && rate.alt) { const v = altPrice(rate, date, lp); if (v != null) kwh = [{ v }]; }
   const free = act.some(c => c.t === 'free');
   let energy;
   if (kwh.length) {
@@ -208,10 +256,10 @@ export function machineStatus({ generated, updated, now, vq }) {
 }
 
 // Recherche-/Nutzerpreise: geprüft am (checked), Gültigkeit (validUntil), Vertrauensstufe
-export function researchStatus(entry, now, at = now) {
+export function researchStatus(entry, now, at = now, tz = DEFAULT_TZ) {
   if (entry.historic) return { status: STATUS.OLD, why: 'Historischer Vergleichswert' };
   // 2.17: Gültigkeitsende gegen den geplanten Ladezeitpunkt prüfen (nicht nur gegen heute); Ende des Tages eingeschlossen
-  if (entry.validUntil && Math.max(+now, +at) > +new Date(entry.validUntil) + (String(entry.validUntil).length <= 10 ? 864e5 : 0)) return { status: STATUS.OLD, why: `Gültigkeit am ${new Date(entry.validUntil).toLocaleDateString('de-DE')} abgelaufen` };
+  if (entry.validUntil && (String(entry.validUntil).length <= 10 ? dayIn(Math.max(+now, +at), tz) > entry.validUntil : Math.max(+now, +at) > +new Date(entry.validUntil))) return { status: STATUS.OLD, why: `Gültigkeit am ${new Date(entry.validUntil).toLocaleDateString('de-DE')} abgelaufen` };
   const age = (now - new Date(entry.checked)) / DAY;
   const maxAge = entry.maxAgeDays || 30;
   if (!(age <= maxAge)) return { status: STATUS.OLD, why: `Geprüft vor ${Math.round(age)} Tagen (> ${maxAge})` };
@@ -219,6 +267,8 @@ export function researchStatus(entry, now, at = now) {
   return { status: STATUS.HINT, why: entry.upTo ? 'Nur „bis zu“-Angabe – als Obergrenze gerechnet' : 'Sekundärquelle / nicht amtlich bestätigt' };
 }
 
+// Zugang nur laut Verzeichnis ('dir') oder über das öffentliche Ladenetz des Betreibers ('onet', 3.9.1): sichtbar und wählbar, aber nie die bestätigte Hauptempfehlung
+export const listedOnly = a => a?.level === 'dir' || a?.level === 'onet';
 export const RANKABLE = s => s === STATUS.OK || s === STATUS.HINT;
 // 2.26 Datenqualitäts-Firewall: Plausibilitätsprüfung je Preisangabe (Einheit €/kWh nach Umrechnung, Währung, Tarifbestandteile). Einheitliche Grenzen für alle Länder/Quellen.
 // Auffällig = ungewöhnliche Größenordnung (z. B. Cent statt Euro, Wh statt kWh, Minuten-/Sitzungsgebühr irrsinnig hoch): nie „bestätigt“, nie Entscheidungsgrundlage.
@@ -480,7 +530,7 @@ export function recommend(cands, { mode, routeKm, car, profile = null, amen = nu
   // 2.12: Hauptempfehlung = günstigste BESTÄTIGTE nutzbare Option. Unverbindliche Preise/Obergrenzen verdrängen sie nicht,
   // sondern erscheinen gesondert als „potenziell günstiger“. Ohne bestätigte Option: günstigste unverbindliche, gekennzeichnet.
   // 3.5: Preis und Zugang getrennt: „bestätigt“ heißt beides – ein nur laut Verzeichnis öffentlicher Standort (access.level 'dir') ist nie die bestätigte Hauptempfehlung
-  const firm = c => priceClass(c.offer) === 'ok' || (mode !== 'route' && freshOwn(c.offer)), confirmed = safe.filter(c => firm(c) && c.access?.level !== 'dir');
+  const firm = c => priceClass(c.offer) === 'ok' || (mode !== 'route' && freshOwn(c.offer)), confirmed = safe.filter(c => firm(c) && !listedOnly(c.access));
   const note = c => !confirmed.length ? ' Keine Option mit bestätigtem Preis vorhanden.' : priceClass(c.offer) === 'ok' ? ' Preis bestätigt.' : ''; // eigene Ablesung: annotateRecs nennt sie ausdrücklich
   const byCost = confirmed.length ? confirmed : safe;
   const cheapest = byCost[0], load = c => siteBurden(c, car, profile || 'price');
@@ -690,7 +740,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
   const near = pool.filter(c => (c.detourKm || 0) <= MAX_DETOUR_KM || c.st.id === mustId);
   const base = near.length ? near : pool, seg = new Map();
   for (const c of base) { const k = Math.floor(c.kmAlong / 20); (seg.get(k) || seg.set(k, []).get(k)).push(c); }
-  const st = [...seg.values()].flatMap(l => { l.sort((a, b) => eff(a) - eff(b)); let parks = 0; return l.filter((c, i) => (W.comfort && isPark(c) && parks++ < 2) || i < 6 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
+  const st = [...seg.values()].flatMap(l => { const e = new Map(l.map(c => [c, eff(c)])); l.sort((a, b) => e.get(a) - e.get(b)); let parks = 0; return l.filter((c, i) => (W.comfort && isPark(c) && parks++ < 2) || i < 6 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
   const L = Math.round(100 / GRID), lv = p => Math.floor(p / GRID + 1e-9), hiLv = Math.floor(maxPct / GRID + 1e-9), loLv = Math.ceil(minPct / GRID - 1e-9);
   const n = st.length, INF = Infinity, m = mustId ? st.findIndex(c => c.st.id === mustId) : -1;
   if (mustId && m < 0) return null;
