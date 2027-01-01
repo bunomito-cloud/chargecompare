@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "chargecompare.project-state",
-  "asOf": "2026-12-30",
+  "asOf": "2027-01-01",
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "5a72a1812300bfc577a7cf4102a5b002c40552f7",
+    "testedCommit": "22943f50347d20cb4899f6c666278c8573252ee5",
     "deployPinBranch": "main",
-    "rollbackCommit": "f803f9b55af4a826620656805a8ee401a1c41d52",
+    "rollbackCommit": "aaaccacd856b0950c84969715027a21786bf4fab",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.8.2",
     "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Produktion 3.8.2 (eigene Stationsangaben) vom Eigentümer am 30.12.2026 freigegeben; Prüfung in Emulation, echtes iPhone noch offen",
-    "olderRollbackCommit": "c680a91fef0a0d151238f3df2bf8f3a9e3e40d74",
+    "acceptance": "Testversion 3.9.7 (Widersprüche in Preismeldungen, Zuordnung je Ladepunkt und Betreiber, doppelt gemeldete Standorte, DC-Filter) in Emulation und mit echten Daten geprüft, am Gerät noch nicht; 3.9.4 bis 3.9.6 ebenfalls ohne Geräteabnahme. Produktion bleibt 3.8.2 bis zur Freigabe",
+    "olderRollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.8.2"
+    "testVersion": "3.9.7"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -91,7 +91,22 @@
     "Widerspricht sich ein Melder selbst über mehrere Einträge, ist sein günstigster Eintrag kein Beleg: die strengere Angabe gilt",
     "Regeln an der Gesamtmenge gegenrechnen, nicht nur am Einzelfall: Die erste strenge Fassung hätte öffentliche Autobahnlader mit ausgeschlossen",
     "Animationen nie auf eine Endlage rechnen, deren Bezug sich gleichzeitig ändert: sichtbare Lage messen, Aufbau umstellen, Differenz bewegen (tests/flaeche380-e2e.mjs)",
-    "Ein einziger nicht ladbarer Teil darf einen Datenstand nicht verwerfen: je Teil den letzten guten Stand behalten, Alter täglich gegen eine Grenze prüfen, Wiederholung begrenzen"
+    "Ein einziger nicht ladbarer Teil darf einen Datenstand nicht verwerfen: je Teil den letzten guten Stand behalten, Alter täglich gegen eine Grenze prüfen, Wiederholung begrenzen",
+    "Bestandene Tests übersahen Fehler, weil sie nur frische Profile, eine einzelne Suche und erreichbare Quellen kannten: Pflichtszenarien prüfen Ausfall, Hängen, Filterwechsel während der Suche, zweites Fenster und Versionswechsel (tests/gate390-*.mjs)",
+    "Ein Test, der seinen Sollwert aus der App liest, prüft nichts: Sollwerte aus der Testwelt ableiten und die Prüfung an einer absichtlich verfälschten Kopie nachweisen",
+    "Veröffentlichte Daten nie durch leere, geschrumpfte oder ältere ersetzen; einen Rückgang erst glauben, wenn ein späterer Abruf denselben Rückgang bestätigt (pipeline/bewahren.py)",
+    "Praxisfehler 3.9.0, übertragbar: Ein Szenario galt als bestanden, weil der Test Koordinaten statt des getippten Ortsnamens nutzte, ein frisches Profil hatte, interne Listen statt des sichtbaren Bildschirms verglich und „mindestens ein Treffer“ genügte. Abnahme: Eingabe wie der Anwender, gewachsenes Profil, nur Sichtbares werten, vollständig gegen die Quelldaten zählen (tests/gate391-suche-e2e.mjs)",
+    "Eine richtige Liste reicht nicht: Auf der Karte lag der zweite Betreiber am selben Platz unter dem Preisschild des ersten. Sichtbarkeit an der Mitte jeder Marke prüfen, nicht am Vorhandensein im Dokument",
+    "Leistungsgrenzen mit fest aufgezeichneten Dienstlatenzen prüfen und den eigenen Anteil getrennt ausweisen; Messungen gegen echte Dienste schwanken und verdecken eigene Engpässe (tests/tempo391-e2e.mjs)",
+    "Tarifgültigkeit sind Kalendertage am Ort der Station; Vergleiche in UTC oder Gerätezeit erzeugen um Mitternacht Lücken und falsche Preise (tests/tarifwechsel391.test.mjs)",
+    "Einzelne Zeitgrenzen addieren sich: Schweigen zwei Dienste nacheinander, wartet der Anwender 40 s. Regel: Gesamtbudget je Ergebnis, zweiten Dienst zusätzlich statt nacheinander fragen, Nachzügler einarbeiten (tests/ausfall392-e2e.mjs)",
+    "Praxisfehler 3.9.2, übertragbar: Ein Kartentest, der Punkte, Sammelsymbole und namenlose Zeichen als „sichtbar“ zählt, besteht, während der Anwender nichts erkennt. Sichtbarkeit heißt: eigene, lesbare, benannte Marke im Startausschnitt, am Bild geprüft (tests/karte393-e2e.mjs)",
+    "Versionsangaben an mehreren Stellen von Hand gepflegt widersprechen sich irgendwann: eine Quelle, alle Anzeigen lesen sie (tests/version393.test.mjs)",
+    "Service-Worker-Wechsel im ferngesteuerten Chromium kann beim Neuladen stehen bleiben (10 von 62), ohne Fernsteuerung nie (0 von 74): Hänger im Übergangstest zuerst mit einem Browser ohne Entwicklerprotokoll gegenprüfen, bevor die App geändert wird",
+    "Bleibt nach gescheitertem Abruf das alte Datum stehen, macht eine Fälligkeit nach Datenalter aus einem Sechs-Stunden- einen Stundentakt: den Abrufversuch getrennt vom Datenstand vermerken (pipeline/due.py)",
+    "Regeln mit scope own stehen auch bei Anbietern, die fremde Säulen als Partner abdecken: „erster passender Anbieter“ ist nicht der Betreiber; Hinweise mit gemeldeter und unbekannter Leistung prüfen (tests/tarif394.test.mjs)",
+    "Widersprüchliche Meldungen derselben Quelle nie über die Reihenfolge auflösen: je Ladepunkt vergleichen, den höchsten plausiblen Wert nennen und den Widerspruch anzeigen; ein unplausibler Wert darf den plausiblen nicht löschen (tests/widerspruch397.test.mjs, tests/gegen397.test.mjs)",
+    "Kennungen aus Fremdquellen sind nicht eindeutig und wechseln: Betreiber einbeziehen, gespeicherte Nutzerwerte über Ort und frühere Kennungen wiederfinden (tests/kennung397.test.mjs)"
   ],
   "sources": {
     "details": "docs/verlauf/TECH_HANDOVER.md (Abschnitt NEXT LEVEL): Maut-, Vignetten- und Fahrzeugquellen mit Prüfdatum und Einschränkungen",

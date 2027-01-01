@@ -30,7 +30,7 @@ def main(app: Path, slug: str) -> int:
         for f in (app / 'js').glob('*.js'): shutil.copy(f, out / 'js' / f.name)
         shutil.copytree(app / 'vendor', out / 'vendor')
         for f in ('styles.css', 'standort.html', 'icon-180.png', 'icon-512.png'): shutil.copy(app / f, out / f)
-        (out / 'katalog').mkdir(); shutil.copy(app / 'data' / 'contracts' / 'catalog.json', out / 'katalog' / 'catalog.json'); shutil.copytree(app / 'data' / 'access', out / 'data' / 'access') # 3.5: eigener Tarifkatalog dieser Version, Produktivdaten bleiben unverändert
+        (out / 'katalog').mkdir(); shutil.copy(app / 'data' / 'contracts' / 'catalog.json', out / 'katalog' / 'catalog.json'); shutil.copytree(app / 'data' / 'access', out / 'data' / 'access'); (out / 'data' / 'qwello').mkdir(); shutil.copy(app / 'data' / 'qwello' / 'bestand.json', out / 'data' / 'qwello' / 'bestand.json') # 3.5: eigener Tarifkatalog dieser Version, Produktivdaten bleiben unverändert
         def sub(rel: str, old: str, new: str, n: int):
             p = out / rel; t = p.read_text(encoding='utf-8'); assert t.count(old) == n, f'{rel}: {old!r} {t.count(old)}x statt {n}x'
             p.write_text(t.replace(old, new), encoding='utf-8')

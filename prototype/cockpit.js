@@ -8,7 +8,7 @@ import { stopAdvice } from '../app/js/advice.js';
 import { priceClass, PCLASS, priceState, isSC, effPerKWh, occText, overfull } from '../app/js/core.js';
 import { wxLine, wxDetail, WX_SOURCE } from '../app/js/weather.js';
 import { infraHtml, infraOf, ensureFor } from '../app/js/poi.js';
-import { shortOp, placeNamed } from '../app/js/sites.js';
+import { shortOp, placeNamed, stripLegal } from '../app/js/sites.js';
 import { wantBar, favCount, favChips, favStations, favPanel, fitHtml, placeHtml, shutText, tariffHtml, departHtml, stopWindow, favLine } from '../app/js/wishui.js';
 import { teslaCheckText } from '../app/js/data.js';
 import { lsKey } from '../app/js/config.js';
@@ -31,11 +31,9 @@ const AVTXT = { free: 'frei', part: 'teilweise belegt', full: 'vollständig bele
 const WARN_ROLES = new Set(['potential', 'unclear']); // 2.27: unverbindliche bzw. ungeklärte Optionen – nie als sichere Empfehlung
 const warnRole = r => WARN_ROLES.has(r.key) || / · Zufahrt ungewiss$/.test(r.label);
 const REL = document.documentElement.dataset.release || ''; // Produktivversion (deploy_prod.py): keine Testkennzeichen, Produktivspeicher
-const TESTLABEL = 'Test 3.8.2<span class="ccx-build"> · Vorschau</span>';
+const testLabel = () => `Test ${CC.version}<span class="ccx-build"> · Vorschau</span>`; // 3.9.3: aus dem laufenden Programm; ein von Hand gepflegter Text blieb bei 3.9.1 stehen, während 3.9.2 lief
 // Lesbare Stationsnamen: Rechtsformen und Doppelungen entfernen (nur Anzeige); die Originalangabe steht unverändert im Detail.
 const clean = t => String(t ?? '').replace(/\s+/g, ' ').trim();
-const LEGAL = /\s*(?:SE\s*&\s*Co\.?\s*KG|&\s*Co\.?\s*KG|GmbH\s*&\s*Co\.?\s*KG|GmbH|mbH|AG|SE|KGaA|KG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Aktiengesellschaft)(?=[\s,.]|$)/gi;
-const stripLegal = t => { let o = clean(t), p; do { p = o; o = clean(o.replace(LEGAL, ' ')); } while (o !== p); return o.replace(/^[,.\s&-]+|[,.\s&-]+$/g, ''); };
 // Alltagsnamen: Rechtsform und angehängter Verwaltungsort entfernen („ALDI SE & Co. KG Adelsdorf“ → Marke + Ort aus der Adresse), Bereichsnamen
 // („Gewerbegebiet …“) nie als Stationsname, sondern Betreiber + Straße; Standortnamen mit Betrieb („McDonald's“) bleiben. Alle Originalangaben stehen im Detail.
 const AREA = /^(gewerbe(gebiet|park|hof)|industrie(gebiet|park)|ortsmitte|innenstadt|stadtteil|parkplatz|parkhaus|einkaufszentrum|rastplatz)\b/i;
@@ -68,11 +66,11 @@ const ICON = {
 let CC, S, map, res = null, seenRuns = -1, sel = null, sort = 'cost', listQ = 'all', pane = 'decide', detent = 'peek';
 const ui = {};
 
-if (!REL) document.title = 'ChargeCompare 3.8.0 – Praxistest';
 queueMicrotask(boot); // nach vollständiger Modulauswertung starten
 async function boot() {
   while (!window.CC || !window.CC.map) await new Promise(r => setTimeout(r, 30));
   CC = window.CC; S = CC.settings(); map = CC.map();
+  if (!REL) document.title = `ChargeCompare ${CC.version} – Praxistest`;
   applyTheme(); build(); wire(); tuneMap(); layout();
   radiusLabel();
   const r = CC.state(); if (r) { res = r; seenRuns = CC.runs; render(); } else renderHello(); wantPick();
@@ -92,7 +90,7 @@ function build() {
   <div class="ccx-mapctx" aria-hidden="true"></div>
   <div class="ccx-mapnote" id="ccxMapNote" role="status"></div>
   <header class="ccx-top">
-    <div class="ccx-brandrow"><div class="ccx-brand">${ICON.logo}<span>ChargeCompare</span>${REL ? '' : `<em class="ccx-badge">${TESTLABEL}</em>`}</div><div class="ccx-ctx" id="ccxCtx"></div></div>
+    <div class="ccx-brandrow"><div class="ccx-brand">${ICON.logo}<span>ChargeCompare</span>${REL ? '' : `<em class="ccx-badge">${testLabel()}</em>`}</div><div class="ccx-ctx" id="ccxCtx"></div></div>
     <div class="ccx-capsule" id="ccxCapsule">
     <div class="ccx-chips" role="toolbar" aria-label="Suche einstellen">
       <div class="ccx-seg" id="ccxModeSeg" role="group" aria-label="Suchart"><button type="button" data-mode="place" aria-pressed="true">Ort</button><button type="button" data-mode="route" aria-pressed="false">Strecke</button></div>
@@ -235,13 +233,14 @@ function wire() {
   document.addEventListener('cc:cancel', () => { dropPreview(); ui.early = false; res = null; ui.root.removeAttribute('data-busy'); renderHello(); $('#ccxCapsule').classList.remove('collapsed'); });
   form.addEventListener('submit', () => { ui.early = false; ui.root.removeAttribute('data-typing'); if (pane !== 'decide') show('decide', 'peek'); else if (!wide()) setDetent('peek'); });
   form.addEventListener('focusin', e => { if (wide() || !e.target.matches('#place,#from,#to,.viaIn,#socR')) return; clearTimeout(ui.typT); if (!ui.root.hasAttribute('data-typing')) { ui.root.setAttribute('data-typing', ''); setDetent('min'); } });
-  form.addEventListener('focusout', () => { clearTimeout(ui.typT); ui.typT = setTimeout(() => { if (form.contains(document.activeElement) && document.activeElement.matches('input')) return; ui.root.removeAttribute('data-typing'); if (detent === 'min' && pane === 'decide') setDetent('peek'); }, 400); });
+  form.addEventListener('focusout', () => { clearTimeout(ui.typT); ui.typT = setTimeout(() => { if (form.contains(document.activeElement) && document.activeElement.matches('input')) return; ui.root.removeAttribute('data-typing'); if (detent === 'min' && pane === 'decide') setDetent('peek'); refit(); }, 400); });
   // Navigation
   $('.ccx-nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const k = b.dataset.nav;
-    if (k === 'map') { show(pane === 'detail' || pane === 'list' ? pane : 'decide', 'min'); setNav('map'); } else show(k, k === 'decide' ? 'peek' : 'full'); });
+    if (k === 'map') { show(pane === 'detail' || pane === 'list' ? pane : 'decide', 'min'); setNav('map'); refit(); } else show(k, k === 'decide' ? 'peek' : 'full'); });
   // Sheet-Inhalte
   const onClick = e => {
     const t = e.target;
+    const nt = t.closest('[data-notice]'); if (nt) { CC.notice(nt.dataset.notice); syncChips(); return; }
     if (wishAction(t)) return;
     if (CC.tripAction?.(t)) { syncWants(); return; } // Stopp auslassen, Option übernehmen (Kern plant neu)
     const ts = t.closest('[data-tp-station]'); if (ts) { openDetail(ts.dataset.tpStation); return; }
@@ -255,7 +254,7 @@ function wire() {
     const ef = t.closest('[data-energy-fit]'); if (ef) { const s = $('#ccxEnergy'), v = ef.dataset.energyFit; if (![...s.options].some(o => o.value === v)) s.add(new Option(`${v.replace('.', ',')} kWh`, v)); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
     const ar = t.closest('[data-arrive]'); if (ar) { const s = $('#arrive'); s.value = ar.dataset.arrive; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
     if (t.closest('[data-act=journey-full]')) { setDetent('full'); return; }
-    if (t.closest('[data-done]')) { document.activeElement?.blur?.(); show('decide', 'peek'); if (CC.wish.stale() && !$('#go').disabled) $('#search').requestSubmit(); return; }
+    if (t.closest('[data-done]')) { document.activeElement?.blur?.(); show('decide', 'peek'); if (CC.wish.stale()) CC.restart(); return; }
     if (t.closest('#cancelRun2')) { $('#cancelRun').click(); return; }
     if (t.closest('[data-go]')) { if (!$('#go').disabled) $('#search').requestSubmit(); show('decide', 'peek'); return; }
     const so = t.closest('[data-sort]'); if (so) { sort = so.dataset.sort; renderList(); return; }
@@ -320,7 +319,7 @@ function wishAction(t) {
   if (c && t.closest('[data-fstation]')) { W.station(c.st); again(); return true; }
   if (c && t.closest('[data-ndel]')) { W.note(c.st, null); again(); return true; }
   if (c && t.closest('[data-nsave]')) { const b = t.closest('.ccx-noterow'), v = k => b.querySelector(`[data-${k}]`).value; if (v('nfrom') && v('nto') && v('nfrom') !== v('nto')) { W.note(c.st, `Mo-Su,PH ${v('nfrom')}-${v('nto') === '23:59' ? '24:00' : v('nto')}`); again(); } return true; }
-  const pa = t.closest('[data-plan-at]'); if (pa) { if ($('#go').disabled) return true; const w = $('#when'); w.value = pa.dataset.planAt; w.dispatchEvent(new Event('change', { bubbles: true })); $('#search').requestSubmit(); return true; }
+  const pa = t.closest('[data-plan-at]'); if (pa) { if ($('#go').disabled) return true; const w = $('#when'); w.value = pa.dataset.planAt; w.dispatchEvent(new Event('change', { bubbles: true })); CC.restart(); return true; }
   return false;
 }
 function pickProfile(m) {
@@ -350,7 +349,7 @@ function show(name, d = detent) {
   setDetent(d); ui.body.scrollTop = 0; syncDock();
 }
 function syncDock() { const on = wide() && ui.dock.innerHTML.trim() && (pane === 'decide' || pane === 'detail'); ui.dock.hidden = !on; ui.root.toggleAttribute('data-dock', !!on); }
-function setNav(k) { document.querySelectorAll('.ccx-nav [data-nav]').forEach(b => b.dataset.nav === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
+function setNav(k) { document.querySelectorAll('.ccx-nav [data-nav]').forEach(b => b.dataset.nav === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); updateNote(); }
 const wide = () => document.documentElement.dataset.ui === 'tesla' || matchMedia('(min-width: 1000px) and (min-aspect-ratio: 5/4)').matches;
 function layout() {
   ui.root.dataset.form = wide() ? 'wide' : 'phone';
@@ -478,7 +477,7 @@ const priceTxt = o => o ? `${o.aged ? '≈ ' : QMARK[priceClass(o)] || ''}${n2(o
 const distOf = c => res?.mode === 'route' ? c.kmAlong : (c.roadKm ?? c.dist);
 const distKind = c => res?.mode === 'route' ? 'Strecke' : c.roadKm != null ? 'Straße' : 'Luftlinie';
 const distTxt = c => res?.mode === 'route' ? `km ${Math.round(c.kmAlong ?? 0)}` : `${km(c.roadKm ?? c.dist)} km ${distKind(c) === 'Straße' ? 'Straße' : 'Luftlinie'}`;
-const curTxt = c => `${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${String(c.cur || '').toUpperCase()}`;
+const curTxt = c => !c.offer && c.groups?.length && c.groups.every(g => g.cur === 'unk') ? 'AC/DC unbekannt' : `${c.st.maxKw ? Math.round(c.st.maxKw) + ' kW ' : ''}${String(c.cur || '').toUpperCase()}`;
 // Preisqualität als Instrument: vier Stufen = Statusklasse der Preisangabe (bestätigt/eigener Wert 4, unverbindlich/Obergrenze 2, veraltet 1, unbekannt 0).
 // Keine Vertrauens- oder Prozentwerte – reine Einordnung der vorhandenen Klasse; der Klartext bleibt immer daneben.
 const QSTEP = { ok: 4, own: 4, hint: 2, cap: 2, old: 1, unk: 0 };
@@ -499,7 +498,7 @@ function accessBasis(c) {
 const dDE = d => (d ? new Date(d).toLocaleDateString('de-DE') : null);
 // Herkunft und zeitliche Gültigkeit des Preises (nur vorhandene Angaben des Kerns); für Tesla/unverbindliche Preise immer sichtbar
 function provText(c) {
-  const f = stationFacts(c, res, S), o = c.offer; if (!o) return '';
+  const f = stationFacts(c, res, S), o = c.offer; if (!o) return c.saved ? `${c.saved.why}${c.st.noPrice ? `. ${c.st.noPrice}` : ''}` : `Kein aktueller Preis. ${CC.priceGap(c)}`;
   const parts = [`Quelle: ${f.source || 'nicht angegeben'}`, f.sourceFetched ? `Datenstand ${f.sourceFetched}` : null, f.tariffChanged ? `letzte Preisänderung ${f.tariffChanged}` : null, f.validUntil ? `gültig bis ${f.validUntil}` : 'Gültigkeitsende nicht angegeben'].filter(Boolean);
   if (c.st.isTesla && /kilowatt/i.test(f.source || '') && qcls(o) !== 'ok') parts.push('automatische Aktualisierung ausgesetzt – Preis kann abweichen', ...[teslaCheckText(c.st, true)].filter(Boolean));
   return parts.join(' · ');
@@ -523,9 +522,9 @@ function tagsFor(c, noQ = false) {
   return t.join('');
 }
 function figure(c, k, E) {
-  const o = c.offer, eff = o && (o.minute || o.session) && k?.bought > 0 ? effPerKWh(k) : null;
-  const unit = `<div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · für ${E} kWh${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}${res.mode !== 'route' && E === S.car.energyKWh && overfull(c, S.car) ? ` · <b class="ccx-ovr">Akku fasst ${String(overfull(c, S.car).fit).replace('.', ',')} kWh</b>` : ''}` : ' · Preis unbekannt'}</span></div>`;
-  return `<div class="ccx-figure"><div class="ccx-total">${k ? n2(k.total) : '–'}<small>€</small></div>
+  const o = shownOf(c), sv = !c.offer && c.saved ? c.savedCost : null, eff = o && (o.minute || o.session) && k?.bought > 0 ? effPerKWh(k) : null; // 3.9.3: letzter bekannter Preis steht im Detail wie in Liste und Karte (≈, mit Datum)
+  const unit = `<div class="ccx-unit">${priceTxt(o)} <small>€/kWh</small><span class="ccx-usub">${k ? ` · für ${E} kWh${eff != null ? ` · effektiv ${n2(eff)} €/kWh*` : ''}${res.mode !== 'route' && E === S.car.energyKWh && overfull(c, S.car) ? ` · <b class="ccx-ovr">Akku fasst ${String(overfull(c, S.car).fit).replace('.', ',')} kWh</b>` : ''}` : sv ? ` · für ${S.car.energyKWh} kWh, unverbindlich` : ' · Preis unbekannt'}</span></div>`;
+  return `<div class="ccx-figure"><div class="ccx-total">${k ? n2(k.total) : sv ? `≈ ${n2(sv.total)}` : '–'}<small>€</small></div>
     <div class="ccx-fcol">${unit}${qChip(o)}</div></div>`;
 }
 function metrics(c, k) {
@@ -611,10 +610,10 @@ function render(fresh = false) {
   // Strecke: nach der Berechnung Eingabe zu einer Zeile verdichten (antippen = bearbeiten), damit Karte und Ladeplan Raum haben
   const cap = $('#ccxCapsule'); let sum = $('#ccxRouteSum');
   if (res.mode === 'route' && fresh) { if (!sum) { sum = document.createElement('button'); sum.type = 'button'; sum.id = 'ccxRouteSum'; sum.className = 'ccx-routesum'; cap.prepend(sum); sum.addEventListener('click', () => { cap.classList.remove('collapsed'); layout(); $('#from').focus(); }); }
-    sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; sum.setAttribute('aria-label', `Strecke bearbeiten: ${sum.querySelector('b').textContent}`); cap.classList.add('collapsed'); layout(); }
+    sum.innerHTML = `<b>${esc((res.pts || []).map(p => p.short?.split(' · ')[0]).join(' → '))}</b><span>bearbeiten</span>`; sum.setAttribute('aria-label', `Strecke bearbeiten: ${sum.querySelector('b').textContent}`); if (CC.softRun !== CC.runs) cap.classList.add('collapsed'); layout(); } // Nachgerechnetes klappt eine gerade offene Eingabe nicht zu
   if (res.mode !== 'route') { cap.classList.remove('collapsed'); if (fresh) setCompact(true); }
   ui.root.dataset.mode = res.mode; ui.root.dataset.resultId = CC.result?.resultId || ''; renderDecide(); if (pane === 'list') renderList(); if (pane === 'more') renderMore(); syncProfile();
-  tuneMap2(); setTimeout(() => revealSelected(), 700);
+  tuneMap2(); if (CC.softRun !== CC.runs) setTimeout(() => revealSelected(), 700); // Nachgeholtes oder Nachgerechnetes verschiebt die Karte nicht
   if (pane !== 'detail' && !(fresh && !res.viewport && res.mode==='route')) { const j = journeyView(res, S.car); const c = j ? j.stops[0]?.c : recsOf()[0]?.c; drawThread(c || null); markSelected(c || null); }
   if (pane === 'detail' && sel && findC(sel)) openDetail(sel, { pan: false, keep: true });
   else if (fresh && !res.viewport && (CC.softRun !== CC.runs || ui.fitFor !== (res.coords || res.where))) { ui.fitFor = res.coords || res.where; show('decide', wide() ? detent : 'peek'); fit(); } // Nachrechnen derselben Suche lässt Ansicht und Karte stehen, die erste Anzeige passt sie immer ein
@@ -624,12 +623,16 @@ function render(fresh = false) {
 const overHtml = c => { const o = overfull(c, S.car); return o ? `<div class="ccx-over"><p><b>${n2(o.want, 0)} kWh ist deine Vergleichsmenge.</b> In dein Fahrzeug passen höchstens ${String(o.fit).replace('.', ',')} kWh: hier ${n2(o.cost.total)} €, ${hm(o.cost.minutes)}.</p><button type="button" class="ccx-btn" data-energy-fit="${o.fit}">Mit ${String(o.fit).replace('.', ',')} kWh rechnen</button></div>` : ''; };
 // 3.7.8: Supercharger mit zu altem Preis – außerhalb der Rangfolge, aber sichtbar und mit einem Tippen aus der Tesla-App bestätigt
 const scPlaceHtml = () => { const x = placeSuperchargerHint(res, S); return x ? `<div class="ccx-over" data-sc-place><p><b>Supercharger ${esc(x.c.st.addr?.match(/\b\d{5} ([^,]+)$/)?.[1] || x.c.st.addr?.split(',').pop().trim() || '')} ist nicht in der Rangfolge:</b> Der Fahrertarif ist vom ${new Date(x.at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} und zu alt. Zuletzt ${n2(x.price)} €/kWh, das wären ${n2(x.eur)} €, ${hm(x.min)} Laden, ${km(x.km)} km Mehrweg.</p><button type="button" class="ccx-btn" data-price="${esc(x.c.st.id)}">Mit Preis aus der Tesla-App vergleichen</button></div>` : ''; };
+// 3.9.0: Lücke in den Daten oder Stationen durch eigene Filter ausgeblendet: Grund steht am Ergebnis, ein Tippen genügt
+const gapHtml = () => !res.partial && CC.notices(res).some(x => x.act === 'again') ? ' · <b class="ccx-gap">Datenlücke</b>' : '';
+const noticeHtml = (list = false) => { const l = CC.notices(res).filter(x => list || x.big || !['any', 'kw', 'plug', 'hid'].includes(x.act) || (res.cands || []).length < 4); return `<div data-notices="${list ? 1 : ''}">${l.map(x => x.html ? `<div class="ccx-sub ccx-nt" data-nt="${x.act}">${x.html}</div>` : x.big ? `<div class="ccx-over" data-nt="${x.act}"><p>${esc(x.text)}</p><button type="button" class="ccx-btn" data-notice="${x.act}">${esc(x.label)}</button></div>` : `<p class="ccx-sub ccx-nt" data-nt="${x.act}">${esc(x.text)} <button type="button" class="ccx-textbtn" data-notice="${x.act}">${esc(x.label)}</button></p>`).join('')}</div>`; };
+document.addEventListener('cc:notice', () => { if (res) document.querySelectorAll('[data-notices]').forEach(x => { x.outerHTML = noticeHtml(!!x.dataset.notices); }); });
 function renderDecide() {
   if (res.mode === 'route') { renderJourney(); return; }
   const R = recsOf(), E = S.car.energyKWh, el = ui.p.decide;
   const nC = (res.cands || []).length, nP = comparable(res).length;
   const rest = R;
-  if (!R.length) { ui.dock.innerHTML = ''; syncDock(); el.innerHTML = `<div class="ccx-eyebrow">${nC} Stationen · ${nP} mit nutzbarem Preis</div><div class="ccx-msg">Keine Empfehlung möglich.</div>${legacyBlock('Was wurde gefunden?', '#verdict', true)}`; return; }
+  if (!R.length) { ui.dock.innerHTML = ''; syncDock(); el.innerHTML = `<div class="ccx-eyebrow">${nC} Stationen · ${nP} mit nutzbarem Preis</div><div class="ccx-msg">${nC ? 'Kein nutzbarer Preis, deshalb keine Empfehlung.' : 'Keine Empfehlung möglich.'}</div>${noticeHtml(true)}${unpricedHtml(new Set())}${legacyBlock('Was wurde gefunden?', '#verdict', !nC)}`; return; }
   let h = '', why = '';
   {
     const r = rest[0], c = r.c, k = r.cost || c.cost;
@@ -652,7 +655,7 @@ function renderDecide() {
   const rail = alts.map(r => altCard(r, base, nearIsShown && r.c.st.id === near.st.id)).join('') + nearCard;
   const railBlock = rail ? `<div class="ccx-h"><span>Alternativen</span><span>${alts.length + (nearCard ? 1 : 0)}</span></div><div class="ccx-rail">${rail}</div>` : '';
   // Tesla-Breitbild: Alternativen als Tickets am unteren Kartenrand (Entscheidung ohne Scrollen); Smartphone: unter dem Hauptinstrument
-  h += askHtml() + scPlaceHtml();
+  h += noticeHtml() + askHtml() + scPlaceHtml() + unpricedHtml(new Set([...shownIds, ...(nearCard ? [near.st.id] : [])]));
   if (wide()) { ui.dock.innerHTML = railBlock; h += why; } else { ui.dock.innerHTML = ''; h += railBlock + why; } // Alternativtickets direkt unter dem Hauptinstrument, Begründung danach
   syncDock();
   h += legacyBlock('Antworten auf die Leitfragen', '#summary', false, 'sum');
@@ -695,7 +698,7 @@ function nearestCard(c, ref, refConfirmed, heroC) {
   return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role">Nächstgelegene nutzbare Option</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € ${d > 0.005 ? 'mehr' : d < -0.005 ? 'weniger' : ''} als ${refConfirmed ? 'die günstigste bestätigte Option' : 'die günstigste Option'}</span>` : ''}
     ${adv ? `<span class="adv">${esc(adv)}</span>` : ''}
-    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c).replace(' Straße', '')} · ${k ? hm(k.minutes).replace(/ /g, '\u00a0') : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
+    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${res.mode === 'route' ? `Mehrweg ${km(c.detourKm)} km` : distTxt(c).replace(' Straße', '')} · ${k ? hm(k.minutes).replace(/ /g, '\u00a0') : '–'}${staleTxt(c)}${custTxt(c)}</span><span>${qChip(c.offer)}</span></button>`;
 }
 const heroRefK = () => { const r = recsOf().find(x => !/^plan/.test(x.key)); return r ? (r.cost || r.c.cost) : null; };
 function altCard(r, base, alsoNearest = false) {
@@ -703,7 +706,7 @@ function altCard(r, base, alsoNearest = false) {
   return `<button type="button" class="ccx-alt seam" data-q="${qcls(c.offer)}" data-id="${esc(c.st.id)}"><span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}${alsoNearest ? ' · zugleich nächstgelegen' : ''}</span>
     <span class="t">${k ? n2(k.total) + ' €' : '–'}</span>${d != null && !adv ? `<span class="d ${dcls(c, d)}">${d > 0.005 ? '+' : d < -0.005 ? '−' : '±'}${n2(Math.abs(d))} € zur Empfehlung${qcls(c.offer) === 'ok' || qcls(c.offer) === 'own' ? '' : ' · ' + esc(PCLASS[qcls(c.offer)])}</span>` : ''}
     ${adv ? `<span class="adv">${esc(adv)}</span>` : ''}
-    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c).replace(' Straße', '')} · ${k ? hm(k.minutes).replace(/ /g, '\u00a0') : '–'}${staleTxt(c)}</span><span>${qChip(c.offer)}${occShort(c)}</span></button>`;
+    <span class="n">${esc(readableName(c.st))}</span><span class="m">${priceTxt(c.offer)} €/kWh · ${distTxt(c).replace(' Straße', '')} · ${k ? hm(k.minutes).replace(/ /g, '\u00a0') : '–'}${staleTxt(c)}${custTxt(c)}</span><span>${qChip(c.offer)}${occShort(c)}</span></button>`;
 }
 // 2.27-Inhalt auf Abruf: identischer Text/HTML der Referenz (Zusammenfassung, Bilanz, Abdeckung), nur neu eingekleidet
 function legacyBlock(title, sel, open, cls = '', note = '') {
@@ -712,7 +715,18 @@ function legacyBlock(title, sel, open, cls = '', note = '') {
   return `<details class="ccx-more"${open ? ' open' : ''}><summary><span>${esc(title)}${note ? `<small>${esc(note)}</small>` : ''}</span></summary><div class="ccx-legacy ${cls}">${html}</div></details>`;
 }
 
-const QRANK = { ok: 0, own: 1, hint: 2, cap: 3, old: 4, unk: 5 }, QGROUP = { ok: 'ok', last: 'unsure', old: 'none', conflict: 'none', unk: 'none' }, qGroup = c => QGROUP[priceState(shownOf(c)).k];
+// 3.9.0: Kundenparkplätze (nur mit eigener Freigabe sichtbar) sind auch in Liste, Alternativen und Reisestopps gekennzeichnet, nicht erst im Detail
+const custTxt = c => c.access?.cls === 'restricted' ? ' · <em class="ccx-cust">nur für Kunden</em>' : '';
+const QRANK = { ok: 0, own: 1, hint: 2, cap: 3, old: 4, unk: 5 }, QGROUP = { ok: 'ok', last: 'unsure', old: 'none', conflict: 'none', unk: 'none' }, qGroup = c => shownOf(c)?.clash ? 'unsure' : QGROUP[priceState(shownOf(c)).k];
+const rowHtml = (c, n, noOcc) => { const k = c.cost, q = qcls(c.offer); return `<div class="ccx-row seam" data-q="${q}" data-id="${esc(c.st.id)}" role="button" tabindex="0">
+      <span class="c"><span class="n">${res.wishInfo?.(c).fav.length ? '<i class="ccx-favst" title="Favorit">★</i>' : ''}${n ? `<i class="rtag" title="Empfehlung: ${esc(recOf(c.st.id).label)}">${esc(roleShort(c.st.id))}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))}${custTxt(c)}${shutText(c) || !noOcc ? ' · ' : ''}<span class="ccx-nb">${esc(shutText(c) || (noOcc ? '' : occText(c).text))}</span></span><span class="m ccx-jpr" data-ps="${priceState(shownOf(c)).k}"><i aria-hidden="true"></i>${esc(stateTxt(shownOf(c)))}</span></span>
+      <span class="r">${k ? n2(k.total) + ' €' : c.savedCost ? `≈ ${n2(c.savedCost.total)} €` : '–'}<small>${shownOf(c) ? `${priceTxt(shownOf(c))} €/kWh` : 'Preis unbekannt'}</small></span></div>`; };
+// 3.9.1: Stationen ohne nutzbaren Preis stehen außerhalb der Empfehlung; gibt es kaum Alternativen, nennt die Empfehlung die nächsten davon, statt sie nur in der Liste zu führen
+function unpricedHtml(shown) {
+  if (res.mode === 'route' || shown.size > 3) return '';
+  const L = (res.cands || []).filter(c => !c.cost && !shown.has(c.st.id) && c.avail?.kind !== 'down' && !c.tooFar).sort((a, b) => (distOf(a) ?? 1e9) - (distOf(b) ?? 1e9)); if (!L.length) return '';
+  return `<div class="ccx-h"><span>In der Nähe, Preis unbekannt</span><span>${L.length}</span></div>${L.slice(0, 3).map(c => rowHtml(c, 0, true)).join('')}`;
+}
 function renderList() {
   if (!res) { ui.p.list.innerHTML = '<p class="ccx-sub">Noch keine Suche.</p>'; return; }
   const recN = new Map(recsOf().map((r, i) => [r.c.st.id, i + 1])), all = res.cands || [];
@@ -722,13 +736,11 @@ function renderList() {
   const noOcc = !all.some(c => c.avail && (c.avail.kind !== 'unk' || c.avail.outHint)); // im ganzen Gebiet keine Echtzeitdaten: einmal oben statt in jeder Zeile
   const L = all.filter(c => listQ === 'all' || qGroup(c) === listQ).sort(cmp);
   const sortLbl = { cost: 'Gesamtkosten, günstigste zuerst', dist: (res.mode === 'route' ? 'Streckenkilometer' : 'Entfernung') + ', nächste zuerst', q: 'Preisqualität, bestätigte zuerst, dann Gesamtkosten' }[sort];
-  ui.p.list.innerHTML = `<div class="ccx-h${L.length === all.length ? ' sr' : ''}" style="margin-top:6px"><span>${L.length} von ${all.length} Stationen</span></div>
+  ui.p.list.innerHTML = `<div class="ccx-h${L.length === all.length ? ' sr' : ''}" style="margin-top:6px"><span>${L.length} von ${all.length} Stationen</span></div>${noticeHtml(true)}
     <div class="ccx-seg ccx-sort" role="group" aria-label="Sortierung"><button type="button" data-sort="cost" aria-pressed="${sort === 'cost'}">Kosten</button><button type="button" data-sort="dist" aria-pressed="${sort === 'dist'}">${res.mode === 'route' ? 'Strecke' : 'Entfernung'}</button><button type="button" data-sort="q" aria-pressed="${sort === 'q'}">Bestätigt zuerst</button></div>
     <div class="ccx-qf" role="group" aria-label="Preisqualität filtern"><button type="button" data-lq="all" aria-pressed="${listQ === 'all'}">Alle ${all.length}</button><button type="button" data-lq="ok" aria-pressed="${listQ === 'ok'}">bestätigt ${cnt.ok}</button><button type="button" data-lq="unsure" title="letzter bekannter Preis mit Datum, nicht offiziell bestätigte Preise und Obergrenzen" aria-pressed="${listQ === 'unsure'}">zuletzt bekannt ${cnt.unsure}</button><button type="button" data-lq="none" title="veraltete oder unbekannte Preise" aria-pressed="${listQ === 'none'}">unbekannt ${cnt.none}</button></div>
     ${noOcc && all.length ? `<p class="ccx-sub ccx-noocc">${noOccTxt()}</p>` : ''}<p class="ccx-sub ccx-sortnote sr">Sortiert nach ${esc(sortLbl)}. Alle Preisarten bleiben abrufbar.</p>
-    ${L.slice(0, 300).map(c => { const k = c.cost, q = qcls(c.offer), n = recN.get(c.st.id); return `<div class="ccx-row seam" data-q="${q}" data-id="${esc(c.st.id)}" role="button" tabindex="0">
-      <span class="c"><span class="n">${res.wishInfo?.(c).fav.length ? '<i class="ccx-favst" title="Favorit">★</i>' : ''}${n ? `<i class="rtag" title="Empfehlung: ${esc(recOf(c.st.id).label)}">${esc(roleShort(c.st.id))}</i>` : ''}${esc(readableName(c.st))}</span><span class="m">${distTxt(c)} · ${esc(curTxt(c))}${shutText(c) || !noOcc ? ' · ' : ''}<span class="ccx-nb">${esc(shutText(c) || (noOcc ? '' : occText(c).text))}</span></span><span class="m ccx-jpr" data-ps="${priceState(shownOf(c)).k}"><i aria-hidden="true"></i>${esc(stateTxt(shownOf(c)))}</span></span>
-      <span class="r">${k ? n2(k.total) + ' €' : c.savedCost ? `≈ ${n2(c.savedCost.total)} €` : '–'}<small>${shownOf(c) ? `${priceTxt(shownOf(c))} €/kWh` : 'Preis unbekannt'}</small></span></div>`; }).join('')}
+    ${L.slice(0, 300).map(c => rowHtml(c, recN.get(c.st.id), noOcc)).join('')}
     ${L.length > 300 ? `<p class="ccx-sub">Weitere ${L.length - 300} Stationen: Filter oder Sortierung verwenden.</p>` : ''}`;
 }
 
@@ -740,7 +752,7 @@ function openDetail(id, { pan = true, keep = false } = {}) {
   const p = k ? (c.offer.energyHi ?? c.offer.energy) : 0;
   const seg = k ? [['c-e', 'Strom für nutzbare Energie', E * p], ['c-d', `Mehrweg (${n2(k.detourKWh, 1)} kWh)`, k.detourKWh * p], ['c-l', `Ladeverluste (${n2(k.lossKWh, 1)} kWh)`, k.lossKWh * p], ['c-p', `Vorkonditionierung (${n2(k.preKWh, 1)} kWh)`, k.preKWh * p], ['c-t', 'Zeitgebühr', k.timeFee], ['c-s', 'Startgebühr', k.session]].filter(x => x[2] > 0.0049) : [];
   const legacy = document.getElementById('rec-' + id) || document.getElementById('st-' + id);
-  ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(c.offer)}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
+  ui.p.detail.innerHTML = `<div class="ccx-detailhead seam" data-q="${qcls(shownOf(c))}"><button type="button" class="ccx-back" data-back>‹ ${ui.backTo === 'list' ? 'Stationen' : 'Empfehlung'}</button>
     <div class="ccx-eyebrow">${r ? `<span class="role${warnRole(r) ? ' warn' : ''}">${rnum(c.st.id)}${esc(r.label)}</span>` : ''}</div>
     ${figure(c, k, E)}
     <div class="ccx-name">${esc(readableName(c.st))}</div><div class="ccx-sub">${esc(c.st.addr || '')}</div>
@@ -775,7 +787,7 @@ async function renderVersion() {
 function renderMore() {
   renderVersion();
   const s = $('#ccxSources'); if (!s) return;
-  s.innerHTML = res?.sources?.length ? `<div class="facts">${res.sources.map(x => `<div><span>${x.ok ? 'OK' : 'FEHLER'}</span><b style="font-weight:var(--fw-medium)">${esc(x.name)}<br><small class="ccx-sub">${esc(x.info || '')}</small></b></div>`).join('')}</div>${CC.perfText ? `<p class="ccx-sub">${esc(CC.perfText)}</p>` : ''}` : '<p class="ccx-sub">Noch keine Suche.</p>';
+  s.innerHTML = res?.sources?.length ? `<div class="facts">${res.sources.map(x => `<div><span>${x.off ? 'AUS' : x.ok ? 'OK' : 'FEHLER'}</span><b style="font-weight:var(--fw-medium)">${esc(x.name)}<br><small class="ccx-sub">${esc(x.info || '')}</small></b></div>`).join('')}</div>${CC.perfText ? `<p class="ccx-sub">${esc(CC.perfText)}</p>` : ''}` : '<p class="ccx-sub">Noch keine Suche.</p>';
   renderData();
   const t = currentTheme(); document.querySelectorAll('#ccxTheme [data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
 }
@@ -792,7 +804,12 @@ function fit() {
   if (res.coords) for (const [lo, la] of res.coords) pts.push([la, lo]);
   else { if (res.where) pts.push([res.where.lat, res.where.lon]); for (const r of recsOf()) pts.push([r.c.st.lat, r.c.st.lon]); }
   if (!pts.length) return;
-  const go = () => { const p = pads(), z = map.options.zoomSnap; if (res?.mode === 'route' && !wide()) map.options.zoomSnap = .25; map.fitBounds(pts, { paddingTopLeft: p.tl, paddingBottomRight: p.br, maxZoom: 14, animate: !RM.matches }); map.options.zoomSnap = z; }; clearTimeout(ui.fitT); ui.fitT = setTimeout(() => map._animatingZoom ? map.once('zoomend', go) : go(), 80); // Leaflet verwirft Ausschnitte während einer laufenden Zoombewegung // Viertelstufen: die Strecke füllt auch einen flachen Kartenausschnitt
+  const go = () => { const p = pads(), z = map.options.zoomSnap; ui.moved = ui.shifted = false; ui.fitPad = [p.tl[1], p.br[1]]; if (res?.mode === 'route' && !wide()) map.options.zoomSnap = .25; map.fitBounds(pts, { paddingTopLeft: p.tl, paddingBottomRight: p.br, maxZoom: 14, animate: !RM.matches }); map.options.zoomSnap = z; }; clearTimeout(ui.fitT); ui.fitT = setTimeout(() => map._animatingZoom ? map.once('zoomend', go) : go(), 80); // Leaflet verwirft Ausschnitte während einer laufenden Zoombewegung // Viertelstufen: die Strecke füllt auch einen flachen Kartenausschnitt
+}
+// Kopf und Fläche ändern nach der Suche noch ihre Höhe (Tastatur zu, Karte geöffnet): Ausschnitt nachziehen, solange niemand die Karte selbst bewegt hat
+function refit() {
+  if (!res || res.mode === 'route' || res.viewport || wide() || ui.moved || !ui.fitPad || pane === 'detail') return;
+  const p = pads(); if (ui.shifted || Math.abs(p.tl[1] - ui.fitPad[0]) + Math.abs(p.br[1] - ui.fitPad[1]) > 40) fit();
 }
 function focusMap(c) {
   setTimeout(() => { const p = pads(), H = map.getSize().y, yVis = (p.tl[1] + (H - p.br[1])) / 2;
@@ -861,17 +878,27 @@ function clusterIcon(cl) {
   for (const m of ms) { const t = tierOfHtml(m.options.icon?.options?.html || ''); if (t === 'rec') rec++; else c[t]++; if (m.options.sc) sc++; if (t === 'rec' && !m.options.price) c.unk++; else if (t === 'rec') c.cheap += 0; }
   const tot = Math.max(1, c.cheap + c.mid + c.dear + c.unk), strip = ['cheap', 'mid', 'dear', 'unk'].filter(k => c[k]).map(k => `<i style="flex:${c[k]};background:${SEG[k]}"></i>`).join('');
   const title = `${n} Stationen (${c.cheap} günstig, ${c.mid} mittel, ${c.dear} teuer, ${c.unk} ohne Preisstufe${rec ? `, ${rec} Empfehlung${rec > 1 ? 'en' : ''}` : ''}) – hineinzoomen für Preise`;
-  return L.divIcon({ className: '', html: `<div class="ccx-cl${rec ? ' hasrec' : ''}" title="${esc(title)}" aria-label="${esc(title)}"><b>${n}</b>${sc ? '<i class="tt">T</i>' : ''}<span class="strip">${strip}</span></div>`, iconSize: null });
+  return L.divIcon({ className: 'pmi', html: `<div class="ccx-cl${rec ? ' hasrec' : ''}" title="${esc(title)}" aria-label="${esc(title)}"><b>${n}</b>${sc ? '<i class="tt">T</i>' : ''}<span class="strip">${strip}</span></div>`, iconSize: null });
 }
 let clusterLayer = null;
 function tuneMap() {
   map.eachLayer(l => { if (L.MarkerClusterGroup && l instanceof L.MarkerClusterGroup) clusterLayer = l; });
-  if (clusterLayer) { clusterLayer.options.maxClusterRadius = z => (z < 11 ? 110 : z < 13 ? 84 : 52); clusterLayer.options.iconCreateFunction = clusterIcon; }
+  if (clusterLayer) { clusterLayer.options.maxClusterRadius = z => (z < 11 ? 110 : z < 13 ? 84 : 52); clusterLayer.options.iconCreateFunction = clusterIcon;
+    // 3.9.3: Bei wenigen Stationen keine Sammelmarken: verschiedene Betreiber am selben Platz standen in der Startansicht sonst nur als Zahl auf der Karte
+    CC.soloZoom = n => n <= 40 ? 12 : n <= 150 ? 14 : 15;
+    // Antippen einer Sammelmarke zeigt immer ihre Stationen am wahren Ort im freien Teil der Karte – kein Auffächern zu namenlosen Kleinstmarken
+    clusterLayer.options.spiderfyOnMaxZoom = clusterLayer.options.zoomToBoundsOnClick = false;
+    clusterLayer.on('clusterclick clusterkeypress', e => { if (e.type === 'clusterkeypress' && e.originalEvent?.keyCode !== 13) return;
+      const p = pads(), rand = L.point(40, 0), tl = L.point(p.tl).add(rand), br = L.point(p.br).add(rand), b = e.layer.getBounds(), z = Math.min(17, Math.max(map.getZoom() + 1, map.getBoundsZoom(b, false, tl.add(br)))); ui.moved = true;
+      map.setView(map.unproject(map.project(b.getCenter(), z).add(br.subtract(tl).divideBy(2)), z), z, { animate: !RM.matches }); });
+  }
   const zl = () => { const z = map.getZoom(); map.getContainer().dataset.zl = z < 12 ? 'far' : z < 14 ? 'mid' : 'near'; };
   zl(); map.on('zoomend', zl);
   let t = 0; const queue = () => { clearTimeout(t); t = setTimeout(() => requestAnimationFrame(declutter), 90); };
-  map.on('moveend zoomend layeradd', e => { if (e.type === 'layeradd' && !(e.layer instanceof L.Marker)) return; queue(); });
+  map.on('moveend zoomend layeradd layerremove', e => { if (/^layer/.test(e.type) && !(e.layer instanceof L.Marker)) return; queue(); });
+  clusterLayer?.on('animationend', queue); // 3.9.3: Beim Hineinzoomen verdrängten noch ausblendende Sammelmarken die Stationen; ohne neue Anordnung danach blieben sie als Punkte auf freier Fläche stehen
   ui.declutterQueue = queue;
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) map.getContainer().addEventListener(ev, () => { ui.moved = true; }, { passive: true, capture: true });
 }
 // Prioritäten: ausgewählt > Empfehlung > bestätigt günstig/mittel/teuer > übrige; kollidierende Beschriftungen werden zum Punkt verdichtet (bleiben antippbar, Liste enthält alle)
 // Empfehlungsnummer als eigenes Abzeichen (statt „1 · 0,29“); Platzhalter „?“ (Betriebsstatus unbekannt) wird per CSS ausgeblendet – die Angabe steht im Detail
@@ -881,28 +908,65 @@ function decorateMarkers() {
     if (m) { const i = document.createElement('i'); i.className = 'rnum'; i.textContent = m[1]; tn.data = m[2]; el.insertBefore(i, tn); }
   }
 }
+// 3.9.3: Jede Station im Bild behält eine eigene, erkennbare Marke. Praxisfehler: Berührte sie ein anderes Schild nur am Rand, schrumpfte sie zum 12-px-Punkt; lag sie mitten darunter, rückte sie ohne Bezug zur Position weg.
+// Jetzt rückt sie an den nächsten freien Platz, eine Linie zeigt auf die echte Position, und ohne Preis steht der Betreiber darauf. Punkt nur noch, wenn in der Nähe kein Platz ist (dichte Innenstadt).
+const over = (a, b, g = 0) => a.left < b.right + g && b.left < a.right + g && a.top < b.bottom + g && b.top < a.bottom + g;
+const under = (r, k) => { const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; return x > k.left - 2 && x < k.right + 2 && y > k.top - 2 && y < k.bottom + 2; };
+const RING = [26, 36, 48, 62, 78, 96, 116].flatMap(d => Array.from({ length: 12 }, (_, i) => [d * Math.sin(i * Math.PI / 6), d * Math.cos(i * Math.PI / 6)]));
+function spot(r, taken, far, w2 = r.width, h2 = r.height) {
+  const w = w2 / 2, h = h2 / 2, x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, mv = (cx, cy) => ({ dx: cx - x, dy: cy - y, d: Math.hypot(cx - x, cy - y), left: cx - w, right: cx + w, top: cy - h, bottom: cy + h, width: w2, height: h2 });
+  const here = mv(x, y), near = taken.filter(t => over(here, t, far + 4)), free = c => !near.some(t => over(c, t, 2)); if (free(here)) return here;
+  const l = near.filter(t => over(here, t, 2)).flatMap(k => { const lx = k.left - w - 4, rx = k.right + w + 4, ty = k.top - h - 4, by = k.bottom + h + 4; return [[x, by], [x, ty], [lx, y], [rx, y], [lx, by], [rx, by], [lx, ty], [rx, ty]]; }).concat(RING.map(([dx, dy]) => [x + dx, y + dy]));
+  return l.map(c => mv(...c)).filter(c => c.d <= far).sort((a, b) => a.d - b.d).find(free) || null;
+}
+// Marke versetzen; ab 16 px zeigt eine Linie auf die echte Position (Mitte des Trägers)
+function nudge(it, c) {
+  it.r = c; if (!c.dx && !c.dy) return; it.e.style.translate = `${Math.round(c.dx)}px ${Math.round(c.dy)}px`; if (it.cluster) return;
+  const x = Math.max(0, Math.abs(c.dx) - c.width / 2), y = Math.max(0, Math.abs(c.dy) - c.height / 2); if (Math.hypot(x, y) < 4) return; // Position liegt unter der Marke selbst
+  const i = document.createElement('i'); i.className = 'ccx-lead'; i.setAttribute('aria-hidden', 'true'); i.style.width = `${Math.round(c.d)}px`; i.style.transform = `rotate(${Math.atan2(c.dy, c.dx).toFixed(3)}rad)`; it.e.before(i);
+}
 function declutter() {
   if (!res) return;
-  decorateMarkers();
-  const els = [...document.querySelectorAll('.leaflet-marker-pane .pm')]; if (!els.length) return;
-  for (const e of els) e.classList.remove('ccx-dot', 'ccx-dup');
+  updateNote(); decorateMarkers(); // auch ohne eine einzige Marke aktuell
+  const pane = '.leaflet-marker-pane', els = [...document.querySelectorAll(`${pane} .pm`)]; if (!els.length) return;
+  for (const e of document.querySelectorAll(`${pane} .ccx-lead`)) e.remove(); for (const e of els) e.classList.remove('ccx-dot', 'ccx-dup', 'ccx-nm'); for (const e of document.querySelectorAll(`${pane} :is(.pm,.ccx-cl)[style*=translate]`)) e.style.translate = '';
   // Strecke: geplante Stopps haben eine eigene Marke – dieselbe Station nicht zusätzlich als Empfehlungsmarke zeigen
   if (res.mode === 'route') { const at = journeyView(res, S.car).stops.map(s => map.latLngToLayerPoint([s.c.st.lat, s.c.st.lon])); for (const e of els) { const p = e.closest('.leaflet-marker-icon')?._leaflet_pos; if (p && at.some(q => Math.abs(q.x - p.x) < 2 && Math.abs(q.y - p.y) < 2)) e.classList.add('ccx-dup'); } }
-  const vw = innerWidth, vh = innerHeight, items = [];
-  for (const e of els) { const r = e.getBoundingClientRect(); if (r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20) items.push({ e, r, p: e.classList.contains('sel') ? 0 : e.classList.contains('pmrec') ? 1 : e.classList.contains('cheap') && !e.classList.contains('hint') ? 2 : e.classList.contains('mid') && !e.classList.contains('hint') ? 3 : e.classList.contains('dear') && !e.classList.contains('hint') ? 4 : /\b(cheap|mid|dear)\b/.test(e.className) ? 5 : 6 }); }
-  // Cluster-Symbole sind feste Hindernisse (höchste Priorität): Einzelmarker, die sie überdecken würden, werden zum Punkt verdichtet
-  for (const e of document.querySelectorAll('.leaflet-marker-pane .ccx-cl')) { const r = e.getBoundingClientRect(); if (r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20) items.push({ e, r, p: -1, cluster: true }); }
-  items.sort((a, b) => a.p - b.p);
-  const kept = [], cell = 90, grid = new Map(), key = (x, y) => `${x}_${y}`; let dotted = 0;
+  // Ort aus der Karte statt vom Bildschirm: Während Marken aus einer Sammelmarke herausgleiten, misst der Browser Zwischenpositionen, und die Anordnung bliebe falsch stehen
+  const vw = innerWidth, vh = innerHeight, zl = map.getContainer().dataset.zl, box = map.getContainer().getBoundingClientRect(), o = map.layerPointToContainerPoint([0, 0]);
+  const at = (e, w = e.offsetWidth, h = e.offsetHeight) => { const p = e.closest('.leaflet-marker-icon')?._leaflet_pos; if (!p) return e.getBoundingClientRect(); const x = box.left + o.x + p.x, y = box.top + o.y + p.y; return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2, width: w, height: h }; };
+  const inView = (q, f = at) => [...document.querySelectorAll(q)].map(e => ({ e, r: f(e) })).filter(({ r }) => r.width && r.right > -20 && r.left < vw + 20 && r.bottom > -20 && r.top < vh + 20);
+  const items = inView(`${pane} .pm`).map(({ e, r }) => { const k = e.classList, hint = k.contains('hint'); return { e, r, p: k.contains('sel') || k.contains('ccx-sel') ? 0 : k.contains('pmrec') ? 1 : k.contains('cheap') && !hint ? 3 : k.contains('mid') && !hint ? 4 : k.contains('dear') && !hint ? 5 : /\b(cheap|mid|dear)\b/.test(e.className) ? 6 : 7 }; }).concat(inView(`${pane} .ccx-cl`).map(i => ({ ...i, p: 2, cluster: true }))).sort((a, b) => a.p - b.p);
+  // feste Hindernisse: eigener Standort und Streckenstopps
+  const kept = inView(`${pane} .ccx-origin, ${pane} .ccx-route-stop, .leaflet-gps-pane path`, e => e.getBoundingClientRect()).map(i => i.r).filter(r => r.width < 200 && r.height < 40), n = items.length, room = zl === 'near' ? (n > 40 ? 48 : 92) : zl === 'mid' && n <= 40 ? 64 : 0; let dotted = 0; const tops = [];
   for (const it of items) {
-    const { left, right, top, bottom } = it.r, x0 = Math.floor(left / cell), x1 = Math.floor(right / cell), y0 = Math.floor(top / cell), y1 = Math.floor(bottom / cell); let hit = false;
-    for (let x = x0; x <= x1 && !hit; x++) for (let y = y0; y <= y1 && !hit; y++) for (const k of grid.get(key(x, y)) || []) if (left < k.right + 3 && k.left < right + 3 && top < k.bottom + 3 && k.top < bottom + 3) { hit = true; break; }
-    if (hit && it.p > 1 && !it.cluster) { it.e.classList.add('ccx-dot'); dotted++; continue; }
-    kept.push(it); for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const kk = key(x, y); (grid.get(kk) || grid.set(kk, []).get(kk)).push(it.r); }
+    const top = it.p < 2, c = spot(it.r, kept, top || it.cluster ? 130 : room || (tops.some(t => under(it.r, t)) ? 64 : 0));
+    if (c) nudge(it, c); else if (!top && !it.cluster) { it.e.classList.add('ccx-dot'); it.dot = true; dotted++; continue; }
+    kept.push(it.r); if (top) tops.push(it.r);
   }
-  ui.dotted = dotted; updateNote();
+  // auch ein verdichteter Punkt darf nicht unter einem Schild verschwinden
+  for (const it of items) if (it.dot) { it.r = at(it.e, 12, 12); if (kept.some(t => under(it.r, t))) { const c = spot(it.r, kept, 90); if (c) nudge(it, c); } kept.push(it.r); }
+  // Stationen ohne Preis tragen den Namen des Betreibers, solange die Karte dafür Platz hat
+  const nameless = zl === 'far' ? [] : items.filter(i => i.p === 7 && !i.dot && i.e.querySelector('.nm'));
+  if (nameless.length && nameless.length <= 16) {
+    for (const it of nameless) it.e.classList.add('ccx-nm'); const wide = nameless.map(it => it.e.offsetWidth);
+    nameless.forEach((it, i) => {
+      const rest = kept.filter(t => t !== it.r), r = it.r, g = (wide[i] - r.width) / 2, dx = r.dx || 0, dy = r.dy || 0, base = { left: r.left - dx, right: r.right - dx, top: r.top - dy, bottom: r.bottom - dy, width: r.width, height: r.height };
+      const c = [0, g, -g].map(s => ({ ...r, dx: dx + s, dy, d: Math.hypot(dx + s, dy), left: r.left + s - g, right: r.right + s + g, width: wide[i] })).find(c => !rest.some(t => over(c, t, 2))) || spot(base, rest, room || 48, wide[i]);
+      if (!c) { it.e.classList.remove('ccx-nm'); return; }
+      it.e.parentNode.querySelector('.ccx-lead')?.remove(); it.e.style.translate = ''; kept[kept.indexOf(r)] = c; nudge(it, c);
+    });
+  }
+  ui.dotted = dotted;
 }
-function updateNote() { const n = $('#ccxMapNote'); if (n) n.textContent = [ui.threadNote || ''].filter(Boolean).join(' · '); }
+// 3.9.3/3.9.5: Fehlt auf der Grundkarte eine Ladestation wegen eines Filters, der Auswahl AC/DC oder fehlender Angaben, steht der Grund auch auf der Karte – auf beiden Geräten (bisher nur am Telefon und nur zu AC/DC)
+function updateNote() {
+  const n = $('#ccxMapNote'); if (!n) return; let why = [];
+  if (res && res.mode !== 'route' && (wide() || $('.ccx-nav [data-nav=map][aria-current]'))) { const l = CC.notices(res), kurz = t => t?.split('. ')[0].replace('durch Filter', '').replace(' :', ':').replace(/\.$/, ''), f = CC.cfWait(res) ? '' : kurz(l.find(x => x.act === 'filter')?.text), ac = S.car.current === 'ac' ? l.find(x => x.act === 'any')?.text || '' : '';
+    // zwei Gründe zugleich: der zweite in Kurzform, damit der Hinweis die Kartenmitte freilässt
+    why = [f, S.car.current === 'ac' ? f ? ac.replace(/Schnellladestation(en)? ausgeblendet: Auswahl „AC“\./, 'Schnelllader: Auswahl „AC“') : ac : !res.noCur ? '' : f ? `${res.noCur} ohne Angabe zu AC/DC` : `${res.noCur} Station${res.noCur === 1 ? '' : 'en'} ohne Angabe zu AC/DC ausgeblendet – unter „Alle“ sichtbar`].filter(Boolean); }
+  n.textContent = [ui.threadNote, ...why].filter(Boolean).join(' · ');
+}
 function tuneMap2() { decorateMarkers(); if (clusterLayer) { try { clusterLayer.refreshClusters(); } catch { } } ui.declutterQueue?.(); }
 
 // UX 12: ein Reiseinstrument, alle Stopps, alternative Stationen nur als Einzelvergleich.
@@ -947,7 +1011,7 @@ function journeyStop(s, i, at) {
   const c = s.c, k = s.cost, a = JADV?.status === 'stops' ? JADV.stops[i] : null, wish = (res.prefInfo || []).some(p => p.state === 'used' && p.index === i + 1), hi = s.departPct > 90.5 ? ' · über 90 %, weil das insgesamt einen Ladestopp bzw. Umweg spart' : '';
   const o = c.offer, sc = /supercharger/i.test(readableName(c.st)), short = n => sc ? n.replace(/^(Tesla\s+)?Supercharger\s+(?=\S)/i, '') : n, name = `${esc(readableName(c.st))}${cityOf(c.st) && !readableName(c.st).includes(cityOf(c.st)) ? `, ${esc(cityOf(c.st))}` : ''}`, time = at ? at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
   return `<li><details class="ccx-jstop" data-q="${qcls(o)}" data-stop="${esc(c.st.id)}"><summary><span class="ccx-jindex">${i+1}</span>
-      <span class="m"><b class="nm">${short(name)}</b><span class="sub">${sc ? 'Supercharger · ' : ''}${time ? `${time} · ` : ''}${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %${c.points === 1 ? ' · <em>nur 1 Ladepunkt</em>' : ''}</span><span class="sub ccx-jpr" data-ps="${priceState(o).k}"><i aria-hidden="true"></i>${o.assumed ? 'Preis unbekannt' : `${priceTxt(o)} €/kWh · ${esc(stateTxt(o))}`}</span>${occText(c).k === 'unk' ? '' : `<span class="sub ccx-jocc" data-k="${occText(c).k}">${esc(occText(c).text)}</span>`}<span class="sub ccx-jwhy">${esc(wish ? 'Deine Wunschstation' : a?.short || '')}</span>${favLine(c, res)}${a?.benefit ? `<span class="sub ccx-jben">${esc(a.benefit.text)}</span><span class="sub ccx-jbenk">${a.benefit.kind === 'cheaper' ? 'Günstiger' : 'Schneller'} möglich: ${sgn2(a.benefit.deltaCostEUR)} €, ${a.benefit.deltaMinutes < 0 ? '−' : '+'}${Math.round(Math.abs(a.benefit.deltaMinutes))} min</span>` : ''}</span>
+      <span class="m"><b class="nm">${short(name)}</b><span class="sub">${sc ? 'Supercharger · ' : ''}${time ? `${time} · ` : ''}${Math.round(s.arrivePct)} → ${Math.round(s.departPct)} %${c.points === 1 ? ' · <em>nur 1 Ladepunkt</em>' : ''}${custTxt(c)}</span><span class="sub ccx-jpr" data-ps="${priceState(o).k}"><i aria-hidden="true"></i>${o.assumed ? 'Preis unbekannt' : `${priceTxt(o)} €/kWh · ${esc(stateTxt(o))}`}</span>${occText(c).k === 'unk' ? '' : `<span class="sub ccx-jocc" data-k="${occText(c).k}">${esc(occText(c).text)}</span>`}<span class="sub ccx-jwhy">${esc(wish ? 'Deine Wunschstation' : a?.short || '')}</span>${favLine(c, res)}${a?.benefit ? `<span class="sub ccx-jben">${esc(a.benefit.text)}</span><span class="sub ccx-jbenk">${a.benefit.kind === 'cheaper' ? 'Günstiger' : 'Schneller'} möglich: ${sgn2(a.benefit.deltaCostEUR)} €, ${a.benefit.deltaMinutes < 0 ? '−' : '+'}${Math.round(Math.abs(a.benefit.deltaMinutes))} min</span>` : ''}</span>
       <span class="v"><b>${hm(k.minutes)}</b><span>${o.assumed ? '– €' : `${n2(k.total)} €`}</span></span>${infraHtml(c.st, S.comfortM, at || c.eta || res.when)}</summary>
     <div class="ccx-jbody"><div class="ccx-jsoc"><b>${Math.round(s.arrivePct)} %</b>${socBar(s.arrivePct, s.departPct)}<b>${Math.round(s.departPct)} %</b></div>
     <div class="ccx-jstopfacts">${time ? `<span>Ankunft <b>${time} Uhr</b></span>` : ''}${c.st.maxKw ? `<span><b>${Math.round(c.st.maxKw)} kW</b></span>` : ''}<span>km <b>${c.kmAlong == null ? '–' : Math.round(c.kmAlong)}</b></span><span><b>${n2(s.E,0)} kWh</b></span><span>${c.detourKm==null?'Mehrweg unbekannt':`<b>${km(c.detourKm)} km</b> Mehrweg${c.detourKm>0&&!c.detourDir?' (Richtung ungeprüft)':''}`}</span><span>Belegung: ${occText(c).k === 'unk' ? occHtml(c) : esc(occText(c).note || occText(c).text)}</span></div>
@@ -968,7 +1032,8 @@ function fillInfra(stops, jt) {
 const depTxt = () => { const d = new Date(res.when); if (isNaN(d)) return ''; const t = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return `<span class="ccx-jdep">ab ${days ? `${days > 0 && days < 7 ? d.toLocaleDateString('de-DE', { weekday: 'short' }) : d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })} ` : ''}${t}</span> · `; };
 function wxHtml() {
   const l = wxLine(res.wxInfo); if (!l) return ''; const b = res.wxBack && wxLine(res.wxBack);
-  return `<details class="ccx-wx" data-warn="${l.warn}"><summary><span><b>${l.base} → ${l.total} kWh/100 km</b> <span>${esc(l.text)}</span></span></summary><p>${esc(wxDetail(res.wxInfo))}${b ? `<br>Rückfahrt ${b.total} kWh/100 km: ${esc(b.text)}` : ''}${res.wxInfo.why ? `<br>${esc(res.wxInfo.why)}.` : ''}${res.wxInfo.state === 'ok' ? `<br>Vorhersage zur Durchfahrtszeit: ${WX_SOURCE}, Abruf ${new Date(res.wxInfo.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : ''}</p><button type="button" class="ccx-btn" data-wx-edit>Selbst anpassen</button></details>`;
+  const flat = res.elevSamples ? '' : 'ohne Höhenprofil'; // 3.9.2: fehlende Höhenmeter stehen am Verbrauch, nicht nur bei den Quellen
+  return `<details class="ccx-wx" data-warn="${l.warn || !!flat}"><summary><span><b>${l.base} → ${l.total} kWh/100 km</b> <span>${esc([l.text, flat].filter(Boolean).join(' · '))}</span></span></summary><p>${esc(wxDetail(res.wxInfo))}${b ? `<br>Rückfahrt ${b.total} kWh/100 km: ${esc(b.text)}` : ''}${res.wxInfo.why ? `<br>${esc(res.wxInfo.why)}.` : ''}${res.wxInfo.state === 'ok' ? `<br>Vorhersage zur Durchfahrtszeit: ${WX_SOURCE}, Abruf ${new Date(res.wxInfo.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}.` : ''}</p><button type="button" class="ccx-btn" data-wx-edit>Selbst anpassen</button></details>`;
 }
 function renderJourney() {
   JADV = res.partial ? null : stopAdvice(res, S); const jt = stopTimes(res, res.plan, res.when);
@@ -981,15 +1046,15 @@ function renderJourney() {
   let h=`<section class="ccx-journey" data-journey="${j.state}" data-q="${j.quality||'unk'}">
     <div class="ccx-journey-main">
       <div class="ccx-jtopline"><h2 class="ccx-jtitle">${esc(title)}</h2><button type="button" class="ccx-jexpand" data-act="journey-full">Details</button></div>
-      <div class="ccx-jlabel">${depTxt()}${j.km==null?'–':Math.round(j.km)+' km'}${res.profile?`<span class="ccx-jprof"> · ${PNAME[res.profile]||''}</span>`:''}${good?zero?' · kein Ladestopp':` · ${j.stops.length} ${j.stops.length===1?'Stopp':'Stopps'} · ${hm(j.chargeMin)} laden`:''}</div>
-      ${scHintHtml(res,S)}<div id="ccxBetter">${betterHtml()}</div>${res.partial?'':departHtml(res)}
+      <div class="ccx-jlabel">${depTxt()}${j.km==null?'–':Math.round(j.km)+' km'}${res.profile?`<span class="ccx-jprof"> · ${PNAME[res.profile]||''}</span>`:''}${good?zero?' · kein Ladestopp':` · ${j.stops.length} ${j.stops.length===1?'Stopp':'Stopps'}<span class="ccx-jchg"> · ${hm(j.chargeMin)} laden</span>`:''}${good&&!zero?gapHtml():''}</div>
+      ${res.partial||(good&&!zero)?'':noticeHtml()}${scHintHtml(res,S)}<div id="ccxBetter">${betterHtml()}</div>${res.partial?'':departHtml(res)}
       ${good?`<div class="ccx-jkpi"><span><b>${arr}</b>Ankunft</span><span><b>${hm(j.totalMin)}</b>Reisezeit</span><span><b class="ccx-jcost">${n2(j.cost)} <small>€</small></b>Laden · geschätzt</span></div>
       ${socChart(j)}${wxHtml()}
-      ${zero?'<div class="ccx-jnotice">Kein Ladestopp erforderlich. Ladekosten unterwegs: 0 €.</div>':`<ol class="ccx-itin">${j.stops.map((s,i)=>i?journeyStop(s,i,jt[i]):journeyStop(s,i,jt[i]).replace(/<\/li>\s*$/,()=>`<div class="ccx-actions ccx-nextact">${navLinks(j.stops[0].c).replace('In Google Maps','Stopp 1 · Google Maps').replace('In Apple Karten','Stopp 1 · Karten')}</div></li>`)).join('')}</ol><div class="ccx-jquality" data-q="${j.quality}">${esc(j.qualityText)}</div>`}`
-      :`<div class="ccx-jnotice" role="status">${j.state==='infeasible'&&res.arriveMax!=null?`Mit ${j.target} % Akku am Ziel geht kein Plan auf, mit höchstens ${res.arriveMax} % schon. <button type="button" class="ccx-btn" data-arrive="${res.arriveMax}">Mit ${res.arriveMax} % planen</button>`:esc(msg[j.state])}${j.atKm==null||res.arriveMax!=null?'':` Ab km ${Math.round(j.atKm)} prüfen.`}</div><div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt ohne Ladestopps</span></div>`}</div></section>`;
+      ${zero?'<div class="ccx-jnotice">Kein Ladestopp erforderlich. Ladekosten unterwegs: 0 €.</div>':`<ol class="ccx-itin">${j.stops.map((s,i)=>i?journeyStop(s,i,jt[i]):journeyStop(s,i,jt[i]).replace(/<\/li>\s*$/,()=>`<div class="ccx-actions ccx-nextact">${navLinks(j.stops[0].c).replace('In Google Maps','Stopp 1 · Google Maps').replace('In Apple Karten','Stopp 1 · Karten')}</div>${res.partial?'':noticeHtml()}</li>`)).join('')}</ol><div class="ccx-jquality" data-q="${j.quality}">${esc(j.qualityText)}</div>`}`
+      :`<div class="ccx-jnotice" role="status">${j.state==='infeasible'&&res.arriveMax!=null?`Mit ${j.target} % Akku am Ziel geht kein Plan auf, mit höchstens ${res.arriveMax} % schon. <button type="button" class="ccx-btn" data-arrive="${res.arriveMax}">Mit ${res.arriveMax} % planen</button>`:(res.cfLoad&&!res.cfTried)?'Der Ladeplan folgt, sobald die Angaben zu WC, Essen und Einkauf geladen sind.':esc(msg[j.state])}${j.atKm==null||res.arriveMax!=null||(res.cfLoad&&!res.cfTried)?'':` Ab km ${Math.round(j.atKm)} prüfen.`}</div><div class="ccx-jtimes"><span><b>${hm(j.driveMin)}</b> Fahrt ohne Ladestopps</span></div>`}</div></section>`;
   h+=`<div class="trip ccx-trip" id="ccxTrip">${tripBox()}</div>`;
   // Kein Ersatzplan behauptet: Alternativen sind Einzelstations-Vergleiche mit der eingestellten Energiemenge.
-  if (alternatives.length) h+=`<details class="ccx-more ccx-jalternatives"><summary>${zero?'Laden am Ziel / Stationsvergleich':'Alternative Stationen · Einzelvergleich'} (${alternatives.length})</summary><p class="ccx-sub">Kein neu berechneter Ladeplan. Vergleich für ${esc(S.car.energyKWh)} kWh; Reichweite und Reststrecke separat prüfen.</p><div class="ccx-rail">${alternatives.map(r=>`<button type="button" class="ccx-alt seam" data-id="${esc(r.c.st.id)}" data-q="${qcls(r.c.offer)}"><span class="role">${esc(r.label)}</span><span class="t">${n2((r.cost||r.c.cost)?.total)} €</span><span class="n">${esc(readableName(r.c.st))}</span><span class="m">${priceTxt(r.c.offer)} €/kWh · ${distTxt(r.c)}</span>${qChip(r.c.offer)}</button>`).join('')}</div></details>`;
+  if (alternatives.length) h+=`<details class="ccx-more ccx-jalternatives"><summary>${zero?'Laden am Ziel / Stationsvergleich':'Alternative Stationen · Einzelvergleich'} (${alternatives.length})</summary><p class="ccx-sub">Kein neu berechneter Ladeplan. Vergleich für ${esc(S.car.energyKWh)} kWh; Reichweite und Reststrecke separat prüfen.</p><div class="ccx-rail">${alternatives.map(r=>`<button type="button" class="ccx-alt seam" data-id="${esc(r.c.st.id)}" data-q="${qcls(r.c.offer)}"><span class="role">${esc(r.label)}</span><span class="t">${n2((r.cost||r.c.cost)?.total)} €</span><span class="n">${esc(readableName(r.c.st))}</span><span class="m">${priceTxt(r.c.offer)} €/kWh · ${distTxt(r.c)}${custTxt(r.c)}</span>${qChip(r.c.offer)}</button>`).join('')}</div></details>`;
   h+=legacyBlock('Streckenbilanz und Ladeplan im Detail','#verdict',false)+legacyBlock('Antworten auf die Leitfragen','#summary',false,'sum');
   ui.dock.innerHTML=''; el.innerHTML=h; syncDock(); fillInfra(j.stops, jt); if (open.size) for (const d of el.querySelectorAll('.ccx-jstop')) d.open = open.has(d.dataset.stop);
 }
@@ -1048,9 +1113,10 @@ async function drawThread(c) {
 // Gewählte Station bleibt über dem Sheet sichtbar (Halo, Marke und Fadenende nie verdeckt): Karte bei Bedarf minimal verschieben
 let selC = null;
 function revealSelected(c = selC) {
-  if (!c || !map || wide() || (res?.mode==='route' && pane!=='detail')) return; const pt = map.latLngToContainerPoint([c.st.lat, c.st.lon]), top = ui.top.getBoundingClientRect().bottom + 24;
-  const sh = ui.sheet.getBoundingClientRect(), bottom = sh.top - 40, size = map.getSize(); let dy = 0, dx = 0;
+  if (!c || !map || wide() || (res?.mode==='route' && pane!=='detail')) return; const pt = map.latLngToContainerPoint([c.st.lat, c.st.lon]), sh = ui.sheet.getBoundingClientRect(), size = map.getSize(); let top = ui.top.getBoundingClientRect().bottom + 24, bottom = sh.top - 40, dy = 0, dx = 0;
+  if (bottom < top) top = bottom = (top - 24 + sh.top) / 2; // niedriger Bildschirm: in die Mitte des Spalts, nicht unter den Kopf
   if (pt.y > bottom) dy = pt.y - bottom; else if (pt.y < top) dy = pt.y - top; if (pt.x < 56) dx = pt.x - 56; else if (pt.x > size.x - 56) dx = pt.x - (size.x - 56);
+  if (dx || dy) ui.shifted = true;
   if (dx || dy) map.panBy([dx, dy], { animate: !RM.matches, duration: .25 });
 }
 function markSelected(c) {

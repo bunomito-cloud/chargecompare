@@ -70,6 +70,19 @@ for (const s of SC) {
     ok(`${s.n}: Empfehlungen vorhanden, nur aus gemeinsamen Stationen`, rb.recs.length > 0 && rb.recs.every(r => mb.has(r[2])), rb.recs.map(x => x[0]).join(','));
   }
   if (!NEU_ZUGANG && !NEU_DAUER) {
+  // 3.9.7: Gegen eine ältere Referenz darf je Station nur abweichen, was eine benannte Ursache hat; alles andere fällt mit Beispiel auf. Ursachen: Gebühren vollständig gerechnet (3.9.6),
+  // widersprüchliche Meldungen, Karten-/App-Tarife, unbelegte 0-€-Preise und doppelt gemeldete Standorte (3.9.7), anders gemessener Umweg (fremder Routendienst: nur Gesamtkosten).
+  const alt = refV.split('.').map(Number).reduce((x, v) => x * 100 + v, 0) < 30907;
+  if (alt) {
+    const grund = new Map(await B.p.evaluate(() => window.CC.state().cands.map(c => [c.st.id, [(c.offer?.minute || c.offer?.session || c.offers.some(o => o.minute || o.session)) && 'gebühr', c.offers.some(o => o.clash || o.aside) && 'widerspruch', c.offers.some(o => o.cardOnly) && 'karte', c.offers.some(o => o.sanity) && 'unbelegt', c.st.multi && 'doppelt', c.st.feed && /~/.test(c.st.id) && 'kennung'].filter(Boolean)])));
+    const ma = new Map(ra.cands.map(x => [x[0].split('~')[0], x])), bad = [], z = {};
+    for (const x of rb.cands) { const y = ma.get(x[0].split('~')[0]), g = grund.get(x[0]) || []; if (!y) { if (!g.length) bad.push(['neu', x]); continue; } ma.delete(x[0].split('~')[0]);
+      const d = x.map((v, i) => i && JSON.stringify(v) !== JSON.stringify(y[i]) ? i : 0).filter(Boolean); if (!d.length) continue; const nurKosten = d.every(i => i === 3 || i === 7); const w = nurKosten && d.includes(7) ? 'umweg' : g.join('+'); if (!w || (g.length === 1 && g[0] === 'gebühr' && !nurKosten && !d.every(i => [1, 2, 3, 7].includes(i)))) bad.push([y, x]); else z[w] = (z[w] || 0) + 1; }
+    const teil = new Set(await B.p.evaluate(() => window.CC.state().cands.flatMap(c => c.st.multi ? c.st.ids : []))); for (const y of ma.values()) if (!teil.has(y[0])) bad.push(['fehlt', y]);
+    cmp[s.n] = { ref: ra.n, proto: rb.n, recs: rb.recs.map(x => x[0]), diff: bad.length, z };
+    ok(`${s.n}: Kandidaten, Preise, Status, Kosten, Zugang identisch bis auf benannte Ursachen`, ra.n > 0 && !bad.length, `${ra.n} / ${rb.n} Stationen, ${JSON.stringify(z)}${bad.length ? ` · ${bad.length} ungeklärt: ${JSON.stringify(bad.slice(0, 2))}` : ''}`);
+    const da = new Set(rb.cands.map(x => x[0])); ok(`${s.n}: Empfehlungen vorhanden, nur aus geprüften Stationen${Object.keys(z).length ? '' : ', unverändert'}`, rb.recs.length > 0 && rb.recs.every(r => da.has(r[2])) && (Object.keys(z).length > 0 || JSON.stringify(ra.recs) === JSON.stringify(rb.recs)), rb.recs.map(x => x[0]).join(','));
+  } else {
   // 3.1: auf Strecken wird der Umweg zusätzlicher Schnelllader gemessen statt geschätzt – nur deren Gesamtkosten dürfen (bei wenigen Stationen) abweichen, nie Preis, Status oder Zugang
   const cost0 = l => JSON.stringify(l.map(x => x.map((v, i) => i === 3 || i === 7 ? 0 : v))), nCost = ra.cands.filter((x, i) => x[3] !== rb.cands[i]?.[3]).length, same = s.mode === 'route' ? cost0(ra.cands) === cost0(rb.cands) && (NEU_UMWEG || nCost <= Math.max(3, ra.n * 0.05)) : JSON.stringify(ra.cands) === JSON.stringify(rb.cands), sameR = (NEU_UMWEG && s.mode === 'route' && nCost > 0) || JSON.stringify(ra.recs) === JSON.stringify(rb.recs);
   const diff = same ? 0 : ra.cands.filter((x, i) => JSON.stringify(x) !== JSON.stringify(rb.cands[i])).length;
@@ -77,7 +90,7 @@ for (const s of SC) {
   ok(`${s.n}: Kandidaten, Preise, Status, Kosten, Zugang identisch`, same && ra.n > 0, `${ra.n} / ${rb.n} Stationen${diff ? `, ${diff} abweichend` : ''}`);
   if (s.soc) ok(`${s.n}: Ladeplan vorhanden (Stoppauswahl weicht seit 3.1 bewusst von der Produktion ab)`, rb.recs.length > 0, rb.recs.map(x => x[0]).join(','));
   else ok(`${s.n}: Empfehlungen (Rolle, Station, Kosten) identisch`, sameR, ra.recs.map(x => x[0]).join(','));
-  }
+  } }
   ok(`${s.n}: Firewall – nur öffentliche Ladepunkte`, rb.cands.every(x => ['public', 'restricted'].includes(x[4])));
   // Anzeige im Prototyp = Werte des Kerns
   const shown = await B.p.evaluate(() => {

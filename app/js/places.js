@@ -1,6 +1,6 @@
 // 2.22: Orts-/PLZ-Vorschläge (Autocomplete) – lokal aus dem GeoNames-Verzeichnis (data/places, CC BY 4.0).
 // Keine Abfrage externer Dienste je Tastendruck; die bestehende Geocodierung (Nominatim/Photon beim Absenden) bleibt unverändert.
-import { dataUrl } from './config.js';
+import { dataUrl, fetchIn } from './config.js';
 
 export const CC_DE = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', LU: 'Luxemburg', FR: 'Frankreich', IT: 'Italien', NL: 'Niederlande', BE: 'Belgien', DK: 'Dänemark', PL: 'Polen', CZ: 'Tschechien', SI: 'Slowenien', HR: 'Kroatien' };
 const HOME = { DE: 1, AT: 0.6, CH: 0.6 }; // leichte Bevorzugung der Kernländer bei gleich guter Übereinstimmung
@@ -28,13 +28,15 @@ export function dist(a, b, max = 2) {
   return prev[b.length];
 }
 
+const SANKT = /\b(st|sankt|saint)\b/, st = s => norm(s).replace(/\b(sankt|saint)\b/g, 'st');
 // Index aus den Rohdaten (auch für Tests ohne Netz nutzbar)
 export function buildIndex(data) {
   const admin = data.admin || {};
   const items = (data.p || []).map(r => {
     const [name, lat, lon, cc, a1, pop, orig] = r;
     const keys = [norm(name), ...(orig ? [norm(orig)] : [])];
-    return { name, lat, lon, cc, region: admin[cc]?.[a1] || '', pop: pop || 0, keys };
+    const k2 = keys.filter(k => SANKT.test(k)).map(st); // 3.9.1: „St.“, „Sankt“ und „Saint“ finden einander
+    return { name, lat, lon, cc, ...(k2.length ? { k2 } : {}), region: admin[cc]?.[a1] || '', pop: pop || 0, keys };
   });
   return { items, zips: null };
 }
@@ -58,7 +60,7 @@ export function suggest(idx, q, limit = 5) {
     return out.slice(0, limit).map(z => ({ ...z, label: label(z), short: `${z.plz} ${z.name}` }));
   }
   const qn = norm(raw); if (qn.length < 3) return [];
-  const maxD = qn.length <= 4 ? 1 : 2, scored = [];
+  const maxD = qn.length <= 4 ? 1 : 2, scored = [], qs = SANKT.test(qn) ? st(qn) : '';
   for (const it of idx.items) {
     let s = null;
     for (const k of it.keys) {
@@ -72,6 +74,7 @@ export function suggest(idx, q, limit = 5) {
       }
       if (t != null && (s == null || t < s)) s = t;
     }
+    if (qs && it.k2 && (s == null || s > 1)) for (const k of it.k2) { const t = k === qs ? 1.5 : k.startsWith(qs) ? 1.6 : null; if (t != null && (s == null || t < s)) s = t; } // andere Schreibweise: nach der getippten
     if (s != null) scored.push({ it, s });
   }
   scored.sort((a, b) => a.s - b.s || (b.it.pop * (1 + (HOME[b.it.cc] || 0))) - (a.it.pop * (1 + (HOME[a.it.cc] || 0))));
@@ -82,7 +85,7 @@ export function suggest(idx, q, limit = 5) {
 
 // ---------- Laden (einmal, verzögert) ----------
 let idxP = null, zipP = null;
-const fetchJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(`Ortsverzeichnis: HTTP ${r.status}`); return r.json(); });
+const fetchJSON = u => fetchIn(u, {}, 15000).catch(e => { throw new Error(`Ortsverzeichnis: ${e.message}`); });
 export function loadIndex() { idxP ??= fetchJSON(dataUrl('data/places/places.json')).then(buildIndex).catch(e => { idxP = null; throw e; }); return idxP; }
 export function loadZips(idx) { zipP ??= fetchJSON(dataUrl('data/places/plz.json')).then(d => addZips(idx, d)).catch(e => { zipP = null; throw e; }); return zipP; }
 
@@ -91,6 +94,21 @@ export function exactPlace(idx, q) {
   const raw = String(q || '').trim(), x = suggest(idx, raw.split(',')[0], 5).find(y => (y.plz ? y.plz === raw.split(',')[0].trim() : norm(y.name) === norm(raw.split(',')[0])) && (!raw.includes(',') || norm(y.label) === norm(raw)));
   return x ? { lat: x.lat, lon: x.lon, short: x.short, name: x.plz ? `${x.plz} ${x.name}` : x.name, cc: x.cc, label: x.label, via: 'geonames' } : null;
 }
+// 3.9.1: Ort ohne Auswahl aus der Liste abgeschickt. Der Ortsdienst kennt zu „St. …“ oder „Bad …“ auch Kirchen, Bäche und Orte in Übersee. Liefert er nichts, etwas in Übersee oder nur ein einzelnes Objekt,
+// gilt der oberste Vorschlag, den der Anwender beim Tippen gesehen hat (nur bei gleichem Wortanfang, nie bei bloßer Ähnlichkeit).
+const TOWN = /^(city|town|village|municipality|hamlet|suburb|borough|quarter|city_district|neighbourhood|locality|isolated_dwelling|island|county|state|province|region|state_district|country|district|postcode)$/;
+export const named = (r, q) => !!r && TOWN.test(r.type || '') && [r.nm, r.label?.split(',')[0]].some(n => n && st(n).startsWith(st(q)));
+// Eine Ortschaft, ein See oder ein Berg in Europa bleibt immer das Ergebnis des Ortsdienstes – er kennt auch „Cologne“ oder „Padova“, die im eigenen Verzeichnis ein anderer Ort wären
+const THING = /^(amenity|building|house|shop|office|craft|highway|road|street|bus_stop|platform|waterway|stream|river|ditch|canal|farm|farmyard|landuse|man_made|emergency|healthcare|club|mountain_pass|saddle|other)$/;
+// „St. …“ und „Sankt …“ sind deutsche Schreibweisen: Treffer wie „Saint-…“ in Frankreich gelten nur, wenn das eigene Verzeichnis keinen solchen Ort kennt
+// Bekannte Ziele wie ein Freizeitpark oder Bahnhof bleiben das Ergebnis; nur zu „St. …“ steht dort meist eine gleichnamige Kapelle
+const SPOT = /^(tourism|historic|leisure|railway|station)$/, GERMAN = /^(DE|AT|CH|LI|LU|IT)$/i, SANKT_Q = /^\s*(st\.?|sankt)\s/i;
+export const doubtful = (r, q, europe) => !r || (!named(r, q) && (!europe(r.cc) || THING.test(r.type || ''))) || (SANKT_Q.test(q) && (!GERMAN.test(r.cc || '') || SPOT.test(r.type || '')));
+export function typedPlace(idx, q, part = false) { // part: auch angefangene Wörter (wenn der Ortsdienst gar nichts findet)
+  const raw = String(q || '').trim(), n = norm(raw); if (/[\d,]/.test(raw) || n.length < 3) return null;
+  const q2 = st(raw), hit = (k, q) => k === q || k.startsWith(q + (part ? '' : ' ')), x = suggest(idx, raw, 5).find(y => y.keys.some(k => hit(k, n)) || y.k2?.some(k => hit(k, q2))); return x ? { lat: x.lat, lon: x.lon, short: x.short, name: x.name, cc: x.cc, label: x.label, via: 'geonames' } : null;
+}
+export const localTyped = (q, part) => loadIndex().then(i => typedPlace(i, q, part));
 export async function localExact(q) { const idx = await loadIndex(); if (/^\d{3,5}$/.test(String(q).trim()) && !idx.zips) await loadZips(idx); return exactPlace(idx, q); }
 
 // ---------- Eingabefeld (ARIA-Combobox, Touch und Tastatur) ----------

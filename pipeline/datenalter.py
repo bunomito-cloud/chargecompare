@@ -40,9 +40,10 @@ def check(loader, now):
     rows = []
     for name, path, field, limit, by in SOURCES:
         try:
-            t, part = stamp_of(loader(path), field)
+            data = loader(path); t, part = stamp_of(data, field)
             age = (now - t).total_seconds() / 3600
-            rows.append({'name': name + (f' – ältestes Paket {part}' if part else ''), 'age': age, 'limit': limit, 'by': by, 'late': age > limit})
+            empty = any(data.get(k) in (0, [], {}) for k in ('stations', 'entries', 'rates', 'plans', 'tiles'))  # leer veröffentlicht: auch frisch ein Ausfall
+            rows.append({'name': name + (f' – ältestes Paket {part}' if part else '') + (' – LEER' if empty else ''), 'age': age, 'limit': limit, 'by': by, 'late': age > limit or empty})
         except Exception as e:  # fehlt oder unlesbar gilt als überfällig
             rows.append({'name': name, 'age': None, 'limit': limit, 'by': by, 'late': True, 'error': type(e).__name__})
     return rows

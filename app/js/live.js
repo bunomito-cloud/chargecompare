@@ -34,7 +34,15 @@ export function parseLive(items, stamps, now = Date.now()) {
   return out;
 }
 // Eintrag im gemeinsamen Statusformat (core.stationStatus). Mehrere zusammengefasste Meldungen werden addiert; fehlt eine, zählen ihre Ladepunkte als „ohne Meldung“.
+// 3.9.7: Melden zwei Plattformen dieselben Säulen (st.multi), zählt je Stromart die mit den meisten Zustandsangaben, nicht die Summe.
 export function liveStatus(st, map) {
+  if (st.multi && st.ids?.length) {
+    const by = new Map(); for (const id of st.ids) { const f = id.split(':')[0]; (by.get(f) || by.set(f, []).get(f)).push(id); }
+    const l = [...by.values()].map(ids => liveStatus({ ...st, multi: false, ids }, map)).filter(Boolean); if (!l.length) return null;
+    const n = a => a.reduce((x, y) => x + y, 0), said = a => a[0] + a[1] + a[2], best = k => l.reduce((a, b) => said(b[k]) - said(a[k]) || n(b[k]) - n(a[k]) ? (said(b[k]) - said(a[k]) || n(b[k]) - n(a[k])) > 0 ? b : a : a), dc = best('dc'), ac = best('ac'), total = (st.groups || []).reduce((s, g) => s + (g.n || 0), 0), open = Math.max(0, total - n(dc.dc) - n(ac.ac));
+    const used = n(dc.dc) && n(ac.ac) ? [dc, ac] : n(dc.dc) ? [dc] : [ac], at = used.map(x => x.at).sort()[0], oldAt = used.map(x => x.oldAt).filter(Boolean).sort().pop() || null;
+    return { src: 'bw', at, dc: dc.dc, ac: ac.ac, old: { dc: dc.old.dc, ac: ac.old.ac }, oldAt, ...(open ? { u: [0, 0, 0, open] } : {}) };
+  }
   const sum = { src: 'bw', ...blank(null) }; let hit = 0, open = 0; const ids = st.ids?.length ? st.ids : [st.id];
   for (const id of ids) { const x = map.get(liveKey(id)); if (!x) { open += st.reports?.find(r => r.id === id)?.n || 1; continue; } hit++; for (const k of ['dc', 'ac']) x[k].forEach((n, i) => { sum[k][i] += n; }); for (const k of ['dc', 'ac']) sum.old[k] += x.old[k]; if (x.oldAt && (!sum.oldAt || x.oldAt > sum.oldAt)) sum.oldAt = x.oldAt; if (!sum.at || x.at < sum.at) sum.at = x.at; }
   if (!hit) return null; if (open) sum.u = [0, 0, 0, open]; return sum;

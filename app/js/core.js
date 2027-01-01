@@ -137,36 +137,102 @@ function periodMatches(per, date, lp) {
   return true;
 }
 
+// 3.9.1 Gültigkeitsgrenzen: Angaben mit Zeitzone sind ein fester Zeitpunkt, Angaben ohne (z. B. „2026-12-31T23:59:59“) gelten in der Ortszeit der Station. Vorher zählte dafür die Zeitzone des Geräts.
+// Ein Ende „…:59“ schließt die Minute ein; jedes andere Ende gehört schon zum nächsten Tarif – sonst galten zum vollen Wechselzeitpunkt beide Preise oder keiner.
 const dateMs = new Map(); // Datumsangaben der Tarife nur einmal auswerten
-const msOf = s => { let v = dateMs.get(s); if (v === undefined) { if (dateMs.size > 20000) dateMs.clear(); dateMs.set(s, v = +new Date(s)); } return v; };
+const bound = s => { let v = dateMs.get(s); if (v === undefined) { const z = /(Z|[+-]\d\d:?\d\d)$/.test(s), full = s.length <= 10, inc = full || /:\d\d:59/.test(s);
+  v = z ? { ms: +new Date(s.replace(/(\.\d{3})\d+/, '$1')) + (inc ? 1000 : 0) } : { day: s.slice(0, 10), from: full ? s + 'T00:00' : s.slice(0, 16), to: full ? s + 'T23:59' : s.slice(0, 16), inc };
+  if (dateMs.size > 20000) dateMs.clear(); dateMs.set(s, v); } return v; };
+const wall = lp => `${lp.ymd}T${lp.hm}`;
+const notYet = (s, date, lp) => { const b = bound(s); return b.ms != null ? +date < (/:\d\d:59/.test(s) ? b.ms - 1000 : b.ms) : wall(lp) < b.from; };
+const ended = (s, date, lp) => { const b = bound(s); return b.ms != null ? +date >= b.ms : b.inc ? wall(lp) > b.to : wall(lp) >= b.to; };
+// Kalendertag „YYYY-MM-DD“ in einer Zeitzone; Gültigkeit „von/bis Tag“ jeweils einschließlich
+export const dayIn = (date, tz = DEFAULT_TZ) => localParts(date, tz).ymd;
+export const dayValid = (r, date, tz = DEFAULT_TZ) => { if (!r.from && !r.to) return true; const d = dayIn(date, tz); return (!r.from || d >= String(r.from).slice(0, 10)) && (!r.to || d <= String(r.to).slice(0, 10)); };
+export const daysBetween = (a, b, tz = DEFAULT_TZ) => Math.round((Date.parse(dayIn(b, tz)) - Date.parse(dayIn(a, tz))) / 864e5); // Kalendertage
 export function validAt(w, date, lp = localParts(date)) {
   if (!w) return true;
-  if (w.s && +date < msOf(w.s)) return false;
-  if (w.e && +date > msOf(w.e)) return false;
+  if (w.s && notYet(w.s, date, lp)) return false;
+  if (w.e && ended(w.e, date, lp)) return false;
   if (w.in && w.in.length && !w.in.some(p => periodMatches(p, date, lp))) return false;
   if (w.ex && w.ex.some(p => periodMatches(p, date, lp))) return false;
   return true;
 }
 
+// Tagesweise gemeldete Preise nennen als Ende oft den Tag, an dem schon der Nachfolger beginnt (OCPI: Ende ausschließlich). Beginnt am Endtag ein gleichartiger Preis, gilt an diesem Tag nur der neue;
+// ohne Nachfolger bleibt der Endtag eingeschlossen (Quartalspreise „bis 31.12.“). Meldet ein Tarif seine Tage nachweislich so verkettet, gilt das auch für den letzten Tag der Kette.
+// Nachfolger ist nur, wer dieselbe Zeit abdeckt: Beginnt am Endtag des Tagpreises bloß ein Nachtpreis, gilt der Tagpreis bis zum Abend weiter.
+const starts = new WeakMap(), part = w => w.in || w.ex ? JSON.stringify([w.in, w.ex]) : '';
+function succeeded(rate, c, date, lp) {
+  const e = c.w?.e; if (!e) return false; const b = bound(e); if (b.ms != null || b.day !== lp.ymd || !b.inc) return false;
+  const first = x => bound(x.w?.s || '0000-00-00').day;
+  let m = starts.get(rate); if (!m) { m = new Map(); for (const x of rate.p || []) if (x.w?.s) { const y = bound(x.w.s); if (y.ms == null) (m.get(x.t + y.day) || m.set(x.t + y.day, []).get(x.t + y.day)).push(x); }
+    m.chain = new Set((rate.p || []).filter(x => { const y = x.w?.e && bound(x.w.e); return y && y.ms == null && y.inc && first(x) !== y.day && (m.get(x.t + y.day) || []).some(n => ['', part(x.w)].includes(part(n.w))); }).map(x => x.t)); starts.set(rate, m); }
+  return first(c) !== lp.ymd && (m.chain.has(c.t) || (m.get(c.t + lp.ymd) || []).some(n => validAt(n.w, date, lp)));
+}
+// Dieselbe Betreibermeldung nennt den Preis je Uhrzeit zusätzlich als Text („Day (07:00-23:00): 0.62 EUR/kWh … Night (23:00-07:00): 0.62 EUR/kWh“), strukturiert fehlt aber ein Zeitfenster:
+// Dann gilt für die Lücke der Textpreis – nur wenn der Text den strukturiert gemeldeten Preis eines anderen Fensters bestätigt (gleiche Währung und MwSt).
+// Gelesen wird nur diese eine Form: Fenster, die den Tag genau einmal abdecken. Jeder weitere Zusatz (Startgebühr, AC/DC, Wochentage, Mitglieder …) macht den Text unbrauchbar.
+const ALT = /(?:day|night|peak|off-?peak|dag|nacht|tag)\s*\((\d\d:\d\d)\s*[-–]\s*(\d\d:\d\d)\)\s*:?\s*(\d+[.,]\d+)\s*(?:EUR|€|CHF)\s*\/\s*kWh(\s*\+\s*\d+[.,]\d+\s*(?:EUR|€|CHF) per \d+ min)?/gi;
+function altWindows(t) {
+  if (t.replace(ALT, '').replace(/[\s,;.|]+/g, '')) return []; const l = [...t.matchAll(ALT)].map(m => ({ s: m[1], e: m[2], v: +m[3].replace(',', '.'), fee: !!m[4] })), min = x => +x.slice(0, 2) * 60 + +x.slice(3);
+  return l.length > 1 && l.every(x => x.s !== x.e && l.filter(y => y.s === x.e).length === 1) && l.reduce((n, x) => n + (min(x.e) - min(x.s) + 1440) % 1440, 0) === 1440 ? l : [];
+}
+const altC = new WeakMap();
+function altPrice(rate, date, lp) {
+  let a = altC.get(rate); if (!a) altC.set(rate, a = altWindows(String(rate.alt)));
+  const hit = a.find(x => inClock(lp.hm, x.s, x.e)); if (!hit || hit.fee) return null; // Zeitgebühr im selben Fenster: unvollständig gemeldet, also unbekannt
+  const T = (rate.p || []).filter(c => c.t === 'kwh' && c.w?.in && !(c.w.s && notYet(c.w.s, date, lp)) && !(c.w.e && ended(c.w.e, date, lp))); // an diesem Tag gültige Fensterpreise
+  const same = T.find(c => Math.abs(c.v - hit.v) < .006); if (same) return same.v;
+  return T.some(c => a.some(x => x !== hit && Math.abs(c.v - x.v) < .006)) ? hit.v : null;
+}
+// Alle Energiepreise abgelaufen, Nachfolger nicht gemeldet: letzter gültiger Preis mit Enddatum (nur zur gekennzeichneten Anzeige, nie im Vergleich) – sonst null
+export function lapsedRate(rate, date, tz = DEFAULT_TZ) {
+  const l = (rate.p || []).filter(c => c.t === 'kwh'), lp = localParts(date, tz), over = w => !!w?.e && ended(w.e, date, lp); if (!l.length || !(over(rate.w) || l.every(c => over(c.w) || succeeded(rate, c, date, lp)))) return null;
+  for (let t = Math.floor(+date / 36e5) * 36e5 - 6e4, n = 0; n < 24 * 45; n++, t -= 36e5) { const p = evalRate(rate, new Date(t), tz); if (p?.energy != null) return { ...p, until: new Date(t) }; } // höchstens 45 Tage zurück
+  return null;
+}
+// Beginnt oder endet innerhalb der nächsten 24 h ein Preis (Datumswechsel)?
+export const stepsSoon = (rate, date, tz = DEFAULT_TZ) => { const w = [rate.w, ...(rate.p || []).map(c => c.w)].filter(x => x && (x.s || x.e)); if (!w.length) return false; const a = localParts(date, tz), n = new Date(+date + 864e5), b = localParts(n, tz); return w.some(x => (x.s && notYet(x.s, date, a) && !notYet(x.s, n, b)) || (x.e && !ended(x.e, date, a) && ended(x.e, n, b))); };
+
 // Tarif (Kachelschema) zum Zeitpunkt auswerten. Konservativ: bei Überlappung der höhere kWh-Preis.
+// Zeitgebühr für die Ladedauer: je Stufe die Minuten bis zur nächsten Stufe, begrenzt durch den Höchstbetrag
+export function timeFee(m, minutes) {
+  if (!m) return 0;
+  const l = [{ v: m.v, from: m.from || 0, to: m.to }, ...(m.more || [])];
+  const fee = l.reduce((s, x, i) => s + Math.max(0, Math.min(minutes, l[i + 1]?.from ?? minutes, x.to ?? minutes) - x.from) * x.v, 0);
+  return m.cap != null ? Math.min(fee, m.cap) : fee;
+}
+// Preis, der ohne maßgebliches Angebot als Preis der Station genannt werden darf: nie der Fremdfahrzeugpreis an Tesla-Standorten, nie ein auffälliger
+export const listedOffer = (offers, st) => offers.find(x => x.energy != null && !x.sanity && !(st.isTesla && x.kind === 'tesla-adhoc'));
+// weitere Stufen und Ende einer gestaffelten Zeitgebühr als Text
+export const moreFees = m => (m?.to != null && !m.more ? ` bis ${m.to} min` : '') + (m?.more || []).map(x => `, ab ${x.from} min ${x.v.toFixed(2).replace('.', ',')} €/min`).join('');
+const deNum = v => v.toFixed(v < .1 || Math.abs(v * 100 - Math.round(v * 100)) > .01 ? 3 : 2).replace('.', ',');
 export function evalRate(rate, date, tz = DEFAULT_TZ) {
   const lp = localParts(date, tz);
   if (!validAt(rate.w, date, lp)) return null;
-  const act = (rate.p || []).filter(c => validAt(c.w, date, lp));
+  const act = (rate.p || []).filter(c => validAt(c.w, date, lp) && !succeeded(rate, c, date, lp));
   let kwh = act.filter(c => c.t === 'kwh' && !c.f);
   if (!kwh.length) kwh = act.filter(c => c.t === 'kwh');
+  if (!kwh.length && rate.alt) { const v = altPrice(rate, date, lp); if (v != null) kwh = [{ v }]; }
   const free = act.some(c => c.t === 'free');
-  let energy;
+  let energy; const coin = !rate.cur || rate.cur === 'EUR' ? '€' : rate.cur, clash = []; // 3.9.7: Nennt eine Meldung für denselben Zeitpunkt verschiedene Werte, zählt der höhere, und der Widerspruch steht am Preis
   if (kwh.length) {
-    const restricted = kwh.filter(c => c.w && (c.w.in || c.w.ex));
-    energy = Math.max(...(restricted.length ? restricted : kwh).map(c => c.v));
+    const restricted = kwh.filter(c => c.w && (c.w.in || c.w.ex)), V = (restricted.length ? restricted : kwh).map(c => c.v);
+    energy = Math.max(...V); if (energy - Math.min(...V) > .005) clash.push(`${[...new Set(V)].sort((a, b) => a - b).map(deNum).join(' und ')} ${coin}/kWh`);
   } else if (free) energy = 0; else return null;
   const out = { energy, session: 0, minute: null, idle: null };
-  const mins = act.filter(c => c.t === 'min');
-  if (mins.length) { const m = mins.reduce((a, b) => ((a.f || 0) <= (b.f || 0) ? a : b)); out.minute = { v: m.v, from: m.f || 0, cap: m.cap ?? null }; }
-  const idle = act.filter(c => c.t === 'idle');
-  if (idle.length) out.idle = { v: idle[0].v, from: idle[0].f || 0 };
-  out.session = act.filter(c => c.t === 'base' || c.t === 'flat').reduce((s, c) => s + c.v, 0);
+  // 3.9.6: Zeit- und Nebengebühren wie beim kWh-Preis: der zeitlich eingegrenzte Eintrag geht dem allgemeinen vor. Eine 0-€-Vorstufe („bis Minute 240 frei“) darf die Gebühr danach nicht verschlucken.
+  const narrow = l => { const r = l.filter(c => c.w && (c.w.in || c.w.ex)); if (!r.length) return l; const first = Math.min(...r.map(c => c.f || 0)); return [...r, ...l.filter(c => !r.includes(c) && (c.f || 0) < first)]; };
+  // Je Schwelle gilt bei Widerspruch der höhere Betrag; führende 0-€-Stufen stecken im „ab Minute“, eine spätere 0-€-Stufe beendet die Gebühr
+  const steps = t => { const by = new Map(); for (const c of narrow(act.filter(c => c.t === t))) { const f = c.f || 0, o = by.get(f); if (o && t === 'min' && Math.abs(o.v - c.v) > .0005) clash.push(`Zeitgebühr ${[o.v, c.v].sort((a, b) => a - b).map(deNum).join(' und ')} ${coin}/min`); if (!o || c.v > o.v) by.set(f, c); } const l = [...by.values()].sort((a, b) => (a.f || 0) - (b.f || 0)), i = l.findIndex(c => c.v > 0); return l.slice(Math.max(i, 0)); };
+  const [m, ...more] = steps('min');
+  if (m) { const all = [m, ...more], caps = all.filter(c => c.v > 0).map(c => c.cap); out.minute = { v: m.v, from: m.f || 0, cap: caps.length && caps.every(c => c != null) ? Math.max(...caps) : null, ...(m.to > (m.f || 0) ? { to: m.to } : {}) }; if (more.length) out.minute.more = more.map(c => ({ v: c.v, from: c.f, ...(c.to > (c.f || 0) ? { to: c.to } : {}) })); }
+  const [idle] = steps('idle');
+  if (idle) out.idle = { v: idle.v, from: idle.f || 0 };
+  // Startgebühr je Ladevorgang einmal (nicht je Meldung des Zeitfensters). „ab Minute 2–3“ fällt bei jedem Ladevorgang an; erst nach längerer Dauer fällige Beträge sind keine Startgebühr
+  out.session = ['base', 'flat'].reduce((s, t) => { const V = [...new Set(narrow(act.filter(c => c.t === t && !(c.f > 5))).map(c => c.v))].filter(v => v > 0); if (V.length > 1) clash.push(`Startgebühr ${V.sort((a, b) => a - b).map(deNum).join(' und ')} ${coin}`); return s + Math.max(0, ...V); }, 0);
+  if (clash.length) out.clash = [...new Set(clash)].join(', ');
   return out;
 }
 
@@ -208,10 +274,10 @@ export function machineStatus({ generated, updated, now, vq }) {
 }
 
 // Recherche-/Nutzerpreise: geprüft am (checked), Gültigkeit (validUntil), Vertrauensstufe
-export function researchStatus(entry, now, at = now) {
+export function researchStatus(entry, now, at = now, tz = DEFAULT_TZ) {
   if (entry.historic) return { status: STATUS.OLD, why: 'Historischer Vergleichswert' };
   // 2.17: Gültigkeitsende gegen den geplanten Ladezeitpunkt prüfen (nicht nur gegen heute); Ende des Tages eingeschlossen
-  if (entry.validUntil && Math.max(+now, +at) > +new Date(entry.validUntil) + (String(entry.validUntil).length <= 10 ? 864e5 : 0)) return { status: STATUS.OLD, why: `Gültigkeit am ${new Date(entry.validUntil).toLocaleDateString('de-DE')} abgelaufen` };
+  if (entry.validUntil && (String(entry.validUntil).length <= 10 ? dayIn(Math.max(+now, +at), tz) > entry.validUntil : Math.max(+now, +at) > +new Date(entry.validUntil))) return { status: STATUS.OLD, why: `Gültigkeit am ${new Date(entry.validUntil).toLocaleDateString('de-DE')} abgelaufen` };
   const age = (now - new Date(entry.checked)) / DAY;
   const maxAge = entry.maxAgeDays || 30;
   if (!(age <= maxAge)) return { status: STATUS.OLD, why: `Geprüft vor ${Math.round(age)} Tagen (> ${maxAge})` };
@@ -219,6 +285,8 @@ export function researchStatus(entry, now, at = now) {
   return { status: STATUS.HINT, why: entry.upTo ? 'Nur „bis zu“-Angabe – als Obergrenze gerechnet' : 'Sekundärquelle / nicht amtlich bestätigt' };
 }
 
+// Zugang nur laut Verzeichnis ('dir') oder über das öffentliche Ladenetz des Betreibers ('onet', 3.9.1): sichtbar und wählbar, aber nie die bestätigte Hauptempfehlung
+export const listedOnly = a => a?.level === 'dir' || a?.level === 'onet';
 export const RANKABLE = s => s === STATUS.OK || s === STATUS.HINT;
 // 2.26 Datenqualitäts-Firewall: Plausibilitätsprüfung je Preisangabe (Einheit €/kWh nach Umrechnung, Währung, Tarifbestandteile). Einheitliche Grenzen für alle Länder/Quellen.
 // Auffällig = ungewöhnliche Größenordnung (z. B. Cent statt Euro, Wh statt kWh, Minuten-/Sitzungsgebühr irrsinnig hoch): nie „bestätigt“, nie Entscheidungsgrundlage.
@@ -234,6 +302,7 @@ export function priceSanity(o) {
   const L = PRICE_LIMITS, hi = o.energyHi ?? o.energy;
   if (!Number.isFinite(o.energy) || !Number.isFinite(hi)) return 'Preis keine gültige Zahl';
   if (o.currency && o.currency !== L.currency && o.energyOrig == null) return `Währung ${o.currency} ohne Umrechnung`;
+  if (o.rate && hi === 0 && !o.session && !(o.minute?.v > 0 || o.minute?.more?.some(x => x.v > 0))) return '0,00 €/kWh ohne jede Gebühr gemeldet; ob das Laden wirklich kostenlos ist, belegt die Meldung nicht'; // 3.9.7: oft Platzhalter – nie günstigste Empfehlung
   if (o.energy < 0 || hi > L.energyHard) return `Arbeitspreis ${hi.toFixed(2).replace('.', ',')} €/kWh außerhalb jeder plausiblen Größenordnung (Einheit/Währung prüfen)`;
   if (hi > L.energyMax) return `Arbeitspreis ${hi.toFixed(2).replace('.', ',')} €/kWh ungewöhnlich hoch (über ${String(L.energyMax).replace('.', ',')} €/kWh)`;
   if (o.energy > 0 && o.energy < L.energyMin) return `Arbeitspreis ${o.energy.toFixed(3).replace('.', ',')} €/kWh ungewöhnlich niedrig (Einheit prüfen: ct/kWh oder €/Wh?)`;
@@ -262,7 +331,9 @@ export function priceState(o) {
   const c = priceClass(o), f = o?.fetched || o?.updated, at = f && !isNaN(new Date(f)) ? new Date(f).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '', S = (k, note = '') => ({ k, text: PSTATE[k], at, note });
   if (c === 'unk') return S('unk', o?.assumed ? 'nur Rechenannahme' : '');
   if (o.check?.state === 'changed') return S('conflict', 'Tesla hat laut Register seither Preise geändert');
+  if (o.clash && c !== 'old') return S('conflict', 'Betreiber meldet verschiedene Preise, gerechnet mit dem höchsten');
   if (c === 'ok') return S('ok');
+  if (o.cardOnly && o.status === STATUS.HINT && !o.aged) return { ...S('last', 'bei Direktzahlung kann der Preis abweichen'), text: 'Karten-/App-Tarif' }; // 3.9.7: aktuell gemeldet, aber nicht für die Direktzahlung
   if (c === 'own') return S('last', 'selbst abgelesen');
   if (o.aged) return S(o.agedDays <= 30 || o.check?.state === 'same' ? 'last' : 'old', o.check?.state === 'same' ? 'Register seither unverändert' : '');
   return c === 'old' ? S('old') : S('last', c === 'cap' ? 'Obergrenze' : 'nicht offiziell bestätigt');
@@ -392,14 +463,10 @@ export function costOf(price, { energyKWh, detourKm = 0, kw, current, car, preco
   // occupancyMin: tatsächliche Belegungsdauer (z. B. Kontrollrechnung/Ladeprotokoll); sonst aus der Ladekurve geschätzt
   // fromPct: Ankunftsstand laut Reiseplan · startPct: heutiger Akkustand (Ortssuche), sonst typischer Beginn (siteMinutes)
   const minutes = occupancyMin ?? (fromPct != null ? chargeMinutes(car, fromPct, Math.min(100, fromPct + (energyKWh + detourKWh) / (car.capacityKWh || 57.5) * 100), kw, current) : siteMinutes(car, energyKWh + detourKWh, kw, current, startPct));
-  let timeFee = 0;
-  if (price.minute) {
-    timeFee = Math.max(0, minutes - (price.minute.from || 0)) * price.minute.v;
-    if (price.minute.cap != null) timeFee = Math.min(timeFee, price.minute.cap);
-  }
+  const fee = timeFee(price.minute, minutes);
   const energyCost = bought * p;
-  const total = energyCost + (price.session || 0) + timeFee;
-  return { total, energyCost, session: price.session || 0, timeFee, bought, detourKWh, preKWh, lossKWh: bought - (energyKWh + detourKWh + preKWh), minutes, perKWh: total / energyKWh };
+  const total = energyCost + (price.session || 0) + fee;
+  return { total, energyCost, session: price.session || 0, timeFee: fee, bought, detourKWh, preKWh, lossKWh: bought - (energyKWh + detourKWh + preKWh), minutes, perKWh: total / energyKWh };
 }
 
 // ---------- Energiemodell Route ----------
@@ -480,7 +547,7 @@ export function recommend(cands, { mode, routeKm, car, profile = null, amen = nu
   // 2.12: Hauptempfehlung = günstigste BESTÄTIGTE nutzbare Option. Unverbindliche Preise/Obergrenzen verdrängen sie nicht,
   // sondern erscheinen gesondert als „potenziell günstiger“. Ohne bestätigte Option: günstigste unverbindliche, gekennzeichnet.
   // 3.5: Preis und Zugang getrennt: „bestätigt“ heißt beides – ein nur laut Verzeichnis öffentlicher Standort (access.level 'dir') ist nie die bestätigte Hauptempfehlung
-  const firm = c => priceClass(c.offer) === 'ok' || (mode !== 'route' && freshOwn(c.offer)), confirmed = safe.filter(c => firm(c) && c.access?.level !== 'dir');
+  const firm = c => priceClass(c.offer) === 'ok' || (mode !== 'route' && freshOwn(c.offer)), confirmed = safe.filter(c => firm(c) && !listedOnly(c.access));
   const note = c => !confirmed.length ? ' Keine Option mit bestätigtem Preis vorhanden.' : priceClass(c.offer) === 'ok' ? ' Preis bestätigt.' : ''; // eigene Ablesung: annotateRecs nennt sie ausdrücklich
   const byCost = confirmed.length ? confirmed : safe;
   const cheapest = byCost[0], load = c => siteBurden(c, car, profile || 'price');
@@ -551,7 +618,8 @@ export function annotateRecs(recs) {
     const k = priceClass(r.c.offer); r.pclass = k;
     if (k === 'own') { r.label += ' – eigene Ablesung'; r.why = `Preis aus deiner eigenen Ablesung – nicht offiziell bestätigt. ${r.why || ''}`.trim(); }
     if (k === 'hint') { r.label += ' – Preis unverbindlich'; r.why = `Preis nur als unverbindlicher Hinweis belegt (${r.c.offer.status === STATUS.HINT ? r.c.offer.why || 'Status HINWEIS' : 'Zahlungsweg nicht gesichert'}) – Orientierung, vor dem Laden in App/Terminal prüfen. ` + (r.why || ''); }
-    if (k === 'cap') { r.label += ' – Preisobergrenze'; r.why = 'Nur eine Preisobergrenze ist belegt („bis zu“); gerechnet wird mit der Obergrenze, der tatsächliche Preis kann niedriger sein. ' + (r.why || ''); }
+    if (k === 'cap' && r.c.offer.clash) { r.label += ' – Preis widersprüchlich gemeldet'; r.why = `${r.c.offer.clash}. ${r.why || ''}`.trim(); }
+    else if (k === 'cap') { r.label += ' – Preisobergrenze'; r.why = 'Nur eine Preisobergrenze ist belegt („bis zu“); gerechnet wird mit der Obergrenze, der tatsächliche Preis kann niedriger sein. ' + (r.why || ''); }
   }
   return recs;
 }
@@ -656,14 +724,14 @@ function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct =
   if (noStop >= targetPct) return { stops: [], infeasible: false, arrivePct: noStop, total: 0, minutes: 0, ...balance([], car, routeKm, cons, noStop, elev) };
   // 3.6: Der fertige Plan wird je Stopp zur tatsächlichen Ankunft und Ladedauer gegen die Zugangszeiten geprüft; ein dann geschlossener Lader wird gestrichen und neu geplant.
   // 3.6.1: Stopps mit ungewisser Zufahrt werden ebenso ersetzt; nur wenn es ohne sie nicht geht, bleibt der Plan mit Kennzeichnung.
-  let plan = null, keep = null; const shut = new Set(), gateOfStop = s => s.c.gateAt && s.c.eta ? s.c.gateAt(new Date(+s.c.eta + ((s.delayMin || 0) - (s.c.delayMin || 0)) * 6e4), s.cost.minutes) : null;
+  let plan = null, keep = null; const far = { km: 0 }, shut = new Set(), gateOfStop = s => s.c.gateAt && s.c.eta ? s.c.gateAt(new Date(+s.c.eta + ((s.delayMin || 0) - (s.c.delayMin || 0)) * 6e4), s.cost.minutes) : null;
   for (let round = 0; round < 6; round++) {
     let delayAt = () => 0; plan = null; const open = shut.size ? pool0.filter(c => !shut.has(c.st.id)) : pool0;
     for (let pass = 0; pass < (reprice ? 2 : 1); pass++) {
       let pool = open;
       if (pass > 0) pool = open.map(c => { const d = delayAt(c.kmAlong); return d > 0 ? reprice(c, d) : c; }).filter(c => c && c.offer && RANKABLE(c.offer.status) && c.payOk !== false && USABLE(c));
-      const res = dpPlan(pool.filter(c => !W.onlyOk || priceClass(c.offer) === 'ok'), car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W, pref, wish, mustId, pause, minPerKm, amen });
-      if (!res) { plan ||= { stops: [], infeasible: true, atKm: 0, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) }; break; }
+      const res = dpPlan(pool.filter(c => !W.onlyOk || priceClass(c.offer) === 'ok'), car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W, pref, wish, mustId, pause, minPerKm, amen, far });
+      if (!res) { plan ||= { stops: [], infeasible: true, atKm: far.km, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) }; break; }
       plan = res;
       if (!reprice) break;
       const marks = []; let acc = 0; for (const s of plan.stops) { marks.push([s.c.kmAlong, acc]); acc += s.cost.minutes + STOP_OVERHEAD_MIN + (s.c.detourKm || 0) / 1.2; marks.push([s.c.kmAlong + 0.001, acc]); }
@@ -673,14 +741,14 @@ function planOnce(cands, car, routeKm, { minPct = car.minStopPct ?? 10, maxPct =
     if (plan.infeasible) return keep || plan;
     let bad = plan.stops.filter(s => gateOfStop(s)?.shut);
     if (!bad.length) { bad = plan.stops.filter(s => s.c.st.id !== mustId && gateOfStop(s)?.k === 'unsure'); if (!bad.length) return plan; keep ||= plan; }
-    if (round === 5) return keep || { stops: [], infeasible: true, atKm: 0, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) };
+    if (round === 5) return keep || { stops: [], infeasible: true, atKm: far.km, arrivePct: null, total: 0, minutes: 0, ...balance([], car, routeKm, cons, null, elev) };
     for (const s of bad) shut.add(s.c.st.id);
   }
   return plan;
 }
 // 3.0: pref(c) → Bonus in € (nur Auswahl): bevorzugte Station/Anbieter; mustId: Pflichtstopp (Gegenprobe „was kostet mein Wunschstopp?“);
 // pause {everyMin, min}: ohnehin gewünschte Pause – Ladezeit bis zu dieser Dauer zählt nach ausreichend langer Fahrt nicht als Zeitverlust.
-function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W = OPT_MODES.balanced, pref = null, wish = null, mustId = null, pause = null, minPerKm = 0.6, amen = null }) {
+function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, startPct, use, elev, riskFree, W = OPT_MODES.balanced, pref = null, wish = null, mustId = null, pause = null, minPerKm = 0.6, amen = null, far = null }) {
   const bonus = c => pref ? pref(c) || 0 : 0, lack = c => wish ? wish(c) || 0 : 0; // lack ≥ 0: fehlender Wunschkomfort bzw. unsichere Zufahrt je Stopp
   // Standorteignung: Reisekomfort nach comfortCost (deine Wunschstationen bleiben ohne Aufschlag), sonst wie bisher siteEffort
   const cfm = new Map(), site = !W.comfort ? siteEffort : c => { let v = cfm.get(c); if (v === undefined) cfm.set(c, v = bonus(c) > 0 ? Math.max(0, Math.min(2, comfortCost(c, amen) + 2)) : Math.max(0, comfortCost(c, amen) + 2)); return v; }; // nie negativ: kein Zusatzstopp nur wegen eines schönen Standorts
@@ -690,7 +758,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
   const near = pool.filter(c => (c.detourKm || 0) <= MAX_DETOUR_KM || c.st.id === mustId);
   const base = near.length ? near : pool, seg = new Map();
   for (const c of base) { const k = Math.floor(c.kmAlong / 20); (seg.get(k) || seg.set(k, []).get(k)).push(c); }
-  const st = [...seg.values()].flatMap(l => { l.sort((a, b) => eff(a) - eff(b)); let parks = 0; return l.filter((c, i) => (W.comfort && isPark(c) && parks++ < 2) || i < 6 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
+  const st = [...seg.values()].flatMap(l => { const e = new Map(l.map(c => [c, eff(c)])); l.sort((a, b) => e.get(a) - e.get(b)); let parks = 0; return l.filter((c, i) => (W.comfort && isPark(c) && parks++ < 2) || i < 6 || c.st.id === mustId || bonus(c) > 0); }).sort((a, b) => a.kmAlong - b.kmAlong);
   const L = Math.round(100 / GRID), lv = p => Math.floor(p / GRID + 1e-9), hiLv = Math.floor(maxPct / GRID + 1e-9), loLv = Math.ceil(minPct / GRID - 1e-9);
   const n = st.length, INF = Infinity, m = mustId ? st.findIndex(c => c.st.id === mustId) : -1;
   if (mustId && m < 0) return null;
@@ -712,7 +780,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
     const M = minTab(cj), lossF = 1 / (1 - lossFor(car, cj.cur) / 100), pre = cj.cur === 'dc' && car.tempC != null && car.tempC < 10 ? car.precondKWh || 0 : 0, rk = risk(cj) + (cj.useOk === true || cj.useOk === undefined ? 0 : UNSURE_PAY_EUR_KWH);
     const fixed = (o.session || 0) + pre * lossF * p + (cj.detourDir || cj.detourKm == null || !cj.offRoute ? 0 : UNSURE_DETOUR_EUR) + (W.risk && cj.access?.cls === 'conflict' ? ACCESS_CONFLICT_EUR : 0) + (STOP_OVERHEAD_MIN + (cj.detourKm || 0) / 1.2) * W.time + W.stop + (cj.detourKm || 0) * cons * p - bj + (W.risk ? site(cj) : 0) + lack(cj);
     const early = a => W.risk ? Math.max(0, a * GRID - EARLY_FROM_PCT) * EARLY_EUR_PER_PCT : 0;
-    const charge = (a, d, f) => { const E = (d - a) * kwhStep, min = M[d] - M[a]; let tf = 0; if (o.minute) { tf = Math.max(0, min - (o.minute.from || 0)) * o.minute.v; if (o.minute.cap != null) tf = Math.min(tf, o.minute.cap); } return fixed + early(a) + E * lossF * (p + rk) + tf + (min - (f ? Math.min(min, pause.min) : 0)) * W.time; };
+    const charge = (a, d, f) => { const E = (d - a) * kwhStep, min = M[d] - M[a]; const tf = timeFee(o.minute, min); return fixed + early(a) + E * lossF * (p + rk) + tf + (min - (f ? Math.min(min, pause.min) : 0)) * W.time; };
     // kleinster Abfahrts-Akkustand, mit dem das Ziel erreicht wird – darüber hinaus lohnt Laden nicht
     let dDest = 0; while (dDest <= hiLv && dDest * kwhStep < needDest) dDest++; const canEnd = !(m >= 0 && j < m);
     depBest.fill(INF);
@@ -731,7 +799,7 @@ function dpPlan(pool, car, routeKm, cons, cap, { minPct, maxPct, targetPct, star
       }
     }
   }
-  if (!fin) return null;
+  if (!fin) { if (far) { let j = n - 1; while (j >= 0 && best[j].every(x => x === INF)) j--; far.km = j < 0 ? 0 : st[j].kmAlong; } return null; } // 3.9.7: letzter erreichbarer Lader – dahinter liegt die Lücke (vorher stand immer „ab km 0“)
   // Rückverfolgung
   const seq = []; let cur = [fin.j, fin.x, fin.d];
   while (cur && cur[0] >= 0) { seq.unshift(cur); const p = prev[cur[0]][cur[1]]; cur = p; }

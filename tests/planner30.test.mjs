@@ -141,3 +141,7 @@ test('Ortszeit: schnelle Berechnung identisch mit Intl – über Sommer-/Winterz
   const { localParts, localPartsIntl, TZ_BY_CC } = await import('../app/js/core.js'), eq = (d, z) => assert.deepEqual(localParts(d, z), localPartsIntl(d, z), `${z} ${d.toISOString()}`);
   for (const z of new Set(Object.values(TZ_BY_CC))) { for (const s of ['2026-03-29T00:00:00Z', '2026-10-25T00:00:00Z', '2026-12-31T20:00:00Z']) for (let m = 0; m < 300; m += 7) eq(new Date(+new Date(s) + m * 6e4), z); for (let i = 0; i < 200; i++) eq(new Date(1.76e12 + i * 1.7e8 + i * 61e3), z); }
 });
+test('3.9.7: Ohne lückenlosen Plan wird die letzte erreichbare Ladestation genannt, nicht immer „ab km 0“', () => {
+  const p = planStops([mk('A', 150, 0.5), mk('B', 300, 0.5), mk('C', 700, 0.5)], car, 800, { mode: 'price' }); assert.equal(p.infeasible, true); assert.equal(p.atKm, 300);
+  assert.equal(planStops([mk('A', 400, 0.5)], car, 800, { mode: 'price' }).atKm, 0);
+});

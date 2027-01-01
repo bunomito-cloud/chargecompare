@@ -2200,7 +2200,7 @@
       {
        "scope": "own",
        "ops": [
-        "^Enel\\b",
+        "^Enel( ?X( ?Way)?| ?Way)?\\b",
         "^Ewiva\\b"
        ],
        "cc": "IT",
@@ -2220,7 +2220,7 @@
       {
        "scope": "own",
        "ops": [
-        "^Enel\\b",
+        "^Enel( ?X( ?Way)?| ?Way)?\\b",
         "^Ewiva\\b"
        ],
        "cc": "IT",
@@ -2240,7 +2240,7 @@
       {
        "scope": "own",
        "ops": [
-        "^Enel\\b",
+        "^Enel( ?X( ?Way)?| ?Way)?\\b",
         "^Ewiva\\b"
        ],
        "cc": "IT",
@@ -2260,7 +2260,7 @@
       {
        "scope": "own",
        "ops": [
-        "^Enel\\b",
+        "^Enel( ?X( ?Way)?| ?Way)?\\b",
         "^Ewiva\\b"
        ],
        "cc": "IT",
@@ -4696,8 +4696,8 @@
        "scope": "own",
        "ops": [
         "^IONITY\\b",
-        "^Salzburg AG\\b",
-        "^da ?emobil\\b",
+        "^Salzburg ?AG\\b",
+        "^da[ -]?emobil\\b",
         "^MER\\b",
         "^Lidl\\b",
         "^KELAG\\b",
@@ -4720,8 +4720,8 @@
        "scope": "own",
        "ops": [
         "^IONITY\\b",
-        "^Salzburg AG\\b",
-        "^da ?emobil\\b",
+        "^Salzburg ?AG\\b",
+        "^da[ -]?emobil\\b",
         "^MER\\b",
         "^Lidl\\b",
         "^KELAG\\b",
@@ -4744,8 +4744,8 @@
        "scope": "own",
        "ops": [
         "^IONITY\\b",
-        "^Salzburg AG\\b",
-        "^da ?emobil\\b",
+        "^Salzburg ?AG\\b",
+        "^da[ -]?emobil\\b",
         "^MER\\b",
         "^Lidl\\b",
         "^KELAG\\b",
@@ -4846,8 +4846,8 @@
        "scope": "own",
        "ops": [
         "^IONITY\\b",
-        "^Salzburg AG\\b",
-        "^da ?emobil\\b",
+        "^Salzburg ?AG\\b",
+        "^da[ -]?emobil\\b",
         "^MER\\b",
         "^Lidl\\b",
         "^KELAG\\b",
@@ -4870,8 +4870,8 @@
        "scope": "own",
        "ops": [
         "^IONITY\\b",
-        "^Salzburg AG\\b",
-        "^da ?emobil\\b",
+        "^Salzburg ?AG\\b",
+        "^da[ -]?emobil\\b",
         "^MER\\b",
         "^Lidl\\b",
         "^KELAG\\b",
@@ -4894,8 +4894,8 @@
        "scope": "own",
        "ops": [
         "^IONITY\\b",
-        "^Salzburg AG\\b",
-        "^da ?emobil\\b",
+        "^Salzburg ?AG\\b",
+        "^da[ -]?emobil\\b",
         "^MER\\b",
         "^Lidl\\b",
         "^KELAG\\b",
@@ -8333,7 +8333,7 @@
     "AT"
    ],
    "match": [
-    "^Salzburg AG\\b",
+    "^Salzburg ?AG\\b",
     "^Salzburg AG f(ü|ue)r Energie"
    ]
   },
@@ -8354,7 +8354,7 @@
     "AT"
    ],
    "match": [
-    "^e-laden Tirol\\b",
+    "^e-?laden[ .]?Tirol\\b",
     "^IKB\\b",
     "^Innsbrucker Kommunalbetriebe"
    ]
@@ -8365,7 +8365,7 @@
     "AT"
    ],
    "match": [
-    "^da emobil\\b"
+    "^da[ -]?emobil\\b"
    ]
   },
   "energieag": {
@@ -8374,7 +8374,7 @@
     "AT"
    ],
    "match": [
-    "^Energie AG\\b"
+    "^Energie ?AG\\b"
    ]
   },
   "energiesteiermark": {
