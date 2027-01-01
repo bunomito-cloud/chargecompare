@@ -5,9 +5,9 @@
   "project": "ChargeCompare",
   "state": {
     "branch": "technik-3.0",
-    "testedCommit": "22943f50347d20cb4899f6c666278c8573252ee5",
+    "testedCommit": "fcb1ce3759a0a9063279e0fc8f7ce118975ed15f",
     "deployPinBranch": "main",
-    "rollbackCommit": "aaaccacd856b0950c84969715027a21786bf4fab",
+    "rollbackCommit": "22943f50347d20cb4899f6c666278c8573252ee5",
     "testUrl": "https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/",
     "views": [
       "",
@@ -18,10 +18,10 @@
     "productionChanged": true,
     "productionVersion": "3.9.8",
     "productionRollbackBranch": "sicherung-3.9.7-vor-3.9.8",
-    "acceptance": "Produktion 3.9.8 (Safari: Weiterleitung im Service Worker) auf Auftrag des Eigentümers, in WebKit nachgestellt und behoben; echtes iPhone noch nicht geprüft",
+    "acceptance": "Produktion und Testversionen 3.9.8 (Safari: Weiterleitung im Service Worker), in WebKit nachgestellt und behoben; echtes iPhone noch nicht geprüft",
     "olderRollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
-    "testVersion": "3.9.7"
+    "testVersion": "3.9.8"
   },
   "boundaries": [
     "ChargeCompare: Ladeplanung, Routing, Kosten, Fahrzeugdaten, Oberfläche",
@@ -178,6 +178,7 @@
     "Tesla-Preisstand 09./10.12.: automatische Aktualisierung pausiert, Preise werden als „zuletzt bekannt“ bzw. „veraltet“ geführt",
     "Registerstand 08.12.2026: Erneuerung bisher von Hand (pipeline/build_access.py)",
     "Zugangsnachweis außerhalb Deutschlands: Niederlande mit Einschränkungen aus dem amtlichen Verzeichnis, Schweiz erst mit dem nächsten Datenlauf, sonst nur Verzeichnisse und amtliche Meldungen ohne Zugangsfeld",
-    "Österreich: E-Control-Verzeichnis erst nach Registrierung und Prüfung der Bedingungen durch den Eigentümer"
+    "Österreich: E-Control-Verzeichnis erst nach Registrierung und Prüfung der Bedingungen durch den Eigentümer",
+    "Datenquelle Qwello (eigener Status): seit 30.12.2026 nicht lesbar, Nutzungsrecht unbestätigt, QWELLO_FEED=paused vom Eigentümer gewünscht, aber noch nicht gesetzt"
   ]
 }

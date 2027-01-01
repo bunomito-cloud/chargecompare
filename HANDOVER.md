@@ -6,16 +6,16 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres: `docs/v
 | Fassung | Wo | Stand |
 |---|---|---|
 | **Produktion 3.9.8** | `main`, https://bunomito-cloud.github.io/chargecompare/ und `tesla/` | vom Eigentümer am 01.01.2027 freigegeben, Regelbetrieb; Speicher `cc2.` wie bisher |
-| **Testversion 3.9.7** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
+| **Testversion 3.9.8** | https://bunomito-cloud.github.io/chargecompare/techtest-470f809d0359/ (dazu `tesla/`, `cockpit/`, `cockpit/?ui=tesla`) | Commit siehe `TECH_COMMIT`, eigener Speicher `cc4t.` |
 | **Entwicklung** | Branch `technik-3.0` | abgeschlossen, bis 3.9.8 in `main` |
 
 - **Rückweg auf 3.9.7:** Zweig `sicherung-3.9.7-vor-3.9.8` hält den Stand von `main` vor der Freigabe. `git revert -m 1`, dann Cachenamen in `app/sw.js` und `VERSION` erhöhen; Einstellungen bleiben lesbar.
 - **Auslieferung:** `app/index.html` bleibt die Grundlage (Rechen- und Datenkern). `prototype/deploy_prod.py` erzeugt im letzten Schritt des Workflows daraus Startseite, `tesla/` und `cockpit/`. Bei jeder Version `VERSION` in `app/js/app.js` und den Cache in `app/sw.js` gemeinsam erhöhen.
-- **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die Praxistest-Adresse zeigt dieselbe Fassung (deploy_link auf `main`). Rückweg der Testversion: `6a8b539e4ce837a1c9050962cce6c0d5c42ea458` (3.9.2).
+- **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die Praxistest-Adresse zeigt dieselbe Fassung (deploy_link auf `main`). Rückweg der Testversion: `22943f50347d20cb4899f6c666278c8573252ee5` (3.9.7).
 - **Datenlücken (3.9.0):** Jede Quelle hat in `data.js` ein Zeitbudget; Ausfälle stehen in `gaps`, `heal()` holt sie nach, `notices()` nennt jeden Ausblendgrund mit Zahl. Filterwechsel laufen über `research()`, auch während einer Suche. Pflichtszenarien: `tests/gate390-*`, `tests/gate391-*`; Versionswechsel: `tests/wechsel390-e2e.mjs`.
 - **Länder ohne Register (3.9.1):** `app/js/osmnets.js` (öffentliche Ladenetze, nur Prüfkürzel) monatlich mit `pipeline/build_osmnets.mjs` erneuern. Tempo: `tests/tempo391-e2e.mjs` (allein), `ausfall392-e2e.mjs`.
-- **Datenwacht:** `datenwacht.yml` wiederholt fehlgeschlagene OSM-Pakete und prüft täglich das Alter (`pipeline/datenalter.py`); `pipeline/bewahren.py` ersetzt gute Daten nie durch leere. **Qwello:** seit 30.12.2026 unlesbar, Alarm nur bei neuem Zustand; `lastQwello()` zeigt Altstand. E-Control vorgemerkt.
-- **Safari (3.9.8):** `page()` in `sw.js`.
+- **Datenwacht:** `datenwacht.yml` wiederholt fehlgeschlagene OSM-Pakete und prüft täglich das Alter (`pipeline/datenalter.py`); `pipeline/bewahren.py` ersetzt gute Daten nie durch leere. E-Control vorgemerkt.
+- **Safari (3.9.8):** `page()` in `sw.js`, `deploy_tech.py`.
 - **Kartenmarken (3.9.3):** `declutter()` in `cockpit.js`, Test `tests/karte393-e2e.mjs`.
 
 ## Aufbau des Reiseplaners
@@ -56,4 +56,5 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres: `docs/v
 | Tesla-Schnittstelle (`TESLA-API.md`, nichts eingerichtet) | Entscheidung über Kosten und Zugang |
 | Kundenparkplätze, deren Standortname allein eine Beschränkung andeutet | fachliche Entscheidung |
 | Belegung in Deutschland (Mobilithek) und Österreich (E-Control): kostenlos, aber Registrierung nötig | Entscheidung des Eigentümers |
+| Qwello: seit 30.12.2026 unlesbar (Altstand), Nutzungsrecht offen, `QWELLO_FEED=paused` noch nicht gesetzt | Eigentümer |
 | Verkehr, ungemeldete Belegung, Standverbrauch | nicht vorgesehen, in der App gekennzeichnet |

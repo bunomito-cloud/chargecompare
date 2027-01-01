@@ -157,7 +157,7 @@ jobs:
         if: env.PUBLIC_APP != 'off' && vars.TECH_TEST != 'off'
         continue-on-error: true
         env:
-          TECH_COMMIT: 22943f50347d20cb4899f6c666278c8573252ee5
+          TECH_COMMIT: fcb1ce3759a0a9063279e0fc8f7ce118975ed15f
           TECH_PATH: techtest-470f809d0359
         run: |
           set -euo pipefail
