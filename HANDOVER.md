@@ -14,7 +14,7 @@ Nur der aktuelle Stand, höchstens 8 KB. Regeln: `CLAUDE.md`. Früheres: `docs/v
 - **Testversion erneuern:** `TECH_COMMIT` in `.github/workflows/pages.yml` ändern und `build.json` unter der Testadresse prüfen. Die Praxistest-Adresse zeigt dieselbe Fassung (deploy_link auf `main`). Rückweg der Testversion: `6a8b539e4ce837a1c9050962cce6c0d5c42ea458` (3.9.2).
 - **Datenlücken (3.9.0):** Jede Quelle hat in `data.js` ein Zeitbudget; Ausfälle stehen in `gaps`, `heal()` holt sie nach, `notices()` nennt jeden Ausblendgrund mit Zahl. Filterwechsel laufen über `research()`, auch während einer Suche. Pflichtszenarien: `tests/gate390-*`, `tests/gate391-*`; Versionswechsel: `tests/wechsel390-e2e.mjs`.
 - **Länder ohne Register (3.9.1):** `app/js/osmnets.js` (öffentliche Ladenetze, nur Prüfkürzel) monatlich mit `pipeline/build_osmnets.mjs` erneuern. Tempo: `tests/tempo391-e2e.mjs` (allein), `ausfall392-e2e.mjs`.
-- **Datenwacht:** `datenwacht.yml` wiederholt fehlgeschlagene OSM-Pakete und prüft täglich das Alter (`pipeline/datenalter.py`); `pipeline/bewahren.py` ersetzt gute Daten nie durch leere. **Qwello:** seit 30.12.2026 nichts Lesbares; `lastQwello()` zeigt den alten Stand gekennzeichnet. E-Control vorgemerkt.
+- **Datenwacht:** `datenwacht.yml` wiederholt fehlgeschlagene OSM-Pakete und prüft täglich das Alter (`pipeline/datenalter.py`); `pipeline/bewahren.py` ersetzt gute Daten nie durch leere. **Qwello:** seit 30.12.2026 unlesbar, Alarm nur bei neuem Zustand; `lastQwello()` zeigt Altstand. E-Control vorgemerkt.
 - **Kartenmarken (3.9.3):** `declutter()` in `cockpit.js`, Test `tests/karte393-e2e.mjs`.
 
 ## Aufbau des Reiseplaners
