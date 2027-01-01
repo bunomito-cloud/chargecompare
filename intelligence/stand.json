@@ -16,9 +16,9 @@
       "cockpit/?ui=tesla"
     ],
     "productionChanged": true,
-    "productionVersion": "3.8.2",
-    "productionRollbackBranch": "sicherung-3.8.1-vor-3.8.2",
-    "acceptance": "Testversion 3.9.7 (Widersprüche in Preismeldungen, Zuordnung je Ladepunkt und Betreiber, doppelt gemeldete Standorte, DC-Filter) in Emulation und mit echten Daten geprüft, am Gerät noch nicht; 3.9.4 bis 3.9.6 ebenfalls ohne Geräteabnahme. Produktion bleibt 3.8.2 bis zur Freigabe",
+    "productionVersion": "3.9.7",
+    "productionRollbackBranch": "sicherung-3.8.2-vor-3.9.7",
+    "acceptance": "Produktion 3.9.7 vom Eigentümer am 01.01.2027 freigegeben, Rückfall 3.8.2; Entwicklung abgeschlossen, Regelbetrieb. Prüfung in Emulation und mit echten Daten; Ergebnis echter Geräte liegt nicht vor",
     "olderRollbackCommit": "6a8b539e4ce837a1c9050962cce6c0d5c42ea458",
     "deployPin": "TECH_COMMIT in .github/workflows/pages.yml (main)",
     "testVersion": "3.9.7"
