@@ -92,12 +92,14 @@ const heal = async () => {{
     await c.navigate(c.url);
   }})().catch(() => {{ }});
 }};
+// 3.9.8: Safari/WebKit verwirft für Seitenaufrufe jede Antwort, der eine Weiterleitung vorausging; der Browser bekommt deshalb die Weiterleitung selbst.
+const page = (req, r) => req.mode === 'navigate' && r?.redirected ? Response.redirect(r.url, 302) : r;
 self.addEventListener('fetch', e => {{
   const u = new URL(e.request.url);
   if (e.request.method === 'GET' && isPrice(u)) return e.respondWith(price(e.request, u, e));
   if (/\\/(build|bestand)\\.json$/.test(u.pathname)) return; // Versionsprüfung nie aus dem Gerätespeicher
   if (u.origin !== location.origin || !u.pathname.startsWith(P) || e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok && !r.redirected) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }}).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request.mode === 'navigate' ? e.request.url : e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok && !r.redirected) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }}).catch(() => caches.match(e.request)).then(r => page(e.request, r)));
 }});
 """, encoding='utf-8')
         full = os.environ.get('CC_BUILD') or subprocess.run(['git', '-C', str(proto), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() # Versionswächter: gleiche Kennung wie build.json (Workflow, TECH_COMMIT)
